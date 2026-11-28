@@ -4837,7 +4837,7 @@
             .catch(function() {
                 // KP del PC apagado: el timer se enciende en kpweb a través de la nube
                 if (window.KPNube && taskId) {
-                    KPNube.lanzar(taskId, 'sagitario').then(function(r) { if (!r || !r.ok) console.warn('[KP] no se pudo lanzar', r && r.error); });
+                    KPNube.lanzar(taskId, 'sagitario', username).then(function(r) { if (!r || !r.ok) console.warn('[KP] no se pudo lanzar', r && r.error); });
                     return;
                 }
                 try {

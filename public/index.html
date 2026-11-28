@@ -15170,11 +15170,11 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
           id = r.id;
         }
         if (timer !== false) {
-          const l = await KPNube.lanzar(id, 'musicosmos');
+          const l = await KPNube.lanzar(id, 'musicosmos', user);
           if (!l || !l.ok) throw new Error((l && l.error) || 'no se pudo encender el timer');
           KP.missions[keyOf(user, task)] = { user, task, t: Date.now() };
         }
-        stat.textContent = timer !== false ? '✅ Timer encendido en kpweb (ábrela si no está abierta)' : '✅ Pendiente creado';
+        stat.textContent = timer !== false ? '✅ Timer encendido en kpweb' + (user !== NUBE.aspecto ? ' · se cambia sola a ' + user : '') + ' (ábrela si no está abierta)' : '✅ Pendiente creado';
         if (btn) btn.disabled = false;
         readEgg();
         return true;
