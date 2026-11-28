@@ -1303,6 +1303,7 @@
 
     <!-- ── PORTAL ── entrelazamiento de mundos (antes que los demás scripts) -->
     <script src="portal.js" data-mundo="musicosmos" data-grieta="mundointerior" data-crear="si"></script>
+    <script src="kp-nube.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
     <script>
@@ -14368,11 +14369,14 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
     provisional: [],         // tareas recién creadas, hasta que KP las traiga
     done: new Map(),         // claves ya celebradas (anti duplicado)
     seenEvents: new Set(), evSeq: null, todaySet: new Set(), day: '',
-    todayDone: 0, glowBoost: 0
+    todayDone: 0, glowBoost: 0,
+    cloud: false, eleccion: null   // cloud: el cinturón viene de la nube (KP del PC apagado) · eleccion: lo que el usuario dejó decidido
   };
+  // La nube (kp-nube.js): si este navegador entró a kpweb, los pendientes llegan aunque KP del PC esté apagado
+  const NUBE = { on: false, aspecto: '', offP: null, offC: null };
   // secciones del panel y opciones de visualización (recordadas)
   KP.ui = { secNew: true, secUsers: false, secOpt: false, orbits: true, time: false, timeDone: true, rain: true, rainEvery: 10 };
-  try { const s = JSON.parse(localStorage.getItem(LS) || 'null'); if (s) { KP.filter = Object.assign(KP.filter, s.filter || {}); if (s.auto != null) KP.auto = !!s.auto; /* tu elección manda, también en la versión local */ if (s.ui) Object.assign(KP.ui, s.ui); } } catch (e) {}
+  try { const s = JSON.parse(localStorage.getItem(LS) || 'null'); if (s) { KP.filter = Object.assign(KP.filter, s.filter || {}); if (s.auto != null) { KP.auto = !!s.auto; KP.eleccion = !!s.auto; } /* tu elección manda, también en la versión local */ if (s.ui) Object.assign(KP.ui, s.ui); } } catch (e) {}
   const saveLS = () => { try { localStorage.setItem(LS, JSON.stringify({ filter: KP.filter, auto: KP.auto, ui: KP.ui })); } catch (e) {} };
 
   function rollDay() { const d = new Date().toDateString(); if (KP.day !== d) { KP.day = d; KP.todaySet = new Set(); } }
@@ -14402,8 +14406,15 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
     finally { clearTimeout(to); }
   }
   let reading = null;
-  function readEgg() { if (!KP.auto) return Promise.resolve(); return reading || (reading = readNow().finally(() => { reading = null; })); }
+  function readEgg() { if (!KP.auto && !NUBE.on) return Promise.resolve(); return reading || (reading = readNow().finally(() => { reading = null; })); }
   async function readNow() {
+    // KP del PC apagado (o en otro equipo): la nube trae el mismo cinturón
+    if (NUBE.on && !KP.http) {
+      const j = await KPNube.cinturon().catch(() => null);
+      if (j && j.ok) { applyCinturon(j); KP.cloud = true; if (!KP.auto) { KP.fails = 0; updateConnection(); return; } }
+      else KP.cloud = false;
+    }
+    if (!KP.auto) { updateConnection(); return; }
     try {
       let ok = false;
       if (KP.source !== 'egg') {
@@ -14417,16 +14428,30 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
         applyEgg(r.data); KP.source = KP.source || 'egg'; ok = true;
       }
       KP.http = true; KP.offlineEgg = false; KP.fails = 0;
-    } catch (e) { KP.http = false; KP.fails++; }
+    } catch (e) { KP.http = false; if (!KP.cloud) KP.fails++; }
     updateConnection();
+  }
+  async function iniciarNube() {
+    if (NUBE.on || !window.KPNube || KP.eleccion === false) return;
+    const s = await KPNube.sesion().catch(() => null); if (!s) return;
+    NUBE.on = true; NUBE.aspecto = s.aspecto;
+    NUBE.offP = await KPNube.escucharPulsos((m) => { if (!KP.wsOn) dispatch(m, 'nube'); });
+    NUBE.offC = await KPNube.escucharCambios(() => readEgg());
+    readEgg(); poll();
+  }
+  function detenerNube() {
+    NUBE.on = false; KP.cloud = false;
+    [NUBE.offP, NUBE.offC].forEach((f) => { if (typeof f === 'function') try { f(); } catch (e) { } });
+    NUBE.offP = NUBE.offC = null;
   }
   let pollT = null;
   function poll() {
     clearTimeout(pollT);
-    if (!KP.auto) return;
+    if (!KP.auto && !NUBE.on) return;
     readEgg();
-    // con misión viva: 8 s · conectado: 20 s · KP cerrado: se espacia hasta 2 min (ahorro de energía)
-    const ms = Object.keys(KP.missions).length ? 8000 : KP.http || !KP.fails ? 20000 : Math.min(120000, 20000 * KP.fails);
+    // con misión viva: 8 s · conectado: 20 s · desde la nube: 45 s (los cambios llegan en vivo) ·
+    // KP cerrado: se espacia hasta 2 min (ahorro de energía)
+    const ms = Object.keys(KP.missions).length ? 8000 : KP.http || !KP.fails ? 20000 : KP.cloud ? 45000 : Math.min(120000, 20000 * KP.fails);
     pollT = setTimeout(poll, ms);
   }
   let wsBackoff = 5000, wsT = null;
@@ -14457,11 +14482,11 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
     } catch (e) {}
   }
   function connectKP() {
-    KP.auto = true; KP.fails = 0; wsBackoff = 5000; saveLS();
-    poll(); openLocalWS();
+    KP.auto = true; KP.eleccion = true; KP.fails = 0; wsBackoff = 5000; saveLS();
+    poll(); openLocalWS(); iniciarNube();
   }
   function disconnectKP() {
-    KP.auto = false; saveLS();
+    KP.auto = false; KP.eleccion = false; saveLS(); detenerNube();
     clearTimeout(pollT); clearTimeout(wsT);
     if (KP.ws) { const s = KP.ws; KP.ws = null; s.onclose = null; try { s.close(); } catch (e) {} }
     KP.wsOn = false; KP.http = false; KP.offlineEgg = false; KP.relaySeen = 0;
@@ -14506,7 +14531,7 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
   }
   function updateConnection() {
     const was = KP.connected;
-    KP.connected = !!KP.loaded && (KP.http || KP.wsOn || KP.offlineEgg || Date.now() - KP.relaySeen < 120000);
+    KP.connected = !!KP.loaded && (KP.http || KP.wsOn || KP.cloud || KP.offlineEgg || Date.now() - KP.relaySeen < 120000);
     if (KP.connected && !was) onConnect();
     if (!KP.connected && was) onDisconnect();
     refreshStatus();
@@ -14528,7 +14553,7 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
       const u = a.nombre, color = validColor(a.color) ? a.color : hashColor(u);
       return {
         name: u, color,
-        tasks: (a.pendientes || []).filter(t => t && t.name).map(t => ({ key: keyOf(u, t.name), user: u, name: t.name, priority: /^[ABCR]$/.test(t.priority) ? t.priority : 'C', days: +t.dias || 0, color, added: fechaKP(t.date_added), mins: +t.time || 25 })),
+        tasks: (a.pendientes || []).filter(t => t && t.name).map(t => ({ key: keyOf(u, t.name), id: t.id, user: u, name: t.name, priority: /^[ABCR]$/.test(t.priority) ? t.priority : 'C', days: +t.dias || 0, color, added: fechaKP(t.date_added), mins: +t.time || 25 })),
         doneToday: (a.completadas_hoy || []).map(t => ({ key: keyOf(u, t.name), name: t.name, priority: t.priority, date: fechaKP(t.date_completed) }))
       };
     }));
@@ -15115,7 +15140,7 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
     const sel = $('kpmUser');
     sel.innerHTML = KP.aspects.map(a => `<option value="${esc(a.name)}">${esc(a.name)}</option>`).join('') || '<option value="">(sin aspectos)</option>';
     sel.value = t.user || (KP.aspects[0] && KP.aspects[0].name) || '';
-    $('kpmStat').textContent = KP.http ? '' : 'KP no responde en este PC (127.0.0.1:5000). Ábrelo para lanzar la misión.';
+    $('kpmStat').textContent = KP.http || KP.cloud ? '' : 'KP no responde en este PC (127.0.0.1:5000). Ábrelo para lanzar la misión.';
     $('kpmGo').disabled = false;
     ov.dataset.key = t.key; ov.dataset.name = t.name;
     ov.classList.add('vis');
@@ -15124,6 +15149,28 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
     if (!user) { stat.textContent = 'Elige un aspecto'; return false; }
     if (!task) { stat.textContent = 'La tarea no tiene nombre'; return false; }
     if (btn) btn.disabled = true;
+    // KP del PC apagado: la misión va por la nube (el timer se enciende en kpweb, donde esté abierta)
+    if (!KP.http && NUBE.on) {
+      try {
+        const asp = KP.aspects.find(a => a.name === user);
+        const hay = asp && asp.tasks.find(t => t.name === task && t.id);
+        let id = hay && hay.id;
+        if (!id) {
+          const r = await KPNube.crearTarea({ aspecto: user, name: task, xp: pv, time: mins, priority, origen: 'musicosmos' });
+          if (!r || !r.ok) throw new Error(r ? r.error : 'sin sesión en kpweb');
+          id = r.id;
+        }
+        if (timer !== false) {
+          const l = await KPNube.lanzar(id, 'musicosmos');
+          if (!l || !l.ok) throw new Error((l && l.error) || 'no se pudo encender el timer');
+          KP.missions[keyOf(user, task)] = { user, task, t: Date.now() };
+        }
+        stat.textContent = timer !== false ? '✅ Timer encendido en kpweb (ábrela si no está abierta)' : '✅ Pendiente creado';
+        if (btn) btn.disabled = false;
+        readEgg();
+        return true;
+      } catch (e) { stat.textContent = '⚠ ' + e.message; if (btn) btn.disabled = false; return false; }
+    }
     stat.textContent = 'Contactando KP…';
     try {
       const r = await fetch(KP_HTTP + '/api/micelator-task', {
@@ -15598,6 +15645,7 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
     const src = KP.source === 'cinturon' ? ' · pendientes en vivo' : KP.source === 'egg' ? ' · huevo LIVE' : '';
     if (KP.wsOn && KP.http) return '⚡ KP local conectado' + src;
     if (KP.http) return '⚡ KP conectado (HTTP)' + src;
+    if (KP.cloud) return '☁ KP en la nube · ' + NUBE.aspecto + ' (KP del PC no hace falta)';
     if (KP.wsOn) return '⚡ KP local (WebSocket)';
     if (KP.connected && Date.now() - KP.relaySeen < 120000) return '🌐 KP vía relay';
     if (KP.offlineEgg) return '🥚 Huevo cargado desde archivo';
@@ -15811,6 +15859,7 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
       rainSchedule(false);
       requestAnimationFrame(loop);
       if (KP.auto) { poll(); openLocalWS(); }
+      iniciarNube();
       setInterval(pollEvents, 5000);
     };
     boot();

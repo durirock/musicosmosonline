@@ -277,10 +277,11 @@
     let primera = true;
     auth.onAuthStateChanged(async (u) => {
       const alAbrir = primera; primera = false;
-      if (!u) { salirDeApp(); mostrarFormulario(); return; }
+      if (!u) { try { localStorage.removeItem('kp-nube-sesion'); } catch (e) { } salirDeApp(); mostrarFormulario(); return; }
       try {
         const tok = await u.getIdTokenResult(true);
         const asp = tok.claims && tok.claims.aspecto;
+        if (asp) { try { localStorage.setItem('kp-nube-sesion', asp); } catch (e) { } }   // los universos (kp-nube.js) saben que hay sesión
         if (!asp) { $('#e-error').textContent = 'Esta cuenta no está ligada a un aspecto. Créala con: python kp_nube.py crear-cuenta'; auth.signOut(); return; }
         if (alAbrir && !entradaExplicita) { ofrecerContinuar(asp); return; }
         entrarApp(asp);
@@ -335,6 +336,10 @@
     yo = asp;
     $('#v-entrada').classList.remove('activa'); $('#v-app').classList.add('activa');
     const oir = (q, fn) => st.desuscribir.push(q.onSnapshot(fn, (e) => console.warn('[KP]', e.message)));
+    st.desuscribir.push(db.collection('aspectos').doc(asp).onSnapshot({ includeMetadataChanges: true }, (d) => {
+      const viva = !d.metadata.fromCache;
+      if (viva !== !!st.nubeViva) { st.nubeViva = viva; encenderEneagramas(); }
+    }, () => { st.nubeViva = false; encenderEneagramas(); }));
     oir(db.collection('aspectos'), (s) => {
       st.aspectos = {}; s.docs.forEach((d) => { st.aspectos[d.id] = d.data(); });
       document.documentElement.style.setProperty('--asp', colorDe(yo));
@@ -375,8 +380,8 @@
     $('#c-red').classList.toggle('fuera', !on);
     $('#c-red').title = on ? 'en línea' : 'sin señal · se sube al volver';
   }
-  addEventListener('online', () => { red(); avisar('De vuelta en línea · sincronizando'); });
-  addEventListener('offline', () => { red(); avisar('Sin señal · todo se guarda y se sube al volver'); });
+  addEventListener('online', () => { red(); encenderEneagramas(); avisar('De vuelta en línea · sincronizando'); });
+  addEventListener('offline', () => { red(); st.nubeViva = false; encenderEneagramas(); avisar('Sin señal · todo se guarda y se sube al volver'); });
 
   // ══ navegación ═══════════════════════════════════════════════════
   function irA(panel) {
@@ -386,6 +391,7 @@
     document.body.classList.toggle('dual', (panel === 'ahora' || panel === 'campo') && innerWidth >= 980);
     if (panel === 'red' && st.red === 'chat') { marcarLeido(st.sala); pintarChat(true); }
     if (panel === 'ser') animarSol();
+    if (panel === 'taller' && !$('#en-taller').firstChild) montarEneagrama($('#en-taller'));
     scrollTo({ top: 0, behavior: reducido ? 'auto' : 'smooth' });
   }
   $$('.navegacion button').forEach((b) => b.onclick = () => { tic(); irA(b.dataset.panel); });
@@ -769,44 +775,70 @@
     window.open(urlUniverso(u), '_blank', 'noopener');
     avisar('✶ ' + u.nombre + ' se abrió en otra ventana', 3500);
   }
-  function abrirConexiones() {
+  // El eneagrama completo (círculo, triángulo 9-3-6 y héxada 1-4-2-8-5-7) siempre dibujado.
+  // Los universos se ENCIENDEN cuando kpweb tiene conexión viva con la nube (los universos te reconocerán);
+  // al tocar uno se activan sus posibilidades: sus líneas, sus vecinos y el botón para entrar.
+  const ENEAGRAMAS = new Set();
+  function svgEneagrama() {
     const R = 150;
     const lineas = LINEAS_ENEA.map(([a, b]) => { const [x1, y1] = puntoEnea(a, R), [x2, y2] = puntoEnea(b, R);
-      return `<line class="en-linea" data-a="${a}" data-b="${b}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`; }).join('');
+      const c = `x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"`;
+      return `<line class="en-linea" data-a="${a}" data-b="${b}" ${c}/><line class="en-flujo" data-a="${a}" data-b="${b}" ${c}/>`; }).join('');
     const grads = [], nodos = [];
     for (let n = 1; n <= 9; n++) {
       const u = ENEAGRAMA[n], [x, y] = puntoEnea(n, R), [lx, ly] = puntoEnea(n, R + 30), [nx, ny] = puntoEnea(n, R - 27);
       const ancla = lx < 185 ? 'end' : lx > 215 ? 'start' : 'middle';
-      if (!u) { nodos.push(`<g class="en-vacio"><circle cx="${x}" cy="${y}" r="7"/><text class="en-num" x="${nx}" y="${ny + 4}">${n}</text></g>`); continue; }
+      if (!u) { nodos.push(`<g class="en-vacio" data-n="${n}"><circle cx="${x}" cy="${y}" r="9"/><text class="en-num" x="${nx}" y="${ny + 4}">${n}</text></g>`); continue; }
       grads.push(`<radialGradient id="eg${n}" cx="38%" cy="35%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="${u.color}"/><stop offset="1" stop-color="${u.c2}"/></radialGradient>`);
       nodos.push(`<g class="en-nodo" data-n="${n}" tabindex="0" role="button" aria-label="${esc(u.nombre)}" style="--c:${u.color};--d:${(n * 0.61).toFixed(2)}s">
         <circle class="en-halo" cx="${x}" cy="${y}" r="24" fill="${u.color}"/>
+        <circle class="en-anillo" cx="${x}" cy="${y}" r="21"/>
         <circle class="en-bola" cx="${x}" cy="${y}" r="15" fill="url(#eg${n})"/>
         <text class="en-num" x="${nx}" y="${ny + 4}">${n}</text>
         <text class="en-nombre" x="${lx}" y="${ly + 5}" text-anchor="${ancla}">${esc(u.nombre)}</text></g>`);
     }
-    abrirHoja(`<h2>Conexiones</h2><p class="sub">Elige un universo. Se abre en otra ventana; Killer Pendiente sigue aquí.</p>
-      <svg class="eneagrama" viewBox="-70 -20 540 440" role="group" aria-label="Eneagrama de los universos">
+    return `<svg class="eneagrama" viewBox="-70 -20 540 440" role="group" aria-label="Eneagrama de los universos">
         <defs>${grads.join('')}</defs>
-        <circle class="en-circulo" cx="200" cy="200" r="${R}"/>${lineas}${nodos.join('')}
-      </svg>
-      <div class="en-elegido" id="en-elegido"><span class="sub">Toca un punto del eneagrama</span></div>`, (h) => {
-      let sel = null;
-      const elegir = (n) => {
-        sel = n; const u = ENEAGRAMA[n];
-        h.querySelectorAll('.en-nodo').forEach((g) => g.classList.toggle('sel', +g.dataset.n === n));
-        h.querySelectorAll('.en-linea').forEach((l) => l.classList.toggle('viva', +l.dataset.a === n || +l.dataset.b === n));
-        h.querySelector('.eneagrama').style.setProperty('--sel', u.color);
-        h.querySelector('#en-elegido').innerHTML = `<div class="en-tit" style="--c:${u.color}"><b>${n}</b>${esc(u.nombre)}</div>${u.txt ? `<p class="sub">${esc(u.txt)}</p>` : ''}
-          <button class="primario" id="en-ir">Entrar a ${esc(u.nombre)} ↗</button>`;
-        h.querySelector('#en-ir').onclick = () => irAUniverso(u);
-      };
-      h.querySelectorAll('.en-nodo').forEach((g) => {
-        const n = +g.dataset.n;
-        g.onclick = () => { if (sel === n) irAUniverso(ENEAGRAMA[n]); else elegir(n); };   // segundo toque: entrar
-        g.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); g.onclick(); } };
-      });
+        <circle class="en-circulo" cx="200" cy="200" r="${R}"/>${lineas}${nodos.join('')}</svg>`;
+  }
+  function montarEneagrama(cont) {
+    cont.innerHTML = `<div class="en-estado" aria-live="polite"></div>${svgEneagrama()}
+      <div class="en-elegido"><span class="sub">Toca un universo para ver sus caminos</span></div>`;
+    const raiz = cont.querySelector('.eneagrama');
+    let sel = null;
+    const elegir = (n) => {
+      sel = n; const u = ENEAGRAMA[n];
+      const vecinos = new Set(); LINEAS_ENEA.forEach(([a, b]) => { if (a === n) vecinos.add(b); if (b === n) vecinos.add(a); });
+      raiz.classList.add('con-eleccion');
+      cont.querySelectorAll('.en-nodo, .en-vacio').forEach((g) => { const m = +g.dataset.n; g.classList.toggle('sel', m === n); g.classList.toggle('vecino', vecinos.has(m)); });
+      cont.querySelectorAll('.en-linea, .en-flujo').forEach((l) => l.classList.toggle('viva', +l.dataset.a === n || +l.dataset.b === n));
+      raiz.style.setProperty('--sel', u.color);
+      const caminos = [...vecinos].map((m) => ENEAGRAMA[m] ? ENEAGRAMA[m].nombre : '·' + m).join(' · ');
+      cont.querySelector('.en-elegido').innerHTML = `<div class="en-tit" style="--c:${u.color}"><b>${n}</b>${esc(u.nombre)}</div>${u.txt ? `<p class="sub">${esc(u.txt)}</p>` : ''}
+        <p class="en-caminos">Caminos: ${esc(caminos)}</p>
+        <button class="primario en-ir">Entrar a ${esc(u.nombre)} ↗</button>`;
+      cont.querySelector('.en-ir').onclick = () => irAUniverso(u);
+    };
+    cont.querySelectorAll('.en-nodo').forEach((g) => {
+      const n = +g.dataset.n;
+      g.onclick = () => { if (sel === n) irAUniverso(ENEAGRAMA[n]); else elegir(n); };   // segundo toque: entrar
+      g.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); g.onclick(); } };
     });
+    ENEAGRAMAS.add(cont); encenderEneagramas();
+  }
+  // ¿Hay conexión viva con Firebase? (no basta con tener internet: la última lectura vino del servidor)
+  function encenderEneagramas() {
+    const on = !!st.nubeViva && navigator.onLine;
+    ENEAGRAMAS.forEach((c) => {
+      if (!c.isConnected) { ENEAGRAMAS.delete(c); return; }
+      const r = c.querySelector('.eneagrama'); if (r) r.classList.toggle('encendido', on);
+      const e = c.querySelector('.en-estado');
+      if (e) { e.classList.toggle('on', on); e.textContent = on ? '● Conectado a la nube · los universos te reconocen' : '◌ Sin conexión con la nube · los universos abrirán sin tus pendientes'; }
+    });
+  }
+  function abrirConexiones() {
+    abrirHoja(`<h2>Conexiones</h2><p class="sub">Elige un universo. Se abre en otra ventana; Killer Pendiente sigue aquí.</p><div class="en-montaje"></div>`,
+      (h) => montarEneagrama(h.querySelector('.en-montaje')));
   }
   $('#b-conexiones').onclick = abrirConexiones;
   $('#b-conexiones-ser').onclick = abrirConexiones;

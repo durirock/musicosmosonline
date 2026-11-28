@@ -6,6 +6,7 @@
     <title>AeroCosmos Cartógrafo</title>
     <!-- ── PORTAL ── entrelazamiento de mundos (antes que los demás scripts) -->
     <script src="portal.js" data-mundo="planetafunk" data-listo="manual"></script>
+    <script src="kp-nube.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -3935,7 +3936,7 @@ void main(){
             PK.kpOnline = online; KP.src = src;
             const dot = document.getElementById('ph-kp'), lbl = document.getElementById('ph-kp-lbl');
             if (dot) dot.classList.toggle('on', online);
-            if (lbl) lbl.textContent = online ? (src === 'relay' ? 'KP por relay' : src === 'http' ? 'KP conectado (respaldo)' : 'KP local conectado')
+            if (lbl) lbl.textContent = online ? (src === 'relay' ? 'KP por relay' : src === 'http' ? 'KP conectado (respaldo)' : src === 'nube' ? 'KP en la nube' : 'KP local conectado')
                 + (KP.recv ? ` · ${KP.recv} ${KP.recv === 1 ? 'tarea recibida' : 'tareas recibidas'}` : ' · esperando tareas') : 'KP desconectado · Pikitipu sigue su ritmo';
         }
         function kpDispatch(m) {
@@ -3953,7 +3954,7 @@ void main(){
             const cap = setTimeout(() => { try { sock.close(); } catch (_) {} }, 4500);
             sock.onopen = () => { clearTimeout(cap); KP.ch[src] = sock; kpStatus(true, KP.ch.local ? 'local' : 'relay'); if (src === 'local') leerKPEgg(); };
             sock.onmessage = e => { try { kpDispatch(JSON.parse(e.data)); } catch (_) {} };
-            sock.onclose = () => { clearTimeout(cap); if (KP.ch[src] === sock) { KP.ch[src] = null; const any = KP.ch.local ? 'local' : KP.ch.relay ? 'relay' : null; kpStatus(!!any, any); } again(); };
+            sock.onclose = () => { clearTimeout(cap); if (KP.ch[src] === sock) { KP.ch[src] = null; const any = KP.ch.local ? 'local' : KP.ch.relay ? 'relay' : KP.nube ? 'nube' : null; kpStatus(!!any, any); } again(); };
             sock.onerror = () => { try { sock.close(); } catch (_) {} };
         }
         async function kpPost(path, body) {
@@ -3974,7 +3975,7 @@ void main(){
                 if (!KP.ch.local && !KP.ch.relay) kpStatus(true, 'http');
             } catch (_) {
                 st.ok = false; wait = port === 5000 ? 10000 : 20000;
-                if (!KP.ch.local && !KP.ch.relay && !Object.values(KP.ports).some(p => p.ok)) kpStatus(false, null);
+                if (!KP.ch.local && !KP.ch.relay && !Object.values(KP.ports).some(p => p.ok)) kpStatus(!!KP.nube, KP.nube ? 'nube' : null);
             }
             setTimeout(() => kpEventosPuerto(port), wait);
         }
@@ -3989,10 +3990,15 @@ void main(){
         // Signos vitales del huevo vivo → energía y ánimo de Pikitipu, y el pulso del ecosistema
         async function leerKPEgg() {
             try {
-                const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 2500);
-                const r = await fetch(KP.http + '/api/egg', { cache: 'no-store', signal: ctl.signal }); clearTimeout(to);
-                if (!r.ok) return;
-                const egg = await r.json(); if (!egg.perfiles_usuarios) return;
+                let egg = null;
+                try {
+                    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 2500);
+                    const r = await fetch(KP.http + '/api/egg', { cache: 'no-store', signal: ctl.signal }); clearTimeout(to);
+                    if (r.ok) egg = await r.json();
+                } catch (_) { }
+                // KP del PC apagado: el huevo viene de la nube (si este navegador entró a kpweb)
+                if (!(egg && egg.perfiles_usuarios) && window.KPNube) { egg = await KPNube.huevo().catch(() => null); KP.nube = !!egg; if (egg && !KP.ch.local && !KP.ch.relay) kpStatus(true, 'nube'); }
+                if (!egg || !egg.perfiles_usuarios) return;
                 const ahora = Date.now(), DIA = 864e5, hoy0 = new Date(); hoy0.setHours(0, 0, 0, 0);
                 let ultima = 0, hoy = 0, semana = 0, viejas = 0, meditoHoy = false, pend = 0;
                 Object.entries(egg.perfiles_usuarios).forEach(([n, u]) => {
@@ -4038,6 +4044,8 @@ void main(){
             kpStatus(false, null);
             kpCanal('local', KP.local, 4000); kpCanal('relay', KP.relay, 20000);
             setTimeout(kpEventos, 1000); setTimeout(leerKPEgg, 400); setInterval(leerKPEgg, 20000);
+            // pulsos de la nube (completar en kpweb, en Google o en el PC): llegan aunque KP del PC esté apagado
+            if (window.KPNube) KPNube.escucharPulsos((m) => { if (!KP.ch.local) { kpDispatch(m); if (!KP.ch.relay) kpStatus(true, 'nube'); } });
             setInterval(ecoApplyTrees, 500);
         }
 

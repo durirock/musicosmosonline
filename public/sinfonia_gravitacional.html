@@ -1025,6 +1025,7 @@
     <!-- Three.js and Dependencies via CDN -->
     <!-- ── PORTAL ── entrelazamiento de mundos (antes que los demás scripts) -->
     <script src="portal.js" data-mundo="sagitario"></script>
+    <script src="kp-nube.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tween.js/18.6.4/tween.umd.js"></script>
@@ -4834,6 +4835,11 @@
             })
             .then(function(r) { return r.json(); })
             .catch(function() {
+                // KP del PC apagado: el timer se enciende en kpweb a través de la nube
+                if (window.KPNube && taskId) {
+                    KPNube.lanzar(taskId, 'sagitario').then(function(r) { if (!r || !r.ok) console.warn('[KP] no se pudo lanzar', r && r.error); });
+                    return;
+                }
                 try {
                     var localWS = new WebSocket('ws://localhost:8765');
                     localWS.onopen = function() {
@@ -4851,7 +4857,15 @@
                     ceggData = data;
                     buildUniverseFromCEGG(data);
                 })
-                .catch(function() {});
+                .catch(function() {
+                    // KP del PC apagado: el huevo viene de la nube (si este navegador entró a kpweb)
+                    if (!window.KPNube) return;
+                    KPNube.huevo().then(function(data) {
+                        if (!data || !data.perfiles_usuarios) return;
+                        ceggData = data; buildUniverseFromCEGG(data);
+                        if (!wsKP) _setWSStatus(true, 'nube');
+                    }).catch(function() {});
+                });
         }
 
         function _setWSStatus(online, source) {
@@ -4860,7 +4874,7 @@
             wsBadge.classList.remove('connected', 'local');
             if (online) {
                 wsBadge.classList.add(source === 'relay' ? 'connected' : 'local');
-                wsLbl.textContent = source === 'relay' ? '🌐 Relay KP' : '⚡ KP Local';
+                wsLbl.textContent = source === 'relay' ? '🌐 Relay KP' : source === 'nube' ? '☁ KP en la nube' : '⚡ KP Local';
                 wsRetryMs = 5000;
             } else {
                 wsLbl.textContent = 'KP Desconectado';
@@ -4969,6 +4983,11 @@
             buildUniverse();
             fetchCEGGAndBuild();
             connectKPWS();
+            // pulsos desde la nube (completar en kpweb, en Google o en otro PC): el planeta se va aunque KP del PC esté apagado
+            if (window.KPNube) {
+                KPNube.escucharPulsos(function(m) { if (!wsKP || wsSource === 'relay') _dispatchKP(m); });
+                KPNube.escucharCambios(function() { if (!wsKP || wsSource === 'relay') fetchCEGGAndBuild(); });
+            }
             initMIDI();
 
             window.addEventListener('resize', onWindowResize);
