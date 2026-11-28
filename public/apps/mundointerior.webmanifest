@@ -1,0 +1,37 @@
+{
+  "id": "/mundointerior",
+  "name": "Mundo Interior",
+  "short_name": "Mundo Interior",
+  "description": "Los paneles del mundo interior y Kairós.",
+  "start_url": "../mundointerior_completo.html?app=1",
+  "scope": "../",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "any",
+  "background_color": "#05070a",
+  "theme_color": "#05070a",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "iconos/mundointerior-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "iconos/mundointerior-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "iconos/mundointerior-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -64,6 +64,21 @@
   #pulsar-actions{position:fixed;left:50%;top:78%;transform:translate(-50%,-50%) translateY(10px);
     z-index:55;display:flex;gap:10px;opacity:0;pointer-events:none;transition:opacity .22s ease, transform .22s ease;}
   #pulsar-actions.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) translateY(0);}
+  #boveda-btn{margin-top:6px;background:rgba(4,14,18,0.5);border:1px solid rgba(255,204,102,.55);color:#ffd88a;
+    font:11px 'Orbitron',sans-serif;letter-spacing:1px;padding:6px 10px;border-radius:14px;cursor:pointer;}
+  #boveda-btn.ok{border-color:rgba(0,232,200,.45);color:var(--calipso-bright);cursor:default;}
+  .cam-wrap{position:relative;width:100%;max-width:520px;margin:0 auto;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:3/4;}
+  .cam-wrap video,.cam-wrap img{width:100%;height:100%;object-fit:cover;display:block;}
+  .cam-rec{position:absolute;top:10px;left:10px;color:#ff8d8d;font:12px 'Orbitron',sans-serif;letter-spacing:2px;display:none;}
+  .cam-rec.on{display:block;animation:camBlink 1s steps(2) infinite;}
+  @keyframes camBlink{50%{opacity:.25}}
+  .cam-row{display:flex;gap:10px;justify-content:center;align-items:center;margin:14px 0 6px;flex-wrap:wrap;}
+  .cam-shutter{width:64px;height:64px;border-radius:50%;border:3px solid #fff;background:rgba(255,255,255,.15);cursor:pointer;}
+  .cam-shutter.video{border-color:#ff4d5e;background:rgba(255,77,94,.25);}
+  .cam-shutter.video.recording{border-radius:14px;background:#ff4d5e;}
+  .cam-tabs{display:flex;gap:8px;justify-content:center;margin-bottom:10px;}
+  .cam-tabs .mini-btn.tag-on{background:rgba(0,232,200,.18);}
+  .media-view{width:100%;max-height:70vh;border-radius:12px;display:block;margin:0 auto 12px;background:#000;}
 
   #top-toggle-wrap{position:fixed;left:50%;top:20%;transform:translate(-50%,-50%) translateY(-8px);
     z-index:55;opacity:0;pointer-events:none;transition:opacity .22s ease, transform .22s ease;}
@@ -242,6 +257,7 @@
   <div style="display:flex;flex-direction:column;align-items:flex-end;">
     <div id="resonancia">RESONANCIA <b id="res-count">0</b></div>
     <button id="notif-btn">🔔 activar avisos</button>
+    <button id="boveda-btn" style="display:none;">◈ elegir carpeta de respaldo</button>
   </div>
 </div>
 
@@ -284,6 +300,7 @@
   <div class="icon-pill icon-record" id="pa-voz" title="grabar">●</div>
   <div class="icon-pill" id="pa-play" title="reproducir">▶</div>
   <div class="icon-pill" id="pa-texto" title="texto">T</div>
+  <div class="icon-pill" id="pa-camara" title="foto o video">◎</div>
 </div>
 
 <div id="overlay-bg">
@@ -320,7 +337,7 @@ if(typeof THREE==='undefined'){
 /* ---------------------------------------------------------------------
    1. ALMACENAMIENTO
    --------------------------------------------------------------------- */
-const DB_NAME='kairos_db', DB_VERSION=1;
+const DB_NAME='kairos_db', DB_VERSION=2;   // v2: almacén 'media' (fotos y videos)
 let dbInstance=null;
 function openDB(){
   return new Promise((resolve,reject)=>{
@@ -330,6 +347,7 @@ function openDB(){
       const db=e.target.result;
       if(!db.objectStoreNames.contains('messages')) db.createObjectStore('messages',{keyPath:'id'});
       if(!db.objectStoreNames.contains('audio')) db.createObjectStore('audio',{keyPath:'id'});
+      if(!db.objectStoreNames.contains('media')) db.createObjectStore('media',{keyPath:'id'});
     };
     req.onsuccess=e=>{dbInstance=e.target.result;resolve(dbInstance);};
     req.onerror=e=>reject(e);
@@ -371,6 +389,206 @@ async function dbDelete(store,id){
     tx.onerror=e=>reject(e);
   });
 }
+
+/* ---------------------------------------------------------------------
+   1b. BÓVEDA · que nada dependa del caché del navegador
+   Mismo protocolo que el Kairós de Mundo Interior (forja_boveda):
+   · se pide al navegador almacenamiento persistente (no se borra solo);
+   · en una carpeta que eliges (Chrome / Edge) se respalda cada recuerdo:
+       kairos-tiempo/voces/   la voz en MP3 (+ el original en _respaldo/)
+       kairos-tiempo/fotos/   kairos-tiempo/videos/
+       kairos-tiempo/kairos-indice.json   textos, rebotes, etiquetas y resonancia
+   · si el navegador pierde sus datos, al volver a elegir la carpeta
+     los Kairós se restauran solos.
+   --------------------------------------------------------------------- */
+const BOVEDA=(()=>{
+  const FS=!!window.showDirectoryPicker;
+  const STORES=['messages','audio','media'];
+  const IDX='kairos-tiempo/kairos-indice.json';
+  const V={dir:null, perm:false, index:null, live:null, missing:[], deleted:[], hasMedia:false, q:Promise.resolve(), t:0, persist:false};
+  const queue=fn=>(V.q=V.q.then(fn).catch(e=>console.warn('[Bóveda]',e)));
+  const kv=(mode,fn)=>new Promise((res,rej)=>{
+    const rq=indexedDB.open('kairos_boveda',1);
+    rq.onupgradeneeded=()=>rq.result.createObjectStore('kv');
+    rq.onerror=()=>rej(rq.error);
+    rq.onsuccess=()=>{const db=rq.result, tx=db.transaction('kv',mode), r=fn(tx.objectStore('kv'));
+      tx.oncomplete=()=>{db.close();res(r&&r.result);}; tx.onerror=()=>{db.close();rej(tx.error);};};
+  });
+  const kvSet=(k,v)=>kv('readwrite',st=>st.put(v,k)).catch(()=>{});
+  const kvGet=k=>kv('readonly',st=>st.get(k)).catch(()=>null);
+  async function permOf(h,ask){ if(!h) return false; try{ let p=await h.queryPermission({mode:'readwrite'}); if(p!=='granted'&&ask) p=await h.requestPermission({mode:'readwrite'}); return p==='granted'; }catch(e){ return false; } }
+  async function subdir(path,create){ let d=V.dir; for(const seg of path.split('/').filter(Boolean)) d=await d.getDirectoryHandle(seg,{create}); return d; }
+  async function writeFile(path,data){ const parts=path.split('/'), name=parts.pop(); const fh=await (await subdir(parts.join('/'),true)).getFileHandle(name,{create:true}); const w=await fh.createWritable(); await w.write(data); await w.close(); }
+  async function readFile(path){ const parts=path.split('/'), name=parts.pop(); return (await (await subdir(parts.join('/'),false)).getFileHandle(name)).getFile(); }
+  const hasBlob=v=>v&&Object.keys(v).some(k=>v[k] instanceof Blob);
+  const pad=n=>String(n).padStart(2,'0');
+  const stamp=d=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+  const safe=x=>String(x).replace(/[^\w\-.]+/g,'_').slice(0,60)||'x';
+  function extOf(type){ const t=(type||'').split(';')[0]; return ({'audio/webm':'webm','audio/ogg':'ogg','audio/mp4':'m4a','audio/mpeg':'mp3','audio/wav':'wav','video/webm':'webm','video/mp4':'mp4','video/quicktime':'mov','image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/heic':'heic'})[t]||'bin'; }
+
+  /* ── el botón ◈ del HUD ── */
+  function pintar(){
+    const b=document.getElementById('boveda-btn'); if(!b) return;
+    let txt='', fn=null;
+    if(!FS){ txt=V.persist?'◈ guardado protegido':''; }
+    else if(!V.dir){ txt='◈ elegir carpeta de respaldo'; fn=elegir; }
+    else if(!V.perm){ txt=`◈ reconectar «${V.dir.name}»`; fn=reconectar; }
+    else if(V.missing.length){ txt=`◈ restaurar ${V.missing.length} recuerdo(s)`; fn=restaurar; }
+    else { txt=`◈ respaldo en «${V.dir.name}»`; fn=null; }
+    b.style.display=txt?'':'none'; b.textContent=txt; b.onclick=fn?(e=>{e.stopPropagation();fn();}):null;
+    b.classList.toggle('ok', !!(V.perm && !V.missing.length) || (!FS && V.persist));
+  }
+
+  /* ── cada guardado y cada borrado pasan por aquí ── */
+  function onPut(st,v){
+    if(!v||v.id==null) return;
+    if(V.live) (V.live[st]=V.live[st]||new Set()).add(String(v.id));
+    if(hasBlob(v)){ V.hasMedia=true; if(!V.dir) pintar(); }
+    if(V.perm) queue(async()=>{ await cargarIndice(); await upsert(st,v); programarIndice(); });
+  }
+  function onDel(st,id){
+    if(V.live&&V.live[st]) V.live[st].delete(String(id));
+    V.deleted.push([st,String(id)]); kvSet('deleted',V.deleted);
+    if(V.perm) queue(async()=>{ await cargarIndice(); aplicarBorrados(); programarIndice(); });
+  }
+  function aplicarBorrados(){ if(!V.index) return; V.deleted.forEach(([st,id])=>{ if(V.index.stores[st]) delete V.index.stores[st][id]; }); V.deleted=[]; kvSet('deleted',V.deleted); }
+  async function cargarIndice(){
+    if(V.index) return V.index;
+    let idx=null; try{ idx=JSON.parse(await (await readFile(IDX)).text()); }catch(e){}
+    if(!idx||!idx.stores) idx={formato:'kairos-tiempo-boveda', version:1, stores:{}};
+    STORES.forEach(st=>{ idx.stores[st]=idx.stores[st]||{}; });
+    return (V.index=idx);
+  }
+  function programarIndice(){
+    clearTimeout(V.t);
+    V.t=setTimeout(()=>queue(async()=>{
+      if(!V.index||!V.perm) return;
+      V.index.actualizado=new Date().toISOString();
+      V.index.resonancia=getResonancia();
+      try{ V.index.etiquetas=JSON.parse(localStorage.getItem('kairos_tagdefs')||'[]'); }catch(e){}
+      await writeFile(IDX, JSON.stringify(V.index));
+    }),1500);
+  }
+  async function upsert(st,rec){
+    const prev=V.index.stores[st][rec.id], out={};
+    for(const k of Object.keys(rec)){
+      const v=rec[k];
+      if(v instanceof Blob){ const old=prev&&prev[k]&&prev[k].__boveda; out[k]={__boveda:(old&&old.size===v.size)?old:await guardarArchivo(st,rec,k,v)}; }
+      else out[k]=v;
+    }
+    V.index.stores[st][rec.id]=JSON.parse(JSON.stringify(out));
+  }
+  async function guardarArchivo(st,rec,k,blob){
+    const type=blob.type||'', tag=stamp(new Date(rec.createdAt||Date.now()))+'-'+safe(rec.id).slice(-6);
+    const meta={type, size:blob.size};
+    if(/^audio\//.test(type) && !/mpeg|mp3/.test(type)){
+      meta.file=`kairos-tiempo/_respaldo/${st}-${safe(rec.id)}-${k}.${extOf(type)}`;
+      await writeFile(meta.file, blob);
+      try{ const mp3=await aMp3(blob); meta.mp3=`kairos-tiempo/voces/kairos-voz-${tag}.mp3`; await writeFile(meta.mp3, mp3); }
+      catch(e){ console.warn('[Bóveda] MP3 no disponible, queda el original:', e); }
+    } else if(/^audio\//.test(type)){ meta.file=`kairos-tiempo/voces/kairos-voz-${tag}.${extOf(type)}`; await writeFile(meta.file, blob); }
+    else if(/^image\//.test(type)){ meta.file=`kairos-tiempo/fotos/kairos-foto-${tag}.${extOf(type)}`; await writeFile(meta.file, blob); }
+    else if(/^video\//.test(type)){ meta.file=`kairos-tiempo/videos/kairos-video-${tag}.${extOf(type)}`; await writeFile(meta.file, blob); }
+    else { meta.file=`kairos-tiempo/_respaldo/${st}-${safe(rec.id)}-${k}.${extOf(type)}`; await writeFile(meta.file, blob); }
+    return meta;
+  }
+  /* MP3 con lamejs (igual que Mundo Interior y las jams de Musicosmos) */
+  let lameP=null, decCtx=null;
+  function cargarLame(){ if(window.lamejs) return Promise.resolve(); if(!lameP) lameP=new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js'; sc.onload=()=>window.lamejs?res():rej(new Error('lamejs no cargó')); sc.onerror=()=>{lameP=null;rej(new Error('sin conexión al codificador MP3'));}; document.head.appendChild(sc); }); return lameP; }
+  function i16(src,from,n){ const out=new Int16Array(n); for(let i=0;i<n;i++){ const x=Math.max(-1,Math.min(1,src[from+i])); out[i]=x<0?x*0x8000:x*0x7FFF; } return out; }
+  async function aMp3(blob){
+    await cargarLame();
+    decCtx=decCtx||new (window.AudioContext||window.webkitAudioContext)();
+    const buf=await decCtx.decodeAudioData(await blob.arrayBuffer());
+    const ch=Math.min(2,buf.numberOfChannels), enc=new lamejs.Mp3Encoder(ch,buf.sampleRate,ch>1?192:128), parts=[];
+    const Lc=buf.getChannelData(0), Rc=ch>1?buf.getChannelData(1):null, step=1152*16;
+    for(let i=0,k=0;i<buf.length;i+=step,k++){ const n=Math.min(step,buf.length-i); const b=Rc?enc.encodeBuffer(i16(Lc,i,n),i16(Rc,i,n)):enc.encodeBuffer(i16(Lc,i,n)); if(b.length) parts.push(new Int8Array(b)); if(k%24===23) await new Promise(r=>setTimeout(r,0)); }
+    const e=enc.flush(); if(e.length) parts.push(new Int8Array(e));
+    return new Blob(parts,{type:'audio/mpeg'});
+  }
+  /* sincronía completa al conectar la carpeta */
+  async function sincronizar(){
+    if(!V.perm) return 0;
+    await cargarIndice(); aplicarBorrados();
+    V.live={}; let n=0;
+    for(const st of STORES){
+      const recs=await rawGetAll(st);
+      V.live[st]=new Set(recs.map(r=>String(r.id)));
+      for(const r of recs){ if(hasBlob(r)) V.hasMedia=true; const antes=JSON.stringify(V.index.stores[st][r.id]||null); await upsert(st,r); if(JSON.stringify(V.index.stores[st][r.id])!==antes) n++; }
+    }
+    V.missing=[];
+    STORES.forEach(st=>Object.keys(V.index.stores[st]).forEach(id=>{ if(!V.live[st].has(id)) V.missing.push([st,id]); }));
+    programarIndice(); pintar();
+    return n;
+  }
+  async function restaurar(){
+    if(!V.perm){ await reconectar(); if(!V.perm) return; }
+    const lista=V.missing.slice(); if(!lista.length) return;
+    showToast(`Restaurando ${lista.length} recuerdo(s) de Kairós…`, 20000);
+    let ok=0;
+    for(const st of STORES) for(const [s2,id] of lista){
+      if(s2!==st) continue;
+      const rec=JSON.parse(JSON.stringify(V.index.stores[st][id]));
+      try{
+        for(const k of Object.keys(rec)){
+          const m=rec[k]&&rec[k].__boveda; if(!m) continue;
+          let f=null, type=m.type;
+          try{ f=await readFile(m.file); }catch(e){ if(!m.mp3) throw e; f=await readFile(m.mp3); type='audio/mpeg'; }
+          rec[k]=new Blob([f],{type:type||f.type});
+        }
+        await rawPut(st,rec); ok++;
+      }catch(e){ console.warn('[Bóveda] no pude restaurar',st,id,e); }
+    }
+    if(V.index && V.index.resonancia>getResonancia()) localStorage.setItem('kairos_resonancia', String(V.index.resonancia));
+    if(V.index && Array.isArray(V.index.etiquetas) && !localStorage.getItem('kairos_tagdefs')) localStorage.setItem('kairos_tagdefs', JSON.stringify(V.index.etiquetas));
+    showToast(`Kairós restaurado: ${ok} recuerdo(s). Recargando…`, 4000);
+    setTimeout(()=>location.reload(),1200);
+  }
+  async function elegir(){
+    if(!FS){ showToast('Este navegador no permite elegir carpeta (usa Chrome o Edge).', 5000); return; }
+    let d; try{ d=await showDirectoryPicker({id:'kairos', mode:'readwrite', startIn:'documents'}); }
+    catch(e){ if(e.name!=='AbortError') showToast('No se pudo usar esa carpeta: '+e.message, 5000); return; }
+    V.dir=d; V.perm=true; V.index=null; kvSet('vault',d);
+    showToast(`Carpeta «${d.name}»: aquí se respaldan tus Kairós.`, 5000);
+    await conectada(true);
+  }
+  async function reconectar(){
+    if(!V.dir) return elegir();
+    V.perm=await permOf(V.dir,true);
+    if(V.perm){ showToast(`Carpeta «${V.dir.name}» reconectada.`); await conectada(false); }
+    pintar();
+  }
+  async function conectada(nueva){
+    await queue(sincronizar);
+    const vivos=V.live?STORES.reduce((a,st)=>a+V.live[st].size,0):0;
+    // navegador vacío (caché borrado) + carpeta con recuerdos → restaurar sin preguntar
+    if(V.missing.length && vivos===0 && nueva) return restaurar();
+    pintar();
+  }
+  async function iniciar(){
+    try{ if(navigator.storage && navigator.storage.persist) V.persist=await navigator.storage.persist(); }catch(e){}
+    V.deleted=(await kvGet('deleted'))||[];
+    V.dir=FS?((await kvGet('vault'))||null):null;
+    if(V.dir){
+      V.perm=await permOf(V.dir,false);
+      if(V.perm) await conectada(false);
+      else {
+        // primer gesto tras recargar: Chrome pide permiso de la carpeta (ofrece «Permitir en cada visita»)
+        const una=()=>{ removeEventListener('pointerdown',una,true); reconectar(); };
+        addEventListener('pointerdown',una,true);
+      }
+    } else {
+      // ¿hay recuerdos con voz, foto o video? Entonces se sugiere la carpeta
+      for(const st of ['audio','media']){ if((await rawGetAll(st)).length){ V.hasMedia=true; break; } }
+    }
+    pintar();
+  }
+  return {onPut, onDel, iniciar, elegir};
+})();
+// todo guardado y borrado de Kairós pasa por la bóveda
+const rawPut=dbPut, rawDelete=dbDelete, rawGetAll=dbGetAll;
+dbPut=async function(store,value){ await rawPut(store,value); BOVEDA.onPut(store,value); };
+dbDelete=async function(store,id){ await rawDelete(store,id); BOVEDA.onDel(store,id); };
 
 function getResonancia(){ return parseInt(localStorage.getItem('kairos_resonancia')||'0',10); }
 function addResonancia(n=1){
@@ -858,6 +1076,7 @@ function setCardsVisible(v){
   cardsVisible=v;
   textCards.forEach(sp=>{ sp.visible=v; });
   audioCards.forEach(sp=>{ sp.visible=v; });
+  mediaCards.forEach(sp=>{ sp.visible=v; });
   const btn=document.getElementById('toggle-cards-btn');
   if(btn) btn.textContent = v ? '✕ ocultar mensajes' : '📝 ver mensajes';
 }
@@ -909,6 +1128,72 @@ async function syncAudioCards(){
   const all=await dbGetAll('messages');
   all.forEach(msg=>{ if(msg.hasAudio) addAudioCard(msg); });
 }
+/* ----------------- FOTOS Y VIDEOS ORBITANDO ----------------- */
+let mediaCards=[], mediaCardMeshes=[], cardedMediaIds=new Set();
+function mediaTexture(rec){
+  return new Promise(res=>{
+    const W=256, H=256, c=document.createElement('canvas'); c.width=W; c.height=H;
+    const g=c.getContext('2d');
+    const dibujar=(src,w,h)=>{
+      g.save(); g.beginPath(); g.arc(W/2,H/2,W/2-6,0,Math.PI*2); g.clip();
+      const k=Math.max(W/w,H/h); g.drawImage(src,(W-w*k)/2,(H-h*k)/2,w*k,h*k); g.restore();
+      g.lineWidth=5; g.strokeStyle=rec.kind==='video'?'rgba(255,120,140,.95)':'rgba(255,224,150,.95)';
+      g.beginPath(); g.arc(W/2,H/2,W/2-6,0,Math.PI*2); g.stroke();
+      if(rec.kind==='video'){ g.fillStyle='rgba(0,0,0,.45)'; g.beginPath(); g.arc(W/2,H/2,34,0,Math.PI*2); g.fill();
+        g.fillStyle='#fff'; g.beginPath(); g.moveTo(W/2-11,H/2-17); g.lineTo(W/2+19,H/2); g.lineTo(W/2-11,H/2+17); g.closePath(); g.fill(); }
+      const t=new THREE.CanvasTexture(c); res(t);
+    };
+    const url=URL.createObjectURL(rec.blob);
+    if(rec.kind==='video'){
+      const v=document.createElement('video'); v.muted=true; v.playsInline=true; v.preload='auto'; v.src=url;
+      v.onloadeddata=()=>{ try{ v.currentTime=Math.min(0.4,(v.duration||1)/3); }catch(e){} };
+      v.onseeked=()=>{ dibujar(v,v.videoWidth||W,v.videoHeight||H); URL.revokeObjectURL(url); };
+      v.onerror=()=>{ g.fillStyle='#311'; g.fillRect(0,0,W,H); res(new THREE.CanvasTexture(c)); };
+    } else {
+      const im=new Image(); im.onload=()=>{ dibujar(im,im.naturalWidth,im.naturalHeight); URL.revokeObjectURL(url); };
+      im.onerror=()=>{ g.fillStyle='#331'; g.fillRect(0,0,W,H); res(new THREE.CanvasTexture(c)); }; im.src=url;
+    }
+  });
+}
+async function addMediaCard(msg, rec){
+  if(!msg.hasMedia || cardedMediaIds.has(msg.id)) return;
+  cardedMediaIds.add(msg.id);
+  rec=rec||await dbGet('media', msg.id); if(!rec||!rec.blob) { cardedMediaIds.delete(msg.id); return; }
+  const tex=await mediaTexture(rec);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex, transparent:true, depthWrite:false}));
+  sp.scale.set(7,7,1);
+  sp.userData.msgId=msg.id;
+  const idx=mediaCards.length, golden=Math.PI*(3-Math.sqrt(5));
+  sp.userData.baseAngle=idx*golden+0.6;
+  sp.userData.radius=64+(idx%3)*9;
+  sp.userData.height=(Math.random()-0.5)*20+10;
+  sp.userData.speed=0.035+Math.random()*0.015;
+  sp.userData.phase=Math.random()*Math.PI*2;
+  sp.visible=cardsVisible;
+  pulsar.group.add(sp); mediaCards.push(sp); mediaCardMeshes.push(sp);
+}
+async function syncMediaCards(){
+  const all=await dbGetAll('messages');
+  for(const msg of all) if(msg.hasMedia) await addMediaCard(msg);
+}
+function updateMediaCards(t){
+  mediaCards.forEach(sp=>{
+    sp.visible=cardsVisible;
+    const a=sp.userData.baseAngle+t*sp.userData.speed, r=sp.userData.radius;
+    sp.position.set(Math.cos(a)*r, sp.userData.height+Math.sin(t*0.4+sp.userData.phase)*3, Math.sin(a)*r);
+  });
+}
+async function openMediaViewer(id){
+  const msg=await dbGet('messages', id), rec=await dbGet('media', id);
+  if(!msg||!rec) return;
+  const url=URL.createObjectURL(rec.blob);
+  showOverlay(`
+    <div class="o-label">${rec.kind==='video'?'Video':'Foto'} · ${new Date(msg.createdAt).toLocaleString('es-CL')}</div>
+    ${rec.kind==='video'?`<video class="media-view" src="${url}" controls autoplay playsinline></video>`:`<img class="media-view" src="${url}" alt="">`}
+    <button class="btn-ghost" id="media-close">cerrar</button>`);
+  document.getElementById('media-close').addEventListener('click', ()=>{ URL.revokeObjectURL(url); closeOverlay(); });
+}
+
 let currentlyPlayingId=null;
 let audioReactSource='central'; // 'central' = reacciona el sol | 'orb' = reacciona el planeta tocado
 
@@ -1262,6 +1547,9 @@ renderer.domElement.addEventListener('pointerup', e=>{
 
   const cardHits=raycaster.intersectObjects(textCardMeshes);
   if(cardHits.length>0){ zoomToCard(cardHits[0].object); return; }
+
+  const mediaHits=raycaster.intersectObjects(mediaCardMeshes.filter(m=>m.visible));
+  if(mediaHits.length>0){ openMediaViewer(mediaHits[0].object.userData.msgId); return; }
 
   const audioHits=raycaster.intersectObjects(audioCardMeshes);
   if(audioHits.length>0){
@@ -1720,6 +2008,109 @@ document.getElementById('pa-texto').addEventListener('click', (e)=>{
   topToggleWrap.classList.remove('show');
   openTextCompose();
 });
+document.getElementById('pa-camara').addEventListener('click', (e)=>{
+  e.stopPropagation();
+  pulsarActions.classList.remove('show');
+  topToggleWrap.classList.remove('show');
+  openCameraCompose();
+});
+
+/* ---------------------------------------------------------------------
+   CÁMARA · una foto o un video para tu futuro. Se guarda en el mismo
+   instante en que se toma (como la voz), y queda orbitando el núcleo.
+   --------------------------------------------------------------------- */
+let camStream=null, camFacing='user', camMode='foto', camRecorder=null, camChunks=[], camTimer=null, camStart=0;
+const CAM_MAX_SEG=180;
+function stopCamera(){
+  if(camRecorder && camRecorder.state!=='inactive'){ camRecorder.onstop=null; try{ camRecorder.stop(); }catch(e){} }
+  camRecorder=null; clearInterval(camTimer);
+  if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; }
+}
+async function startCamera(){
+  stopCamera();
+  const v=document.getElementById('cam-video'); if(!v) return false;
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({ video:{ facingMode:camFacing, width:{ideal:1280}, height:{ideal:1280} }, audio: camMode==='video' });
+    v.srcObject=camStream; v.style.transform = camFacing==='user' ? 'scaleX(-1)' : '';
+    await v.play().catch(()=>{});
+    return true;
+  }catch(e){
+    document.getElementById('cam-msg').textContent='No pude abrir la cámara ('+(e.name||e.message)+'). Puedes elegir una foto o video de tu galería.';
+    return false;
+  }
+}
+function openCameraCompose(){
+  const puede=!!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  showOverlay(`
+    <div class="o-label">Una imagen para tu futuro</div>
+    <div class="cam-tabs"><span class="mini-btn tag-on" data-cam="foto">◎ foto</span><span class="mini-btn" data-cam="video">▣ video</span></div>
+    <div class="cam-wrap"><video id="cam-video" playsinline muted autoplay></video><div class="cam-rec" id="cam-rec">● REC 0:00</div></div>
+    <div id="cam-msg" style="text-align:center;font-size:12px;opacity:.75;margin-top:8px;">Se guarda en el instante en que la tomas.</div>
+    <div class="cam-row">
+      <span class="mini-btn" id="cam-flip">⟲ cámara</span>
+      <button class="cam-shutter" id="cam-shot" title="tomar"></button>
+      <label class="mini-btn" style="cursor:pointer;">galería<input type="file" id="cam-file" accept="image/*,video/*" style="display:none;"></label>
+    </div>
+    <button class="btn-ghost" id="cam-close">cerrar</button>`);
+  const shot=document.getElementById('cam-shot');
+  const marcar=()=>{ document.querySelectorAll('[data-cam]').forEach(b=>b.classList.toggle('tag-on', b.dataset.cam===camMode)); shot.classList.toggle('video', camMode==='video'); shot.title = camMode==='video'?'grabar':'tomar'; };
+  document.querySelectorAll('[data-cam]').forEach(b=>b.addEventListener('click', async ()=>{ if(camRecorder) return; camMode=b.dataset.cam; marcar(); if(puede) await startCamera(); }));
+  document.getElementById('cam-flip').addEventListener('click', async ()=>{ if(camRecorder) return; camFacing = camFacing==='user'?'environment':'user'; if(puede) await startCamera(); });
+  document.getElementById('cam-close').addEventListener('click', ()=>{ stopCamera(); closeOverlay(); });
+  document.getElementById('cam-file').addEventListener('change', async (e)=>{
+    const f=e.target.files && e.target.files[0]; if(!f) return;
+    const kind=/^video\//.test(f.type)?'video':'foto';
+    stopCamera(); await commitMedia(kind, f);
+  });
+  shot.addEventListener('click', async ()=>{
+    if(!camStream) { if(!(await startCamera())) return; }
+    if(camMode==='foto'){
+      const v=document.getElementById('cam-video');
+      const c=document.createElement('canvas'); c.width=v.videoWidth||1080; c.height=v.videoHeight||1080;
+      const g=c.getContext('2d');
+      if(camFacing==='user'){ g.translate(c.width,0); g.scale(-1,1); }
+      g.drawImage(v,0,0,c.width,c.height);
+      plunk(880,0.08);
+      const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.88));
+      stopCamera(); await commitMedia('foto', blob);
+      return;
+    }
+    // video: primer toque graba, segundo detiene (máximo 3 minutos)
+    if(camRecorder && camRecorder.state==='recording'){ camRecorder.stop(); return; }
+    const cands=['video/mp4;codecs=avc1','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];
+    const mime=(window.MediaRecorder && MediaRecorder.isTypeSupported) ? (cands.find(c=>MediaRecorder.isTypeSupported(c))||'') : '';
+    try{ camRecorder = mime ? new MediaRecorder(camStream,{mimeType:mime, videoBitsPerSecond:2500000}) : new MediaRecorder(camStream); }
+    catch(e){ showToast('Este navegador no puede grabar video aquí. Usa «galería».'); return; }
+    camChunks=[];
+    camRecorder.ondataavailable=ev=>{ if(ev.data && ev.data.size) camChunks.push(ev.data); };
+    camRecorder.onstop=async ()=>{
+      clearInterval(camTimer); document.getElementById('cam-rec').classList.remove('on'); shot.classList.remove('recording');
+      const blob=new Blob(camChunks,{type:(camRecorder && camRecorder.mimeType)||mime||'video/webm'});
+      camRecorder=null; stopCamera();
+      if(blob.size) await commitMedia('video', blob);
+    };
+    camRecorder.start(1000); camStart=Date.now(); shot.classList.add('recording');
+    const rec=document.getElementById('cam-rec'); rec.classList.add('on');
+    camTimer=setInterval(()=>{ const s=Math.floor((Date.now()-camStart)/1000); rec.textContent=`● REC ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; if(s>=CAM_MAX_SEG && camRecorder) camRecorder.stop(); }, 250);
+  });
+  marcar();
+  if(puede) startCamera(); else document.getElementById('cam-msg').textContent='Este navegador no da acceso a la cámara: elige una foto o video de tu galería.';
+}
+async function commitMedia(kind, blob){
+  const id=uid();
+  const msg={ id, type:kind, text:'', hasAudio:false, hasMedia:true, mediaKind:kind, createdAt:Date.now(), bounces:[], tags:[], title:'', transcript:'' };
+  await dbPut('media', {id, blob, kind});
+  await dbPut('messages', msg);
+  await addMediaCard(msg, {id, blob, kind});
+  if(!cardsVisible) setCardsVisible(true);
+  absorbAudioEffect();
+  const total=addResonancia(1);
+  pulsar.setResonancia(total);
+  refreshLists();
+  closeOverlay();
+  showToast(kind==='video' ? 'Tu video quedó orbitando el núcleo ✦' : 'Tu foto quedó orbitando el núcleo ✦');
+}
+
 document.getElementById('toggle-cards-btn').addEventListener('click', (e)=>{
   e.stopPropagation();
   setCardsVisible(!cardsVisible);
@@ -1740,6 +2131,9 @@ document.addEventListener('pointerdown', (e)=>{
 async function deleteMessageCompletely(id){
   await dbDelete('messages', id);
   try{ await dbDelete('audio', id); }catch(e){}
+  try{ await dbDelete('media', id); }catch(e){}
+  const midx=mediaCards.findIndex(sp=>sp.userData.msgId===id);
+  if(midx>=0){ const sp=mediaCards[midx]; pulsar.group.remove(sp); mediaCards.splice(midx,1); const mi=mediaCardMeshes.indexOf(sp); if(mi>=0) mediaCardMeshes.splice(mi,1); cardedMediaIds.delete(id); }
 
   const aidx=audioCards.findIndex(sp=>sp.userData.msgId===id);
   if(aidx>=0){
@@ -1897,6 +2291,7 @@ async function refreshLists(){
   let transitoCount=0, llegadosCount=0;
   syncTextCards();
   syncAudioCards();
+  syncMediaCards();
   renderPlaybackTagFilter();
   renderAudios();
   const tagDefs=getTagDefs();
@@ -1909,7 +2304,7 @@ async function refreshLists(){
       transitoCount++;
       const card=document.createElement('div');
       card.className='msg-card';
-      const preview=msg.text ? (msg.text.length>90?msg.text.slice(0,90)+'…':msg.text) : '(mensaje de voz)';
+      const preview=msg.text ? (msg.text.length>90?msg.text.slice(0,90)+'…':msg.text) : msg.hasMedia ? (msg.mediaKind==='video'?'(video)':'(foto)') : '(mensaje de voz)';
       const tagToggleHtml = (msg.text && tagDefs.length>0)
         ? '<div style="margin-bottom:6px;">'+tagDefs.map(t=>{
             const on=(msg.tags||[]).includes(t);
@@ -1918,7 +2313,7 @@ async function refreshLists(){
         : '';
       card.innerHTML=`
         <div class="m-top"><span>${new Date(msg.createdAt).toLocaleDateString('es-CL')}</span>
-        <span>${msg.hasAudio?'🎙️':''} ${msg.text?'✎':''}</span></div>
+        <span>${msg.hasAudio?'🎙️':''} ${msg.text?'✎':''} ${msg.hasMedia?(msg.mediaKind==='video'?'▣':'◎'):''}</span></div>
         <div class="m-preview">${preview}</div>
         ${tagToggleHtml}
       `;
@@ -1943,7 +2338,7 @@ async function refreshLists(){
       llegadosCount++;
       const card=document.createElement('div');
       card.className='msg-card';
-      const preview=msg.text ? (msg.text.length>90?msg.text.slice(0,90)+'…':msg.text) : '(mensaje de voz)';
+      const preview=msg.text ? (msg.text.length>90?msg.text.slice(0,90)+'…':msg.text) : msg.hasMedia ? (msg.mediaKind==='video'?'(video)':'(foto)') : '(mensaje de voz)';
       card.innerHTML=`
         <div class="m-top"><span>escrito el ${new Date(msg.createdAt).toLocaleDateString('es-CL')}</span></div>
         <div class="m-preview">${preview}</div>
@@ -2002,8 +2397,14 @@ async function openArrivedMessage(id){
     const rec=await dbGet('audio', id);
     if(rec) audioHtml=`<audio controls autoplay src="${URL.createObjectURL(rec.blob)}"></audio>`;
   }
+  let mediaHtml='';
+  if(msg.hasMedia){
+    const rec=await dbGet('media', id);
+    if(rec){ const u=URL.createObjectURL(rec.blob); mediaHtml = rec.kind==='video' ? `<video class="media-view" src="${u}" controls autoplay playsinline></video>` : `<img class="media-view" src="${u}" alt="">`; }
+  }
   showOverlay(`
     <div class="o-label">Mensaje del pasado · ${bounce.label}</div>
+    ${mediaHtml}
     <div class="o-body">${(msg.text||'').replace(/</g,'&lt;')}</div>
     ${audioHtml}
     <button class="btn-ghost" id="close-arrived">cerrar</button>
@@ -2260,6 +2661,7 @@ function animate(){
     pulsar.update(t, audioReactSource==='central' ? level : 0);
     updateTextCards(t);
     updateAudioCards(t, audioReactSource==='orb' ? level : 0);
+    updateMediaCards(t);
     reflection.material.opacity=0.16+Math.sin(t*0.9)*0.05;
     controls.update();
     if(useBloom && composer) composer.render(); else renderer.render(scene, camera);
@@ -2271,6 +2673,7 @@ animate();
 
 refreshLists();
 checkArrivals();
+BOVEDA.iniciar();
 </script>
 </body>
 </html>

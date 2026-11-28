@@ -362,6 +362,15 @@
             opacity: 1;
         }
     </style>
+
+<!-- app instalable (Android, tablet, PC): manifiesto propio + service worker común de los universos -->
+<link rel="manifest" href="apps/mundointerior.webmanifest">
+<meta name="theme-color" content="#05070a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mundo Interior">
+<link rel="apple-touch-icon" href="apps/iconos/mundointerior-192.png">
+<script src="apps/instalar.js" data-nombre="Mundo Interior" defer></script>
 </head>
 <body>
     <div id="webgl-container"></div>

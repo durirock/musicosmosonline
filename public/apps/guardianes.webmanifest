@@ -1,0 +1,37 @@
+{
+  "id": "/guardianes",
+  "name": "Guardianes · Killer Pendiente 2",
+  "short_name": "Guardianes",
+  "description": "Killer Pendiente 2: el juego.",
+  "start_url": "../guardianes2/index.html?app=1",
+  "scope": "../",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "any",
+  "background_color": "#05070a",
+  "theme_color": "#05070a",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "iconos/guardianes-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "iconos/guardianes-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "iconos/guardianes-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
