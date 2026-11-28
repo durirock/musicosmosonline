@@ -603,7 +603,7 @@
   function formTarea(t, base) {
     const nueva = !t; t = t || Object.assign({ priority: 'C' }, base || {});
     abrirHoja(`<h2>${nueva ? 'Nueva tarea' : 'Editar tarea'}</h2>
-      <label>Tarea<input id="f-nombre" value="${esc(t.name || '')}" required></label>
+      <label>Tarea<span class="con-voz"><input id="f-nombre" value="${esc(t.name || '')}" required>${Reconocer ? '<button type="button" id="f-voz" class="voz" aria-label="Dictar">●</button>' : ''}</span></label>
       <div class="fila"><label>Pv<input id="f-pv" type="number" min="0" inputmode="numeric" value="${esc(t.xp == null ? '' : t.xp)}"></label>
       <label>Duración (min)<input id="f-min" type="number" min="1" inputmode="numeric" value="${esc(t.time == null ? '' : t.time)}"></label></div>
       <label>Prioridad</label>
@@ -615,6 +615,19 @@
       const foco = !t.name ? '#f-nombre' : t.xp == null ? '#f-pv' : t.time == null ? '#f-min' : '#f-nombre';
       if (nueva) setTimeout(() => h.querySelector(foco).focus(), 50);
       h.querySelector('#f-cancelar').onclick = cerrarHoja;
+      const fv = h.querySelector('#f-voz');
+      if (fv) fv.onclick = () => {
+        const nom = h.querySelector('#f-nombre'); nom.value = '';
+        dictar(nom, () => {
+          const r = interpretar(nom.value);
+          nom.value = r.name || nom.value;
+          if (r.xp != null) h.querySelector('#f-pv').value = r.xp;
+          if (r.time != null) h.querySelector('#f-min').value = r.time;
+          if (r.priority) { const x = h.querySelector(`input[name=f-pri][value=${r.priority}]`); if (x) x.checked = true; }
+          if (r.weekly_goal) h.querySelector('#f-semanal').checked = true;
+          if (r.large) h.querySelector('#f-grande').checked = true;
+        }, fv);
+      };
       h.querySelector('#f-guardar').onclick = async () => {
         const nombre = h.querySelector('#f-nombre').value.trim(), pv = h.querySelector('#f-pv').value, min = h.querySelector('#f-min').value;
         if (!nombre || pv === '' || min === '') { h.querySelector('#f-error').textContent = 'Por favor, completa todos los campos antes de añadir la tarea.'; return; }
@@ -711,17 +724,147 @@
 
   // ── captura rápida: un solo intérprete (el mismo que usarán Telegram y la voz) ──
   // "llamar al dentista !A 15m 40pv #semanal #grande"
+  // Números dichos con palabras: «quince», «cuarenta y cinco», «veinticinco», «cien»
+  const UNID = { un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15,
+    dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19, veinte: 20, veintiuno: 21, veintiun: 21, veintidos: 22, veintitres: 23, veinticuatro: 24, veinticinco: 25,
+    veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29 };
+  const DEC = { treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80, noventa: 90 };
+  function numerosDichos(s) {
+    const sinTilde = (w) => w.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    return s.replace(/\b(cien|ciento|doscientos|trescientos|quinientos|[a-záéíóúñ]+)(?:\s+y\s+([a-záéíóúñ]+))?\b/gi, (m, a, b) => {
+      const A = sinTilde(a), B = b ? sinTilde(b) : '';
+      const grandes = { cien: 100, ciento: 100, doscientos: 200, trescientos: 300, quinientos: 500 };
+      if (grandes[A] != null && !b) return String(grandes[A]);
+      if (DEC[A] != null) return b && UNID[B] != null && UNID[B] < 10 ? String(DEC[A] + UNID[B]) : (b ? DEC[A] + ' y ' + b : String(DEC[A]));
+      if (UNID[A] != null && !b) return String(UNID[A]);
+      return m;
+    });
+  }
   function interpretar(txt) {
-    let s = ' ' + String(txt || '') + ' ';
+    let s = ' ' + String(txt || '').replace(/[,;]/g, ' ') + ' ';
     const r = {};
+    // lo hablado: «prioridad A», «pA», «media hora», «una hora», «40 puntos (de voluntad)», «objetivo semanal», «tarea grande»
+    s = s.replace(/\s(?:una|1)\s+hora\s+y\s+media(?=[\s.])/i, () => { r.time = 90; return ' '; });
+    s = s.replace(/\smedia\s+hora(?=[\s.])/i, () => { if (r.time == null) r.time = 30; return ' '; });
+    s = ' ' + numerosDichos(s) + ' ';
+    s = s.replace(/\s(\d{1,2})\s+horas?\s+y\s+media(?=[\s.])/i, (_, h) => { if (r.time == null) r.time = (+h) * 60 + 30; return ' '; });
+    s = s.replace(/\s(?:prioridad|prioritaria)\s+([abcABC])(?=[\s.])/i, (_, p) => { r.priority = p.toUpperCase(); return ' '; });
+    s = s.replace(/\s[pP]([ABC])(?=[\s.])/, (_, p) => { if (!r.priority) r.priority = p; return ' '; });
+    s = s.replace(/\s(\d{1,2})\s+horas?(?:\s+y\s+(\d{1,2})\s+minutos?)?(?=[\s.])/i, (_, h, m) => { if (r.time == null) r.time = (+h) * 60 + (+(m || 0)); return ' '; });
+    s = s.replace(/\suna\s+hora(?=[\s.])/i, () => { if (r.time == null) r.time = 60; return ' '; });
+    s = s.replace(/\s(\d{1,6})\s+puntos?(?:\s+de\s+voluntad)?(?=[\s.])/i, (_, p) => { r.xp = +p; return ' '; });
+    s = s.replace(/\sobjetivo\s+semanal(?=[\s.])/i, () => { r.weekly_goal = true; return ' '; });
+    s = s.replace(/\stareas?\s+grande(?=[\s.])/i, () => { r.large = true; return ' '; });
     s = s.replace(/\s!([abcABC])(?=\s)/, (_, p) => { r.priority = p.toUpperCase(); return ' '; });
     s = s.replace(/\s(\d{1,2})h(?:\s?(\d{1,2})m(?:in)?)?(?=\s)/i, (_, h, m) => { r.time = (+h) * 60 + (+(m || 0)); return ' '; });
     s = s.replace(/\s(\d{1,4})\s?(?:m|min|mins|minutos?)(?=\s)/i, (_, m) => { if (r.time == null) r.time = +m; return ' '; });
     s = s.replace(/\s(\d{1,6})\s?pv(?=\s)/i, (_, p) => { r.xp = +p; return ' '; });
     s = s.replace(/\s#semanal(?=\s)/i, () => { r.weekly_goal = true; return ' '; });
     s = s.replace(/\s#grande(?=\s)/i, () => { r.large = true; return ' '; });
-    r.name = s.replace(/\s+/g, ' ').trim();
+    r.name = s.replace(/\s+/g, ' ').replace(/^[\s.,:;-]+|[\s.,:;-]+$/g, '').trim();
+    if (r.name) r.name = r.name.charAt(0).toUpperCase() + r.name.slice(1);
     return r;
+  }
+
+  // ── Dictado (Chrome / Edge / Safari): se habla y la tarea se siembra sola si trae Pv y minutos ──
+  const Reconocer = window.SpeechRecognition || window.webkitSpeechRecognition;
+  function dictar(input, alTerminar, boton) {
+    if (!Reconocer) { avisar('Este navegador no permite dictar. Prueba Chrome.'); return null; }
+    const rec = new Reconocer();
+    rec.lang = 'es-CL'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    const previo = input.value; let final = '';
+    rec.onresult = (e) => {
+      let parcial = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) final += e.results[i][0].transcript; else parcial += e.results[i][0].transcript;
+      }
+      input.value = ((previo ? previo + ' ' : '') + final + parcial).trim();
+      input.dispatchEvent(new Event('input'));
+    };
+    rec.onerror = (e) => { if (e.error === 'not-allowed') avisar('Permite el micrófono para dictar'); else if (e.error !== 'no-speech' && e.error !== 'aborted') avisar('No te entendí: ' + e.error); };
+    rec.onend = () => { if (boton) boton.classList.remove('escuchando'); if (final.trim() && alTerminar) alTerminar(); };
+    if (boton) boton.classList.add('escuchando');
+    try { rec.start(); tic(); } catch (e) { if (boton) boton.classList.remove('escuchando'); return null; }
+    return rec;
+  }
+  // ── Órdenes de voz: «abre Musicosmos», «abre la botica», «ir al banco», «inicia ducharte» ──
+  // Si lo dicho no es una orden conocida, es una tarea nueva (así «abre la cuenta del banco» se anota, no navega).
+  const plano = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const DESTINOS = [
+    { a: ['ahora', 'inicio', 'el inicio', 'portada'], ir: () => irA('ahora') },
+    { a: ['campo', 'el campo', 'tareas', 'mis tareas', 'pendientes', 'mis pendientes'], ir: () => irA('campo') },
+    { a: ['ser', 'el ser', 'mi ser', 'perfil'], ir: () => irA('ser') },
+    { a: ['zazen', 'meditacion', 'meditar'], ir: () => { irA('ser'); setTimeout(() => { const z = document.querySelector('.zazen'); if (z) z.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 120); } },
+    { a: ['bitacora', 'la bitacora', 'diario', 'mi diario'], ir: () => irA('bitacora') },
+    { a: ['taller', 'el taller', 'herramientas'], ir: () => irA('taller') },
+    { a: ['botica', 'la botica', 'tienda'], ir: () => irA('botica') },
+    { a: ['banco', 'el banco', 'banco tagua tagua'], ir: () => irA('banco') },
+    { a: ['chat', 'el chat', 'red', 'mensajes', 'correo', 'correos'], ir: () => irA('red') },
+    { a: ['conexiones', 'universos', 'los universos', 'eneagrama', 'el eneagrama'], ir: () => abrirConexiones() },
+    { a: ['nueva tarea', 'una tarea nueva', 'formulario'], ir: () => formTarea(null) },
+  ];
+  const ALIAS_UNIVERSO = { musicosmos: ['musicosmos', 'musico cosmos', 'el cosmos'], sol: ['sol', 'el sol', 'sol de voluntad', 'el sol de voluntad', 'chamalnquimyst', 'durakinesis'],
+    mundointerior: ['mundo interior', 'el mundo interior'], planetafunk: ['planeta funk', 'funk', 'el planeta funk'], kairos: ['kairos', 'el tiempo', 'capsula'],
+    kalpa: ['kalpa', 'el tunel'], sagitario: ['sagitario', 'sagitario a', 'el agujero negro', 'agujero negro'], pikitipu: ['pikitipu', 'piki'],
+    guardianes: ['guardianes', 'los guardianes', 'el juego', 'killer pendiente 2', 'guardianes del umbral'] };
+  // El navegador bloquea ventanas que no nacen de un toque, y la voz termina segundos después del toque:
+  // por eso el universo se ofrece con un botón grande (un toque y se abre fuera de la app).
+  function ofrecerUniverso(u) {
+    abrirHoja(`<h2 style="color:${u.color}">✶ ${esc(u.nombre)}</h2><p class="sub">${esc(u.txt || '')}</p>
+      <div class="botones"><button class="primario" id="v-abrir">Abrir ${esc(u.nombre)} ↗</button><button id="v-no">Cancelar</button></div>`, (h) => {
+      h.querySelector('#v-abrir').onclick = () => { cerrarHoja(); irAUniverso(u); };
+      h.querySelector('#v-no').onclick = cerrarHoja;
+      setTimeout(() => h.querySelector('#v-abrir').focus(), 50);
+    });
+  }
+  let destinosListos = false;
+  function prepararDestinos() {          // ENEAGRAMA se declara más abajo: se suma al primer uso
+    if (destinosListos) return; destinosListos = true;
+    Object.values(ENEAGRAMA).forEach((u) => { if (u) DESTINOS.push({ a: ALIAS_UNIVERSO[u.id] || [plano(u.nombre)], ir: () => ofrecerUniverso(u) }); });
+  }
+  function buscarTarea(texto) {
+    const q = plano(texto).split(' ').filter((w) => w.length > 2);
+    let mejor = null, puntos = 0;
+    Object.values(st.tareas).forEach((t) => {
+      if (t.completed) return;
+      const n = plano(t.name).split(' ');
+      const hit = q.filter((w) => n.some((x) => x === w || (w.length > 4 && x.startsWith(w.slice(0, -1))))).length / Math.max(1, q.length);
+      if (hit > puntos) { puntos = hit; mejor = t; }
+    });
+    return puntos >= 0.6 ? mejor : null;
+  }
+  function ordenDeVoz(texto) {
+    prepararDestinos();
+    const t = plano(texto);
+    let m = /^(?:abre|abrir|abri|abreme|ir a|ir al|ve a|ve al|vamos a|vamos al|llevame a|llevame al|muestra|muestrame|entra a|entra al|entrar a)\s+(?:el |la |los |las |a la |a )?(.+)$/.exec(t);
+    if (m) {
+      const destino = m[1].trim();
+      const d = DESTINOS.find((x) => x.a.some((al) => plano(al) === destino || plano(al) === destino.replace(/^(el|la|los|las) /, '')));
+      if (d) { avisar('◈ ' + texto.trim()); d.ir(); return true; }
+      return false;
+    }
+    m = /^(?:inicia|iniciar|empieza|empezar|comienza|comenzar|arranca|arrancar)\s+(?:la tarea\s+|con\s+)?(.+)$/.exec(t);
+    if (m) {
+      const tarea = buscarTarea(m[1]);
+      if (tarea) { iniciarTarea(tarea, 'tarea'); avisar('◆ Iniciada: ' + tarea.name); return true; }
+      avisar('No encontré una tarea parecida a «' + m[1] + '»'); return true;
+    }
+    return false;
+  }
+  let dictando = null;
+  if (Reconocer) {
+    const bv = $('#cap-voz'); bv.hidden = false;
+    bv.title = 'Dicta una tarea («llamar al dentista, prioridad A, 15 minutos, 40 puntos») o una orden («abre Musicosmos», «abre la botica», «inicia ducharte»)';
+    bv.onclick = () => {
+      if (dictando) { dictando.stop(); dictando = null; return; }
+      $('#cap-texto').value = '';
+      dictando = dictar($('#cap-texto'), () => {
+        dictando = null;
+        const dicho = $('#cap-texto').value;
+        if (ordenDeVoz(dicho)) { $('#cap-texto').value = ''; vistaCaptura(); return; }
+        $('#f-captura').requestSubmit();
+      }, bv);
+    };
   }
   function vistaCaptura() {
     const v = $('#cap-texto').value.trim(); if (!v) { $('#cap-vista').innerHTML = ''; return; }
