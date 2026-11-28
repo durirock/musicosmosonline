@@ -339,6 +339,15 @@
         }
         </style>
     </style>
+
+<!-- app instalable (Android, tablet, PC): manifiesto propio + service worker común de los universos -->
+<link rel="manifest" href="apps/musicosmos.webmanifest">
+<meta name="theme-color" content="#05070a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Musicosmos">
+<link rel="apple-touch-icon" href="apps/iconos/musicosmos-192.png">
+<script src="apps/instalar.js" data-nombre="Musicosmos" defer></script>
 </head>
 <body>
     <div id="touch-controls" class="touch-controls-container">
@@ -15833,7 +15842,8 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
 ║   · Se recarga al entrar a cualquier nebulosa (púlsares, radios   ║
 ║     Tagua, púlsar en vivo): más rápido cuanto más al centro.      ║
 ║   · La gastan el teletransporte (según la distancia) y el         ║
-║     hipersalto (mientras se mantiene). Sin energía no hay salto.  ║
+║     hipersalto, solo mientras te mueves: quieto, con el hipersalto ║
+║     activo, no gasta. Sin energía no hay salto.                   ║
 ║                                                                  ║
 ║  ✦ VIAJE RÁPIDO (doble clic en el radar, invitaciones, panel de   ║
 ║    coordenadas): el avatar gira hacia el destino, acelera entre   ║
@@ -15853,7 +15863,7 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
   // (borde ≈ 1,5 %/s · núcleo ≈ 24 %/s: la tasa crece con el cuadrado de la profundidad)
   const PIX_ZONE = 1.15, PIX_MIN = 1.5, PIX_MAX = 24;
   const REST_RATE = 0.6, REST_SPEED = 20; // quieto: +0,6 %/s (0→100 en ~3 min); volando normal (~12 u/s) ≈ 40 % de eso
-  const HYPER_DRAIN = 3.5;                // %/s mientras dura el hipersalto (~28 s con la barra llena)
+  const HYPER_DRAIN = 1.4;                // %/s volando en hipersalto (~70 s de movimiento con la barra llena)
   const travelCost = d => Math.round(clamp(6 + d / 450, 6, 60));   // 1 k ≈ 8 % · 8 k ≈ 24 % · 25 k+ = 60 %
 
   // ═══ ENERGÍA ═════════════════════════════════════════════════════
@@ -16122,7 +16132,8 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
       EN.resting = !EN.charging && !W.on && !hyper && EN.val < 100 && EN.spd < REST_SPEED;
       if (EN.charging) EN.val = Math.min(100, EN.val + EN.rate * dt);
       else if (EN.resting) EN.val = Math.min(100, EN.val + REST_RATE * (1 - EN.spd / REST_SPEED) * dt);
-      if (typeof hyperspaceModeActive !== 'undefined' && hyperspaceModeActive) {
+      // el hipersalto solo gasta mientras el avatar se mueve; quieto (aunque esté activo) no consume
+      if (hyper && !W.on && EN.spd >= REST_SPEED) {
         EN.val = Math.max(0, EN.val - HYPER_DRAIN * dt);
         if (EN.val <= 0) { hyperOff(); deny(0, 'seguir en hipersalto'); }
       }

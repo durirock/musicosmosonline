@@ -748,7 +748,7 @@
   const UNIVERSOS_BASE = (window.KP_UNIVERSOS_BASE || '../').replace(/\/?$/, '/');   // los universos viven junto a kpweb (misma sesión)
   const ENEAGRAMA = {
     9: { id: 'musicosmos', nombre: 'Musicosmos', archivo: 'index.html', color: '#A87FFF', c2: '#3FD0FF', txt: 'El universo musical. El centro de todo.' },
-    1: null,
+    1: { id: 'guardianes', nombre: 'Guardianes', archivo: 'guardianes2/index.html', color: '#FF8A3D', c2: '#7A2BFF', txt: 'Killer Pendiente 2: el juego. Cazar voluntad en el umbral.' },
     2: { id: 'kairos', nombre: 'Kairós', archivo: 'tiempo.html', color: '#5AD1FF', c2: '#C8A2FF', txt: 'La cápsula del tiempo: hablarle a tu yo futuro.' },
     3: { id: 'planetafunk', nombre: 'Planeta Funk', archivo: 'aerocosmos.html', color: '#66FF99', c2: '#FFB347', txt: 'Vuelo libre sobre el núcleo funk.' },
     4: { id: 'kalpa', nombre: 'Kalpa', archivo: 'kalpa.html', color: '#FF6A5A', c2: '#38E1FF', txt: 'El túnel: dejarse llevar a la deriva.' },

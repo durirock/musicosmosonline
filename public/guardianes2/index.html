@@ -79,7 +79,15 @@ body {
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
-	</head>
+	
+<!-- app instalable (Android, tablet, PC): manifiesto propio + service worker común de los universos -->
+<link rel="manifest" href="../apps/guardianes.webmanifest">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Guardianes">
+<script src="../apps/instalar.js" data-nombre="Guardianes" defer></script>
+</head>
 	<body>
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.

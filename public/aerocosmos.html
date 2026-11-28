@@ -247,6 +247,15 @@
         .te-actions { margin-top: 14px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 10px; }
         @media (prefers-reduced-motion: reduce) { .animate-spin, .animate-pulse { animation: none !important; } }
     </style>
+
+<!-- app instalable (Android, tablet, PC): manifiesto propio + service worker común de los universos -->
+<link rel="manifest" href="apps/planetafunk.webmanifest">
+<meta name="theme-color" content="#05070a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planeta Funk">
+<link rel="apple-touch-icon" href="apps/iconos/planetafunk-192.png">
+<script src="apps/instalar.js" data-nombre="Planeta Funk" defer></script>
 </head>
 <body>
     <div id="loading">

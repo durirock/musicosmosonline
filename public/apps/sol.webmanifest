@@ -1,0 +1,37 @@
+{
+  "id": "/sol",
+  "name": "Sol de Voluntad · Chamalnquimyst",
+  "short_name": "Chamalnquimyst",
+  "description": "El Sol de Voluntad y todos los universos de Chamalnquimyst.",
+  "start_url": "../chamalnquimyst.html?app=1",
+  "scope": "../",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "any",
+  "background_color": "#05070a",
+  "theme_color": "#05070a",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "iconos/sol-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "iconos/sol-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "iconos/sol-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
