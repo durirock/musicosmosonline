@@ -16,7 +16,10 @@ service cloud.firestore {
       allow update: if dentro() && soloCambia(['pv', '_mod']) && request.resource.data.pv >= resource.data.pv;
 
       match /tareas/{id} {
-        allow read, write: if dentro() && yo() == nombre;
+        // leer: todos los aspectos (son de la misma persona) — así los universos dibujan el cinturón completo
+        // sin KP del PC. Con las Cuentas Chamalnquimyst esto pasa a ser "solo los aspectos de tu cuenta".
+        allow read: if dentro();
+        allow write: if dentro() && yo() == nombre;
         // objetivo semanal: marcarla completada también en los demás aspectos
         allow update: if dentro() && soloCambia(['completed', 'color', 'date_completed', '_mod']);
       }

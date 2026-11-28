@@ -6,6 +6,14 @@
 //   · leer la bolsa comprada en la Botica y consumir objetos (darle de comer a Pikitipu, usar un portal propio…)
 // Todo se registra en aspectos/{aspecto}/movimientos y avisa a los demás universos con un pulso.
 // Si no hay sesión en kpweb, cada función responde null y el universo sigue funcionando libre.
+//
+// Además (v2) los universos ven los pendientes aunque KP del PC esté apagado:
+//   · cinturon()            → mismo formato que /api/cinturon de KP (aspectos, pendientes, hechas hoy)
+//   · huevo()               → huevo mínimo con la forma del .cegg de KP (perfiles_usuarios…)
+//   · escucharPulsos(fn)    → TASK_COMPLETE y demás pulsos en vivo, como el WebSocket 8765
+//   · escucharCambios(fn)   → avisa cuando cambian tareas o aspectos (para releer)
+//   · crearTarea(t) / lanzar(id) → crea un pendiente del aspecto en sesión / enciende su timer en kpweb
+// Para no cargar Firebase en vano, solo se despierta si este navegador ya entró a kpweb.
 (function () {
   'use strict';
   if (window.KPNube) return;
@@ -23,10 +31,22 @@
     });
   }
 
+  // ¿Este navegador ya entró a kpweb? (kpweb deja la señal; si no, se mira si existe la base de sesión de Firebase)
+  const SENAL = 'kp-nube-sesion';
+  async function hayRastro() {
+    try { if (localStorage.getItem(SENAL)) return true; } catch (e) { }
+    if (window.firebase && firebase.apps && firebase.apps.length) return true;
+    try {
+      if (indexedDB.databases) return (await indexedDB.databases()).some((d) => d && d.name === 'firebaseLocalStorageDb');
+    } catch (e) { }
+    return false;
+  }
+
   let arranque = null;
   function iniciar() {
     if (arranque) return arranque;
     arranque = (async () => {
+      if (!(await hayRastro())) return null;
       if (!(window.firebase && firebase.firestore)) { for (const f of SDK) await cargarScript(BASE + f); }
       else if (!window.KP_FIREBASE) await cargarScript(BASE + 'kpweb/config.js');
       // la app por defecto: Firebase guarda la sesión por nombre de app, y kpweb usa la por defecto
@@ -106,5 +126,143 @@
     } catch (e) { console.warn('[KPNube] consumir', e.message); return null; }
   }
 
-  window.KPNube = { sesion, mu, gastar, bolsa, consumir };
+  // ══ v2 · los pendientes en los universos sin KP del PC ═══════════════════════════
+  const dos = (n) => (n < 10 ? '0' : '') + n;
+  const fechaKP = (d) => `${dos(d.getDate())}-${dos(d.getMonth() + 1)}-${d.getFullYear()}`;
+  function leerFecha(f) {                       // 'dd-mm-yyyy[ hh:mm[:ss]]' o ISO
+    if (!f) return null;
+    let m = /^(\d{1,2})-(\d{1,2})-(\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/.exec(f);
+    if (m) return new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+    m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(f);
+    if (m) return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+    return null;
+  }
+
+  // Tareas de un aspecto: en vivo si las reglas lo permiten; si no, la foto del huevo que kpweb guarda.
+  async function tareasDe(c, nombre) {
+    c.sinPermiso = c.sinPermiso || {};
+    if (!c.sinPermiso[nombre]) {
+      try {
+        const s = await c.db.collection('aspectos').doc(nombre).collection('tareas').get();
+        return s.docs.map((d) => Object.assign({ id: d.id }, d.data())).filter((t) => !t._borrada);
+      } catch (e) { c.sinPermiso[nombre] = true; }
+    }
+    try { const h = await c.db.collection('huevos').doc(nombre).get(); return (h.exists && h.data().tareas) || []; }
+    catch (e) { return []; }
+  }
+
+  async function leerTodo(c) {
+    const asps = await c.db.collection('aspectos').get();
+    const lista = asps.docs.filter((d) => d.id !== 'Dios').map((d) => ({ nombre: d.id, datos: d.data() || {} }));
+    await Promise.all(lista.map(async (a) => { a.tareas = await tareasDe(c, a.nombre); }));
+    return lista;
+  }
+
+  // Igual que /api/cinturon de KP 8.25+
+  async function cinturon() {
+    const c = await iniciar(); if (!c) return null;
+    try {
+      const hoy0 = new Date(); hoy0.setHours(0, 0, 0, 0);
+      const lista = await leerTodo(c);
+      const aspectos = lista.map((a) => {
+        const pendientes = [], hechas = [];
+        a.tareas.forEach((t) => {
+          if (!t || !t.name || t.is_reward) return;
+          const pr = ['A', 'B', 'C', 'R'].includes(t.priority) ? t.priority : 'C';
+          if (t.completed) { const f = leerFecha(t.date_completed); if (f && f >= hoy0) hechas.push({ name: t.name, priority: pr, date_completed: t.date_completed }); return; }
+          const add = leerFecha(t.date_added);
+          pendientes.push({ id: t.id, name: t.name, priority: pr, dias: add ? Math.max(0, Math.floor((Date.now() - add.getTime()) / 864e5)) : 0,
+            date_added: t.date_added || '', time: parseInt(t.time, 10) || 25, xp: parseInt(t.xp, 10) || 0, semanal: !!t.weekly_goal });
+        });
+        pendientes.sort((x, y) => ('ABCR'.indexOf(x.priority) - 'ABCR'.indexOf(y.priority)) || (y.dias - x.dias));
+        return { nombre: a.nombre, color: a.datos.color || '', pendientes, completadas_hoy: hechas };
+      });
+      return { ok: true, actual: c.aspecto, aspectos, fuente: 'nube', ts: new Date().toISOString() };
+    } catch (e) { console.warn('[KPNube] cinturon', e.message); return null; }
+  }
+
+  // Huevo mínimo con la forma del .cegg de KP: lo que leen Planeta Funk, el Sol y Sagitario A*
+  async function huevo() {
+    const c = await iniciar(); if (!c) return null;
+    try {
+      const lista = await leerTodo(c);
+      let ultimaDhana = null;
+      try {
+        const z = await c.db.collection('dhana').where('aspecto', '==', c.aspecto).get();
+        z.docs.forEach((d) => { const f = d.data().fecha; if (f && (!ultimaDhana || f > ultimaDhana)) ultimaDhana = f; });
+      } catch (e) { }
+      const perfiles = {};
+      lista.forEach((a) => {
+        const pend = a.tareas.filter((t) => !t.completed).length;
+        const pv = a.datos.pv || 0;
+        perfiles[a.nombre] = {
+          perfil_arquetipo: { nombre: a.nombre, color_hex: a.datos.color || '' },
+          metricas: { pv_total: pv, pv_canjeables: a.datos.pv_canjeables || 0, mu: a.datos.mu || 0 },
+          datos_cuantitativos: {
+            nivel_y_xp: { xp_total: pv, mu_disponibles: a.datos.mu || 0 },
+            estadisticas_tareas: { pendientes: pend, completadas: a.tareas.length - pend },
+            dhana: { ultima_sesion: a.nombre === c.aspecto ? ultimaDhana : null },
+          },
+          datos_cualitativos: { tareas_detalladas: a.tareas },
+        };
+      });
+      return { version: 'cegg-nube-1', origen: 'nube', generado: new Date().toISOString(), aspecto_en_sesion: c.aspecto,
+        perfil_global: { lista_usuarios: lista.map((a) => a.nombre),
+          estadisticas_globales: { total_pv_acumulado: lista.reduce((t, a) => t + (a.datos.pv || 0), 0) } },
+        perfiles_usuarios: perfiles };
+    } catch (e) { console.warn('[KPNube] huevo', e.message); return null; }
+  }
+
+  // Pulsos en vivo (el mismo mensaje que KP manda por el WebSocket 8765). Devuelve la función para dejar de oír.
+  async function escucharPulsos(fn) {
+    const c = await iniciar(); if (!c) return null;
+    const desde = ahora() - 20000;
+    return c.db.collection('pulsos').where('_mod', '>', desde).onSnapshot((s) => {
+      s.docChanges().forEach((ch) => {
+        if (ch.type !== 'added') return;
+        const m = ch.doc.data();
+        try { fn(Object.assign({}, m, { event_id: m.event_id || ch.doc.id, _fuente: 'nube' })); } catch (e) { console.warn('[KPNube] pulso', e); }
+      });
+    }, (e) => console.warn('[KPNube] pulsos', e.message));
+  }
+
+  // Aviso (agrupado) cuando cambia algo de los aspectos o las tareas del aspecto en sesión
+  async function escucharCambios(fn) {
+    const c = await iniciar(); if (!c) return null;
+    let t = null, primera = 2;
+    const avisar = () => { if (primera > 0) { primera--; return; } clearTimeout(t); t = setTimeout(() => { try { fn(); } catch (e) { } }, 600); };
+    const offs = [
+      c.db.collection('aspectos').onSnapshot(avisar, () => { }),
+      c.db.collection('aspectos').doc(c.aspecto).collection('tareas').onSnapshot(avisar, () => { }),
+    ];
+    return () => offs.forEach((f) => { try { f(); } catch (e) { } });
+  }
+
+  // Crear un pendiente del aspecto en sesión (mismo formato que kpweb). → {ok, id} · {ok:false, error} · null
+  async function crearTarea(t) {
+    const c = await iniciar(); if (!c) return null;
+    const asp = t.aspecto || c.aspecto;
+    if (asp !== c.aspecto) return { ok: false, error: 'Desde la nube solo puedes crear pendientes de ' + c.aspecto };
+    const id = uuid(), ms = ahora();
+    const tarea = { id, name: String(t.name || '').trim().slice(0, 140), xp: Math.max(1, parseInt(t.xp, 10) || 25),
+      time: Math.max(1, parseInt(t.time, 10) || 25), priority: ['A', 'B', 'C'].includes(t.priority) ? t.priority : 'B',
+      large: false, weekly_goal: false, completed: false, date_added: fechaKP(new Date()), subtasks: null,
+      origen: t.origen || 'universo', _mod: ms };
+    if (!tarea.name) return { ok: false, error: 'Falta el nombre' };
+    try {
+      await refAsp(c).collection('tareas').doc(id).set(tarea);
+      c.db.collection('pulsos').add({ type: 'TASK_CREATED', event_id: uuid(), user: c.aspecto, task_name: tarea.name, task_id: id,
+        priority: tarea.priority, timestamp: new Date().toISOString(), origen: tarea.origen, _mod: ahora() }).catch(() => { });
+      return { ok: true, id, tarea };
+    } catch (e) { return { ok: false, error: e.message }; }
+  }
+
+  // Encender el timer de una tarea: kpweb (en el dispositivo donde esté abierta) la toma y arranca
+  async function lanzar(id, origen) {
+    const c = await iniciar(); if (!c) return null;
+    try { await refAsp(c).collection('tareas').doc(String(id)).update({ iniciar: { ms: ahora(), origen: origen || 'universo' }, _mod: ahora() }); return { ok: true }; }
+    catch (e) { return { ok: false, error: e.message }; }
+  }
+
+  window.KPNube = { sesion, mu, gastar, bolsa, consumir, cinturon, huevo, escucharPulsos, escucharCambios, crearTarea, lanzar, hayRastro };
 })();

@@ -277,10 +277,11 @@
     let primera = true;
     auth.onAuthStateChanged(async (u) => {
       const alAbrir = primera; primera = false;
-      if (!u) { salirDeApp(); mostrarFormulario(); return; }
+      if (!u) { try { localStorage.removeItem('kp-nube-sesion'); } catch (e) { } salirDeApp(); mostrarFormulario(); return; }
       try {
         const tok = await u.getIdTokenResult(true);
         const asp = tok.claims && tok.claims.aspecto;
+        if (asp) { try { localStorage.setItem('kp-nube-sesion', asp); } catch (e) { } }   // los universos (kp-nube.js) saben que hay sesión
         if (!asp) { $('#e-error').textContent = 'Esta cuenta no está ligada a un aspecto. Créala con: python kp_nube.py crear-cuenta'; auth.signOut(); return; }
         if (alAbrir && !entradaExplicita) { ofrecerContinuar(asp); return; }
         entrarApp(asp);

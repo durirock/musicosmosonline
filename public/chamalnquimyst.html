@@ -686,6 +686,7 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
 ════════════════════════════════════════════════ -->
 <!-- ── PORTAL ── el Sol es el mapa: velos al entrar a cada mundo, sin astrolabio propio -->
 <script src="portal.js" data-mundo="sol" data-astrolabio="no"></script>
+<script src="kp-nube.js"></script>
 <script type="importmap">
 {
   "imports": {
@@ -2834,7 +2835,15 @@ async function pullEgg(refresh) {
     if (!window._kpLive) { window._kpLive = true; startEventPoll(); }
     setDot('● KP vivo');
     return true;
-  } catch (_) { return false; }
+  } catch (_) {
+    // KP del PC apagado: el huevo viene de la nube (si este navegador entró a kpweb)
+    const egg = window.KPNube ? await KPNube.huevo().catch(() => null) : null;
+    if (!egg || !egg.perfiles_usuarios) return false;
+    window._ACTIVATE?.(egg, { refresh: refresh || !!window._CEGG });
+    window._kpNube = true;
+    setDot('☁ KP en la nube');
+    return true;
+  }
 }
 function scheduleEgg(ms = 1600) { clearTimeout(_eggTimer); _eggTimer = setTimeout(() => pullEgg(true), ms); }
 
@@ -2855,7 +2864,7 @@ function onKpEvent(d) {
     case 'tarea_completada': {
       window.triggerFlash?.(d.user || d.usuario || '');
       setDot('⚡ ' + (d.task_name ? d.task_name.slice(0, 28) : 'tarea completada') + (d.pv ? ` · +${d.pv} Pv` : ''));
-      setTimeout(() => setDot(window._kpLive ? '● KP vivo' : '● cegg live'), 3500);
+      setTimeout(() => setDot(window._kpLive ? '● KP vivo' : window._kpNube ? '☁ KP en la nube' : '● cegg live'), 3500);
       scheduleEgg(); break;
     }
     case 'TASK_CREATED': case 'COMPRA': case 'DHANA': case 'FEED':
@@ -2906,6 +2915,11 @@ async function loadPublic() {
 (async function bootKP() {
   if (!window._moduleReady) await new Promise(r => window.addEventListener('universo-listo', r, { once: true }));
   connectWS();
+  // pulsos y cambios desde la nube (completar en kpweb, en Google o en otro PC)
+  if (window.KPNube) {
+    KPNube.escucharPulsos((d) => { if (!_wsOk) onKpEvent(d); });
+    KPNube.escucharCambios(() => { if (!window._kpLive) scheduleEgg(); });
+  }
   const ok = await pullEgg(false);
   if (!ok) {
     setDot('🥚 carga manual');

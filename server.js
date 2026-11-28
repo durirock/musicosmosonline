@@ -86,6 +86,16 @@ function servirPublico(req, res) {
         res.writeHead(404); res.end("Ruta desconocida en el Musicosmos."); return;
     }
     fs.stat(archivo, (err, st) => {
+        // una carpeta (p. ej. /kpweb): se sirve su index.html; sin la barra final se redirige para que las rutas relativas funcionen
+        if (!err && st.isDirectory()) {
+            if (!ruta.endsWith('/')) { res.writeHead(301, { 'Location': ruta + '/' + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '') }); res.end(); return; }
+            const indice = path.join(archivo, 'index.html');
+            return fs.stat(indice, (e2, st2) => {
+                if (e2 || !st2.isFile()) { res.writeHead(404); res.end("Ruta desconocida en el Musicosmos."); return; }
+                res.writeHead(200, { 'Content-Type': TIPOS['.html'], 'Content-Length': st2.size });
+                fs.createReadStream(indice).pipe(res);
+            });
+        }
         if (err || !st.isFile()) { res.writeHead(404); res.end("Ruta desconocida en el Musicosmos."); return; }
         res.writeHead(200, {
             'Content-Type': TIPOS[path.extname(archivo).toLowerCase()] || 'application/octet-stream',
