@@ -1,0 +1,36 @@
+{
+  "id": "/micelator",
+  "name": "Micelator · Mapas micelares",
+  "short_name": "Micelator",
+  "description": "Mapas mentales micelares: cada idea un nodo, cada nodo una misión para Killer Pendiente.",
+  "start_url": "../micelator.html?app=1",
+  "scope": "../",
+  "display": "standalone",
+  "display_override": [
+    "standalone"
+  ],
+  "orientation": "any",
+  "background_color": "#05070a",
+  "theme_color": "#05070a",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "iconos/micelator-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "iconos/micelator-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "iconos/micelator-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
