@@ -1493,6 +1493,7 @@ let blackHoleMesh = null; window._bhFlare = 0;
    su luna lleva a kpweb, la app en el navegador. Brilla, deja estela y tiene
    un área de toque grande e invisible: se acierta en cualquier punto de su órbita. */
 const KPWEB_URL = 'kpweb/';
+window.KPWEB_URL = KPWEB_URL;      // el panel del planeta (otro script) también lo usa
 let sateliteKP = null;
 function crearSateliteKP(pivot, planeta, p) {
   const g = new THREE.Group();
@@ -1528,9 +1529,21 @@ function moverSateliteKP(t, dt) {
   s.halo.scale.setScalar(4.2 * Math.sqrt(lejos) * 1.3 * (encima ? 1.45 : 1) * (1 + Math.sin(t * 2.2) * 0.08));
 }
 function irAKpweb() { window.open(KPWEB_URL, '_blank', 'noopener'); }
+/* El área de toque del satélite es generosa y a veces pasa por delante del planeta: si el puntero
+   toca ambos, gana el que está más cerca en la pantalla (así un clic al planeta abre su panel). */
+function preferirCercano(hits, ev) {
+  if (!hits.length || hits[0].object.userData.type !== 'satelite') return hits;
+  const otro = hits.find((h) => h.object.userData.type !== 'satelite');
+  if (!otro) return hits;
+  const enPantalla = (o) => { const v = new THREE.Vector3(); o.getWorldPosition(v); v.project(camera); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; };
+  const a = enPantalla(hits[0].object), b = enPantalla(otro.object);
+  const dSat = Math.hypot(ev.clientX - a.x, ev.clientY - a.y), dOtro = Math.hypot(ev.clientX - b.x, ev.clientY - b.y);
+  return dOtro < dSat ? [otro].concat(hits.filter((h) => h !== otro)) : hits;
+}
 window._satKpEnPantalla = () => {             // (diagnóstico) dónde está el satélite en la pantalla
-  if (!sateliteKP) return null; const v = new THREE.Vector3(); sateliteKP.toque.getWorldPosition(v); v.project(camera);
-  return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight };
+  if (!sateliteKP) return null; const v = new THREE.Vector3(), w = new THREE.Vector3(); sateliteKP.toque.getWorldPosition(v); v.project(camera);
+  sateliteKP.planeta.getWorldPosition(w); w.project(camera);
+  return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, px: (w.x + 1) / 2 * innerWidth, py: (1 - w.y) / 2 * innerHeight };
 };
 
 PLANETS.forEach((p, i) => {
@@ -1804,7 +1817,7 @@ window.addEventListener('mousemove', e => {
   const targets = [coreMesh, ...planetMeshes, ...swfHitMeshes.filter(m => m.userData.cerca), ...aspectInner.map(a=>a.mesh)];
   if (sateliteKP) targets.push(sateliteKP.toque);
   if(muMesh) targets.push(muMesh);
-  const hits = ray.intersectObjects(targets, false);
+  const hits = preferirCercano(ray.intersectObjects(targets, false), e);
 
   if (hits.length) {
     const obj = hits[0].object;
@@ -1878,7 +1891,7 @@ window.addEventListener('click', e => {
   const targets = [coreMesh, ...planetMeshes, ...swfHitMeshes.filter(m => m.userData.cerca), ...aspectInner.map(a=>a.mesh)];
   if (sateliteKP) targets.push(sateliteKP.toque);
   if(muMesh) targets.push(muMesh);
-  const hits = ray.intersectObjects(targets, false);
+  const hits = preferirCercano(ray.intersectObjects(targets, false), e);
   const now  = Date.now();
 
   if (_dockedSwfEntry && !_diveAnim) {
@@ -2850,7 +2863,7 @@ window.openPP = function(pd) {
     </div>`;
     html += `<div class="pp-section" style="padding:15px; display:flex; gap:10px; flex-wrap:wrap;">
       <a href="${pd.url}" onclick="event.preventDefault(); window.navigateToUniverse(window._currentPD)" class="pp-enter-btn" style="flex:1; border-color:${colHex}44">◈ Entrar Universo</a>
-      ${pd.isKP ? `<a href="${KPWEB_URL}" target="_blank" rel="noopener" class="pp-enter-btn" style="flex:1; border-color:#7FFFD066; color:#7FFFD0">◈ kpweb ↗</a>` : ''}
+      ${pd.isKP ? `<a href="${window.KPWEB_URL || 'kpweb/'}" target="_blank" rel="noopener" class="pp-enter-btn" style="flex:1; border-color:#7FFFD066; color:#7FFFD0">◈ kpweb ↗</a>` : ''}
       <a href="${pd.blogUrl || 'https://durirock.github.io/blog'}" target="_blank" class="pp-enter-btn" style="flex:1; border-color:rgba(255,255,255,.1)">📖 Blog</a>
     </div>`;
   } else {
