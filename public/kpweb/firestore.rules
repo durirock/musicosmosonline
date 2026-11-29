@@ -104,5 +104,25 @@ service cloud.firestore {
       allow update: if dentro() && soloCambia(['semillas', 'palabras', '_mod'])
                     && request.resource.data.semillas >= resource.data.get('semillas', 0);
     }
+
+    // ── La Comunidad · Libro de visitas (chamalnquimyst.com/comunidad) ──
+    // Público: cualquiera lo lee y firma SIN cuenta. Nadie edita ni borra desde la web:
+    // moderas en la consola (borrar el documento, o poner oculto = true).
+    function huellaValida(d, max) {
+      return d.keys().hasOnly(['nombre', 'lugar', 'mensaje', 'fecha', 'oculto'])
+        && d.keys().hasAll(['nombre', 'mensaje', 'fecha', 'oculto'])
+        && d.nombre is string && d.nombre.size() > 0 && d.nombre.size() <= 40
+        && (!('lugar' in d) || (d.lugar is string && d.lugar.size() <= 40))
+        && d.mensaje is string && d.mensaje.size() > 0 && d.mensaje.size() <= max
+        && d.fecha == request.time && d.oculto == false;
+    }
+    match /libro_visitas/{id} {
+      allow read: if true;
+      allow create: if huellaValida(request.resource.data, 1200);
+      match /respuestas/{rid} {
+        allow read: if true;
+        allow create: if huellaValida(request.resource.data, 800);
+      }
+    }
   }
 }
