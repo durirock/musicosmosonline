@@ -13,6 +13,7 @@
 //   · escucharPulsos(fn)    → TASK_COMPLETE y demás pulsos en vivo, como el WebSocket 8765
 //   · escucharCambios(fn)   → avisa cuando cambian tareas o aspectos (para releer)
 //   · crearTarea(t) / lanzar(id) → crea un pendiente del aspecto en sesión / enciende su timer en kpweb
+//   · contexto()            → {db, aspecto, FV} para universos con lógica propia (Killer Pendiente 2)
 // Para no cargar Firebase en vano, solo se despierta si este navegador ya entró a kpweb.
 (function () {
   'use strict';
@@ -265,5 +266,8 @@
     catch (e) { return { ok: false, error: e.message }; }
   }
 
-  window.KPNube = { sesion, mu, gastar, bolsa, consumir, cinturon, huevo, escucharPulsos, escucharCambios, crearTarea, lanzar, hayRastro };
+  // v3 · acceso directo para universos con lógica propia (Killer Pendiente 2): {db, aspecto, FV} · null sin sesión
+  async function contexto() { return await iniciar(); }
+
+  window.KPNube = { sesion, mu, gastar, bolsa, consumir, cinturon, huevo, escucharPulsos, escucharCambios, crearTarea, lanzar, hayRastro, contexto };
 })();
