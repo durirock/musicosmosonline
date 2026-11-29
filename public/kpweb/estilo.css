@@ -270,6 +270,12 @@ main { max-width: 620px; margin: 0 auto; padding: 16px; }
 .eneagrama.con-eleccion .en-linea:not(.viva) { opacity: .35; }
 .en-linea.viva { stroke: var(--sel); stroke-width: 2.2; opacity: 1; }
 .en-flujo.viva { stroke: #fff; opacity: .8; }
+/* Micelator en el centro: hifas finas que tocan los nueve puntos */
+.en-hifa { stroke: color-mix(in srgb, #FFD75A 45%, transparent); stroke-width: .8; stroke-dasharray: 1 5; opacity: .35; transition: opacity .4s, stroke .4s; }
+.eneagrama.encendido .en-hifa { opacity: .6; animation: en-flujo 14s linear infinite reverse; }
+.eneagrama.con-eleccion .en-hifa:not(.viva) { opacity: .12; }
+.en-hifa.viva { stroke: #FFD75A; stroke-width: 1.4; opacity: .9; }
+.en-centro .en-nombre { font-size: 12.5px; letter-spacing: .06em; }
 .en-nodo { cursor: pointer; outline: none; transition: opacity .4s, filter .4s; }
 /* apagados: sin conexión con la nube */
 .eneagrama:not(.encendido) .en-nodo { filter: grayscale(.85) brightness(.75); }

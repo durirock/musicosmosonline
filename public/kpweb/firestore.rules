@@ -22,6 +22,10 @@ service cloud.firestore {
         allow write: if dentro() && yo() == nombre;
         // objetivo semanal: marcarla completada también en los demás aspectos
         allow update: if dentro() && soloCambia(['completed', 'color', 'date_completed', '_mod']);
+        // orden de inicio desde cualquier universo o aspecto («inicia esta tarea»): solo el campo iniciar
+        allow update: if dentro() && soloCambia(['iniciar', '_mod']);
+        // un universo abierto con un aspecto puede sembrar un pendiente nuevo en otro (queda firmado en «de»)
+        allow create: if dentro() && request.resource.data.de == yo() && request.resource.data.completed == false;
       }
       match /inventario/{id} {                // bolsa de la Botica: solo su aspecto
         allow read, write: if dentro() && yo() == nombre;

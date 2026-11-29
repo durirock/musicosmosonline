@@ -242,25 +242,26 @@
   async function crearTarea(t) {
     const c = await iniciar(); if (!c) return null;
     const asp = t.aspecto || c.aspecto;
-    if (asp !== c.aspecto) return { ok: false, error: 'Desde la nube solo puedes crear pendientes de ' + c.aspecto };
     const id = uuid(), ms = ahora();
     const tarea = { id, name: String(t.name || '').trim().slice(0, 140), xp: Math.max(1, parseInt(t.xp, 10) || 25),
       time: Math.max(1, parseInt(t.time, 10) || 25), priority: ['A', 'B', 'C'].includes(t.priority) ? t.priority : 'B',
       large: false, weekly_goal: false, completed: false, date_added: fechaKP(new Date()), subtasks: null,
       origen: t.origen || 'universo', _mod: ms };
+    if (asp !== c.aspecto) tarea.de = c.aspecto;          // sembrada desde otro aspecto (las reglas lo exigen)
     if (!tarea.name) return { ok: false, error: 'Falta el nombre' };
     try {
-      await refAsp(c).collection('tareas').doc(id).set(tarea);
-      c.db.collection('pulsos').add({ type: 'TASK_CREATED', event_id: uuid(), user: c.aspecto, task_name: tarea.name, task_id: id,
+      await c.db.collection('aspectos').doc(asp).collection('tareas').doc(id).set(tarea);
+      c.db.collection('pulsos').add({ type: 'TASK_CREATED', event_id: uuid(), user: asp, task_name: tarea.name, task_id: id,
         priority: tarea.priority, timestamp: new Date().toISOString(), origen: tarea.origen, _mod: ahora() }).catch(() => { });
       return { ok: true, id, tarea };
     } catch (e) { return { ok: false, error: e.message }; }
   }
 
-  // Encender el timer de una tarea: kpweb (en el dispositivo donde esté abierta) la toma y arranca
-  async function lanzar(id, origen) {
+  // Encender el timer de una tarea: kpweb (en el dispositivo donde esté abierta) la toma y arranca.
+  // Si la tarea es de otro aspecto, kpweb se cambia sola a ese aspecto (si ya entró antes en este dispositivo).
+  async function lanzar(id, origen, aspecto) {
     const c = await iniciar(); if (!c) return null;
-    try { await refAsp(c).collection('tareas').doc(String(id)).update({ iniciar: { ms: ahora(), origen: origen || 'universo' }, _mod: ahora() }); return { ok: true }; }
+    try { await c.db.collection('aspectos').doc(aspecto || c.aspecto).collection('tareas').doc(String(id)).update({ iniciar: { ms: ahora(), origen: origen || 'universo' }, _mod: ahora() }); return { ok: true }; }
     catch (e) { return { ok: false, error: e.message }; }
   }
 

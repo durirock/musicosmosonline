@@ -282,6 +282,8 @@
         const tok = await u.getIdTokenResult(true);
         const asp = tok.claims && tok.claims.aspecto;
         if (asp) { try { localStorage.setItem('kp-nube-sesion', asp); } catch (e) { } }   // los universos (kp-nube.js) saben que hay sesión
+        if (asp) guardarEnLlavero(asp, u);
+        if (asp && cambioPendiente === asp) { cambioPendiente = null; entradaExplicita = true; }
         if (!asp) { $('#e-error').textContent = 'Esta cuenta no está ligada a un aspecto. Créala con: python kp_nube.py crear-cuenta'; auth.signOut(); return; }
         if (alAbrir && !entradaExplicita) { ofrecerContinuar(asp); return; }
         entrarApp(asp);
@@ -289,6 +291,37 @@
     });
   }
   let entradaExplicita = false;
+
+  // ── Llavero: los aspectos que ya entraron en este dispositivo ──────────────
+  // Firebase guarda cada sesión por nombre de app. Copiamos la sesión del aspecto a una app «kp-llave-<aspecto>»
+  // (sin guardar ninguna contraseña) y, para cambiar, la devolvemos a la app principal con updateCurrentUser.
+  // Así un universo puede decir «inicia esta tarea de Ralok» y kpweb se cambia sola a Ralok y enciende el timer.
+  let cambioPendiente = null;
+  const leerLlavero = () => { try { return JSON.parse(localStorage.getItem('kp-llavero') || '[]'); } catch (e) { return []; } };
+  const escribirLlavero = (l) => { try { localStorage.setItem('kp-llavero', JSON.stringify([...new Set(l)])); } catch (e) { } };
+  const nombreLlave = (a) => 'kp-llave-' + String(a).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  function appLlave(a) { return firebase.apps.find((x) => x.name === nombreLlave(a)) || firebase.initializeApp(window.KP_FIREBASE, nombreLlave(a)); }
+  function usuarioDeLlave(a) {
+    const au = appLlave(a).auth();
+    return new Promise((ok) => { const off = au.onAuthStateChanged((u) => { off(); ok(u); }); setTimeout(() => ok(au.currentUser), 4000); });
+  }
+  async function guardarEnLlavero(asp, u) {
+    try {
+      const au = appLlave(asp).auth();
+      if (!au.currentUser || au.currentUser.uid !== u.uid) await au.updateCurrentUser(u);
+      escribirLlavero(leerLlavero().concat(asp));
+    } catch (e) { console.warn('[KP] llavero', e.message); }
+  }
+  // → true si el cambio se hizo; false si ese aspecto nunca entró en este dispositivo
+  async function cambiarA(asp) {
+    if (asp === yo) return true;
+    if (!leerLlavero().includes(asp)) return false;
+    const u = await usuarioDeLlave(asp);
+    if (!u) { escribirLlavero(leerLlavero().filter((x) => x !== asp)); return false; }
+    cambioPendiente = asp; salirDeApp();
+    try { await auth.updateCurrentUser(u); return true; }
+    catch (e) { cambioPendiente = null; console.warn('[KP] cambiar', e.message); return false; }
+  }
   // Gmail base: el de config.js o, si no está, el que este navegador aprendió en la primera entrada con correo completo
   function correoBase() {
     const c = (window.KP_CORREO_BASE || '').trim();
@@ -328,6 +361,7 @@
   };
   function salirDeApp() {
     st.desuscribir.forEach((f) => { try { f(); } catch (e) { } }); st.desuscribir = [];
+    Object.values(ordenesAjenas).forEach((f) => { try { f(); } catch (e) { } }); ordenesAjenas = {};
     yo = null; $('#v-app').classList.remove('activa'); $('#v-entrada').classList.add('activa');
   }
   const mapa = (s) => { const m = {}; s.docs.forEach((d) => { m[d.id] = d.data(); }); return m; };
@@ -342,6 +376,7 @@
     }, () => { st.nubeViva = false; encenderEneagramas(); }));
     oir(db.collection('aspectos'), (s) => {
       st.aspectos = {}; s.docs.forEach((d) => { st.aspectos[d.id] = d.data(); });
+      escucharOrdenesAjenas();
       document.documentElement.style.setProperty('--asp', colorDe(yo));
       pintarCabecera(); pintarSer(); pintarSalas(); pintarChat(); pintarAhora(); pintarBanco(); pintarBotica(); guardarHuevoLuego();
     });
@@ -439,9 +474,21 @@
   }
   $('#b-cambiar').onclick = async () => {
     if (timer) { avisar('Cierra el timer antes de cambiar de aspecto'); return; }
+    const otros = leerLlavero().filter((a) => a !== yo);
+    if (otros.length) {
+      const v = await opcionesHoja('Cambiar de aspecto', 'Los que ya entraron en este dispositivo cambian sin contraseña.',
+        otros.map((a) => ({ t: a, v: a, pri: 1 })).concat([{ t: 'Otro aspecto…', v: '__otro' }]));
+      if (v === undefined) return;
+      if (v !== '__otro') { if (await cambiarA(v)) avisar('◈ Ahora eres ' + v); else avisar('Esa sesión venció: entra de nuevo con ' + v); return; }
+    }
     entradaExplicita = true; await auth.signOut(); mostrarFormulario(); setTimeout(() => $('#e-correo').focus(), 50);
   };
-  $('#b-salir').onclick = async () => { if (await opcionesHoja('Cerrar sesión', '¿Salir de ' + yo + '?', [{ t: 'Salir', v: 1, pri: 1 }, { t: 'Quedarme', v: 0 }])) auth.signOut(); };
+  $('#b-salir').onclick = async () => { if (await opcionesHoja('Cerrar sesión', '¿Salir de ' + yo + '?', [{ t: 'Salir', v: 1, pri: 1 }, { t: 'Quedarme', v: 0 }])) {
+    const a = yo;   // cerrar sesión también la saca del llavero de este dispositivo
+    escribirLlavero(leerLlavero().filter((x) => x !== a));
+    try { await appLlave(a).auth().signOut(); } catch (e) { }
+    auth.signOut();
+  } };
 
   // Sol de la Voluntad: el núcleo crece con el nivel, el halo marca el avance, cada rayo es una tarea cerrada hoy.
   const sol = $('#sol'), solc = sol.getContext('2d');
@@ -810,7 +857,7 @@
     { a: ['nueva tarea', 'una tarea nueva', 'formulario'], ir: () => formTarea(null) },
   ];
   const ALIAS_UNIVERSO = { musicosmos: ['musicosmos', 'musico cosmos', 'el cosmos'], sol: ['sol', 'el sol', 'sol de voluntad', 'el sol de voluntad', 'chamalnquimyst', 'durakinesis'],
-    mundointerior: ['mundo interior', 'el mundo interior'], planetafunk: ['planeta funk', 'funk', 'el planeta funk'], kairos: ['kairos', 'el tiempo', 'capsula'],
+    mundointerior: ['mundo interior', 'el mundo interior'], micelator: ['micelator', 'el micelio', 'micelio', 'mapas', 'mapa mental', 'mis mapas'], planetafunk: ['planeta funk', 'funk', 'el planeta funk'], kairos: ['kairos', 'el tiempo', 'capsula'],
     kalpa: ['kalpa', 'el tunel'], sagitario: ['sagitario', 'sagitario a', 'el agujero negro', 'agujero negro'], pikitipu: ['pikitipu', 'piki'],
     guardianes: ['guardianes', 'los guardianes', 'el juego', 'killer pendiente 2', 'guardianes del umbral'] };
   // El navegador bloquea ventanas que no nacen de un toque, y la voz termina segundos después del toque:
@@ -896,6 +943,8 @@
   // Killer Pendiente sigue funcionando detrás (el timer, el chat, todo).
   const UNIVERSOS_BASE = (window.KP_UNIVERSOS_BASE || '../').replace(/\/?$/, '/');   // los universos viven junto a kpweb (misma sesión)
   const ENEAGRAMA = {
+    // 0 = el centro: Micelator, el micelio que une los nueve puntos (cada idea, una misión)
+    0: { id: 'micelator', nombre: 'Micelator', archivo: 'micelator.html', color: '#FFD75A', c2: '#5CFFA0', txt: 'El micelio del centro: mapas de ideas donde cada nodo puede volverse misión.' },
     9: { id: 'musicosmos', nombre: 'Musicosmos', archivo: 'index.html', color: '#A87FFF', c2: '#3FD0FF', txt: 'El universo musical. El centro de todo.' },
     1: { id: 'guardianes', nombre: 'Guardianes', archivo: 'guardianes2/index.html', color: '#FF8A3D', c2: '#7A2BFF', txt: 'Killer Pendiente 2: el juego. Cazar voluntad en el umbral.' },
     2: { id: 'kairos', nombre: 'Kairós', archivo: 'tiempo.html', color: '#5AD1FF', c2: '#C8A2FF', txt: 'La cápsula del tiempo: hablarle a tu yo futuro.' },
@@ -940,9 +989,21 @@
         <text class="en-num" x="${nx}" y="${ny + 4}">${n}</text>
         <text class="en-nombre" x="${lx}" y="${ly + 5}" text-anchor="${ancla}">${esc(u.nombre)}</text></g>`);
     }
+    // el centro: Micelator, con hifas finas hacia cada punto
+    const m = ENEAGRAMA[0];
+    const hifas = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => { const [x, y] = puntoEnea(n, R - 24);
+      return `<line class="en-hifa" data-a="0" data-b="${n}" x1="200" y1="200" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`; }).join('');
+    if (m) {
+      grads.push(`<radialGradient id="eg0" cx="40%" cy="36%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".4" stop-color="${m.color}"/><stop offset="1" stop-color="${m.c2}"/></radialGradient>`);
+      nodos.push(`<g class="en-nodo en-centro" data-n="0" tabindex="0" role="button" aria-label="${esc(m.nombre)}" style="--c:${m.color};--d:0s">
+        <circle class="en-halo" cx="200" cy="200" r="27" fill="${m.color}"/>
+        <circle class="en-anillo" cx="200" cy="200" r="24"/>
+        <circle class="en-bola" cx="200" cy="200" r="17" fill="url(#eg0)"/>
+        <text class="en-nombre" x="200" y="244" text-anchor="middle">${esc(m.nombre)}</text></g>`);
+    }
     return `<svg class="eneagrama" viewBox="-70 -20 540 440" role="group" aria-label="Eneagrama de los universos">
         <defs>${grads.join('')}</defs>
-        <circle class="en-circulo" cx="200" cy="200" r="${R}"/>${lineas}${nodos.join('')}</svg>`;
+        <circle class="en-circulo" cx="200" cy="200" r="${R}"/>${hifas}${lineas}${nodos.join('')}</svg>`;
   }
   function montarEneagrama(cont) {
     cont.innerHTML = `<div class="en-estado" aria-live="polite"></div>${svgEneagrama()}
@@ -952,12 +1013,13 @@
     const elegir = (n) => {
       sel = n; const u = ENEAGRAMA[n];
       const vecinos = new Set(); LINEAS_ENEA.forEach(([a, b]) => { if (a === n) vecinos.add(b); if (b === n) vecinos.add(a); });
+      if (n === 0) [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach((m) => vecinos.add(m)); else vecinos.add(0);   // el micelio toca a todos
       raiz.classList.add('con-eleccion');
       cont.querySelectorAll('.en-nodo, .en-vacio').forEach((g) => { const m = +g.dataset.n; g.classList.toggle('sel', m === n); g.classList.toggle('vecino', vecinos.has(m)); });
-      cont.querySelectorAll('.en-linea, .en-flujo').forEach((l) => l.classList.toggle('viva', +l.dataset.a === n || +l.dataset.b === n));
+      cont.querySelectorAll('.en-linea, .en-flujo, .en-hifa').forEach((l) => l.classList.toggle('viva', +l.dataset.a === n || +l.dataset.b === n));
       raiz.style.setProperty('--sel', u.color);
       const caminos = [...vecinos].map((m) => ENEAGRAMA[m] ? ENEAGRAMA[m].nombre : '·' + m).join(' · ');
-      cont.querySelector('.en-elegido').innerHTML = `<div class="en-tit" style="--c:${u.color}"><b>${n}</b>${esc(u.nombre)}</div>${u.txt ? `<p class="sub">${esc(u.txt)}</p>` : ''}
+      cont.querySelector('.en-elegido').innerHTML = `<div class="en-tit" style="--c:${u.color}"><b>${n === 0 ? '◎' : n}</b>${esc(u.nombre)}</div>${u.txt ? `<p class="sub">${esc(u.txt)}</p>` : ''}
         <p class="en-caminos">Caminos: ${esc(caminos)}</p>
         <button class="primario en-ir">Entrar a ${esc(u.nombre)} ↗</button>`;
       cont.querySelector('.en-ir').onclick = () => irAUniverso(u);
@@ -1012,6 +1074,28 @@
   // Orden "inicia …" que llega desde fuera (voz por Google, el puente): la tarea trae iniciar:{ms, origen}.
   // El primer dispositivo con kpweb abierto la toma, arranca el timer desde el momento en que se dijo y la borra.
   const VIGENCIA_ORDEN = 30 * 60000;
+  // Órdenes «inicia» para otro aspecto (desde Musicosmos, Sagitario A*…): kpweb se cambia a ese aspecto y la enciende
+  let ordenesAjenas = {};
+  function escucharOrdenesAjenas() {
+    Object.keys(st.aspectos).forEach((a) => {
+      if (a === yo || ordenesAjenas[a]) return;
+      ordenesAjenas[a] = db.collection('aspectos').doc(a).collection('tareas').where('iniciar.ms', '>', 0)
+        .onSnapshot((s) => s.docs.forEach((d) => ordenAjena(a, Object.assign({ id: d.id }, d.data()))), () => { });
+    });
+  }
+  async function ordenAjena(asp, t) {
+    const o = t.iniciar; if (!o || !o.ms || t.completed || ahoraMs() - o.ms > VIGENCIA_ORDEN) return;
+    const k = 'kp_cambio_' + t.id + '_' + o.ms;
+    try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch (e) { }
+    if (timer) { avisar('Llegó «inicia ' + t.name + '» para ' + asp + ', pero ya hay un timer corriendo', 6000); return; }
+    avisar('◈ Cambiando a ' + asp + ' para iniciar «' + t.name + '»', 4000);
+    if (await cambiarA(asp)) return;          // al entrar, ordenesDeInicio() la toma y enciende el timer
+    const v = await opcionesHoja('Iniciar «' + t.name + '»', 'Es una tarea de ' + asp + ', que todavía no ha entrado en este dispositivo. Entra una vez y desde ahí el cambio será solo.',
+      [{ t: 'Entrar como ' + asp, v: 1, pri: 1 }, { t: 'Ahora no', v: 0 }]);
+    if (!v) return;
+    entradaExplicita = true; await auth.signOut(); mostrarFormulario();
+    $('#e-correo').value = asp; setTimeout(() => $('#e-clave').focus(), 50);
+  }
   function ordenesDeInicio() {
     Object.values(st.tareas).forEach((t) => {
       const o = t.iniciar;
