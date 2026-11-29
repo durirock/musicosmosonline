@@ -55,7 +55,8 @@ button {
 button:hover { border-color: color-mix(in srgb, var(--asp) 45%, var(--borde)); }
 button:active { transform: scale(.97); }
 button:disabled { opacity: .45; }
-button.primario { background: var(--acento, var(--asp)); color: #04110a; border-color: transparent; font-weight: 650; }
+button.primario { background: var(--acento, linear-gradient(135deg, var(--asp) 0%, var(--asp2, var(--asp)) 100%)); color: var(--asp-tinta, #04110a); border-color: transparent; font-weight: 650;
+  box-shadow: 0 6px 22px -10px color-mix(in srgb, var(--asp) 70%, transparent); }
 button.peligro { color: var(--alerta); }
 button.enlace { background: none; border: 0; color: var(--tenue); text-decoration: underline; min-height: 0; padding: 8px 0; }
 button.icono { min-width: 44px; padding: 8px; font-size: 22px; color: var(--tenue); background: transparent; border-color: transparent; }
@@ -206,7 +207,7 @@ main { max-width: 620px; margin: 0 auto; padding: 16px; }
 .completadas .tarea { opacity: .55; border-left-color: var(--logro); }
 .chip { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 6px; flex: 0 0 auto; letter-spacing: .04em; }
 .chip.A { background: #ff5d6c26; color: #ff8a95; } .chip.B { background: #ffc35a24; color: #ffd27a; }
-.chip.C { background: #7dffb01f; color: #8dffbd; } .chip.S { background: #ff4dff22; color: #ff8cff; }
+.chip.C { background: rgb(var(--hC) / .13); color: rgb(var(--hC)); } .chip.S { background: #ff4dff22; color: #ff8cff; }
 .chip.R { background: #ffe14d22; color: #ffe57a; }
 
 /* SER */
@@ -305,6 +306,8 @@ main { max-width: 620px; margin: 0 auto; padding: 16px; }
 .en-elegido .sub { margin: 6px 0 4px; }
 .en-caminos { color: var(--apagado); font-size: 13px; margin: 2px 0 12px; }
 .en-elegido button { width: 100%; max-width: 340px; }
+.en-pista { color: var(--apagado); font-size: 12.5px; margin: 8px 0 0; }
+.eneagrama .en-nodo { touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .en-taller { margin: 12px 0 4px; }
 .en-taller h3 { margin: 0 0 2px; }
 [data-tema="washi"] .en-bola { filter: drop-shadow(0 1px 3px rgba(60,40,20,.35)); }
@@ -437,12 +440,12 @@ button.herr { text-align: left; font: inherit; min-height: 0; }
 .hoja .botones { display: grid; gap: 10px; margin-top: 18px; }
 .hoja .opciones { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
 .hoja .opciones button { min-height: 38px; padding: 6px 12px; border-radius: 999px; font-size: 14px; }
-.hoja .opciones button.sel { background: var(--asp); color: #04110a; border-color: transparent; }
+.hoja .opciones button.sel { background: var(--asp); color: var(--asp-tinta, #04110a); border-color: transparent; }
 .prioridades { display: flex; gap: 8px; }
 .prioridades label { flex: 1; margin: 0; }
 .prioridades input { display: none; }
 .prioridades span { display: block; text-align: center; padding: 10px; border: 1px solid var(--borde); border-radius: 12px; font-weight: 800; color: var(--texto); }
-.prioridades input:checked + span { background: var(--asp); color: #04110a; border-color: transparent; }
+.prioridades input:checked + span { background: var(--asp); color: var(--asp-tinta, #04110a); border-color: transparent; }
 .subtareas { list-style: none; padding: 0; display: grid; gap: 6px; }
 .subtareas li { display: flex; align-items: center; gap: 10px; }
 .subtareas li span { flex: 1; } .subtareas li.hecha span { text-decoration: line-through; color: var(--tenue); }

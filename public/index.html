@@ -8782,8 +8782,8 @@ MAPEO MÚSICA → MOVIMIENTO
     zoomMaxThird: 400,   // distancia máxima de la cámara en tercera persona
     zoomMaxBird: 1500,   // altura máxima en vista de pájaro
     cameraFar: 4000,     // para que no se recorte la escena al alejar
-    // Estela / mapa musical
-    trailOn: true,
+    // Estela / mapa musical — arranca SIEMPRE apagada; se enciende a mano (botón o pad)
+    trailOn: false,
     cutOnSilence: false,  // false = estela continua, también marca el vuelo con WASD
     // Órbitas: cada nota que suena enrolla una hélice alrededor de la estela
     // principal, como los planetas al avanzar el sistema solar.
@@ -8832,7 +8832,7 @@ MAPEO MÚSICA → MOVIMIENTO
   try {
     const s = localStorage.getItem('musicflightEnabled'); if (s !== null) CFG.enabled = (s === '1');
     // (el panel arranca siempre plegado; ya no se recuerda abierto)
-    const tr = localStorage.getItem('musicflightTrail'); if (tr !== null) CFG.trailOn = (tr === '1');
+    // (la estela ya no se recuerda encendida: cada visita parte limpia)
     const cu = localStorage.getItem('musicflightCut'); if (cu !== null) CFG.cutOnSilence = (cu === '1');
     const or = localStorage.getItem('musicflightOrbits'); if (or !== null) CFG.orbitsOn = (or === '1');
     const au = JSON.parse(localStorage.getItem('musicflightAuto') || 'null');
@@ -9132,8 +9132,30 @@ MAPEO MÚSICA → MOVIMIENTO
     S.keyConf = smooth(S.keyConf, S._confTarget || 0, 1.2, dt);
   }
 
+  // ── Deriva única por visita ──
+  // Antes la deriva en silencio era sin(t·0.2) / sin(t·0.3) desde el mismo
+  // rumbo inicial: todos los visitantes trazaban exactamente el mismo camino.
+  // Ahora cada visita sortea su rumbo de partida, frecuencias y fases
+  // (inconmensurables, nunca se repiten) y suma un ruido de Ornstein-Uhlenbeck
+  // en el viraje: un paseo aleatorio que vuelve suave hacia el centro, sin espirales.
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const DERIVA = {
+    yaw: [[rnd(0.17, 0.33), rnd(0, 6.283), rnd(0.025, 0.045)], [rnd(0.061, 0.11), rnd(0, 6.283), rnd(0.015, 0.03)], [rnd(0.023, 0.041), rnd(0, 6.283), rnd(0.01, 0.02)]],
+    climb: [[rnd(0.14, 0.26), rnd(0, 6.283), rnd(0.05, 0.08)], [rnd(0.043, 0.079), rnd(0, 6.283), rnd(0.03, 0.05)]],
+    ou: 0,                       // ruido del viraje (rad/s)
+  };
+  try { if (typeof yawAngle !== 'undefined' && !yawAngle) yawAngle = Math.random() * Math.PI * 2; } catch (e) {}
+  const ondas = (L, t) => L.reduce((a, [f, ph, amp]) => a + amp * Math.sin(t * f + ph), 0);
+  function deriva(dt, t) {
+    DERIVA.ou += (-DERIVA.ou / 6) * dt + 0.035 * Math.sqrt(dt) * gauss();   // media cero: deambula sin dar vueltas
+    DERIVA.ou = clamp(DERIVA.ou, -0.08, 0.08);
+    return { yaw: ondas(DERIVA.yaw, t) + DERIVA.ou, climb: ondas(DERIVA.climb, t) };
+  }
+
   // ── Física de vuelo orgánico ──
   function fly(dt, t) {
+    const vaga = deriva(dt, t);
     // La sensibilidad actúa sobre todo en los tiempos de respuesta; sobre las
     // amplitudes del ascenso y el viraje solo un poco, para que girar "más
     // rápido" sea también algo más de rad/s sin volverse un trompo.
@@ -9167,7 +9189,7 @@ MAPEO MÚSICA → MOVIMIENTO
     const repeat = clamp(1 - S.spread / 1.2, 0, 1) * S.ostinato;
     const RR = regRef();
     const reg = clamp((S.centroid - RR.c) / RR.climb, -1, 1);
-    const wanderClimb = 0.10 * Math.sin(t * 0.2) * (1 - S.energy);
+    const wanderClimb = vaga.climb * (1 - S.energy);
     const climbT = (reg * 0.65 + S.contour * 0.35) * CFG.climbMax * (1 + CFG.repeatClimb * repeat)
                  * clamp(S.energy * 3 + 0.15, 0, 1) * g + wanderClimb;
     S.climb = smooth(S.climb, clamp(climbT, -1.3, 1.3), 0.9 / rt, dt);
@@ -9188,7 +9210,7 @@ MAPEO MÚSICA → MOVIMIENTO
     // vuelta de la figura es parte de ella, no un gesto, y si no sesga el
     // timón siempre hacia el mismo lado. (El sesgo por modo mayor/menor lo
     // quité: la estimación oscila entre relativas y movía el morro sola.)
-    const wanderYaw = 0.06 * Math.sin(t * 0.3) * (1 - S.energy);
+    const wanderYaw = vaga.yaw * (1 - S.energy);
     const yawT = (pull + S.bend * CFG.turnMax * 0.8 + S.kick * (1 - S.ostinato)) * g + wanderYaw;
     S.yawRate = smooth(S.yawRate, yawT, 1.1 / rt, dt);
     if (!dragging) yawAngle += S.yawRate * dt;

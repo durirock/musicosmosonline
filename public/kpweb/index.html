@@ -50,6 +50,7 @@
       <div class="cab-nombre"><span id="c-nombre"></span><i id="c-red" class="red" title="en línea"></i></div>
       <div class="cab-cifras"><span id="c-pv">0 Pv</span><span id="c-mu">0 Mu</span><span id="c-dhana">0 $D</span></div>
     </div>
+    <button id="b-mini" class="icono" aria-label="Mini Killer Pendiente: la app en chico, flotando sobre todo" title="Mini KP: flotando sobre todo">◱</button>
     <button id="b-conexiones" class="icono" aria-label="Conexiones: ir a un universo" title="Conexiones">✶</button>
     <button id="b-tema" class="icono" aria-label="Cambiar skin">◐</button>
   </header>
@@ -141,6 +142,7 @@
       <div class="bloque">
         <h3>Ajustes</h3>
         <label class="marca"><input type="checkbox" id="aj-flotar"> Abrir la ventana flotante al iniciar el timer</label>
+        <label class="marca"><input type="checkbox" id="aj-mini"> Al entrar a un universo, dejar KP flotando en chico</label>
         <label class="marca"><input type="checkbox" id="aj-sonido"> Sonidos (gong y cierre)</label>
         <label class="marca"><input type="checkbox" id="aj-pantalla"> Mantener la pantalla encendida durante el foco</label>
         <p id="aj-pip-info" class="sub"></p>
@@ -326,6 +328,7 @@
 <script src="vendor/firebase-auth-compat.js"></script>
 <script src="vendor/firebase-firestore-compat.js"></script>
 <script src="config.js"></script>
+<script src="armonia.js"></script>
 <script src="flotante.js"></script>
 <script src="app.js"></script>
 <script src="eneagramator.js"></script>
