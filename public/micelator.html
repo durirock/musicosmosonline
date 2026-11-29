@@ -850,7 +850,7 @@
     </div>
 
     <div id="stats-panel">
-        <h3>Mycelium v5.8</h3>
+        <h3>Micelator v5.13</h3>
         <div class="stat"><span>Nodos:</span><span class="stat-value" id="stat-nodes">0</span></div>
         <div class="stat"><span>Hifas:</span><span class="stat-value" id="stat-connections">0</span></div>
         <div class="stat"><span>Modo:</span><span class="stat-value" id="stat-mode">Libre</span></div>
@@ -862,6 +862,7 @@
         <button class="action-btn" id="btn-save" title="Guardar mapa local">💾</button>
         <button class="action-btn" id="btn-load" title="Cargar mapa (.mycelium)">📂</button>
         <button class="action-btn" id="btn-load-cegg" title="Cargar Huevo Cósmico (.cegg)">🥚</button>
+        <button class="action-btn" id="btn-map2d" title="Vista 2D plana — mapa del universo (tecla M)">🗺</button>
         <button class="action-btn" id="btn-help" title="Ver guía de uso">❔</button>
         <input type="file" id="file-input" accept=".mycelium" style="display:none;">
         <input type="file" id="file-input-cegg" accept=".cegg,.json" style="display:none;">
@@ -2780,7 +2781,13 @@ function saveMap() {
             text: n.text, 
             position: n.position.toArray(), 
             colorCategory: n.colorCategory || 'default', 
-            number: n.number 
+            number: n.number,
+            ceggMeta: n.ceggMeta || null,
+            kpLink: n.kpLink || null,
+            map2d: n.map2d || null,
+            kpKey: n.kpKey || null,
+            kpRole: n.kpRole || null,
+            completed: n.element.classList.contains('completed')
         })), 
         connections: connections.map(c => ({ 
             nodeA: c.nodeA.id, 
@@ -2841,7 +2848,7 @@ function loadMap(event) {
             
             data.nodes.forEach(n => { 
                 const node = createNode(n.text, new THREE.Vector3().fromArray(n.position), n.colorCategory || 'default', n.number); 
-                node.id = n.id; 
+                node.id = n.id; if (n.ceggMeta) node.ceggMeta = n.ceggMeta; if (n.kpLink) node.kpLink = n.kpLink; if (n.map2d) node.map2d = n.map2d; if (n.kpKey) { node.kpKey = n.kpKey; node.kpRole = n.kpRole; } if (n.completed) node.element.classList.add('completed'); 
                 map[n.id] = node; 
             });
             
@@ -3743,7 +3750,13 @@ function autoSaveToLocalStorage() {
                 text: n.text,
                 position: n.position.toArray(),
                 colorCategory: n.colorCategory || 'default',
-                number: n.number
+                number: n.number,
+            ceggMeta: n.ceggMeta || null,
+            kpLink: n.kpLink || null,
+            map2d: n.map2d || null,
+            kpKey: n.kpKey || null,
+            kpRole: n.kpRole || null,
+            completed: n.element.classList.contains('completed')
             })),
             connections: connections.map(c => ({
                 nodeA: c.nodeA.id,
@@ -3782,7 +3795,7 @@ function restoreFromAutoSave() {
         data.nodes.forEach(n => {
             const pos = new THREE.Vector3().fromArray(n.position);
             const node = createNode(n.text, pos, n.colorCategory || 'default', n.number);
-            node.id = n.id;
+            node.id = n.id; if (n.ceggMeta) node.ceggMeta = n.ceggMeta; if (n.kpLink) node.kpLink = n.kpLink; if (n.map2d) node.map2d = n.map2d; if (n.kpKey) { node.kpKey = n.kpKey; node.kpRole = n.kpRole; } if (n.completed) node.element.classList.add('completed');
             map[n.id] = node;
         });
         data.connections.forEach(c => {
@@ -3892,7 +3905,7 @@ _st.textContent =
   'z-index:20;padding:0;line-height:20px;text-align:center;' +
   'transition:background .2s;pointer-events:all;}' +
   '.kp-sb:hover{background:rgba(255,215,0,.35);}' +
-  '#kp-ov{position:fixed;inset:0;z-index:19999;background:rgba(0,0,0,.6);' +
+  '#kp-ov{position:fixed;inset:0;z-index:30000;background:rgba(0,0,0,.6);' +
   'display:none;align-items:center;justify-content:center;}' +
   '#kp-ov.vis{display:flex;}' +
   '#kp-box{background:#080c16;border:1px solid rgba(255,215,0,.4);' +
@@ -3951,9 +3964,9 @@ _ov.innerHTML =
   '<label>Usuario / Aspecto</label>' +
   '<select id="kp-usr"><option value="">Cargando...</option></select>' +
   '<label>Puntos de Voluntad (PV)</label>' +
-  '<input type="number" id="kp-pv" value="150" min="1" max="500" step="5">' +
+  '<input type="number" id="kp-pv" value="25" min="1" max="200" step="5">' +
   '<label>Duración del Timer (minutos)</label>' +
-  '<input type="number" id="kp-min" value="5" min="1" max="180" step="5">' +
+  '<input type="number" id="kp-min" value="25" min="1" max="180" step="5">' +
   '<div class="kp-btns">' +
   '<button id="kp-cancel">Cancelar</button>' +
   '<button id="kp-start">\u26a1 Iniciar Timer</button>' +
@@ -3963,23 +3976,72 @@ document.body.appendChild(_ov);
 function _close() { _ov.classList.remove('vis'); _pnode = null; }
 function _open(node) {
   _pnode = node;
-  document.getElementById('kp-prev').textContent = _clean(node.text);
+  document.getElementById('kp-prev').textContent = _taskNameOf(node);
   document.getElementById('kp-stat').textContent = '';
   document.getElementById('kp-start').disabled = false;
   _fillUsers();
+  // v5.11: preseleccionar el aspecto dueño de la tarea (CEGG) o el último vinculado
+  var owner = (node.ceggMeta && node.ceggMeta.username) || (node.kpLink && node.kpLink.user);
+  if (owner) {
+    var sel = document.getElementById('kp-usr');
+    for (var i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value === owner) { sel.selectedIndex = i; break; }
+    }
+  }
   _ov.classList.add('vis');
 }
+window.kpOpenTaskPopup = _open;   // v5.11: expuesto para el Mapa 2D
 document.getElementById('kp-x').addEventListener('click', _close);
 document.getElementById('kp-cancel').addEventListener('click', _close);
 _ov.addEventListener('click', function(e){ if(e.target===_ov) _close(); });
 
+/* v5.11: limpia la primera línea del nodo SIN comerse la tarea.
+   Antes: "📌 [A] Llamar banco" → "A] Llamar banco" (el regex se detenía en
+   la letra de la prioridad) → KP creaba una tarea con otro nombre y el
+   tachado de vuelta nunca encontraba su nodo. */
 function _clean(raw) {
-  var lines = (raw||'').split('\n').map(function(l){return l.trim();}).filter(Boolean);
-  var sep = -1;
-  for(var i=0;i<lines.length;i++){if(/^\u2500/.test(lines[i])){sep=i;break;}}
-  var t = sep>0 ? lines[0] : lines[0];
-  // quita emojis/símbolos del comienzo sin comerse la primera letra
-  return (t||'').replace(/^[^A-Za-z0-9\u00C0-\u024F\u00BF\u00A1]+/, '').trim() || (t||'').trim();
+  var first = ((raw||'').split('\n').map(function(l){return l.trim();}).filter(Boolean)[0]) || '';
+  return first
+    .replace(/^[^\p{L}\p{N}\[]+/u, '')       // emojis / símbolos iniciales
+    .replace(/^\[[A-Z]\]\s*/, '')            // etiqueta de prioridad [A]/[B]/[C]/[R]
+    .replace(/^ARQUETIPO:\s*/i, '')
+    .trim();
+}
+function _taskNameOf(node) {
+  if (node && node.ceggMeta && node.ceggMeta.taskName) return node.ceggMeta.taskName;
+  return _clean(node ? node.text : '');
+}
+function _norm(s) {
+  return _clean(String(s||'')).toLowerCase().replace(/\s+/g, ' ');
+}
+
+/* v5.11: marcado unificado. Reconoce nodos venidos del .cegg (ceggMeta)
+   y nodos lanzados con ⚡ (kpLink), incluso los creados a mano. */
+function _markCompleted(username, taskName) {
+  var uKey = (username||'').trim().toLowerCase();
+  var tKey = _norm(taskName);
+  if (!tKey) return false;
+  var pend = nodes.filter(function(n){ return !n.element.classList.contains('completed'); });
+  function nameOf(meta) { return meta ? _norm(meta.taskName) : ''; }
+  function userOf(meta) { return meta ? (meta.username || meta.user || '').trim().toLowerCase() : ''; }
+
+  var hits = pend.filter(function(n){
+    return (nameOf(n.ceggMeta) === tKey && userOf(n.ceggMeta) === uKey) ||
+           (nameOf(n.kpLink)   === tKey && userOf(n.kpLink)   === uKey);
+  });
+  if (!hits.length) {
+    // Respaldo: mismo nombre sin importar aspecto — sólo si es inequívoco
+    var loose = pend.filter(function(n){
+      return nameOf(n.ceggMeta) === tKey || nameOf(n.kpLink) === tKey;
+    });
+    if (loose.length === 1) hits = loose;
+  }
+  hits.forEach(function(n){
+    n.element.classList.add('completed');
+    n.element.title = '✔ completada en KP · ' + new Date().toLocaleString();
+    _flash(n);
+  });
+  return hits.length > 0;
 }
 
 function _fillUsers() {
@@ -4003,19 +4065,8 @@ function _syncCompletedFromCegg(d) {
     Object.keys(profiles).forEach(function(username) {
       var content = profiles[username];
       var tasks = (content.datos_cualitativos && content.datos_cualitativos.tareas_detalladas) || [];
-      var uKey = (username || '').trim().toLowerCase();
       tasks.forEach(function(task) {
-        if (!task.completed) return;
-        var tKey = (task.name || '').trim().toLowerCase();
-        var match = nodes.find(function(n) {
-          return n.ceggMeta &&
-            (n.ceggMeta.username || '').trim().toLowerCase() === uKey &&
-            (n.ceggMeta.taskName || '').trim().toLowerCase() === tKey &&
-            !n.element.classList.contains('completed');
-        });
-        if (match) {
-          match.element.classList.add('completed');
-        }
+        if (task.completed) _markCompleted(username, task.name);
       });
     });
   } catch (e) {}
@@ -4023,31 +4074,145 @@ function _syncCompletedFromCegg(d) {
 
 /* ── Nube: kpweb conectada en este navegador y KP del PC apagado ── */
 var _nube = { on: false, aspecto: '', off: [] };
-var _kpPC = false;
 function _encenderNube() {
   if (_nube.on) return Promise.resolve(true);
   if (!window.KPNube) return Promise.resolve(false);
   return KPNube.sesion().then(function(s) {
     if (!s || _nube.on) return !!s;
     _nube.on = true; _nube.aspecto = s.aspecto;
-    // pulsos en vivo (TASK_COMPLETE…) y cualquier cambio de tareas → refrescar el huevo
     KPNube.escucharPulsos(_dispatchKP).then(function(f){ if (f) _nube.off.push(f); });
     KPNube.escucharCambios(_loadCEGG).then(function(f){ if (f) _nube.off.push(f); });
     if (!kpConnected) _setWSStatus(false, null);
     return true;
   }).catch(function(){ return false; });
 }
-function _huevoNube() {
-  return _encenderNube().then(function(ok){ return ok ? KPNube.huevo() : null; })
-    .then(function(d){ if (d) { _cegg = d; _syncCompletedFromCegg(d); } });
+function _recibirHuevo(d) {
+  if (!d) return;
+  _cegg = d;
+  try { _mapaKP(d); } catch (e) { console.warn('[Micelator] mapa KP', e); }
+  _syncCompletedFromCegg(d);
 }
 function _loadCEGG() {
   fetch(KP_URL+'/api/egg').then(function(r){return r.json();})
-    .then(function(d){ _kpPC = true; _cegg=d; _syncCompletedFromCegg(d); })
-    .catch(function(){ _kpPC = false; _huevoNube(); });
+    .then(_recibirHuevo)
+    .catch(function(){
+      _encenderNube().then(function(ok){ return ok ? KPNube.huevo() : null; }).then(_recibirHuevo).catch(function(){});
+    });
+}
+
+/* ══════════════════════════════════════════════════════════════
+   MAPA AUTOMÁTICO DE KILLER PENDIENTE
+   Al detectar KP (PC o nube) aparece una constelación propia:
+   núcleo ◈ → todos los aspectos → sus pendientes ordenados A·B·C.
+   Rojo = A · azul = B · naranjo = C (dorado = R). Se actualiza sola
+   en cada cambio sin borrar los mapas propios: vive al lado de ellos.
+   ══════════════════════════════════════════════════════════════ */
+var PRI_COLOR = { A: '#FF3333', B: '#3399FF', C: '#FF9933', R: '#FFD700' };
+var PRI_ORDEN = { A: 0, B: 1, C: 2, R: 3 };
+function _diasDe(t) {
+  if (t._days_passed != null) return t._days_passed;
+  var f = Date.parse(t.date_added || ''); return isNaN(f) ? 0 : Math.max(0, Math.floor((Date.now() - f) / 864e5));
+}
+function _ponerEn(n, pos) {
+  if (n.position.distanceTo(pos) < 0.01) return;
+  n.position.copy(pos); n.cssObject.position.copy(pos); n.proxyObject.position.copy(pos);
+  updateNodeConnections(n);
+}
+function _textoTarea(t) { return '◆ [' + (t.priority || 'C') + '] ' + t.name + '\n────────────────\n· ' + _diasDe(t) + ' días'; }
+function _mapaKP(d) {
+  if (!d || !d.perfiles_usuarios) return;
+  var V = THREE.Vector3;
+  var perfiles = d.perfiles_usuarios;
+  var lista = ((d.perfil_global || {}).lista_usuarios || Object.keys(perfiles)).filter(function(u){ return perfiles[u]; });
+  if (!lista.length) return;
+  var porClave = {}; nodes.forEach(function(n){ if (n.kpKey) porClave[n.kpKey] = n; });
+
+  var nucleo = porClave['kp:nucleo'], primera = !nucleo;
+  if (!nucleo) {
+    // al costado de los mapas propios (nunca encima)
+    var base = new V(0, 0, 0), propios = nodes.filter(function(n){ return !n.kpRole; });
+    if (propios.length) { var bx = -Infinity; propios.forEach(function(n){ bx = Math.max(bx, n.position.x); }); base.set(bx + 70, 0, 0); }
+    nucleo = window.createNode('◈ Killer Pendiente', base, 'centro');
+    nucleo.kpKey = 'kp:nucleo'; nucleo.kpRole = 'nucleo';
+  }
+  var C0 = nucleo.position.clone();
+
+  // pendientes por aspecto, A·B·C y luego los más antiguos primero
+  var grupos = lista.map(function(u){
+    var ts = (((perfiles[u] || {}).datos_cualitativos || {}).tareas_detalladas || []).filter(function(t){ return t && t.name; });
+    var pend = ts.filter(function(t){ return !t.completed; }).sort(function(a, b){
+      var pa = PRI_ORDEN[a.priority] != null ? PRI_ORDEN[a.priority] : 9, pb = PRI_ORDEN[b.priority] != null ? PRI_ORDEN[b.priority] : 9;
+      return pa !== pb ? pa - pb : _diasDe(b) - _diasDe(a);
+    });
+    return { u: u, pend: pend, todas: ts,
+      color: ((perfiles[u] || {}).perfil_arquetipo || {}).color_hex || ceggHashColor(u) };
+  });
+
+  var COL = 9.5, ROW = 2.7, PER = 5, GOLDEN = Math.PI * (3 - Math.sqrt(5)), N = grupos.length;
+  var maxCols = 1; grupos.forEach(function(g){ maxCols = Math.max(maxCols, Math.ceil(g.pend.length / PER)); });
+  var R = Math.max(34, Math.sqrt(N) * 11 + maxCols * COL * 0.6);
+  var vivas = {};
+
+  grupos.forEach(function(g, gi){
+    var t = (gi + 0.5) / N, yN = Math.max(-1, Math.min(1, 1 - t * 1.55)), rXZ = Math.sqrt(Math.max(0, 1 - yN * yN)), phi = GOLDEN * gi;
+    var posA = new V(C0.x + Math.cos(phi) * rXZ * R, C0.y + yN * R * 0.52, C0.z + Math.sin(phi) * rXZ * R);
+    var kA = 'kp:asp:' + g.u, an = porClave[kA];
+    if (!an) {
+      an = window.createNode('ARQUETIPO: ' + g.u, posA, g.color);
+      an.kpKey = kA; an.kpRole = 'aspecto'; porClave[kA] = an;
+      createConnection(nucleo, an, g.color);
+    } else _ponerEn(an, posA);
+    vivas[kA] = 1;
+
+    var out = posA.clone().sub(C0).setY(0); if (out.lengthSq() < 1e-3) out.set(0, 0, 1); out.normalize();
+    var lado = new V().crossVectors(out, new V(0, 1, 0)).normalize();
+    var cols = Math.max(1, Math.ceil(g.pend.length / PER));
+    // los completados que ya tenían casilla quedan al final, tachados
+    var hechas = g.todas.filter(function(t){ return t.completed && porClave['kp:t:' + g.u + ':' + (t.id || t.name)]; });
+    g.pend.concat(hechas).forEach(function(tk, i){
+      var col = Math.floor(i / PER), fila = i % PER;
+      var pos = posA.clone().add(lado.clone().multiplyScalar((col - (cols - 1) / 2) * COL))
+        .add(out.clone().multiplyScalar(3.5 + col * 1.2)).add(new V(0, -(3.2 + fila * ROW), 0));
+      var k = 'kp:t:' + g.u + ':' + (tk.id || tk.name), n = porClave[k];
+      var color = PRI_COLOR[tk.priority] || PRI_COLOR.C;
+      if (!n) {
+        n = window.createNode(_textoTarea(tk), pos, color);
+        n.kpKey = k; n.kpRole = 'tarea'; porClave[k] = n;
+        createConnection(an, n, color);
+      } else {
+        _ponerEn(n, pos);
+        if (n.colorCategory !== color) changeNodeColor(n, color);            // cambió la prioridad → cambia el color
+        var txt = _textoTarea(tk);
+        if (n.text !== txt) { n.text = txt; var c = n.element.querySelector('.node-content'); if (c) c.textContent = txt; }
+      }
+      n.ceggMeta = { username: g.u, taskName: tk.name, priority: tk.priority, id: tk.id || null };
+      vivas[k] = 1;
+    });
+  });
+  // lo que ya no existe en KP (borrado, aspecto retirado) se va del mapa
+  nodes.filter(function(n){ return n.kpRole && n.kpRole !== 'nucleo' && !vivas[n.kpKey]; }).forEach(function(n){ deleteNode(n, true); });
+  // la primera vez, si no hay mapa propio, la cámara entra a la constelación
+  if (primera && !nodes.some(function(n){ return !n.kpRole; })) {
+    var caja = new THREE.Box3(); nodes.forEach(function(n){ caja.expandByPoint(n.position); });
+    var esf = caja.getBoundingSphere(new THREE.Sphere()), dist = Math.max(20, esf.radius * 0.95);
+    avatarObject.position.set(esf.center.x, esf.center.y + dist * 0.18, esf.center.z);
+    yawAngle = 0; pitchAngle = -0.12; zoomDistance = dist;
+    showFeedbackMessage('Killer Pendiente conectado · ' + grupos.length + ' aspectos', 'undo');
+  }
 }
 _loadCEGG();
-setInterval(_loadCEGG, 30000);   // red de seguridad: sigue funcionando aunque el WS nunca conecte
+// Red de seguridad: sigue funcionando aunque el WS nunca conecte.
+// v5.11: 8s si hay misiones ⚡ en curso, 30s en reposo.
+var _pollTimer = null;
+function _pollLoop(){
+  clearTimeout(_pollTimer);
+  _loadCEGG();
+  var live = nodes.some(function(n){ return n.kpLink && !n.element.classList.contains('completed'); });
+  _pollTimer = setTimeout(_pollLoop, live ? 8000 : 30000);
+}
+_pollLoop();
+// Al volver desde KP (p. ej. tras cerrar el timer) refrescamos de inmediato
+window.addEventListener('focus', function(){ setTimeout(_pollLoop, 300); });
 
 /* ═══════════════════════════════════════════════════════
    PUENTE WS — Relay (internet) → Local (sin internet)
@@ -4072,15 +4237,7 @@ function _setWSStatus(online, source) {
 }
 
 function _markTaskCompleteDirect(username, taskName) {
-  var uKey = (username || '').trim().toLowerCase();
-  var tKey = (taskName || '').trim().toLowerCase();
-  var match = nodes.find(function(n) {
-    return n.ceggMeta &&
-      (n.ceggMeta.username || '').trim().toLowerCase() === uKey &&
-      (n.ceggMeta.taskName || '').trim().toLowerCase() === tKey &&
-      !n.element.classList.contains('completed');
-  });
-  if (match) match.element.classList.add('completed');
+  _markCompleted(username, taskName);   // v5.11: misma lógica que el polling
 }
 
 function _dispatchKP(msg) {
@@ -4172,40 +4329,85 @@ function _flash(node) {
   },350);
 }
 
+/* ═══════════════════════════════════════════════════════
+   v5.11 · CANDADO DE TECLADO mientras KP pide contraseña
+   El navegador NO puede ceder el foco del SO a otra app; eso lo hace
+   KP (ver parche Python). Lo que sí hacemos acá: que ninguna tecla
+   mueva el universo mientras tanto. Se libera al volver a Micelator
+   (tras haber ido a KP), con Esc, o a los 90 s.
+   ═══════════════════════════════════════════════════════ */
+var _kpLock = { on:false, leftOnce:false, timer:null };
+var _lockBadge = document.createElement('div');
+_lockBadge.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);' +
+  'z-index:30001;display:none;pointer-events:none;font-family:"Fira Code",monospace;' +
+  'font-size:13px;color:#FFD700;background:rgba(8,12,22,.92);border:1px solid rgba(255,215,0,.5);' +
+  'border-radius:12px;padding:14px 22px;text-align:center;box-shadow:0 0 40px rgba(255,215,0,.2);';
+_lockBadge.innerHTML = '🔒 Teclado cedido a <b>Killer Pendiente</b><br>' +
+  '<span style="font-size:10px;color:#998">escribe la contraseña en la ventana de KP · Esc libera</span>';
+document.body.appendChild(_lockBadge);
+
+function _kpKeyLock(on) {
+  _kpLock.on = on; _kpLock.leftOnce = false;
+  clearTimeout(_kpLock.timer);
+  _lockBadge.style.display = on ? 'block' : 'none';
+  try { moveForward = moveBackward = moveLeft = moveRight = false;
+        moveUp = moveDown = rotateLeft = rotateRight = false; } catch(e) {}
+  if (on) {
+    try { if (document.activeElement) document.activeElement.blur(); } catch(e) {}
+    _kpLock.timer = setTimeout(function(){ _kpKeyLock(false); }, 90000);
+  }
+}
+function _swallow(e) {
+  if (!_kpLock.on) return;
+  if (e.type === 'keydown' && e.key === 'Escape') _kpKeyLock(false);
+  e.stopImmediatePropagation(); e.preventDefault();
+}
+window.addEventListener('keydown', _swallow, true);
+window.addEventListener('keyup',   _swallow, true);
+window.addEventListener('blur',  function(){ if (_kpLock.on) { _kpLock.leftOnce = true; _lockBadge.style.display='none'; } });
+window.addEventListener('focus', function(){ if (_kpLock.on && _kpLock.leftOnce) _kpKeyLock(false); });
+
 document.getElementById('kp-start').addEventListener('click', function() {
   var user = document.getElementById('kp-usr').value;
-  var pv   = parseInt(document.getElementById('kp-pv').value)||150;
-  var mins = parseInt(document.getElementById('kp-min').value)||5;
-  var task = _pnode ? _clean(_pnode.text) : '';
+  var pv   = parseInt(document.getElementById('kp-pv').value)||25;
+  var mins = parseInt(document.getElementById('kp-min').value)||25;
+  var task = _pnode ? _taskNameOf(_pnode) : '';
+  var node = _pnode;
   var stat = document.getElementById('kp-stat');
   if(!user){stat.style.color='#FF6B4D';stat.textContent='Selecciona un usuario';return;}
   if(!task){stat.style.color='#FF6B4D';stat.textContent='Tarea vacía';return;}
   document.getElementById('kp-start').disabled=true;
   stat.style.color='#FFD700'; stat.textContent='Contactando KP...';
   if(_pnode) _flash(_pnode);
-  var _falla = function(txt){ stat.style.color='#FF6B4D'; stat.textContent='\u25c7 '+txt; document.getElementById('kp-start').disabled=false; };
-  var _nodo = _pnode;
   fetch(KP_URL+'/api/micelator-task',{
     method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({user:user,task_name:task,pv_points:pv,timer_minutes:mins})
   }).then(function(r){return r.json();})
   .then(function(d){
-    if(d.ok){stat.style.color='#4DFF88';stat.textContent='\u25c8 KP abrirá contraseña';
-      setTimeout(_close,1800);}
-    else _falla(d.error||'Error');
+    if(d.ok){
+      // v5.11: vínculo exacto con el nombre que recibió KP → el tachado de vuelta lo encuentra
+      if (node) node.kpLink = { user: user, taskName: task, sentAt: Date.now() };
+      setTimeout(_pollLoop, 8000);   // acelerar el pulso mientras la misión vive
+      stat.style.color='#4DFF88';stat.textContent='\u2705 Escribe la contraseña en KP';
+      _kpKeyLock(true);
+      setTimeout(_close,900);}
+    else{stat.style.color='#FF6B4D';stat.textContent='\u26a0\ufe0f '+(d.error||'Error');
+      document.getElementById('kp-start').disabled=false;}
   }).catch(function(){
-    // KP del PC apagado → por la nube: el timer se enciende en kpweb (y kpweb se cambia sola al aspecto)
+    // KP del PC apagado → por la nube: el timer se enciende en kpweb (que se cambia sola al aspecto)
+    var _falla = function(txt){ stat.style.color='#FF6B4D'; stat.textContent='\u25c7 '+txt; document.getElementById('kp-start').disabled=false; };
     _encenderNube().then(function(ok){
       if (!ok) { _falla('KP apagado y sin kpweb conectada en este navegador'); return; }
       stat.textContent = 'Sembrando en la nube…';
       var perfil = _cegg && _cegg.perfiles_usuarios && _cegg.perfiles_usuarios[user];
       var lista = (perfil && perfil.datos_cualitativos && perfil.datos_cualitativos.tareas_detalladas) || [];
-      var hay = lista.find(function(t){ return t && !t.completed && t.id && (t.name||'').trim().toLowerCase() === task.toLowerCase(); });
+      var idMeta = node && node.ceggMeta && node.ceggMeta.username === user && node.ceggMeta.id;
+      var hay = idMeta ? { id: idMeta } : lista.find(function(t){ return t && !t.completed && t.id && _norm(t.name) === _norm(task); });
       var paso = hay ? Promise.resolve({ ok: true, id: hay.id })
         : KPNube.crearTarea({ aspecto: user, name: task, xp: pv, time: mins, priority: 'B', origen: 'micelator' });
       paso.then(function(r){
         if (!r || !r.ok) throw new Error((r && r.error) || 'no se pudo crear');
-        if (_nodo && !_nodo.ceggMeta) _nodo.ceggMeta = { username: user, taskName: task };
+        if (node) node.kpLink = { user: user, taskName: task, sentAt: Date.now() };
         return KPNube.lanzar(r.id, 'micelator', user);
       }).then(function(l){
         if (!l || !l.ok) throw new Error((l && l.error) || 'no se pudo encender el timer');
@@ -4217,11 +4419,24 @@ document.getElementById('kp-start').addEventListener('click', function() {
   });
 });
 
+/* Un color suelto '#RRGGBB' (prioridad, arquetipo) pasa a ser categoría real:
+   antes el 3D no lo conocía y pintaba esas casillas e hifas de celeste. */
+function _paletaHex(c) {
+  if (typeof c !== 'string' || !/^#[0-9a-f]{6}$/i.test(c) || COLOR_PALETTES[c]) return;
+  var r = parseInt(c.slice(1,3),16), g = parseInt(c.slice(3,5),16), b = parseInt(c.slice(5,7),16);
+  COLOR_PALETTES[c] = { border: c, glow: 'rgba('+r+','+g+','+b+',0.5)', bg: 'rgba('+r+','+g+','+b+',0.15)', label: '' };
+  CONNECTION_COLORS[c] = parseInt(c.slice(1), 16);
+}
+window._paletaHex = _paletaHex;
+var _cambiarColor0 = changeNodeColor;
+window.changeNodeColor = function(n, cat){ _paletaHex(cat); return _cambiarColor0(n, cat); };
+
 /* ── Patch createNode para agregar botón ⚡ ── */
 setTimeout(function(){
   if(typeof createNode!=='function')return;
   var _orig=createNode;
   window.createNode=function(text,position,colorCategory,number){
+    _paletaHex(colorCategory);
     var node=_orig(text,position,colorCategory,number);
     var b=document.createElement('button');
     b.className='kp-sb'; b.textContent='\u26a1';
@@ -4235,5 +4450,934 @@ setTimeout(function(){
 
 })();
 </script>
+<!-- ═══════════════════════════════════════════════════════════════════
+     MÓDULO AUTÓNOMO — MAPA 2D PLANO (estilo Scapple)  ·  v1.0
+     ───────────────────────────────────────────────────────────────
+     · Proyecta el universo 3D a un plano 2D navegable
+     · Los nodos se ARRASTRAN y la posición se sincroniza al 3D real
+     · No modifica ninguna función existente: sólo LEE `nodes` /
+       `connections` y llama a `updateNodeConnections()` y
+       `startFlightTo()`, que ya existen en el core.
+     ═══════════════════════════════════════════════════════════════ -->
+<script>
+(function () {
+'use strict';
+
+/* ══════════════════════════════════════════════════════
+   1 · ESTILOS
+   ══════════════════════════════════════════════════════ */
+const _css = document.createElement('style');
+_css.textContent = `
+  #m2d-ov{position:fixed;inset:0;z-index:28000;background:rgba(0,0,0,.82);
+    backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center}
+  #m2d-ov.vis{display:flex}
+  #m2d-panel{width:96vw;height:93vh;background:#03060e;
+    border:1px solid rgba(77,219,255,.3);border-radius:16px;
+    display:flex;flex-direction:column;overflow:hidden;
+    box-shadow:0 0 80px rgba(77,219,255,.12),0 24px 80px rgba(0,0,0,.9)}
+  #m2d-bar{display:flex;align-items:center;gap:7px;padding:9px 16px;flex-shrink:0;
+    border-bottom:1px solid rgba(77,219,255,.18);background:rgba(3,6,14,.92);
+    font-family:"Fira Code",monospace}
+  #m2d-bar h3{margin:0;font-size:13px;color:#4DDBFF;white-space:nowrap}
+  #m2d-info{font-size:10px;color:#3c5560;flex:1;padding-left:12px}
+  .m2d-btn{background:rgba(77,219,255,.08);border:1px solid rgba(77,219,255,.28);
+    border-radius:7px;color:#4DDBFF;font-size:11.5px;padding:4px 10px;cursor:pointer;
+    font-family:"Fira Code",monospace;transition:background .2s,border-color .2s;white-space:nowrap}
+  .m2d-btn:hover{background:rgba(77,219,255,.22)}
+  .m2d-btn.on{border-color:rgba(77,255,136,.65);color:#4DFF88;background:rgba(77,255,136,.1)}
+  .m2d-btn.close{border-color:rgba(255,100,100,.4);color:#ff7070}
+  .m2d-btn.close:hover{background:rgba(255,100,100,.15)}
+  #m2d-stage{position:relative;flex:1;overflow:hidden}
+  #m2d-cv{display:block;cursor:grab}
+  #m2d-cv.pan{cursor:grabbing}
+  #m2d-cv.over{cursor:pointer}
+  #m2d-cv.moving{cursor:move}
+  #m2d-tip{position:fixed;pointer-events:none;z-index:28500;
+    background:rgba(3,6,14,.97);border:1px solid rgba(77,219,255,.4);border-radius:9px;
+    padding:7px 13px;font-family:"Fira Code",monospace;font-size:11px;color:#dde;
+    max-width:300px;white-space:pre-wrap;line-height:1.55;
+    box-shadow:0 4px 22px rgba(0,0,0,.75);display:none}
+  #m2d-hint{position:absolute;bottom:12px;left:16px;right:190px;pointer-events:none;
+    font-family:"Fira Code",monospace;font-size:10px;color:rgba(77,219,255,.32)}
+  #m2d-nuevo{position:absolute;z-index:5;transform:translate(-50%,-50%);min-width:170px;max-width:340px;
+    background:rgba(3,6,14,.96);border:2px solid #4DFF88;border-radius:8px;color:#eef2f8;outline:none;
+    font:13px "Fira Code",monospace;padding:8px 12px;box-shadow:0 0 30px rgba(77,255,136,.35)}
+  #m2d-aviso{position:absolute;top:12px;left:50%;transform:translateX(-50%);pointer-events:none;
+    font:11px "Fira Code",monospace;padding:5px 14px;border-radius:20px;opacity:0;transition:opacity .25s;
+    background:rgba(77,255,136,.12);border:1px solid rgba(77,255,136,.6);color:#4DFF88}
+  #m2d-aviso.des{background:rgba(157,77,255,.14);border-color:rgba(157,77,255,.7);color:#C9A3FF}
+`;
+document.head.appendChild(_css);
+
+/* ══════════════════════════════════════════════════════
+   2 · DOM
+   ══════════════════════════════════════════════════════ */
+const ov = document.createElement('div');
+ov.id = 'm2d-ov';
+ov.innerHTML = `
+ <div id="m2d-panel">
+  <div id="m2d-bar">
+   <h3>🗺 Universo Miceliar — Vista Plana</h3>
+   <span id="m2d-info"></span>
+   <button class="m2d-btn on" id="m2d-top"  title="Proyección superior X / Z">⬆ Top</button>
+   <button class="m2d-btn"    id="m2d-side" title="Proyección lateral X / Y">➡ Side</button>
+   <button class="m2d-btn"    id="m2d-front"title="Proyección frontal Z / Y">⬛ Front</button>
+   <button class="m2d-btn"    id="m2d-fit"  title="Ajustar todo (F)">⊞ Fit</button>
+   <button class="m2d-btn"    id="m2d-relayout" title="Reordenar el plano desde la forma 3D (R)">⟲ Ordenar</button>
+   <button class="m2d-btn"    id="m2d-plus" title="Zoom +">＋</button>
+   <button class="m2d-btn"    id="m2d-minus"title="Zoom −">－</button>
+   <button class="m2d-btn close" id="m2d-close">✕</button>
+  </div>
+  <div id="m2d-stage">
+   <canvas id="m2d-cv"></canvas>
+   <div id="m2d-aviso"></div>
+   <div id="m2d-hint">⚡ misión en KP · Arrastra para ordenar · Suelta sobre otra casilla para conectar (o desconectar) · Doble click en vacío crea casilla · Doble click en casilla vuela al 3D · R reordena · Esc cierra</div>
+  </div>
+ </div>`;
+document.body.appendChild(ov);
+
+const tip = document.createElement('div');
+tip.id = 'm2d-tip';
+document.body.appendChild(tip);
+
+const cv  = document.getElementById('m2d-cv');
+const ctx = cv.getContext('2d');
+
+/* ══════════════════════════════════════════════════════
+   3 · ESTADO LOCAL (aislado — no toca variables del core)
+   ══════════════════════════════════════════════════════ */
+let zoom = 1, panX = 0, panY = 0;
+let CW = 1, CH = 1, DPR = 1;      // v5.12: tamaño lógico (CSS px) del lienzo
+let view = 'top';              // 'top' X/Z · 'side' X/Y · 'front' Z/Y
+let raf  = null;
+
+let isPanning  = false;
+let dragNode   = null;         // nodo que se está arrastrando
+let dragOffX   = 0, dragOffY = 0;
+let didDrag    = false;
+let hoverNode  = null;
+let kpHover    = null;
+let lastMX = 0, lastMY = 0;
+let lastClickT = 0;
+/* v5.13 · presionar ≠ arrastrar: hasta pasar el umbral es un clic (sin reacomodos) */
+const UMBRAL_MOUSE = 5, UMBRAL_TOQUE = 9;
+let press = null;               // { node, x, y, t }
+let origen = null;              // posición de la casilla antes de arrastrar
+let dropTarget = null;          // casilla bajo la que se soltaría
+let lastEmptyT = 0, lastEmptyXY = null;
+let anim = null;                // reacomodo animado { items:[{p,from,to}], t0, dur }
+
+/* ══════════════════════════════════════════════════════
+   4 · PALETA (espejo local de COLOR_PALETTES)
+   ══════════════════════════════════════════════════════ */
+const PAL = {
+  centro:'#FFD700', estructura:'#4DDBFF', sombra:'#8B4DFF',
+  transformacion:'#FF6B4D', integracion:'#4DFF88',
+  trascendencia:'#FF4DDB', colectivo:'#4DFFFF', default:'#4DDBFF'
+};
+/* v5.11: hex directo (nodos CEGG usan '#RRGGBB' como categoría) */
+const col  = c => (typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)) ? c : (PAL[c] || PAL.default);
+
+/* v5.11 · FIX PANEL VACÍO: `nodes`/`connections` se declaran con `let` en el
+   core, así que NO existen como window.nodes. El panel leía undefined y
+   dibujaba siempre "universo vacío". Accedemos al binding léxico global. */
+const N = () => (typeof nodes       !== 'undefined' && Array.isArray(nodes))       ? nodes       : [];
+/* v5.11: tamaño VISUAL del nodo en píxeles, desacoplado del zoom del mundo
+   (antes 132 unidades × zoom → a zoom 10 cada caja medía 1300px y todo se tapaba) */
+const K = () => zoom;   // v5.12: el plano 2D escala como un mapa real
+const C = () => (typeof connections !== 'undefined' && Array.isArray(connections)) ? connections : [];
+const rgba = (hex, a) => {
+  const r = parseInt(hex.slice(1,3),16),
+        g = parseInt(hex.slice(3,5),16),
+        b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+};
+
+/* ══════════════════════════════════════════════════════
+   5 · PROYECCIÓN  3D ⇄ 2D
+   ══════════════════════════════════════════════════════ */
+/* World-plane coords for a node, según el modo de vista */
+function projRaw(n) {
+  const p = n.position;
+  if (view === 'top')   return { x: p.x, y: p.z };   // planta
+  if (view === 'side')  return { x: p.x, y: -p.y };  // alzado (Y invertida: arriba = arriba)
+  return                        { x: p.z, y: -p.y }; // frontal
+}
+
+/* ══════════════════════════════════════════════════════
+   v5.12 · PLANO 2D PROPIO
+   El mapa ya no copia las coordenadas 3D: parte de la proyección (para
+   conservar la "forma" del micelio) y separa los nodos hasta que ninguna
+   caja toque a otra. Cada vista (top/side/front) guarda su propio plano
+   en n.map2d[view]. Mover un nodo aquí NO lo mueve en el 3D.
+   Unidades del plano = px de pantalla a zoom 1.
+   ══════════════════════════════════════════════════════ */
+const GAP_X = 18, GAP_Y = 12;
+const layoutXf = {};                         // view → transformación proyección→plano
+
+function _xform(v, ns) {
+  const keep = view; view = v;
+  const ps = ns.map(projRaw);
+  view = keep;
+  const xs = ps.map(p => p.x), ys = ps.map(p => p.y);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs);
+  const y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const spanX = (x1 - x0) || 1, spanY = (y1 - y0) || 1;
+  const n = ns.length;
+  const Tw = Math.max(720, Math.sqrt(n) * (NW + GAP_X) * 1.35);
+  const Th = Math.max(460, Math.sqrt(n) * (NH + GAP_Y) * 2.2);
+  let sx = Tw / spanX, sy = Th / spanY;
+  const r = sx / sy;                          // no deformar más de 2.2:1 entre ejes
+  if (r > 2.2) sx = sy * 2.2; else if (r < 1 / 2.2) sy = sx * 2.2;
+  return { sx, sy, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+}
+function _anchor(n, v) {
+  const keep = view; view = v; const p = projRaw(n); view = keep;
+  const f = layoutXf[v];
+  return { x: (p.x - f.cx) * f.sx, y: (p.y - f.cy) * f.sy };
+}
+
+/* Separación por cajas: barrido ordenado en X + resorte suave hacia el
+   ancla (para no perder la forma). La última fase es sólo colisión, así
+   que al terminar no queda ninguna caja encima de otra. */
+function _relax(items, iters) {
+  const minDY = NH + GAP_Y;
+  items.forEach(o => { o.w = nodeW(o.n); });
+  const maxW = Math.max(...items.map(o => o.w));
+  for (let it = 0; it < iters; it++) {
+    const spring = it < iters * .55 ? .03 : 0;
+    let moved = false;
+    items.sort((a, b) => a.p.x - b.p.x);
+    for (let i = 0; i < items.length; i++) {
+      const A = items[i];
+      for (let j = i + 1; j < items.length; j++) {
+        const B = items[j];
+        const dx = B.p.x - A.p.x;
+        if (dx >= (A.w + maxW) / 2 + GAP_X) break;
+        const minDX = (A.w + B.w) / 2 + GAP_X;
+        const dy = B.p.y - A.p.y;
+        const ox = minDX - Math.abs(dx), oy = minDY - Math.abs(dy);
+        if (ox <= 0 || oy <= 0) continue;
+        moved = true;
+        if (A.pin && B.pin) continue;
+        const wA = A.pin ? 0 : (B.pin ? 1 : .5), wB = B.pin ? 0 : (A.pin ? 1 : .5);
+        const e = 1.02;                         // pequeño exceso → converge más rápido
+        if (ox / minDX < oy / minDY * 1.6) {     // preferir separar en horizontal          // empujar por el eje de menor penetración
+          const sg = dx !== 0 ? Math.sign(dx) : ((i + j) % 2 ? 1 : -1);
+          A.p.x -= sg * ox * wA * e; B.p.x += sg * ox * wB * e;
+        } else {
+          const sg = dy !== 0 ? Math.sign(dy) : ((i + j) % 2 ? 1 : -1);
+          A.p.y -= sg * oy * wA * e; B.p.y += sg * oy * wB * e;
+        }
+      }
+    }
+    if (spring) items.forEach(o => {
+      if (o.pin || !o.a) return;
+      o.p.x += (o.a.x - o.p.x) * spring;
+      o.p.y += (o.a.y - o.p.y) * spring;
+    });
+    else if (!moved) break;
+  }
+}
+
+/* Crea el plano de la vista v. force=true reordena todo desde la forma 3D;
+   si no, sólo ubica los nodos nuevos sin mover los que ya tienen lugar. */
+function ensureLayout(v, force) {
+  const ns = N(); if (!ns.length) return;
+  const missing = ns.filter(n => !(n.map2d && n.map2d[v]));
+  if (!force && !missing.length) return;
+  const full = force || missing.length === ns.length;
+  if (full || !layoutXf[v]) layoutXf[v] = _xform(v, ns);
+  const items = ns.map(n => {
+    n.map2d = n.map2d || {};
+    const fresh = force || !n.map2d[v];
+    const a = _anchor(n, v);
+    if (fresh) n.map2d[v] = { x: a.x, y: a.y };
+    return { n, p: n.map2d[v], a, pin: !fresh };
+  });
+  _relax(items, full ? 600 : 200);
+}
+
+/* Tras soltar un nodo arrastrado: él manda, los demás se apartan.
+   v5.13: el reacomodo se ANIMA (antes las vecinas saltaban de golpe). */
+function settleAround(node) {
+  if (!(node.map2d && node.map2d[view])) return;
+  const items = N().filter(n => n.map2d && n.map2d[view])
+                   .map(n => ({ n, p: n.map2d[view], a: null, pin: n === node }));
+  const antes = items.map(o => ({ x: o.p.x, y: o.p.y }));
+  _relax(items, 150);
+  const mov = [];
+  items.forEach((o, i) => {
+    const to = { x: o.p.x, y: o.p.y }, from = antes[i];
+    if (Math.abs(to.x - from.x) + Math.abs(to.y - from.y) > .5) { o.p.x = from.x; o.p.y = from.y; mov.push({ p: o.p, from, to }); }
+  });
+  animarA(mov);
+}
+function animarA(mov, dur) {
+  if (anim) anim.items.forEach(m => { m.p.x = m.to.x; m.p.y = m.to.y; });
+  anim = mov.length ? { items: mov, t0: performance.now(), dur: dur || 260 } : null;
+}
+function pasoAnim() {
+  if (!anim) return;
+  let t = (performance.now() - anim.t0) / anim.dur; if (t > 1) t = 1;
+  const e = 1 - Math.pow(1 - t, 3);
+  anim.items.forEach(m => { m.p.x = m.from.x + (m.to.x - m.from.x) * e; m.p.y = m.from.y + (m.to.y - m.from.y) * e; });
+  if (t >= 1) anim = null;
+}
+
+/* v5.13 · conectar / desconectar soltando una casilla sobre otra (se refleja en el 3D) */
+function existeHifa(a, b) { return C().find(c => (c.nodeA === a && c.nodeB === b) || (c.nodeA === b && c.nodeB === a)); }
+function aviso(txt, des) {
+  const el = document.getElementById('m2d-aviso');
+  el.textContent = txt; el.classList.toggle('des', !!des); el.style.opacity = txt ? 1 : 0;
+  clearTimeout(aviso._t); if (txt) aviso._t = setTimeout(() => { el.style.opacity = 0; }, 1600);
+}
+function soltarSobre(n, destino) {
+  if (existeHifa(n, destino)) { removeConnection(n, destino); aviso('Hifa cortada: ' + label2d(n) + ' · ' + label2d(destino), true); }
+  else { createConnection(n, destino); aviso('Conectadas: ' + label2d(n) + ' · ' + label2d(destino)); }
+  // la casilla vuelve a su lugar, suave
+  if (origen) { const p = n.map2d[view]; animarA([{ p, from: { x: p.x, y: p.y }, to: origen }], 220); }
+  guardarYa();
+}
+function guardarYa() { if (typeof autoSaveToLocalStorage === 'function') { try { autoSaveToLocalStorage(); } catch (err) {} } }
+function hitOtra(mx, my, salvo) {
+  const hh = NH * K() / 2;
+  for (let i = nodes.length - 1; i >= 0; i--) {
+    const n = nodes[i]; if (n === salvo) continue;
+    const hw = nodeW(n) * K() / 2, p = pxy(n), c = w2c(p.x, p.y);
+    if (mx >= c.x - hw && mx <= c.x + hw && my >= c.y - hh && my <= c.y + hh) return n;
+  }
+  return null;
+}
+
+/* v5.13 · crear casilla desde el plano: nace en el 3D a la altura media del micelio */
+function plano2mundo(wx, wy) {
+  if (!layoutXf[view]) ensureLayout(view);
+  const f = layoutXf[view] || { sx: 20, sy: 20, cx: 0, cy: 0 };
+  const px = wx / f.sx + f.cx, py = wy / f.sy + f.cy;
+  const ns = N(), m = k => ns.length ? ns.reduce((s, n) => s + n.position[k], 0) / ns.length : 0;
+  if (view === 'top')  return new THREE.Vector3(px, m('y'), py);
+  if (view === 'side') return new THREE.Vector3(px, -py, m('z'));
+  return new THREE.Vector3(m('x'), -py, px);
+}
+function pedirCasilla(mx, my) {
+  const viejo = document.getElementById('m2d-nuevo'); if (viejo) viejo.remove();
+  const w = c2w(mx, my);
+  const inp = document.createElement('input');
+  inp.id = 'm2d-nuevo'; inp.placeholder = 'Nueva idea…  (Enter)';
+  inp.style.left = mx + 'px'; inp.style.top = my + 'px';
+  document.getElementById('m2d-stage').appendChild(inp);
+  setTimeout(() => inp.focus(), 0);
+  let listo = false;
+  const fin = (crear) => {
+    if (listo) return; listo = true;
+    const txt = inp.value.trim(); inp.remove();
+    if (!crear || !txt) return;
+    const n = (window.createNode || createNode)(txt, plano2mundo(w.x, w.y), 'default');
+    n.map2d = n.map2d || {}; n.map2d[view] = { x: w.x, y: w.y };
+    ['top', 'side', 'front'].forEach(v => { if (v !== view && n.map2d) delete n.map2d[v]; });
+    settleAround(n); guardarYa();
+    aviso('Casilla creada · también está en el 3D');
+  };
+  // las teclas no deben llegar al 3D (Backspace borraría la casilla seleccionada allá)
+  inp.addEventListener('keydown', e => {
+    e.stopPropagation();
+    if (e.key === 'Enter') fin(true);
+    if (e.key === 'Escape') fin(false);
+  });
+  inp.addEventListener('keyup', e => e.stopPropagation());
+  inp.addEventListener('mousedown', e => e.stopPropagation());
+  inp.addEventListener('blur', () => fin(true));
+}
+
+function pxy(n) {
+  if (!(n.map2d && n.map2d[view])) ensureLayout(view);
+  return (n.map2d && n.map2d[view]) || projRaw(n);
+}
+
+function applyXY(n, wx, wy) {
+  n.map2d = n.map2d || {};
+  n.map2d[view] = { x: wx, y: wy };
+}
+
+
+/* World → canvas */
+const w2c = (wx, wy) => ({
+  x: CW / 2 + (wx + panX) * zoom,
+  y: CH / 2 + (wy + panY) * zoom
+});
+/* Canvas → world */
+const c2w = (cx, cy) => ({
+  x: (cx - CW / 2) / zoom - panX,
+  y: (cy - CH / 2) / zoom - panY
+});
+
+/* ══════════════════════════════════════════════════════
+   6 · SINCRONIZACIÓN CON EL MUNDO 3D
+   ══════════════════════════════════════════════════════ */
+function syncTo3D(n) {
+  n.cssObject.position.copy(n.position);
+  n.proxyObject.position.copy(n.position);
+  if (typeof updateNodeConnections === 'function') {
+    try { updateNodeConnections(n); } catch (e) {}
+  }
+}
+
+/* ══════════════════════════════════════════════════════
+   7 · ENCUADRE AUTOMÁTICO
+   ══════════════════════════════════════════════════════ */
+function fit() {
+  if (!N().length) return;
+  const ps = nodes.map(pxy);
+  const xs = ps.map(p => p.x), ys = ps.map(p => p.y);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs);
+  const y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const sx = (x1 - x0) + Math.max(...nodes.map(nodeW)) + 40, sy = (y1 - y0) + NH + 40;
+  zoom = Math.max(.35, Math.min((CW * .94) / sx, (CH * .92) / sy, 1.6));
+  panX = -(x0 + x1) / 2;
+  panY = -(y0 + y1) / 2;
+}
+
+/* ══════════════════════════════════════════════════════
+   8 · HIT-TEST
+   ══════════════════════════════════════════════════════ */
+const NW = 158, NH = 34, NR = 8;
+const FONT_BASE = 12;
+
+/* v5.12 · etiqueta limpia para el mapa (la prioridad ya la dice el color) */
+function label2d(n) {
+  if (n.ceggMeta && n.ceggMeta.taskName) return n.ceggMeta.taskName;
+  const raw = (n.text || '').split('\n')[0].trim();
+  const m = raw.match(/ARQUETIPO:\s*(.+)$/i);
+  return m ? (n.kpRole ? '◎ ' : '👤 ') + m[1] : raw;
+}
+/* ancho propio de cada caja según su texto (unidades de plano, zoom 1) */
+function nodeW(n) {
+  const lab = label2d(n);
+  if (n._m2dLab !== lab) {
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.font = `${FONT_BASE}px "Fira Code",Consolas,monospace`;
+    const tw = ctx.measureText(lab).width;
+    ctx.restore();
+    n._m2dLab = lab;
+    n._m2dW = Math.round(Math.max(120, Math.min(300, tw + 22 + (/^(🥚|👤)/.test(lab) ? 8 : 34))));
+  }
+  return n._m2dW;
+}
+
+/* v5.11 · zona ⚡ (esquina inferior derecha) para iniciar misión desde el mapa */
+function kpZone(n) {
+  const p = pxy(n), c = w2c(p.x, p.y);
+  const nw = nodeW(n) * K(), nh = NH * K();
+  const s = Math.max(12, Math.min(nh * .66, 22 * K()));
+  return { x: Math.round(c.x + nw / 2 - s - 4) + .5, y: Math.round(c.y - s / 2) + .5, s: Math.round(s) };
+}
+const kpEnabled = n => zoom > .38 && !n.element.classList.contains('completed') &&
+                       typeof window.kpOpenTaskPopup === 'function' && !/^🥚|ARQUETIPO/.test(n.text || '') &&
+                       n.kpRole !== 'nucleo' && n.kpRole !== 'aspecto';
+function hitKP(mx, my) {
+  for (let i = nodes.length - 1; i >= 0; i--) {
+    const n = nodes[i];
+    if (!kpEnabled(n)) continue;
+    const z = kpZone(n);
+    if (mx >= z.x && mx <= z.x + z.s && my >= z.y && my <= z.y + z.s) return n;
+  }
+  return null;
+}
+
+function hitAt(mx, my) {
+  const hh = NH * K() / 2;
+  for (let i = nodes.length - 1; i >= 0; i--) {   // top-most primero
+    const hw = nodeW(nodes[i]) * K() / 2;
+    const p = pxy(nodes[i]), c = w2c(p.x, p.y);
+    if (mx >= c.x - hw && mx <= c.x + hw &&
+        my >= c.y - hh && my <= c.y + hh) return nodes[i];
+  }
+  return null;
+}
+
+/* ══════════════════════════════════════════════════════
+   9 · RENDER
+   ══════════════════════════════════════════════════════ */
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);      ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function draw() {
+  pasoAnim();
+  ensureLayout(view);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);   // v5.12: dibujar en CSS px sobre buffer HiDPI
+  const W = CW, H = CH;
+  ctx.fillStyle = '#03060e';
+  ctx.fillRect(0, 0, W, H);
+
+  /* — grid adaptativo — */
+  let gs = 50 * zoom;
+  while (gs < 22) gs *= 4;
+  while (gs > 190) gs /= 4;
+  ctx.strokeStyle = 'rgba(77,219,255,.045)';
+  ctx.lineWidth = .7;
+  const ox = (((panX * zoom) + W / 2) % gs + gs) % gs;
+  const oy = (((panY * zoom) + H / 2) % gs + gs) % gs;
+  ctx.beginPath();
+  for (let x = ox; x < W; x += gs) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+  for (let y = oy; y < H; y += gs) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+  ctx.stroke();
+
+  /* — ejes de origen — */
+  const O = w2c(0, 0);
+  ctx.strokeStyle = 'rgba(77,219,255,.13)';
+  ctx.lineWidth = 1; ctx.setLineDash([5, 5]);
+  ctx.beginPath();
+  ctx.moveTo(O.x, 0); ctx.lineTo(O.x, H);
+  ctx.moveTo(0, O.y); ctx.lineTo(W, O.y);
+  ctx.stroke(); ctx.setLineDash([]);
+
+  if (!N().length) {
+    ctx.font = '13px "Fira Code",monospace';
+    ctx.fillStyle = 'rgba(77,219,255,.35)';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('— universo vacío —', W / 2, H / 2);
+    return;
+  }
+
+  /* — hifas — */
+  C().forEach(cn => {
+    const a = w2c(...Object.values(pxy(cn.nodeA)));
+    const b = w2c(...Object.values(pxy(cn.nodeB)));
+    const hot = dragNode && (cn.nodeA === dragNode || cn.nodeB === dragNode);
+    const cc = col(cn.nodeA.colorCategory);
+    ctx.strokeStyle = rgba(cc, hot ? .85 : .34);
+    ctx.lineWidth   = Math.max(.6, (hot ? 2.1 : 1.3) * K());
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.quadraticCurveTo((a.x + b.x) / 2, (a.y + b.y) / 2 - 16 * K(), b.x, b.y);
+    ctx.stroke();
+  });
+
+  if (dragNode && dropTarget) {
+    const a = w2c(...Object.values(pxy(dragNode))), b = w2c(...Object.values(pxy(dropTarget)));
+    a.y -= NH * K() * 1.35;
+    ctx.strokeStyle = existeHifa(dragNode, dropTarget) ? 'rgba(185,140,255,.8)' : 'rgba(77,255,136,.85)';
+    ctx.lineWidth = Math.max(1, 2 * K()); ctx.setLineDash([4, 6]);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  /* — nodos — */
+  const nh = NH * K(), nr = Math.min(NR * K(), nh / 2);
+  const fs = Math.round(Math.max(8, Math.min(16, FONT_BASE * K())));
+
+  /* la casilla que se arrastra se dibuja al final: encima del destino, semitransparente */
+  const orden = dragNode ? nodes.filter(n => n !== dragNode).concat([dragNode]) : nodes;
+  orden.forEach(n => {
+    const nw = nodeW(n) * K();
+    const p = pxy(n), c = w2c(p.x, p.y);
+    ctx.globalAlpha = (n === dragNode && dropTarget) ? .8 : 1;
+    if (n === dragNode && dropTarget) c.y -= nh * 1.35;     /* flota sobre el destino: se leen las dos */
+    if (c.x < -nw || c.x > W + nw || c.y < -nh || c.y > H + nh) return;  // cull
+
+    const x = Math.round(c.x - nw / 2) + .5, y = Math.round(c.y - nh / 2) + .5;   // v5.12: bordes en píxel exacto
+    const cc   = col(n.colorCategory);
+    const done = n.element.classList.contains('completed');
+    const hov  = n === hoverNode || n === dropTarget;
+    const drg  = n === dragNode;
+    if (n === dropTarget) {               /* v5.13: destino de la hifa (verde conecta · violeta corta) */
+      const des = !!existeHifa(dragNode, n);
+      ctx.save(); ctx.shadowColor = des ? '#9D4DFF' : '#4DFF88'; ctx.shadowBlur = 24 * K();
+      rr(x - 4, y - 4, nw + 8, nh + 8, nr + 3);
+      ctx.strokeStyle = des ? '#B98CFF' : '#4DFF88'; ctx.lineWidth = Math.max(1.6, 2.4 * K()); ctx.setLineDash([6, 4]); ctx.stroke();
+      ctx.restore();
+    }
+
+    if (hov || drg) { ctx.shadowColor = cc; ctx.shadowBlur = (drg ? 22 : 13) * K(); }
+
+    rr(x, y, nw, nh, nr);
+    ctx.fillStyle = done ? 'rgba(52,52,52,.62)' : rgba(cc, drg ? .26 : .14);
+    ctx.fill();
+    ctx.strokeStyle = done ? 'rgba(92,92,92,.72)' : (hov || drg ? cc : rgba(cc, .62));
+    ctx.lineWidth   = (hov || drg) ? Math.max(1.6, 2.1 * K()) : Math.max(.7, 1.2 * K());
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    /* franja de color */
+    rr(x, y, Math.max(2.4, 3.4 * K()), nh, Math.min(nr, 4 * K()));
+    ctx.fillStyle = done ? 'rgba(92,92,92,.5)' : rgba(cc, .85);
+    ctx.fill();
+
+    /* texto */
+    const raw = label2d(n);
+    const kpOff = kpEnabled(n) ? kpZone(n).s * .55 : 0;   // v5.11: deja aire al ⚡
+    ctx.font = `${done ? 'italic ' : ''}${fs}px "Fira Code",Consolas,monospace`;
+    const room = nw - kpOff * 2 - 12 * K();
+    let lab = raw;
+    if (ctx.measureText(lab).width > room) {        // v5.12: recorte por ancho real, no por nº de letras
+      while (lab.length > 1 && ctx.measureText(lab + '…').width > room) lab = lab.slice(0, -1);
+      lab += '…';
+    }
+    ctx.fillStyle = done ? 'rgba(140,140,140,.85)' : '#eef2f8';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(lab, Math.round(c.x + 3 - kpOff), Math.round(c.y) + .5);
+
+    if (done) {   /* tachado */
+      const tw = ctx.measureText(lab).width;
+      ctx.strokeStyle = 'rgba(132,132,132,.6)';
+      ctx.lineWidth = Math.max(.5, .85 * K());
+      ctx.beginPath();
+      ctx.moveTo(c.x + 3 - kpOff - tw / 2, c.y); ctx.lineTo(c.x + 3 - kpOff + tw / 2, c.y);
+      ctx.stroke();
+    }
+
+    /* badge prioridad CEGG */
+    if (n.ceggMeta && n.ceggMeta.priority && zoom > .45) {
+      const bd = { A: '🔴', B: '🔵', C: '🟠', R: '🟡' }[n.ceggMeta.priority];   // v5.11: mismo código de color que el 3D
+      if (bd) {
+        ctx.font = `${Math.max(6, 8.5 * K())}px serif`;
+        ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+        ctx.fillText(bd, x + nw - 3, y + 2);
+      }
+    }
+  });
+
+  ctx.globalAlpha = 1;
+
+  /* — botones ⚡ (encima de todo) — */
+  nodes.forEach(n => {
+    if (!kpEnabled(n)) return;
+    const z = kpZone(n);
+    if (z.x < -40 || z.x > W + 40 || z.y < -40 || z.y > H + 40) return;
+    const hot = n === kpHover;
+    rr(z.x, z.y, z.s, z.s, Math.min(4, z.s / 4));
+    ctx.fillStyle = hot ? 'rgba(255,215,0,.42)' : 'rgba(255,215,0,.14)';
+    ctx.fill();
+    ctx.strokeStyle = hot ? '#FFD700' : 'rgba(255,215,0,.55)';
+    ctx.lineWidth = 1; ctx.stroke();
+    ctx.font = `${Math.round(z.s * .72)}px serif`;
+    ctx.fillStyle = '#FFD700';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('⚡', z.x + z.s / 2, z.y + z.s / 2 + 1);
+  });
+
+  /* — HUD — */
+  const ax = view === 'top' ? 'X / Z' : view === 'side' ? 'X / Y' : 'Z / Y';
+  ctx.font = '10px "Fira Code",monospace';
+  ctx.fillStyle = 'rgba(77,219,255,.3)';
+  ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+  ctx.fillText(`${ax}  ·  zoom ${zoom.toFixed(2)}×`, W - 12, H - 10);
+
+  document.getElementById('m2d-info').textContent =
+    `${nodes.length} nodos · ${C().length} hifas` +
+    (dragNode ? '  ·  ✋ moviendo' : '');
+}
+
+function loop() { draw(); raf = requestAnimationFrame(loop); }
+
+/* ══════════════════════════════════════════════════════
+   10 · ABRIR / CERRAR
+   ══════════════════════════════════════════════════════ */
+function resize() {
+  const r = document.getElementById('m2d-stage').getBoundingClientRect();
+  /* v5.12 · NITIDEZ: el buffer del canvas era 1:1 con CSS px. Con escala de
+     Windows 125/150 % (o pantalla retina) el navegador lo estiraba → borroso. */
+  DPR = Math.max(1, window.devicePixelRatio || 1);
+  CW = Math.max(1, Math.round(r.width));
+  CH = Math.max(1, Math.round(r.height));
+  cv.width  = Math.round(CW * DPR);
+  cv.height = Math.round(CH * DPR);
+  cv.style.width  = CW + 'px';
+  cv.style.height = CH + 'px';
+}
+
+/* v5.11: elige la proyección donde los nodos se pisan menos.
+   El huevo CEGG cuelga las tareas en vertical → en Top colapsan. */
+let viewChosenByUser = false;
+function bestView() {
+  const ns = N(); if (ns.length < 2) return view;
+  let best = view, bestScore = -1;
+  ['top', 'side', 'front'].forEach(v => {
+    const keep = view; view = v;
+    const ps = ns.map(projRaw);
+    const xs = ps.map(p => p.x), ys = ps.map(p => p.y);
+    const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) || 1;
+    let close = 0;
+    for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++)
+      if (Math.hypot(ps[i].x - ps[j].x, ps[i].y - ps[j].y) < span * .025) close++;
+    const score = -close;
+    if (score > bestScore) { bestScore = score; best = v; }
+    view = keep;
+  });
+  return best;
+}
+
+function open() {
+  ov.classList.add('vis');
+  requestAnimationFrame(() => {
+    resize();
+    if (!viewChosenByUser) {
+      view = bestView();
+      ['top', 'side', 'front'].forEach(k =>
+        document.getElementById('m2d-' + k).classList.toggle('on', k === view));
+    }
+    fit(); if (!raf) loop();
+  });
+}
+
+function close() {
+  ov.classList.remove('vis');
+  if (raf) { cancelAnimationFrame(raf); raf = null; }
+  tip.style.display = 'none';
+  dragNode = null; hoverNode = null; isPanning = false;
+  press = null; dropTarget = null; origen = null;
+  const ni = document.getElementById('m2d-nuevo'); if (ni) ni.remove();
+  cv.className = '';
+}
+
+/* ══════════════════════════════════════════════════════
+   11 · INTERACCIÓN — mouse
+   ══════════════════════════════════════════════════════ */
+function localXY(e) {
+  const r = cv.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+
+cv.addEventListener('mousedown', e => {
+  if (e.button !== 0) return;
+  e.preventDefault();
+  const { x: mx, y: my } = localXY(e);
+  const kpHit = hitKP(mx, my);
+  if (kpHit) {                                 /* ── iniciar misión ── */
+    tip.style.display = 'none';
+    window.kpOpenTaskPopup(kpHit);
+    return;
+  }
+  const hit = hitAt(mx, my);
+  didDrag = false;
+  lastMX = e.clientX; lastMY = e.clientY;
+  if (hit) {                                   /* presionado: aún NO es arrastre */
+    press = { node: hit, x: mx, y: my };
+    const p = pxy(hit), w = c2w(mx, my);
+    dragOffX = p.x - w.x; dragOffY = p.y - w.y;
+    tip.style.display = 'none';
+  } else {
+    isPanning = true;
+    cv.className = 'pan';
+  }
+});
+
+/* empezar/continuar el arrastre de una casilla (común a mouse y toque) */
+function moverCasilla(mx, my, umbral) {
+  if (press && !dragNode) {
+    if (Math.hypot(mx - press.x, my - press.y) < umbral) return false;   // temblor: sigue siendo clic
+    dragNode = press.node; didDrag = true;
+    const p = pxy(dragNode); origen = { x: p.x, y: p.y };
+    if (anim) animarA([]);
+    cv.className = 'moving';
+  }
+  if (!dragNode) return false;
+  const w = c2w(mx, my);
+  applyXY(dragNode, w.x + dragOffX, w.y + dragOffY);
+  dropTarget = hitOtra(mx, my, dragNode);
+  return true;
+}
+function soltarCasilla() {
+  const n = dragNode;
+  if (n && dropTarget) soltarSobre(n, dropTarget);
+  else if (n) { settleAround(n); guardarYa(); }
+  dragNode = null; dropTarget = null; origen = null; press = null;
+}
+
+window.addEventListener('mousemove', e => {
+  if (!ov.classList.contains('vis')) return;
+  const { x: mx, y: my } = localXY(e);
+
+  if (press) { moverCasilla(mx, my, UMBRAL_MOUSE); return; }
+
+  if (isPanning) {                             /* paneando */
+    if (Math.hypot(e.clientX - lastMX, e.clientY - lastMY) > 0) didDrag = true;
+    panX += (e.clientX - lastMX) / zoom;
+    panY += (e.clientY - lastMY) / zoom;
+    lastMX = e.clientX; lastMY = e.clientY;
+    return;
+  }
+
+  /* hover + tooltip */
+  kpHover = hitKP(mx, my);
+  if (kpHover) { hoverNode = kpHover; cv.className = 'over'; tip.style.display = 'none'; return; }
+  const hit = hitAt(mx, my);
+  hoverNode = hit;
+  cv.className = hit ? 'over' : '';
+  if (!hit) { tip.style.display = 'none'; return; }
+
+  let t = (hit.text || '').trim();
+  if (hit.ceggMeta) {
+    if (hit.ceggMeta.username) t += `\n👤 ${hit.ceggMeta.username}`;
+    if (hit.ceggMeta.taskName) t += `\n📌 ${hit.ceggMeta.taskName}`;
+    if (hit.ceggMeta.priority) t += `   [${hit.ceggMeta.priority}]`;
+  }
+  const fin = hit.element.getAttribute('title');
+  if (fin) t += `\n✔ ${fin}`;
+  const P = hit.position;
+  t += `\n\n(${P.x.toFixed(1)}, ${P.y.toFixed(1)}, ${P.z.toFixed(1)})`;
+
+  tip.textContent = t;
+  tip.style.display = 'block';
+  tip.style.left = Math.min(e.clientX + 16, innerWidth  - 320) + 'px';
+  tip.style.top  = Math.min(e.clientY + 10, innerHeight - 130) + 'px';
+});
+
+window.addEventListener('mouseup', e => {
+  if (!ov.classList.contains('vis')) { dragNode = null; press = null; isPanning = false; return; }
+  const now = Date.now();
+
+  if (press && !dragNode) {                    /* clic limpio sobre casilla: nada se mueve */
+    const target = press.node; press = null;
+    if (now - lastClickT < 340) {              /* doble clic → volar en 3D */
+      lastClickT = 0; cv.className = ''; close();
+      if (typeof startFlightTo === 'function') { try { startFlightTo(target); } catch (err) {} }
+      return;
+    }
+    lastClickT = now;
+  } else if (dragNode) {
+    soltarCasilla();
+  } else if (isPanning && !didDrag) {          /* clic en vacío: doble clic crea casilla */
+    const { x: mx, y: my } = localXY(e);
+    if (now - lastEmptyT < 360 && lastEmptyXY && Math.hypot(mx - lastEmptyXY.x, my - lastEmptyXY.y) < 12) {
+      lastEmptyT = 0; pedirCasilla(mx, my);
+    } else { lastEmptyT = now; lastEmptyXY = { x: mx, y: my }; }
+  }
+  isPanning = false;
+  cv.className = hoverNode ? 'over' : '';
+});
+
+/* zoom anclado al cursor */
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  const { x: mx, y: my } = localXY(e);
+  const b = c2w(mx, my);
+  zoom = Math.max(.2, Math.min(4, zoom * (e.deltaY < 0 ? 1.12 : .893)));
+  panX = (mx - CW / 2) / zoom - b.x;
+  panY = (my - CH / 2) / zoom - b.y;
+}, { passive: false });
+
+/* ══════════════════════════════════════════════════════
+   12 · INTERACCIÓN — touch
+   ══════════════════════════════════════════════════════ */
+let tPrev = [], tMovio = false, tInicio = null;
+cv.addEventListener('touchstart', e => {
+  tPrev = Array.from(e.touches); tMovio = false;
+  if (e.touches.length === 1) {
+    const r = cv.getBoundingClientRect();
+    const mx = e.touches[0].clientX - r.left, my = e.touches[0].clientY - r.top;
+    tInicio = { x: mx, y: my };
+    const kpHit = hitKP(mx, my);
+    if (kpHit) { window.kpOpenTaskPopup(kpHit); e.preventDefault(); return; }
+    const hit = hitAt(mx, my);
+    if (hit) {
+      press = { node: hit, x: mx, y: my };
+      const p = pxy(hit), w = c2w(mx, my);
+      dragOffX = p.x - w.x; dragOffY = p.y - w.y;
+    } else isPanning = true;
+  } else { press = null; dragNode = null; dropTarget = null; }
+  e.preventDefault();
+}, { passive: false });
+
+cv.addEventListener('touchmove', e => {
+  const r = cv.getBoundingClientRect();
+  if (e.touches.length === 1 && tPrev.length === 1) {
+    const mx = e.touches[0].clientX - r.left, my = e.touches[0].clientY - r.top;
+    if (press) { if (moverCasilla(mx, my, UMBRAL_TOQUE)) tMovio = true; }
+    else if (tInicio && Math.hypot(mx - tInicio.x, my - tInicio.y) >= UMBRAL_TOQUE || tMovio) {
+      tMovio = true;
+      panX += (e.touches[0].clientX - tPrev[0].clientX) / zoom;
+      panY += (e.touches[0].clientY - tPrev[0].clientY) / zoom;
+    }
+  } else if (e.touches.length === 2 && tPrev.length === 2) {
+    if (dragNode && origen) { dragNode.map2d[view] = origen; }   // el pellizco no arrastra casillas
+    press = null; dragNode = null; dropTarget = null; tMovio = true;
+    const d0 = Math.hypot(tPrev[1].clientX - tPrev[0].clientX, tPrev[1].clientY - tPrev[0].clientY);
+    const d1 = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY);
+    if (d0 > 0) zoom = Math.max(.2, Math.min(4, zoom * (d1 / d0)));
+  }
+  tPrev = Array.from(e.touches);
+  e.preventDefault();
+}, { passive: false });
+
+cv.addEventListener('touchend', e => {
+  if (e.touches.length) { tPrev = Array.from(e.touches); return; }
+  const now = Date.now();
+  if (dragNode) soltarCasilla();
+  else if (press && !tMovio) {                 /* toque limpio: doble toque vuela al 3D */
+    const target = press.node; press = null;
+    if (now - lastClickT < 340) { lastClickT = 0; close(); if (typeof startFlightTo === 'function') { try { startFlightTo(target); } catch (err) {} } }
+    else lastClickT = now;
+  } else if (isPanning && !tMovio && tInicio) { /* doble toque en vacío crea casilla */
+    if (now - lastEmptyT < 380 && lastEmptyXY && Math.hypot(tInicio.x - lastEmptyXY.x, tInicio.y - lastEmptyXY.y) < 24) {
+      lastEmptyT = 0; pedirCasilla(tInicio.x, tInicio.y);
+    } else { lastEmptyT = now; lastEmptyXY = tInicio; }
+  }
+  press = null; isPanning = false; tPrev = []; tInicio = null;
+});
+
+/* ══════════════════════════════════════════════════════
+   13 · CONTROLES
+   ══════════════════════════════════════════════════════ */
+function setView(v) {
+  view = v; viewChosenByUser = true;
+  ['top', 'side', 'front'].forEach(k =>
+    document.getElementById('m2d-' + k).classList.toggle('on', k === v));
+  fit();
+}
+
+document.getElementById('m2d-close').onclick = close;
+document.getElementById('m2d-fit').onclick   = fit;
+function relayout() { ensureLayout(view, true); fit(); if (typeof autoSaveToLocalStorage === 'function') { try { autoSaveToLocalStorage(); } catch (err) {} } }
+document.getElementById('m2d-relayout').onclick = relayout;
+document.getElementById('m2d-plus').onclick  = () => { zoom = Math.min(4, zoom * 1.3); };
+document.getElementById('m2d-minus').onclick = () => { zoom = Math.max(.2, zoom / 1.3); };
+document.getElementById('m2d-top').onclick   = () => setView('top');
+document.getElementById('m2d-side').onclick  = () => setView('side');
+document.getElementById('m2d-front').onclick = () => setView('front');
+
+ov.addEventListener('mousedown', e => { if (e.target === ov) close(); });
+/* v5.13 · AISLAMIENTO: antes cada clic/toque en el mapa 2D también llegaba al motor 3D
+   (seleccionaba, arrastraba o creaba nodos ocultos detrás del panel). */
+['mousedown', 'click', 'dblclick', 'touchstart', 'touchmove', 'touchend', 'wheel', 'contextmenu']
+  .forEach(t => ov.addEventListener(t, e => e.stopPropagation(), { passive: t !== 'contextmenu' && t !== 'wheel' ? true : false }));
+window.addEventListener('resize', () => { if (ov.classList.contains('vis')) resize(); });
+
+/* atajos — sólo activos cuando el panel está abierto (excepto M para abrir) */
+document.addEventListener('keydown', e => {
+  const vis = ov.classList.contains('vis');
+  const typing = /^(INPUT|TEXTAREA)$/.test((e.target.tagName || '')) ||
+                 e.target.isContentEditable ||
+                 (typeof isEditingNode !== 'undefined' && isEditingNode) ||
+                 (typeof isCreatingNode !== 'undefined' && isCreatingNode);
+  if (typing) return;
+  if (document.getElementById('kp-ov') && document.getElementById('kp-ov').classList.contains('vis')) return;
+
+  if (e.key === 'Escape' && vis) { e.stopPropagation(); close(); return; }
+  if (!vis && (e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey) { open(); return; }
+  if (!vis) return;
+
+  e.stopPropagation();
+  if (e.key === 'm' || e.key === 'M') close();
+  if (e.key === 'f' || e.key === 'F') fit();
+  if (e.key === 'r' || e.key === 'R') relayout();
+  if ((e.key === 'k' || e.key === 'K') && hoverNode && kpEnabled(hoverNode)) window.kpOpenTaskPopup(hoverNode);
+  if (e.key === '1') setView('top');
+  if (e.key === '2') setView('side');
+  if (e.key === '3') setView('front');
+}, true);
+
+document.getElementById('btn-map2d').onclick = open;
+
+})();
+</script>
+
 </body>
 </html>
