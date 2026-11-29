@@ -421,12 +421,13 @@
   // ══ navegación ═══════════════════════════════════════════════════
   function irA(panel) {
     st.panel = panel;
-    $$('.navegacion button').forEach((x) => x.classList.toggle('activa', x.dataset.panel === ({ botica: 'taller', banco: 'taller' }[panel] || panel)));
+    $$('.navegacion button').forEach((x) => x.classList.toggle('activa', x.dataset.panel === ({ botica: 'taller', banco: 'taller', enea: 'taller' }[panel] || panel)));
     $$('.panel').forEach((p) => p.classList.toggle('activa', p.id === 'p-' + panel));
     document.body.classList.toggle('dual', (panel === 'ahora' || panel === 'campo') && innerWidth >= 980);
     if (panel === 'red' && st.red === 'chat') { marcarLeido(st.sala); pintarChat(true); }
     if (panel === 'ser') animarSol();
     if (panel === 'taller' && !$('#en-taller').firstChild) montarEneagrama($('#en-taller'));
+    if (panel === 'enea' && window.Eneagramator) window.Eneagramator.abrir();
     scrollTo({ top: 0, behavior: reducido ? 'auto' : 'smooth' });
   }
   $$('.navegacion button').forEach((b) => b.onclick = () => { tic(); irA(b.dataset.panel); });
@@ -2143,7 +2144,7 @@
     } catch (e) { avisar('No pude leer ese archivo: ' + e.message, 5000); }
   };
   document.addEventListener('click', (ev) => {
-    const b = ev.target.closest('#p-taller [data-ir], #p-banco [data-ir], #p-botica .volver'); if (b) { tic(); irA(b.dataset.ir); }
+    const b = ev.target.closest('#p-taller [data-ir], #p-banco [data-ir], #p-botica .volver, #p-enea .volver'); if (b) { tic(); irA(b.dataset.ir); }
   });
 
   // ══ zazen ════════════════════════════════════════════════════════
@@ -2235,6 +2236,10 @@
     navigator.serviceWorker.addEventListener && navigator.serviceWorker.addEventListener('message', (e) => { if (e.data === 'kp-foco' && timer) mostrarFoco(); });
   }
 
-  window.KP_WEB = { st, nivel, presion, multiplicadorCalibracion, interpretar, get yo() { return yo; }, get timer() { return timer; }, sesiones: () => sesiones };
+  window.KP_WEB = { st, nivel, presion, multiplicadorCalibracion, interpretar, get yo() { return yo; }, get timer() { return timer; }, sesiones: () => sesiones,
+    // para las herramientas del Taller (Eneagramator): los mismos datos, hojas, sonidos y fechas de la app
+    get db() { return db; }, get FV() { return FV; }, colorDe, otros, avisar, abrirHoja, cerrarHoja, opcionesHoja, gong, campanas, tic, esc, uuid,
+    fechaKP, fechaDia, fechaBit, diasDesde, irA, notificarTexto, reducido,
+    alAccionKP: (a) => { if (a === 'listo') pulsarListo(); else if (a === 'distraccion') anotarDistraccion(true); } };
   iniciar();
 })();

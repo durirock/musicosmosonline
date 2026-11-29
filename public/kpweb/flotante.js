@@ -211,6 +211,8 @@
       docWin.document.body.classList.toggle('fin', !!e.final);
       const bot = docWin.document.querySelector('.bot');
       if (bot) bot.style.display = e.tipo === 'recompensa' ? 'none' : '';
+      const et = e.etiquetas || { distraccion: 'me distraje', listo: 'listo' };
+      docWin.document.querySelectorAll('[data-a]').forEach((b) => { if (et[b.dataset.a]) b.textContent = et[b.dataset.a]; });
     }
     if (ctx) dibujarCanvas(e);
   }

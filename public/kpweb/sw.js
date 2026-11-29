@@ -2,7 +2,7 @@
 // Red primero (siempre la versión nueva si hay señal), caché como respaldo sin señal.
 // También abre la app al tocar la notificación de fin del timer.
 const CACHE = 'kp-web-v1';
-const BASE = ['./', 'index.html', 'estilo.css', 'app.js', 'flotante.js', 'config.js', 'manifest.json', 'icono.svg', 'icono-192.png',
+const BASE = ['./', 'index.html', 'estilo.css', 'app.js', 'flotante.js', 'eneagramator.js', 'config.js', 'manifest.json', 'icono.svg', 'icono-192.png',
   'vendor/firebase-app-compat.js', 'vendor/firebase-auth-compat.js', 'vendor/firebase-firestore-compat.js'];
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(BASE)).catch(() => { })); self.skipWaiting(); });
