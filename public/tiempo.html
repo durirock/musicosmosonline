@@ -78,7 +78,26 @@
   .cam-shutter.video.recording{border-radius:14px;background:#ff4d5e;}
   .cam-tabs{display:flex;gap:8px;justify-content:center;margin-bottom:10px;}
   .cam-tabs .mini-btn.tag-on{background:rgba(0,232,200,.18);}
-  .media-view{width:100%;max-height:70vh;border-radius:12px;display:block;margin:0 auto 12px;background:#000;}
+  .media-view{width:100%;max-height:70vh;border-radius:12px;display:block;margin:0 auto 12px;background:#000;object-fit:contain;}
+  /* visor de recuerdos: casi a pantalla completa (la foto o el video manda, no el panel) */
+  #overlay-bg.pantalla{padding:1.5vh 1.5vw;background:rgba(0,4,4,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);}
+  #overlay-box.pantalla{max-width:none;width:min(97vw,1700px);height:94vh;max-height:94vh;padding:10px 12px 10px;display:flex;flex-direction:column;
+    background:rgba(0,8,8,.92);overflow:hidden;box-shadow:0 0 90px rgba(0,232,200,.22);}
+  #overlay-box.pantalla .o-label{margin:2px 4px 8px;display:flex;justify-content:space-between;gap:10px;align-items:center;}
+  .visor{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:pan-y;user-select:none;}
+  .visor img,.visor video{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:10px;background:#000;display:block;}
+  .visor img{animation:visorEntra .35s ease;}
+  @keyframes visorEntra{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+  .visor .flecha{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:1px solid rgba(141,255,240,.45);
+    background:rgba(0,10,10,.55);color:var(--calipso-bright);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2;}
+  .visor .flecha:hover{background:rgba(0,232,200,.2);}
+  .visor .flecha.izq{left:8px}.visor .flecha.der{right:8px}
+  .visor-pie{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;}
+  .visor-puntos{display:flex;gap:7px;}
+  .visor-puntos i{width:8px;height:8px;border-radius:50%;background:rgba(141,255,240,.25);cursor:pointer;}
+  .visor-puntos i.on{background:var(--calipso-bright);box-shadow:0 0 8px var(--calipso);}
+  #overlay-box.grande{max-width:min(94vw,980px);}
+  #overlay-box.grande .media-view{max-height:72vh;}
 
   #top-toggle-wrap{position:fixed;left:50%;top:20%;transform:translate(-50%,-50%) translateY(-8px);
     z-index:55;opacity:0;pointer-events:none;transition:opacity .22s ease, transform .22s ease;}
@@ -1183,15 +1202,48 @@ function updateMediaCards(t){
     sp.position.set(Math.cos(a)*r, sp.userData.height+Math.sin(t*0.4+sp.userData.phase)*3, Math.sin(a)*r);
   });
 }
+// Visor de recuerdos: la foto o el video casi a pantalla completa. Si se guardaron juntos
+// (hasta 3 a la vez), se recorren con las flechas, deslizando o con ← →.
+let visorActual=null;
 async function openMediaViewer(id){
-  const msg=await dbGet('messages', id), rec=await dbGet('media', id);
-  if(!msg||!rec) return;
-  const url=URL.createObjectURL(rec.blob);
+  const msg=await dbGet('messages', id); if(!msg) return;
+  let grupo=[msg];
+  if(msg.grupo){ grupo=(await dbGetAll('messages')).filter(m=>m.grupo===msg.grupo && m.hasMedia).sort((a,b)=>(a.orden||0)-(b.orden||0)); if(!grupo.length) grupo=[msg]; }
+  let i=Math.max(0, grupo.findIndex(m=>m.id===id));
+  const urls=new Map();
+  const n=grupo.length;
   showOverlay(`
-    <div class="o-label">${rec.kind==='video'?'Video':'Foto'} · ${new Date(msg.createdAt).toLocaleString('es-CL')}</div>
-    ${rec.kind==='video'?`<video class="media-view" src="${url}" controls autoplay playsinline></video>`:`<img class="media-view" src="${url}" alt="">`}
-    <button class="btn-ghost" id="media-close">cerrar</button>`);
-  document.getElementById('media-close').addEventListener('click', ()=>{ URL.revokeObjectURL(url); closeOverlay(); });
+    <div class="o-label"><span id="visor-tit"></span><span style="display:flex;gap:8px">
+      <span class="mini-btn" id="visor-full" title="pantalla completa">⛶</span><span class="mini-btn" id="media-close" title="cerrar (Esc)">✕</span></span></div>
+    <div class="visor" id="visor">${n>1?'<button class="flecha izq" id="visor-ant" aria-label="anterior">‹</button><button class="flecha der" id="visor-sig" aria-label="siguiente">›</button>':''}<div id="visor-medio" style="display:contents"></div></div>
+    <div class="visor-pie"><div class="visor-puntos" id="visor-puntos">${n>1?grupo.map((_,k)=>`<i data-k="${k}"></i>`).join(''):''}</div>
+      <span style="font-size:11px;opacity:.6">${n>1?'← → para recorrer':''}</span></div>`, 'pantalla');
+  const medio=document.getElementById('visor-medio');
+  async function mostrar(k){
+    i=(k+n)%n;
+    const m=grupo[i], rec=await dbGet('media', m.id);
+    medio.innerHTML='';
+    if(!rec){ medio.innerHTML='<div style="opacity:.6">Este recuerdo ya no está</div>'; return; }
+    if(!urls.has(m.id)) urls.set(m.id, URL.createObjectURL(rec.blob));
+    const u=urls.get(m.id);
+    medio.innerHTML = rec.kind==='video' ? `<video src="${u}" controls autoplay playsinline></video>` : `<img src="${u}" alt="">`;
+    document.getElementById('visor-tit').textContent=(rec.kind==='video'?'Video':'Foto')+(n>1?` ${i+1} de ${n}`:'')+' · '+new Date(m.createdAt).toLocaleString('es-CL');
+    document.querySelectorAll('#visor-puntos i').forEach((p,k)=>p.classList.toggle('on',k===i));
+  }
+  const tecla=e=>{ if(e.key==='ArrowRight') mostrar(i+1); else if(e.key==='ArrowLeft') mostrar(i-1); else if(e.key==='Escape') closeOverlay(); };
+  document.addEventListener('keydown', tecla);
+  visorActual={ cerrar(desdeClose){ document.removeEventListener('keydown', tecla); urls.forEach(u=>URL.revokeObjectURL(u)); urls.clear(); visorActual=null; if(!desdeClose) closeOverlay(); } };
+  document.getElementById('media-close').addEventListener('click', ()=>closeOverlay());
+  document.getElementById('visor-full').addEventListener('click', ()=>{ const v=document.getElementById('visor'); if(document.fullscreenElement) document.exitFullscreen(); else if(v.requestFullscreen) v.requestFullscreen().catch(()=>{}); });
+  if(n>1){
+    document.getElementById('visor-ant').addEventListener('click', ()=>mostrar(i-1));
+    document.getElementById('visor-sig').addEventListener('click', ()=>mostrar(i+1));
+    document.getElementById('visor-puntos').addEventListener('click', e=>{ const p=e.target.closest('i'); if(p) mostrar(+p.dataset.k); });
+    let x0=null; const v=document.getElementById('visor');
+    v.addEventListener('pointerdown', e=>{ if(e.target.closest('video,.flecha')) return; x0=e.clientX; });
+    v.addEventListener('pointerup', e=>{ if(x0==null) return; const dx=e.clientX-x0; x0=null; if(Math.abs(dx)>50) mostrar(i+(dx<0?1:-1)); });
+  }
+  mostrar(i);
 }
 
 let currentlyPlayingId=null;
@@ -1701,12 +1753,14 @@ let pendingMessage=null; // mensaje ya guardado en DB, esperando bounces
 function showOverlay(html, cls){
   overlayBox.className='';
   if(cls) overlayBox.classList.add(cls);
+  overlayBg.classList.toggle('pantalla', cls==='pantalla');
   overlayBox.innerHTML=html;
   overlayBg.classList.add('show');
   controls.enabled=false;
 }
 function closeOverlay(){
-  overlayBg.classList.remove('show');
+  if(visorActual) visorActual.cerrar(true);
+  overlayBg.classList.remove('show','pantalla');
   overlayBox.innerHTML='';
   overlayBox.className='';
   controls.enabled=true;
@@ -2049,7 +2103,7 @@ function openCameraCompose(){
     <div class="cam-row">
       <span class="mini-btn" id="cam-flip">⟲ cámara</span>
       <button class="cam-shutter" id="cam-shot" title="tomar"></button>
-      <label class="mini-btn" style="cursor:pointer;">galería<input type="file" id="cam-file" accept="image/*,video/*" style="display:none;"></label>
+      <label class="mini-btn" style="cursor:pointer;" title="hasta 3 fotos o videos">galería · hasta 3<input type="file" id="cam-file" accept="image/*,video/*" multiple style="display:none;"></label>
     </div>
     <button class="btn-ghost" id="cam-close">cerrar</button>`);
   const shot=document.getElementById('cam-shot');
@@ -2058,9 +2112,12 @@ function openCameraCompose(){
   document.getElementById('cam-flip').addEventListener('click', async ()=>{ if(camRecorder) return; camFacing = camFacing==='user'?'environment':'user'; if(puede) await startCamera(); });
   document.getElementById('cam-close').addEventListener('click', ()=>{ stopCamera(); closeOverlay(); });
   document.getElementById('cam-file').addEventListener('change', async (e)=>{
-    const f=e.target.files && e.target.files[0]; if(!f) return;
-    const kind=/^video\//.test(f.type)?'video':'foto';
-    stopCamera(); await commitMedia(kind, f);
+    let fs=Array.from(e.target.files||[]).filter(f=>/^(image|video)\//.test(f.type)); e.target.value='';
+    if(!fs.length) return;
+    if(fs.length>MAX_MEDIA){ showToast(`Elegiste ${fs.length}: se guardan las primeras ${MAX_MEDIA}`); fs=fs.slice(0,MAX_MEDIA); }
+    stopCamera();
+    if(fs.length===1){ await commitMedia(/^video\//.test(fs[0].type)?'video':'foto', fs[0]); return; }
+    await commitMediaGrupo(fs);
   });
   shot.addEventListener('click', async ()=>{
     if(!camStream) { if(!(await startCamera())) return; }
@@ -2096,9 +2153,21 @@ function openCameraCompose(){
   marcar();
   if(puede) startCamera(); else document.getElementById('cam-msg').textContent='Este navegador no da acceso a la cámara: elige una foto o video de tu galería.';
 }
-async function commitMedia(kind, blob){
+const MAX_MEDIA=3;   // fotos o videos que se guardan de una vez (quedan juntos, como un solo recuerdo)
+async function commitMediaGrupo(files){
+  const grupo='g_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), t=Date.now();
+  for(let i=0;i<files.length;i++){
+    const f=files[i];
+    await commitMedia(/^video\//.test(f.type)?'video':'foto', f, { grupo, orden:i, total:files.length, createdAt:t+i, silencioso:true });
+  }
+  closeOverlay();
+  showToast(`${files.length} recuerdos quedaron orbitando juntos el núcleo ✦`);
+}
+async function commitMedia(kind, blob, op){
+  op=op||{};
   const id=uid();
-  const msg={ id, type:kind, text:'', hasAudio:false, hasMedia:true, mediaKind:kind, createdAt:Date.now(), bounces:[], tags:[], title:'', transcript:'' };
+  const msg={ id, type:kind, text:'', hasAudio:false, hasMedia:true, mediaKind:kind, createdAt:op.createdAt||Date.now(), bounces:[], tags:[], title:'', transcript:'' };
+  if(op.grupo){ msg.grupo=op.grupo; msg.orden=op.orden; msg.total=op.total; }
   await dbPut('media', {id, blob, kind});
   await dbPut('messages', msg);
   await addMediaCard(msg, {id, blob, kind});
@@ -2107,6 +2176,7 @@ async function commitMedia(kind, blob){
   const total=addResonancia(1);
   pulsar.setResonancia(total);
   refreshLists();
+  if(op.silencioso) return;
   closeOverlay();
   showToast(kind==='video' ? 'Tu video quedó orbitando el núcleo ✦' : 'Tu foto quedó orbitando el núcleo ✦');
 }
@@ -2408,7 +2478,7 @@ async function openArrivedMessage(id){
     <div class="o-body">${(msg.text||'').replace(/</g,'&lt;')}</div>
     ${audioHtml}
     <button class="btn-ghost" id="close-arrived">cerrar</button>
-  `);
+  `, mediaHtml ? 'grande' : '');
   document.getElementById('close-arrived').addEventListener('click', closeOverlay);
 
   bounce.opened=true;
