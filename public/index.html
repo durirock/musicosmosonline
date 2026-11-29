@@ -14535,6 +14535,11 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
     if (t === 'TASK_CREATED' || t === 'KP_HELLO' || t === 'PIKI_HELLO' || t === 'CEGG_UPDATE') setTimeout(readEgg, 400);
     if (t === 'KP_STATUS' && (msg.online || msg.active)) readEgg();
     if (t === 'PV_GAIN' || t === 'PV_UPDATE') { KP.glowBoost = Math.min(1.2, KP.glowBoost + 0.25); }
+    // Fase 5 · estado vivo: recargar energía en Killer Pendiente 2 llena también la barra de aquí (solo sube, nunca baja)
+    if (t === 'ENERGIA' && (isMine(msg.user) || (NUBE.on && norm(msg.user || '') === norm(NUBE.aspecto || ''))) && window.Energia) {
+      const v = Number(msg.valor);
+      if (isFinite(v) && v > Energia.value) Energia.set(v);
+    }
     updateConnection();
     return mine;
   }
