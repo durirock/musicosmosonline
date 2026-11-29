@@ -59,6 +59,27 @@ canvas#c { position: fixed; inset: 0; z-index: 1; touch-action: none; }
   overflow: hidden;
 }
 
+/* ── VISOR PLANO DE DURAKINESIS (donde Flash sí responde) ── */
+#swf-plano { position: fixed; inset: 0; z-index: 9000; display: none; align-items: center; justify-content: center;
+  background: rgba(2, 0, 10, .72); backdrop-filter: blur(6px); }
+#swf-plano.vis { display: flex; animation: swfPlanoIn .45s ease; }
+@keyframes swfPlanoIn { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+.swf-plano-caja { width: min(96vw, 1000px); height: min(90vh, 800px); display: flex; flex-direction: column; border-radius: 18px; overflow: hidden;
+  background: radial-gradient(circle at top right, rgba(16, 8, 38, .95), rgba(4, 1, 12, .98));
+  border: 1.5px solid rgba(0, 240, 255, .7); box-shadow: 0 0 90px rgba(0, 240, 255, .3); }
+#swf-plano.fucsia .swf-plano-caja { border-color: rgba(255, 45, 149, .8); box-shadow: 0 0 90px rgba(255, 45, 149, .3); }
+.swf-plano-barra { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; flex-wrap: wrap;
+  border-bottom: 1px solid rgba(255, 255, 255, .08); font-family: 'Space Mono', monospace; }
+.swf-plano-barra b { color: #7ff6ff; letter-spacing: .08em; } #swf-plano.fucsia .swf-plano-barra b { color: #ff7ac0; }
+.swf-plano-barra small { display: block; color: rgba(255, 255, 255, .45); font-size: 11px; }
+.swf-plano-acciones { display: flex; gap: 6px; flex-wrap: wrap; }
+#swf-plano-stage { flex: 1; min-height: 0; position: relative; }
+#swf-plano-stage ruffle-player { width: 100%; height: 100%; display: block; }
+.swf-previa { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  color: rgba(255, 255, 255, .7); font-family: 'Space Mono', monospace; text-align: center; }
+.swf-previa b { font-size: 64px; color: #7ff6ff; text-shadow: 0 0 30px #00f0ff; font-weight: 400; }
+.swf-previa span { font-size: 26px; letter-spacing: .12em; } .swf-previa small { opacity: .55; }
+
 /* ── PANEL FLOTANTE EN EL ESPACIO PROFUNDO (DURAKINESIS SWF) ── */
 .space-swf-panel {
   width: 820px;
@@ -588,6 +609,20 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
 <div id="css3d-layer"></div>
 <div id="flash"></div>
 <div id="dive-veil"></div>
+<div id="swf-plano" role="dialog" aria-label="Reliquia Durakinesis">
+  <div class="swf-plano-caja">
+    <div class="swf-plano-barra">
+      <div><b id="swf-plano-titulo">Durakinesis</b><small id="swf-plano-sub"></small></div>
+      <div class="swf-plano-acciones">
+        <button id="swf-plano-viaje" class="swf-mini-btn">⬇ Entrar a Durakinesis</button>
+        <button class="swf-mini-btn" onclick="window.pickLocalSwf(window._DEEP_SWF_CONFIGS.find(c=>document.getElementById('swf-plano-titulo').textContent===c.name).id)">◫ .swf</button>
+        <button class="swf-mini-btn" onclick="window.returnToCenter()">↩ Sol</button>
+        <button class="swf-mini-btn" onclick="window.cerrarSwfPlano()" aria-label="Cerrar">✕</button>
+      </div>
+    </div>
+    <div id="swf-plano-stage"></div>
+  </div>
+</div>
 <div id="mision"></div>
 
 <div id="touch-ui">
@@ -788,7 +823,8 @@ window._muGroup = muGroup;
 window._moveUniverseMode = false;
 
 const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 6000);
-camera.position.set(0, 95, 335);   // vista general: todos los universos a la vista
+const CAM0 = { pos: new THREE.Vector3(0, 210, 290), radius: 358, pitch: -0.627 };   // lejos y arriba: el sistema entero desde lo alto
+camera.position.copy(CAM0.pos);
 camera.lookAt(0, 0, 0);
 
 /* ════ v5 · LENTE GRAVITACIONAL (Sagitario A*) ════ */
@@ -915,9 +951,9 @@ const coreMat = new THREE.ShaderMaterial({
       float g = fbm(p * 5.0 + vec3(0.0, uTime * 0.07, 0.0)) * 0.65 + fbm(p * 13.0 - vec3(uTime * 0.11)) * 0.35;
       float mu = max(dot(N, V), 0.0);
       vec3 hot = mix(vec3(1.0, 0.86, 0.62), uEmis * 1.6 + 0.15, 0.5);
-      vec3 col = mix(uEmis * 0.5 + vec3(0.04, 0.0, 0.07), hot, smoothstep(0.38, 0.72, g));
-      col *= pow(mu, 0.45) * (0.38 + uInt * 2.1);
-      col += uEmis * pow(1.0 - mu, 2.0) * (0.35 + uInt * 1.2);
+      vec3 col = mix(uEmis * 0.22 + vec3(0.03, 0.0, 0.05), hot, smoothstep(0.42, 0.78, g));   // granulación con contraste
+      col *= pow(mu, 0.45) * (0.34 + uInt * 1.25);              // menos quemado: se lee la granulación y el plasma
+      col += uEmis * pow(1.0 - mu, 2.0) * (0.35 + uInt * 1.0);
       gl_FragColor = vec4(col, 1.0);
     }`
 });
@@ -945,6 +981,76 @@ sunCorona.raycast = () => {};
 universeGroup.add(sunCorona);
 coreMesh.userData = { type: 'sun', name: 'Sol de Voluntad' };
 universeGroup.add(coreMesh);
+
+/* ════ PLASMA SOLAR ════
+   Una piel de plasma que fluye sobre el Sol (ruido con dominio deformado)
+   y protuberancias: arcos de plasma que nacen y vuelven a la superficie. */
+const plasmaU = { uTime: sunU.uTime, uEmis: sunU.uEmis, uInt: sunU.uInt };
+const plasmaMat = new THREE.ShaderMaterial({
+  uniforms: plasmaU,
+  vertexShader: `varying vec3 vObj; varying vec3 vWN; varying vec3 vWP;
+    void main(){ vObj = position; vWN = normalize(mat3(modelMatrix) * normal); vec4 wp = modelMatrix * vec4(position,1.0); vWP = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
+  fragmentShader: GLSL_NOISE + `
+    uniform float uTime; uniform vec3 uEmis; uniform float uInt; varying vec3 vObj; varying vec3 vWN; varying vec3 vWP;
+    void main(){
+      vec3 p = normalize(vObj);
+      vec3 w = vec3(fbm(p * 3.0 + uTime * 0.05), fbm(p * 3.0 - uTime * 0.04 + 7.1), fbm(p * 3.0 + vec3(3.3, uTime * 0.06, 1.7)));
+      float f = fbm(p * 6.0 + w * 2.4 + vec3(0.0, uTime * 0.09, 0.0));
+      float fil = pow(1.0 - abs(f * 2.0 - 1.0), 7.0);                 // hebras de plasma
+      float mu = max(dot(normalize(vWN), normalize(cameraPosition - vWP)), 0.0);
+      float limbo = pow(1.0 - mu, 2.2);
+      vec3 hot = mix(uEmis * 2.0 + 0.05, vec3(1.0, 0.95, 0.85), 0.2);
+      vec3 col = hot * fil * (0.55 + limbo * 1.3) + uEmis * limbo * 0.6;
+      gl_FragColor = vec4(col * (0.18 + uInt * 0.75), 1.0);
+    }`,
+  transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+});
+const plasmaShell = new THREE.Mesh(new THREE.IcosahedronGeometry(3.2 * 1.07, 8), plasmaMat);
+plasmaShell.raycast = () => {};
+coreMesh.add(plasmaShell);
+
+const promMat = new THREE.ShaderMaterial({
+  uniforms: { uTime: sunU.uTime, uEmis: sunU.uEmis, uInt: sunU.uInt, uFase: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+  fragmentShader: `uniform float uTime; uniform vec3 uEmis; uniform float uInt; uniform float uFase; varying vec2 vUv;
+    void main(){
+      float vida = 0.5 + 0.5 * sin(uTime * 0.35 + uFase);                // nace, se arquea, se apaga
+      float recorrido = smoothstep(0.0, 0.15, vUv.x) * smoothstep(1.0, 0.85, vUv.x);
+      float flujo = 0.6 + 0.4 * sin(vUv.x * 30.0 - uTime * 3.0 + uFase);
+      vec3 c = mix(uEmis * 1.7 + 0.15, vec3(1.0, 0.9, 0.75), 0.35);
+      gl_FragColor = vec4(c * recorrido * flujo * vida * (0.2 + uInt * 0.9), 1.0);
+    }`,
+  transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+});
+const protuberancias = [];
+for (let k = 0; k < 6; k++) {
+  const eje = new THREE.Vector3().randomDirection(), lado = new THREE.Vector3().randomDirection().cross(eje).normalize();
+  const abre = 0.35 + Math.random() * 0.35, alto = 1.2 + Math.random() * 1.6;
+  const pts = [];
+  for (let j = 0; j <= 24; j++) {
+    const u = j / 24, a = (u - 0.5) * abre * 2;
+    const base = eje.clone().applyAxisAngle(lado, a).normalize();
+    pts.push(base.multiplyScalar(3.2 + Math.sin(u * Math.PI) * alto));
+  }
+  const m = promMat.clone(); m.uniforms.uTime = sunU.uTime; m.uniforms.uEmis = sunU.uEmis; m.uniforms.uInt = sunU.uInt;
+  m.uniforms.uFase = { value: k * 1.7 };
+  const arco = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.09 + Math.random() * 0.07, 6, false), m);
+  arco.raycast = () => {};
+  coreMesh.add(arco); protuberancias.push(arco);
+}
+
+/* El Sol CRECE con la voluntad acumulada (Pv de todos los aspectos) y cambia
+   de color por etapas, como una estrella: rojo → naranja → dorado → blanco → azul. */
+const ETAPAS_SOL = [[0.00, 0.99, 0.95, 0.38], [0.30, 0.05, 0.95, 0.42], [0.55, 0.10, 0.95, 0.46], [0.80, 0.13, 0.80, 0.52], [1.00, 0.57, 0.85, 0.52]];
+function colorEtapa(pw, out) {
+  let a = ETAPAS_SOL[0], b = ETAPAS_SOL[ETAPAS_SOL.length - 1];
+  for (let k = 0; k < ETAPAS_SOL.length - 1; k++) if (pw >= ETAPAS_SOL[k][0] && pw <= ETAPAS_SOL[k + 1][0]) { a = ETAPAS_SOL[k]; b = ETAPAS_SOL[k + 1]; break; }
+  const f = (pw - a[0]) / Math.max(1e-6, b[0] - a[0]);
+  let dh = b[1] - a[1]; if (dh > 0.5) dh -= 1; if (dh < -0.5) dh += 1;
+  return out.setHSL((a[1] + dh * f + 1) % 1, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f);
+}
+let solEscala = 0.75;                     // crece suave hacia su tamaño (no salta)
+const _colSol = new THREE.Color();
 window._coreMat = coreMat;
 
 const L1 = new THREE.PointLight(0xffffff, 0.1, 200);
@@ -1013,24 +1119,32 @@ function buildShadowRings(totalDistr) {
 
 let aspectInner = []; const arqMeshMap = new Map();
 
+/* Aspectos como pequeños soles (igual que los audios que orbitan en Kairós):
+   núcleo blanco incandescente + halo de su color, con degradé suave → nada pixelado. */
+function texturaRadial(c1, c2) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, c1); gr.addColorStop(0.4, c2); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const TEX_NUCLEO = texturaRadial('rgba(255,255,255,1)', 'rgba(255,255,255,0.55)');
+const TEX_HALO   = texturaRadial('rgba(255,255,255,0.9)', 'rgba(255,255,255,0.32)');
+const ASP_ESCALA = 1.9;
+
 function buildAspectInner(arqs) {
   aspectInner.forEach(a => { universeGroup.remove(a.mesh); arqMeshMap.delete(a.mesh); }); aspectInner = [];
   arqs.forEach((arq, i) => {
     const hue = i / arqs.length; const c = new THREE.Color().setHSL(hue, 1.0, 0.62);
-    const geo = new THREE.SphereGeometry(0.35, 12, 12);
-    const mat = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0, blending: THREE.AdditiveBlending });
-    const mesh = new THREE.Mesh(geo, mat);
+    const mat = new THREE.SpriteMaterial({ map: TEX_HALO, color: c, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+    const mesh = new THREE.Sprite(mat);                     // el halo (de su color) es lo que se toca
+    mesh.scale.setScalar(ASP_ESCALA);
     const phi = Math.acos(1 - 2 * (i + 0.5) / arqs.length); const initialTheta = Math.PI * (1 + Math.sqrt(5)) * i;
     mesh.userData = { type: 'aspect', arq, hue, emerging: false, flashTimer: 0, orbitPhi: phi, orbitTheta: initialTheta, index: i };
 
-    const haloN = 6; const haloPos = new Float32Array(haloN * 3);
-    for (let k = 0; k < haloN; k++) {
-      const a2 = k / haloN * Math.PI * 2; const r2 = 0.4 + Math.random() * 0.3;
-      haloPos[k*3] = Math.cos(a2) * r2; haloPos[k*3+1] = (Math.random() - 0.5) * 0.4; haloPos[k*3+2] = Math.sin(a2) * r2;
-    }
-    const haloGeo = new THREE.BufferGeometry(); haloGeo.setAttribute('position', new THREE.BufferAttribute(haloPos, 3));
-    const haloMat = new THREE.PointsMaterial({ color: c, size: 0.15, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
-    mesh.add(new THREE.Points(haloGeo, haloMat)); mesh.userData.haloMat = haloMat;
+    const haloMat = new THREE.SpriteMaterial({ map: TEX_NUCLEO, color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+    const nucleo = new THREE.Sprite(haloMat); nucleo.scale.setScalar(0.42); nucleo.raycast = () => {};
+    mesh.add(nucleo); mesh.userData.haloMat = haloMat;
 
     universeGroup.add(mesh); arqMeshMap.set(mesh, arq); aspectInner.push({ mesh });
   });
@@ -1070,24 +1184,24 @@ function buildMuStar(totalMu) {
 }
 
 const PLANETS = [
-  { id: 'musicosmos', name: 'Musicosmos', url: 'index.html', col: 0xa87fff, orbitR: 30, spd: 0.0055, sz: 4.5, detail: 5, incl: 0.12, desc: 'Espacio tridimensional donde la música cobra vida.' },
-  { id: 'kalpa', name: 'Kalpa', url: 'kalpa.html?desde=sol&hacia=planetafunk', col: 0xff6a5a, orbitR: 43, spd: 0.004, sz: 2.2, detail: 2, incl: -0.18, desc: 'Experiencia contemplativa de túnel infinito con shaders de coseno.' },
-  { id: 'archhtml', name: 'Mundo Interior', url: 'mundointerior_completo.html', col: 0x00e5cc, orbitR: 56, spd: 0.003, sz: 3.8, detail: 5, incl: 0.24, desc: 'Navegador de archivos 3D.' },
-  { id: 'pfunk', name: 'PlanetaFunk', url: 'aerocosmos.html', col: 0x66ff99, orbitR: 68, spd: 0.0022, sz: 3.0, detail: 3, incl: -0.1, desc: 'Mundo procedural con terreno fBm.' },
-  { id: 'wildmedicine', name: 'Wild Medicine', url: 'https://www.wildmedicine.cl', col: 0x22dd88, orbitR: 79, spd: 0.0018, sz: 3.4, detail: 4, incl: 0.08, desc: 'Puente entre la sabiduría ancestral y la medicina moderna.' },
-  { id: 'kp', name: 'Killer Pendiente', url: 'https://chamalnquimyst.com/killerpendiente/', col: 0xffcc55, orbitR: 91, spd: 0.0016, sz: 5.2, detail: 3, incl: 0.2, isKP: true, desc: 'Sistema gamificado de productividad.' },
-  { id: 'bitacora', name: 'Bitácora', url: 'https://durirock.github.io/blog', col: 0xffaa33, orbitR: 104, spd: 0.0012, sz: 2.0, detail: 3, incl: -0.15, desc: 'Museo viviente del ecosistema Chamalnquimyst.' },
-  { id: 'botica', name: 'La Botica', url: '#', col: 0xff44cc, orbitR: 116, spd: 0.0009, sz: 1.8, detail: 4, incl: 0.3, isBotica: true, desc: 'Convergencia entre medicina occidental y sabiduría ancestral.' },
-  { id: 'sagitario', name: 'Sagitario A*', url: 'sinfonia_gravitacional.html', col: 0xd9c8ff, orbitR: 128, spd: 0.0008, sz: 3.6, detail: 5, incl: -0.22, isBlackHole: true, desc: 'Agujero negro donde los pendientes orbitan como planetas. Responde al piano MIDI y a la Música de las Esferas.' },
-  { id: 'pikitipu', name: 'Pikitipu', url: 'pikitipu2.html', col: 0xb8ff5a, orbitR: 139, spd: 0.0007, sz: 1.6, detail: 3, incl: 0.16, desc: 'Criatura que vive del estado de Killer Pendiente.' },
-  { id: 'kairos', name: 'Kairós', url: 'tiempo.html', col: 0x5ad1ff, orbitR: 150, spd: 0.0006, sz: 2.0, detail: 4, incl: -0.08, desc: 'Cápsula de tiempo: grabarse para el propio yo futuro.' },
-  { id: 'guardianes', name: 'Guardianes', url: 'guardianes2/index.html', col: 0xff8a3d, orbitR: 162, spd: 0.0005, sz: 2.6, detail: 3, incl: 0.14, desc: 'Killer Pendiente 2: el juego. Cada pendiente es un guardián del umbral; vencerlo es cazar voluntad.' },
-  { id: 'micelator', name: 'Micelator', url: 'micelator.html', col: 0xffd75a, orbitR: 174, spd: 0.00045, sz: 2.3, detail: 4, incl: -0.12, desc: 'Mapas micelares: cada idea es un nodo y cada nodo puede volverse misión en Killer Pendiente.' }
+  { id: 'musicosmos', name: 'Musicosmos', url: 'index.html', col: 0xa87fff, orbitR: 22, spd: 0.0055, sz: 4.5, detail: 5, incl: 0.12, desc: 'Espacio tridimensional donde la música cobra vida.' },
+  { id: 'kalpa', name: 'Kalpa', url: 'kalpa.html?desde=sol&hacia=planetafunk', col: 0xff6a5a, orbitR: 31.5, spd: 0.004, sz: 2.2, detail: 2, incl: -0.18, desc: 'Experiencia contemplativa de túnel infinito con shaders de coseno.' },
+  { id: 'archhtml', name: 'Mundo Interior', url: 'mundointerior_completo.html', col: 0x00e5cc, orbitR: 41, spd: 0.003, sz: 3.8, detail: 5, incl: 0.24, desc: 'Navegador de archivos 3D.' },
+  { id: 'pfunk', name: 'PlanetaFunk', url: 'aerocosmos.html', col: 0x66ff99, orbitR: 50.5, spd: 0.0022, sz: 3.0, detail: 3, incl: -0.1, desc: 'Mundo procedural con terreno fBm.' },
+  { id: 'wildmedicine', name: 'Wild Medicine', url: 'https://www.wildmedicine.cl', col: 0x22dd88, orbitR: 60, spd: 0.0018, sz: 3.4, detail: 4, incl: 0.08, desc: 'Puente entre la sabiduría ancestral y la medicina moderna.' },
+  { id: 'kp', name: 'Killer Pendiente', url: 'https://chamalnquimyst.com/killerpendiente/', col: 0xffcc55, orbitR: 69.5, spd: 0.0016, sz: 5.2, detail: 3, incl: 0.2, isKP: true, desc: 'Sistema gamificado de productividad.' },
+  { id: 'bitacora', name: 'Bitácora', url: 'https://durirock.github.io/blog', col: 0xffaa33, orbitR: 79, spd: 0.0012, sz: 2.0, detail: 3, incl: -0.15, desc: 'Museo viviente del ecosistema Chamalnquimyst.' },
+  { id: 'botica', name: 'La Botica', url: '#', col: 0xff44cc, orbitR: 88.5, spd: 0.0009, sz: 1.8, detail: 4, incl: 0.3, isBotica: true, desc: 'Convergencia entre medicina occidental y sabiduría ancestral.' },
+  { id: 'sagitario', name: 'Sagitario A*', url: 'sinfonia_gravitacional.html', col: 0xd9c8ff, orbitR: 98, spd: 0.0008, sz: 3.6, detail: 5, incl: -0.22, isBlackHole: true, desc: 'Agujero negro donde los pendientes orbitan como planetas. Responde al piano MIDI y a la Música de las Esferas.' },
+  { id: 'pikitipu', name: 'Pikitipu', url: 'pikitipu2.html', col: 0xb8ff5a, orbitR: 107.5, spd: 0.0007, sz: 1.6, detail: 3, incl: 0.16, desc: 'Criatura que vive del estado de Killer Pendiente.' },
+  { id: 'kairos', name: 'Kairós', url: 'tiempo.html', col: 0x5ad1ff, orbitR: 117, spd: 0.0006, sz: 2.0, detail: 4, incl: -0.08, desc: 'Cápsula de tiempo: grabarse para el propio yo futuro.' },
+  { id: 'guardianes', name: 'Guardianes', url: 'guardianes2/index.html', col: 0xff8a3d, orbitR: 126.5, spd: 0.0005, sz: 2.6, detail: 3, incl: 0.14, desc: 'Killer Pendiente 2: el juego. Cada pendiente es un guardián del umbral; vencerlo es cazar voluntad.' },
+  { id: 'micelator', name: 'Micelator', url: 'micelator.html', col: 0xffd75a, orbitR: 136, spd: 0.00045, sz: 2.3, detail: 4, incl: -0.12, desc: 'Mapas micelares: cada idea es un nodo y cada nodo puede volverse misión en Killer Pendiente.' }
 ];
 window._PLANETS = PLANETS;   // para el mapa 2D
 
 /* ════ CENIT Y NADIR: PANELES INTERACTIVOS SWF (DURAKINESIS) ════
-   - ARRIBA (Cenit, y = +265): intro.swf — oculto en la vista inicial, solo visible al mirar/volar arriba.
+   - ARRIBA (Cenit, y = +430): intro.swf — oculto en la vista inicial, solo visible al mirar/volar arriba.
    - ABAJO  (Nadir, y = -265): index800x600.swf — oculto en la vista inicial, solo visible al mirar/volar abajo
      o al descender con animación desde el portal de Intro. */
 const DEEP_SWF_PANELS = [
@@ -1100,7 +1214,7 @@ const DEEP_SWF_PANELS = [
     col: 0x00f0ff,
     accentClass: '',
     isIntro: true,
-    pos: new THREE.Vector3(0, 265, 0),
+    pos: new THREE.Vector3(0, 430, 0),
     rotY: 0,
     rotX: 1.32,   // Inclinado mirando hacia abajo (hacia el Sol)
     scale: 0.095
@@ -1114,7 +1228,7 @@ const DEEP_SWF_PANELS = [
     col: 0xff2d95,
     accentClass: 'accent-fuchsia',
     isIntro: false,
-    pos: new THREE.Vector3(0, -265, 0),
+    pos: new THREE.Vector3(0, -430, 0),
     rotY: 0,
     rotX: -1.32,  // Inclinado mirando hacia arriba (hacia el Sol)
     scale: 0.095
@@ -1243,6 +1357,7 @@ DEEP_SWF_PANELS.forEach((cfg, idx) => {
     cfg,
     el,
     cssObj,
+    backPlane,
     anchor,
     dust,
     beaconRing,
@@ -1373,6 +1488,51 @@ const DISK_FS = GLSL_NOISE + `
 const planetMeshes = []; const ray = new THREE.Raycaster(); const mpos = new THREE.Vector2();
 let blackHoleMesh = null; window._bhFlare = 0;
 
+/* ════ SATÉLITE DE KILLER PENDIENTE → kpweb ════
+   El planeta lleva a la web de Killer Pendiente (descarga, guía, Epopeya);
+   su luna lleva a kpweb, la app en el navegador. Brilla, deja estela y tiene
+   un área de toque grande e invisible: se acierta en cualquier punto de su órbita. */
+const KPWEB_URL = 'kpweb/';
+let sateliteKP = null;
+function crearSateliteKP(pivot, planeta, p) {
+  const g = new THREE.Group();
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX_HALO, color: 0x7FFFD0, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+  halo.scale.setScalar(4.2); halo.raycast = () => {};
+  const nucleo = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX_NUCLEO, color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  nucleo.scale.setScalar(1.5); nucleo.raycast = () => {};
+  const cuerpo = new THREE.Mesh(new THREE.IcosahedronGeometry(0.75, 3), new THREE.MeshBasicMaterial({ color: 0xC8FFF0 }));
+  cuerpo.raycast = () => {};
+  const toque = new THREE.Mesh(new THREE.SphereGeometry(3.4, 12, 10), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+  toque.userData = { type: 'satelite', name: 'kpweb · Killer Pendiente en el navegador', col: 0x7FFFD0, sz: 1.2, url: KPWEB_URL };
+  g.add(halo, nucleo, cuerpo, toque);
+  // órbita visible del satélite
+  const orbR = p.sz * 2.9;
+  const anillo = new THREE.Mesh(new THREE.RingGeometry(orbR - 0.05, orbR + 0.05, 128),
+    new THREE.MeshBasicMaterial({ color: 0x7FFFD0, transparent: true, opacity: 0.22, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+  anillo.raycast = () => {};
+  pivot.add(g, anillo);
+  sateliteKP = { g, halo, toque, planeta, anillo, orbR, ang: 0 };
+}
+function moverSateliteKP(t, dt) {
+  if (!sateliteKP) return;
+  const s = sateliteKP, pp = s.planeta.position;
+  s.ang += dt * 0.55;
+  const inc = 0.5;                                    // órbita inclinada: nunca queda tapado por el anillo del planeta
+  s.g.position.set(pp.x + Math.cos(s.ang) * s.orbR, pp.y + Math.sin(s.ang) * s.orbR * Math.sin(inc), pp.z + Math.sin(s.ang) * s.orbR * Math.cos(inc));
+  s.anillo.position.copy(pp); s.anillo.rotation.set(Math.PI / 2 - inc, 0, 0);
+  const encima = hoveredPlanet === s.toque;
+  // desde lejos crece en pantalla (brillo y área de toque): siempre se ve y se acierta
+  const wp = new THREE.Vector3(); s.g.getWorldPosition(wp);
+  const lejos = Math.max(1, camera.position.distanceTo(wp) / 95);
+  s.toque.scale.setScalar(Math.min(lejos, 2.2));            // tope: nunca alcanza al planeta (órbita 15, planeta 5.2)
+  s.halo.scale.setScalar(4.2 * Math.sqrt(lejos) * 1.3 * (encima ? 1.45 : 1) * (1 + Math.sin(t * 2.2) * 0.08));
+}
+function irAKpweb() { window.open(KPWEB_URL, '_blank', 'noopener'); }
+window._satKpEnPantalla = () => {             // (diagnóstico) dónde está el satélite en la pantalla
+  if (!sateliteKP) return null; const v = new THREE.Vector3(); sateliteKP.toque.getWorldPosition(v); v.project(camera);
+  return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight };
+};
+
 PLANETS.forEach((p, i) => {
   const pivot = new THREE.Group(); pivot.rotation.x = p.incl; universeGroup.add(pivot);
   const col = new THREE.Color(p.col);
@@ -1422,6 +1582,7 @@ PLANETS.forEach((p, i) => {
         transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
       const kr = new THREE.Mesh(new THREE.RingGeometry(p.sz * 1.35, p.sz * 2.25, 160, 2), krm);
       kr.rotation.x = Math.PI / 2; kr.raycast = () => {}; mesh.add(kr);
+      crearSateliteKP(pivot, mesh, p);
     }
   }
   pivot.add(mesh); planetMeshes.push(mesh);
@@ -1640,7 +1801,8 @@ window.addEventListener('mousemove', e => {
   mpos.x = (e.clientX / innerWidth)  * 2 - 1; mpos.y = -(e.clientY / innerHeight) * 2 + 1;
   ray.setFromCamera(mpos, camera);
 
-  const targets = [coreMesh, ...planetMeshes, ...swfHitMeshes, ...aspectInner.map(a=>a.mesh)];
+  const targets = [coreMesh, ...planetMeshes, ...swfHitMeshes.filter(m => m.userData.cerca), ...aspectInner.map(a=>a.mesh)];
+  if (sateliteKP) targets.push(sateliteKP.toque);
   if(muMesh) targets.push(muMesh);
   const hits = ray.intersectObjects(targets, false);
 
@@ -1649,12 +1811,12 @@ window.addEventListener('mousemove', e => {
     hoveredPlanet = obj;
     document.body.style.cursor = 'pointer';
 
-    if (obj === coreMesh || obj.userData.type === 'planet' || obj.userData.type === 'mu_star' || obj.userData.type === 'swf_panel') {
+    if (obj === coreMesh || obj.userData.type === 'planet' || obj.userData.type === 'mu_star' || obj.userData.type === 'swf_panel' || obj.userData.type === 'satelite') {
       const _wp = new THREE.Vector3(); obj.getWorldPosition(_wp); const sc = worldToScreen(_wp);
 
       nameTag.textContent = obj.userData.name || 'Sol de Voluntad';
       let colHex = '#ffffff';
-      if(obj.userData.type === 'planet' || obj.userData.type === 'swf_panel') colHex = '#' + new THREE.Color(obj.userData.col).getHexString();
+      if(obj.userData.type === 'planet' || obj.userData.type === 'swf_panel' || obj.userData.type === 'satelite') colHex = '#' + new THREE.Color(obj.userData.col).getHexString();
       if(obj.userData.type === 'mu_star') colHex = '#ffd700';
       if(obj === coreMesh) colHex = '#cc44ff';
 
@@ -1713,7 +1875,8 @@ window.addEventListener('click', e => {
   mpos.x = (e.clientX / innerWidth)  * 2 - 1; mpos.y = -(e.clientY / innerHeight) * 2 + 1;
   ray.setFromCamera(mpos, camera);
 
-  const targets = [coreMesh, ...planetMeshes, ...swfHitMeshes, ...aspectInner.map(a=>a.mesh)];
+  const targets = [coreMesh, ...planetMeshes, ...swfHitMeshes.filter(m => m.userData.cerca), ...aspectInner.map(a=>a.mesh)];
+  if (sateliteKP) targets.push(sateliteKP.toque);
   if(muMesh) targets.push(muMesh);
   const hits = ray.intersectObjects(targets, false);
   const now  = Date.now();
@@ -1738,6 +1901,7 @@ window.addEventListener('click', e => {
 
   if (hits.length) {
     const obj = hits[0].object;
+    if (obj.userData.type === 'satelite') { irAKpweb(); return; }        // un toque basta
     if (obj.userData.type === 'swf_panel') {
       // Sin teletransporte desde el centro: solo encuadra si el usuario navegó cerca
       const wp = new THREE.Vector3();
@@ -1872,8 +2036,35 @@ function startVerticalPortalFlight(targetId) {
   };
 }
 
-window.diveToDurakinesisWeb = () => startVerticalPortalFlight('durakinesis_web');
-window.ascendToDurakinesisIntro = () => startVerticalPortalFlight('durakinesis_intro');
+window.diveToDurakinesisWeb = () => { cerrarSwfPlano(true); startVerticalPortalFlight('durakinesis_web'); };
+window.ascendToDurakinesisIntro = () => { cerrarSwfPlano(true); startVerticalPortalFlight('durakinesis_intro'); };
+
+/* ════ VISOR PLANO DE DURAKINESIS ════
+   Al llegar a un panel, la reliquia Flash se abre en un visor 2D a pantalla
+   completa: ahí Ruffle recibe mouse y teclado sin la distorsión del 3D. */
+let _swfPlanoId = null;
+function abrirSwfPlano(entry) {
+  if (!entry) return;
+  const cfg = entry.cfg, v = document.getElementById('swf-plano');
+  _swfPlanoId = cfg.id;
+  v.classList.toggle('fucsia', !cfg.isIntro);
+  document.getElementById('swf-plano-titulo').textContent = cfg.name;
+  document.getElementById('swf-plano-sub').textContent = cfg.subtitle;
+  document.getElementById('swf-plano-viaje').textContent = cfg.isIntro ? '⬇ Entrar a Durakinesis' : '⬆ Intro';
+  document.getElementById('swf-plano-viaje').onclick = cfg.isIntro ? window.diveToDurakinesisWeb : window.ascendToDurakinesisIntro;
+  v.classList.add('vis');
+  const stage = document.getElementById('swf-plano-stage');
+  window.mountSwf(stage, window._swfData[cfg.id] || cfg.swfCandidates || cfg.swf, cfg.id, cfg.swf);
+}
+function cerrarSwfPlano(sinSoltar) {
+  const v = document.getElementById('swf-plano'); if (!v.classList.contains('vis')) return;
+  v.classList.remove('vis');
+  document.getElementById('swf-plano-stage').innerHTML = '';      // apaga la reliquia (audio incluido)
+  _swfPlanoId = null;
+  if (!sinSoltar) releaseSwfDock();
+}
+window.cerrarSwfPlano = cerrarSwfPlano;
+window._swfPlanoAbierto = () => !!_swfPlanoId;
 
 window._isIntroSwfActive = () => {
   const intro = swfSpaceEntries.find(e => e.cfg.id === 'durakinesis_intro');
@@ -1909,6 +2100,7 @@ function releaseSwfDock() {
 }
 
 function returnToCenter() {
+  cerrarSwfPlano(true);
   hideOrbitOverlay();
   _diveAnim = null;
   camera.fov = 52;
@@ -1921,10 +2113,10 @@ function returnToCenter() {
   _isTransitioning = false;
   camTarget.set(0, 0, 0);
   camYaw = 0;
-  camPitch = -0.27;
-  camRadius = 345;
+  camPitch = CAM0.pitch;
+  camRadius = CAM0.radius;
   if (window._CEGG) {
-    camera.position.set(0, 95, 335);
+    camera.position.copy(CAM0.pos);
     camera.lookAt(0, 0, 0);
     const e = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ');
     camYaw = e.y; camPitch = e.x;
@@ -1996,11 +2188,12 @@ function clearAnchor() { try { sessionStorage.removeItem('cml_anchor'); } catch(
 ════════════════════════════════════ */
 const KEYS = { w:0, a:0, s:0, d:0, q:0, e:0, z:0, x:0, shift:0, space:0 };
 const CAM_SPEED = 24; const CAM_FAST  = 70; const YAW_SPEED = 1.2;
-let camYaw = 0; let camPitch = -0.27; let camRadius = 345; let camTarget = new THREE.Vector3(0, 0, 0);   // parte lejos: todos los universos a la vista
+let camYaw = 0; let camPitch = CAM0.pitch; let camRadius = CAM0.radius; let camTarget = new THREE.Vector3(0, 0, 0);   // parte lejos: todos los universos a la vista
 let isDrag = false; let wasDragged = false; let dragStart = { x: 0, y: 0 }; let prevMouse = { x: 0, y: 0 };
 
 document.addEventListener('keydown', ke => {
   if (document.activeElement && document.activeElement.closest('.space-swf-panel') && ke.key !== 'Escape') return;
+  if (window._swfPlanoAbierto && window._swfPlanoAbierto()) { if (ke.key === 'Escape') window.cerrarSwfPlano(); return; }   // el teclado es de la reliquia
   const k = ke.key.toLowerCase();
   if (k in KEYS) KEYS[k] = 1; if (ke.shiftKey) KEYS.shift = 1;
   if (ke.key === ' ') { KEYS.space = 1; ke.preventDefault(); }
@@ -2115,12 +2308,16 @@ let _frame = 0;
   }
 
   coreMesh.rotation.x = t * 0.025; coreMesh.rotation.y = t * 0.035; coreMesh.rotation.z = t * 0.018;
+  plasmaShell.rotation.y = -t * 0.02;
   _pulsePhase += dt * window._pulseSpeed;
   const pulse = Math.sin(_pulsePhase) * 0.5 + 0.5;
 
   if (starPower > 0) {
-    const sc = 1 + pulse * 0.05 * starPower; coreMesh.scale.setScalar(sc);
-    const hue = (t * 0.04) % 1; coreMat.emissive.setHSL(hue, 0.9, 0.42); coreMat.emissiveIntensity = 0.05 + starPower * (0.5 + pulse * 0.2);
+    solEscala += ((0.75 + starPower * 1.05) - solEscala) * damp(0.6, dt);
+    const sc = solEscala * (1 + pulse * 0.05 * starPower); coreMesh.scale.setScalar(sc); sunCorona.scale.setScalar(sc);
+    colorEtapa(Math.min(1, starPower + Math.sin(t * 0.07) * 0.035), _colSol);
+    const hue = _colSol.getHSL({}).h;
+    coreMat.emissive.copy(_colSol); coreMat.emissiveIntensity = 0.05 + starPower * (0.5 + pulse * 0.2);
     L1.color.setHSL(hue, 1.0, 0.65); L2.color.setHSL((hue + 0.33) % 1, 1.0, 0.6); L3.color.setHSL((hue + 0.66) % 1, 1.0, 0.6);
     L1.intensity = starPower * 1.2 * (0.6 + pulse * 0.4); L2.intensity = starPower * 0.8; L3.intensity = starPower * 0.6;
   } else {
@@ -2160,9 +2357,15 @@ let _frame = 0;
     _toPanel.copy(entry.cssObj.position).sub(camera.position);
     const distToPanel = _toPanel.length();
     const inFront = _toPanel.dot(_camFwd) > 2.0;
-    entry.el.style.visibility = inFront ? 'visible' : 'hidden';
+    // secreto: solo aparece cuando uno vuela hasta allá (o llega por el portal)
+    const cerca = isDocked || distToPanel < 240 || (_diveAnim && _diveAnim.targetEntry === entry);
+    entry.vis = (entry.vis || 0) + ((cerca ? 1 : 0) - (entry.vis || 0)) * damp(3, dt);
+    entry.anchor.visible = entry.vis > 0.02;
+    entry.backPlane.userData.cerca = cerca;
+    entry.el.style.opacity = entry.vis.toFixed(3);
+    entry.el.style.visibility = (inFront && entry.vis > 0.02) ? 'visible' : 'hidden';
 
-    const canInteract = inFront && !_diveAnim && (isDocked || distToPanel < 140);
+    const canInteract = false;      // Flash dentro de un panel girado en 3D no recibe bien el mouse: se usa el visor plano
     entry.el.classList.toggle('interactive', canInteract);
   });
 
@@ -2170,7 +2373,8 @@ let _frame = 0;
   aspectInner.forEach((a, i) => {
     const d = a.mesh.userData;
     const em = d.emerging || d.flashTimer > 0;
-    const targetR = em ? 12 + i * 0.5 : 3.5 + (i % 3) * 0.6;
+    const borde = 3.2 * solEscala * 1.25;                    // la órbita crece con el Sol: nunca quedan dentro
+    const targetR = em ? borde + 8 + i * 0.6 : borde + 1.6 + (i % 3) * 0.9;
     const curLen = a.mesh.position.length() || targetR;
     const newR = curLen + (targetR - curLen) * 0.045;
 
@@ -2192,16 +2396,17 @@ let _frame = 0;
     if (d.flashTimer > 0) {
       d.flashTimer -= dt;
       a.mesh.material.color.setHSL(d.flashTimer / 3, 0.9, 0.72);
-      a.mesh.scale.setScalar(1.5 + Math.sin(d.flashTimer * 6) * 0.5);
+      a.mesh.scale.setScalar(ASP_ESCALA * (1.5 + Math.sin(d.flashTimer * 6) * 0.5));
     } else {
       a.mesh.material.color.setHSL(d.hue, 1, 0.62);
-      a.mesh.scale.setScalar(em ? 1.4 : 1.0);
+      a.mesh.scale.setScalar(ASP_ESCALA * (em ? 1.4 : 1.0) * (1 + Math.sin(t * 1.3 + i) * 0.06));
     }
     const targetOp = starPower > 0 ? (em ? 0.9 : 0.5) : 0;
     a.mesh.material.opacity += (targetOp - a.mesh.material.opacity) * 0.06;
-    if (d.haloMat) d.haloMat.opacity = a.mesh.material.opacity * 0.6;
+    if (d.haloMat) d.haloMat.opacity = Math.min(1, a.mesh.material.opacity * 1.5);
   });
 
+  moverSateliteKP(t, dt);
   planetMeshes.forEach((pm, i) => {
     const d = pm.userData;
     if (window._orbitAuto) d.angle += d.spd * _orbSpeedMult * dt * 60;
@@ -2256,6 +2461,7 @@ let _frame = 0;
       _dockedSwfEntry = _diveAnim.targetEntry;
       _isFlyingToSwf = false;
       _diveAnim = null;
+      abrirSwfPlano(_dockedSwfEntry);
     }
   } else if (_dockedSwfEntry) {
     const pose = getSwfFrontPose(_dockedSwfEntry);
@@ -2268,6 +2474,7 @@ let _frame = 0;
         camera.quaternion.copy(pose.camQuat);
         _isFlyingToSwf = false;
         _isTransitioning = false;
+        abrirSwfPlano(_dockedSwfEntry);
       }
     }
   } else if (_isTransitioning) {
@@ -2522,8 +2729,7 @@ window.loadLocalSwfFile = function(inp) {
   file.arrayBuffer().then(buf => {
     const payload = { data: new Uint8Array(buf), name: file.name };
     window._swfData[pid] = payload;
-    const stage = document.getElementById('space-swf-stage-' + pid);
-    if (stage) window.mountSwf(stage, payload, pid, file.name);
+    if (_swfPlanoId === pid) window.mountSwf(document.getElementById('swf-plano-stage'), payload, pid, file.name);
   }).catch(() => {});
 };
 
@@ -2531,10 +2737,7 @@ function bootDeepSwfPanels() {
   const list = window._DEEP_SWF_CONFIGS || [];
   list.forEach(cfg => {
     const stage = document.getElementById('space-swf-stage-' + cfg.id);
-    if (stage) {
-      const src = window._swfData[cfg.id] || cfg.swfCandidates || cfg.swf;
-      window.mountSwf(stage, src, cfg.id, cfg.swf);
-    }
+    if (stage) stage.innerHTML = `<div class="swf-previa"><b>◈</b><span>${cfg.name}</span><small>Toca el panel para despertar la reliquia</small></div>`;
   });
 }
 
@@ -2647,6 +2850,7 @@ window.openPP = function(pd) {
     </div>`;
     html += `<div class="pp-section" style="padding:15px; display:flex; gap:10px; flex-wrap:wrap;">
       <a href="${pd.url}" onclick="event.preventDefault(); window.navigateToUniverse(window._currentPD)" class="pp-enter-btn" style="flex:1; border-color:${colHex}44">◈ Entrar Universo</a>
+      ${pd.isKP ? `<a href="${KPWEB_URL}" target="_blank" rel="noopener" class="pp-enter-btn" style="flex:1; border-color:#7FFFD066; color:#7FFFD0">◈ kpweb ↗</a>` : ''}
       <a href="${pd.blogUrl || 'https://durirock.github.io/blog'}" target="_blank" class="pp-enter-btn" style="flex:1; border-color:rgba(255,255,255,.1)">📖 Blog</a>
     </div>`;
   } else {

@@ -38,9 +38,10 @@
         sagitario:     { archivo: 'sinfonia_gravitacional.html', nombre: 'Sagitario A*',    color: '#D9C8FF', c2: '#FF9A3C' },
         mundointerior: { archivo: 'mundointerior_completo.html', nombre: 'Mundo Interior',  color: '#00E5CC', c2: '#7B3FE4' },
         pikitipu:      { archivo: 'pikitipu2.html',              nombre: 'Pikitipu',        color: '#B8FF5A', c2: '#FF6FD8' },
-        kairos:        { archivo: 'tiempo.html',                 nombre: 'Kairós',          color: '#5AD1FF', c2: '#C8A2FF' }
+        kairos:        { archivo: 'tiempo.html',                 nombre: 'Kairós',          color: '#5AD1FF', c2: '#C8A2FF' },
+        micelator:     { archivo: 'micelator.html',              nombre: 'Micelator',       color: '#FFD75A', c2: '#5CFFA0' }
     };
-    const ORDEN = ['sol', 'musicosmos', 'kalpa', 'planetafunk', 'sagitario', 'mundointerior', 'pikitipu', 'kairos'];
+    const ORDEN = ['sol', 'musicosmos', 'kalpa', 'planetafunk', 'sagitario', 'mundointerior', 'pikitipu', 'kairos', 'micelator'];
     const GRIETA = { color: '#7B2FFF', c2: '#4B0082' };
     const VIAJAN = ['pv', 'seq', 'aspecto'];
 
@@ -1254,7 +1255,7 @@
     // Cada mundo puede sumar su propio piloto: Portal.viaje.registrar({ iniciar, detener }).
     const travesia = (function () {
         const K = 'cosmos-viaje-auto';
-        const POOL = ['musicosmos', 'planetafunk', 'sagitario', 'mundointerior', 'pikitipu', 'kairos', 'sol'];
+        const POOL = ['musicosmos', 'planetafunk', 'sagitario', 'mundointerior', 'pikitipu', 'kairos', 'micelator', 'sol'];
         const leer = () => { try { return JSON.parse(sessionStorage.getItem(K)); } catch (_) { return null; } };
         const guardar = v => { try { v ? sessionStorage.setItem(K, JSON.stringify(v)) : sessionStorage.removeItem(K); } catch (_) {} };
         let chip = null, reloj = null, salida = 0, plan = null, piloto = null, enMarcha = false;
