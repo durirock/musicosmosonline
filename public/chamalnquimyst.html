@@ -1190,7 +1190,7 @@ const PLANETS = [
   { id: 'pfunk', name: 'PlanetaFunk', url: 'aerocosmos.html', col: 0x66ff99, orbitR: 50.5, spd: 0.0022, sz: 3.0, detail: 3, incl: -0.1, desc: 'Mundo procedural con terreno fBm.' },
   { id: 'wildmedicine', name: 'Wild Medicine', url: 'https://www.wildmedicine.cl', col: 0x22dd88, orbitR: 60, spd: 0.0018, sz: 3.4, detail: 4, incl: 0.08, desc: 'Puente entre la sabiduría ancestral y la medicina moderna.' },
   { id: 'kp', name: 'Killer Pendiente', url: 'https://chamalnquimyst.com/killerpendiente/', col: 0xffcc55, orbitR: 69.5, spd: 0.0016, sz: 5.2, detail: 3, incl: 0.2, isKP: true, desc: 'Sistema gamificado de productividad.' },
-  { id: 'bitacora', name: 'Bitácora', url: 'https://durirock.github.io/blog', col: 0xffaa33, orbitR: 79, spd: 0.0012, sz: 2.0, detail: 3, incl: -0.15, desc: 'Museo viviente del ecosistema Chamalnquimyst.' },
+  { id: 'bitacora', name: 'Bitácora', url: 'https://durirock.github.io/blog/posts/', col: 0xffaa33, orbitR: 79, spd: 0.0012, sz: 2.0, detail: 3, incl: -0.15, desc: 'Museo viviente del ecosistema Chamalnquimyst.' },
   { id: 'botica', name: 'La Botica', url: '#', col: 0xff44cc, orbitR: 88.5, spd: 0.0009, sz: 1.8, detail: 4, incl: 0.3, isBotica: true, desc: 'Convergencia entre medicina occidental y sabiduría ancestral.' },
   { id: 'sagitario', name: 'Sagitario A*', url: 'sinfonia_gravitacional.html', col: 0xd9c8ff, orbitR: 98, spd: 0.0008, sz: 3.6, detail: 5, incl: -0.22, isBlackHole: true, desc: 'Agujero negro donde los pendientes orbitan como planetas. Responde al piano MIDI y a la Música de las Esferas.' },
   { id: 'pikitipu', name: 'Pikitipu', url: 'pikitipu2.html', col: 0xb8ff5a, orbitR: 107.5, spd: 0.0007, sz: 1.6, detail: 3, incl: 0.16, desc: 'Criatura que vive del estado de Killer Pendiente.' },
@@ -2864,7 +2864,7 @@ window.openPP = function(pd) {
     html += `<div class="pp-section" style="padding:15px; display:flex; gap:10px; flex-wrap:wrap;">
       <a href="${pd.url}" onclick="event.preventDefault(); window.navigateToUniverse(window._currentPD)" class="pp-enter-btn" style="flex:1; border-color:${colHex}44">◈ Entrar Universo</a>
       ${pd.isKP ? `<a href="${window.KPWEB_URL || 'kpweb/'}" target="_blank" rel="noopener" class="pp-enter-btn" style="flex:1; border-color:#7FFFD066; color:#7FFFD0">◈ kpweb ↗</a>` : ''}
-      <a href="${pd.blogUrl || 'https://durirock.github.io/blog'}" target="_blank" class="pp-enter-btn" style="flex:1; border-color:rgba(255,255,255,.1)">📖 Blog</a>
+      <a href="${pd.blogUrl || 'https://durirock.github.io/blog/posts/'}" target="_blank" class="pp-enter-btn" style="flex:1; border-color:rgba(255,255,255,.1)">📖 Blog</a>
     </div>`;
   } else {
     html += `<div class="dp-empty">Este universo está en fase de desarrollo o concepto. Próximamente...</div>`;
