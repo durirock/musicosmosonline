@@ -13,6 +13,7 @@
 //   · escucharPulsos(fn)    → TASK_COMPLETE y demás pulsos en vivo, como el WebSocket 8765
 //   · escucharCambios(fn)   → avisa cuando cambian tareas o aspectos (para releer)
 //   · crearTarea(t) / lanzar(id) → crea un pendiente del aspecto en sesión / enciende su timer en kpweb
+//   · lluvia(t)             → siembra una idea en la lluvia de ideas compartida (Brainstorming de KP)
 //   · contexto()            → {db, aspecto, FV} para universos con lógica propia (Killer Pendiente 2)
 // Para no cargar Firebase en vano, solo se despierta si este navegador ya entró a kpweb.
 (function () {
@@ -258,6 +259,19 @@
     } catch (e) { return { ok: false, error: e.message }; }
   }
 
+  // v4 · Una idea a la lluvia de ideas compartida (el Brainstorming de KP del PC, «◇ Por asignar» en Google).
+  // Mismo documento que escribe el puente; kp_nube.py la baja a brainstorming_tasks.json. → {ok, id} · {ok:false, error} · null
+  async function lluvia(t) {
+    const c = await iniciar(); if (!c) return null;
+    const name = String((t && t.name) || '').trim().slice(0, 140);
+    if (!name) return { ok: false, error: 'Falta el nombre' };
+    const id = uuid();
+    const idea = { id, name, origen: (t && t.origen) || 'universo', de: c.aspecto, date_added: fechaKP(new Date()), _mod: ahora() };
+    if (t && t.notas) idea.notas = String(t.notas).slice(0, 1500);
+    try { await c.db.collection('lluvia').doc(id).set(idea); return { ok: true, id }; }
+    catch (e) { return { ok: false, error: e.message }; }
+  }
+
   // Encender el timer de una tarea: kpweb (en el dispositivo donde esté abierta) la toma y arranca.
   // Si la tarea es de otro aspecto, kpweb se cambia sola a ese aspecto (si ya entró antes en este dispositivo).
   async function lanzar(id, origen, aspecto) {
@@ -269,5 +283,5 @@
   // v3 · acceso directo para universos con lógica propia (Killer Pendiente 2): {db, aspecto, FV} · null sin sesión
   async function contexto() { return await iniciar(); }
 
-  window.KPNube = { sesion, mu, gastar, bolsa, consumir, cinturon, huevo, escucharPulsos, escucharCambios, crearTarea, lanzar, hayRastro, contexto };
+  window.KPNube = { sesion, mu, gastar, bolsa, consumir, cinturon, huevo, escucharPulsos, escucharCambios, crearTarea, lanzar, lluvia, hayRastro, contexto };
 })();

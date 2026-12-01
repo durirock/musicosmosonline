@@ -58,3 +58,8 @@ Reglas del Semillero: ver el comentario "SEMILLERO" en hermitano.html (son las m
   al comprar uno queda como recompensa pendiente, prioridad R). Todo se paga con Mu.
 - Los universos usan ../kp-nube.js cuando KP del PC no está: Pikitipu lee la bolsa y come; portal.js cobra Mu y usa
   el 🌀 Portal propio. Necesita publicar firestore.rules (inventario, movimientos, botica).
+
+## Lluvia de ideas desde los universos (Micelator)
+Micelator siembra ideas en la colección `lluvia` (la misma que el Brainstorming de KP del PC y «◇ Por asignar»
+del puente de Google). Necesita la regla `match /lluvia/{id}` de firestore.rules: publícala (Firebase →
+Firestore → Reglas → pegar → Publicar). Sin ella las ideas quedan en cola en el navegador y se reintentan.
