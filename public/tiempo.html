@@ -228,19 +228,74 @@
     pointer-events:none;white-space:nowrap;}
   #toast.show{opacity:1;}
 
-  #zoom-close-btn{position:fixed;top:22px;left:50%;transform:translateX(-50%) scale(0.7);
+  #zoom-close-btn{position:fixed;top:60px;left:50%;transform:translateX(-50%) scale(0.7);
     z-index:80;width:42px;height:42px;border-radius:50%;border:1px solid var(--calipso);
     background:rgba(4,14,18,0.55);color:var(--calipso-bright);font-size:17px;cursor:pointer;
     display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;
     transition:opacity .25s ease, transform .25s ease;}
   #zoom-close-btn.show{opacity:1;pointer-events:auto;transform:translateX(-50%) scale(1);}
 
+  /* ---------- FILTRO POR TIPO ---------- */
+  #filtro-bar{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:21;display:flex;gap:6px;
+    flex-wrap:wrap;justify-content:center;max-width:60vw;transition:opacity .6s;}
+  .filtro-chip{font-size:10px;letter-spacing:1px;padding:5px 10px;border-radius:14px;cursor:pointer;
+    border:1px solid var(--line);background:rgba(4,14,18,0.35);color:var(--text-dim);white-space:nowrap;user-select:none;}
+  .filtro-chip i{font-style:normal;opacity:.55;margin-left:6px;}
+  .filtro-chip.on{color:var(--calipso-bright);border-color:var(--calipso);background:rgba(0,232,200,0.14);}
+  #viaje-btn{margin-top:6px;background:rgba(4,14,18,0.5);border:1px solid rgba(155,107,255,.55);color:#c8b6ff;
+    font:11px 'Orbitron',sans-serif;letter-spacing:2px;padding:6px 12px;border-radius:14px;cursor:pointer;}
+  #viaje-btn.on{background:rgba(155,107,255,.22);color:#fff;}
+
+  /* ---------- GALERÍA: revisar antes de sembrar ---------- */
+  .gal-estado{font-size:11px;color:var(--text-dim);line-height:1.6;margin-bottom:12px;}
+  .gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-bottom:14px;}
+  .gal-item{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;border:2px solid transparent;cursor:pointer;background:#000;}
+  .gal-item video,.gal-item img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;}
+  .gal-item.sel{border-color:var(--calipso);}
+  .gal-item.nuevo:not(.sel){opacity:.55;}
+  .gal-item.ya,.gal-item.repetido{cursor:not-allowed;}
+  .gal-item.ya video,.gal-item.ya img,.gal-item.repetido video,.gal-item.repetido img{filter:grayscale(1) brightness(.35);}
+  .gal-sello{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    font:9.5px 'Orbitron',sans-serif;letter-spacing:1px;color:#ffd88a;line-height:1.5;padding:6px;}
+  .gal-sello small{font-family:'Share Tech Mono',monospace;color:var(--text-dim);letter-spacing:0;}
+  .gal-check{position:absolute;top:5px;right:5px;width:20px;height:20px;border-radius:50%;border:1px solid #fff;
+    background:rgba(0,0,0,.4);color:#00201c;font-size:12px;display:flex;align-items:center;justify-content:center;}
+  .gal-item.sel .gal-check{background:var(--calipso);border-color:var(--calipso);}
+  .gal-fecha{position:absolute;left:0;right:0;bottom:0;font-size:9px;padding:3px 5px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;}
+  .gal-tipo{position:absolute;top:5px;left:6px;font-size:12px;color:#fff;text-shadow:0 0 4px #000;}
+
+  /* ---------- RECORDAR: nostalgia, leyenda, foco y viaje ---------- */
+  #nostalgia{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity 2.2s ease;
+    background:var(--grano), radial-gradient(ellipse at center, rgba(0,0,0,0) 48%, rgba(10,4,0,.62) 100%);
+    background-size:128px 128px, 100% 100%;mix-blend-mode:normal;animation:grano .5s steps(4) infinite;}
+  #nostalgia::after{content:'';position:absolute;inset:0;background:rgba(255,190,120,.07);mix-blend-mode:soft-light;}
+  @keyframes grano{0%{background-position:0 0,0 0}25%{background-position:-37px 21px,0 0}50%{background-position:19px -43px,0 0}75%{background-position:-11px 33px,0 0}}
+  body.recordando #nostalgia, body.viajando #nostalgia{opacity:1;}
+  #memoria-leyenda{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(8px);z-index:22;text-align:center;
+    opacity:0;transition:opacity 1.6s ease, transform 1.6s ease;pointer-events:none;max-width:88vw;}
+  #memoria-leyenda.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  #memoria-leyenda b{display:block;font:400 13px 'Share Tech Mono',monospace;letter-spacing:3px;color:#ffe3c2;
+    text-shadow:0 0 12px rgba(255,170,90,.45);text-transform:lowercase;}
+  #memoria-leyenda span{display:block;font-size:10.5px;letter-spacing:2px;color:rgba(255,227,194,.6);margin-top:4px;}
+  #foco-cerrar{position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:80;width:42px;height:42px;border-radius:50%;
+    border:1px solid rgba(255,227,194,.6);background:rgba(10,6,2,.5);color:#ffe3c2;font-size:17px;cursor:pointer;display:none;}
+  #foco-cerrar.show{display:block;}
+  #viaje-ctrl{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:60;display:none;gap:12px;}
+  body.viajando #viaje-ctrl{display:flex;}
+  body.viajando #dock, body.viajando #filtro-bar, body.viajando #hint{opacity:0;pointer-events:none;}
+  body.viajando #filtro-bar *{pointer-events:none;}
+  #viaje-ctrl .icon-btn{border-color:rgba(255,227,194,.45);color:#ffe3c2;background:rgba(10,6,2,.35);}
+
   @media(max-width:600px){
     .brand{font-size:11px;}
     #hud-top{padding:14px;}
     #panel{max-height:46vh;padding:14px 14px 20px;}
     .choice-row{flex-direction:column;}
+    #filtro-bar{top:auto;bottom:66px;max-width:94vw;gap:4px;}
+    .filtro-chip{padding:4px 7px;font-size:9px;}
+    #memoria-leyenda{bottom:108px;}
   }
+  body.recordando #filtro-bar{opacity:.3;}
 </style>
 </head>
 <body>
@@ -258,10 +313,16 @@
     <div id="resonancia">RESONANCIA <b id="res-count">0</b></div>
     <button id="notif-btn">🔔 activar avisos</button>
     <button id="boveda-btn" style="display:none;">◈ elegir carpeta de respaldo</button>
+    <button id="viaje-btn" title="viaje por la memoria (Esc para salir · → siguiente)">✧ viaje</button>
   </div>
 </div>
 
 <div id="hint">tocá el pulsar para dejarle algo a tu futuro</div>
+<div id="filtro-bar"></div>
+<div id="nostalgia"></div>
+<div id="memoria-leyenda"></div>
+<button id="foco-cerrar" title="volver al núcleo">✕</button>
+<div id="viaje-ctrl"><button class="icon-btn" id="viaje-sig" title="siguiente recuerdo">⏭</button><button class="icon-btn" id="viaje-fin" title="terminar el viaje">✕</button></div>
 
 <div id="dock">
   <div id="dock-panel">
@@ -746,6 +807,9 @@ function SimpleOrbitControls(cam, dom){
     phi=tPhi=Math.acos(THREE.MathUtils.clamp(off.y/radius,-1,1));
   };
 
+  this.setRadius=function(r){ tRadius=r; };
+  this.getRadius=function(){ return radius; };
+
   this.update=function(){
     if(!self.enabled) return; // congelado: no pisa animaciones manuales de cámara
     if(self.autoRotate && pointers.size===0){ tTheta += self.autoRotateSpeed*0.012; }
@@ -768,7 +832,7 @@ try{
   controls.target.set(0, 46, -230);
 }catch(e){
   console.warn('La cámara orbital no pudo iniciarse, sigo sin rotación interactiva:', e);
-  controls={ update(){}, enabled:true, autoRotate:false, target:new THREE.Vector3(0,46,-230), syncFromCamera(){} };
+  controls={ update(){}, enabled:true, autoRotate:false, target:new THREE.Vector3(0,46,-230), syncFromCamera(){}, setRadius(){}, getRadius(){ return 170; } };
 }
 
 /* --------- Bloom, para que la nebulosa realmente respire luz --------- */
@@ -1068,15 +1132,14 @@ function addTextCard(msg){
   sprite.userData.radius=78+(idx%5)*9;
   sprite.userData.height=(Math.random()-0.5)*34+8;
   sprite.userData.speed=0.028+Math.random()*0.018;
+  marcarCuerpo(sprite, msg, 'texto');
   pulsar.group.add(sprite);
   textCards.push(sprite);
   textCardMeshes.push(sprite);
 }
 function setCardsVisible(v){
   cardsVisible=v;
-  textCards.forEach(sp=>{ sp.visible=v; });
-  audioCards.forEach(sp=>{ sp.visible=v; });
-  mediaCards.forEach(sp=>{ sp.visible=v; });
+  aplicarVisibilidad();
   const btn=document.getElementById('toggle-cards-btn');
   if(btn) btn.textContent = v ? '✕ ocultar mensajes' : '📝 ver mensajes';
 }
@@ -1084,14 +1147,8 @@ async function syncTextCards(){
   const all=await dbGetAll('messages');
   all.forEach(msg=>{ if(msg.text) addTextCard(msg); });
 }
-function updateTextCards(t){
-  textCards.forEach(sp=>{
-    if(sp.userData.frozen) return;
-    const a=sp.userData.baseAngle + t*sp.userData.speed;
-    const r=sp.userData.radius;
-    sp.position.set(Math.cos(a)*r, sp.userData.height+Math.sin(t*0.35+sp.userData.baseAngle)*4, Math.sin(a)*r);
-  });
-}
+/* la posición de textos, voces, fotos y videos la lleva ahora updateOrbitas():
+   una sola espiral ordenada por la fecha real de cada recuerdo */
 
 /* ----------------- MINI SOLES DE AUDIO ORBITANDO ----------------- */
 let audioCards=[], audioCardMeshes=[], cardedAudioIds=new Set();
@@ -1118,7 +1175,7 @@ function addAudioCard(msg){
   halo.userData.height=(Math.random()-0.5)*24-8;
   halo.userData.speed=0.05+Math.random()*0.02;
   halo.userData.phase=Math.random()*Math.PI*2;
-  halo.visible=cardsVisible;
+  marcarCuerpo(halo, msg, 'audio');
 
   pulsar.group.add(halo);
   audioCards.push(halo);
@@ -1169,19 +1226,12 @@ async function addMediaCard(msg, rec){
   sp.userData.height=(Math.random()-0.5)*20+10;
   sp.userData.speed=0.035+Math.random()*0.015;
   sp.userData.phase=Math.random()*Math.PI*2;
-  sp.visible=cardsVisible;
+  marcarCuerpo(sp, msg, msg.mediaKind==='video'?'video':'foto');
   pulsar.group.add(sp); mediaCards.push(sp); mediaCardMeshes.push(sp);
 }
 async function syncMediaCards(){
   const all=await dbGetAll('messages');
   for(const msg of all) if(msg.hasMedia) await addMediaCard(msg);
-}
-function updateMediaCards(t){
-  mediaCards.forEach(sp=>{
-    sp.visible=cardsVisible;
-    const a=sp.userData.baseAngle+t*sp.userData.speed, r=sp.userData.radius;
-    sp.position.set(Math.cos(a)*r, sp.userData.height+Math.sin(t*0.4+sp.userData.phase)*3, Math.sin(a)*r);
-  });
 }
 async function openMediaViewer(id){
   const msg=await dbGet('messages', id), rec=await dbGet('media', id);
@@ -1194,20 +1244,235 @@ async function openMediaViewer(id){
   document.getElementById('media-close').addEventListener('click', ()=>{ URL.revokeObjectURL(url); closeOverlay(); });
 }
 
+/* =====================================================================
+   MEMORIA · fecha real, huella, orden centrípeto y filtro por tipo
+   ---------------------------------------------------------------------
+   · Cada recuerdo lleva su fecha real: la del archivo (metadatos del video,
+     EXIF de la foto, nombre tipo VID_20231205_143012, o fecha del archivo).
+   · Todo orbita en UNA espiral: lo más antiguo cerca del núcleo, lo nuevo
+     afuera. Si llega algo más viejo, los demás se abren despacio para hacerle
+     lugar: el Kairós central solo crece y se reordena solo.
+   · La huella (hash del principio y el final del archivo + su tamaño)
+     reconoce un video ya sembrado aunque se elija de nuevo en la galería.
+   ===================================================================== */
+function fechaDe(msg){ return msg.capturedAt||msg.createdAt||0; }
+function tipoDe(msg){ if(msg.hasMedia) return msg.mediaKind==='video'?'video':'foto'; if(msg.hasAudio) return 'audio'; return 'texto'; }
+
+let filtroTipo='todo';
+const ORBITA={ dirty:true };
+function todosLosCuerpos(){ return textCards.concat(audioCards, mediaCards); }
+function pasaFiltro(tipo){ return filtroTipo==='todo' || filtroTipo===tipo; }
+function marcarCuerpo(sp, msg, tipo){
+  const u=sp.userData;
+  u.fecha=fechaDe(msg); u.tipo=tipo; u.creado=msg.createdAt||0;
+  u.phase=u.phase!=null?u.phase:Math.random()*Math.PI*2;
+  sp.visible=cardsVisible && pasaFiltro(tipo);
+  ORBITA.dirty=true;
+  pintarFiltro();
+}
+function aplicarVisibilidad(){
+  todosLosCuerpos().forEach(sp=>{ sp.visible=cardsVisible && pasaFiltro(sp.userData.tipo); });
+}
+function aplicarOrden(){
+  const golden=Math.PI*(3-Math.sqrt(5));
+  const all=todosLosCuerpos().slice().sort((a,b)=>(a.userData.fecha-b.userData.fecha)||(a.userData.creado-b.userData.creado));
+  all.forEach((sp,i)=>{
+    const u=sp.userData;
+    u.rango=i;
+    u.rT=54+9.5*Math.sqrt(i);                                    // centrípeto: rango 0 (lo más antiguo) junto al núcleo
+    u.yT=(u.tipo==='texto'?9:u.tipo==='audio'?-7:2)+Math.sin(i*golden*3)*5;
+    if(u.rCur==null){ u.rCur=u.rT; u.yCur=u.yT; u.ang=i*golden; }
+  });
+  ORBITA.dirty=false;
+}
+function updateOrbitas(t, dt){
+  if(ORBITA.dirty) aplicarOrden();
+  const k=Math.min(1, dt*0.5);
+  for(const sp of todosLosCuerpos()){
+    const u=sp.userData;
+    if(u.frozen) continue;
+    u.rCur+=(u.rT-u.rCur)*k; u.yCur+=(u.yT-u.yCur)*k;
+    u.ang+=dt*3.5/Math.pow(u.rCur,1.1);                          // rotación diferencial: adentro gira más rápido, como una galaxia
+    sp.position.set(Math.cos(u.ang)*u.rCur, u.yCur+Math.sin(t*0.4+u.phase)*2.5, Math.sin(u.ang)*u.rCur);
+    // al recordar, los recuerdos vecinos que pasan pegados a la cámara se vuelven transparentes
+    if(u.tipo!=='audio'){
+      let o=1;
+      if(sp===PRESENCIA.sp && PRESENCIA.plano) o=0;          // la miniatura cede su lugar al video o la foto en grande
+      else if((VIAJE.activo || PRESENCIA.sp) && sp!==PRESENCIA.sp && !(VIAJE.cur && VIAJE.cur.sp===sp)){
+        const d=camera.position.distanceTo(_ov.copy(sp.position).add(PULSAR_POS));
+        o=Math.max(0.06, Math.min(1, (d-10)/24));
+      }
+      sp.material.opacity+=(o-sp.material.opacity)*Math.min(1, dt*3);
+    }
+  }
+}
+const _ov=new THREE.Vector3();
+
+/* ── chips de filtro: todo · texto · audio · video · foto ── */
+const FILTROS=[['todo','todo'],['texto','T texto'],['audio','● audio'],['video','▣ video'],['foto','◎ foto']];
+function pintarFiltro(){
+  const bar=document.getElementById('filtro-bar'); if(!bar) return;
+  clearTimeout(pintarFiltro._t);
+  pintarFiltro._t=setTimeout(()=>{
+    const n={todo:0,texto:0,audio:0,video:0,foto:0};
+    todosLosCuerpos().forEach(sp=>{ n.todo++; n[sp.userData.tipo]=(n[sp.userData.tipo]||0)+1; });
+    bar.innerHTML=FILTROS.map(([k,l])=>`<span class="filtro-chip${filtroTipo===k?' on':''}" data-filtro="${k}">${l}<i>${n[k]||0}</i></span>`).join('');
+  },60);
+}
+document.addEventListener('click', e=>{
+  const c=e.target.closest && e.target.closest('[data-filtro]'); if(!c) return;
+  e.stopPropagation();
+  filtroTipo=c.dataset.filtro;
+  if(!cardsVisible) setCardsVisible(true); else aplicarVisibilidad();
+  if(FOCO.sp && !pasaFiltro(FOCO.sp.userData.tipo)) FOCO.salir();
+  pintarFiltro();
+});
+
+/* ── huella de un archivo ── */
+async function huellaDe(blob){
+  const n=65536, size=blob.size;
+  const buf=await new Blob([blob.slice(0,n), blob.slice(Math.max(n,size-n)), String(size)]).arrayBuffer();
+  if(window.crypto && crypto.subtle){
+    const h=new Uint8Array(await crypto.subtle.digest('SHA-256', buf));
+    return 'h'+[...h.slice(0,12)].map(b=>b.toString(16).padStart(2,'0')).join('')+'-'+size;
+  }
+  const v=new Uint8Array(buf); let h=2166136261;
+  for(let i=0;i<v.length;i++){ h^=v[i]; h=Math.imul(h,16777619); }
+  return 'f'+(h>>>0).toString(16)+'-'+size;
+}
+
+/* ── fecha real del recuerdo ── */
+function fechaDelNombre(nombre){
+  // VID_20231205_143012 · IMG-20231205-WA0001 · PXL_20231205_143012345 · 2023-12-05 14.30.12
+  const m=String(nombre||'').match(/((?:19|20)\d{2})[-_.]?(\d{2})[-_.]?(\d{2})(?:[-_ T.]?(\d{2})[-_.:]?(\d{2})[-_.:]?(\d{2}))?/);
+  if(!m) return null;
+  const d=new Date(+m[1], +m[2]-1, +m[3], +(m[4]||12), +(m[5]||0), +(m[6]||0)).getTime();
+  return fechaCreible(d)?d:null;
+}
+function fechaCreible(ts){ return ts && ts>Date.UTC(1995,0,1) && ts<Date.now()+86400000; }
+async function fechaDeMetadatos(blob){
+  const trozo=async(a,b)=>new Uint8Array(await blob.slice(a,b).arrayBuffer());
+  const tipo=blob.type||'';
+  if(/^video\//.test(tipo) || /\.(mp4|mov|m4v|3gp)$/i.test(blob.name||'')){
+    // MP4 / MOV: la caja 'mvhd' guarda la creación en segundos desde 1904
+    const M=1<<20;
+    const zonas=[[0,Math.min(blob.size,M)]]; if(blob.size>M) zonas.push([blob.size-M, blob.size]);
+    for(const [a,b] of zonas){
+      const v=await trozo(a,b);
+      for(let i=4;i<v.length-20;i++){
+        if(v[i]===0x6d&&v[i+1]===0x76&&v[i+2]===0x68&&v[i+3]===0x64){ // 'mvhd'
+          const ver=v[i+4], dv=new DataView(v.buffer, v.byteOffset+i+8);
+          const seg = ver===1 ? dv.getUint32(0)*4294967296+dv.getUint32(4) : dv.getUint32(0);
+          const ts=(seg-2082844800)*1000;
+          if(fechaCreible(ts)) return ts;
+        }
+      }
+    }
+  }
+  if(/^image\//.test(tipo) || /\.(jpe?g|heic)$/i.test(blob.name||'')){
+    // EXIF: «AAAA:MM:DD HH:MM:SS» (DateTimeOriginal suele ser el primero)
+    const txt=new TextDecoder('latin1').decode(await trozo(0, Math.min(blob.size, 131072)));
+    const m=txt.match(/((?:19|20)\d{2}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/);
+    if(m){ const ts=new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6]).getTime(); if(fechaCreible(ts)) return ts; }
+  }
+  return null;
+}
+async function fechaReal(file){
+  let ts=null;
+  try{ ts=await fechaDeMetadatos(file); }catch(e){}
+  if(!ts) ts=fechaDelNombre(file.name);
+  if(!ts && file.lastModified && fechaCreible(file.lastModified)) ts=file.lastModified;
+  return ts;
+}
+
+/* ── los recuerdos antiguos (sembrados antes de esta versión) reciben su huella y su fecha ── */
+let migracionP=null;
+function migrarMemoria(){
+  if(migracionP) return migracionP;
+  migracionP=(async()=>{
+    const all=await dbGetAll('messages');
+    let cambios=0;
+    for(const msg of all){
+      if(!msg.hasMedia || (msg.huella && msg.capturedAt)) continue;
+      const rec=await dbGet('media', msg.id); if(!rec||!rec.blob) continue;
+      if(!msg.huella) msg.huella=await huellaDe(rec.blob).catch(()=>'');
+      if(!msg.capturedAt){ let ts=null; try{ ts=await fechaDeMetadatos(rec.blob); }catch(e){} msg.capturedAt=ts||msg.createdAt; }
+      await dbPut('messages', msg); cambios++;
+      const sp=mediaCards.find(s=>s.userData.msgId===msg.id);
+      if(sp){ sp.userData.fecha=fechaDe(msg); ORBITA.dirty=true; }
+    }
+    return cambios;
+  })().catch(e=>{ console.warn('[Memoria] migración', e); return 0; });
+  return migracionP;
+}
+
+/* ── galería: se revisa antes de sembrar. Lo ya sembrado aparece marcado y no se puede elegir ── */
+async function revisarGaleria(files){
+  showOverlay(`<div class="o-label">Galería</div><div class="gal-estado" id="gal-estado">reconociendo ${files.length} archivo(s)…</div>`);
+  await migrarMemoria();
+  const ya=new Map();
+  (await dbGetAll('messages')).forEach(m=>{ if(m.huella) ya.set(m.huella, m); });
+  const items=[];
+  for(let i=0;i<files.length;i++){
+    const f=files[i];
+    const est=document.getElementById('gal-estado'); if(est) est.textContent=`reconociendo ${i+1} de ${files.length}…`;
+    const kind=/^video\//.test(f.type)?'video':'foto';
+    let h=''; try{ h=await huellaDe(f); }catch(e){}
+    const previo=h && ya.get(h);
+    const repetido=h && items.some(x=>x.h===h);
+    items.push({f, kind, h, fecha:await fechaReal(f), estado: previo?'ya':repetido?'repetido':'nuevo', previo, url:URL.createObjectURL(f), sel:!(previo||repetido)});
+  }
+  const fmt=ts=>ts?new Date(ts).toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric'}):'sin fecha';
+  const pintar=()=>{
+    const nuevos=items.filter(x=>x.sel).length, yaN=items.filter(x=>x.estado!=='nuevo').length;
+    overlayBox.innerHTML=`
+      <div class="o-label">Galería · ${items.length} elegido(s)</div>
+      <div class="gal-estado">${yaN?`${yaN} ya ${yaN>1?'están':'está'} en Kairós y no se ${yaN>1?'pueden':'puede'} elegir. `:''}Toca para quitar o volver a elegir.</div>
+      <div class="gal-grid">${items.map((x,i)=>`
+        <div class="gal-item ${x.estado}${x.sel?' sel':''}" data-gal="${i}">
+          ${x.kind==='video'?`<video src="${x.url}#t=0.4" muted playsinline preload="metadata"></video>`:`<img src="${x.url}" alt="">`}
+          <span class="gal-fecha">${fmt(x.fecha)}</span>
+          ${x.estado==='ya'?`<span class="gal-sello">ya en Kairós<br><small>${fmt(fechaDe(x.previo))}</small></span>`:x.estado==='repetido'?'<span class="gal-sello">repetido</span>':`<span class="gal-check">${x.sel?'✓':''}</span>`}
+          ${x.kind==='video'?'<span class="gal-tipo">▣</span>':''}
+        </div>`).join('')}</div>
+      <button class="btn-primary" id="gal-sembrar" ${nuevos?'':'disabled'}>sembrar ${nuevos}</button>
+      <button class="btn-ghost" id="gal-cerrar">cerrar</button>`;
+    overlayBox.querySelectorAll('[data-gal]').forEach(el=>el.addEventListener('click',()=>{
+      const x=items[+el.dataset.gal]; if(x.estado!=='nuevo') return;   // lo ya sembrado no se puede apretar
+      x.sel=!x.sel; pintar();
+    }));
+    document.getElementById('gal-cerrar').addEventListener('click',()=>{ items.forEach(x=>URL.revokeObjectURL(x.url)); closeOverlay(); });
+    document.getElementById('gal-sembrar').addEventListener('click', sembrar);
+  };
+  const sembrar=async()=>{
+    const elegidos=items.filter(x=>x.sel);
+    const btn=document.getElementById('gal-sembrar'); btn.disabled=true;
+    let ok=0;
+    for(const x of elegidos){
+      btn.textContent=`sembrando ${ok+1} de ${elegidos.length}…`;
+      try{ await commitMedia(x.kind, x.f, {huella:x.h, capturedAt:x.fecha, nombre:x.f.name, silencioso:true}); ok++; }
+      catch(e){ console.warn('[Galería]', e); }
+    }
+    items.forEach(x=>URL.revokeObjectURL(x.url));
+    absorbAudioEffect(); refreshLists(); closeOverlay();
+    const yaN=items.length-elegidos.length;
+    showToast(`${ok} recuerdo(s) sembrado(s)${yaN?` · ${yaN} ya estaba(n)`:''} ✦`, 4200);
+  };
+  pintar();
+}
+
 let currentlyPlayingId=null;
 let audioReactSource='central'; // 'central' = reacciona el sol | 'orb' = reacciona el planeta tocado
 
 function updateAudioCards(t, audioLevel){
   audioLevel=audioLevel||0;
   audioCards.forEach(sp=>{
-    const a=sp.userData.baseAngle + t*sp.userData.speed;
-    const r=sp.userData.radius;
-    sp.position.set(Math.cos(a)*r, sp.userData.height+Math.sin(t*0.5+sp.userData.phase)*3, Math.sin(a)*r);
     const isPlaying = sp.userData.msgId===currentlyPlayingId;
     const audioPulse = isPlaying ? audioLevel*1.1 : 0;
     const pulse=1+Math.sin(t*1.8+sp.userData.phase)*0.15+audioPulse;
     sp.scale.set(3.4*pulse,3.4*pulse,1);
-    sp.material.opacity = isPlaying ? Math.min(1, 0.65+audioLevel*0.5) : 0.7;
+    if(sp.children[0]) sp.children[0].visible=!(PRESENCIA.sp===sp && PRESENCIA.nuc);   // el nucléolo toma el centro
+    sp.material.opacity = (PRESENCIA.sp===sp && PRESENCIA.nuc) ? 0.18 : isPlaying ? Math.min(1, 0.65+audioLevel*0.5) : 0.7;
   });
 }
 
@@ -1545,20 +1810,32 @@ renderer.domElement.addEventListener('pointerup', e=>{
   toNDC(e.clientX, e.clientY);
   raycaster.setFromCamera(pointerNDC, camera);
 
-  const cardHits=raycaster.intersectObjects(textCardMeshes);
-  if(cardHits.length>0){ zoomToCard(cardHits[0].object); return; }
+  if(VIAJE.activo) return;              // en el viaje la cámara es del viaje: ⏭ y ✕ lo guían
+  const vis=arr=>arr.filter(m=>m.visible);
 
-  const mediaHits=raycaster.intersectObjects(mediaCardMeshes.filter(m=>m.visible));
-  if(mediaHits.length>0){ openMediaViewer(mediaHits[0].object.userData.msgId); return; }
+  const cardHits=raycaster.intersectObjects(vis(textCardMeshes));
+  if(cardHits.length>0){ if(FOCO.sp) FOCO.salir(); zoomToCard(cardHits[0].object); return; }
 
-  const audioHits=raycaster.intersectObjects(audioCardMeshes);
+  /* fotos, videos y voces: un toque abre / suena como siempre;
+     doble toque entra al recuerdo en el espacio y la cámara orbita a su alrededor */
+  const mediaHits=raycaster.intersectObjects(vis(mediaCardMeshes));
+  if(mediaHits.length>0){
+    const sp=mediaHits[0].object;
+    toqueDoble(sp, ()=>openMediaViewer(sp.userData.msgId), ()=>FOCO.entrar(sp));
+    return;
+  }
+
+  const audioHits=raycaster.intersectObjects(vis(audioCardMeshes));
   if(audioHits.length>0){
-    const msgId=audioHits[0].object.userData.msgId;
-    playHistory=playHistory.slice(0,historyIndex+1);
-    playHistory.push(msgId);
-    historyIndex=playHistory.length-1;
-    audioReactSource='orb';
-    playPick(msgId);
+    const sp=audioHits[0].object, msgId=sp.userData.msgId;
+    toqueDoble(sp, ()=>{
+      if(FOCO.sp) FOCO.salir();
+      playHistory=playHistory.slice(0,historyIndex+1);
+      playHistory.push(msgId);
+      historyIndex=playHistory.length-1;
+      audioReactSource='orb';
+      playPick(msgId);
+    }, ()=>FOCO.entrar(sp));
     return;
   }
 
@@ -2049,7 +2326,7 @@ function openCameraCompose(){
     <div class="cam-row">
       <span class="mini-btn" id="cam-flip">⟲ cámara</span>
       <button class="cam-shutter" id="cam-shot" title="tomar"></button>
-      <label class="mini-btn" style="cursor:pointer;">galería<input type="file" id="cam-file" accept="image/*,video/*" style="display:none;"></label>
+      <label class="mini-btn" style="cursor:pointer;">galería<input type="file" id="cam-file" accept="image/*,video/*" multiple style="display:none;"></label>
     </div>
     <button class="btn-ghost" id="cam-close">cerrar</button>`);
   const shot=document.getElementById('cam-shot');
@@ -2058,9 +2335,8 @@ function openCameraCompose(){
   document.getElementById('cam-flip').addEventListener('click', async ()=>{ if(camRecorder) return; camFacing = camFacing==='user'?'environment':'user'; if(puede) await startCamera(); });
   document.getElementById('cam-close').addEventListener('click', ()=>{ stopCamera(); closeOverlay(); });
   document.getElementById('cam-file').addEventListener('change', async (e)=>{
-    const f=e.target.files && e.target.files[0]; if(!f) return;
-    const kind=/^video\//.test(f.type)?'video':'foto';
-    stopCamera(); await commitMedia(kind, f);
+    const files=[...(e.target.files||[])]; if(!files.length) return;
+    stopCamera(); await revisarGaleria(files);
   });
   shot.addEventListener('click', async ()=>{
     if(!camStream) { if(!(await startCamera())) return; }
@@ -2096,19 +2372,27 @@ function openCameraCompose(){
   marcar();
   if(puede) startCamera(); else document.getElementById('cam-msg').textContent='Este navegador no da acceso a la cámara: elige una foto o video de tu galería.';
 }
-async function commitMedia(kind, blob){
+async function commitMedia(kind, blob, extra){
+  extra=extra||{};
   const id=uid();
-  const msg={ id, type:kind, text:'', hasAudio:false, hasMedia:true, mediaKind:kind, createdAt:Date.now(), bounces:[], tags:[], title:'', transcript:'' };
-  await dbPut('media', {id, blob, kind});
+  /* huella: lo que permite reconocer el mismo video si se vuelve a elegir en la galería.
+     capturedAt: la fecha real del recuerdo (metadatos del archivo), no la de subida */
+  const huella=extra.huella||await huellaDe(blob).catch(()=>'');
+  const capturedAt=extra.capturedAt||(extra.sinFecha?null:Date.now());
+  const msg={ id, type:kind, text:'', hasAudio:false, hasMedia:true, mediaKind:kind, createdAt:Date.now(), bounces:[], tags:[], title:'', transcript:'',
+    huella, capturedAt:capturedAt||Date.now(), nombre:extra.nombre||'' };
+  await dbPut('media', {id, blob, kind, huella});
   await dbPut('messages', msg);
   await addMediaCard(msg, {id, blob, kind});
   if(!cardsVisible) setCardsVisible(true);
-  absorbAudioEffect();
+  if(!extra.silencioso) absorbAudioEffect(); else pulsar.feed();
   const total=addResonancia(1);
   pulsar.setResonancia(total);
+  if(extra.silencioso) return msg;
   refreshLists();
   closeOverlay();
   showToast(kind==='video' ? 'Tu video quedó orbitando el núcleo ✦' : 'Tu foto quedó orbitando el núcleo ✦');
+  return msg;
 }
 
 document.getElementById('toggle-cards-btn').addEventListener('click', (e)=>{
@@ -2487,7 +2771,9 @@ function messagePassesTagFilter(msg){
 
 async function getPlaybackPool(){
   const all=await dbGetAll('messages');
-  return all.filter(m=>(m.hasAudio||m.text) && messagePassesTagFilter(m)).map(m=>m.id);
+  // el filtro de tipo también manda aquí: «texto» solo textos, «audio» solo voces
+  const porTipo=m=>!(filtroTipo==='texto'||filtroTipo==='audio') || tipoDe(m)===filtroTipo;
+  return all.filter(m=>(m.hasAudio||m.text) && messagePassesTagFilter(m) && porTipo(m)).map(m=>m.id);
 }
 
 function renderPlaybackTagFilter(){
@@ -2613,6 +2899,593 @@ playBtn.addEventListener('click', async ()=>{
 skipBtn.addEventListener('click', ()=>{ audioReactSource='central'; playNext(); });
 prevBtn.addEventListener('click', ()=>{ audioReactSource='central'; playPrevious(); });
 
+
+/* =====================================================================
+   NUCLÉOLO · el núcleo superfluido de Musicosmos, ahora dentro de cada voz
+   (copiado tal cual de index.html · «NÚCLEO SUPERFLUIDO», portado a su vez
+   de NÚCLEO 2.2 · nucleonucleolo). En Musicosmos lo excitan las notas MIDI;
+   aquí lo excita la voz grabada: cada ataque del sonido toca el vértice del
+   icosaedro de su nota dominante y lanza una onda por la membrana.
+   ===================================================================== */
+const NUCLEOLO=(function(){
+  'use strict';
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  // Paleta de los orbes MIDI: un solo arco frío (nada de rojos ni amarillos)
+const ORB_ARC = [
+    [0.465, 0.58, 0.54],   // aguamarina
+    [0.495, 0.66, 0.54],   // calipso
+    [0.525, 0.68, 0.56],   // cian sereno
+    [0.565, 0.62, 0.59],   // celeste
+    [0.615, 0.56, 0.62],   // azul lavado
+    [0.670, 0.52, 0.64],   // índigo
+    [0.725, 0.50, 0.66],   // violeta
+    [0.775, 0.46, 0.68],   // morado lavanda
+    [0.810, 0.40, 0.70]    // orquídea suave (tope: más allá el rosa ya tira a rojo)
+  ];
+  function orbArc(t) {
+    t = clamp(t, 0, 1) * (ORB_ARC.length - 1);
+    const i = Math.min(ORB_ARC.length - 2, Math.floor(t)), f = t - i, a = ORB_ARC[i], b = ORB_ARC[i + 1];
+    return new THREE.Color().setHSL(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f);
+  }
+
+  // ═══ NÚCLEO SUPERFLUIDO (portado de NÚCLEO 2.2 · nucleonucleolo) ═══
+  // Cada orbe MIDI lleva en su centro un plasma de partículas que se comporta como
+  // un superfluido: 16 modos armónicos esféricos (l = 2,3,4) oscilan como resortes
+  // amortiguados, cada nota excita el vértice del icosaedro de su clase de altura y
+  // lanza una onda geodésica, la membrana externa ondula con ondas de Faraday y los
+  // vórtices de Abrikosov arrastran la corriente. Toda la geometría se deforma en la
+  // GPU (vertex shader): la CPU solo integra 16 osciladores por orbe.
+  //
+  // Color: la DURACIÓN del loop fija dónde empieza en el arco del plasma
+  // (loops cortos → calipso/cian · largos → violeta/lavanda) y el NÚMERO DE PISTAS
+  // abre el abanico: cada pista es una corteza de otro color. Una semilla del id
+  // del orbe le da forma propia (lente, tensión, membrana, vórtices).
+  const NUC = (function () {
+    const N = 4200, N_SHELL = 7, N_MODE = 16, PHI = (1 + Math.sqrt(5)) / 2, GOLDEN = Math.PI * (3 - Math.sqrt(5));
+    const R0 = 3.1;   // radio del núcleo dentro de los anillos (que empiezan en 4.2)
+    const FOL_RAW = [1, Math.sqrt(3), 2, Math.sqrt(7), 3, Math.sqrt(12), Math.sqrt(13)];
+    const FOL = FOL_RAW.map(v => v / FOL_RAW[6] * R0);
+    const ICO = [[0, 1, PHI], [0, -1, PHI], [0, 1, -PHI], [0, -1, -PHI], [1, PHI, 0], [-1, PHI, 0], [1, -PHI, 0], [-1, -PHI, 0], [PHI, 0, 1], [-PHI, 0, 1], [PHI, 0, -1], [-PHI, 0, -1]]
+      .map(p => { const l = Math.hypot(p[0], p[1], p[2]); return [p[0] / l, p[1] / l, p[2] / l]; });
+    const MODE_L = [2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4];
+    const MODE_W = new Float32Array(N_MODE);
+    { let k = 0, last = -1; for (let m = 0; m < N_MODE; m++) { const l = MODE_L[m]; if (l !== last) { k = 0; last = l; } MODE_W[m] = Math.sqrt(l * (l - 1) * (l + 2)) * (1 + k * 0.041 * (PHI - 1)); k++; } }
+    function shEval(x, y, z, o) {
+      const x2 = x * x, y2 = y * y, z2 = z * z;
+      o[0] = x * y; o[1] = y * z; o[2] = 3 * z2 - 1; o[3] = x * z; o[4] = x2 - y2;
+      o[5] = y * (3 * x2 - y2); o[6] = x * y * z; o[7] = y * (5 * z2 - 1); o[8] = z * (5 * z2 - 3);
+      o[9] = x * (5 * z2 - 1); o[10] = z * (x2 - y2); o[11] = x * (x2 - 3 * y2);
+      o[12] = 35 * z2 * z2 - 30 * z2 + 3; o[13] = x * y * (x2 - y2); o[14] = (x2 - y2) * (7 * z2 - 1); o[15] = x * z * (7 * z2 - 3);
+    }
+    function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+    function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+    // Arco del plasma (y de todo el orbe): solo la gama fría — aguamarina, calipso,
+    // cian, celeste, índigo, violeta, lavanda. Sin rojos, naranjas ni amarillos, y
+    // con saturación moderada para que muchos orbes juntos no cansen la vista.
+    // El núcleo suma miles de partículas en modo aditivo: con tonos pálidos se lava a
+    // blanco y encandila. Por eso aquí va más saturado y más oscuro que las notas.
+    function plasmaColor(u) {
+      u = ((u % 1) + 1) % 1;
+      const t = u < 0.5 ? u * 2 : (1 - u) * 2;                    // ida y vuelta por el arco: continuo, sin saltos
+      const c = orbArc(t), h = {}; c.getHSL(h);
+      return c.setHSL(h.h, 0.92 - 0.16 * t, 0.46 + 0.07 * t);
+    }
+
+    // Geometría compartida por todos los orbes (la forma propia va en uniforms)
+    let GEO = null;
+    function geometry() {
+      if (GEO) return GEO;
+      const dir = new Float32Array(N * 3), shell = new Float32Array(N), rest = new Float32Array(N), ph = new Float32Array(N), sz = new Float32Array(N), node = new Float32Array(N);
+      for (let i = 0; i < N; i++) {
+        const sh = Math.min(N_SHELL - 1, Math.floor(Math.pow(Math.random(), 0.85) * N_SHELL));
+        const k = i + 0.5, phi = Math.acos(1 - 2 * k / N), th = GOLDEN * k;
+        const x = Math.sin(phi) * Math.cos(th), y = Math.cos(phi), z = Math.sin(phi) * Math.sin(th);
+        dir[i * 3] = x; dir[i * 3 + 1] = y; dir[i * 3 + 2] = z;
+        shell[i] = (sh + Math.random()) / N_SHELL;
+        rest[i] = FOL[sh] * (1 + (Math.random() - 0.5) * 0.14) * (sh === 0 ? 0.55 : 1);
+        ph[i] = Math.random() * Math.PI * 2;
+        sz[i] = 0.58 + Math.random() * 0.85;
+        let best = 0, bd = -2;
+        for (let v = 0; v < 12; v++) { const d = ICO[v][0] * x + ICO[v][1] * y + ICO[v][2] * z; if (d > bd) { bd = d; best = v; } }
+        node[i] = best;
+      }
+      GEO = new THREE.BufferGeometry();
+      GEO.setAttribute('position', new THREE.BufferAttribute(dir, 3));   // = dirección unitaria
+      GEO.setAttribute('aShell', new THREE.BufferAttribute(shell, 1));
+      GEO.setAttribute('aRest', new THREE.BufferAttribute(rest, 1));
+      GEO.setAttribute('aPh', new THREE.BufferAttribute(ph, 1));
+      GEO.setAttribute('aSz', new THREE.BufferAttribute(sz, 1));
+      GEO.setAttribute('aNode', new THREE.BufferAttribute(node, 1));
+      GEO.boundingSphere = new THREE.Sphere(new THREE.Vector3(), R0 * 1.9);
+      return GEO;
+    }
+
+    const VS = `
+      uniform float uTime, uScale, uDim, uFlash, uLayers, uMemb, uLens, uContain;
+      uniform float uAmp[16]; uniform float uNode[12]; uniform float uLayerE[12];
+      uniform vec4 uRip[6]; uniform float uRipS[6]; uniform vec3 uVort[5];
+      uniform vec3 uC0, uC1, uC2, uC3;
+      attribute float aShell, aRest, aPh, aSz, aNode;
+      varying vec3 vC;
+      float orgN(float t, float s){ return sin(t*0.31+s)*0.5 + sin(t*0.67+s*1.41)*0.28 + sin(t*1.19+s*2.07)*0.14 + sin(t*0.17+s*0.59)*0.22; }
+      vec3 pal(float u){
+        u = clamp(u, 0.0, 1.0) * 3.0;
+        if (u < 1.0) return mix(uC0, uC1, u);
+        if (u < 2.0) return mix(uC1, uC2, u - 1.0);
+        return mix(uC2, uC3, u - 2.0);
+      }
+      void main(){
+        vec3 d = normalize(vec3(position.x, position.y * (1.0 - aShell * uLens), position.z));
+        float x = d.x, y = d.y, z = d.z, x2 = x*x, y2 = y*y, z2 = z*z;
+        // modos armónicos esféricos
+        float disp = uAmp[0]*x*y + uAmp[1]*y*z + uAmp[2]*(3.0*z2-1.0) + uAmp[3]*x*z + uAmp[4]*(x2-y2)
+          + uAmp[5]*y*(3.0*x2-y2) + uAmp[6]*x*y*z + uAmp[7]*y*(5.0*z2-1.0) + uAmp[8]*z*(5.0*z2-3.0)
+          + uAmp[9]*x*(5.0*z2-1.0) + uAmp[10]*z*(x2-y2) + uAmp[11]*x*(x2-3.0*y2)
+          + uAmp[12]*(35.0*z2*z2-30.0*z2+3.0) + uAmp[13]*x*y*(x2-y2) + uAmp[14]*(x2-y2)*(7.0*z2-1.0) + uAmp[15]*x*z*(7.0*z2-3.0);
+        // ondas geodésicas lanzadas por cada nota
+        for (int r = 0; r < 6; r++) {
+          float q = dot(d, uRip[r].xyz) - uRip[r].w;
+          if (q > -0.16 && q < 0.16) disp += (0.16 - abs(q)) * 5.6 * uRipS[r];
+        }
+        // membrana superfluida: ondas de Faraday en la corteza externa
+        float sw = pow(aShell, 1.6);
+        float th = atan(z, x), ph = acos(clamp(y, -1.0, 1.0)), t = uTime;
+        float surf = (sin(th*3.0 + t*0.85 + y*2.5)*cos(ph*3.0 - t*0.65)*0.55
+                    + sin(th*5.0 - t*1.3)*sin(ph*4.0 + t*0.95)*0.35
+                    + cos(th*2.0 - ph*3.0 + t*0.48)*0.38) * uMemb * (0.4 + uDim*0.9 + uFlash*0.6);
+        float tot = disp * (1.0 + sw*1.2) + surf * sw * 0.35;
+        int ni = int(aNode + 0.5);
+        float ne = 0.0;
+        for (int k = 0; k < 12; k++) if (k == ni) ne = uNode[k];
+        int li = int(min(aShell * uLayers, uLayers - 1.0));
+        float le = 0.0;
+        for (int k = 0; k < 12; k++) if (k == li) le = uLayerE[k];
+        float br = 1.0 + orgN(t, 0.0) * 0.06;
+        float R = aRest * br * (0.88 + ne*0.16 + uDim*0.08 + le*0.08) * (1.0 + tot*0.36);
+        float cont = uContain * (1.0 + surf*sw*0.15 + orgN(t*0.25, 6.6)*0.08);
+        if (R > cont) R = cont + (R - cont) * 0.35;
+        // corriente persistente + vórtices de Abrikosov
+        float swirl = 0.0;
+        vec2 p2 = d.xz * R;
+        for (int v = 0; v < 5; v++) { vec2 a = p2 - uVort[v].xy; swirl += uVort[v].z * 1.9 / (length(a) + 7.5 * ${(R0 / 48).toFixed(4)}); }
+        float spin = t*(0.09 - aShell*0.063) + tot*0.35 + swirl*0.05;
+        float cs = cos(spin), sn = sin(spin);
+        vec3 pos = vec3(d.x*cs - d.z*sn, d.y, d.x*sn + d.z*cs) * R * (1.0 + orgN(t*0.45 + aPh, aPh)*0.05);
+        pos.y += sin(t*0.3 + aPh) * 0.04;
+        // color: corteza → pista, desplazamiento → deriva por el arco
+        float u = (floor(aShell * uLayers) + fract(aShell * uLayers) * 0.85) / uLayers + tot*0.08 + ne*0.05;
+        vec3 c = pal(u);
+        float lum = 0.24 + uDim*0.42 + ne*0.85 + abs(tot)*0.3 + le*0.7 + uFlash*0.15;
+        float wc = min(0.55, ne*0.45 + uFlash*0.12 + le*0.18);
+        vC = (c * lum * (1.0 - wc*0.4) + wc * vec3(0.75, 0.9, 1.12)) * 0.62;
+        vC *= (0.35 + 0.65 * uDim) * (0.42 + 0.58 * aShell);   // las cortezas internas son densas: menos brillo por partícula
+        vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+        gl_PointSize = clamp(aSz * (1.0 + ne*2.0 + abs(tot)*1.3 + wc*1.4 + le*0.7) * (uScale / max(-mv.z, 1.0)), 0.8, 14.0);
+        gl_Position = projectionMatrix * mv;
+      }`;
+    const FS = `
+      varying vec3 vC;
+      void main(){
+        vec2 q = gl_PointCoord - 0.5; float r = length(q) * 2.0;
+        if (r > 1.0) discard;
+        float halo = smoothstep(1.0, 0.0, r);
+        float photon = exp(-r * r * 14.0);
+        gl_FragColor = vec4(vC * (halo * halo * 0.35 + photon * 0.85), 1.0);
+      }`;
+
+    class Nucleus {
+      constructor(oid) {
+        const R = rng(hashStr(String(oid || Math.random())));
+        this.rnd = R;
+        this.jit = R();                                  // desplaza el color propio de este orbe
+        this.tens = 0.6 + R() * 0.45;
+        this.visc = 0.03 + R() * 0.07;
+        this.nVort = 2 + Math.floor(R() * 4);
+        this.amp = new Float32Array(N_MODE); this.vel = new Float32Array(N_MODE); this.force = new Float32Array(N_MODE);
+        this.nodeT = new Float32Array(12); this.nodeE = new Float32Array(12);
+        this.layerE = new Float32Array(12);
+        this.rips = [];
+        this.vort = [];
+        for (let i = 0; i < 5; i++) { const a = i * GOLDEN + R() * 6.28, r = (8 + i * 5.5) * R0 / 48; this.vort.push({ ph: a, r, k: (i % 2 ? 1 : -1) * (1.1 + i * 0.14) }); }
+        this.tmp = new Float32Array(N_MODE);
+        const u = {
+          uTime: { value: R() * 100 }, uScale: { value: innerHeight * 0.075 }, uDim: { value: 0.2 }, uFlash: { value: 0 },
+          uLayers: { value: 1 }, uMemb: { value: 0.9 + R() * 0.8 }, uLens: { value: 0.25 + R() * 0.45 }, uContain: { value: R0 * 1.05 },
+          uAmp: { value: this.amp }, uNode: { value: this.nodeE }, uLayerE: { value: this.layerE },
+          uRip: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, 1, 0, 2)) }, uRipS: { value: new Float32Array(6) },
+          uVort: { value: Array.from({ length: 5 }, () => new THREE.Vector3()) },
+          uC0: { value: new THREE.Color() }, uC1: { value: new THREE.Color() }, uC2: { value: new THREE.Color() }, uC3: { value: new THREE.Color() }
+        };
+        this.uni = u;
+        this.mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+        this.points = new THREE.Points(geometry(), this.mat);
+        this.points.rotation.set(R() * 6.28, R() * 6.28, R() * 6.28);
+        this.coreColor = new THREE.Color();
+      }
+      // Tono propio (del id del orbe) + desplazamiento por duración; las pistas abren el abanico
+      setPalette(L, layers) {
+        layers = Math.max(1, layers | 0);
+        const uL = clamp(Math.log2(Math.max(0.5, L || 1) / 0.5) / 7, 0, 1);      // 0.5 s → 0 · 64 s → 1
+        const span = Math.min(0.42, 0.07 + (layers - 1) * 0.05);                 // fracción de la rueda completa
+        const base = this.jit + uL * 0.22;
+        const u = this.uni;
+        u.uC0.value.copy(plasmaColor(base)); u.uC1.value.copy(plasmaColor(base + span / 3));
+        u.uC2.value.copy(plasmaColor(base + span * 2 / 3)); u.uC3.value.copy(plasmaColor(base + span));
+        u.uLayers.value = layers;
+        this.coreColor.copy(plasmaColor(base + span * 0.5)).lerp(new THREE.Color(1, 1, 1), 0.35);
+        this.layerHue = k => plasmaColor(base + span * (layers > 1 ? k / (layers - 1) : 0));
+      }
+      excite(n, v, layer) {
+        const pc = ((n % 12) + 12) % 12, vel = clamp(v / 127, 0.1, 1), oct = clamp((Math.floor(n / 12) - 2) / 7, 0, 1);
+        this.nodeT[pc] = Math.min(1.5, this.nodeT[pc] + vel * 0.95);
+        const c = ICO[pc]; shEval(c[0], c[1], c[2], this.tmp);
+        for (let m = 0; m < N_MODE; m++) {
+          const lw = MODE_L[m] === 2 ? (1 - oct * 0.55) : (MODE_L[m] === 3 ? 1 : 0.55 + oct * 0.9);
+          this.force[m] += this.tmp[m] * vel * 0.065 * lw;
+        }
+        this.rips.push({ x: c[0], y: c[1], z: c[2], p: 0, s: 0.65 + vel * 0.9, sp: 0.65 + vel * 0.35 });
+        if (this.rips.length > 6) this.rips.shift();
+        const li = clamp(layer | 0, 0, 11); this.layerE[li] = Math.min(1.2, this.layerE[li] + 0.5 + vel * 0.4);
+      }
+      update(dt, dim, flash) {
+        dt = Math.min(dt, 0.05);
+        const u = this.uni;
+        u.uTime.value += dt; u.uDim.value = dim; u.uFlash.value = Math.min(1.5, flash);
+        u.uScale.value = innerHeight * 0.075;   // misma proporción punto/radio que el NÚCLEO original (×2 por menor densidad)
+        const t = u.uTime.value, lvl = 0.12 + dim * 0.22 + flash * 0.1;
+        // agitación de fondo: el plasma nunca está quieto
+        for (let m = 0; m < N_MODE; m++) this.force[m] += (lvl - 0.08) * 0.009 * Math.sin(t * (0.7 + m * 0.13) + m * 1.7);
+        const gBase = 0.12 + this.visc * 4.8;
+        for (let m = 0; m < N_MODE; m++) {
+          const w = MODE_W[m] * this.tens, g = gBase * (0.6 + MODE_L[m] * 0.2);
+          this.vel[m] += (-w * w * this.amp[m] - 2 * g * this.vel[m] + this.force[m] * w * w) * dt;
+          this.amp[m] = clamp(this.amp[m] + this.vel[m] * dt, -0.55, 0.55);
+          this.force[m] *= 0.84;
+        }
+        for (let i = 0; i < 12; i++) { this.nodeT[i] *= 0.965; this.nodeE[i] += (this.nodeT[i] - this.nodeE[i]) * 0.12; this.layerE[i] *= Math.exp(-dt / 0.5); }
+        for (let r = this.rips.length - 1; r >= 0; r--) { const q = this.rips[r]; q.p += q.sp * dt; q.s *= 0.982; if (q.p > Math.PI + 0.4 || q.s < 0.02) this.rips.splice(r, 1); }
+        for (let r = 0; r < 6; r++) {
+          const q = this.rips[r];
+          if (q) { u.uRip.value[r].set(q.x, q.y, q.z, Math.cos(q.p)); u.uRipS.value[r] = q.s; } else u.uRipS.value[r] = 0;
+        }
+        for (let v = 0; v < 5; v++) {
+          const V = this.vort[v];
+          V.ph += dt * (0.055 + v * 0.011) * V.k * 0.65;
+          const rr = V.r * (1 + Math.sin(t * 0.07 + v) * 0.25);
+          u.uVort.value[v].set(Math.cos(V.ph) * rr, Math.sin(V.ph) * rr, v < this.nVort ? V.k : 0);
+        }
+      }
+      dispose() { this.mat.dispose(); }
+    }
+    return { Nucleus, plasmaColor, VS, FS, R0, FOL, ICO, GOLDEN, N_SHELL };   // el avatar arma su versión nítida con estas piezas
+  })();
+  return NUC;
+})();
+
+/* ── oído: escucha la voz que suena y la traduce en notas para el nucléolo ── */
+const OIDO={an:null, f:null, prev:null, media:0, ultimo:0, chroma:new Float32Array(12), conectado:false};
+function oidoAsegurar(){
+  const ctx=ensureAudioCtx();
+  if(!OIDO.an){
+    OIDO.an=ctx.createAnalyser(); OIDO.an.fftSize=2048; OIDO.an.smoothingTimeConstant=0.35;
+    OIDO.f=new Float32Array(OIDO.an.frequencyBinCount); OIDO.prev=new Float32Array(OIDO.an.frequencyBinCount);
+  }
+  if(playbackSourceNode && !OIDO.conectado){ try{ playbackSourceNode.connect(OIDO.an); OIDO.conectado=true; }catch(e){} }
+}
+function oidoEscuchar(nuc){
+  if(!OIDO.an || !OIDO.conectado) return 0;
+  OIDO.an.getFloatFrequencyData(OIDO.f);
+  const binHz=actx.sampleRate/OIDO.an.fftSize, ch=OIDO.chroma; ch.fill(0);
+  let flujo=0, num=0, den=0;
+  for(let i=2;i<OIDO.f.length;i++){
+    const hz=i*binHz; if(hz>5000) break;
+    const m=isFinite(OIDO.f[i])?Math.pow(10,OIDO.f[i]/20):0;
+    const d=m-OIDO.prev[i]; if(d>0) flujo+=d; OIDO.prev[i]=m;
+    if(hz>70 && hz<2100){ const pc=((Math.round(69+12*Math.log2(hz/440))%12)+12)%12; ch[pc]+=m*m; }
+    num+=hz*m; den+=m;
+  }
+  OIDO.media+=(flujo-OIDO.media)*0.04;
+  const ahora=performance.now();
+  if(flujo>OIDO.media*1.5 && flujo>0.004 && ahora-OIDO.ultimo>95){
+    OIDO.ultimo=ahora;
+    let pc=0; for(let k=1;k<12;k++) if(ch[k]>ch[pc]) pc=k;
+    const oct=Math.max(1,Math.min(7,Math.round(Math.log2((den>0?num/den:440)/32.7))));
+    const vel=Math.max(0.25,Math.min(1,flujo/(OIDO.media*3+1e-6)));
+    nuc.excite(12*(oct+1)+pc, vel*127, 0);
+    return vel;
+  }
+  return 0;
+}
+
+/* ---------------------------------------------------------------------
+   PRESENCIA · un recuerdo que se abre en el espacio
+   voz → su nucléolo late con ella · video → se proyecta en el espacio y suena
+   foto → se queda un rato · texto → el tiempo de leerlo
+   Lo usan el doble toque (FOCO) y el viaje (VIAJE).
+   --------------------------------------------------------------------- */
+const _pv=new THREE.Vector3(), _pl=new THREE.Vector3();
+const MESES_ES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function haceCuanto(ts){
+  const d=Math.max(0,Date.now()-ts), dia=86400000;
+  if(d<dia) return 'hoy';
+  if(d<2*dia) return 'ayer';
+  if(d<30*dia) return `hace ${Math.floor(d/dia)} días`;
+  if(d<365*dia){ const m=Math.floor(d/(30.44*dia)); return `hace ${m} ${m>1?'meses':'mes'}`; }
+  const a=Math.floor(d/(365.25*dia)); return `hace ${a} ${a>1?'años':'año'}`;
+}
+const PRESENCIA={
+  sp:null, tipo:null, msg:null, nuc:null, video:null, plano:null, url:null, timer:0, onFin:null, token:0, golpe:0, alfa:0,
+  async presentar(sp, onFin){
+    this.limpiar();
+    const token=++this.token;
+    this.sp=sp; this.tipo=sp.userData.tipo; this.onFin=onFin||null;
+    const id=sp.userData.msgId;
+    const msg=await dbGet('messages', id);
+    if(token!==this.token) return;
+    if(!msg){ this.fin(); return; }
+    this.msg=msg; this.leyenda(msg);
+    document.body.classList.add('recordando');
+    if(this.tipo==='audio'){
+      const rec=await dbGet('audio', id); if(token!==this.token) return;
+      if(!rec){ this.fin(); return; }
+      stopShuffle();
+      this.nuc=new NUCLEOLO.Nucleus(id);
+      this.nuc.setPalette(8, 3);
+      this.nuc.points.scale.setScalar(2.3);
+      scene.add(this.nuc.points);
+      attachAnalyserToPlayback(nowPlayingAudio); oidoAsegurar();
+      this.url=URL.createObjectURL(rec.blob);
+      nowPlayingAudio.onloadedmetadata=()=>{ if(this.nuc && isFinite(nowPlayingAudio.duration)) this.nuc.setPalette(nowPlayingAudio.duration, 3); };
+      nowPlayingAudio.onended=()=>this.fin();
+      nowPlayingAudio.src=this.url;
+      currentlyPlayingId=id; audioReactSource='orb';
+      nowPlayingAudio.play().catch(()=>{ this.timer=setTimeout(()=>this.fin(), 6000); });
+    } else if(this.tipo==='video' || this.tipo==='foto'){
+      const rec=await dbGet('media', id); if(token!==this.token) return;
+      if(!rec||!rec.blob){ this.fin(); return; }
+      this.url=URL.createObjectURL(rec.blob);
+      const mat=new THREE.MeshBasicMaterial({color:0xfff0dc, transparent:true, opacity:0, side:THREE.DoubleSide, depthWrite:false});
+      this.plano=new THREE.Mesh(new THREE.PlaneGeometry(1,1), mat);
+      this.plano.scale.set(14,14,1);
+      scene.add(this.plano);
+      const ajustar=(w,h)=>{ if(!this.plano||!w||!h) return; const H=w>h?11:15; this.plano.scale.set(H*w/h, H, 1); };
+      if(this.tipo==='video'){
+        const v=document.createElement('video');
+        v.playsInline=true; v.preload='auto'; v.src=this.url;
+        v.onloadedmetadata=()=>ajustar(v.videoWidth, v.videoHeight);
+        v.onended=()=>this.fin();
+        this.video=v;
+        const tex=new THREE.VideoTexture(v); tex.minFilter=THREE.LinearFilter; tex.magFilter=THREE.LinearFilter;
+        mat.map=tex; mat.needsUpdate=true;
+        v.play().catch(()=>{ v.muted=true; v.play().catch(()=>{ this.timer=setTimeout(()=>this.fin(), 6000); }); });
+      } else {
+        new THREE.TextureLoader().load(this.url, tex=>{ if(token!==this.token) return; mat.map=tex; mat.needsUpdate=true; ajustar(tex.image.width, tex.image.height); });
+        this.timer=setTimeout(()=>this.fin(), 8000);
+      }
+    } else {
+      const palabras=(msg.text||'').split(/\s+/).filter(Boolean).length;
+      this.timer=setTimeout(()=>this.fin(), Math.min(22000, 5000+palabras*300));
+    }
+  },
+  fin(){
+    const cb=this.onFin; this.onFin=null;
+    if(this.nuc) nowPlayingAudio.onended=null;
+    if(cb) cb();
+  },
+  limpiar(){
+    this.token++;
+    clearTimeout(this.timer); this.timer=0; this.onFin=null;
+    if(this.nuc){
+      nowPlayingAudio.onended=null; nowPlayingAudio.onloadedmetadata=null; nowPlayingAudio.pause();
+      scene.remove(this.nuc.points); this.nuc.dispose(); this.nuc=null;
+      if(currentlyPlayingId===(this.sp&&this.sp.userData.msgId)) currentlyPlayingId=null;
+    }
+    if(this.video){ this.video.onended=null; this.video.pause(); this.video.removeAttribute('src'); this.video.load(); this.video=null; }
+    if(this.plano){ scene.remove(this.plano); if(this.plano.material.map) this.plano.material.map.dispose(); this.plano.material.dispose(); this.plano.geometry.dispose(); this.plano=null; }
+    if(this.url){ URL.revokeObjectURL(this.url); this.url=null; }
+    this.sp=null; this.tipo=null; this.msg=null; this.alfa=0;
+    document.body.classList.remove('recordando');
+    const ley=document.getElementById('memoria-leyenda'); if(ley) ley.classList.remove('show');
+  },
+  leyenda(msg){
+    const ley=document.getElementById('memoria-leyenda'); if(!ley) return;
+    const ts=fechaDe(msg), d=new Date(ts);
+    const dia=d.toLocaleDateString('es-CL',{weekday:'long'});
+    const titulo=(msg.title||msg.nombre||'').replace(/</g,'&lt;');
+    ley.innerHTML=`<b>${dia} ${d.getDate()} de ${MESES_ES[d.getMonth()]} de ${d.getFullYear()}</b><span>${haceCuanto(ts)}${titulo?' · '+titulo:''}</span>`;
+    ley.classList.add('show');
+  },
+  bloom(){ return (this.plano && this.alfa>0.05) ? 0.3 : this.nuc ? 0.75 : 1.55; },
+  update(t, dt){
+    if(!this.sp) return;
+    const wp=this.sp.getWorldPosition(_pv);
+    if(this.nuc){
+      this.nuc.points.position.copy(wp);
+      const g=oidoEscuchar(this.nuc);
+      this.golpe=Math.max(this.golpe*Math.exp(-dt*3), g);
+      const nivel=getAudioLevel();
+      this.nuc.update(dt, Math.min(1, 0.3+nivel*1.4), this.golpe);
+      this.nuc.uni.uScale.value=innerHeight*0.075*2.3;
+    }
+    if(this.plano){
+      this.alfa+= (1-this.alfa)*Math.min(1,dt*1.2);
+      this.plano.material.opacity=this.alfa*0.96;
+      this.plano.position.copy(wp);
+      this.plano.quaternion.slerp(camera.quaternion, Math.min(1, dt*2.2));   // mira a la cámara con un leve retardo: se siente flotar
+    }
+  }
+};
+
+/* ── doble toque: el primer toque espera un instante por si llega el segundo ── */
+function toqueDoble(sp, simple, doble){
+  const T=toqueDoble, ahora=performance.now();
+  if(T.sp===sp && ahora-T.t<380){ clearTimeout(T.h); T.sp=null; doble(); return; }
+  clearTimeout(T.h); T.sp=sp; T.t=ahora;
+  T.h=setTimeout(()=>{ T.sp=null; simple(); }, 300);
+}
+
+/* ---------------------------------------------------------------------
+   FOCO · doble toque en una voz, una foto o un video: la cámara viaja a él
+   y queda orbitando a su alrededor (arrastrar = girar, rueda/pellizco = acercar)
+   --------------------------------------------------------------------- */
+const FOCO={
+  sp:null, guardado:null, volviendo:false,
+  entrar(sp){
+    if(VIAJE.activo) return;
+    if(zoomedCard) unzoomCard();
+    if(!this.sp) this.guardado={r:controls.getRadius(), vel:controls.autoRotateSpeed, auto:controls.autoRotate};
+    if(!cardsVisible) setCardsVisible(true);
+    if(!pasaFiltro(sp.userData.tipo)){ filtroTipo='todo'; aplicarVisibilidad(); pintarFiltro(); }
+    this.sp=sp; this.volviendo=false;
+    const tipo=sp.userData.tipo;
+    controls.minDistance=8;
+    controls.setRadius(tipo==='audio'?20:tipo==='texto'?32:26);
+    controls.autoRotate=true; controls.autoRotateSpeed=0.42;
+    PRESENCIA.presentar(sp, null);
+    document.getElementById('foco-cerrar').classList.add('show');
+  },
+  salir(){
+    if(!this.sp) return;
+    PRESENCIA.limpiar();
+    this.sp=null; this.volviendo=true;
+    const g=this.guardado||{r:170, vel:0.12, auto:true};
+    controls.setRadius(Math.max(70, g.r)); controls.autoRotateSpeed=g.vel; controls.autoRotate=g.auto;
+    document.getElementById('foco-cerrar').classList.remove('show');
+  },
+  update(dt){
+    if(this.sp){
+      if(!this.sp.parent || !this.sp.visible){ this.salir(); return; }
+      controls.target.lerp(this.sp.getWorldPosition(_pl), Math.min(1, dt*2.5));
+    } else if(this.volviendo){
+      controls.target.lerp(PULSAR_POS, Math.min(1, dt*1.4));
+      if(controls.target.distanceTo(PULSAR_POS)<0.4){ controls.target.copy(PULSAR_POS); controls.minDistance=45; this.volviendo=false; }
+    }
+  }
+};
+document.getElementById('foco-cerrar').addEventListener('click', e=>{ e.stopPropagation(); FOCO.salir(); });
+
+/* ---------------------------------------------------------------------
+   VIAJE · piloto automático por la memoria (a la manera del Modo Viaje de
+   Sagitario A*): escenas que se encadenan con fundidos suaves, nunca un corte.
+   Recorre los recuerdos del filtro activo en orden de fecha real, del más
+   antiguo al más nuevo: llega, lo abre, orbita mientras suena, y sigue.
+   En los giros la cámara se inclina como un planeador.
+   --------------------------------------------------------------------- */
+const PHI_V=(1+Math.sqrt(5))/2;
+const fract=x=>x-Math.floor(x);
+function smooth01(x){ x=Math.max(0,Math.min(1,x)); return x*x*x*(x*(x*6-15)+10); }
+const _vp=new THREE.Vector3(), _vl=new THREE.Vector3(), _vf=new THREE.Vector3();
+const VIAJE={
+  activo:false, cur:null, prev:null, blendT:0, blendDur:6, count:0, esperar:0,
+  pos:new THREE.Vector3(), look:new THREE.Vector3(), roll:0, lastFwd:new THREE.Vector3(0,0,-1),
+  lista(){
+    return todosLosCuerpos().filter(sp=>pasaFiltro(sp.userData.tipo))
+      .sort((a,b)=>(a.userData.fecha-b.userData.fecha)||(a.userData.creado-b.userData.creado));
+  },
+  iniciar(){
+    if(this.activo){ this.salir(); return; }
+    if(!this.lista().length){ showToast('No hay recuerdos de ese tipo para viajar.'); return; }
+    if(FOCO.sp) FOCO.salir();
+    if(zoomedCard) unzoomCard();
+    stopShuffle();
+    pulsarActions.classList.remove('show'); topToggleWrap.classList.remove('show'); dockPanel.classList.remove('open');
+    setCardsVisible(true);
+    this.activo=true; controls.enabled=false;
+    this.pos.copy(camera.position); this.look.copy(controls.target);
+    this.cur={tipo:'pose', p:camera.position.clone(), l:controls.target.clone()};
+    this.count=0; this.roll=0;
+    camera.getWorldDirection(this.lastFwd);
+    document.body.classList.add('viajando');
+    document.getElementById('viaje-btn').classList.add('on');
+    this.siguiente(true);
+  },
+  salir(){
+    if(!this.activo) return;
+    this.activo=false;
+    PRESENCIA.limpiar();
+    camera.up.set(0,1,0);
+    controls.target.copy(this.look);
+    controls.syncFromCamera();
+    controls.enabled=true;
+    controls.setRadius(150);
+    FOCO.volviendo=true;
+    document.body.classList.remove('viajando');
+    document.getElementById('viaje-btn').classList.remove('on');
+  },
+  siguiente(primero){
+    const lista=this.lista();
+    if(!lista.length){ this.salir(); return; }
+    let i=0;
+    if(!primero && this.cur && this.cur.sp){
+      const k=lista.indexOf(this.cur.sp);
+      i = k>=0 ? (k+1)%lista.length : Math.max(0, lista.findIndex(sp=>sp.userData.fecha>this.cur.fecha));
+    }
+    PRESENCIA.limpiar();
+    const sp=lista[i], tipo=sp.userData.tipo;
+    this.count++;
+    const v=fract(this.count*PHI_V);
+    this.prev=this.cur;
+    this.cur={sp, tipo, fecha:sp.userData.fecha, u:0, a0:v*Math.PI*2, elev:0.1+0.3*fract(this.count*0.7548),
+      dist: tipo==='audio'?19:tipo==='texto'?30:25, dir: fract(this.count*0.5698)<0.5?1:-1,
+      p:new THREE.Vector3(), l:new THREE.Vector3(), presentado:false};
+    this.evaluar(this.cur);
+    // traslados largos = fundidos más largos (velocidad de crucero pareja, nunca un tirón)
+    this.blendDur=Math.max(4.5, Math.min(11, this.pos.distanceTo(this.cur.p)/13));
+    this.blendT=0; this.esperar=0;
+  },
+  evaluar(sc){
+    if(!sc || !sc.sp) return;
+    const wp=sc.sp.getWorldPosition(sc.l);
+    const a=sc.a0+sc.u*0.11*sc.dir, e=sc.elev+0.08*Math.sin(sc.u*0.13), d=sc.dist*(1+0.07*Math.sin(sc.u*0.21));
+    sc.p.set(wp.x+d*Math.cos(e)*Math.cos(a), wp.y+d*Math.sin(e), wp.z+d*Math.cos(e)*Math.sin(a));
+  },
+  update(dt){
+    const c=this.cur, p=this.prev;
+    if(c.sp && (!c.sp.parent || !pasaFiltro(c.sp.userData.tipo))){ this.siguiente(); return; }
+    c.u+=dt; if(p && p.u!=null) p.u+=dt;
+    this.evaluar(c); this.evaluar(p);
+    if(this.blendT<this.blendDur){
+      this.blendT+=dt;
+      const k=smooth01(this.blendT/this.blendDur), kl=smooth01(this.blendT/(this.blendDur*0.8));
+      _vp.lerpVectors(p.p, c.p, k);
+      _vp.y+=Math.sin(Math.PI*k)*Math.min(26, p.p.distanceTo(c.p)*0.22);     // arco suave: nunca en línea recta
+      _vl.lerpVectors(p.l, c.l, kl);
+      this.pos.copy(_vp); this.look.copy(_vl);
+      if(!c.presentado && k>0.8){ c.presentado=true; PRESENCIA.presentar(c.sp, ()=>{ this.esperar=1.6; }); }
+    } else {
+      this.pos.copy(c.p); this.look.copy(c.l);
+      if(!c.presentado){ c.presentado=true; PRESENCIA.presentar(c.sp, ()=>{ this.esperar=1.6; }); }
+    }
+    if(this.esperar>0){ this.esperar-=dt; if(this.esperar<=0){ this.siguiente(); return; } }
+    // inclinación de planeador según el giro
+    _vf.subVectors(this.look, this.pos).normalize();
+    const giro=(this.lastFwd.z*_vf.x-this.lastFwd.x*_vf.z)/Math.max(dt,1e-3);
+    this.lastFwd.copy(_vf);
+    this.roll+=(Math.max(-0.22,Math.min(0.22,giro*0.5))-this.roll)*Math.min(1,dt*1.5);
+    camera.position.copy(this.pos);
+    camera.up.set(0,1,0);
+    camera.lookAt(this.look);
+    camera.rotateZ(this.roll);
+  }
+};
+document.getElementById('viaje-btn').addEventListener('click', e=>{ e.stopPropagation(); VIAJE.iniciar(); });
+document.getElementById('viaje-sig').addEventListener('click', e=>{ e.stopPropagation(); if(VIAJE.activo) VIAJE.siguiente(); });
+document.getElementById('viaje-fin').addEventListener('click', e=>{ e.stopPropagation(); VIAJE.salir(); });
+addEventListener('keydown', e=>{
+  if(e.key==='Escape'){ if(VIAJE.activo) VIAJE.salir(); else if(FOCO.sp) FOCO.salir(); }
+  else if((e.key==='ArrowRight'||e.key===' ') && VIAJE.activo && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)){ e.preventDefault(); VIAJE.siguiente(); }
+});
+
+/* grano de película para la nostalgia (se genera una vez, 3 KB) */
+(function grano(){
+  const c=document.createElement('canvas'); c.width=c.height=128;
+  const g=c.getContext('2d'), im=g.createImageData(128,128);
+  for(let i=0;i<im.data.length;i+=4){ const v=Math.random()*255|0; im.data[i]=im.data[i+1]=im.data[i+2]=v; im.data[i+3]=Math.random()*28|0; }
+  g.putImageData(im,0,0);
+  document.documentElement.style.setProperty('--grano', `url(${c.toDataURL()})`);
+})();
+
 /* ---------------------------------------------------------------------
    12. ARRANQUE DIRECTO
    --------------------------------------------------------------------- */
@@ -2659,11 +3532,13 @@ function animate(){
     const t=clock.getElapsedTime();
     const level=getAudioLevel();
     pulsar.update(t, audioReactSource==='central' ? level : 0);
-    updateTextCards(t);
+    const dt=Math.min(0.05, t-(animate._t||t)); animate._t=t;
+    updateOrbitas(t, dt);
     updateAudioCards(t, audioReactSource==='orb' ? level : 0);
-    updateMediaCards(t);
+    PRESENCIA.update(t, dt);
     reflection.material.opacity=0.16+Math.sin(t*0.9)*0.05;
-    controls.update();
+    if(VIAJE.activo) VIAJE.update(dt); else { FOCO.update(dt); controls.update(); }
+    if(bloomPass) bloomPass.strength += (PRESENCIA.bloom()-bloomPass.strength)*Math.min(1,dt*2.5);
     if(useBloom && composer) composer.render(); else renderer.render(scene, camera);
   }catch(e){
     console.warn('Error en un frame de animación, sigo con el siguiente:', e);
@@ -2674,6 +3549,8 @@ animate();
 refreshLists();
 checkArrivals();
 BOVEDA.iniciar();
+pintarFiltro();
+migrarMemoria();
 </script>
 </body>
 </html>
