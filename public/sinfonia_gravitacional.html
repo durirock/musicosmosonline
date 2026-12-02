@@ -1868,6 +1868,9 @@
 
         // Al volver a la página, reanuda el audio si el sistema lo hubiera pausado
         document.addEventListener('visibilitychange', () => {
+            // Oculta: la animación se detiene sola; el secuenciador despierta menos y agenda más lejos
+            if (sphereTicker && sphereTicker.rate) { sphereTicker.rate(document.hidden); }
+            if (!document.hidden && typeof spheresTick === 'function') spheresTick();
             if (!document.hidden) {
                 if (audioCtx && audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
                 if (bgAudioEl && bgAudioEl.paused) bgAudioEl.play().catch(() => {});
@@ -2048,6 +2051,8 @@
             if (!audioCtx) {
                 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
                 // 'playback' = búfer grande (estable en Bluetooth y móviles); 'interactive' = respuesta inmediata al MIDI
+                // iOS (Safari 17+): sesión de "reproducción" → sigue sonando en segundo plano y con el interruptor de silencio
+                try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}
                 try { audioCtx = new AudioContextClass({ latencyHint: LITE ? 'playback' : 'interactive' }); }
                 catch (_) { audioCtx = new AudioContextClass(); }
                 analyser = audioCtx.createAnalyser();
@@ -2083,6 +2088,17 @@
                     bgAudioEl = document.createElement('audio');
                     bgAudioEl.setAttribute('playsinline', '');
                     bgAudioEl.srcObject = md.stream;
+                    // LATIDO: un hilo inaudible (−120 dB) hacia la salida directa del contexto. Sin él, Chrome ve
+                    // esa salida en silencio y, para ahorrar, mueve el motor de audio a un reloj de temporizador
+                    // (no al del parlante). Ese reloj tiembla —y en segundo plano se frena— y el puente al <audio>
+                    // compensa estirando el sonido: el "vinilo que pierde revoluciones". Con el latido, el reloj
+                    // del audio queda amarrado al hardware del teléfono, en primer y en segundo plano.
+                    try {
+                        const pulse = audioCtx.createConstantSource();
+                        pulse.offset.value = 1e-6;
+                        pulse.connect(audioCtx.destination);
+                        pulse.start();
+                    } catch (_) {}
                     const p = bgAudioEl.play();
                     if (p && p.catch) p.catch(() => {           // si el sistema no lo permite: salida directa
                         try { masterVol.disconnect(md); } catch (_) {}
@@ -2255,6 +2271,7 @@
             const req = requiredInstruments();
             const loading = req.filter(id => SAMPLER.st[id].status === 'loading');
             const failed = req.filter(id => SAMPLER.st[id].status === 'failed');
+            SAMPLER.busy = loading.length > 0;
             const pct = Math.round(100 * req.reduce((a, id) => a + (SAMPLER.st[id].status === 'ready' ? 1 : SAMPLER.st[id].prog), 0) / Math.max(1, req.length));
             let txt = '';
             if (loading.length && coreReady()) txt = '· sonando · completando ' + pct + '%';
@@ -2304,6 +2321,15 @@
         // Descarga con caché permanente del navegador: la primera visita baja los instrumentos; las
         // siguientes cargan al instante (también sin internet). Fuera de https, descarga normal.
         const SOUND_CACHE = 'esferas-sonidos-v1';
+        // Respiro: cede el hilo principal entre nota y nota mientras se cargan instrumentos, para que el
+        // secuenciador de las Esferas nunca espere detrás de una decodificación (MessageChannel no se
+        // frena en segundo plano, a diferencia de setTimeout)
+        const _breathCh = (typeof MessageChannel !== 'undefined') ? new MessageChannel() : null;
+        const _breathQ = [];
+        if (_breathCh) _breathCh.port1.onmessage = () => { const r = _breathQ.shift(); if (r) r(); };
+        function breathe() {
+            return new Promise(r => { if (_breathCh) { _breathQ.push(r); _breathCh.port2.postMessage(0); } else setTimeout(r, 0); });
+        }
         async function cachedFetch(url) {
             let cache = null;
             try { if (window.isSecureContext && window.caches) cache = await caches.open(SOUND_CACHE); } catch (_) { cache = null; }
@@ -2357,6 +2383,7 @@
                 list.push({ buf: out, key: r.key, lo: r.lo, hi: r.hi, tune: r.tune, gain: Math.pow(10, r.vol / 20), layer: r.layer });
                 st.prog = (i + 1) / use.length;
                 updateSampleStatus();
+                await breathe();
             }
             // Nivelación respecto de las cuerdas (RMS de la nota central, primer medio segundo)
             const mid = list.reduce((x, y) => Math.abs(y.key - 60) < Math.abs(x.key - 60) ? y : x, list[0]);
@@ -2427,13 +2454,16 @@
             const list = [];
             for (let i = 0; i < wanted.length; i++) {
                 const [midi, b64] = wanted[i];
-                const bin = atob(b64);
-                const bytes = new Uint8Array(bin.length);
-                for (let k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
-                const decoded = await audioCtx.decodeAudioData(bytes.buffer);
+                // base64 → bytes con el decodificador nativo del navegador (antes: un bucle letra a letra
+                // en el hilo principal, cientos de ms por instrumento en un teléfono)
+                let bytes;
+                try { bytes = await (await fetch('data:audio/mpeg;base64,' + b64)).arrayBuffer(); }
+                catch (_) { const bin = atob(b64); const u8 = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k); bytes = u8.buffer; }
+                const decoded = await audioCtx.decodeAudioData(bytes);
                 list.push(Object.assign({ midi }, prepareBuffer(decoded, def.sustain, def.stereo)));
                 st.prog = (i + 1) / wanted.length;
                 updateSampleStatus();
+                await breathe();
             }
             // Nivelación: cada instrumento a la misma sonoridad que el ensamble de cuerdas (RMS ≈ 0.05)
             const ref = list.reduce((a, b) => Math.abs(b.midi - 64) < Math.abs(a.midi - 64) ? b : a, list[0]);
@@ -2513,14 +2543,21 @@
 
         // ── Voces grabadas ──
         // Rol de la voz → lista de instrumentos; si ninguno está listo, null (suena el sintetizador)
+        function substituteInstrument(role) {
+            const pref = (role === 'lh' || role === 'orn')
+                ? ['harp', 'celesta', 'strings', 'violin', 'choir', 'cello', 'stringsSlow']
+                : (role === 'padLow' ? ['cello', 'contrabass', 'strings', 'stringsSlow', 'choir']
+                                     : ['strings', 'stringsSlow', 'violin', 'choir', 'cello', 'harp']);
+            return pref.find(id => instrReady(id) && (INSTR[id].type === 'gm' || INSTR[id].type === 'sfz'));
+        }
         function createSampledVoice(freq, velocity, opts, now, midiH, pure) {
-            let list;
+            let list, role = null;
             if (opts.userKeys) {
                 if (USER_KEYS_SOUND === 'synth') return null;
                 list = [[USER_KEYS_SOUND, 1]];
             } else {
                 if (!pure || SOUND_ENGINE !== 'samples') return null;
-                let role = opts.orn ? 'orn' : (opts.layer || (opts.pad ? 'pad' : 'mel'));
+                role = opts.orn ? 'orn' : (opts.layer || (opts.pad ? 'pad' : 'mel'));
                 if (role === 'pad' && freq < 160) role = 'padLow';
                 list = layerList(role).slice();
                 if (role === 'pad' && opts.chord && freq >= 260) list = list.concat(layerList('halo'));
@@ -2534,6 +2571,14 @@
                                       : createSmplrVoice(id, freq, velocity, now, gain);
                 if (v) parts.push(v);
             });
+            if (!parts.length && role) {
+                const sub = substituteInstrument(role);
+                if (sub) {
+                    const g = list.length ? list[0][1] : 0.7;
+                    const v = INSTR[sub].type === 'gm' ? createGMVoice(sub, freq, velocity, opts, now, g) : createSFZVoice(sub, freq, velocity, now, g);
+                    if (v) parts.push(v);
+                }
+            }
             if (!parts.length) return null;
             return {
                 freq, released: false, startAt: now, sampled: true,
@@ -3000,6 +3045,7 @@
 
             if (isSpheresPlaying) {
                 isSpheresPlaying = false;
+                spheres.waitEntry = false;
                 stopSphereTicker();
                 spheres.droneVoices.splice(0).forEach(v => v.release(1.6));
                 spheres.live.splice(0).forEach(v => v.release(1.2));
@@ -3021,7 +3067,8 @@
             spheres.phrasePos = 0;
             spheres.at = audioCtx.currentTime + 0.06;
             spheres.nextTime = spheres.at;
-            enterSphereWorld(false);
+            spheres.waitEntry = true;
+            spheres.waitSince = audioCtx.currentTime;
             startSphereTicker();
         }
 
@@ -3032,9 +3079,17 @@
         function spheresTick() {
             if (!isSpheresPlaying || !audioCtx) return;
             const nowA = audioCtx.currentTime;
+            if (spheres.waitEntry) {
+                const loading = SOUND_ENGINE === 'samples' && requiredInstruments().some(id => SAMPLER.st[id].status === 'loading');
+                if (loading && !coreReady() && nowA - spheres.waitSince < (LITE ? 5 : 3)) return;
+                spheres.waitEntry = false;
+                spheres.at = nowA + 0.06; spheres.nextTime = spheres.at;
+                enterSphereWorld(false);
+            }
             if (spheres.nextTime < nowA - 1.0) spheres.nextTime = nowA + 0.05; // contexto pausado: re-sincroniza
-            // Con búfer de reproducción grande (móvil/Bluetooth) se agenda con más anticipación
-            const horizon = nowA + (document.hidden ? 1.2 : (LITE ? 0.4 : 0.15));
+            // Anticipación: en el teléfono 1 s (un tirón del hilo principal ya no corta la música) y en
+            // segundo plano 3 s (toda la energía va al sonido: el pulso despierta 4 veces por segundo)
+            const horizon = nowA + (document.hidden ? 3.0 : (LITE ? 1.0 : 0.15));
             let guard = 0;
             while (isSpheresPlaying && spheres.nextTime < horizon && guard++ < 48) {
                 spheres.at = spheres.nextTime;
@@ -3048,13 +3103,14 @@
         function startSphereTicker() {
             stopSphereTicker();
             try {
-                const src = "let id=null;onmessage=e=>{clearInterval(id);if(e.data==='start')id=setInterval(()=>postMessage(0),25);};";
+                const src = "let id=null;onmessage=e=>{clearInterval(id);if(e.data!=='stop')id=setInterval(()=>postMessage(0),e.data==='slow'?250:25);};";
                 const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
                 const w = new Worker(url);
                 URL.revokeObjectURL(url);
                 w.onmessage = spheresTick;
-                w.postMessage('start');
-                sphereTicker = { stop() { try { w.postMessage('stop'); } catch (_) {} w.terminate(); } };
+                w.postMessage(document.hidden ? 'slow' : 'start');
+                sphereTicker = { stop() { try { w.postMessage('stop'); } catch (_) {} w.terminate(); },
+                                 rate(hidden) { try { w.postMessage(hidden ? 'slow' : 'start'); } catch (_) {} } };
             } catch (_) {
                 const iv = setInterval(spheresTick, 25);
                 sphereTicker = { stop() { clearInterval(iv); } };
@@ -6837,13 +6893,18 @@
         const QUALITY = { pr: 1, max: 2, min: 1.0, half: false, ema: 16.7, lastRender: 0, lastAdj: 0, lastDown: 0,
                           t0: performance.now(), lastRaf: 0, samples: [], refresh: 0, lastUp: -1e9, backoff: 9000 };
         // Intervalo objetivo como múltiplo exacto del refresco real de la pantalla (60/90/120 Hz)
+        // Sangre al sonido: en el teléfono, mientras la orquesta se carga con la música ya sonando, la
+        // imagen dibuja a 30 cps y con densidad 1,35; al terminar, el gobernador la devuelve sola a su
+        // máximo si el equipo tiene holgura
+        function audioFirst() { return LITE && isSpheresPlaying && SOUND_ENGINE === 'samples' && !!SAMPLER.busy; }
         function qualityTarget() {
-            const base = QUALITY.half ? 33.3 : 16.7;
+            const base = (QUALITY.half || audioFirst()) ? 33.3 : 16.7;
             const r = QUALITY.refresh || 16.7;
             const k = LITE ? Math.ceil(base / r - 0.05) : Math.max(1, Math.round(base / r - 0.01));
             return Math.max(r, k * r);
         }
         function governQuality(tNow) {
+            if (audioFirst() && QUALITY.pr > 1.35) { QUALITY.pr = 1.35; renderer.setPixelRatio(QUALITY.pr); QUALITY.lastAdj = tNow; QUALITY.lastDown = tNow; return; }
             if (document.hidden || tNow - QUALITY.t0 < 4000 || tNow - QUALITY.lastAdj < 1500) return;
             const target = qualityTarget();
             const ratio = QUALITY.ema / target;
