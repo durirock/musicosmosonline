@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chamalnquimyst Labs — Patitos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: contemplativo, sobrio; el nombre aparece como revelación, no como anuncio.
+   IDEA: una piedra que hace patitos eternamente hacia el horizonte; a veces el tiempo se detiene y el nombre amanece.
+   PICTURE: escena WebGL a pantalla completa; el nombre es luz sobre el cielo (mezcla screen).
+   COLOUR and TYPE: el color lo pone el sol; Cormorant Garamond 300, espaciada.
+   LAYOUT: sin paneles; solo el nombre, centrado sobre el horizonte. */
+:root{color-scheme:dark;--glow:255,200,150;--ink:#fff4e6;--ink2:rgba(255,244,230,.74);--acc:#ffc896;--line:rgba(255,232,205,.14);--line2:rgba(255,235,210,.42);--rule:rgba(255,232,205,.6);--sh:0 1px 3px rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.45);--blend:screen}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#1a0f14;overflow:hidden}
+#c{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;cursor:grab}#c:active{cursor:grabbing}
+#epi{position:fixed;left:0;right:0;top:19%;transform:translateY(-50%);text-align:center;pointer-events:none;user-select:none;
+  mix-blend-mode:var(--blend);color:var(--ink);transition:color 2s ease;font-family:'Cormorant Garamond',Georgia,serif;font-weight:300;
+  text-shadow:0 0 18px rgba(var(--glow),.55),0 0 60px rgba(var(--glow),.35)}
+#epi .l1{font-size:clamp(26px,5.6vw,68px);letter-spacing:.3em;line-height:1.1;margin-right:-.3em}
+#epi .l2{font-size:clamp(13px,1.7vw,20px);letter-spacing:1.1em;margin-top:.9em;margin-right:-1.1em}
+#epi span{display:inline-block;opacity:0;filter:blur(16px);transform:translateY(10px) scale(1.06);
+  transition:opacity 3.4s cubic-bezier(.3,0,.2,1),filter 4.2s cubic-bezier(.3,0,.2,1),transform 5s cubic-bezier(.2,0,.1,1)}
+#epi.on span{opacity:.6;filter:blur(0);transform:none}
+#epi.out span{opacity:0;filter:blur(12px);transform:translateY(-16px) scale(.98);transition-duration:6.5s,6.5s,8s}
+#guia{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));width:44px;height:44px;
+  border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+#guia i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 0 5px rgba(255,255,255,.08),0 0 14px rgba(255,255,255,.25);
+  opacity:.45;transition:opacity 1.2s ease,box-shadow 1.2s ease,transform 1.2s ease}
+#guia:hover i{opacity:.7}
+#guia[aria-pressed=true] i{opacity:.9;transform:scale(1.15);box-shadow:0 0 0 7px rgba(255,255,255,.12),0 0 22px rgba(255,240,220,.6)}
+#guia:focus-visible{outline:1px solid rgba(255,255,255,.5);outline-offset:2px;border-radius:50%}
+
+.sr{position:fixed;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+.sr:focus{left:16px;top:16px;width:auto;height:auto;padding:10px 14px;background:rgba(0,0,0,.5);color:#fff;border-radius:10px}
+#botica{position:fixed;inset:0;z-index:2;pointer-events:none}
+#botica .vidrio{pointer-events:auto;position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;
+  padding:0 max(3vw,14px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(3vw,14px,env(safe-area-inset-left));
+  color:var(--ink);font:16px/1.5 'Cormorant Garamond',Georgia,serif;text-shadow:var(--sh);
+  background:linear-gradient(180deg,rgba(8,4,10,.22),rgba(8,4,10,0) 30%,rgba(8,4,10,0) 70%,rgba(8,4,10,.18));
+  opacity:0;transform:translateY(10px);will-change:opacity,transform;transition:opacity 1.4s ease,transform 1.8s cubic-bezier(.2,0,.1,1)}
+#botica.open .vidrio{opacity:1;transform:none}
+#botica:not(.open) .vidrio{pointer-events:none}
+.barra{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:max(12px,env(safe-area-inset-top)) 0 10px}
+.m1{display:block;font-weight:300;font-size:clamp(22px,3vw,32px);letter-spacing:.22em;line-height:1.1}
+.m2{display:block;font-style:italic;font-size:16px;color:var(--acc)}
+.minimizar{flex:none;min-height:44px;padding:0 18px;border-radius:999px;cursor:pointer;font:400 17px 'Cormorant Garamond',serif;
+  color:var(--ink);background:var(--btn,rgba(255,255,255,.08));border:1px solid var(--line2)}
+.minimizar:focus-visible,.area summary:focus-visible,.area a:focus-visible{outline:1px solid rgba(255,240,220,.85);outline-offset:3px}
+.mapa{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0 10px;align-items:start;padding:clamp(10px,5vh,48px) 0 18px}
+.mapa::before{content:"";position:absolute;left:1%;right:1%;top:calc(clamp(10px,5vh,48px) + 31px);height:1px;
+  background:linear-gradient(90deg,transparent,var(--rule) 12%,var(--rule) 88%,transparent)}
+.area summary{list-style:none;cursor:pointer;display:grid;justify-items:center;text-align:center;gap:4px;padding:8px 4px 10px;border-radius:18px;transition:background 1s ease}
+.area summary::-webkit-details-marker{display:none}
+.area summary:hover{background:rgba(255,240,220,.05)}
+.nodo{position:relative;z-index:1;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:18px;
+  background:radial-gradient(circle,rgba(var(--glow),.42),rgba(var(--glow),.05) 72%);border:1px solid var(--line2)}
+.area[open] .nodo{background:rgba(var(--glow),.5);box-shadow:0 0 26px rgba(var(--glow),.65)}
+.an{font-size:20px;line-height:1.15}
+.as{font-style:italic;font-size:15px;line-height:1.3;color:var(--ink2);max-width:20ch}
+.area ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:5px;animation:desplegar .9s ease-out}
+@keyframes desplegar{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.area li>a,.area li.pronto{display:block;padding:9px 12px;border-radius:12px;color:var(--ink);text-decoration:none;
+  background:none;border:1px solid var(--line);transition:background .8s ease}
+.area li>a:hover{background:rgba(255,240,220,.12);border-color:var(--line2)}
+.area li b{display:block;font-weight:400;font-size:17px;line-height:1.2}
+.area li span{display:block;font-style:italic;font-size:14px;line-height:1.3;color:var(--ink2)}
+.area li.pronto{opacity:.62}
+.pie{margin:8px auto 0;max-width:70ch;text-align:center;font-size:14px;color:var(--ink2)}
+@media (orientation:portrait),(max-width:720px){
+  .mapa{grid-template-columns:minmax(0,1fr);gap:2px;padding-top:12px}
+  .mapa::before{left:30px;right:auto;top:12px;bottom:12px;width:1px;height:auto;
+    background:linear-gradient(180deg,transparent,var(--rule) 6%,var(--rule) 94%,transparent)}
+  .area summary{grid-template-columns:46px minmax(0,1fr);justify-items:start;text-align:start;column-gap:14px;row-gap:0;padding:8px 6px}
+  .nodo{grid-row:span 2}
+  .as{max-width:none}
+  .area ul{margin:2px 0 10px 66px}
+  .m1{letter-spacing:.12em}
+}
+body.panel #epi{opacity:0;transition:opacity 1s ease}
+#pastilla{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translate(-50%,10px);min-height:44px;padding:0 22px;border-radius:999px;cursor:pointer;z-index:3;
+  font:400 17px 'Cormorant Garamond',serif;letter-spacing:.12em;color:var(--ink);text-shadow:var(--sh);background:rgba(20,10,18,.35);border:1px solid rgba(255,225,190,.2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;transition:opacity 1s ease,transform 1.2s ease}
+#pastilla.on{opacity:.8;transform:translate(-50%,0)}
+#son{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));width:44px;height:44px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+#son svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;opacity:.35;transition:opacity 1.2s ease,filter 1.2s ease}
+#son[aria-pressed=true] svg{opacity:.7;filter:drop-shadow(0 0 6px rgba(255,240,220,.7))}
+#son:focus-visible{outline:1px solid rgba(255,255,255,.5);border-radius:50%}
+@media(prefers-reduced-motion:reduce){#botica .vidrio{transition-duration:.01s}.area ul{animation:none}}
+#portal{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:6;opacity:0;pointer-events:none;transition:opacity 2.6s ease;background:#000}
+#portal.on{opacity:1;pointer-events:auto}
+#salida{position:fixed;inset:0;z-index:5;display:grid;place-content:center;gap:14px;justify-items:center;text-align:center;opacity:0;pointer-events:none;transition:opacity 1.6s ease;
+  font:400 18px 'Cormorant Garamond',Georgia,serif;color:#fff4e6}
+#salida.on{opacity:1;pointer-events:auto}
+#salida a,#salida button{min-height:44px;padding:0 22px;border-radius:999px;display:inline-grid;place-items:center;cursor:pointer;text-decoration:none;
+  font:400 19px 'Cormorant Garamond',serif;letter-spacing:.08em;color:#fff4e6;background:rgba(255,255,255,.06);border:1px solid rgba(255,235,210,.4)}
+#salida p{margin:0;font-style:italic;color:rgba(255,244,230,.7)}
+#err{position:fixed;inset:auto 16px 16px 16px;font:13px system-ui;color:#ffd7a8;display:none}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="epi" aria-label="Chamalnquimyst Labs"><div class="l1">CHAMALNQUIMYST</div><div class="l2">LABS</div></div>
+<button id="guia" type="button" aria-pressed="false" aria-label="Guiar la piedra con la cámara" title="Guiar la piedra"><i></i></button>
+<button id="invocar" class="sr" type="button">Abrir el mapa del laboratorio</button>
+<section id="botica" hidden aria-label="Mapa de Chamalnquimyst Labs">
+  <div class="vidrio">
+    <div class="barra">
+      <div><span class="m1">CHAMALNQUIMYST LABS</span><span class="m2">Mapa del laboratorio</span></div>
+      <button class="minimizar" type="button">Minimizar</button>
+    </div>
+    <nav class="mapa" id="mapa" aria-label="Áreas del laboratorio"></nav>
+    <p class="pie">Los nodos en tono tenue aún están en preparación. Piano de la música de fondo: Salamander Grand Piano, Alexander Holm (CC BY 3.0).</p>
+  </div>
+</section>
+<button id="pastilla" type="button" hidden>Mapa del laboratorio</button>
+<button id="son" type="button" aria-pressed="false" aria-label="Sonido" title="Sonido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/></svg></button>
+<div id="salida" aria-live="polite"><p>El Sol de Voluntad te espera.</p><a id="salidaLink" href="https://musicosmosonline.com/chamalnquimyst.html" target="_blank" rel="noopener">Entrar al Sol de Voluntad</a><button id="volver" type="button">Volver al agua</button></div>
+<div id="err"></div>
+
+<script type="module">
+try {
+  const anc = [...(location.ancestorOrigins || [])];
+  if (window.top !== window.self && anc.some(o => /chamalnquimystlabs\.com|musicosmosonline\.com/.test(o))) window.top.location.href = location.href;
+} catch (e) { /* sin permiso para salir: seguimos dentro */ }
+import * as THREE from 'three';
+import { Sky } from 'three/addons/objects/Sky.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { Brisa } from './sonido.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+{
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+const maxDpr = Math.min(window.devicePixelRatio || 1, 1.75);
+let dpr = Math.min(maxDpr, 1.25);
+renderer.setPixelRatio(dpr);
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.5;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(48, innerWidth / innerHeight, 0.05, 16000);
+
+camera.position.set(0, 0.95, 3.6);
+const controls = new OrbitControls(camera, canvas);
+controls.target.set(0, 0.3, 0);
+controls.enableDamping = true; controls.dampingFactor = 0.06;
+controls.enablePan = false; controls.minDistance = 0.8; controls.maxDistance = 40;
+controls.maxPolarAngle = Math.PI * 0.497; controls.rotateSpeed = 0.6; controls.zoomSpeed = 0.8;
+controls.autoRotateSpeed = 0.18;
+let idleT = 0;
+controls.addEventListener('start', () => { idleT = -1; });
+controls.addEventListener('end', () => { idleT = 0; });
+const prevTarget = new THREE.Vector3(0, 0.3, 0), dT = new THREE.Vector3(), camFwd = new THREE.Vector3(), tmpV = new THREE.Vector3();
+let sunYaw = 0;
+function homeYaw() {
+  const halfH = Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect);
+  return sunYaw - THREE.MathUtils.clamp(halfH * 0.45, 0.1, 0.42);
+}
+
+/* ---------- Cielo (Preetham) + mapa de reflejo ---------- */
+const sky = new Sky(); sky.scale.setScalar(10000); scene.add(sky);
+const su = sky.material.uniforms;
+su.turbidity.value = 3.2; su.rayleigh.value = 2.4; su.mieCoefficient.value = 0.0055; su.mieDirectionalG.value = 0.88;
+const skyScene = new THREE.Scene();
+const sky2 = new THREE.Mesh(sky.geometry, sky.material); sky2.scale.setScalar(10000); skyScene.add(sky2);
+const cubeRT = new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+const cubeCam = new THREE.CubeCamera(1, 16000, cubeRT);
+
+/* ---------- Agua: olas direccionales con fase envuelta en CPU + anillos de patitos ---------- */
+const NW = 22, NR = 14;
+const waves = [], wv = [], phases = new Float32Array(NW);
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const wind = Math.PI * 0.5 + 0.35; // casi perpendicular al vuelo de la piedra
+for (let i = 0; i < NW; i++) {
+  const t = i / (NW - 1);
+  const k = 0.22 * Math.pow(190, t);
+  const a = wind + (rnd() - 0.5) * (0.7 + 2.6 * t);
+  const slope = 0.036 * (1 - 0.3 * t);
+  waves.push({ dx: Math.cos(a), dz: Math.sin(a), k, w: Math.sqrt(9.81 * k) * 0.62 });
+  wv.push(new THREE.Vector4(Math.cos(a), Math.sin(a), k, slope));
+}
+const rip = Array.from({ length: NR }, () => new THREE.Vector4(0, 0, 0, 0));
+const ripWorld = Array.from({ length: NR }, () => ({ x: 0, z: 0, t0: -99, s: 0 }));
+let ripIdx = 0;
+
+const waterMat = new THREE.ShaderMaterial({
+  uniforms: {
+    uWaves: { value: wv }, uPhase: { value: phases }, uRip: { value: rip },
+    uEnv: { value: cubeRT.texture }, uSunDir: { value: new THREE.Vector3() },
+    uSunCol: { value: new THREE.Color() }, uSunVis: { value: 1 }, uCalm: { value: 1 }, uDeep: { value: new THREE.Color() }
+  },
+  vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
+  fragmentShader: `
+    precision highp float;
+    uniform vec4 uWaves[${NW}]; uniform float uPhase[${NW}]; uniform vec4 uRip[${NR}];
+    uniform samplerCube uEnv; uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uSunVis; uniform vec3 uDeep; uniform float uCalm;
+    varying vec3 vW;
+    void main(){
+      vec2 p = vW.xz;
+      float fp = length(fwidth(p)) + 1e-5;
+      vec2 g = vec2(0.);
+      for(int i=0;i<${NW};i++){
+        vec4 w = uWaves[i];
+        float fade = 1. - smoothstep(.35, 1.5, w.z*fp);
+        if(fade <= 0.) continue;
+        g += w.w * cos(w.z*dot(w.xy,p) + uPhase[i]) * w.xy * fade;
+      }
+      g *= uCalm;
+      float foam = 0.;
+      for(int i=0;i<${NR};i++){
+        vec4 r = uRip[i];
+        if(r.w <= 0.) continue;
+        vec2 dv = p - r.xy; float d = length(dv) + 1e-4;
+        float rad = .12 + r.z*.8, x = d - rad;
+        float wd = .03 + r.z*.10;
+        float env = exp(-x*x/wd);
+        float f = 14./(1. + r.z*.2);
+        float A = r.w * .034 * exp(-r.z*.26) / (1. + rad*.5);
+        float fd = 1. - smoothstep(.4, 1.6, f*fp);
+        float dh = A*env*(f*cos(f*x) - 2.*x/wd*sin(f*x));
+        g += dh*dv/d*fd;
+        foam += r.w*exp(-d*d*18.)*exp(-r.z*2.);
+      }
+      vec3 V = vW - cameraPosition; float dist = length(V.xz); vec3 I = normalize(V);
+      g *= 1./(1. + dist*.004);
+      vec3 N = normalize(vec3(-g.x, 1., -g.y));
+      vec3 R = reflect(I, N); R.y = abs(R.y) + .003;
+      vec3 refl = textureCube(uEnv, R).rgb;
+      float cosT = clamp(dot(-I, N), 0., 1.);
+      float F = .02 + .98*pow(1. - cosT, 5.);
+      vec2 hs = normalize(uSunDir.xz + 1e-5), hi = normalize(I.xz + 1e-5);
+      float toward = pow(max(dot(hs, hi), 0.), 6.);
+      float crest = clamp(.5 + dot(N.xz, -hi)*6., 0., 1.);
+      vec3 body = uDeep * (1. + .6*crest) + uSunCol*uSunVis*.035*toward*crest;
+      float sp = max(dot(R, uSunDir), 0.);
+      vec3 spec = uSunCol * uSunVis * (pow(sp, 1800.)*18. + pow(sp, 260.)*1.1 + pow(sp, 40.)*.05);
+      vec3 col = mix(body, refl, F) + spec;
+      col += foam*(refl*.6 + uSunCol*.25);
+      vec3 hz = textureCube(uEnv, normalize(vec3(I.x, .012, I.z))).rgb;
+      float fog = 1. - exp(-dist*.0011);
+      col = mix(col, hz, fog);
+      gl_FragColor = vec4(col, 1.);
+    }`
+});
+const water = new THREE.Mesh(new THREE.PlaneGeometry(30000, 30000, 1, 1), waterMat);
+water.rotation.x = -Math.PI / 2; scene.add(water);
+
+/* ---------- La piedra ---------- */
+const sg = new THREE.IcosahedronGeometry(0.11, 5);
+{ const pa = sg.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i);
+    const r = Math.hypot(v.x, v.z) / 0.11;
+    v.y *= 0.36 * (1 - 0.18 * r * r); pa.setXYZ(i, v.x, v.y, v.z); }
+  sg.computeVertexNormals(); }
+const stone = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ color: 0x8a837b, roughness: 0.32, metalness: 0.05 }));
+stone.rotation.z = 0.06; scene.add(stone);
+const sunLight = new THREE.DirectionalLight(0xffffff, 3); scene.add(sunLight, sunLight.target);
+const hemi = new THREE.HemisphereLight(0xffc9a0, 0x2a4a55, 0.6); scene.add(hemi);
+const fill = new THREE.DirectionalLight(0xffd2b0, 1); fill.position.set(0.6, 1.2, 4); scene.add(fill);
+
+/* ---------- El espacio (para el ascenso) ---------- */
+const spaceU = { uSpace: { value: 0 } };
+const spaceSphere = new THREE.Mesh(new THREE.SphereGeometry(7600, 32, 16), new THREE.ShaderMaterial({
+  uniforms: spaceU, side: THREE.BackSide, transparent: true, depthWrite: false,
+  vertexShader: `varying vec3 vD; void main(){ vD = normalize(position); vec4 p = projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position = p; }`,
+  fragmentShader: `uniform float uSpace; varying vec3 vD;
+    void main(){ float up = smoothstep(-0.15, 0.5, vD.y); vec3 c = mix(vec3(0.004,0.006,0.016), vec3(0.0,0.0,0.004), up);
+      gl_FragColor = vec4(c, uSpace * max(0.55 + 0.45*up, step(vD.y, 0.0))); }`
+}));
+spaceSphere.renderOrder = 1; spaceSphere.frustumCulled = false; scene.add(spaceSphere);
+const NS = 1600, sPos = new Float32Array(NS * 3), sMag = new Float32Array(NS);
+for (let i = 0; i < NS; i++) {
+  const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, r = Math.sqrt(1 - u * u);
+  sPos[i * 3] = r * Math.cos(a) * 7000; sPos[i * 3 + 1] = Math.abs(u) * 7000 * (u > -0.2 ? 1 : 0.3); sPos[i * 3 + 2] = r * Math.sin(a) * 7000;
+  sMag[i] = Math.pow(Math.random(), 3);
+}
+const sg2 = new THREE.BufferGeometry();
+sg2.setAttribute('position', new THREE.BufferAttribute(sPos, 3)); sg2.setAttribute('aMag', new THREE.BufferAttribute(sMag, 1));
+const stars = new THREE.Points(sg2, new THREE.ShaderMaterial({
+  uniforms: spaceU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  vertexShader: `attribute float aMag; varying float vM; void main(){ vM = aMag; vec4 mv = modelViewMatrix*vec4(position,1.); gl_PointSize = 1.2 + aMag*2.6; gl_Position = projectionMatrix*mv; }`,
+  fragmentShader: `uniform float uSpace; varying float vM; void main(){ vec2 c = gl_PointCoord-.5; float d = dot(c,c); if(d>.25) discard;
+    gl_FragColor = vec4(vec3(1.,.96,.9)*(0.6+vM*2.5)*exp(-d*10.)*uSpace, 1.); }`
+}));
+stars.renderOrder = 2; stars.frustumCulled = false; scene.add(stars);
+const haloTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,245,225,1)'); gr.addColorStop(.25, 'rgba(255,200,140,.55)'); gr.addColorStop(1, 'rgba(255,160,90,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(cv); })();
+const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+halo.renderOrder = 3; scene.add(halo);
+
+/* ---------- Gotas ---------- */
+const NP = 600;
+const pPos = new Float32Array(NP * 3), pVel = new Float32Array(NP * 3), pLife = new Float32Array(NP);
+const pg = new THREE.BufferGeometry();
+pg.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+pg.setAttribute('aLife', new THREE.BufferAttribute(pLife, 1));
+const pMat = new THREE.ShaderMaterial({
+  uniforms: { uCol: { value: new THREE.Color() }, uScale: { value: innerHeight } },
+  vertexShader: `attribute float aLife; varying float vL; uniform float uScale;
+    void main(){ vL=aLife; vec4 mv=modelViewMatrix*vec4(position,1.); gl_PointSize = aLife>0. ? uScale*.012*(.4+aLife)/-mv.z : 0.; gl_Position=projectionMatrix*mv; }`,
+  fragmentShader: `uniform vec3 uCol; varying float vL;
+    void main(){ vec2 c=gl_PointCoord-.5; float d=dot(c,c); if(d>.25) discard; gl_FragColor=vec4(uCol*vL*exp(-d*14.),1.); }`,
+  blending: THREE.AdditiveBlending, depthWrite: false, transparent: true
+});
+const drops = new THREE.Points(pg, pMat); drops.frustumCulled = false; scene.add(drops);
+let pNext = 0;
+function splash(x, z, power) {
+  const n = Math.round(26 + power * 40);
+  for (let j = 0; j < n; j++) {
+    const i = pNext; pNext = (pNext + 1) % NP;
+    const a = Math.random() * Math.PI * 2, s = (0.25 + Math.random() * 0.9) * (0.6 + power);
+    pPos[i * 3] = x; pPos[i * 3 + 1] = 0.01; pPos[i * 3 + 2] = z;
+    pVel[i * 3] = Math.cos(a) * s; pVel[i * 3 + 1] = (0.9 + Math.random() * 1.8) * (0.5 + power); pVel[i * 3 + 2] = Math.sin(a) * s * 0.6 - Math.cos(heading) * 0.7; pVel[i * 3] -= Math.sin(heading) * 0.7;
+    pLife[i] = 1;
+  }
+}
+
+/* ---------- Postproceso ---------- */
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.16, 0.45, 3.0);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+/* ---------- Ciclo eterno de borde de día ---------- */
+const PERIOD = 360; // segundos por vaivén completo
+const E_MIN = -1.4, E_MAX = 8.5;
+const sunI = e => Math.max(1e-4, 1 - Math.exp(-((0.0402 + e * Math.PI / 180) / 1.5)));
+const I_REF = sunI(3);
+const sunDir = new THREE.Vector3();
+const warm = new THREE.Color(1.0, 0.38, 0.14), gold = new THREE.Color(1.0, 0.78, 0.52), tmp = new THREE.Color();
+function phaseName(e, rising) {
+  if (rising) return e < -0.3 ? 'Aurora' : e < 3.5 ? 'Amanecer' : 'Arrebol';
+  return e > 3.5 ? 'Arrebol' : e > -0.3 ? 'Atardecer' : 'Crepúsculo';
+}
+
+/* ---------- Estado de vuelo ---------- */
+let ox = 0, oz = 0, heading = 0, headingT = 0, steer = false, hopN = 0, smoothY = 0.3;
+let hop = { t0: 0, T: 0.8, h: 0.4 };
+let runH = 0;
+let forceBig = false;
+// pendiente del agua bajo la piedra, en la dirección del vuelo (misma suma de olas que el shader)
+function waveKick() {
+  const fx = -Math.sin(heading), fz = -Math.cos(heading); let s = 0;
+  for (let i = 0; i < NW; i++) { const w = wv[i]; s += w.w * Math.cos(phases[i]) * (w.x * fx + w.y * fz); }
+  s *= calm;
+  return 1 + Math.max(-0.35, Math.min(0.9, s * 5));   // si choca con la cara de una olita, rebota más
+}
+function newHop(t) {
+  hopN++;
+  if (forceBig) {
+    forceBig = false; const h = epiCount++ === 0 ? 2.3 : 1.05; runH = h * 0.3;
+    hop = { t0: t, T: (0.25 + 0.95 * Math.sqrt(h)) * 1.6, h, big: true };
+    epi = 'peak'; epiT = 0; epiEl.className = 'on'; brisa.epifania('peak');
+    return;
+  }
+  let h;
+  if (runH < 0.02) { runH = 0.28 + Math.random() * 0.42; h = runH; }      // una piedra nueva
+  else {
+    runH *= (0.42 + Math.random() * 0.2) * waveKick();                    // restitución del choque × la ola encontrada
+    h = runH = Math.max(0.012, Math.min(0.9, runH));
+  }
+  hop = { t0: t, T: (0.12 + 0.95 * Math.sqrt(h)) * 1.45, h };
+}
+const brisa = new Brisa('./');
+let asc = null, space = 0, paused = false;
+const portalHost = /(^|\.)chamalnquimystlabs\.com$|(^|\.)musicosmosonline\.com$|github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+function startAscent(url) {
+  if (asc) return;
+  closeBotica(); epiEl.className = ''; nextEpi = Infinity;
+  asc = { t: 0, url, ready: false, shown: -1, y: stone.position.y, frame: null };
+  controls.enabled = false;
+  touch(time, 1.5); brisa.ascenso();
+  document.getElementById('salidaLink').href = url;
+  if (portalHost) {
+    const f = document.createElement('iframe');
+    f.id = 'portal'; f.title = 'El Sol de Voluntad';
+    f.allow = 'autoplay; fullscreen; gamepad; midi; microphone; camera';
+    f.addEventListener('load', () => { if (asc) asc.ready = true; });
+    f.src = url; document.body.appendChild(f); asc.frame = f;
+  }
+}
+function backToWater() {
+  document.getElementById('salida').classList.remove('on');
+  if (asc && asc.frame) asc.frame.remove();
+  asc = null; paused = false; controls.enabled = true;
+  runH = 0; newHop(time); smoothY = 0.3; prevTarget.set(0, 0.3, 0); controls.target.set(0, 0.3, 0);
+  const y = homeYaw(); camera.position.set(Math.sin(y) * 3.6, 0.95, Math.cos(y) * 3.6);
+  halo.material.opacity = 0; nextEpi = rt + 220;
+  brisa.regreso();
+  if (!ticking) { ticking = true; clock.getDelta(); requestAnimationFrame(tick); }
+}
+document.getElementById('volver').addEventListener('click', backToWater);
+let ticking = true;
+function touch(t, power) {
+  brisa.patito(power, hop.h);
+  const r = ripWorld[ripIdx]; r.x = ox; r.z = oz; r.t0 = t; r.s = 0.6 + power;
+  ripIdx = (ripIdx + 1) % NR;
+  splash(0, 0, power);
+}
+
+/* ---------- Epifanía: anticipación → suspensión → revelación → resolución ---------- */
+const epiEl = document.getElementById('epi');
+{ for (const d of epiEl.children) { const tx = d.textContent, n = tx.length, c = (n - 1) / 2;
+    d.innerHTML = [...tx].map((ch, i) => `<span style="transition-delay:${(Math.abs(i - c) * 0.16).toFixed(2)}s">${ch}</span>`).join(''); }
+  epiEl.querySelectorAll('.l2 span').forEach(sp => sp.style.transitionDelay = (parseFloat(sp.style.transitionDelay) + 1.6) + 's'); }
+const guia = document.getElementById('guia');
+guia.addEventListener('click', () => { steer = !steer; guia.setAttribute('aria-pressed', String(steer)); if (steer) { controls.autoRotate = false; idleT = -1; } else idleT = 0; });
+let epi = 'idle', epiT = 0, rt = 0, nextEpi = 14, calm = 1, swell = 0, ts = 1, prevE = 0;
+let gatherDur = 6, boticaOpen = false, epiCount = 0;
+function startEpi() { if (epi === 'idle') { epi = 'gather'; epiT = 0; gatherDur = 6; brisa.epifania('gather'); } }
+const botica = document.getElementById('botica');
+let boticaMin = false, lastAct = 0;
+const pill = document.getElementById('pastilla');
+function openBotica() {
+  if (boticaMin) { restoreBotica(); return; }
+  if (boticaOpen) return; boticaOpen = true; lastAct = rt;
+  document.body.classList.add('panel');
+  botica.hidden = false; requestAnimationFrame(() => botica.classList.add('open'));
+  botica.querySelector('.vidrio').scrollTop = 0; botica.querySelector('.minimizar').focus({ preventScroll: true });
+}
+function minimizeBotica() {
+  if (!boticaOpen || boticaMin) return; boticaMin = true; lastAct = rt;
+  botica.classList.remove('open'); document.body.classList.remove('panel');
+  pill.hidden = false; requestAnimationFrame(() => pill.classList.add('on'));
+}
+function restoreBotica() {
+  if (!boticaMin) return; boticaMin = false; lastAct = rt;
+  pill.classList.remove('on'); setTimeout(() => { if (!boticaMin) pill.hidden = true; }, 900);
+  botica.classList.add('open'); document.body.classList.add('panel');
+}
+function closeBotica() {
+  if (!boticaOpen) return; boticaOpen = false; botica.classList.remove('open'); document.body.classList.remove('panel');
+  if (boticaMin) { boticaMin = false; pill.classList.remove('on'); setTimeout(() => { pill.hidden = true; }, 900); }
+  setTimeout(() => { if (!boticaOpen) botica.hidden = true; }, 1900);
+}
+botica.querySelector('.minimizar').addEventListener('click', minimizeBotica);
+pill.addEventListener('click', restoreBotica);
+['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchmove'].forEach(ev => botica.addEventListener(ev, () => { lastAct = rt; }, { passive: true }));
+botica.querySelector('.vidrio').addEventListener('scroll', () => { lastAct = rt; }, { passive: true });
+// sonido: despierta con el primer gesto; el trazo inferior derecho lo silencia
+const son = document.getElementById('son');
+let sonArmado = false;
+function armarSonido(e) {
+  if (sonArmado || (e && e.target && e.target.closest && e.target.closest('#son'))) return;
+  sonArmado = true; brisa.start(); son.setAttribute('aria-pressed', 'true');
+}
+addEventListener('pointerdown', armarSonido); addEventListener('keydown', armarSonido);
+son.addEventListener('click', () => {
+  if (!sonArmado) { sonArmado = true; brisa.start(); son.setAttribute('aria-pressed', 'true'); return; }
+  const m = !brisa.muted; brisa.setMuted(m); son.setAttribute('aria-pressed', String(!m));
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') minimizeBotica(); });
+document.getElementById('invocar').addEventListener('click', openBotica);
+// un toque (sin arrastre) en cualquier parte del agua abre el mapa
+let downX = 0, downY = 0, downT = 0, primerToque = true;
+canvas.addEventListener('pointerdown', e => { downX = e.clientX; downY = e.clientY; downT = performance.now(); });
+canvas.addEventListener('pointerup', e => {
+  const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+  if (moved < 8 && performance.now() - downT < 450) { if (primerToque) { primerToque = false; return; } openBotica(); }
+});
+
+/* ---------- Mapa del laboratorio ---------- */
+const MU = 'https://musicosmosonline.com/', CH = 'https://chamalnquimyst.com/';
+const AREAS = [
+  ['◎', 'Universos', 'Mundos 3D para habitar con música', [
+    ['Sol de Voluntad', 'El mapa central, con Durakinesis', MU + 'chamalnquimyst.html'],
+    ['Musicosmos', 'Cada nota enciende un astro', MU],
+    ['Kalpa', 'El túnel entre mundos', MU + 'kalpa.html'],
+    ['Planeta Funk', 'Parapente sobre dibujos vivos', MU + 'aerocosmos.html'],
+    ['Sagitario A*', 'Sinfonía gravitacional', MU + 'sinfonia_gravitacional.html'],
+    ['Mundo Interior', 'Memorias suspendidas en el espacio', MU + 'mundointerior_completo.html'],
+    ['Pikitipu', 'Un pequeño mundo propio', MU + 'pikitipu2.html'],
+    ['Kairós', 'Cápsula de tiempo para tu yo futuro', MU + 'tiempo.html']]],
+  ['◆', 'Killer Pendiente', 'Gamificación del ser', [
+    ['La web de KP', 'Descarga, Epopeya, Evolución y Comunidad', CH + 'killerpendiente/'],
+    ['KP web', 'La app en el navegador', MU + 'kpweb/'],
+    ['Guardianes del Umbral', 'Killer Pendiente 2: cazar voluntad', MU + 'guardianes2/index.html']]],
+  ['◈', 'Herramientas', 'Para ordenar la obra y el alma', [
+    ['Eneagramator', 'Quests largas en nueve puntos', MU + 'kpweb/'],
+    ['Micelator', 'Mapas miceliales: cada idea, un nodo', MU + 'micelator.html'],
+    ['El Hermilaño', 'Editor de libros', MU + 'hermitano.html']]],
+  ['♪', 'Música', 'Piano, noche y naturaleza', [
+    ['Bandcamp', 'Canciones nacidas de dibujos', 'https://chamalnquimyst.bandcamp.com/'],
+    ['Radio Tagua Tagua', 'Una década de piano nocturno; suena en los universos', MU],
+    ['Piano y naturaleza', 'Videos', '']]],
+  ['✦', 'Wild Medicine', 'Salud integrativa y mente profunda', [
+    ['Wild Medicine', 'Puente entre la sabiduría ancestral y la medicina moderna', 'https://www.wildmedicine.cl'],
+    ['Programas de salud', 'Medicina integrativa y salud mental', ''],
+    ['Cursos', 'Psicología profunda, música y naturaleza', '']]],
+  ['◇', 'La Botica', 'Para lo que la prisa no dejó sentir', [
+    ['Bitácora', 'Museo viviente del ecosistema', 'https://durirock.github.io/blog/posts/'],
+    ['Libros y artículos', 'Escritos del laboratorio', ''],
+    ['Podcast', 'Voces lentas sobre mente y bosque', ''],
+    ['Patrones para pintar', 'Laberintos de trazo para colorear', ''],
+    ['Piezas de taller', 'Luthería y objetos hechos a mano', '']]],
+  ['✧', 'Pulmón Verde', 'Conservación del bosque', [
+    ['Sostener el bosque', 'Suscripciones y donaciones', '']]]
+];
+const esc = v => String(v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+document.getElementById('mapa').innerHTML = AREAS.map(([g, n, sub, items]) => `
+  <details class="area">
+    <summary><span class="nodo" aria-hidden="true">${g}</span><span class="an">${esc(n)}</span><span class="as">${esc(sub)}</span></summary>
+    <ul>${items.map(([t, d, u]) => u
+      ? `<li><a href="${esc(u)}" target="_blank" rel="noopener"${t === 'Sol de Voluntad' ? ' data-asc="1"' : ''}><b>${esc(t)}</b><span>${esc(d)}</span></a></li>`
+      : `<li class="pronto"><b>${esc(t)}</b><span>${esc(d)} · próximamente</span></li>`).join('')}</ul>
+  </details>`).join('');
+document.getElementById('mapa').addEventListener('click', e => {
+  const a = e.target.closest('a[data-asc]'); if (!a) return;
+  e.preventDefault(); startAscent(a.href);
+});
+document.getElementById('mapa').addEventListener('toggle', e => {
+  if (!e.target.open) return;
+  document.querySelectorAll('#mapa details[open]').forEach(d => { if (d !== e.target) d.open = false; });  // uno abierto a la vez
+  touch(time, 0.5);
+}, true);
+const clock = new THREE.Clock();
+let time = 0, frame = 0, ftAcc = 0, ftN = 0;
+const TAU = Math.PI * 2;
+
+function tick() {
+  const rdt = Math.min(clock.getDelta(), 0.05);
+  rt += rdt; epiT += rdt;
+  // el tiempo se dilata en la cima del gran salto
+  let tsT = 1;
+  if (hop.big) { const sp = Math.min(1, (time - hop.t0) / hop.T); tsT = 1 - 0.7 * Math.pow(Math.sin(Math.PI * sp), 1.4); }
+  ts += (tsT - ts) * Math.min(1, rdt * 4);
+  const dt = rdt * ts;
+  time += dt; frame++;
+  if (epi === 'idle' && rt > nextEpi) startEpi();
+  if (epi === 'gather' && epiT > gatherDur) { forceBig = true; epi = 'await'; }
+  if (epi === 'release' && epiT > 3 && epiEl.className === 'on') epiEl.className = 'out';
+  if (epi === 'release' && epiT > 12) { epi = 'idle'; epiEl.className = ''; nextEpi = rt + 220 + Math.random() * 40; }
+  const calmT = (epi === 'gather' || epi === 'await' || epi === 'peak') ? 0.35 : 1;
+  if (boticaOpen && rt - lastAct > 45) closeBotica();
+  const swellT = epi === 'peak' ? 1 : (epi === 'gather' || epi === 'await') ? 0.45 : epi === 'release' && epiT < 3 ? 0.6 : 0;
+  calm += (calmT - calm) * Math.min(1, rdt * 0.45);
+  swell += (swellT - swell) * Math.min(1, rdt * 0.6);
+
+  // sol
+  const c = 0.5 - 0.5 * Math.cos(TAU * time / PERIOD);
+  const e = E_MIN + (E_MAX - E_MIN) * c;
+  const rising = Math.sin(TAU * time / PERIOD) > 0;
+  const az = Math.PI + 0.18 * Math.sin(time * 0.013);
+  sunDir.setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - e), az);
+  su.sunPosition.value.copy(sunDir);
+  const I = sunI(e), rel = I / I_REF;
+  renderer.toneMappingExposure = Math.min(1.5, 0.42 * Math.pow(1 / rel, 0.45)) * (1 + 0.16 * swell) * (1 + 0.035 * Math.sin(TAU * rt / 10));
+  bloom.strength = 0.16 + 0.14 * swell;
+  waterMat.uniforms.uCalm.value = calm;
+  if ((frame & 3) === 0) brisa.update({ rising, breath: Math.sin(TAU * rt / 10), swell });
+  if (frame % 15 === 0) tinta(e);
+  const gk = THREE.MathUtils.smoothstep(e, -1, 8);
+  tmp.copy(warm).lerp(gold, gk);
+  const vis = THREE.MathUtils.smoothstep(e, -1.2, 0.6);
+  waterMat.uniforms.uSunDir.value.copy(sunDir);
+  waterMat.uniforms.uSunCol.value.copy(tmp).multiplyScalar(rel);
+  waterMat.uniforms.uSunVis.value = vis;
+  waterMat.uniforms.uDeep.value.setRGB(0.006, 0.034, 0.05).multiplyScalar(Math.pow(rel, 0.8));
+  sunLight.position.copy(sunDir).multiplyScalar(50); sunLight.color.copy(tmp); sunLight.intensity = 3.2 * rel * (0.3 + 0.7 * vis);
+  hemi.intensity = 1.6 * Math.pow(rel, 0.8); fill.intensity = 1.4 * Math.pow(rel, 0.8);
+  pMat.uniforms.uCol.value.copy(tmp).lerp(new THREE.Color(1, 1, 1), 0.5).multiplyScalar(0.9 * Math.pow(rel, 0.7));
+
+  // vuelo
+  const speed = (2.9 + 0.35 * Math.sin(time * 0.04)) * (asc ? Math.max(0, 1 - asc.t / 2.5) : 1);
+  const sunHeading = az - Math.PI; sunYaw = sunHeading;
+  if (!steer) headingT = sunHeading - 0.08;
+  else {
+    camera.getWorldDirection(camFwd);
+    if (Math.hypot(camFwd.x, camFwd.z) > 0.05) headingT = Math.atan2(-camFwd.x, -camFwd.z);
+  }
+  let dh = headingT - heading; dh = Math.atan2(Math.sin(dh), Math.cos(dh));
+  heading += dh * Math.min(1, rdt * 0.55);
+  const dOx = -Math.sin(heading) * speed * dt, dOz = -Math.cos(heading) * speed * dt;
+  ox += dOx; oz += dOz;
+  stone.rotation.z = 0.06 * Math.cos(heading); stone.rotation.x = -0.06 * Math.sin(heading) - THREE.MathUtils.clamp(dh, -0.6, 0.6) * 0.15;
+  let y;
+  if (asc) {
+    asc.t += rdt; const T = asc.t;
+    y = asc.y + 0.9 * T + 2.2 * (Math.exp(0.5 * Math.min(T, 15)) - 1);
+    space = THREE.MathUtils.smoothstep(T, 2.5, 11);
+  } else {
+  space += (0 - space) * Math.min(1, rdt * 0.8);
+  let s = (time - hop.t0) / hop.T;
+  if (s >= 1) {
+    if (hop.big) { touch(time, 1.5); epi = 'release'; epiT = 0; brisa.epifania('release'); }
+    else touch(time, Math.min(1, 0.25 + hop.h * 0.9));
+    newHop(time); s = 0;
+  }
+  y = hop.h * 4 * s * (1 - s);
+  }
+  stone.position.set(0, y + 0.018, 0);
+  spaceU.uSpace.value = space; spaceSphere.position.copy(camera.position); stars.position.copy(camera.position);
+  waterMat.uniforms.uDeep.value.multiplyScalar(1 - 0.8 * space);
+  stone.rotation.y += dt * 14;
+  smoothY += (y - smoothY) * Math.min(1, rdt * 1.6);
+
+  // fases de olas envueltas (sin pérdida de precisión con el viaje infinito)
+  for (let i = 0; i < NW; i++) {
+    const w = waves[i];
+    const p = w.k * (w.dx * ox + w.dz * oz) - w.w * time;
+    phases[i] = ((p % TAU) + TAU) % TAU;
+  }
+  for (let i = 0; i < NR; i++) {
+    const r = ripWorld[i], age = time - r.t0;
+    rip[i].set(r.x - ox, r.z - oz, age, age < 15 ? r.s : 0);
+  }
+
+  // gotas
+  for (let i = 0; i < NP; i++) {
+    if (pLife[i] <= 0) continue;
+    pVel[i * 3 + 1] -= 3.6 * dt;
+    pPos[i * 3] += pVel[i * 3] * dt; pPos[i * 3 + 1] += pVel[i * 3 + 1] * dt; pPos[i * 3] -= dOx; pPos[i * 3 + 2] += pVel[i * 3 + 2] * dt - dOz;
+    pLife[i] -= dt * 0.9;
+    if (pPos[i * 3 + 1] < 0) { pLife[i] = 0; }
+  }
+  pg.attributes.position.needsUpdate = true; pg.attributes.aLife.needsUpdate = true;
+
+  // cámara que persigue
+  if (asc) {
+    const T = asc.t, yaw = homeYaw(), R0 = 3.6 + T * 0.9;
+    camera.position.set(Math.sin(yaw) * R0, Math.max(0.95, y * 0.82 - 0.4), Math.cos(yaw) * R0);
+    tmpV.set(-Math.sin(yaw) * 6, y + 1.2 + T * 0.4, -Math.cos(yaw) * 6);
+    camera.lookAt(tmpV);
+    const dist = camera.position.distanceTo(stone.position);
+    halo.position.copy(stone.position); halo.scale.setScalar(dist * 0.07 * (0.3 + space));
+    halo.material.opacity = THREE.MathUtils.smoothstep(T, 1, 5) * 0.9;
+    if (space > 0.97 && asc.shown < 0) {
+      if (asc.ready) { asc.shown = T; asc.frame.classList.add('on'); brisa.desvanecer(); }
+      else if (!portalHost || T > 26) { asc.shown = T; document.getElementById('salida').classList.add('on'); }
+    }
+    if (asc.frame && asc.shown > 0 && T - asc.shown > 3.2) paused = true;   // el Sol ya está delante: el agua descansa
+  } else {
+  controls.target.set(0, 0.22 + smoothY * 0.6, 0);
+  dT.subVectors(controls.target, prevTarget); camera.position.add(dT); prevTarget.copy(controls.target);
+  if (idleT >= 0 && !steer) {
+    idleT += rdt;
+    if (idleT > 8) {   // sin tocar: la cámara vuelve detrás de la piedra, con el sol un poco a la izquierda
+      tmpV.subVectors(camera.position, controls.target);
+      const rr = Math.hypot(tmpV.x, tmpV.z), phi = Math.atan2(tmpV.x, tmpV.z);
+      let d = homeYaw() - phi; d = Math.atan2(Math.sin(d), Math.cos(d));
+      const np = phi + d * Math.min(1, rdt * 0.25);
+      tmpV.x = rr * Math.sin(np); tmpV.z = rr * Math.cos(np);
+      camera.position.copy(controls.target).add(tmpV);
+    }
+  }
+  controls.update(rdt);
+  if (camera.position.y < 0.12) camera.position.y = 0.12;
+  }
+
+  if (frame % 3 === 1) cubeCam.update(renderer, skyScene);
+  composer.render();
+
+  // calidad adaptativa (ahorro energético)
+  ftAcc += rdt; ftN++;
+  if (ftN === 90) {
+    const avg = ftAcc / ftN; ftAcc = 0; ftN = 0;
+    let nd = dpr;
+    if (avg > 0.024 && dpr > 0.6) nd = Math.max(0.6, dpr - 0.15);
+    else if (avg < 0.0145 && dpr < maxDpr) nd = Math.min(maxDpr, dpr + 0.1);
+    if (nd !== dpr) { dpr = nd; renderer.setPixelRatio(dpr); composer.setPixelRatio(dpr); resize(); }
+  }
+  if (paused) { ticking = false; return; }
+  requestAnimationFrame(tick);
+}
+
+/* tinta que se adapta a la luz: con sol alto, tinta oscura con halo claro; en el arrebol, tinta clara con sombra */
+let inkK = 0;
+const mixc = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+function tinta(e) {
+  const target = THREE.MathUtils.smoothstep(e, 3.2, 6.8) * (1 - space);
+  inkK += (target - inkK) * 0.12;
+  const k = inkK, st = document.documentElement.style;
+  const ink = mixc([255, 244, 230], [34, 28, 24], k);
+  const acc = mixc([Math.round(tmp.r * 255), Math.round(tmp.g * 230), Math.round(tmp.b * 200)], [128, 70, 32], k);
+  st.setProperty('--glow', `${Math.round(tmp.r * 255)},${Math.round(tmp.g * 255)},${Math.round(tmp.b * 255)}`);
+  st.setProperty('--ink', `rgb(${ink})`);
+  st.setProperty('--ink2', `rgba(${ink},${(0.74 + 0.1 * k).toFixed(2)})`);
+  st.setProperty('--acc', `rgb(${acc})`);
+  st.setProperty('--line', `rgba(${ink},${(0.16 + 0.1 * k).toFixed(2)})`);
+  st.setProperty('--line2', `rgba(${ink},${(0.42 + 0.1 * k).toFixed(2)})`);
+  st.setProperty('--rule', `rgba(${ink},${(0.55 + 0.1 * k).toFixed(2)})`);
+  st.setProperty('--sh', `0 1px 3px rgba(0,0,0,${(0.55 * (1 - k)).toFixed(2)}),0 0 18px rgba(0,0,0,${(0.45 * (1 - k)).toFixed(2)}),0 0 10px rgba(255,250,240,${(0.55 * k).toFixed(2)}),0 0 2px rgba(255,250,240,${(0.7 * k).toFixed(2)})`);
+  st.setProperty('--blend', k > 0.5 ? 'normal' : 'screen');
+  st.setProperty('--btn', `rgba(255,250,242,${(0.08 + 0.32 * k).toFixed(2)})`);
+}
+
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  camera.aspect = w / h; camera.fov = w < h ? 62 : 48; camera.updateProjectionMatrix();
+  renderer.setSize(w, h); composer.setSize(w, h); bloom.setSize(w / 2, h / 2);
+  pMat.uniforms.uScale.value = h * dpr;
+}
+addEventListener('resize', resize);
+resize(); newHop(0);
+{ const y = homeYaw(); camera.position.set(Math.sin(y) * 3.6, 0.95, Math.cos(y) * 3.6); controls.update(); }
+requestAnimationFrame(tick);
+
+}
+</script>
+<script>
+addEventListener('error', e => { const el = document.getElementById('err'); el.style.display = 'block'; el.textContent = 'No se pudo iniciar WebGL: ' + (e.message || ''); });
+</script>
+</body>
+</html>
