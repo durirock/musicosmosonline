@@ -10,6 +10,23 @@ const LOG_FILE = path.join(__dirname, 'historia_cosmos.jsonl');
 const INDEX_FILE = path.join(__dirname, 'public', 'index.html');
 
 // ═══════════════════════════════════════════════════════════════
+// UN SOLO HOGAR, VARIAS PUERTAS — cada dominio abre su universo en "/"
+// Todos los dominios sirven la misma carpeta 'public', así que
+// dominio.com/kpweb, dominio.com/killerpendiente, etc. funcionan en todos.
+// Solo cambia la portada. Para cambiar la puerta de un dominio: edita esta lista.
+// ═══════════════════════════════════════════════════════════════
+const PUERTAS = {
+    'musicosmosonline.com': 'index.html',              // Musicosmos
+    'chamalnquimyst.com': 'chamalnquimyst.html',       // Sol de Voluntad
+    'chamalnquimystlabs.com': 'chamalnquimyst.html',   // (por decidir: la Botica de Chamalnquimyst Labs)
+    'wildmedicine.cl': 'chamalnquimyst.html',          // (por decidir)
+};
+function portadaDe(req) {
+    const host = String(req.headers.host || '').toLowerCase().split(':')[0].replace(/^www\./, '');
+    return path.join(__dirname, 'public', PUERTAS[host] || 'index.html');
+}
+
+// ═══════════════════════════════════════════════════════════════
 // CUERPO CALLOSO — tracking de Killer Pendiente (singleton)
 // ═══════════════════════════════════════════════════════════════
 let kpSocket = null;
@@ -43,8 +60,10 @@ const server = http.createServer((req, res) => {
         }));
 
     // 3. RUTA PRINCIPAL: Mostrar el Juego (Frontend) — ORIGINAL
-    } else if (req.url === '/' || req.url === '/index.html') {
-        fs.readFile(INDEX_FILE, (err, data) => {
+    } else if (req.url.split('?')[0] === '/' || req.url === '/index.html') {
+        // "/" abre la puerta del dominio; "/index.html" es siempre Musicosmos
+        const portada = req.url === '/index.html' ? INDEX_FILE : portadaDe(req);
+        fs.readFile(portada, (err, data) => {
             if (err) {
                 console.error("Error leyendo HTML:", err);
                 res.writeHead(404);

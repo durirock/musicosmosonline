@@ -1,0 +1,1427 @@
+{
+ "_nota": "Cada universo tiene 'hitos' del más nuevo al más antiguo. Para agregar una novedad, suma un objeto al COMIENZO de sus 'hitos'. 'camino': true marca lo que viene.",
+ "universos": [
+  {
+   "id": "kp",
+   "nombre": "Killer Pendiente",
+   "simbolo": "◈",
+   "color": "#7dffb0",
+   "color2": "#ffd75a",
+   "tipo": "nucleo",
+   "conectado": true,
+   "url": "./",
+   "arquetipo": "El taller de la voluntad",
+   "que_es": "Gestor de pendientes para PC, web y celular. Cada tarea tiene prioridad, tiempo y Puntos de Voluntad (Pv); tus «aspectos» se reparten el trabajo, y todo queda en el Huevo Cósmico (.cegg) y en la nube.",
+   "psique": "Premia cruzar el umbral, no castiga el retraso. Tus aspectos son facetas tuyas con nombre propio: no se funden, se saben parte de un todo mayor. Es una rueda chica: entrena la voluntad para que algún día no se necesite.",
+   "hitos": [
+    {
+     "v": "kpweb",
+     "nombre": "Herramientas vivas",
+     "color": "#ffd75a",
+     "plataformas": [
+      "web",
+      "celular",
+      "nube"
+     ],
+     "puntos": [
+      "Eneagramator dentro de kpweb: quests largas con tareas de todos tus aspectos, recompensa compartida y reloj que no se atrasa",
+      "La voz: dictas una tarea («llamar al dentista, prioridad A, quince minutos») o una orden («abre Musicosmos», «inicia ducharte»)",
+      "Cambio de aspecto sin contraseña en tu dispositivo",
+      "Los universos encienden el timer en kpweb, que se cambia sola al aspecto de la tarea"
+     ],
+     "f": "noviembre 2026"
+    },
+    {
+     "v": "8.34",
+     "nombre": "El Gran Viaje",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Proyectos: un viaje largo (una tesis, una obra) se planifica una vez y KP lo suelta en tareas pequeñas a los aspectos",
+      "Frente activo: cada aspecto ve solo 2 o 3 tareas del proyecto; al cumplir una, se libera la siguiente",
+      "Avance por etapas, como los actos del viaje del héroe"
+     ],
+     "plataformas": [
+      "PC"
+     ],
+     "color": "#ffc45a"
+    },
+    {
+     "v": "8.32",
+     "nombre": "También en Mac",
+     "color": "#ffb347",
+     "plataformas": [
+      "Windows",
+      "Mac"
+     ],
+     "puntos": [
+      "Killer Pendiente funciona en Mac (chip Apple)",
+      "GitHub construye solo los instaladores de Windows y Mac en cada versión",
+      "Los universos ven tus pendientes desde la nube aunque el PC esté apagado"
+     ],
+     "f": "noviembre 2026"
+    },
+    {
+     "v": "kpweb 1",
+     "nombre": "La misma KP en el bolsillo",
+     "f": "noviembre 2026",
+     "puntos": [
+      "kpweb pasa a ser la app web oficial: se entra escribiendo el nombre del aspecto",
+      "Banco Tagua Tagua y Botica; chat con imágenes; orden por prioridad, presión o fecha",
+      "Trae las bitácoras del KP del PC sin duplicarlas"
+     ],
+     "plataformas": [
+      "web",
+      "celular"
+     ],
+     "color": "#ffa64a"
+    },
+    {
+     "v": "8.31",
+     "nombre": "El organismo nace",
+     "color": "#ff9a3c",
+     "plataformas": [
+      "PC",
+      "web",
+      "nube"
+     ],
+     "puntos": [
+      "La nube: aspectos, tareas, Pv, Mu, chat, correos y bitácoras viven en red; el Huevo Cósmico sigue siendo la memoria completa",
+      "KP Web: la misma KP en el celular y la tablet; lo que haces allá aparece aquí, y al revés",
+      "Los sentidos: Google Tasks, la voz, el correo y el Calendario. «hecho …» y «inicia …» por voz",
+      "✶ Conexiones: el eneagrama de los universos, y los portales que los entrelazan"
+     ],
+     "frase": "Cigoto (el .cegg) → órganos (los universos) → sistema nervioso (los portales) → nacimiento (la nube) → sentidos (Google).",
+     "f": "noviembre 2026"
+    },
+    {
+     "v": "8.30",
+     "nombre": "Las sombras escriben",
+     "color": "#c77dff",
+     "plataformas": [
+      "PC"
+     ],
+     "puntos": [
+      "Contactos de sombras: guarda la firma de una sombra y escríbele",
+      "El correo de una sombra llega sobre negro, con el color del aspecto que la escribe"
+     ],
+     "f": "noviembre 2026"
+    },
+    {
+     "v": "8.29",
+     "nombre": "El tiempo de la respuesta",
+     "color": "#b48cff",
+     "plataformas": [
+      "PC"
+     ],
+     "puntos": [
+      "Cuánto tardas en contestar queda registrado en la tarea: un dato real sobre ti",
+      "F1 abre la guía de uso desde cualquier pantalla"
+     ],
+     "f": "noviembre 2026"
+    },
+    {
+     "v": "8.28",
+     "nombre": "Registro Sombra",
+     "color": "#9b6bff",
+     "plataformas": [
+      "PC"
+     ],
+     "puntos": [
+      "Doble clic en el ojo de Chamalnquimyst abre el mundo de las sombras",
+      "La sombra de cada aspecto habla, comenta y escribe; nunca maltrata: si una voz maltrata, es la bestia"
+     ],
+     "f": "noviembre 2026"
+    },
+    {
+     "v": "8.27",
+     "nombre": "El jefe final",
+     "color": "#8a7bff",
+     "plataformas": [
+      "PC"
+     ],
+     "puntos": [
+      "Mega Task: un jefe final común a todos los aspectos, con bono al azar x2, x3, x5 o x7",
+      "Rebelión de los aspectos: una tarea viaja por correo a otro aspecto, que la toma o la devuelve",
+      "Lo hecho en la vida también se reconoce"
+     ],
+     "f": "noviembre 2026"
+    },
+    {
+     "v": "8.25 – 8.26",
+     "nombre": "Cinturón de Kuiper",
+     "color": "#6f8bff",
+     "plataformas": [
+      "PC",
+      "Musicosmos"
+     ],
+     "puntos": [
+      "Tus pendientes viven en Musicosmos como asteroides",
+      "Musicosmos crea pendientes y enciende su timer: KP queda al fondo, solo aparece el reloj"
+     ],
+     "f": "noviembre 2026"
+    },
+    {
+     "v": "kpmóvil",
+     "nombre": "Primera KP en la nube",
+     "f": "octubre 2026",
+     "puntos": [
+      "App web conectada a Firebase: tareas, timer, niveles, chat, correo, zazen y Huevo Cósmico",
+      "Abre el camino para que el celular y el PC compartan los mismos pendientes"
+     ],
+     "plataformas": [
+      "web",
+      "celular"
+     ],
+     "color": "#5f9bff"
+    },
+    {
+     "v": "8.04",
+     "nombre": "Los puentes",
+     "color": "#5aa0ff",
+     "plataformas": [
+      "PC"
+     ],
+     "puntos": [
+      "Micelator y el agujero negro abren tareas en KP",
+      "El pedido de contraseña llega al frente, sin perderse entre ventanas"
+     ],
+     "f": "2026"
+    },
+    {
+     "v": "7.96",
+     "nombre": "Reloj Dimensional",
+     "color": "#3fc1e8",
+     "plataformas": [
+      "PC"
+     ],
+     "puntos": [
+      "Timer rediseñado: negro con números verde fosforescente que pasan a naranja y rojo",
+      "Huevo Cósmico 2.0: perfil del arquetipo, huella conductual, patrones de la sombra",
+      "El programa funciona como .exe portable"
+     ],
+     "f": "agosto 2026"
+    },
+    {
+     "v": "KP + Banco",
+     "nombre": "Las dos hebras",
+     "f": "junio 2026",
+     "puntos": [
+      "Killer Pendiente y el Banco Tagua Tagua en un solo archivo para el celular",
+      "Cinco skins, timer en ventana flotante y Bitácora del Capitán dictada por voz",
+      "El tiempo de tus tareas se vuelve Mu: la moneda universal del ecosistema"
+     ],
+     "plataformas": [
+      "web",
+      "celular"
+     ],
+     "color": "#36c9c8",
+     "frase": "Hebra A, la acción; Hebra B, la generación. El .cegg es el puente entre ambas."
+    },
+    {
+     "v": "7.91",
+     "nombre": "Ninja Warrior",
+     "color": "#2fd0b8",
+     "plataformas": [
+      "PC"
+     ],
+     "puntos": [
+      "La sesión ninja: quests efímeras que también regalan Pv a otros aspectos",
+      "Window Killer: una sola ventana abierta a la vez, sin dispersión"
+     ],
+     "f": "abril 2026"
+    },
+    {
+     "v": "7",
+     "nombre": "El Huevo Cósmico",
+     "color": "#2bbf8a",
+     "plataformas": [
+      "PC"
+     ],
+     "puntos": [
+      "Huevo Cósmico (.cegg): el respaldo completo de todos tus aspectos, semilla para La Incubadora",
+      "Mara, la Ego Sombra, con análisis de tus distracciones por hora, día y categoría",
+      "Gran Bitácora Universal, meditación guiada y resumen de sesión",
+      "Gran Libro Trascendente: lector de libros dentro de KP",
+      "Universo Pendiente: el corazón donde se asignan los desafíos de todos los aspectos"
+     ],
+     "f": "antes de 2026"
+    },
+    {
+     "v": "Génesis",
+     "nombre": "Un umbral personal",
+     "color": "#2a9d6a",
+     "plataformas": [],
+     "puntos": [
+      "Killer Pendiente nace de la procrastinación de su creador frente a volver a estudiar",
+      "Cada usuario es un aspecto de uno mismo: una legión interior",
+      "Jyörg, desde el año 2044, envía la herramienta a través del tiempo contra la Colmena"
+     ],
+     "f": "el comienzo"
+    }
+   ]
+  },
+  {
+   "id": "sol",
+   "nombre": "Sol de Voluntad",
+   "simbolo": "☉",
+   "color": "#FFCC55",
+   "color2": "#FF7A2A",
+   "tipo": "mundo",
+   "conectado": true,
+   "url": "../chamalnquimyst.html",
+   "arquetipo": "El Self",
+   "que_es": "La puerta del ecosistema: un sol en 3D con los universos orbitando como planetas. Crece con los Pv que ganas en KP; un clic en cada planeta abre su ficha y te lleva a él.",
+   "psique": "El centro que ordena sin dominar. Cada tarea cumplida lo alimenta: crece y cambia de color por etapas, como una estrella. Los aspectos orbitan a su alrededor y todos los universos giran en torno a él.",
+   "hitos": [
+    {
+     "v": "etapas",
+     "nombre": "El Sol que crece",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Crece por etapas, con plasma vivo",
+      "Tus aspectos brillan como pequeños soles; un satélite lleva a kpweb",
+      "La cámara parte lejos y alta: primero se ve el sistema completo"
+     ]
+    },
+    {
+     "v": "mapa",
+     "nombre": "El mapa de los mundos",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Mapa 2D de todos los universos",
+      "Guardianes y Micelator entran en órbita",
+      "Cada universo se instala como app"
+     ]
+    },
+    {
+     "v": "raíz",
+     "nombre": "La raíz vuelve",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Durakinesis, la primera creación, vive escondida en el Sol",
+      "Primeros portales semilla hacia los otros mundos"
+     ]
+    },
+    {
+     "v": "portada",
+     "nombre": "Todos en un mismo cielo",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Nace la portada en musicosmosonline: los universos reunidos como planetas de un solo sistema"
+     ]
+    },
+    {
+     "v": "v3.1",
+     "nombre": "Chamalnquimyst Universe",
+     "f": "marzo 2026",
+     "puntos": [
+      "Primer universo que reúne a las creaciones en 3D (versión 3.1 y una versión fusionada)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "musicosmos",
+   "nombre": "Musicosmos",
+   "simbolo": "♪",
+   "color": "#A87FFF",
+   "color2": "#3FD0FF",
+   "tipo": "mundo",
+   "conectado": true,
+   "url": "../index.html",
+   "arquetipo": "La creación sin palabras",
+   "que_es": "Universo musical en 3D que se recorre con teclado, joypad o teclado MIDI. Los púlsares son canciones y radios; puedes tocar, grabar loops y dejarlos orbitando. Conectado a KP, tus pendientes aparecen como asteroides.",
+   "psique": "Un universo donde la música es el idioma. Lo que haces se vuelve forma, luz y sonido; tus pendientes orbitan como asteroides que puedes enfrentar. Un lugar para crear sin tener que explicar.",
+   "hitos": [
+    {
+     "v": "app",
+     "nombre": "Universo-app",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Se instala como app",
+      "El hipersalto solo gasta energía mientras te mueves",
+      "Ve tus pendientes desde la nube, aunque el KP del PC esté apagado"
+     ]
+    },
+    {
+     "v": "portales",
+     "nombre": "Entrelazamiento",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Portales vivos hacia los otros mundos, astrolabio y viaje por los universos",
+      "Si Radio Tagua Tagua está encendida, sigue sonando al cruzar"
+     ]
+    },
+    {
+     "v": "synth",
+     "nombre": "Tocar y sembrar",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Synth con teclado completo como instrumento",
+      "Loopera capa sobre capa: el loop terminado se suelta al espacio y crea un universo"
+     ]
+    },
+    {
+     "v": "Kuiper",
+     "nombre": "Cinturón de Kuiper",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Tus pendientes viven aquí como asteroides",
+      "Crear un pendiente y encender su timer sin salir del universo"
+     ]
+    },
+    {
+     "v": "Control Hub 1.3",
+     "nombre": "En tus manos",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Joypad y teclado MIDI configurables",
+      "Cámara 360° y gatillos asignables"
+     ]
+    },
+    {
+     "v": "KP",
+     "nombre": "Se une a KP",
+     "f": "junio 2026",
+     "puntos": [
+      "Killer Pendiente entra a Musicosmos: lo que cumples se vuelve forma",
+      "Nuevos púlsares y avisos cósmicos"
+     ]
+    },
+    {
+     "v": "Bridge",
+     "nombre": "El puente de universos",
+     "f": "marzo 2026",
+     "puntos": [
+      "Primer script para integrar universos entre sí"
+     ]
+    },
+    {
+     "v": "joypad",
+     "nombre": "Cuerpo y mirada",
+     "f": "enero – febrero 2026",
+     "puntos": [
+      "Controles de joypad y táctiles",
+      "Modo estéreo 3D"
+     ]
+    },
+    {
+     "v": "púlsares",
+     "nombre": "Púlsares que suenan",
+     "f": "diciembre 2025",
+     "puntos": [
+      "Cada púlsar con su propio audio, en su lugar de la nebulosa"
+     ]
+    },
+    {
+     "v": "en vivo",
+     "nombre": "En vivo",
+     "f": "noviembre 2025",
+     "puntos": [
+      "Servidor en vivo (WebSocket) y forja de galaxias"
+     ]
+    },
+    {
+     "v": "1.0",
+     "nombre": "En línea",
+     "f": "octubre 2025",
+     "puntos": [
+      "Primer despliegue: Musicosmos abierto en internet"
+     ]
+    },
+    {
+     "v": "VR",
+     "nombre": "El primer viaje",
+     "f": "hace unos dos años",
+     "puntos": [
+      "Musicosmos ya existía: su creador lo recorrió con lentes de realidad virtual"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kairos",
+   "nombre": "Kairós",
+   "simbolo": "◎",
+   "color": "#5AD1FF",
+   "color2": "#C8A2FF",
+   "tipo": "mundo",
+   "conectado": false,
+   "url": "../tiempo.html",
+   "arquetipo": "El yo futuro",
+   "que_es": "Cápsula de tiempo. Grabas tu voz, un texto, una foto o un video para tu yo del futuro y eliges cuándo te llega («rebotes»). Cada mensaje es un pequeño astro alrededor de un púlsar central.",
+   "psique": "Kairós es el tiempo oportuno, no el del reloj. Te grabas sabiendo que te escuchará tu yo del futuro: un hilo que sostiene quién eres a través del tiempo. La creación más querida de su autor.",
+   "hitos": [
+    {
+     "v": "coordenadas",
+     "nombre": "Recuerdos con lugar",
+     "f": "diciembre 2026",
+     "puntos": [
+      "Visor casi a pantalla completa, con carrusel",
+      "Hasta 3 fotos o videos de una vez",
+      "Viene: sembrar Kairós en coordenadas de Mundo Interior"
+     ],
+     "camino": true
+    },
+    {
+     "v": "Bóveda",
+     "nombre": "Nada se pierde",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Las grabaciones se respaldan con el mismo protocolo de Mundo Interior",
+      "Foto y video que se guardan al instante"
+     ]
+    },
+    {
+     "v": "1.0",
+     "nombre": "Nace Kairós",
+     "f": "agosto 2026",
+     "puntos": [
+      "Un púlsar 3D que se toca para grabar o escribir",
+      "Rebotes: el mensaje «llega a la orilla» en una fecha futura",
+      "Transcripción en vivo, etiquetas, escucha al azar y exportar al calendario"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mundointerior",
+   "nombre": "Mundo Interior",
+   "simbolo": "⌂",
+   "color": "#00E5CC",
+   "color2": "#7B3FE4",
+   "tipo": "mundo",
+   "conectado": true,
+   "url": "../mundointerior_completo.html",
+   "arquetipo": "La casa de la memoria",
+   "que_es": "Universo 3D de paneles flotantes (texto, imagen, video, audio) que se recorren como habitaciones. Tiene una Forja para crear soles de audio y estrellas Kairós, una Bóveda, radar y Radio Tagua Tagua.",
+   "psique": "Paneles que flotan como habitaciones de la memoria. Los días se vuelven constelaciones navegables: un calendario que se recorre por dentro, con intimidad y calma.",
+   "hitos": [
+    {
+     "v": "coordenadas",
+     "nombre": "Viaje nostálgico",
+     "f": "diciembre 2026",
+     "puntos": [
+      "Viene: teletransporte por coordenadas y un viaje automático por los Kairós, del más antiguo al más nuevo",
+      "Joypad igual al de Musicosmos"
+     ],
+     "camino": true
+    },
+    {
+     "v": "completo",
+     "nombre": "La Forja y la Bóveda",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Forja: soles de audio, estrellas Kairós con voz, texto y video",
+      "Bóveda y paneles redimensionables",
+      "Portal siempre abierto con Musicosmos; radar que distingue cada cosa por su color"
+     ]
+    },
+    {
+     "v": "gamepad",
+     "nombre": "Recorrerlo con el cuerpo",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Navegación con joypad y sesión guardada"
+     ]
+    },
+    {
+     "v": "1.0",
+     "nombre": "Primeras habitaciones",
+     "f": "enero – marzo 2026",
+     "puntos": [
+      "Micro-universo de contenido: paneles en 3D (Three.js + CSS3D)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "planetafunk",
+   "nombre": "Planeta Funk",
+   "simbolo": "⟋",
+   "color": "#66FF99",
+   "color2": "#FFB347",
+   "tipo": "mundo",
+   "conectado": true,
+   "url": "../aerocosmos.html",
+   "arquetipo": "El cuerpo en vuelo",
+   "que_es": "Simulador de parapente sobre un planeta procedural: corrientes que suben y bajan, ciclo de día y noche, nubes y nebulosas que laten con un groove funk o con Radio Tagua Tagua.",
+   "psique": "Volar en parapente sobre un mundo que respira con la música: el cuerpo, el ritmo y el juego. Cuando cumples pendientes, el ecosistema florece bajo tus alas.",
+   "hitos": [
+    {
+     "v": "Cartógrafo",
+     "nombre": "AeroCosmos Cartógrafo",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Entra a la red de portales, precalentado para entrar sin espera",
+      "Conectado a la nube"
+     ]
+    },
+    {
+     "v": "funk mastered",
+     "nombre": "El cielo se afina",
+     "f": "agosto 2026",
+     "puntos": [
+      "Transiciones suaves entre mar, tierra y montaña",
+      "Nubes que se mueven con el ritmo",
+      "Física de vuelo con corrientes ascendentes"
+     ]
+    },
+    {
+     "v": "online",
+     "nombre": "Despega en línea",
+     "f": "agosto 2026",
+     "puntos": [
+      "Planeta Funk llega a musicosmosonline"
+     ]
+    },
+    {
+     "v": "1.0",
+     "nombre": "Un planeta que baila",
+     "f": "marzo 2026",
+     "puntos": [
+      "Terreno procedural y núcleo funk que reacciona al audio"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sagitario",
+   "nombre": "Sagitario A*",
+   "simbolo": "●",
+   "color": "#D9C8FF",
+   "color2": "#FF9A3C",
+   "tipo": "mundo",
+   "conectado": true,
+   "url": "../sinfonia_gravitacional.html",
+   "arquetipo": "La sombra y el horizonte",
+   "que_es": "Un agujero negro en 3D que responde al teclado MIDI. Tus pendientes orbitan como planetas y desde aquí puedes iniciarlos; cruzar el horizonte de sucesos te lleva a Mundo Interior.",
+   "psique": "Lo que atrae y asusta a la vez. Tus pendientes orbitan el agujero negro como planetas; cruzar el horizonte de sucesos te lleva al Mundo Interior: atravesar el miedo transforma.",
+   "hitos": [
+    {
+     "v": "Penrose",
+     "nombre": "El planeta se suelta",
+     "f": "diciembre 2026",
+     "puntos": [
+      "Viene: al cumplir un pendiente, un fragmento cruza el horizonte y otro sale eyectado hacia el Sol de Voluntad"
+     ],
+     "camino": true
+    },
+    {
+     "v": "inicio inverso",
+     "nombre": "Desde el horizonte",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Iniciar una tarea aquí enciende el timer de kpweb, en el aspecto correcto"
+     ]
+    },
+    {
+     "v": "Sinfonía",
+     "nombre": "Sinfonía Gravitacional",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Configuración en pestañas laterales, en español e inglés",
+      "Ola galáctica y estelas helicoidales que responden al MIDI"
+     ]
+    },
+    {
+     "v": "Sun",
+     "nombre": "Blackhole Sun",
+     "f": "julio 2026",
+     "puntos": [
+      "El agujero negro y su sol"
+     ]
+    },
+    {
+     "v": "1.0",
+     "nombre": "Nace, y se une a KP",
+     "f": "junio 2026",
+     "puntos": [
+      "Primer agujero negro; en una semana ya muestra las tareas de KP como planetas"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kalpa",
+   "nombre": "Kalpa",
+   "simbolo": "∞",
+   "color": "#FF6A5A",
+   "color2": "#38E1FF",
+   "tipo": "mundo",
+   "conectado": false,
+   "url": "../kalpa.html",
+   "arquetipo": "El umbral entre mundos",
+   "que_es": "Un túnel infinito de luz que responde al espectro de Radio Tagua Tagua. Es el paso entre mundos: el puente de los portales y la «deriva», un viaje sin destino.",
+   "psique": "Un kalpa es un eón. Es el túnel por donde se pasa de un mundo a otro: lo liminal, donde se deja una forma y se toma otra. La deriva es un viaje sin destino que te devuelve a un lugar desconocido.",
+   "hitos": [
+    {
+     "v": "invertida",
+     "nombre": "Kalpa invertida",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Se vuelve el puente de todos los portales",
+      "La deriva: un viaje sin destino"
+     ]
+    },
+    {
+     "v": "online",
+     "nombre": "Llega al cielo común",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Kalpa entra a musicosmosonline junto a los demás universos"
+     ]
+    },
+    {
+     "v": "6.0 · V9",
+     "nombre": "Organismo Final",
+     "f": "enero 2026",
+     "puntos": [
+      "Escucha a Radio Tagua Tagua en vivo y separa graves, medios y agudos"
+     ]
+    },
+    {
+     "v": "1.0",
+     "nombre": "Nace Kalpa",
+     "f": "diciembre 2025",
+     "puntos": [
+      "Primer túnel, publicado en chamalnquimyst.com"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pikitipu",
+   "nombre": "Pikitipu",
+   "simbolo": "✿",
+   "color": "#B8FF5A",
+   "color2": "#FF6FD8",
+   "tipo": "mundo",
+   "conectado": true,
+   "url": "../pikitipu2.html",
+   "arquetipo": "El niño interior",
+   "que_es": "Una criatura que vive del estado de tu KP: se alimenta con lo que cumples y te acompaña en una ventana flotante mientras trabajas.",
+   "psique": "Una criatura que vive del estado de tu Killer Pendiente. Cuidarla es cuidarte: la puedes tener flotando encima mientras trabajas y acariciarla.",
+   "hitos": [
+    {
+     "v": "Taller",
+     "nombre": "Vive en kpweb",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Ventana flotante desde el Taller de kpweb",
+      "Comida y objetos de la Botica, pagados con Mu"
+     ]
+    },
+    {
+     "v": "2.0",
+     "nombre": "Pikitipu 2.0",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Nueva versión en musicosmosonline"
+     ]
+    },
+    {
+     "v": "online",
+     "nombre": "Sale al mundo",
+     "f": "junio 2026",
+     "puntos": [
+      "Pikitipu en línea y su primera actualización"
+     ]
+    },
+    {
+     "v": "1.0",
+     "nombre": "Nace",
+     "f": "marzo 2026",
+     "puntos": [
+      "Las primeras versiones de la criatura"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "guardianes",
+   "nombre": "Guardianes del Umbral",
+   "simbolo": "⚔",
+   "color": "#FF8A3D",
+   "color2": "#7A2BFF",
+   "tipo": "mundo",
+   "conectado": true,
+   "url": "../guardianes2/",
+   "arquetipo": "El viaje del héroe",
+   "que_es": "Juego de aventura (Godot) donde tus pendientes reales son monstruos. Al enfrentarlos se enciende el timer de KP; vencerlos libera fragmentos que forman un mandala. Killer Pendiente 2 suma la caza de voluntad.",
+   "psique": "Cada pendiente es un fragmento del niño interior atrapado por un miedo: al vencerlo no muere, se transforma y se une a ti. Lo que se colecciona forma un mandala del Self. De todas las extensiones, es la que más ha ayudado a su autor a enfrentar lo que le aterra.",
+   "hitos": [
+    {
+     "v": "KP2 · fase 5",
+     "nombre": "Sin depender del PC",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Funciona con la nube, también en el celular",
+      "La energía se comparte con Musicosmos",
+      "El lobo solo aparece al vencer Megas"
+     ]
+    },
+    {
+     "v": "KP2 · fases 2–4",
+     "nombre": "El corazón de la Bestia",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Pastizales sorpresa, refugios, presa del día, emboscadas y racha de caza",
+      "El lobo libre y el mandala"
+     ]
+    },
+    {
+     "v": "KP2",
+     "nombre": "Killer Pendiente 2",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Cazar voluntad: antes de actuar, un golpe volitivo consciente",
+      "El primer juego queda como Killer Pendiente 1"
+     ]
+    },
+    {
+     "v": "cavernas",
+     "nombre": "Cavernas y arco",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Radar, pócimas del llamado, controles táctiles y mini ventana durante las quests",
+      "Arco, flechas y escudo",
+      "La vida del pendiente sigue al timer de KP"
+     ]
+    },
+    {
+     "v": "mundo vivo",
+     "nombre": "Un mundo vivo",
+     "f": "octubre 2026",
+     "puntos": [
+      "Mapa procedural con lagos, cavernas, runas de energía y refugios",
+      "Modo Dios"
+     ]
+    },
+    {
+     "v": "1.0",
+     "nombre": "Nace el juego",
+     "f": "octubre 2026",
+     "puntos": [
+      "Godot 4 en la web, conectado a KP",
+      "Fragmentos liberados y Mandala del Self; dos jugadores"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "radio",
+   "nombre": "Radio Tagua Tagua",
+   "simbolo": "≋",
+   "color": "#F2B35C",
+   "color2": "#5A3FA0",
+   "tipo": "raiz",
+   "conectado": false,
+   "url": "",
+   "arquetipo": "La voz nocturna",
+   "que_es": "Una década de improvisaciones nocturnas al piano de su creador, transmitidas como radio. Es la capa que envuelve a los universos: si está encendida, sigue sonando al viajar entre mundos.",
+   "psique": "Lo que se toca de noche, sin plan, cuando nadie mira. La radio es la clara del huevo: no se ve, pero sostiene y une a todos los mundos.",
+   "hitos": [
+    {
+     "v": "continua",
+     "nombre": "La clara que envuelve",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Ya no se corta al cruzar portales"
+     ]
+    },
+    {
+     "v": "Núcleo",
+     "nombre": "También fuera del navegador",
+     "f": "2026",
+     "puntos": [
+      "Suena en Mundo Interior y en Núcleo, el mundo nativo en C++"
+     ]
+    },
+    {
+     "v": "Púlsar 8",
+     "nombre": "Un púlsar propio",
+     "f": "marzo 2026",
+     "puntos": [
+      "La radio como púlsar con momento orbital en Musicosmos"
+     ]
+    },
+    {
+     "v": "Kalpa",
+     "nombre": "Los mundos la escuchan",
+     "f": "enero 2026",
+     "puntos": [
+      "Kalpa analiza su espectro en vivo"
+     ]
+    },
+    {
+     "v": "origen",
+     "nombre": "Las noches al piano",
+     "f": "desde hace una década",
+     "puntos": [
+      "Diez años de improvisaciones nocturnas"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "micelator",
+   "nombre": "Micelator",
+   "simbolo": "✶",
+   "color": "#FFD75A",
+   "color2": "#5CFFA0",
+   "tipo": "herramienta",
+   "conectado": true,
+   "url": "../micelator.html",
+   "arquetipo": "El micelio",
+   "que_es": "Mapa de ideas en 2D y 3D con forma de micelio: nodos que se crean, se conectan y se vuelven misiones de KP. Si detecta KP, dibuja a tus aspectos y sus pendientes por prioridad.",
+   "psique": "Las ideas se ramifican como hifas y se conectan bajo la superficie. Lo visible son las setas; lo vivo es el micelio que las une. Cada nodo puede volverse misión.",
+   "hitos": [
+    {
+     "v": "5.13",
+     "nombre": "El mapa que crea",
+     "f": "noviembre 2026",
+     "puntos": [
+      "El mapa 2D conecta y crea casillas, sin saltos",
+      "Mapa automático de KP: A roja, B azul, C naranja",
+      "Entra a la red de mundos: astrolabio, viaje y portales"
+     ]
+    },
+    {
+     "v": "app",
+     "nombre": "Micelator instalable",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Centro del eneagrama de kpweb y planeta del Sol",
+      "Misiones por la nube, sin el KP del PC"
+     ]
+    },
+    {
+     "v": "5.12",
+     "nombre": "Un plano propio",
+     "f": "2026",
+     "puntos": [
+      "Mapa 2D, plano como Scapple"
+     ]
+    },
+    {
+     "v": "5.9 · 6",
+     "nombre": "La fusión",
+     "f": "septiembre 2026",
+     "puntos": [
+      "Se funden las ramas en una sola versión"
+     ]
+    },
+    {
+     "v": "8 · 9",
+     "nombre": "Ramas",
+     "f": "junio – julio 2026",
+     "puntos": [
+      "Versiones paralelas que exploran nuevas formas"
+     ]
+    },
+    {
+     "v": "5.6 – 5.8",
+     "nombre": "Crece la red",
+     "f": "marzo – abril 2026",
+     "puntos": [
+      "Tres versiones seguidas que afinan la red 3D"
+     ]
+    },
+    {
+     "v": "1.0",
+     "nombre": "Nace Micelator",
+     "f": "enero 2026",
+     "puntos": [
+      "Red micelar en 3D que une todos los nodos del ecosistema"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "eneagramator",
+   "nombre": "Eneagramator",
+   "simbolo": "⬡",
+   "color": "#00F0FF",
+   "color2": "#E879F9",
+   "tipo": "herramienta",
+   "conectado": true,
+   "url": "../kpweb/",
+   "arquetipo": "El clan en movimiento",
+   "que_es": "Para jornadas largas: armas una ruta de hasta 9 tareas sobre un eneagrama, con reloj para cada paso y una recompensa al final. En los puntos 3 y 6 te detiene un «choque de conciencia».",
+   "psique": "La Ley del Tres y la Héxada de la Cuarta Vía como mapa de una jornada larga. En los puntos 3 y 6, un choque de conciencia: ¿estás eligiendo o es la inercia?",
+   "hitos": [
+    {
+     "v": "kpweb",
+     "nombre": "El clan completo",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Tareas de todos los aspectos en una misma quest",
+      "La recompensa del punto 10 se reparte entre quienes cumplieron",
+      "Omitir, segunda ronda y ventana flotante"
+     ]
+    },
+    {
+     "v": "web 2",
+     "nombre": "Reloj real",
+     "f": "noviembre 2026",
+     "puntos": [
+      "El circuito se cierra solo, sin repetir el primer punto",
+      "El reloj sigue la hora real"
+     ]
+    },
+    {
+     "v": "mapa",
+     "nombre": "El proceso dinámico",
+     "f": "mayo 2026",
+     "puntos": [
+      "El eneagrama explicado como proceso vivo"
+     ]
+    },
+    {
+     "v": "web 1",
+     "nombre": "En el navegador",
+     "f": "febrero 2026",
+     "puntos": [
+      "Versión web con choques de conciencia",
+      "Synth de la Ley de Siete: la octava que suena"
+     ]
+    },
+    {
+     "v": "4.0",
+     "nombre": "Eneagramator en Python",
+     "f": "enero 2026",
+     "puntos": [
+      "Conectado a KP: quests largas con varios pacientes o tareas seguidas",
+      "Sinfonía Atlante del Eneagrama"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hermitano",
+   "nombre": "El Hermitaño",
+   "simbolo": "✎",
+   "color": "#E8C38A",
+   "color2": "#7a5cff",
+   "tipo": "herramienta",
+   "conectado": true,
+   "url": "../hermitano.html",
+   "arquetipo": "La luz de la palabra",
+   "que_es": "Editor para escribir libros, por volúmenes y capítulos, con dictado por voz. En la web, cada palabra escrita siembra Mu para el aspecto que escribe.",
+   "psique": "El ermitaño camina con su linterna: escribir ilumina por dentro. Cada palabra siembra Mu, desde la bondad y no desde la exigencia.",
+   "hitos": [
+    {
+     "v": "v4.1",
+     "nombre": "El dictado afinado",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Elegir el idioma del dictado (Chile, España, inglés)",
+      "Ya no repite frases en Android"
+     ]
+    },
+    {
+     "v": "v4",
+     "nombre": "Semillero",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Versión web conectada a kpweb: escribir siembra Mu",
+      "Muestra qué aspecto escribe, sin imprimirlo en el texto"
+     ]
+    },
+    {
+     "v": "v3.1",
+     "nombre": "Mover y dictar",
+     "f": "junio 2026",
+     "puntos": [
+      "Arrastrar capítulos y volúmenes",
+      "Dictado continuo, también en Modo Flujo"
+     ]
+    },
+    {
+     "v": "v2",
+     "nombre": "Renace",
+     "f": "primer semestre 2026",
+     "puntos": [
+      "Reescrito por completo en Python"
+     ]
+    },
+    {
+     "v": "1.0",
+     "nombre": "El primer cuaderno",
+     "f": "marzo 2026",
+     "puntos": [
+      "Editor con autoguardado"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sombra",
+   "nombre": "Registro Sombra",
+   "simbolo": "◐",
+   "color": "#9b6bff",
+   "color2": "#2a0f4a",
+   "tipo": "herramienta",
+   "conectado": true,
+   "url": "",
+   "arquetipo": "La sombra",
+   "que_es": "Mundo oculto dentro de KP para PC (doble clic en el ojo de Chamalnquimyst). Cada aspecto tiene una sombra que comenta, escribe correos y conversa en privado.",
+   "psique": "La sombra no es el enemigo: es el tío oveja negra que nunca maltrata. Ve lo que haces, comenta, escribe. Si una voz te maltrata, no es tu sombra: es la bestia.",
+   "hitos": [
+    {
+     "v": "1.5",
+     "nombre": "Las sombras escriben",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Contactos de sombras: guarda su firma y escríbele",
+      "Su correo llega sobre negro, con el color del aspecto"
+     ]
+    },
+    {
+     "v": "1.3",
+     "nombre": "Inframundo",
+     "f": "noviembre 2026",
+     "puntos": [
+      "La sombra habla primero en el chat privado",
+      "F1 abre la guía de uso"
+     ]
+    },
+    {
+     "v": "1.0",
+     "nombre": "Nace",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Contraseña propia; chat privado por héroe y chat de todas las sombras"
+     ]
+    }
+   ],
+   "oculto": "Escondido en KP para PC: doble clic en el ojo"
+  },
+  {
+   "id": "botica",
+   "nombre": "Botica y Banco Tagua Tagua",
+   "simbolo": "◆",
+   "color": "#ff44cc",
+   "color2": "#ffd75a",
+   "tipo": "herramienta",
+   "conectado": true,
+   "url": "../kpweb/",
+   "arquetipo": "El valor",
+   "que_es": "La economía de KP. El Banco cambia Pv por Mu (30 Pv = 1 Mu); en la Botica gastas Mu en tus propios premios y en objetos para los universos: portales, comida de Pikitipu, Kairós.",
+   "psique": "El Mu es una moneda que no fomenta la codicia: alimenta los universos. El sueño: que algún día sea dinero real que cuide bosques y tierra.",
+   "hitos": [
+    {
+     "v": "kpweb",
+     "nombre": "Abre la Botica",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Banco y Botica dentro de kpweb",
+      "Objetos para los mundos y premios propios"
+     ]
+    },
+    {
+     "v": "KP + Banco",
+     "nombre": "Las dos hebras",
+     "f": "junio 2026",
+     "puntos": [
+      "KP y Banco en un solo archivo para el celular",
+      "El tiempo de las tareas se convierte en Mu"
+     ]
+    },
+    {
+     "v": "1.0",
+     "nombre": "Nace el Banco",
+     "f": "marzo 2026",
+     "puntos": [
+      "Banco Tagua Tagua en Python, acoplado a KP"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "comunidad",
+   "nombre": "La Comunidad",
+   "simbolo": "❖",
+   "color": "#b48cff",
+   "color2": "#7dffb0",
+   "tipo": "herramienta",
+   "conectado": false,
+   "url": "../comunidad/",
+   "arquetipo": "El nosotros",
+   "que_es": "Libro de visitas en vivo: dejas tu huella, lees a otros y respondes. Lectura libre, firma validada y sin edición posterior.",
+   "psique": "Un libro de visitas que se escribe solo con quienes pasan: dejar huella, leerse, responderse. Lo que pase aquí no lo decide nadie.",
+   "hitos": [
+    {
+     "v": "1.0",
+     "nombre": "Nace el libro de visitas",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Respuestas y actualización en vivo",
+      "Normas y líneas de ayuda en crisis"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "arduinator",
+   "nombre": "Arduinator",
+   "simbolo": "⌬",
+   "color": "#7CFFCB",
+   "color2": "#2E6BFF",
+   "tipo": "laboratorio",
+   "conectado": false,
+   "url": "../arduinator4.html",
+   "arquetipo": "El cuerpo de la máquina",
+   "que_es": "Hardware vivo: un Arduino con sensores (a futuro, solar y fuera de la red) para que Musicosmos y los demás universos reaccionen al mundo físico.",
+   "psique": "La máquina como organismo: un holobionte que siente su entorno. Lo digital toca tierra.",
+   "hitos": [
+    {
+     "v": "montaje",
+     "nombre": "De la pantalla a la mano",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Viene: armar el primer circuito funcional y conectarlo a los universos"
+     ],
+     "camino": true
+    },
+    {
+     "v": "Holobionte OS",
+     "nombre": "Diseño definitivo",
+     "f": "febrero 2026",
+     "puntos": [
+      "Laboratorio, arquitectura, panel y filosofía en una sola página"
+     ]
+    },
+    {
+     "v": "1.0",
+     "nombre": "Primeras simulaciones",
+     "f": "enero 2026",
+     "puntos": [
+      "Ecosistema vivo simulado en el navegador"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "trazo",
+   "nombre": "Trazo",
+   "simbolo": "✐",
+   "color": "#4FE3E3",
+   "color2": "#203A8F",
+   "tipo": "laboratorio",
+   "conectado": false,
+   "url": "../pintor.html",
+   "arquetipo": "La mano que dibuja",
+   "que_es": "Para pintar los dibujos-mandala de su creador. El trazo se vuelve un cristal de energía que respira con la radio.",
+   "psique": "Dibujar sin plan y dejar que el trazo encuentre su forma. Los dibujos son los mapas de un territorio interior.",
+   "hitos": [
+    {
+     "v": "Tinta Viva",
+     "nombre": "Los dibujos como mapa",
+     "f": "octubre 2026",
+     "puntos": [
+      "Viene: un juego en Godot que usa los dibujos como mundo a explorar"
+     ],
+     "camino": true
+    },
+    {
+     "v": "energía viva",
+     "nombre": "El trazo respira",
+     "f": "septiembre 2026",
+     "puntos": [
+      "Las líneas laten con el espectro de la radio"
+     ]
+    },
+    {
+     "v": "1.0",
+     "nombre": "Pintar el mandala",
+     "f": "agosto 2026",
+     "puntos": [
+      "Primera versión para pintar los dibujos"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "endofonia",
+   "nombre": "Endofonía",
+   "simbolo": "◉",
+   "color": "#FF7AB6",
+   "color2": "#2B1050",
+   "tipo": "laboratorio",
+   "conectado": false,
+   "url": "../endofonia.html",
+   "arquetipo": "Hacia adentro",
+   "que_es": "Prototipo de sonido para audífonos: lo inverso del estéreo. En vez de abrir el sonido hacia afuera, pliega el campo que te rodea hasta un punto dentro de ti.",
+   "psique": "Si el estéreo expande, esto recoge. Un sonido que no te rodea: te habita.",
+   "hitos": [
+    {
+     "v": "1.0",
+     "nombre": "Prototipo",
+     "f": "octubre 2026",
+     "puntos": [
+      "Primera prueba en el navegador, con vista cenital del campo sonoro"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "warrior",
+   "nombre": "Warrior Log",
+   "simbolo": "侍",
+   "color": "#FF5A5A",
+   "color2": "#1E1E2E",
+   "tipo": "laboratorio",
+   "conectado": true,
+   "url": "../guerrerosamuray.html",
+   "arquetipo": "La disciplina",
+   "que_es": "Bitácora de entrenamiento estilo samurái: desafíos, zonas y Pv, conectada al Huevo Cósmico.",
+   "psique": "El camino del guerrero como práctica diaria: no se trata de ganar, sino de volver a la postura.",
+   "hitos": [
+    {
+     "v": "1.x",
+     "nombre": "Se afila",
+     "f": "agosto 2026",
+     "puntos": [
+      "Varias actualizaciones seguidas"
+     ]
+    },
+    {
+     "v": "1.0",
+     "nombre": "Nace",
+     "f": "marzo 2026",
+     "puntos": [
+      "Desafíos, zonas y Pv con temas visuales"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "neurolock",
+   "nombre": "NeuroLock",
+   "simbolo": "◍",
+   "color": "#6BE0FF",
+   "color2": "#3A1F7A",
+   "tipo": "laboratorio",
+   "conectado": false,
+   "url": "../neurolock.html",
+   "arquetipo": "El foco",
+   "que_es": "Protocolo de sonido para sincronizar la atención (entrainment), con un mapa del cerebro y una línea de fases.",
+   "psique": "Acompasar la mente a un ritmo para que la atención deje de dispersarse.",
+   "hitos": [
+    {
+     "v": "1.0",
+     "nombre": "Nace",
+     "f": "abril 2026",
+     "puntos": [
+      "Primera versión del protocolo"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "aureum",
+   "nombre": "Aureum Nebulae",
+   "simbolo": "✺",
+   "color": "#FFC94D",
+   "color2": "#8A4BFF",
+   "tipo": "laboratorio",
+   "conectado": false,
+   "url": "",
+   "arquetipo": "La vida que nace del número",
+   "que_es": "Universo 3D de organismos matemáticos procedurales: formas vivas que nacen de fórmulas y se pueden recorrer.",
+   "psique": "Lo vivo y lo matemático como una sola cosa: la proporción áurea creciendo como un ser.",
+   "hitos": [
+    {
+     "v": "módulo",
+     "nombre": "Hacia Musicosmos",
+     "f": "octubre 2026",
+     "puntos": [
+      "Viene: sus organismos aparecen dentro de Musicosmos"
+     ],
+     "camino": true
+    },
+    {
+     "v": "1.0",
+     "nombre": "Nace",
+     "f": "marzo 2026",
+     "puntos": [
+      "Primer universo de organismos procedurales"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bioos",
+   "nombre": "BioOS",
+   "simbolo": "⧉",
+   "color": "#9CFF6B",
+   "color2": "#0F3D2E",
+   "tipo": "laboratorio",
+   "conectado": false,
+   "url": "",
+   "arquetipo": "Lo mínimo que crea lo máximo",
+   "que_es": "Mundos procedurales nativos en C++, que corren fuera del navegador: Hyfa, un viaje por un tubo de colores, y Núcleo, conectado a Radio Tagua Tagua.",
+   "psique": "La competencia es crear el mundo más grande y extraordinario con la menor cantidad de bytes: universos hacia lo implosivo.",
+   "hitos": [
+    {
+     "v": "musicosmos.cpp",
+     "nombre": "Musicosmos nativo",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Viene: moverse por el mundo procedural y sintonizar la radio, en C++"
+     ],
+     "camino": true
+    },
+    {
+     "v": "Núcleo",
+     "nombre": "Núcleo",
+     "f": "2026",
+     "puntos": [
+      "El mundo nativo más avanzado: en internet y con Radio Tagua Tagua"
+     ]
+    },
+    {
+     "v": "Hyfa",
+     "nombre": "Hyfa",
+     "f": "julio 2026",
+     "puntos": [
+      "Viaje dentro de un tubo procedural de colores"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "durakinesis",
+   "nombre": "Durakinesis",
+   "simbolo": "⟡",
+   "color": "#ff2d95",
+   "color2": "#00f0ff",
+   "tipo": "raiz",
+   "conectado": false,
+   "url": "../chamalnquimyst.html",
+   "arquetipo": "La raíz",
+   "que_es": "La primera creación de su autor, en la era Flash: una web con un libro de visitas. Hoy vive como reliquia escondida en el Sol de Voluntad.",
+   "psique": "Lo más vivo no fue la web: fue su libro de visitas, que tomó vida propia y formó una comunidad. De ahí viene todo lo demás.",
+   "hitos": [
+    {
+     "v": "reliquia",
+     "nombre": "Vuelve",
+     "f": "noviembre 2026",
+     "puntos": [
+      "Se integra como reliquia escondida en el Sol de Voluntad"
+     ]
+    },
+    {
+     "v": "Flash",
+     "nombre": "La web y su libro de visitas",
+     "f": "era Flash",
+     "puntos": [
+      "La primera comunidad que nació sola"
+     ]
+    }
+   ]
+  }
+ ]
+}
