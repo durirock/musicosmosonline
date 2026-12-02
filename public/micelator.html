@@ -852,7 +852,7 @@
     </div>
 
     <div id="stats-panel">
-        <h3>Micelator v5.14</h3>
+        <h3>Micelator v5.15</h3>
         <div class="stat"><span>Nodos:</span><span class="stat-value" id="stat-nodes">0</span></div>
         <div class="stat"><span>Hifas:</span><span class="stat-value" id="stat-connections">0</span></div>
         <div class="stat"><span>Modo:</span><span class="stat-value" id="stat-mode">Libre</span></div>
@@ -863,7 +863,7 @@
         <button class="action-btn" id="btn-new" title="Nuevo proyecto (el actual queda guardado)">🆕</button>
         <button class="action-btn" id="btn-save" title="Guardar en la carpeta micelar">💾</button>
         <button class="action-btn" id="btn-load" title="Abrir un mapa de la carpeta micelar">📂</button>
-        <button class="action-btn" id="btn-load-cegg" title="Huevo cósmico de pendientes">🥚</button>
+        <button class="action-btn" id="btn-load-cegg" title="Encender / apagar los pendientes de Killer Pendiente en este mapa">🥚</button>
         <button class="action-btn" id="btn-map2d" title="Vista 2D plana — mapa del universo (tecla M)">🗺</button>
         <button class="action-btn" id="btn-help" title="Ver guía de uso">❔</button>
         <input type="file" id="file-input" accept=".mycelium,.json,application/json" style="display:none;">
@@ -936,13 +936,14 @@
             <h4>🎯 Modo Foco Inteligente</h4>
             <p><strong>Doble click</strong> en un nodo para enfocarlo. Estando enfocado:<br>
             • Pulsa <strong>Q</strong> o <strong>E</strong> para orbitar la cámara alrededor del nodo enfocado.<br>
-            • Usa las <strong>flechas (↑↓←→)</strong> o <strong>Z/X</strong>. Si hay conexiones, seguirás las hifas. Si no hay conexiones, el radar buscará el nodo espacial más cercano y volarás hacia él.<br>
+            • Usa las <strong>flechas (↑↓←→)</strong> o <strong>Z/X</strong>. Primero va a la casilla <em>conectada</em> más cercana en esa dirección; si no hay ninguna, a la vecina más próxima (misma columna con ↑↓, columna de al lado con ←→), sin saltos largos. La mirada se mantiene al viajar.<br>
             • Pulsa <kbd>Espacio</kbd> para retroceder en tu historial de vuelo.</p>
         </div>
         <div class="help-section">
             <h4>◈ Carpeta micelar y Huevo de pendientes</h4>
             <p>Al abrir eliges: <strong>Huevo cósmico de pendientes</strong>, <strong>Abrir</strong> o <strong>Nuevo proyecto</strong>. Cada proyecto se guarda solo en tu carpeta micelar como <em>nombre.mycelium</em>.<br>
-            • En el huevo, la barra de arriba cambia la vista: Cúpula · Muro de prioridad · Río del tiempo · Espiral de urgencia.<br>
+            • El botón 🥚 enciende o apaga los pendientes de Killer Pendiente en el mapa abierto (apagado = mapa conceptual libre).<br>
+            • Con KP encendido, la barra de arriba cambia la vista: Cúpula · Muro de prioridad · Río del tiempo · Espiral de urgencia.<br>
             • Al crear un cuadro elige su destino: <strong>solo mapa</strong>, <strong>tarea en KP</strong> (aspecto y prioridad) o <strong>lluvia de ideas</strong>. Con ⚡ envías también cuadros que ya existen.</p>
         </div>
         <div class="help-section">
@@ -1712,7 +1713,7 @@ function setupEventListeners() {
     document.getElementById('file-input').addEventListener('change', loadMap);
 
     document.getElementById('btn-load-cegg').addEventListener('click', () => {
-        if (window.MicProyecto) MicProyecto.portal('huevo'); else document.getElementById('file-input-cegg').click();
+        if (window.MicProyecto) MicProyecto.alternarKP(); else document.getElementById('file-input-cegg').click();
     });
 
     document.getElementById('file-input-cegg').addEventListener('change', loadCeggFile);
@@ -2252,7 +2253,18 @@ function finishDraggingNode() {
 // 11. VUELO Y TOPOLOGÍA MIXTA
 // ==========================================
 
-function startFlightTo(targetNode) {
+function startFlightTo(targetNode, conservarVista) {
+    // v5.15: al viajar con flechas la mirada se conserva (la cámara se desliza en paralelo).
+    // Antes se recalculaba desde la cámara hacia el destino y la vista se torcía en cada salto,
+    // así "izquierda" o "arriba" cambiaban de sentido y se terminaba saltando lejos.
+    let vista = null, distancia = CONFIG.focusDistance;
+    if (conservarVista) {
+        if (isFlying) vista = new THREE.Vector3().subVectors(flightEndPos, flightEndLookAt);
+        else if (focusedNode) vista = new THREE.Vector3().subVectors(camera.position, focusedNode.position);
+        if (vista && vista.lengthSq() > 0.01) { distancia = Math.max(4, Math.min(60, vista.length())); vista.normalize(); }
+        else vista = null;
+    }
+
     isFlying = true;
     flightProgress = 0;
     flightTargetNode = targetNode;
@@ -2263,13 +2275,15 @@ function startFlightTo(targetNode) {
     const targetPos = targetNode.position.clone();
     
     let direction;
-    if (camera.position.distanceTo(targetPos) > 0.1) {
+    if (vista) {
+        direction = vista;
+    } else if (camera.position.distanceTo(targetPos) > 0.1) {
         direction = new THREE.Vector3().subVectors(camera.position, targetPos).normalize();
     } else {
         direction = new THREE.Vector3(0, 0, 1);
     }
     
-    flightEndPos.copy(targetPos).add(direction.multiplyScalar(CONFIG.focusDistance));
+    flightEndPos.copy(targetPos).add(direction.multiplyScalar(distancia));
     flightEndLookAt.copy(targetPos);
 
     updateModeIndicator('✈️ Volando...', 'flying');
@@ -2317,149 +2331,114 @@ function smootherstep(t) {
     return t * t * t * (t * (t * 6 - 15) + 10); 
 }
 
-// Radar Espacial para Nodos Desconectados
-function flyToNearestSpatialNode(arrowKey) {
-    const currentPos = focusedNode.position.clone();
-    
-    const camRight = new THREE.Vector3();
-    const camUp = new THREE.Vector3();
-    const camForward = new THREE.Vector3();
-    
-    camera.getWorldDirection(camForward);
-    camRight.crossVectors(camForward, camera.up).normalize();
-    camUp.crossVectors(camRight, camForward).normalize();
-    
-    let candidates = [];
-    
-    nodes.forEach(n => {
-        if (n === focusedNode) {
-            return;
-        }
-        
-        const toNode = new THREE.Vector3().subVectors(n.position, currentPos);
-        const dist = toNode.length();
-        
-        if (dist < 0.5) {
-            return;
-        }
-        
-        const screenX = toNode.dot(camRight);
-        const screenY = toNode.dot(camUp);
-        const screenZ = toNode.dot(camForward);
-        
-        let score = 0;
-        const threshold = 0.3;
-        
-        switch(arrowKey) {
-            case 'ArrowUp': 
-                if (screenY > Math.abs(screenX) * threshold) score = screenY / dist; 
-                break;
-            case 'ArrowDown': 
-                if (-screenY > Math.abs(screenX) * threshold) score = -screenY / dist; 
-                break;
-            case 'ArrowRight': 
-                if (screenX > Math.abs(screenY) * threshold) score = screenX / dist; 
-                break;
-            case 'ArrowLeft': 
-                if (-screenX > Math.abs(screenY) * threshold) score = -screenX / dist; 
-                break;
-            case 'KeyZ': 
-                if (screenZ > 0) score = screenZ / dist; 
-                break; 
-            case 'KeyX': 
-                if (screenZ < 0) score = -screenZ / dist; 
-                break; 
-        }
-        
-        if (score > 0.05) {
-            candidates.push({ node: n, score: score, dist: dist });
-        }
-    });
-    
-    candidates.sort((a, b) => {
-        if (Math.abs(a.score - b.score) > 0.15) {
-            return b.score - a.score;
-        }
-        return a.dist - b.dist;
-    });
-    
-    if (candidates.length > 0) {
-        NavigationStack.push(focusedNode);
-        startFlightTo(candidates[0].node);
-    } else {
-        // Rebote visual sutil
-        if (arrowKey === 'ArrowUp') orbitPitch += 0.05;
-        if (arrowKey === 'ArrowDown') orbitPitch -= 0.05;
-        if (arrowKey === 'ArrowLeft') orbitYaw -= 0.05;
-        if (arrowKey === 'ArrowRight') orbitYaw += 0.05;
+/* ══════════════════════════════════════════════════════════════
+   v5.15 · VIAJE POR LAS CASILLAS CON FLECHAS
+   ──────────────────────────────────────────────────────────────
+   Los ejes salen de la cámara pero "nivelados":
+     ↑ ↓  = vertical del mundo (las columnas de arriba/abajo no se tuercen al orbitar)
+     ← →  = derecha horizontal de la cámara
+     Z X  = profundidad (alejarse / acercarse en la mirada)
+   Para cada casilla se mide:
+     avance  = cuánto está en la dirección pedida
+     desvío  = cuánto se sale de esa línea (lo lateral pesa más que la profundidad)
+   y se elige la de menor costo = avance + desvío·peso. Así gana la MÁS CERCANA y
+   mejor alineada, nunca una lejana solo por estar "perfectamente en línea".
+
+   Orden de búsqueda:
+     1. Casillas CONECTADAS en esa dirección (cono amplio, ±60°).
+     2. Si no hay: casillas sueltas en esa dirección, cono más estrecho (±45°),
+        con ↑↓ prefiriendo la misma columna y ←→ la columna vecina a la misma altura.
+        Solo dentro de ~4 hifas típicas de distancia: nada de saltos largos.
+     3. Si tampoco: un rebote suave de la órbita.
+   ══════════════════════════════════════════════════════════════ */
+function _ejesViaje() {
+    camera.updateMatrixWorld();
+    const e = camera.matrixWorld.elements;
+    // en pleno vuelo manda la mirada de llegada (así una tecla rápida no usa una cámara a medio girar)
+    const mirada = isFlying
+        ? new THREE.Vector3().subVectors(flightEndLookAt, flightEndPos).normalize()
+        : new THREE.Vector3(-e[8], -e[9], -e[10]).normalize();
+    if (Math.abs(mirada.y) > 0.85) {            // vista cenital: los ejes de pantalla mandan
+        const right = new THREE.Vector3(e[0], e[1], e[2]).normalize();
+        const up = new THREE.Vector3(e[4], e[5], e[6]).normalize();
+        return { right, up, fwd: mirada };
     }
+    const up = new THREE.Vector3(0, 1, 0);
+    const right = new THREE.Vector3().crossVectors(mirada, up).normalize();
+    const fwd = new THREE.Vector3(mirada.x, 0, mirada.z).normalize();
+    return { right, up, fwd };
+}
+function _costoViaje(origen, n, key, ejes, cono) {
+    const d = new THREE.Vector3().subVectors(n.position, origen);
+    const x = d.dot(ejes.right), y = d.dot(ejes.up), z = d.dot(ejes.fwd);
+    let avance, lateral, prof;
+    switch (key) {
+        case 'ArrowUp':    avance =  y; lateral = Math.abs(x); prof = Math.abs(z); break;
+        case 'ArrowDown':  avance = -y; lateral = Math.abs(x); prof = Math.abs(z); break;
+        case 'ArrowRight': avance =  x; lateral = Math.abs(y); prof = Math.abs(z); break;
+        case 'ArrowLeft':  avance = -x; lateral = Math.abs(y); prof = Math.abs(z); break;
+        case 'KeyZ':       avance =  z; lateral = Math.abs(x); prof = Math.abs(y); break;   // adentro
+        case 'KeyX':       avance = -z; lateral = Math.abs(x); prof = Math.abs(y); break;   // afuera
+        default: return null;
+    }
+    if (avance < 0.4) return null;                                  // no está en esa dirección
+    const desvio = Math.sqrt(lateral * lateral + 0.35 * prof * prof);   // la profundidad engaña menos
+    if (desvio > avance * cono) return null;                        // fuera del cono
+    return avance + desvio * 2.2;
+}
+// Largo típico de una hifa del mapa: mide qué es "cerca" en este micelio
+function _pasoTipico() {
+    const L = connections.map(c => c.nodeA.position.distanceTo(c.nodeB.position)).filter(d => d > 0.5).sort((a, b) => a - b);
+    return L.length ? L[Math.floor(L.length / 2)] : 12;
+}
+function _mejorDestino(candidatos, key, cono, alcance) {
+    const ejes = _ejesViaje(), origen = focusedNode.position;
+    let mejor = null, costoMin = Infinity;
+    candidatos.forEach(n => {
+        if (n === focusedNode || !n.position) return;
+        if (alcance && n.position.distanceTo(origen) > alcance) return;
+        const c = _costoViaje(origen, n, key, ejes, cono);
+        if (c != null && c < costoMin) { costoMin = c; mejor = n; }
+    });
+    return mejor;
+}
+function _rebote(key) {
+    if (key === 'ArrowUp') orbitPitch += 0.05;
+    if (key === 'ArrowDown') orbitPitch -= 0.05;
+    if (key === 'ArrowLeft') orbitYaw -= 0.05;
+    if (key === 'ArrowRight') orbitYaw += 0.05;
+}
+function _viajarA(n) {
+    NavigationStack.push(focusedNode);
+    startFlightTo(n, true);
+}
+
+// Radar espacial: casillas sueltas (sin hifa con la actual)
+function flyToNearestSpatialNode(arrowKey) {
+    if (!focusedNode) return;
+    // ±45° y sin saltos largos: hasta ~4 hifas típicas de distancia (mínimo 30 unidades)
+    const destino = _mejorDestino(nodes, arrowKey, 1.0, Math.max(30, _pasoTipico() * 4));
+    if (destino) _viajarA(destino); else _rebote(arrowKey);
 }
 
 function navigateTopological(key) {
-    if (!focusedNode) {
-        return;
-    }
-    
-    const neighbors = [];
-    
+    if (!focusedNode) return;
+    const vecinos = [];
     focusedNode.connections.forEach(c => {
-        const partner = (c.nodeA === focusedNode) ? c.nodeB : c.nodeA;
-        if (partner && !neighbors.includes(partner)) {
-            neighbors.push(partner);
-        }
+        const p = (c.nodeA === focusedNode) ? c.nodeB : c.nodeA;
+        if (p && !vecinos.includes(p) && nodes.includes(p)) vecinos.push(p);
     });
-    
-    // Activador espacial en caso de aislamiento o uso de profundidad Z/X
-    if (neighbors.length === 0 || key === 'KeyZ' || key === 'KeyX') {
-        flyToNearestSpatialNode(key);
-        return;
-    }
-    
-    const center2D = getScreenPosFromWorld(focusedNode.position);
-    let bestMatch = null;
-    let highestScore = -Infinity;
-    
-    neighbors.forEach(n => {
-        const n2D = getScreenPosFromWorld(n.position);
-        const dx = n2D.x - center2D.x;
-        const dy = n2D.y - center2D.y;
-        
-        const dist2D = Math.sqrt(dx*dx + dy*dy) || 1;
-        const nx = dx / dist2D;
-        const ny = dy / dist2D;
-        
-        let targetX = 0; 
-        let targetY = 0;
-        
-        if (key === 'ArrowUp') targetY = -1;
-        if (key === 'ArrowDown') targetY = 1;
-        if (key === 'ArrowLeft') targetX = -1;
-        if (key === 'ArrowRight') targetX = 1;
-        
-        const dotProduct = (nx * targetX) + (ny * targetY);
-        const score = dotProduct - (dist2D * 0.0001);
-        
-        if (dotProduct > 0.3 && score > highestScore) { 
-            highestScore = score; 
-            bestMatch = n; 
-        }
-    });
-    
-    if (bestMatch) {
-        NavigationStack.push(focusedNode);
-        startFlightTo(bestMatch);
-    } else {
-        if (key === 'ArrowUp') orbitPitch += 0.05;
-        if (key === 'ArrowDown') orbitPitch -= 0.05;
-        if (key === 'ArrowLeft') orbitYaw -= 0.05;
-        if (key === 'ArrowRight') orbitYaw += 0.05;
-    }
+    // 1 · lo conectado en esa dirección, el más cercano
+    const conectado = _mejorDestino(vecinos, key, 1.75);      // ±60°
+    if (conectado) { _viajarA(conectado); return; }
+    // 2 · nada conectado hacia allá: la casilla vecina más próxima (misma columna / columna de al lado)
+    flyToNearestSpatialNode(key);
 }
 
 function goBackInHistory() {
     const prev = NavigationStack.pop();
     if (prev && nodes.includes(prev)) {
-        startFlightTo(prev);
+        startFlightTo(prev, true);
     } else {
         exitFocusMode();
     }
@@ -2798,6 +2777,7 @@ function datosDelMapa() {
         nombre: (window.MicProyecto && MicProyecto.nombre) || '',
         modo: (window.MicProyecto && MicProyecto.modo) || 'mapa',
         vistaHuevo: (window.MicProyecto && MicProyecto.vista) || null,
+        kpVisible: !!(window.MicProyecto && MicProyecto.kp),
         guardado: new Date().toISOString(),
         nodes: nodes.map(n => ({
             id: n.id,
@@ -4081,7 +4061,9 @@ function _encenderNube() {
    (o si el mapa abierto ya la trae, como los mapas de antes). En un proyecto
    propio solo se usa el huevo para tachar las misiones ⚡ y llenar los aspectos. */
 function _dibujaHuevo() {
-  return (window.MicProyecto && MicProyecto.modo === 'huevo') || nodes.some(function(n){ return n.kpKey === 'kp:nucleo'; });
+  // v5.15: el botón huevo enciende / apaga la constelación de KP en cada proyecto
+  if (window.MicProyecto && MicProyecto.abierto) return !!MicProyecto.kp;
+  return false;
 }
 function _recibirHuevo(d) {
   if (!d || d.error || !d.perfiles_usuarios) return null;
@@ -4692,7 +4674,13 @@ window.MicKP = {
   desdeArchivo: function(d){ _fuenteHuevo = 'archivo'; _cegg = d; _mapaKP(d, true); _syncCompletedFromCegg(d); },
   redibujar: function(reencuadrar){ if (_cegg && _dibujaHuevo()) _mapaKP(_cegg, reencuadrar); else if (reencuadrar) _encuadrar(); },
   vistas: VISTAS_HUEVO,
-  vaciarCola: _vaciarCola
+  vaciarCola: _vaciarCola,
+  apagar: function(){   // la constelación se retira; los cuadros propios quedan intactos
+    nodes.filter(function(n){ return n.kpRole; }).forEach(function(n){
+      if (n.kpEnviado) { n.kpKey = null; n.kpRole = null; return; }   // un cuadro tuyo sembrado en KP se queda
+      deleteNode(n, true);
+    });
+  }
 };
 
 /* Un color suelto '#RRGGBB' (prioridad, arquetipo) pasa a ser categoría real:
@@ -5869,8 +5857,9 @@ function exportar(nombre, data) {
    3 · EL PROYECTO ABIERTO
    ══════════════════════════════════════════════════════ */
 const P = window.MicProyecto = {
-  nombre: '', modo: 'mapa', vista: 'cupula', abierto: false,
+  nombre: '', modo: 'mapa', vista: 'cupula', abierto: false, kp: false,
   portal: abrirPortal,
+  alternarKP,
   alAutoguardar,
   guardarAhora,
   abrirDatos,
@@ -5897,18 +5886,19 @@ async function guardarAhora(manual) {
     else aviso('◈ Guardado en el navegador (sin carpeta micelar)');
   }
 }
-function fijar(nombre, modo, vista) {
+function fijar(nombre, modo, vista, kp) {
   P.nombre = nombre; P.modo = modo || 'mapa'; P.vista = (window.MicKP && MicKP.vistas[vista]) ? vista : 'cupula';
+  P.kp = kp != null ? !!kp : P.modo === 'huevo';     // un proyecto nuevo nace sin KP
   P.abierto = true;
   kvSet('ultimo', { nombre: P.nombre, modo: P.modo });
-  pintarProyecto(); pintarVistas();
+  pintarProyecto(); pintarVistas(); pintarBotonKP();
 }
 async function cerrarActual() {
   if (P.abierto && nodes.length) { try { await guardarAhora(false); } catch (e) {} }
 }
 function abrirDatos(data, nombreSugerido) {           // un .mycelium importado desde un archivo
   const nombre = limpio(data.nombre || nombreSugerido || 'Mapa importado');
-  fijar(nombre, data.modo === 'huevo' ? 'huevo' : 'mapa', data.vistaHuevo);
+  fijar(nombre, data.modo === 'huevo' ? 'huevo' : 'mapa', data.vistaHuevo, kpDe(data));
   aplicarMapa(data);
   firmaGuardada = '';
   escribir(nombre, datosDelMapa());
@@ -5919,12 +5909,38 @@ async function abrirGuardado(nombre) {
   const data = await leer(nombre);
   if (!data) { aviso('No pude leer «' + nombre + '»'); return; }
   await cerrarActual();
-  fijar(nombre, data.modo === 'huevo' ? 'huevo' : 'mapa', data.vistaHuevo);
+  fijar(nombre, data.modo === 'huevo' ? 'huevo' : 'mapa', data.vistaHuevo, kpDe(data));
   aplicarMapa(data);
   firmaGuardada = firma(datosDelMapa());
   cerrarPortal();
-  if (P.modo === 'huevo') despertarHuevo(false); else if (window.MicKP) MicKP.redibujar(false);
+  if (P.kp) despertarHuevo(false);
   showFeedbackMessage('Mente micelar «' + nombre + '»', 'undo');
+}
+function kpDe(data) {
+  if (data.kpVisible != null) return !!data.kpVisible;
+  return data.modo === 'huevo' || (data.nodes || []).some((n) => n.kpKey === 'kp:nucleo');
+}
+/* ◆ El huevo enciende o apaga Killer Pendiente en el mapa abierto */
+function alternarKP() {
+  if (!P.abierto) { abrirPortal('huevo'); return; }
+  if (P.kp) {
+    P.kp = false;
+    if (window.MicKP) MicKP.apagar();
+    pintarVistas(); pintarBotonKP(); guardarAhora(false);
+    aviso('◇ Killer Pendiente apagado · el mapa queda libre');
+    return;
+  }
+  P.kp = true; pintarVistas(); pintarBotonKP();
+  despertarHuevo(true);
+  guardarAhora(false);
+}
+function pintarBotonKP() {
+  const b = document.getElementById('btn-load-cegg'); if (!b) return;
+  b.style.borderColor = P.kp ? '#FFD75A' : '';
+  b.style.boxShadow = P.kp ? '0 0 16px rgba(255,215,90,.45)' : '';
+  b.style.opacity = P.kp ? '1' : '.6';
+  b.title = P.kp ? 'Killer Pendiente encendido · clic para apagarlo y usar el mapa libre'
+                 : 'Killer Pendiente apagado · clic para traer todos tus pendientes';
 }
 async function crearNuevo(nombre) {
   nombre = limpio(nombre);
@@ -5935,7 +5951,7 @@ async function crearNuevo(nombre) {
   clearAll();
   localStorage.removeItem('micelator_autosave');
   avatarObject.position.set(0, 5, 20); yawAngle = 0; pitchAngle = 0; zoomDistance = 15;
-  fijar(final, 'mapa');
+  fijar(final, 'mapa', null, false);
   firmaGuardada = '';
   await escribir(final, datosDelMapa());
   cerrarPortal();
@@ -5945,8 +5961,8 @@ const NOMBRE_HUEVO = 'Huevo de pendientes';
 async function abrirHuevo() {
   await cerrarActual();
   const previo = await leer(NOMBRE_HUEVO);            // conserva tus cuadros y la vista elegida
-  if (previo) { fijar(NOMBRE_HUEVO, 'huevo', previo.vistaHuevo); aplicarMapa(previo); }
-  else { clearAll(); fijar(NOMBRE_HUEVO, 'huevo', P.vista); }
+  if (previo) { fijar(NOMBRE_HUEVO, 'huevo', previo.vistaHuevo, true); aplicarMapa(previo); }
+  else { clearAll(); fijar(NOMBRE_HUEVO, 'huevo', P.vista, true); }
   firmaGuardada = '';
   cerrarPortal();
   despertarHuevo(true);
@@ -5965,7 +5981,7 @@ function recuperarAutosave() {
     let nombre = 'Mapa recuperado';
     try { const d = JSON.parse(localStorage.getItem('micelator_autosave') || 'null'); if (d && d.nombre) nombre = d.nombre; } catch (e) {}
     if (!restoreFromAutoSave()) { aviso('No quedó nada guardado en este navegador'); return; }
-    fijar(limpio(nombre), 'mapa');
+    fijar(limpio(nombre), 'mapa', null, nodes.some((n) => n.kpKey === 'kp:nucleo'));
     firmaGuardada = '';
     cerrarPortal();
     if (window.MicKP) MicKP.redibujar(false);
@@ -6086,11 +6102,13 @@ function mostrarHuevoSinKP() {
     <div class="mp-fila">
       <button class="mp-btn oro" id="mp-cegg">◆ Cargar un huevo (.cegg)</button>
       <button class="mp-btn" id="mp-reint">⟲ Reintentar</button>
+      <button class="mp-btn" id="mp-sin-kp">◌ Seguir sin KP</button>
       <a class="mp-btn" href="kpweb/" target="_blank" rel="noopener" style="text-decoration:none">◈ Entrar a kpweb</a>
     </div>
     <div class="mp-nota">Al entrar a kpweb una vez en este navegador, el huevo llega solo desde la nube aunque el PC esté apagado.</div></div>`;
   $('mp-cegg').addEventListener('click', () => $('mp-file-cegg').click());
   $('mp-reint').addEventListener('click', () => { cerrarPortal(); despertarHuevo(true); });
+  $('mp-sin-kp').addEventListener('click', () => { P.kp = false; pintarVistas(); pintarBotonKP(); cerrarPortal(); guardarAhora(false); });
 }
 $('mp-file-cegg').addEventListener('change', (e) => {
   const f = e.target.files[0]; if (!f) return;
@@ -6101,7 +6119,8 @@ $('mp-file-cegg').addEventListener('change', (e) => {
       if (raw.includes('<<<DATA-START>>>')) raw = raw.split('<<<DATA-START>>>')[1].split('<<<DATA-END>>>')[0].trim();
       const d = JSON.parse(raw);
       if (!d.perfiles_usuarios) throw new Error('sin perfiles');
-      if (!(P.abierto && P.modo === 'huevo')) { await cerrarActual(); clearAll(); fijar(NOMBRE_HUEVO, 'huevo', P.vista); }
+      if (!P.abierto) { clearAll(); fijar(NOMBRE_HUEVO, 'huevo', P.vista, true); }
+      else if (!P.kp) { P.kp = true; pintarBotonKP(); }
       cerrarPortal();
       MicKP.desdeArchivo(d); pintarVistas();
     } catch (err) { aviso('Ese archivo no parece un Huevo Cósmico (.cegg)'); }
@@ -6134,7 +6153,7 @@ barra.id = 'mic-vistas';
 document.body.appendChild(barra);
 ['mousedown', 'dblclick', 'touchstart', 'wheel'].forEach((ev) => barra.addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
 function pintarVistas() {
-  const hayHuevo = P.modo === 'huevo' || nodes.some((n) => n.kpKey === 'kp:nucleo');
+  const hayHuevo = !!P.kp;
   barra.classList.toggle('vis', !!(window.MicKP && hayHuevo && P.abierto));
   if (!window.MicKP) return;
   const f = MicKP.fuente();
