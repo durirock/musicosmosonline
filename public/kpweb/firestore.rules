@@ -80,6 +80,11 @@ service cloud.firestore {
       allow delete: if dentro() && resource.data.username == yo();
       allow create: if dentro() && (request.resource.data.username == yo() || request.resource.data.importado == true);
     }
+    match /lluvia/{id} {                     // lluvia de ideas (Brainstorming de KP): la comparten todos los aspectos
+      allow read: if dentro();                // los universos (Micelator) siembran ideas firmadas en «de»
+      allow create: if dentro() && request.resource.data.de == yo() && request.resource.data.name is string
+                    && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 140;
+    }
     match /mega/{doc} {                       // Mega Task: el jefe final es de todos los aspectos
       allow read, write: if dentro();
     }
