@@ -1367,7 +1367,7 @@
                             float turb = diskTurb(rq, phi);
                             float x = rq / uRin;
                             // Perfil térmico: más caliente (blanco) adentro, naranja afuera; borde interno nítido
-                            float edgeIn = smoothstep(uRin, uRin * 1.12, rq), edgeOut = 1.0 - smoothstep(uRout * 0.62, uRout, rq);
+                            float edgeIn = smoothstep(uRin, uRin * 1.12, rq), edgeOut = 1.0 - smoothstep(uRout * 0.55, uRout, rq);
                             float I = pow(x, -2.1) * (1.0 - 0.55 * sqrt(1.0 / x)) * edgeIn * edgeOut;
                             float temp = clamp(pow(x, -0.75), 0.0, 1.0);
                             vec3 base = mix(vec3(1.0, 0.38, 0.06), vec3(1.0, 0.86, 0.55), temp);
@@ -1383,8 +1383,11 @@
                             float gz = mix(1.0, sqrt(max(0.0, 1.0 - 1.0 / rq)), 0.5);   // corrimiento gravitacional
                             vec3 emit = base * I * fil * dI * gz * (7.6 + uBass * 3.6);
                             float a = clamp(0.98 * edgeIn * edgeOut * (0.78 + 0.35 * turb), 0.0, 0.985);
+                            // El disco es gas que brilla, no una lámina: emite con toda su luz pero tapa poco,
+                            // y menos aún entre filamentos → los haces 3D de detrás se siguen viendo a través
+                            float aCov = a * (0.26 + 0.5 * turb * turb);
                             col += (1.0 - alpha) * emit * a;
-                            alpha += (1.0 - alpha) * a;
+                            alpha += (1.0 - alpha) * aCov;
                             if (alpha > 0.985) break;
                         }
                     }
@@ -1412,7 +1415,7 @@
                     uRs: { value: IST_RS }, uTime: globalUniforms.uTime, uBass: globalUniforms.uBass, uHigh: globalUniforms.uHigh,
                     uDoppler: { value: IST_DOPPLER }, uSteps: { value: LITE ? 70 : 160 }, uStepK: { value: LITE ? 0.09 : 0.05 },
                     uOctaves: { value: LITE ? 2 : 4 },
-                    uRin: { value: 3.0 }, uRout: { value: 9.5 }, uSpinDir: { value: 1.0 }, uSpinMul: { value: 1.0 }
+                    uRin: { value: 3.0 }, uRout: { value: 7.6 } /* disco más angosto (antes 9,5): no tapa la estela */, uSpinDir: { value: 1.0 }, uSpinMul: { value: 1.0 }
                 },
                 vertexShader: `varying vec3 vWorld; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vWorld = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
                 fragmentShader: istFragmentShader(),
@@ -1434,6 +1437,89 @@
             if (bhLensMesh) bhLensMesh.visible = !on;
             if (bhHaloMesh) bhHaloMesh.visible = !on;
             if (blackHoleMesh) blackHoleMesh.visible = !on;
+        }
+
+        // ══════════════ LENTE GRAVITACIONAL DE PANTALLA (el mismo de chamalnquimyst.html) ══════════════
+        // Al acercarse, la luz de todo lo que está detrás (haces, malla, soles, estelas) se curva y se
+        // desdobla alrededor de la sombra. Se dibuja la escena SIN Gargantúa, se copia la imagen, se
+        // re-proyecta con el lente (β = r − θE²/r) y encima va Gargantúa, que ya curva su propio disco
+        // (así el disco no se curva dos veces). Lejos del agujero no cuesta nada: se dibuja como siempre.
+        const BH_LENS = { on: true, tex: null, w: 0, h: 0, scene: null, cam: null, mat: null,
+                          v: new THREE.Vector3(), size: new THREE.Vector2(), origin: new THREE.Vector2(0, 0) };
+        function initBHLens() {
+            BH_LENS.mat = new THREE.ShaderMaterial({
+                uniforms: { tDiffuse: { value: null }, uCenter: { value: new THREE.Vector2(0.5, 0.5) }, uRs: { value: 0 },
+                            uAspect: { value: 1 }, uFlare: { value: 0 } },
+                vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+                fragmentShader: `
+                uniform sampler2D tDiffuse; uniform vec2 uCenter; uniform float uRs; uniform float uAspect; uniform float uFlare; varying vec2 vUv;
+                void main(){
+                  vec2 d = vUv - uCenter; d.x *= uAspect; float r = length(d);
+                  if (uRs <= 0.0 || r > uRs * 16.0) { gl_FragColor = texture2D(tDiffuse, vUv); return; }
+                  float fade = 1.0 - smoothstep(uRs * 6.0, uRs * 16.0, r);
+                  vec2 dir = d / max(r, 1e-5);
+                  float defl = (uRs * uRs * 1.5 / max(r, 1e-5)) * fade;
+                  vec2 sd = dir * (r - defl); sd.x /= uAspect;
+                  vec4 col = texture2D(tDiffuse, uCenter + sd);
+                  float ring = exp(-pow((r - uRs * 1.32) / (uRs * 0.07), 2.0));
+                  float ring2 = exp(-pow((r - uRs * 1.55) / (uRs * 0.25), 2.0));
+                  col.rgb += vec3(1.0, 0.86, 0.72) * (ring * (0.55 + uFlare) + ring2 * 0.08) * fade;
+                  col.rgb *= smoothstep(uRs * 0.92, uRs * 1.06, r);
+                  gl_FragColor = col;
+                }`,
+                depthTest: false, depthWrite: false
+            });
+            const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), BH_LENS.mat);
+            quad.frustumCulled = false;
+            BH_LENS.scene = new THREE.Scene();
+            BH_LENS.scene.add(quad);
+            BH_LENS.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+        }
+        function ensureBHLensTex() {
+            renderer.getDrawingBufferSize(BH_LENS.size);
+            const w = BH_LENS.size.x | 0, h = BH_LENS.size.y | 0;
+            if (BH_LENS.tex && w === BH_LENS.w && h === BH_LENS.h) return;
+            if (BH_LENS.tex) BH_LENS.tex.dispose();
+            const t = new THREE.DataTexture(null, w, h, THREE.RGBFormat);
+            t.minFilter = t.magFilter = THREE.LinearFilter;
+            t.generateMipmaps = false;
+            t.needsUpdate = true;
+            BH_LENS.tex = t; BH_LENS.w = w; BH_LENS.h = h;
+            BH_LENS.mat.uniforms.tDiffuse.value = t;
+        }
+        // Devuelve false si el lente no actúa este cuadro (lejos o detrás de la cámara) → render normal
+        function renderBHLens() {
+            if (!BH_LENS.on || !BH_LENS.mat || !blackHoleMesh) return false;
+            const L = BH_LENS, U = L.mat.uniforms;
+            blackHoleMesh.getWorldPosition(L.v);
+            const dist = camera.position.distanceTo(L.v);
+            L.v.project(camera);
+            if (!(L.v.z < 1 && L.v.z > -1)) return false;
+            // Calibrado para que el anillo negro que deja el lente (≈1,82·Rs) coincida con la sombra de Gargantúa
+            const shadowR = BH_R * 1.3;
+            const rs = (shadowR / Math.max(dist, 1e-3)) / Math.tan(camera.fov * Math.PI / 360) * 0.5 / 1.82;
+            if (rs < 0.0015) return false;                    // tan lejos que el desdoble no se notaría
+            const cx = L.v.x * 0.5 + 0.5, cy = L.v.y * 0.5 + 0.5, reach = rs * 16;
+            if (cx < -reach / camera.aspect || cx > 1 + reach / camera.aspect || cy < -reach || cy > 1 + reach) return false;
+            ensureBHLensTex();
+            U.uCenter.value.set(cx, cy);
+            U.uRs.value = rs;
+            U.uAspect.value = camera.aspect;
+
+            // 1. Escena sin Gargantúa (con su profundidad, para que luego Gargantúa respete lo que está delante)
+            const ist = (bhIstMesh && bhIstMesh.visible) ? bhIstMesh : null;
+            if (ist) ist.visible = false;
+            renderer.render(scene, camera);
+            if (ist) ist.visible = true;
+            // 2. Copiar la imagen y volver a dibujarla curvada por el lente
+            renderer.copyFramebufferToTexture(L.origin, L.tex);
+            const ac = renderer.autoClear;
+            renderer.autoClear = false;
+            renderer.render(L.scene, L.cam);
+            // 3. Gargantúa encima, sin curvarse dos veces
+            if (ist) renderer.render(ist, camera);
+            renderer.autoClear = ac;
+            return true;
         }
 
         let isLagrangeTrapped = false;
@@ -4950,6 +5036,7 @@
             QUALITY.pr = LITE ? Math.min(QUALITY.max, 1.75) : QUALITY.max;
             renderer.setPixelRatio(QUALITY.pr);
             container.appendChild(renderer.domElement);
+            initBHLens();
 
             controls = new THREE.OrbitControls(camera, renderer.domElement);
             controls.enableDamping = true;
@@ -7169,7 +7256,7 @@
                 renderer.setScissorTest(false);
             } else {
                 renderer.setViewport(0, 0, window.innerWidth, window.innerHeight);
-                renderer.render(scene, camera);
+                if (!renderBHLens()) renderer.render(scene, camera);   // lente gravitacional al acercarse
             }
             updatePlanetLabels();
         }
