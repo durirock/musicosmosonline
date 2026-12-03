@@ -340,6 +340,17 @@ canvas#c { position: fixed; inset: 0; z-index: 1; touch-action: none; }
 }
 #planet-name-tag.vis { color: rgba(255,255,255,1); }
 #planet-name-tag.hide { color: rgba(255,255,255,0); }
+/* nombres por mirada: el planeta más cerca del centro de la vista se nombra nítido, los dos siguientes tenues */
+.p-etq { position: fixed; z-index: 120; pointer-events: none; left: 0; top: 0; white-space: nowrap;
+  font-family: 'Italiana', serif; letter-spacing: .22em; text-transform: uppercase; color: var(--c, #fff);
+  text-shadow: 0 0 14px currentColor, 0 3px 10px rgba(0,0,0,.85); opacity: 0; transition: opacity .5s ease; will-change: transform, opacity; }
+#p-sel-sub { position: fixed; z-index: 130; pointer-events: none; transform: translate(-50%, 0); width: min(300px, 80vw); text-align: center;
+  font: 12px/1.4 system-ui, sans-serif; color: rgba(255,255,255,.72); text-shadow: 0 2px 8px #000; opacity: 0; transition: opacity .4s ease; }
+#p-sel-sub.vis { opacity: 1; }
+#p-sel-sub .pulso-toque { display: block; width: 10px; height: 10px; margin: 0 auto; border-radius: 50%; background: rgba(255,255,255,.85);
+  box-shadow: 0 0 0 0 rgba(255,255,255,.6); animation: pulsoToque 1.6s ease-out infinite; }
+@keyframes pulsoToque { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,.55); } 100% { box-shadow: 0 0 0 16px rgba(255,255,255,0); } }
+#p-sel-sub i { display: block; font-style: normal; margin-top: 4px; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.42); }
 
 /* ── DATA PANEL DETALLADO ── */
 #data-panel {
@@ -563,22 +574,24 @@ canvas#c { position: fixed; inset: 0; z-index: 1; touch-action: none; }
 /* ════ v5 · CONTROLES TÁCTILES ════ */
 #touch-ui { display: none; }
 body.touch #touch-ui { display: block; }
-.joy { position: fixed; bottom: 28px; z-index: 90; width: 128px; height: 128px; border-radius: 50%;
+.joy { position: fixed; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 90; width: 84px; height: 84px; border-radius: 50%; opacity: .8;
   background: radial-gradient(circle, rgba(255,255,255,.03), rgba(255,255,255,.01) 70%);
   border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); touch-action: none; }
-#joy-l { left: 26px; } #joy-r { right: 26px; }
-.joy .knob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%;
+#joy-l { left: 16px; } #joy-r { right: 16px; }
+.joy.active { opacity: 1; }
+.joy .knob { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%;
   border: 1px solid rgba(0,240,255,.45); background: radial-gradient(circle, rgba(0,240,255,.25), rgba(0,240,255,.04) 70%);
   box-shadow: 0 0 18px rgba(0,240,255,.25); transition: transform .12s ease-out; pointer-events: none; }
 .joy.active .knob { transition: none; }
 #joy-r .knob { border-color: rgba(204,68,255,.5); background: radial-gradient(circle, rgba(204,68,255,.28), rgba(204,68,255,.04) 70%); box-shadow: 0 0 18px rgba(204,68,255,.3); }
-.joy-lbl { position: absolute; bottom: -16px; left: 0; right: 0; text-align: center; font-size: .4rem; letter-spacing: .2em;
+.joy-lbl { display: none; position: absolute; bottom: -13px; left: 0; right: 0; text-align: center; font-size: .4rem; letter-spacing: .2em;
   color: rgba(255,255,255,.35); text-transform: uppercase; pointer-events: none; }
-#btn-boost { position: fixed; right: 168px; bottom: 44px; z-index: 90; width: 64px; height: 64px; border-radius: 50%;
+#btn-boost { position: fixed; right: 112px; bottom: calc(36px + env(safe-area-inset-bottom)); z-index: 90; width: 48px; height: 48px; border-radius: 50%;
   border: 1px solid rgba(255,215,0,.35); background: radial-gradient(circle, rgba(255,215,0,.12), rgba(255,215,0,.02) 70%);
   color: rgba(255,215,0,.85); font-family: 'Space Mono', monospace; font-size: .42rem; letter-spacing: .15em; text-transform: uppercase;
   touch-action: none; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-#btn-boost.on { background: radial-gradient(circle, rgba(255,215,0,.4), rgba(255,215,0,.06) 70%); box-shadow: 0 0 30px rgba(255,215,0,.45); color: #fff; }
+#btn-boost { display: grid; place-items: center; padding: 0; transition: transform .2s ease, box-shadow .3s ease, background .3s ease; }
+#btn-boost.on { transform: scale(.92); background: radial-gradient(circle, rgba(255,215,0,.4), rgba(255,215,0,.06) 70%); box-shadow: 0 0 30px rgba(255,215,0,.45); color: #fff; }
 body.touch #ctrl-hint { display: none; }
 body.touch #cegg-micro { bottom: auto; top: 70px; right: 20px; width: 40px; height: 40px; }
 body.touch #cegg-dot { bottom: auto; top: 84px; right: 70px; }
@@ -637,7 +650,7 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
 <div id="touch-ui">
   <div class="joy" id="joy-l"><div class="knob"></div><div class="joy-lbl">Desplazar</div></div>
   <div class="joy" id="joy-r"><div class="knob"></div><div class="joy-lbl">Altura · Giro</div></div>
-  <button id="btn-boost">Acelerar</button>
+  <button id="btn-boost" aria-label="Acelerar" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 6l6 6-6 6M12 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div>
 
 <div id="top-bar">
@@ -707,6 +720,7 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
 </div>
 
 <div id="planet-name-tag"></div>
+<div id="p-sel-sub"></div>
 
 <div id="planet-panel" class="glass-panel">
   <div id="pp-hdr">
@@ -838,9 +852,20 @@ window._muGroup = muGroup;
 window._moveUniverseMode = false;
 
 const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 6000);
-const CAM0 = { pos: new THREE.Vector3(0, 210, 290), radius: 358, pitch: -0.627 };   // lejos y arriba: el sistema entero desde lo alto
+// Encuadre de la primera visión, según la pantalla:
+//  · PC / horizontal: ángulo bajo y cinematográfico (órbitas como elipses con profundidad), el sistema llena el ancho
+//  · celular / vertical: más cenital, así las órbitas se separan en lo alto de la pantalla y no se montan
+// pitch negativo = la cámara mira hacia abajo desde arriba del plano. ty: el blanco un poco bajo el Sol → el Sol queda algo sobre el centro.
+const CAM0 = (() => {
+  const asp = innerWidth / Math.max(1, innerHeight), T = Math.tan(26 * Math.PI / 180);
+  const vertical = asp < 1;
+  const pitch = vertical ? -1.0 : -0.5;
+  const radius = vertical ? 300 : Math.max(190, Math.min(330, 150 / (T * asp) + 45));
+  const ty = vertical ? -8 : -14;
+  return { pitch, radius, ty, pos: new THREE.Vector3(0, ty - radius * Math.sin(pitch), radius * Math.cos(pitch)) };
+})();
 camera.position.copy(CAM0.pos);
-camera.lookAt(0, 0, 0);
+camera.lookAt(0, CAM0.ty, 0);
 
 /* ════ v5 · LENTE GRAVITACIONAL (Sagitario A*) ════ */
 const LensShader = {
@@ -1944,6 +1969,19 @@ window.addEventListener('click', e => {
     const isDbl = (now - _lastClickTime < DBLCLICK_THRESHOLD) && _lastClickObj === obj;
     _lastClickTime = now; _lastClickObj  = obj;
 
+    // Celular: un toque elige (se ve qué planeta es), el segundo abre; doble toque rápido entra en órbita
+    if (IS_TOUCH && !isDbl && !_isOrbiting) {
+      if (ETQ.sel !== obj) { elegirTactil(obj); return; }
+      soltarSeleccion();
+      if (obj === coreMesh && !window._CEGG) document.getElementById('cegg-file').click();
+      else if (obj === coreMesh && window._CEGG) window.showSelfPanel();
+      else if (obj.userData.type === 'planet') window.openPP(obj.userData);
+      else if (obj.userData.type === 'aspect') window.showAspectPanel(obj.userData.arq.nombre);
+      else if (obj.userData.type === 'mu_star') window.showMuPanel();
+      return;
+    }
+    if (isDbl && IS_TOUCH) soltarSeleccion();
+
     if (isDbl) {
       if (obj.userData.type === 'planet' || obj.userData.type === 'aspect' || obj.userData.type === 'mu_star') {
          window.closePP(); document.getElementById('data-panel').classList.remove('visible'); enterOrbit(obj);
@@ -1966,6 +2004,7 @@ window.addEventListener('click', e => {
     }
   } else {
     _lastClickTime = now; _lastClickObj = null;
+    soltarSeleccion();
   }
 });
 
@@ -2119,7 +2158,7 @@ function releaseSwfDock() {
     camTarget.copy(wp);
     const diff = camera.position.clone().sub(camTarget);
     camRadius = Math.max(25, Math.min(480, diff.length()));
-    camPitch = Math.asin(THREE.MathUtils.clamp(diff.y / Math.max(camRadius, 0.001), -0.95, 0.95));
+    camPitch = Math.asin(THREE.MathUtils.clamp(-diff.y / Math.max(camRadius, 0.001), -0.95, 0.95));
     camYaw = Math.atan2(diff.x, diff.z);
   }
 
@@ -2140,13 +2179,13 @@ function returnToCenter() {
   _isFlyingTo = false;
   _flyTarget = null;
   _isTransitioning = false;
-  camTarget.set(0, 0, 0);
+  camTarget.set(0, CAM0.ty, 0);
   camYaw = 0;
   camPitch = CAM0.pitch;
   camRadius = CAM0.radius;
   if (window._CEGG) {
     camera.position.copy(CAM0.pos);
-    camera.lookAt(0, 0, 0);
+    camera.lookAt(0, CAM0.ty, 0);
     const e = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ');
     camYaw = e.y; camPitch = e.x;
   }
@@ -2217,7 +2256,7 @@ function clearAnchor() { try { sessionStorage.removeItem('cml_anchor'); } catch(
 ════════════════════════════════════ */
 const KEYS = { w:0, a:0, s:0, d:0, q:0, e:0, z:0, x:0, shift:0, space:0 };
 const CAM_SPEED = 24; const CAM_FAST  = 70; const YAW_SPEED = 1.2;
-let camYaw = 0; let camPitch = CAM0.pitch; let camRadius = CAM0.radius; let camTarget = new THREE.Vector3(0, 0, 0);   // parte lejos: todos los universos a la vista
+let camYaw = 0; let camPitch = CAM0.pitch; let camRadius = CAM0.radius; let camTarget = new THREE.Vector3(0, CAM0.ty, 0);   // parte lejos: todos los universos a la vista
 let isDrag = false; let wasDragged = false; let dragStart = { x: 0, y: 0 }; let prevMouse = { x: 0, y: 0 };
 
 document.addEventListener('keydown', ke => {
@@ -2311,7 +2350,7 @@ function updateCamera(dt) {
     const right = new THREE.Vector3(Math.cos(camYaw), 0, -Math.sin(camYaw));
     camTarget.y += aVer * sp;
     camTarget.addScaledVector(fwd, aFwd * sp); camTarget.addScaledVector(right, aStr * sp);
-    const tx = camTarget.x + camRadius * Math.sin(camYaw) * Math.cos(camPitch); const ty = camTarget.y + camRadius * Math.sin(camPitch); const tz = camTarget.z + camRadius * Math.cos(camYaw) * Math.cos(camPitch);
+    const tx = camTarget.x + camRadius * Math.sin(camYaw) * Math.cos(camPitch); const ty = camTarget.y - camRadius * Math.sin(camPitch); const tz = camTarget.z + camRadius * Math.cos(camYaw) * Math.cos(camPitch);
     camera.position.lerp(new THREE.Vector3(tx, ty, tz), damp(3.7, dt)); camera.lookAt(camTarget);
   }
 }
@@ -2547,10 +2586,99 @@ function actualizarEsferasLuz(dt) {
   });
 }
 
+/* ════ NOMBRES POR MIRADA + SELECCIÓN EN DOS TOQUES (celular) ════
+   · El planeta más cercano al centro de la vista muestra su nombre nítido; los dos siguientes, tenue. Nunca se tapan.
+   · Celular: un toque elige (brilla, nombre grande y una línea de qué es); otro toque abre su panel; doble toque rápido, órbita.
+   · Intro: al entrar, la cámara se acerca despacio desde lejos hasta el encuadre (cualquier gesto la detiene). */
+const ETQ = { pool: [], n: 0, sel: null };
+for (let i = 0; i < 3; i++) { const d = document.createElement('div'); d.className = 'p-etq'; document.body.appendChild(d); ETQ.pool.push(d); }
+const selSub = document.getElementById('p-sel-sub');
+const _etqV = new THREE.Vector3();
+function proyR(obj, dist) { return ((obj.userData.sz || 3) * 1.2) * (innerHeight / 2) / (Math.max(1, dist) * Math.tan(26 * Math.PI / 180)); }
+function etiquetasFrame() {
+  if ((++ETQ.n) % 3) return;                                          // cada 3 cuadros basta: economía
+  const quieto = _isOrbiting || _isTransitioning || _dockedSwfEntry || _diveAnim || document.getElementById('mapa2d')?.classList.contains('vis');
+  const W = innerWidth, H = innerHeight, cx = W / 2, cy = H / 2, R = Math.min(W, H) / 2;
+  const cand = [];
+  if (!quieto) planetMeshes.forEach((pm) => {
+    if (pm === hoveredPlanet || pm === ETQ.sel || !pm.visible) return;
+    pm.getWorldPosition(_etqV); const dist = camera.position.distanceTo(_etqV);
+    const v = _etqV.clone().project(camera); if (v.z > 1 || v.z < -1) return;
+    const x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H;
+    if (x < 20 || x > W - 20 || y < 50 || y > H - 20) return;
+    const d = Math.hypot(x - cx, y - cy) / R; if (d > 0.75) return;
+    cand.push({ pm, x, y, d, dist });
+  });
+  cand.sort((a, b) => a.d - b.d);
+  const elegidos = [];
+  for (const c of cand) {
+    if (elegidos.length >= 3) break;
+    const fs = Math.max(11, Math.min(20, 2600 / c.dist));
+    c.fs = fs; c.yy = c.y - proyR(c.pm, c.dist) - 6; c.w = c.pm.userData.name.length * fs * 0.78;
+    if (elegidos.some((e) => Math.abs(e.x - c.x) < (e.w + c.w) / 2 + 8 && Math.abs(e.yy - c.yy) < (e.fs + c.fs) * 0.8)) continue;
+    elegidos.push(c);
+  }
+  ETQ.pool.forEach((el, i) => {
+    const c = elegidos[i];
+    if (!c) { el.style.opacity = '0'; return; }
+    if (el._id !== c.pm.userData.id) { el._id = c.pm.userData.id; el.textContent = c.pm.userData.name; el.style.setProperty('--c', '#' + new THREE.Color(c.pm.userData.col).getHexString()); }
+    el.style.fontSize = c.fs.toFixed(1) + 'px';
+    el.style.transform = `translate(${c.x.toFixed(1)}px, ${c.yy.toFixed(1)}px) translate(-50%, -100%)`;
+    el.style.opacity = i === 0 ? '0.95' : '0.42';
+  });
+  // el elegido con un toque sigue a su planeta
+  if (ETQ.sel && !quieto) {
+    ETQ.sel.getWorldPosition(_etqV); const sc = worldToScreen(_etqV), off = (ETQ.sel.userData.sz || 4.5) * 18 + 15;
+    nameTag.style.left = sc.x + 'px'; nameTag.style.top = (sc.y + off) + 'px';
+    selSub.style.left = sc.x + 'px'; selSub.style.top = (sc.y + off + 40) + 'px';
+  } else if (ETQ.sel && quieto) soltarSeleccion();
+}
+function elegirTactil(obj) {
+  ETQ.sel = obj; hoveredPlanet = obj;
+  const ud = obj.userData;
+  nameTag.textContent = ud.name || 'Sol de Voluntad';
+  nameTag.style.color = obj === coreMesh ? '#cc44ff' : ud.type === 'mu_star' ? '#ffd700' : '#' + new THREE.Color(ud.col || 0xffffff).getHexString();
+  nameTag.classList.add('vis'); nameTag.classList.remove('hide'); clearTimeout(nameTagTimer);
+  // sin texto extra: solo el nombre y un pulso que invita al segundo toque
+  selSub.innerHTML = '<span class="pulso-toque"></span>'; selSub.classList.add('vis');
+  etiquetasFrame(); ETQ.n = 0; etiquetasFrame();
+  if (navigator.vibrate) navigator.vibrate(8);
+}
+function soltarSeleccion() {
+  if (!ETQ.sel) return;
+  if (hoveredPlanet === ETQ.sel) hoveredPlanet = null;
+  ETQ.sel = null; selSub.classList.remove('vis');
+  nameTag.classList.remove('vis'); nameTag.classList.add('hide');
+}
+window._soltarSeleccion = soltarSeleccion;
+
+// Intro: acercamiento lento hasta el encuadre (no en modo .cegg libre ni con movimiento reducido)
+const INTRO = { on: !matchMedia('(prefers-reduced-motion: reduce)').matches, t: 0, dur: 6.5,
+  r0: CAM0.radius * 1.9, r1: CAM0.radius, y0: -0.85, p0: CAM0.pitch - 0.28, p1: CAM0.pitch };
+if (INTRO.on) {
+  camRadius = INTRO.r0; camYaw = INTRO.y0; camPitch = INTRO.p0;
+  camera.position.set(INTRO.r0 * Math.sin(INTRO.y0) * Math.cos(INTRO.p0), CAM0.ty - INTRO.r0 * Math.sin(INTRO.p0), INTRO.r0 * Math.cos(INTRO.y0) * Math.cos(INTRO.p0));
+  camera.lookAt(0, CAM0.ty, 0);
+  const cortar = () => { INTRO.on = false; };
+  ['mousedown', 'wheel', 'touchstart', 'keydown'].forEach((ev) => addEventListener(ev, cortar, { once: true, passive: true }));
+}
+function introFrame(dt) {
+  if (!INTRO.on) return;
+  if (window._CEGG || _isOrbiting || _isTransitioning || _dockedSwfEntry) { INTRO.on = false; return; }
+  INTRO.t = Math.min(1, INTRO.t + dt / INTRO.dur);
+  const k = 1 - Math.pow(1 - INTRO.t, 3);
+  camRadius = INTRO.r0 + (INTRO.r1 - INTRO.r0) * k;
+  camYaw = INTRO.y0 * (1 - k);
+  camPitch = INTRO.p0 + (INTRO.p1 - INTRO.p0) * k;
+  if (INTRO.t >= 1) INTRO.on = false;
+}
+
 (function animate() {
   requestAnimationFrame(animate); const dt = Math.min(clock.getDelta(), 0.05); const t = clock.getElapsedTime();
 
+  introFrame(dt);
   updateCamera(dt);
+  etiquetasFrame();
   if (!_isOrbiting && !_dockedSwfEntry && !_diveAnim) {
     camera.position.x += Math.sin(t * 0.04) * 0.008;
     camera.position.y += Math.sin(t * 0.05) * 0.006;
@@ -2792,7 +2920,7 @@ if (IS_TOUCH) {
   const shape = v => { const a = Math.abs(v); return a < DEAD ? 0 : Math.sign(v) * Math.pow((a - DEAD) / (1 - DEAD), 1.5); };
 
   function makeJoy(el, onMove) {
-    const knob = el.querySelector('.knob'); let id = null, cx = 0, cy = 0; const R = 50;
+    const knob = el.querySelector('.knob'); let id = null, cx = 0, cy = 0; const R = 32;
     el.addEventListener('touchstart', e => {
       e.preventDefault(); e.stopPropagation();
       if (id !== null) return;
@@ -2816,11 +2944,12 @@ if (IS_TOUCH) {
   makeJoy(document.getElementById('joy-r'), (x, y) => { TA.yaw = x; TA.vert = y; });
 
   const boost = document.getElementById('btn-boost');
-  const bOn  = e => { e.preventDefault(); e.stopPropagation(); TA.boost = 1; boost.classList.add('on'); if (navigator.vibrate) navigator.vibrate(12); };
-  const bOff = e => { e.preventDefault(); TA.boost = 0; boost.classList.remove('on'); };
-  boost.addEventListener('touchstart', bOn, { passive: false });
-  boost.addEventListener('touchend', bOff, { passive: false });
-  boost.addEventListener('touchcancel', bOff, { passive: false });
+  // un toque lo deja encendido (queda hundido y brillando); otro toque lo apaga — así los dos pulgares quedan libres
+  boost.addEventListener('touchstart', e => {
+    e.preventDefault(); e.stopPropagation();
+    TA.boost = TA.boost ? 0 : 1; boost.classList.toggle('on', !!TA.boost); boost.setAttribute('aria-pressed', TA.boost ? 'true' : 'false');
+    if (navigator.vibrate) navigator.vibrate(TA.boost ? 14 : 6);
+  }, { passive: false });
 
   const cv = renderer.domElement; let lookId = null, lx = 0, ly = 0, pinchD = 0;
   cv.addEventListener('touchstart', e => {
