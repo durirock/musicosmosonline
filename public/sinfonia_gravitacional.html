@@ -4663,6 +4663,21 @@
 
         /** Construye el universo desde datos del CEGG */
         function buildUniverseFromCEGG(cegg) {
+            // ── PENROSE ── si el huevo trae como completada una tarea cuyo planeta sigue en órbita
+            // (el aviso TASK_COMPLETE no llegó por socket: KP en la nube, otro PC, Google Tasks),
+            // ese planeta igual hace su caída antes de reconstruir el universo
+            var _hechas = {};
+            Object.keys(cegg.perfiles_usuarios || {}).forEach(function(u) {
+                ((cegg.perfiles_usuarios[u].datos_cualitativos || {}).tareas_detalladas || []).forEach(function(t) {
+                    if (t && t.completed && t.id != null) _hechas[t.id] = 1;
+                });
+            });
+            allPlanets.forEach(function(p) {
+                if (p.userData.task_id != null && _hechas[p.userData.task_id] && p.parent) {
+                    if (p === selectedPlanet) deselectPlanet();
+                    penroseLanzar(p);
+                }
+            });
             clearExistingTrails();
             stars.forEach(s => scene.remove(s));
             stars = [];
@@ -4967,7 +4982,7 @@
             const d = planet.userData;
             const star = d.starRef;
             planet.getWorldPosition(_pnV);
-            if (d.trail) { scene.remove(d.trail.line); }
+            if (d.trail) { scene.remove(d.trail.line); d.trail.line.geometry.dispose(); d.trail.line.material.dispose(); d.trail = null; }
             if (planet.parent) planet.parent.remove(planet);
             planet.position.copy(_pnV);
             scene.add(planet);
@@ -5181,11 +5196,15 @@
         }
 
         function _openWS(url, source, onFail) {
+            // onFail se llama UNA vez si el socket no llega a abrir (error rápido, cierre o timeout):
+            // antes, un error inmediato del relay dejaba sin probar KP local y sin reintento
+            var abierto = false, fallado = false;
+            function fallar() { if (abierto || fallado) return; fallado = true; if (onFail) onFail(); }
             try {
                 var sock = new WebSocket(url);
-                var timeout = setTimeout(function() { sock.close(); if(onFail) onFail(); }, 4500);
+                var timeout = setTimeout(function() { try { sock.close(); } catch(_) {} fallar(); }, 4500);
                 sock.onopen = function() {
-                    clearTimeout(timeout);
+                    clearTimeout(timeout); abierto = true;
                     wsKP = sock; wsSource = source;
                     _setWSStatus(true, source);
                 };
@@ -5195,9 +5214,10 @@
                 sock.onclose = function() {
                     clearTimeout(timeout);
                     if (wsKP === sock) { wsKP = null; _setWSStatus(false, null); _scheduleWSReconnect(); }
+                    else fallar();
                 };
-                sock.onerror = function() { clearTimeout(timeout); sock.close(); };
-            } catch(e) { if(onFail) onFail(); }
+                sock.onerror = function() { clearTimeout(timeout); try { sock.close(); } catch(_) {} fallar(); };
+            } catch(e) { fallar(); }
         }
 
         function _scheduleWSReconnect() {
@@ -5207,8 +5227,9 @@
 
         function connectKPWS() {
             if (wsKP && wsKP.readyState <= 1) return;
-            _openWS('wss://musicosmosonline.com', 'relay', function() {
-                _openWS('ws://localhost:8765', 'local', function() {
+            // primero KP del PC (es el que manda TASK_COMPLETE al instante), luego el relay
+            _openWS('ws://localhost:8765', 'local', function() {
+                _openWS('wss://musicosmosonline.com', 'relay', function() {
                     _scheduleWSReconnect();
                 });
             });
