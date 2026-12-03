@@ -35,6 +35,11 @@ service cloud.firestore {
       }
     }
 
+    // ── Musicosmos · el cosmos ordenado en el Constelador (coordenadas, mensajes, nebulosas, órbitas; el audio no sube) ──
+    match /musicosmos_cosmos/{id} {          // es de la misma persona: todos sus aspectos lo ven y lo ordenan
+      allow read, write: if dentro();
+    }
+
     match /botica/{doc} {                     // premios de la Botica: compartidos entre aspectos
       allow read, write: if dentro();
     }
