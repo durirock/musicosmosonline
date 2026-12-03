@@ -111,6 +111,13 @@ h3 { font-size: 15px; color: var(--tenue); text-transform: uppercase; letter-spa
 .cab-cifras { display: flex; gap: 12px; color: var(--tenue); font-size: 13px; font-variant-numeric: tabular-nums; }
 .red { width: 8px; height: 8px; border-radius: 50%; background: var(--logro); display: inline-block; }
 .red.fuera { background: var(--tension); }
+.red.espera { animation: espera 1.4s ease-in-out infinite; }
+@keyframes espera { 50% { opacity: .35; } }
+#resp-pildora { position: fixed; z-index: 60; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 64px);
+  display: flex; align-items: center; max-width: calc(100vw - 24px); background: var(--capa); border: 1px solid var(--tension);
+  border-radius: 999px; box-shadow: 0 6px 22px rgba(0,0,0,.35); }
+#resp-pildora .resp-b { background: none; border: 0; color: var(--tension); font: inherit; font-size: 13px; padding: 9px 14px; cursor: pointer; }
+#resp-pildora .resp-x { background: none; border: 0; color: var(--tenue); font-size: 18px; padding: 6px 12px 6px 2px; cursor: pointer; }
 
 /* ── paneles ── */
 main { max-width: 620px; margin: 0 auto; padding: 16px; }

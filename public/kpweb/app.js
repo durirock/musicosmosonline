@@ -271,7 +271,7 @@
     auth = firebase.auth(); db = firebase.firestore(); FV = firebase.firestore.FieldValue;
     // En celulares y redes con proxy el canal en vivo a veces se queda mudo: que detecte solo si debe usar long-polling
     try { db.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) { }
-    db.enablePersistence({ synchronizeTabs: true }).catch(() => { });
+    db.enablePersistence({ synchronizeTabs: true }).catch((e) => { st.sinPersistencia = (e && e.code) || true; });
     // La sesión de Firebase se comparte con kpmovil (mismo dominio). Al abrir la app no se entra sola:
     // se pregunta "Continuar como X" o "Entrar con otro aspecto". Tras escribir correo y clave, se entra directo.
     let primera = true;
@@ -383,7 +383,7 @@
       pintarCabecera(); pintarSer(); pintarSalas(); pintarChat(); pintarAhora(); pintarBanco(); pintarBotica(); guardarHuevoLuego();
     });
     oir(refYo().collection('tareas'), (s) => {
-      st.tareas = {}; s.docs.forEach((d) => { const t = d.data(); if (!t._borrada) st.tareas[d.id] = Object.assign({ id: d.id }, t); });
+      st.desdeCopia = false; st.tareas = {}; s.docs.forEach((d) => { const t = d.data(); if (!t._borrada) st.tareas[d.id] = Object.assign({ id: d.id }, t); });
       pintarCampo(); pintarAhora(); pintarSer(); guardarHuevoLuego(); red();
       if (timer) pintarTimer();
       ordenesDeInicio();
@@ -410,15 +410,42 @@
     reanudarTimer();
     reanudarZazen();
     pintarAjustes();
+    Respaldo.iniciar({ aspecto: asp, dar: huevo, avisar, alCambiar: red, sinPersistencia: () => !!st.sinPersistencia }).then(() => { if (!navigator.onLine) { Respaldo.pendiente(true); copiaSiVacio(); } else subirPendiente(); });
+  }
+
+  // Arrancar sin señal y sin caché de Firestore: se muestra la copia local en vez de una app vacía (solo lectura de lo ya guardado)
+  function copiaSiVacio() {
+    setTimeout(async () => {
+      if (!yo || Object.keys(st.tareas).length) return;
+      const h = await Respaldo.leerLocal(yo); if (!h || !h.tareas || !h.tareas.length) return;
+      h.tareas.forEach((t) => { if (t && t.id) st.tareas[t.id] = t; });
+      if (!st.aspectos[yo]) { const m = h.metricas || {}; st.aspectos[yo] = { pv: m.pv_total || 0, pv_canjeables: m.pv_canjeables || 0, mu: m.mu || 0 }; }
+      st.desdeCopia = true;
+      try { pintarCabecera(); pintarAhora(); pintarCampo(); pintarSer(); } catch (e) { console.warn('[KP] copia', e.message); }
+      avisar('Sin señal · mostrando tu copia local', 4500);
+    }, 2500);
   }
 
   function red() {
     const on = navigator.onLine;
+    const espera = on && !!(window.Respaldo && Respaldo.estado().pendiente);
     $('#c-red').classList.toggle('fuera', !on);
-    $('#c-red').title = on ? 'en línea' : 'sin señal · se sube al volver';
+    $('#c-red').classList.toggle('espera', espera);
+    $('#c-red').title = on ? (espera ? 'subiendo lo guardado sin señal' : 'en línea') : 'sin señal · se guarda aquí y se sube al volver';
   }
-  addEventListener('online', () => { red(); encenderEneagramas(); avisar('De vuelta en línea · sincronizando'); });
-  addEventListener('offline', () => { red(); st.nubeViva = false; encenderEneagramas(); avisar('Sin señal · todo se guarda y se sube al volver'); });
+  // Sin señal todo queda en cola (Firestore) y en la copia local; al volver se confirma cuando ya llegó a la nube
+  let huboSinSenal = !navigator.onLine;
+  function subirPendiente() {
+    if (!db || !huboSinSenal) return;
+    Respaldo.pendiente(true);
+    db.waitForPendingWrites().then(() => {
+      huboSinSenal = false; Respaldo.pendiente(false);
+      avisar('Todo lo guardado sin señal ya está en la nube');
+      if (yo) guardarHuevoLuego();
+    }).catch(() => { });
+  }
+  addEventListener('online', () => { red(); encenderEneagramas(); avisar('De vuelta en línea · subiendo lo guardado'); subirPendiente(); Respaldo.pintar(); });
+  addEventListener('offline', () => { huboSinSenal = true; Respaldo.pendiente(true); red(); st.nubeViva = false; encenderEneagramas(); avisar('Sin señal · todo se guarda aquí y se sube al volver'); Respaldo.pintar(); });
 
   // ══ navegación ═══════════════════════════════════════════════════
   function irA(panel) {
@@ -2222,6 +2249,7 @@
     huevoT = setTimeout(() => {
       let h = huevo();
       if (JSON.stringify(h).length > 900000) h = Object.assign(h, { tareas: h.tareas.filter((t) => !t.completed) });
+      if (!st.desdeCopia) Respaldo.guardar(h);          // copia local primero: carpeta + interna, con o sin señal
       db.collection('huevos').doc(yo).set(Object.assign(h, { _mod: ahoraMs() })).catch((e) => console.warn('[KP] huevo', e.message));
     }, 3000);
   }
