@@ -2981,7 +2981,46 @@
                 fadeMultiplier = Math.max(0, Math.min(1, fadeMultiplier));
             }
             
-            playlistAudio.volume = userPlaylistVolume * fadeMultiplier;
+            playlistAudio.volume = userPlaylistVolume * fadeMultiplier * (1 - 0.95 * cederRadio());
+        }
+
+        // ── La radio cede el paso ─────────────────────────────────────────
+        // Escucha lo que de verdad llega a tus oídos desde las fuentes del espacio (púlsares, soles MP3,
+        // Kairós, loops soltados): se mide la señal ya atenuada por la distancia. Si algo suena cerca,
+        // la radio de fondo se apaga despacio y le da paso; al alejarte vuelve sola, aún más despacio.
+        // El sintetizador (tu galaxia y las de otros) no cuenta: tocar encima de la radio sigue permitido.
+        const CEDER = { nivel: 0, t: 0, escaneo: 0, oidos: new Map(), buf: null };
+        function cederRadio() {
+            try {
+                const ahora = performance.now();
+                if (typeof audioListener === 'undefined' || !audioListener || typeof scene === 'undefined') return CEDER.nivel;
+                const ctx = audioListener.context;
+                if (ahora - CEDER.escaneo > 1500) {            // buscar fuentes nuevas, sin apuro
+                    CEDER.escaneo = ahora;
+                    const sinte = new Set();
+                    if (typeof galaxies !== 'undefined') for (const k in galaxies) { const g = galaxies[k]; if (g && g.positionalAudio) sinte.add(g.positionalAudio); }
+                    const vivos = new Set();
+                    scene.traverse(o => {
+                        if (!o.panner || !o.gain || sinte.has(o)) return;
+                        vivos.add(o);
+                        if (!CEDER.oidos.has(o)) { const an = ctx.createAnalyser(); an.fftSize = 512; try { o.gain.connect(an); CEDER.oidos.set(o, an); } catch (e) {} }
+                    });
+                    for (const [o, an] of CEDER.oidos) if (!vivos.has(o)) { try { o.gain.disconnect(an); } catch (e) {} CEDER.oidos.delete(o); }
+                }
+                const dt = Math.min(0.1, (ahora - (CEDER.t || ahora)) / 1000); CEDER.t = ahora;
+                let maxDb = -120;
+                if (!CEDER.buf) CEDER.buf = new Float32Array(512);
+                for (const an of CEDER.oidos.values()) {
+                    an.getFloatTimeDomainData(CEDER.buf);
+                    let sum = 0; for (let i = 0; i < CEDER.buf.length; i++) sum += CEDER.buf[i] * CEDER.buf[i];
+                    const db = 10 * Math.log10(sum / CEDER.buf.length + 1e-12);
+                    if (db > maxDb) maxDb = db;
+                }
+                const meta = Math.max(0, Math.min(1, (maxDb + 46) / 16));      // -46 dB: nada · -30 dB: cede del todo
+                const tau = meta > CEDER.nivel ? 0.9 : 3.2;                     // se va en ~1 s, vuelve en ~3 s
+                CEDER.nivel += (meta - CEDER.nivel) * (1 - Math.exp(-dt / tau));
+            } catch (e) { }
+            return CEDER.nivel;
         }
 
         // La función initAudioControls ya no es necesaria, su lógica está integrada arriba.
@@ -5238,6 +5277,7 @@
             
             avatarObject = new THREE.Mesh(geometry, material);
             avatarObject.position.set(0, 0, 0);
+            avatarObject.scale.setScalar(0.5);   // más pequeño: el cosmos manda, el avatar acompaña
             
             // No necesitamos rotar la esfera en el eje X como hacíamos con el cono
             // ya que una esfera es simétrica en todos los ejes
@@ -6177,11 +6217,24 @@
         // CORRECCIÓN EN LA FUNCIÓN ANIMATE PARA ASEGURAR UNA ANIMACIÓN FLUIDA
         // REEMPLAZAR TU FUNCIÓN ANIMATE ACTUAL POR ESTA VERSIÓN COMPLETA
         // -------------------------------------------------------------------
+        const SALIDA = { antes: false, on: false, t: 0, dur: 1.6, pos: new THREE.Vector3(), quat: new THREE.Quaternion(), qFin: new THREE.Quaternion() };
+        const INERCIA = { vel: new THREE.Vector3(), meta: new THREE.Vector3(), yaw: 0, arranque: 0.14, frenado: 0.5 };
         // REEMPLAZA TU animate ENTERA CON ESTA VERSIÓN
         function animate() {
             requestAnimationFrame(animate);
             const deltaTime = clock.getDelta();
             const time = clock.elapsedTime; // <--- ¡AÑADE ESTA LÍNEA!
+
+            // Salida de órbita (teclado, doble toque, joypad, celular): se sigue camino hacia donde
+            // ya miraba la cámara, y la cámara se desliza a su lugar en vez de saltar.
+            if (SALIDA.antes && !isOrbitingNebula) {
+                const e = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ');
+                yawAngle = e.y; pitchAngle = Math.max(-1.2, Math.min(1.2, e.x));
+                if (avatarObject) avatarObject.rotation.y = yawAngle;
+                SALIDA.pos.copy(camera.position); SALIDA.quat.copy(camera.quaternion); SALIDA.t = 0; SALIDA.on = true;
+                INERCIA.vel.set(0, 0, 0); INERCIA.yaw = 0;
+            }
+            SALIDA.antes = isOrbitingNebula;
 
             // El cálculo de velocidad y dirección se queda como lo tienes
             const speed = 0.2;
@@ -6304,19 +6357,37 @@
         const frontVector = direction.clone().normalize().multiplyScalar(adjustedSpeed);
         const rightVector = new THREE.Vector3(frontVector.z, 0, -frontVector.x);
 
-        if (moveForward) avatarObject.position.add(frontVector);
-        if (moveBackward) avatarObject.position.sub(frontVector);
-        if (moveLeft) avatarObject.position.sub(rightVector);
-        if (moveRight) avatarObject.position.add(rightVector);
-        if (moveUp) avatarObject.position.y += adjustedSpeed;
-        if (moveDown) avatarObject.position.y -= adjustedSpeed;
+        // Inercia: el movimiento arranca suave y, al soltar, se desliza un poco antes de detenerse
+        const meta = INERCIA.meta.set(0, 0, 0);
+        if (moveForward) meta.add(frontVector);
+        if (moveBackward) meta.sub(frontVector);
+        if (moveLeft) meta.sub(rightVector);
+        if (moveRight) meta.add(rightVector);
+        if (moveUp) meta.y += adjustedSpeed;
+        if (moveDown) meta.y -= adjustedSpeed;
+        const acelera = meta.lengthSq() >= INERCIA.vel.lengthSq();
+        INERCIA.vel.lerp(meta, 1 - Math.exp(-deltaTime / (acelera ? INERCIA.arranque : INERCIA.frenado)));
+        if (INERCIA.vel.lengthSq() < 1e-7) INERCIA.vel.set(0, 0, 0);
+        avatarObject.position.add(INERCIA.vel);
 
-        // En vuelo libre, Q y E rotan el yawAngle del avatar
-        if (rotateCameraLeft) { yawAngle -= cameraRotationSpeed; }
-        if (rotateCameraRight) { yawAngle += cameraRotationSpeed; }
+        // En vuelo libre, Q y E (y el joypad de giro) rotan el yawAngle del avatar, también con inercia
+        const giroMeta = (rotateCameraRight ? cameraRotationSpeed : 0) - (rotateCameraLeft ? cameraRotationSpeed : 0);
+        INERCIA.yaw += (giroMeta - INERCIA.yaw) * (1 - Math.exp(-deltaTime / (Math.abs(giroMeta) >= Math.abs(INERCIA.yaw) ? INERCIA.arranque : INERCIA.frenado)));
+        if (Math.abs(INERCIA.yaw) < 1e-5) INERCIA.yaw = 0;
+        yawAngle += INERCIA.yaw;
 
         // La cámara sigue al avatar normalmente
         updateCameraPosition();
+
+        // ...salvo justo después de dejar una órbita: se desliza desde donde estaba
+        if (SALIDA.on) {
+            SALIDA.t = Math.min(1, SALIDA.t + deltaTime / SALIDA.dur);
+            const k = SALIDA.t * SALIDA.t * (3 - 2 * SALIDA.t);
+            SALIDA.qFin.copy(camera.quaternion);
+            camera.position.lerpVectors(SALIDA.pos, camera.position, k);
+            camera.quaternion.copy(SALIDA.quat).slerp(SALIDA.qFin, k);
+            if (SALIDA.t >= 1) SALIDA.on = false;
+        }
 
         // Asegúrate de que el efecto de hipersalto esté activo si corresponde en vuelo libre
         if (hyperspaceEffect) {
@@ -8815,7 +8886,7 @@ MAPEO MÚSICA → MOVIMIENTO
     staticHold: 3.0,      // s que permanecen intactos
     staticFadeDur: 2.5,   // s que tardan en disolverse
     // Vuelo automático (crucero): avanza solo para tocar con todo el teclado
-    autoStart: true,      // preferencia guardada: iniciar en crucero rumbo al sol Tagua Tagua (ver GUIDE)
+    autoStart: true,      // preferencia guardada: iniciar en crucero por el plano, hacia el lado del sol Tagua Tagua (ver GUIDE)
     autoOn: true,         // estado de esta sesión (arranca = autoStart)
     autoSpeed: 20,        // u/s de crucero
     autoOrganic: true,    // true = la velocidad respira (sube y baja lento)
@@ -9241,7 +9312,7 @@ MAPEO MÚSICA → MOVIMIENTO
   // Tagua Tagua y se dirige a él, con la cámara detrás del avatar inclinada
   // para dejarlo a la vista. Se suelta en cuanto tomas el control (teclado,
   // clic/toque en el lienzo, joypad, notas MIDI, órbita) o al llegar.
-  const GUIDE = { on: CFG.autoOn, yawTau: 2.6, pitchTau: 1.8, frame: 0.55, arrive: 240,
+  const GUIDE = { on: true, yawTau: 2.6, pitchTau: 1.8, frame: 0.55, arrive: 240,
                   stopH: 120,     // distancia horizontal a la que ya debe ir a la altura del sol
                   maxSlope: 0.55, // pendiente máxima de ascenso (≈29°), solo hacia el final
                   h0: null, y0: 0 };
@@ -9285,31 +9356,25 @@ MAPEO MÚSICA → MOVIMIENTO
     orbitAngle = Math.atan2(d.z, d.x);
   }
   const ease = u => u * u * u * (u * (u * 6 - 15) + 10);   // rasante al comienzo, se eleva hacia el final
+  // Inicio: el crucero arranca en el plano (como antes), orientado hacia el lado del sol Radio Tagua Tagua
+  // pero sin apuntarle de lleno (pasa a su costado), sin subir, sin girar solo y sin entrar en órbita.
+  // La cámara parte más alejada y alzada lo justo para que el púlsar se vea a lo lejos e invite a ir.
+  const RUMBO_DESVIO = 0.32;            // rad (~18°): va hacia allá, no directo
   function guideTick(dt) {
     if (!GUIDE.on) return;
     if (typeof avatarObject === 'undefined' || !avatarObject) return;
-    if ((typeof isOrbitingNebula !== 'undefined' && isOrbitingNebula) || ((typeof isDragging !== 'undefined') && isDragging)
-        || isPlaying() || padTouched() || !CFG.autoOn) { releaseGuide(); return; }
     const T = taguaPos(); if (!T) return;
+    GUIDE.on = false;                   // una sola vez
+    if (typeof isOrbitingNebula !== 'undefined' && isOrbitingNebula) return;
     const P0 = avatarObject.position;
-    const dx = T.x - P0.x, dy = T.y - P0.y, dz = T.z - P0.z;
-    const horiz = Math.hypot(dx, dz), dist = Math.hypot(horiz, dy);
-    if (GUIDE.h0 === null) { GUIDE.h0 = Math.max(horiz, GUIDE.stopH + 1); GUIDE.y0 = P0.y; }
-    if (dist < GUIDE.arrive) { releaseGuide(); orbitTagua(); return; }   // llegó sin interferencia: órbita (C)
-    // Rumbo: giro lento hacia el sol (avance = -hs·(sin, cos) de yawAngle)
+    const dx = T.x - P0.x, dy = T.y - P0.y, dz = T.z - P0.z, horiz = Math.hypot(dx, dz);
     const hs = currentViewMode === 'thirdPerson' ? -1 : 1;
-    const yawT = Math.atan2(-hs * dx, -hs * dz);
-    yawAngle += angDiff(yawT, yawAngle) * (1 - Math.exp(-dt / GUIDE.yawTau));
-    avatarObject.rotation.y = yawAngle;
-    // Altura: pegado al plano al partir, asciende suave a medida que se acerca
-    const u = clamp((GUIDE.h0 - horiz) / (GUIDE.h0 - GUIDE.stopH), 0, 1);
-    const yDes = GUIDE.y0 + (T.y - GUIDE.y0) * ease(u);
-    const vMax = GUIDE.maxSlope * Math.max(AUTO.cur, 1);
-    avatarObject.position.y += clamp((yDes - P0.y) * 0.8, -vMax, vMax) * dt;
-    // Cámara detrás del avatar, alzando la vista para dejar ver el sol
+    if (CFG.autoOn) { yawAngle = Math.atan2(-hs * dx, -hs * dz) + RUMBO_DESVIO; avatarObject.rotation.y = yawAngle; }
+    if (currentViewMode === 'thirdPerson') { cameraOffset.z = Math.max(cameraOffset.z, 46); cameraOffset.y = cameraOffset.z * 0.5; }
     const elev = Math.atan2(dy, Math.max(horiz, 1));
-    if (currentViewMode === 'thirdPerson') pitchAngle = smooth(pitchAngle, pitchForView(elev * GUIDE.frame), GUIDE.pitchTau, dt);
-    else if (currentViewMode === 'firstPerson') pitchAngle = smooth(pitchAngle, elev, GUIDE.pitchTau, dt);
+    if (currentViewMode === 'thirdPerson') pitchAngle = pitchForView(elev * 0.45);
+    else if (currentViewMode === 'firstPerson') pitchAngle = elev * 0.6;
+    if (typeof updateCameraPosition === 'function') updateCameraPosition();
   }
   // Tomar el control a mano suelta el rumbo guiado
   window.addEventListener('keydown', e => {
