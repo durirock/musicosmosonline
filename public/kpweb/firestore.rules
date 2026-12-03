@@ -126,6 +126,16 @@ service cloud.firestore {
         && d.mensaje is string && d.mensaje.size() > 0 && d.mensaje.size() <= max
         && d.fecha == request.time && d.oculto == false;
     }
+    // ── Bitácora de la Comunidad (chamalnquimyst.com/comunidad): todos leen, solo una cuenta de KP escribe y borra ──
+    match /comunidad_bitacora/{id} {
+      allow read: if true;
+      allow create: if dentro() && request.resource.data.autor == yo()
+        && request.resource.data.titulo is string && request.resource.data.titulo.size() > 0 && request.resource.data.titulo.size() <= 120
+        && request.resource.data.texto is string && request.resource.data.texto.size() > 0 && request.resource.data.texto.size() <= 8000
+        && request.resource.data.etiquetas is list && request.resource.data.etiquetas.size() <= 6
+        && request.resource.data.fecha == request.time;
+      allow delete: if dentro();
+    }
     match /libro_visitas/{id} {
       allow read: if true;
       allow create: if huellaValida(request.resource.data, 1200);
