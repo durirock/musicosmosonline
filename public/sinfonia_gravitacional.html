@@ -4903,11 +4903,8 @@
         function removePlanet(task_id) {
             allPlanets = allPlanets.filter(function(planet) {
                 if (planet.userData.task_id === task_id) {
-                    explodePlanet(planet);
-                    planet.visible = false;
-                    setTimeout(function() {
-                        planet.parent && planet.parent.remove(planet);
-                    }, 950);
+                    if (planet === selectedPlanet) deselectPlanet();
+                    penroseLanzar(planet);   // ── PENROSE ── (antes: explodePlanet)
                     planet.userData.starRef && (planet.userData.starRef.userData.planets =
                         planet.userData.starRef.userData.planets.filter(function(p) { return p !== planet; })
                     );
@@ -4915,6 +4912,205 @@
                 }
                 return true;
             });
+        }
+
+        // ═══════════════════════════════════════════════════════════════════
+        // ── PENROSE ── Al completarse un pendiente, el planeta se suelta de su Sol, cae en espiral
+        //    por el embudo arrastrado por el giro del agujero (Kerr: dentro de la ergosfera nada puede
+        //    quedarse quieto) y en la ergosfera se parte en dos:
+        //    · A, con energía negativa, cruza el horizonte: el agujero CEDE un poco de su giro (se frena);
+        //    · B sale eyectado en sentido del giro, más energético que el planeta entero, y se pierde.
+        // ═══════════════════════════════════════════════════════════════════
+        const PENROSE = { list: [], spinDip: 0 };
+        const R_ERGO = BH_R * 2.2;
+        const _pnV = new THREE.Vector3(), _pnW = new THREE.Vector3();
+
+        function penroseBH() { return blackHoleMesh ? blackHoleMesh.position : _pnW.set(0, 0, 0); }
+
+        function penroseTrail(colorThree, n) {
+            const pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+            geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+            geo.setDrawRange(0, 0);
+            const line = new THREE.Line(geo, new THREE.LineBasicMaterial({
+                vertexColors: true, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false }));
+            line.frustumCulled = false;
+            scene.add(line);
+            return { line, n, count: 0, base: colorThree.clone() };
+        }
+        function penroseTrailPush(tr, p, colorThree) {
+            const a = tr.line.geometry.attributes.position.array, c = tr.line.geometry.attributes.color.array;
+            a.copyWithin(3, 0, (tr.n - 1) * 3); c.copyWithin(3, 0, (tr.n - 1) * 3);
+            a[0] = p.x; a[1] = p.y; a[2] = p.z;
+            c[0] = colorThree.r; c[1] = colorThree.g; c[2] = colorThree.b;
+            for (let i = 1; i < tr.n; i++) { c[i*3] *= 0.985; c[i*3+1] *= 0.985; c[i*3+2] *= 0.985; }
+            tr.count = Math.min(tr.n, tr.count + 1);
+            tr.line.geometry.setDrawRange(0, tr.count);
+            tr.line.geometry.attributes.position.needsUpdate = true;
+            tr.line.geometry.attributes.color.needsUpdate = true;
+        }
+        function penroseDispose(o) {
+            if (!o) return;
+            scene.remove(o);
+            o.traverse && o.traverse(x => { x.geometry && x.geometry.dispose(); x.material && x.material.dispose && x.material.dispose(); });
+        }
+        function penroseGlow(colorThree, size) {
+            const s = new THREE.Sprite(new THREE.SpriteMaterial({
+                map: createGlowTexture('#' + colorThree.getHexString()), color: 0xffffff,
+                transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+            s.scale.set(size, size, 1);
+            return s;
+        }
+
+        function penroseLanzar(planet) {
+            const d = planet.userData;
+            const star = d.starRef;
+            planet.getWorldPosition(_pnV);
+            if (d.trail) { scene.remove(d.trail.line); }
+            if (planet.parent) planet.parent.remove(planet);
+            planet.position.copy(_pnV);
+            scene.add(planet);
+            const color = planet.material.color.clone();
+            const glow = penroseGlow(color, 0.55);
+            planet.add(glow);
+
+            // el Sol suelta su planeta: un tirón de luz
+            if (star && star.material) {
+                star.material.emissiveIntensity = STAR_BRIGHTNESS * 4;
+                setTimeout(() => { if (star.material) star.material.emissiveIntensity = STAR_BRIGHTNESS; }, 380);
+            }
+
+            const C = penroseBH();
+            const dx = _pnV.x - C.x, dz = _pnV.z - C.z;
+            const r0 = Math.max(R_ERGO + 0.5, Math.hypot(dx, dz));
+            PENROSE.list.push({
+                fase: 'caida', t: 0, planet, glow, color,
+                r0, a0: Math.atan2(dz, dx), y0: _pnV.y,
+                T: Math.min(6.5, 2.6 + r0 * 0.09),               // más lejos, más larga la caída
+                vueltas: 0.55 + Math.min(1.6, r0 / 26),           // vueltas de la espiral (co-rotante)
+                trail: penroseTrail(color, 90), acc: 0
+            });
+        }
+
+        // Altura de la caída: el embudo en r, fundiéndose con el ecuador del agujero al acercarse
+        function penroseY(r, y0, u) {
+            const C = penroseBH();
+            const funnel = wellOffsetY(Math.max(r, 1.5));
+            const k = Math.max(0, Math.min(1, (r - R_ERGO) / 6));          // 0 en la ergosfera, 1 lejos
+            const y = C.y + (funnel - C.y) * k;
+            return y0 + (y - y0) * Math.min(1, u * 1.6);
+        }
+
+        function penroseFlash(p, colorThree, size, dur) {
+            const s = penroseGlow(colorThree, size);
+            s.position.copy(p);
+            scene.add(s);
+            PENROSE.list.push({ fase: 'flash', t: 0, s, dur, size });
+        }
+
+        function penroseSplit(e) {
+            const P = e.planet.position.clone();
+            const C = penroseBH();
+            const a = Math.atan2(P.z - C.z, P.x - C.x);
+            const r = Math.hypot(P.x - C.x, P.z - C.z);
+            penroseFlash(P, new THREE.Color(1, 0.97, 0.9), 1.6, 0.9);
+
+            // Fragmento A: energía negativa, hacia el horizonte (rojo por corrimiento gravitacional)
+            const colA = e.color.clone().lerp(new THREE.Color(0xff3a1a), 0.55);
+            const mA = new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 12),
+                new THREE.MeshBasicMaterial({ color: colA, transparent: true, opacity: 1 }));
+            mA.position.copy(P); mA.add(penroseGlow(colA, 0.4)); scene.add(mA);
+            PENROSE.list.push({ fase: 'A', t: 0, m: mA, r0: r, a0: a, y0: P.y, T: 1.35, color: colA,
+                trail: penroseTrail(colA, 50), acc: 0, last: P.clone() });
+
+            // Fragmento B: sale en el sentido del giro (tangente) + algo hacia afuera y arriba
+            const colB = e.color.clone().lerp(new THREE.Color(0xbfe4ff), 0.5);
+            const mB = new THREE.Mesh(new THREE.SphereGeometry(0.065, 16, 12),
+                new THREE.MeshBasicMaterial({ color: colB, transparent: true, opacity: 1 }));
+            mB.position.copy(P); mB.add(penroseGlow(colB, 0.7)); scene.add(mB);
+            const dir = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a))
+                .addScaledVector(new THREE.Vector3(Math.cos(a), 0, Math.sin(a)), 0.55)
+                .add(new THREE.Vector3(0, 0.22 + Math.random() * 0.2, 0)).normalize();
+            PENROSE.list.push({ fase: 'B', t: 0, m: mB, dir, color: colB,
+                trail: penroseTrail(colB, 70), acc: 0 });
+
+            penroseDispose(e.planet);
+            e.fase = 'fin'; e.t = 0;
+        }
+
+        function penroseUpdate(delta) {
+            if (PENROSE.spinDip > 0) PENROSE.spinDip = Math.max(0, PENROSE.spinDip - delta * 0.02);
+            if (!PENROSE.list.length) return;
+            const C = penroseBH();
+            const vivos = [];
+            for (const e of PENROSE.list) {
+                // cerca del horizonte el tiempo se dilata (el mismo reloj que usa el portal)
+                const dt = delta * (window.HORIZONTE && e.fase !== 'B' ? HORIZONTE.tiempo : 1);
+                e.t += dt;
+
+                if (e.fase === 'caida') {
+                    const u = Math.min(1, e.t / e.T);
+                    const ease = u * u * (3 - 2 * u) * 0.35 + u * u * u * 0.65;   // se suelta lento y se precipita
+                    const r = e.r0 + (R_ERGO - e.r0) * ease;
+                    const ang = e.a0 + e.vueltas * Math.PI * 2 * ease;
+                    e.planet.position.set(C.x + r * Math.cos(ang), penroseY(r, e.y0, u), C.z + r * Math.sin(ang));
+                    e.glow.material.opacity = 0.7 + 0.3 * Math.sin(e.t * 9);
+                    e.acc += dt;
+                    if (e.acc > 0.025) { e.acc = 0; penroseTrailPush(e.trail, e.planet.position, e.color); }
+                    if (u >= 1) penroseSplit(e);
+                } else if (e.fase === 'A') {
+                    const u = Math.min(1, e.t / e.T);
+                    const ease = u * u;
+                    const r = e.r0 + (BH_R * 0.9 - e.r0) * ease;
+                    const ang = e.a0 + 1.4 * Math.PI * ease;                         // el giro lo arrastra igual
+                    const y = e.y0 + (C.y - e.y0) * u;
+                    e.m.position.set(C.x + r * Math.cos(ang), y, C.z + r * Math.sin(ang));
+                    // espaguetización: se estira en la dirección de caída y se adelgaza
+                    _pnV.subVectors(e.m.position, e.last);
+                    if (_pnV.lengthSq() > 1e-8) e.m.lookAt(_pnV.add(e.m.position));
+                    e.m.scale.set(1 - 0.7 * u, 1 - 0.7 * u, 1 + 9 * u * u);
+                    e.last.copy(e.m.position);
+                    e.m.material.opacity = 1 - u * 0.6;
+                    e.acc += dt;
+                    if (e.acc > 0.02) { e.acc = 0; penroseTrailPush(e.trail, e.m.position, e.color); }
+                    if (u >= 1) {
+                        // cruza el horizonte: el anillo de fotones se enciende y el agujero cede giro
+                        penroseFlash(C.clone(), new THREE.Color(1, 0.75, 0.35), BH_R * 7, 1.4);
+                        PENROSE.spinDip = Math.min(0.35, PENROSE.spinDip + 0.12);
+                        penroseDispose(e.m);
+                        e.fase = 'cola'; e.t = 0;
+                    }
+                } else if (e.fase === 'B') {
+                    // aceleración brutal: unos 1.700 km/s (≈ 6 millones de km/h), en escala de la escena
+                    const v = 4 + 55 * e.t * e.t;
+                    e.m.position.addScaledVector(e.dir, v * dt);
+                    e.m.lookAt(_pnV.copy(e.m.position).add(e.dir));
+                    e.m.scale.set(1, 1, 1 + Math.min(14, v * 0.12));                // estela relativista
+                    const blue = Math.min(1, e.t * 0.8);                            // Doppler: hacia el azul
+                    e.m.material.color.copy(e.color).lerp(new THREE.Color(0xdff2ff), blue);
+                    e.acc += dt;
+                    if (e.acc > 0.012) { e.acc = 0; penroseTrailPush(e.trail, e.m.position, e.m.material.color); }
+                    const lejos = e.m.position.distanceTo(C) > MAX_RADIUS * 3;
+                    if (lejos || e.t > 4) { penroseDispose(e.m); e.fase = 'cola'; e.t = 0; }
+                } else if (e.fase === 'flash') {
+                    const u = Math.min(1, e.t / e.dur);
+                    const sc = e.size * (0.4 + u * 1.6);
+                    e.s.scale.set(sc, sc, 1);
+                    e.s.material.opacity = (1 - u) * (1 - u);
+                    if (u >= 1) { penroseDispose(e.s); continue; }
+                    vivos.push(e); continue;
+                }
+
+                // la estela se desvanece sola después de que el cuerpo se fue
+                if (e.fase === 'cola' || e.fase === 'fin') {
+                    const op = Math.max(0, 1 - e.t / 1.6);
+                    e.trail.line.material.opacity = op;
+                    if (op <= 0) { penroseDispose(e.trail.line); continue; }
+                }
+                vivos.push(e);
+            }
+            PENROSE.list = vivos;
         }
 
         function sendStartTimer(username, taskId, taskName) {
@@ -6909,7 +7105,7 @@
             updatePlasmaSuns(delta);
             const spinMul = Math.min(2.9, 1.0 + smoothMid * 0.3 + smoothVol * 0.2 + 0.6 * VORTEX.omega);
             updateOrganic(delta);
-            const targetSpin = SPIN_SPEED * ORG.spin * introSpin * spinMul * lagrangeDamping;
+            const targetSpin = SPIN_SPEED * ORG.spin * introSpin * spinMul * lagrangeDamping * (1 - PENROSE.spinDip);   // ── PENROSE ── cede giro
             visSpin += (targetSpin - visSpin) * kSlow2;
             const effectiveSpin = visSpin;
             accumulatedPhase += effectiveSpin * delta;
@@ -7237,6 +7433,8 @@
                     QUALITY.ema = qualityTarget();
                 }
             }
+            penroseUpdate(delta);   // ── PENROSE ──
+
             const sinceLast = tNowQ - QUALITY.lastRender;
             if (sinceLast < qualityTarget() - (QUALITY.refresh || 16.7) * 0.5) return;
             if (sinceLast < 250) QUALITY.ema += (sinceLast - QUALITY.ema) * 0.06;
