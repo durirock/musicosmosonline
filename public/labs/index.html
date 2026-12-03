@@ -121,7 +121,7 @@ body.panel #epi{opacity:0;transition:opacity 1s ease}
 </section>
 <button id="pastilla" type="button" hidden>Mapa del laboratorio</button>
 <button id="son" type="button" aria-pressed="false" aria-label="Sonido" title="Sonido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/></svg></button>
-<div id="salida" aria-live="polite"><p>El Sol de Voluntad te espera.</p><a id="salidaLink" href="https://musicosmosonline.com/chamalnquimyst.html" target="_blank" rel="noopener">Entrar al Sol de Voluntad</a><button id="volver" type="button">Volver al agua</button></div>
+<div id="salida" aria-live="polite"><p>El Sol de Voluntad te espera.</p><a id="salidaLink" href="https://durirock.github.io/musicosmosonline/public/chamalnquimyst.html" target="_blank" rel="noopener">Entrar al Sol de Voluntad</a><button id="volver" type="button">Volver al agua</button></div>
 <div id="err"></div>
 
 <script type="module">
@@ -473,7 +473,8 @@ canvas.addEventListener('pointerup', e => {
 });
 
 /* ---------- Mapa del laboratorio ---------- */
-const MU = 'https://musicosmosonline.com/', CH = 'https://chamalnquimyst.com/';
+// Hogar provisorio en GitHub Pages (mientras Render está cerrado). Al volver a Render: MU = 'https://musicosmosonline.com/'
+const MU = 'https://durirock.github.io/musicosmosonline/public/', CH = 'https://chamalnquimyst.com/';
 const AREAS = [
   ['◎', 'Universos', 'Mundos 3D para habitar con música', [
     ['Sol de Voluntad', 'El mapa central, con Durakinesis', MU + 'chamalnquimyst.html'],
@@ -485,7 +486,7 @@ const AREAS = [
     ['Pikitipu', 'Un pequeño mundo propio', MU + 'pikitipu2.html'],
     ['Kairós', 'Cápsula de tiempo para tu yo futuro', MU + 'tiempo.html']]],
   ['◆', 'Killer Pendiente', 'Gamificación del ser', [
-    ['La web de KP', 'Descarga, Epopeya, Evolución y Comunidad', CH + 'killerpendiente/'],
+    ['La web de KP', 'Descarga, Epopeya, Evolución y Comunidad', MU + 'killerpendiente/'],
     ['KP web', 'La app en el navegador', MU + 'kpweb/'],
     ['Guardianes del Umbral', 'Killer Pendiente 2: cazar voluntad', MU + 'guardianes2/index.html']]],
   ['◈', 'Herramientas', 'Para ordenar la obra y el alma', [

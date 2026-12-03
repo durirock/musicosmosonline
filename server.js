@@ -18,7 +18,7 @@ const INDEX_FILE = path.join(__dirname, 'public', 'index.html');
 const PUERTAS = {
     'musicosmosonline.com': 'index.html',              // Musicosmos
     'chamalnquimyst.com': 'chamalnquimyst.html',       // Sol de Voluntad
-    'chamalnquimystlabs.com': 'chamalnquimyst.html',   // (por decidir: la Botica de Chamalnquimyst Labs)
+    'chamalnquimystlabs.com': 'labs/index.html',        // Chamalnquimyst Labs
     'wildmedicine.cl': 'chamalnquimyst.html',          // (por decidir)
 };
 function portadaDe(req) {
