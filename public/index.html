@@ -8823,7 +8823,7 @@ MAPEO MÚSICA → MOVIMIENTO
     staticHold: 3.0,      // s que permanecen intactos
     staticFadeDur: 2.5,   // s que tardan en disolverse
     // Vuelo automático (crucero): avanza solo para tocar con todo el teclado
-    autoOn: false,
+    autoOn: true,         // arranca en piloto automático, rumbo al sol Tagua Tagua (ver GUIDE)
     autoSpeed: 20,        // u/s de crucero
     autoOrganic: true,    // true = la velocidad respira (sube y baja lento)
     autoTau: 1.6          // s de arranque / frenado suave
@@ -9242,6 +9242,68 @@ MAPEO MÚSICA → MOVIMIENTO
     avatarObject.position.x += -Math.sin(yawAngle) * hs * d;
     avatarObject.position.z += -Math.cos(yawAngle) * hs * d;
   }
+  // ═══ RUMBO INICIAL: EL SOL RADIO TAGUA TAGUA ═══════════════════════
+  // Al abrir Musicosmos el piloto automático apunta sutilmente hacia el sol
+  // Tagua Tagua y se dirige a él, con la cámara detrás del avatar inclinada
+  // para dejarlo a la vista. Se suelta en cuanto tomas el control (teclado,
+  // clic/toque en el lienzo, joypad, notas MIDI, órbita) o al llegar.
+  const GUIDE = { on: true, yawTau: 2.6, pitchTau: 1.8, frame: 0.55, arrive: 230 };
+  function taguaPos() {
+    const n = (typeof radioTaguaTaguaNebula !== 'undefined') && radioTaguaTaguaNebula;
+    if (n && n.particlesObject) return n.particlesObject.position;
+    return (typeof TAGUA_TAGUA_NEBULA_POS !== 'undefined') ? TAGUA_TAGUA_NEBULA_POS : null;
+  }
+  function releaseGuide() { GUIDE.on = false; }
+  function padTouched() {
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    for (const gp of pads || []) {
+      if (!gp) continue;
+      if (gp.axes.some(a => Math.abs(a) > 0.35) || gp.buttons.some(b => b.pressed)) return true;
+    }
+    return false;
+  }
+  // Inclinación de la cámara en 3ª persona para que la vista suba un ángulo v
+  // (la cámara mira al avatar desde cameraOffset: se busca por bisección).
+  function pitchForView(v) {
+    const y = cameraOffset.y, z = cameraOffset.z, want = -v;
+    let lo = -1.35, hi = 1.35;
+    for (let i = 0; i < 22; i++) {
+      const m = (lo + hi) / 2;
+      if (Math.atan2(y + z * Math.sin(m), z * Math.cos(m)) < want) lo = m; else hi = m;
+    }
+    return (lo + hi) / 2;
+  }
+  function guideTick(dt) {
+    if (!GUIDE.on) return;
+    if (typeof avatarObject === 'undefined' || !avatarObject) return;
+    if ((typeof isOrbitingNebula !== 'undefined' && isOrbitingNebula) || ((typeof isDragging !== 'undefined') && isDragging)
+        || isPlaying() || padTouched() || !CFG.autoOn) { releaseGuide(); return; }
+    const T = taguaPos(); if (!T) return;
+    const P0 = avatarObject.position;
+    const dx = T.x - P0.x, dy = T.y - P0.y, dz = T.z - P0.z;
+    const horiz = Math.hypot(dx, dz), dist = Math.hypot(horiz, dy);
+    if (dist < GUIDE.arrive) { setAuto(false); releaseGuide(); return; }   // llegó: se detiene suave frente al sol
+    // Rumbo: giro lento hacia el sol (avance = -hs·(sin, cos) de yawAngle)
+    const hs = currentViewMode === 'thirdPerson' ? -1 : 1;
+    const yawT = Math.atan2(-hs * dx, -hs * dz);
+    yawAngle += angDiff(yawT, yawAngle) * (1 - Math.exp(-dt / GUIDE.yawTau));
+    avatarObject.rotation.y = yawAngle;
+    // Ascenso proporcional: llega a la altura del sol a la vez que a su distancia
+    avatarObject.position.y += clamp(dy / Math.max(horiz, 1), -1, 1) * AUTO.cur * dt;
+    // Cámara detrás del avatar, alzando la vista para dejar ver el sol
+    const elev = Math.atan2(dy, Math.max(horiz, 1));
+    if (currentViewMode === 'thirdPerson') pitchAngle = smooth(pitchAngle, pitchForView(elev * GUIDE.frame), GUIDE.pitchTau, dt);
+    else if (currentViewMode === 'firstPerson') pitchAngle = smooth(pitchAngle, elev, GUIDE.pitchTau, dt);
+  }
+  // Tomar el control a mano suelta el rumbo guiado
+  window.addEventListener('keydown', e => {
+    const tg = e.target && e.target.tagName;
+    if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+    releaseGuide();
+  }, true);
+  window.addEventListener('mousedown', e => { if (e.target && e.target.tagName === 'CANVAS') releaseGuide(); }, true);
+  window.addEventListener('touchstart', e => { if (e.target && e.target.tagName === 'CANVAS') releaseGuide(); }, { capture: true, passive: true });
+
   function saveAuto() { try { localStorage.setItem('musicflightAuto', JSON.stringify({ speed: CFG.autoSpeed, organic: CFG.autoOrganic })); } catch (e) {} }
   function setAuto(v) { CFG.autoOn = !!v; refreshAuto(); }
   function refreshAuto() {
@@ -9962,6 +10024,7 @@ MAPEO MÚSICA → MOVIMIENTO
     analyze(dt, t);
     if (CFG.enabled && typeof avatarObject !== 'undefined' && avatarObject && !(typeof isOrbitingNebula !== 'undefined' && isOrbitingNebula)) fly(dt, t);
     autoFly(dt, t);
+    guideTick(dt);
     TR.tick(dt, t);
   }
   function frame(now) {
