@@ -21,7 +21,7 @@
     function decir(t, fin) {
       if (!pill) {
         pill = document.createElement('div');
-        pill.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:99998;font:12px system-ui,sans-serif;color:#9db0a7;' +
+        pill.style.cssText = 'position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);max-width:92vw;text-align:center;z-index:2147483000;font:12px system-ui,sans-serif;color:#9db0a7;' +
           'background:rgba(5,7,10,.72);border:1px solid rgba(125,255,176,.25);padding:5px 11px;border-radius:999px;backdrop-filter:blur(6px);' +
           'pointer-events:none;transition:opacity 1.2s';
         document.body.appendChild(pill);
@@ -32,20 +32,34 @@
     }
     const YA = 'universo-offline-' + 'v2';
     let yaAvisado = false; try { yaAvisado = !!localStorage.getItem(YA); } catch (x) { }
+    const sw = () => navigator.serviceWorker.ready.then((r) => r.active);
+    const listo = () => { try { localStorage.setItem(YA, '1'); } catch (x) { } yaAvisado = true; };
     navigator.serviceWorker.addEventListener('message', (e) => {
       const d = e.data || {};
-      if (d.tipo === 'offline-progreso') { if (!yaAvisado || d.fase !== 'nucleo') decir('◈ guardando ' + FASES[d.fase] + ' para viajar sin señal · ' + Math.round(100 * d.h / d.t) + '%'); }
+      if (d.tipo === 'offline-progreso') decir('◈ guardando ' + FASES[d.fase] + ' para viajar sin señal · ' + Math.round(100 * d.h / d.t) + '%');
       else if (d.tipo === 'offline-listo') {
-        if (d.fase === 'nucleo' && !yaAvisado) { decir('◈ el universo ya viaja contigo, sin señal', true); try { localStorage.setItem(YA, '1'); } catch (x) { } yaAvisado = true; pedirPesado(); }
+        if (d.fase === 'nucleo') { decir('◈ el universo ya viaja contigo, sin señal', true); listo(); pedirPesado(); }
         if (d.fase === 'todo') decir('◈ todo guardado: Guardianes y canciones también', true);
+      } else if (d.tipo === 'offline-estado') {
+        // cada vez que entras: si falta algo del núcleo se completa; si está todo, se confirma
+        if (d.faltaNucleo > 0) {
+          if (!navigator.onLine) { decir('◈ sin señal · faltan ' + d.faltaNucleo + ' piezas por guardar', true); return; }
+          decir('◈ guardando universo para viajar sin señal…');
+          sw().then((a) => a && a.postMessage({ tipo: 'completar' }));
+        } else {
+          if (!navigator.onLine) decir('◈ sin señal · el universo viene contigo', true);
+          else if (!yaAvisado || d.faltaPesado > 0) decir(d.faltaPesado > 0 ? '◈ el universo ya viaja contigo · guardando lo pesado con wifi' : '◈ el universo ya viaja contigo, sin señal', true);
+          listo();
+          if (d.faltaPesado > 0) pedirPesado();
+        }
       }
     });
     function pedirPesado() {
       const c = navigator.connection || {};
-      if (c.saveData || c.type === 'cellular') return;           // con datos móviles no se baja lo pesado
-      navigator.serviceWorker.ready.then((r) => r.active && r.active.postMessage({ tipo: 'llevar-todo' }));
+      if (c.saveData || c.type === 'cellular' || !navigator.onLine) return;   // con datos móviles no se baja lo pesado
+      sw().then((a) => a && a.postMessage({ tipo: 'llevar-todo' }));
     }
-    if (yaAvisado && navigator.onLine) pedirPesado();            // completa lo que falte, en silencio
+    sw().then((a) => a && a.postMessage({ tipo: 'estado' }));
     window.ChamalOffline = { llevarTodo: () => navigator.serviceWorker.ready.then((r) => r.active && r.active.postMessage({ tipo: 'llevar-todo' })) };
   }
   const instalada = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone;

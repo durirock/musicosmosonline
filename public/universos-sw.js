@@ -6,7 +6,7 @@
 //   · Lo que no esté en las listas se guarda la primera vez que se usa (fuentes, samples, nuevos archivos).
 //   · Páginas: red primero (máx. 3,5 s) → si no hay señal o es lenta, la copia guardada.
 //   · Nada de Firebase, streams en vivo ni WebSockets pasa por aquí: eso lo maneja cada app con su cola offline.
-const VERSION = 'v2-2026-12-03';
+const VERSION = 'v3-2026-12-03';
 const NUCLEO = 'universo-nucleo-' + VERSION;
 const PESADO = 'universo-pesado-v1';      // no cambia con cada versión: no se re-descargan 35 MB por un arreglo
 const VIVO = 'universo-vivo-v1';          // lo que se va guardando al usar
@@ -132,11 +132,17 @@ self.addEventListener('message', (e) => {
     })().finally(() => { pesadoEnCurso = null; });
     e.waitUntil(pesadoEnCurso);
   } else if (d.tipo === 'estado') {
+    // cuenta exacta de lo que falta del núcleo y de lo pesado
     e.waitUntil((async () => {
-      const n = await caches.open(NUCLEO); const k = await n.keys();
-      const p = await caches.open(PESADO); const kp = await p.keys();
-      e.source && e.source.postMessage({ tipo: 'offline-estado', nucleo: k.length, pesado: kp.length, totalPesado: GUARDIANES.length + CANCIONES.length });
+      const faltan = async (nombre, lista) => { const c = await caches.open(nombre); let n = 0; for (const u of lista) if (!(await c.match(u, { ignoreVary: true }))) n++; return n; };
+      const nucleo = LOCALES.map(abs).concat(CDN);
+      const fN = await faltan(NUCLEO, nucleo);
+      const fP = await faltan(PESADO, GUARDIANES.map(abs).concat(CANCIONES));
+      e.source && e.source.postMessage({ tipo: 'offline-estado', faltaNucleo: fN, totalNucleo: nucleo.length, faltaPesado: fP, version: VERSION });
     })());
+  } else if (d.tipo === 'completar') {
+    e.waitUntil(guardarLista(NUCLEO, LOCALES.map(abs).concat(CDN), (h, t) => avisarClientes({ tipo: 'offline-progreso', fase: 'nucleo', h, t }))
+      .then(() => avisarClientes({ tipo: 'offline-listo', fase: 'nucleo' })));
   }
 });
 
