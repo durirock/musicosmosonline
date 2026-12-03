@@ -279,8 +279,10 @@
       const alAbrir = primera; primera = false;
       if (!u) { try { localStorage.removeItem('kp-nube-sesion'); } catch (e) { } salirDeApp(); mostrarFormulario(); return; }
       try {
-        const tok = await u.getIdTokenResult(true);
-        const asp = tok.claims && tok.claims.aspecto;
+        // Sin señal (avión) no se puede refrescar el token: se usa el aspecto ya conocido en este dispositivo
+        let asp = null;
+        try { const tok = await u.getIdTokenResult(navigator.onLine); asp = tok.claims && tok.claims.aspecto; }
+        catch (err) { try { asp = localStorage.getItem('kp-nube-sesion'); } catch (x) { } if (!asp) throw err; }
         if (asp) { try { localStorage.setItem('kp-nube-sesion', asp); } catch (e) { } }   // los universos (kp-nube.js) saben que hay sesión
         if (asp) guardarEnLlavero(asp, u);
         if (asp && cambioPendiente === asp) { cambioPendiente = null; entradaExplicita = true; }

@@ -52,12 +52,16 @@
       if (!(window.firebase && firebase.firestore)) { for (const f of SDK) await cargarScript(BASE + f); }
       else if (!window.KP_FIREBASE) await cargarScript(BASE + 'kpweb/config.js');
       // la app por defecto: Firebase guarda la sesión por nombre de app, y kpweb usa la por defecto
-      const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(window.KP_FIREBASE);
+      const nueva = !firebase.apps.length;
+      const app = nueva ? firebase.initializeApp(window.KP_FIREBASE) : firebase.app();
       const auth = app.auth(), db = app.firestore();
+      // Sin señal (aviones): Firestore guarda en el dispositivo y sube solo al volver la conexión
+      if (nueva) { try { db.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) { } db.enablePersistence({ synchronizeTabs: true }).catch(() => { }); }
       const user = await new Promise((ok) => { let off = null; off = auth.onAuthStateChanged((u) => { if (typeof off === 'function') off(); ok(u); }); });
       if (!user) return null;
-      const tok = await user.getIdTokenResult();
-      const aspecto = tok.claims && tok.claims.aspecto;
+      let aspecto = null;
+      try { const tok = await user.getIdTokenResult(); aspecto = tok.claims && tok.claims.aspecto; }
+      catch (e) { try { aspecto = localStorage.getItem(SENAL); } catch (x) { } }   // sin señal: el aspecto ya conocido
       if (!aspecto) return null;
       return { db, aspecto, FV: firebase.firestore.FieldValue };
     })().catch((e) => { console.warn('[KPNube]', e.message); return null; });
