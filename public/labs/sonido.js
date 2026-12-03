@@ -22,7 +22,7 @@ const PROG = [0, 3, 4, 2, 0, 4, 1, 3];
 
 export class Brisa {
   constructor(base = './') {
-    this.base = base; this.ctx = null; this.muted = false; this.vol = 2.4;
+    this.base = base; this.ctx = null; this.muted = false; this.vol = 2.4; this.voz = 'koto';
     this.piano = new Map(); this.kotoCache = new Map();
     this.dawn = true; this.rising = true; this.scale = YO;
     this.padSwell = 0; this.windAmt = 1; this.breath = 0;
@@ -273,7 +273,8 @@ export class Brisa {
     const vel = 0.1 + 0.42 * Math.min(1, h * 1.3);
     let bend = 0;
     if (h > 0.45 && Math.random() < 0.25) { const nx = deg(this.scale, this.kotoIdx + 1) - deg(this.scale, this.kotoIdx); if (nx <= 2) bend = nx; }
-    this.koto(m, t, vel, bend);
+    if (this.voz === 'piano' && this.piano.size) this.playPiano(m + 12, 0.08 + vel * 0.45, t, 0.5 + h * 2.2);
+    else this.koto(m, t, vel, bend);
   }
   epifania(stage) {
     if (!this.ok()) { this.epi = stage === 'release' ? 'idle' : stage; return; }

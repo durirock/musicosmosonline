@@ -36,13 +36,15 @@ html,body{margin:0;height:100%;background:#1a0f14;overflow:hidden}
 .sr{position:fixed;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
 .sr:focus{left:16px;top:16px;width:auto;height:auto;padding:10px 14px;background:rgba(0,0,0,.5);color:#fff;border-radius:10px}
 #botica{position:fixed;inset:0;z-index:2;pointer-events:none}
-#botica .vidrio{pointer-events:auto;position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;
+#botica .vidrio{pointer-events:none;user-select:none;-webkit-user-select:none;position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;
   padding:0 max(3vw,14px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(3vw,14px,env(safe-area-inset-left));
   color:var(--ink);font:16px/1.5 'Cormorant Garamond',Georgia,serif;text-shadow:var(--sh);
   background:linear-gradient(180deg,rgba(8,4,10,.22),rgba(8,4,10,0) 30%,rgba(8,4,10,0) 70%,rgba(8,4,10,.18));
   opacity:0;transform:translateY(10px);will-change:opacity,transform;transition:opacity 1.4s ease,transform 1.8s cubic-bezier(.2,0,.1,1)}
 #botica.open .vidrio{opacity:1;transform:none}
-#botica:not(.open) .vidrio{pointer-events:none}
+#botica.open .minimizar,#botica.open .area summary,#botica.open .area ul{pointer-events:auto}
+#botica.open .vidrio{scrollbar-width:none}
+#botica.open .vidrio::-webkit-scrollbar{display:none}
 .barra{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:max(12px,env(safe-area-inset-top)) 0 10px}
 .m1{display:block;font-weight:300;font-size:clamp(22px,3vw,32px);letter-spacing:.22em;line-height:1.1}
@@ -84,6 +86,10 @@ body.panel #epi{opacity:0;transition:opacity 1s ease}
 #pastilla{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translate(-50%,10px);min-height:44px;padding:0 22px;border-radius:999px;cursor:pointer;z-index:3;
   font:400 17px 'Cormorant Garamond',serif;letter-spacing:.12em;color:var(--ink);text-shadow:var(--sh);background:rgba(20,10,18,.35);border:1px solid rgba(255,225,190,.2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;transition:opacity 1s ease,transform 1.2s ease}
 #pastilla.on{opacity:.8;transform:translate(-50%,0)}
+#voz{position:fixed;right:max(54px,calc(env(safe-area-inset-right) + 44px));bottom:max(10px,env(safe-area-inset-bottom));width:44px;height:44px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;color:#fff;font:16px Georgia,serif}
+#voz span{opacity:.35;transition:opacity 1.2s ease,text-shadow 1.2s ease}
+#voz[aria-pressed=true] span{opacity:.75;text-shadow:0 0 8px rgba(255,240,220,.8)}
+#voz:focus-visible{outline:1px solid rgba(255,255,255,.5);border-radius:50%}
 #son{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));width:44px;height:44px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
 #son svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;opacity:.35;transition:opacity 1.2s ease,filter 1.2s ease}
 #son[aria-pressed=true] svg{opacity:.7;filter:drop-shadow(0 0 6px rgba(255,240,220,.7))}
@@ -120,6 +126,7 @@ body.panel #epi{opacity:0;transition:opacity 1s ease}
   </div>
 </section>
 <button id="pastilla" type="button" hidden>Mapa del laboratorio</button>
+<button id="voz" type="button" aria-pressed="false" aria-label="Sonido de la piedra: koto" title="Sonido de la piedra: koto o piano"><span>♪</span></button>
 <button id="son" type="button" aria-pressed="false" aria-label="Sonido" title="Sonido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/></svg></button>
 <div id="salida" aria-live="polite"><p>El Sol de Voluntad te espera.</p><a id="salidaLink" href="https://musicosmosonline.com/chamalnquimyst.html" target="_blank" rel="noopener">Entrar al Sol de Voluntad</a><button id="volver" type="button">Volver al agua</button></div>
 <div id="err"></div>
@@ -398,7 +405,7 @@ function backToWater() {
   asc = null; paused = false; controls.enabled = true;
   runH = 0; newHop(time); smoothY = 0.3; prevTarget.set(0, 0.3, 0); controls.target.set(0, 0.3, 0);
   const y = homeYaw(); camera.position.set(Math.sin(y) * 3.6, 0.95, Math.cos(y) * 3.6);
-  halo.material.opacity = 0; nextEpi = rt + 220;
+  halo.material.opacity = 0; nextEpi = rt + 180;
   brisa.regreso();
   if (!ticking) { ticking = true; clock.getDelta(); requestAnimationFrame(tick); }
 }
@@ -451,6 +458,15 @@ pill.addEventListener('click', restoreBotica);
 ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchmove'].forEach(ev => botica.addEventListener(ev, () => { lastAct = rt; }, { passive: true }));
 botica.querySelector('.vidrio').addEventListener('scroll', () => { lastAct = rt; }, { passive: true });
 // sonido: despierta con el primer gesto; el trazo inferior derecho lo silencia
+const vozBtn = document.getElementById('voz');
+try { if (localStorage.getItem('labs_voz') === 'piano') brisa.voz = 'piano'; } catch (e) { }
+const pintarVoz = () => { const p = brisa.voz === 'piano'; vozBtn.setAttribute('aria-pressed', String(p)); vozBtn.setAttribute('aria-label', 'Sonido de la piedra: ' + (p ? 'piano' : 'koto')); };
+pintarVoz();
+vozBtn.addEventListener('click', () => {
+  brisa.voz = brisa.voz === 'piano' ? 'koto' : 'piano'; pintarVoz();
+  try { localStorage.setItem('labs_voz', brisa.voz); } catch (e) { }
+  if (!sonArmado) { sonArmado = true; brisa.start(); son.setAttribute('aria-pressed', 'true'); }
+});
 const son = document.getElementById('son');
 let sonArmado = false;
 function armarSonido(e) {
@@ -469,7 +485,11 @@ let downX = 0, downY = 0, downT = 0, primerToque = true;
 canvas.addEventListener('pointerdown', e => { downX = e.clientX; downY = e.clientY; downT = performance.now(); });
 canvas.addEventListener('pointerup', e => {
   const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
-  if (moved < 8 && performance.now() - downT < 450) { if (primerToque) { primerToque = false; return; } openBotica(); }
+  if (boticaOpen) lastAct = rt;
+  if (moved < 8 && performance.now() - downT < 650) {
+    if (primerToque) { primerToque = false; return; }
+    if (boticaOpen && !boticaMin) minimizeBotica(); else openBotica();
+  }
 });
 
 /* ---------- Mapa del laboratorio ---------- */
@@ -542,7 +562,7 @@ function tick() {
   if (epi === 'idle' && rt > nextEpi) startEpi();
   if (epi === 'gather' && epiT > gatherDur) { forceBig = true; epi = 'await'; }
   if (epi === 'release' && epiT > 3 && epiEl.className === 'on') epiEl.className = 'out';
-  if (epi === 'release' && epiT > 12) { epi = 'idle'; epiEl.className = ''; nextEpi = rt + 220 + Math.random() * 40; }
+  if (epi === 'release' && epiT > 12) { epi = 'idle'; epiEl.className = ''; nextEpi = rt + 165 + Math.random() * 30; }
   const calmT = (epi === 'gather' || epi === 'await' || epi === 'peak') ? 0.35 : 1;
   if (boticaOpen && rt - lastAct > 45) closeBotica();
   const swellT = epi === 'peak' ? 1 : (epi === 'gather' || epi === 'await') ? 0.45 : epi === 'release' && epiT < 3 ? 0.6 : 0;
