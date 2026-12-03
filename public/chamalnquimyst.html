@@ -1775,6 +1775,7 @@ function activateUniverse(data, opts = {}) {
   document.getElementById('s-mu').textContent  = totalMu;
 
   starPower = Math.min(1, Math.log(totalXP + 1) / Math.log(500000));
+  window._solXP = totalXP;
 
   buildCorona(totalXP);
   buildFilamentos(_arqs);
@@ -2355,6 +2356,133 @@ const _diveMat = new THREE.Matrix4();
 const _diveQuat = new THREE.Quaternion();
 let _frame = 0;
 
+/* ════ PV QUE LLEGAN AL SOL ════
+   Cada pendiente completado: el aspecto se enciende y de él sale una esfera de luz que viaja
+   al Sol. Al tocarlo, una onda iridiscente recorre la superficie y el plasma desde el punto
+   de impacto (hasta 3 a la vez), el Sol integra los Pv y cambia levemente. */
+const IMP_N = 3, LLEGADA_MS = 3000;
+const impCore  = { uImp: { value: Array.from({ length: IMP_N }, () => new THREE.Vector4(0, 1, 0, -1)) },
+                   uImpCol: { value: Array.from({ length: IMP_N }, () => new THREE.Color()) } };
+const impPlasma = { uImp: { value: Array.from({ length: IMP_N }, () => new THREE.Vector4(0, 1, 0, -1)) },
+                    uImpCol: impCore.uImpCol };
+const GLSL_IMPACTO = `
+  uniform vec4 uImp[${IMP_N}]; uniform vec3 uImpCol[${IMP_N}];
+  vec4 impacto(vec3 p){                         // rgb = color de la onda, a = cuánto tiñe la superficie
+    vec3 acc = vec3(0.0); float w = 0.0;
+    for (int i = 0; i < ${IMP_N}; i++) {
+      float t = uImp[i].w; if (t < 0.0 || t > 7.0) continue;
+      float ang = acos(clamp(dot(p, normalize(uImp[i].xyz)), -1.0, 1.0));
+      float frente = t * 1.05, fade = exp(-t * 0.6);
+      float onda  = exp(-pow((ang - frente) * 5.0, 2.0)) + 0.6 * exp(-pow((ang - frente * 0.6) * 7.0, 2.0));
+      float dentro = (1.0 - smoothstep(frente - 0.25, frente, ang)) * 0.1;
+      vec3 iri = pow(0.5 + 0.5 * cos(6.2831 * (ang * 0.9 - t * 0.35 + vec3(0.0, 0.33, 0.67))), vec3(2.2));   // arcoíris saturado que fluye
+      vec3 c = mix(uImpCol[i] * uImpCol[i], iri, 0.6);
+      float k = clamp((onda + dentro) * fade, 0.0, 1.0);
+      float nucleo = exp(-ang * ang * 22.0) * exp(-t * 1.6) * 0.8;
+      acc += c * k + uImpCol[i] * nucleo; w += k + nucleo;
+    }
+    return vec4(acc / max(w, 1e-4), clamp(w, 0.0, 0.8));
+  }`;
+Object.assign(sunU, impCore);
+Object.assign(plasmaU, impPlasma);
+function inyectarImpacto(mat, linea) {
+  mat.fragmentShader = mat.fragmentShader
+    .replace('void main(){', GLSL_IMPACTO + '\n    void main(){')
+    .replace(linea, linea + '\n      vec4 imp = impacto(p); col = mix(col, imp.rgb * IMP_GAIN, imp.a);');
+  mat.needsUpdate = true;
+}
+inyectarImpacto(coreMat, 'col += uEmis * pow(1.0 - mu, 2.0) * (0.35 + uInt * 1.0);');
+coreMat.fragmentShader = coreMat.fragmentShader.replace('IMP_GAIN', '(0.25 + uInt * 0.9)');
+inyectarImpacto(plasmaMat, 'vec3 col = hot * fil * (0.55 + limbo * 1.3) + uEmis * limbo * 0.6;');
+plasmaMat.fragmentShader = plasmaMat.fragmentShader.replace('IMP_GAIN', '(0.15 + fil * 1.1) * (0.18 + uInt * 0.75)');
+
+let _impIdx = 0, _solPulso = 0, _esferasLuz = [];
+const _slA = new THREE.Vector3(), _slB = new THREE.Vector3(), _slC = new THREE.Vector3();
+
+function solImpacto(puntoMundo, color, pv) {
+  const i = _impIdx++ % IMP_N;
+  const dC = coreMesh.worldToLocal(_slA.copy(puntoMundo)).normalize();
+  const dP = plasmaShell.worldToLocal(_slB.copy(puntoMundo)).normalize();
+  impCore.uImp.value[i].set(dC.x, dC.y, dC.z, 0);
+  impPlasma.uImp.value[i].set(dP.x, dP.y, dP.z, 0);
+  impCore.uImpCol.value[i].copy(color);
+  _solPulso = Math.min(1.2, _solPulso + 0.6);
+  // Integra los Pv al instante (el huevo lo confirma luego) y el Sol se ensancha un respiro
+  if (pv > 0 && window._solXP != null) {
+    window._solXP += pv;
+    starPower = Math.min(1, Math.log(window._solXP + 1) / Math.log(500000));
+  }
+  solEscala += 0.05;
+}
+
+window.solEsferaLuz = function (nombre, pv) {
+  const asp = aspectInner.find(a => a.mesh.userData.arq?.nombre === nombre);
+  const color = new THREE.Color();
+  if (asp) color.setHSL(asp.mesh.userData.hue, 1, 0.62); else color.setHSL(Math.random(), 0.9, 0.65);
+  setTimeout(() => {                                       // primero se enciende el aspecto, luego suelta la luz
+    coreMesh.getWorldPosition(_slC);
+    const P0 = new THREE.Vector3();
+    if (asp) asp.mesh.getWorldPosition(P0);
+    else P0.copy(_slC).add(new THREE.Vector3().randomDirection().multiplyScalar(30));
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX_HALO, color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const nuc  = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX_NUCLEO, color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    nuc.scale.setScalar(0.4); halo.add(nuc); halo.scale.setScalar(2.2); halo.raycast = () => {};
+    halo.position.copy(P0); scene.add(halo);
+    const N = 70, pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+    for (let k = 0; k < N; k++) { pos.set([P0.x, P0.y, P0.z], k * 3); }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const estela = new THREE.Line(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    estela.frustumCulled = false; scene.add(estela);
+    // curva: sale hacia un costado y cae sobre la cara del Sol que mira al aspecto
+    const dist = P0.distanceTo(_slC);
+    const lado = new THREE.Vector3().subVectors(P0, _slC).cross(new THREE.Vector3(0, 1, 0)).normalize();
+    if (lado.lengthSq() < 0.5) lado.set(1, 0, 0);
+    const ctrl = P0.clone().lerp(_slC, 0.45).addScaledVector(lado, dist * 0.35 * (Math.random() < 0.5 ? -1 : 1)).add(new THREE.Vector3(0, dist * 0.18, 0));
+    _esferasLuz.push({ halo, nuc, estela, P0, ctrl, color, pv: pv || 0, t: 0, T: (LLEGADA_MS - 600) / 1000, acc: 0, fin: -1 });
+  }, 600);
+};
+
+function actualizarEsferasLuz(dt) {
+  impCore.uImp.value.forEach((v, i) => { if (v.w >= 0) { v.w += dt; impPlasma.uImp.value[i].w = v.w; if (v.w > 7) { v.w = -1; impPlasma.uImp.value[i].w = -1; } } });
+  _solPulso = Math.max(0, _solPulso - dt * 0.5);
+  if (!_esferasLuz.length) return;
+  coreMesh.getWorldPosition(_slC);
+  const R = 3.2 * coreMesh.getWorldScale(_slB).x;
+  _esferasLuz = _esferasLuz.filter(e => {
+    if (e.fin >= 0) {                                       // ya llegó: la estela se apaga
+      e.fin += dt; e.estela.material.opacity = Math.max(0, 1 - e.fin / 1.2);
+      if (e.fin > 1.2) { scene.remove(e.estela); e.estela.geometry.dispose(); e.estela.material.dispose(); return false; }
+      return true;
+    }
+    e.t += dt;
+    const u = Math.min(1, e.t / e.T), s = Math.pow(u, 1.6);   // acelera al caer al Sol
+    const fin = _slA.subVectors(e.ctrl, _slC).normalize().multiplyScalar(R * 1.02).add(_slC);
+    const a = 1 - s;
+    e.halo.position.set(
+      a * a * e.P0.x + 2 * a * s * e.ctrl.x + s * s * fin.x,
+      a * a * e.P0.y + 2 * a * s * e.ctrl.y + s * s * fin.y,
+      a * a * e.P0.z + 2 * a * s * e.ctrl.z + s * s * fin.z);
+    e.halo.scale.setScalar(2.2 * (1 - 0.35 * s) * (1 + Math.sin(e.t * 14) * 0.08));
+    e.acc += dt;
+    if (e.acc > 0.016) {
+      e.acc = 0;
+      const p = e.estela.geometry.attributes.position.array, c = e.estela.geometry.attributes.color.array;
+      p.copyWithin(3, 0, p.length - 3); c.copyWithin(3, 0, c.length - 3);
+      p[0] = e.halo.position.x; p[1] = e.halo.position.y; p[2] = e.halo.position.z;
+      c[0] = e.color.r; c[1] = e.color.g; c[2] = e.color.b;
+      for (let k = 3; k < c.length; k++) c[k] *= 0.955;
+      e.estela.geometry.attributes.position.needsUpdate = true; e.estela.geometry.attributes.color.needsUpdate = true;
+    }
+    if (u >= 1) {
+      solImpacto(e.halo.position, e.color, e.pv);
+      scene.remove(e.halo); e.halo.material.dispose(); e.nuc.material.dispose();
+      e.fin = 0;
+    }
+    return true;
+  });
+}
+
 (function animate() {
   requestAnimationFrame(animate); const dt = Math.min(clock.getDelta(), 0.05); const t = clock.getElapsedTime();
 
@@ -2366,6 +2494,7 @@ let _frame = 0;
 
   coreMesh.rotation.x = t * 0.025; coreMesh.rotation.y = t * 0.035; coreMesh.rotation.z = t * 0.018;
   plasmaShell.rotation.y = -t * 0.02;
+  actualizarEsferasLuz(dt);   // Pv que llegan al Sol
   _pulsePhase += dt * window._pulseSpeed;
   const pulse = Math.sin(_pulsePhase) * 0.5 + 0.5;
 
@@ -2384,7 +2513,7 @@ let _frame = 0;
   }
 
   sunU.uTime.value = t; sunU.uEmis.value.copy(coreMat.emissive);
-  sunU.uInt.value = coreMat.emissiveIntensity * (window._solBrightMul ?? 1);
+  sunU.uInt.value = coreMat.emissiveIntensity * (window._solBrightMul ?? 1) + _solPulso * 0.12;
   coreMesh.getWorldPosition(sunWorld.value);
   sunCorona.quaternion.copy(camera.quaternion);
   starMat.uniforms.uTime.value = t;
@@ -3163,9 +3292,10 @@ function onKpEvent(d) {
     case 'quest_completada':
     case 'tarea_completada': {
       window.triggerFlash?.(d.user || d.usuario || '');
+      window.solEsferaLuz?.(d.user || d.usuario || '', d.pv || 0);
       setDot('⚡ ' + (d.task_name ? d.task_name.slice(0, 28) : 'tarea completada') + (d.pv ? ` · +${d.pv} Pv` : ''));
       setTimeout(() => setDot(window._kpLive ? '● KP vivo' : window._kpNube ? '☁ KP en la nube' : '● cegg live'), 3500);
-      scheduleEgg(); break;
+      scheduleEgg(3500); break;   // el huevo confirma después de que la luz llega al Sol
     }
     case 'TASK_CREATED': case 'COMPRA': case 'DHANA': case 'FEED':
       scheduleEgg(); break;
