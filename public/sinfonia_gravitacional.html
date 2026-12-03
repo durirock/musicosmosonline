@@ -1460,10 +1460,10 @@
                 uniform sampler2D tDiffuse; uniform vec2 uCenter; uniform float uRs; uniform float uAspect; uniform float uFlare; varying vec2 vUv;
                 void main(){
                   vec2 d = vUv - uCenter; d.x *= uAspect; float r = length(d);
-                  if (uRs <= 0.0 || r > uRs * 16.0) { gl_FragColor = texture2D(tDiffuse, vUv); return; }
-                  float fade = 1.0 - smoothstep(uRs * 6.0, uRs * 16.0, r);
+                  if (uRs <= 0.0 || r > uRs * 48.0) { gl_FragColor = texture2D(tDiffuse, vUv); return; }
+                  float fade = 1.0 - smoothstep(uRs * 16.0, uRs * 48.0, r);   // alcance mayor: el espacio se curva desde más lejos
                   vec2 dir = d / max(r, 1e-5);
-                  float defl = (uRs * uRs * 1.5 / max(r, 1e-5)) * fade;
+                  float defl = (uRs * uRs * 6.0 / max(r, 1e-5)) * fade;   // masa mayor (θE² = 6·Rs²): curva más la luz
                   vec2 sd = dir * (r - defl); sd.x /= uAspect;
                   vec4 col = texture2D(tDiffuse, uCenter + sd);
                   float ring = exp(-pow((r - uRs * 1.32) / (uRs * 0.07), 2.0));
@@ -1502,9 +1502,9 @@
             if (!(L.v.z < 1 && L.v.z > -1)) return false;
             // Calibrado para que el anillo negro que deja el lente (≈1,82·Rs) coincida con la sombra de Gargantúa
             const shadowR = BH_R * 1.3;
-            const rs = (shadowR / Math.max(dist, 1e-3)) / Math.tan(camera.fov * Math.PI / 360) * 0.5 / 1.82;
+            const rs = (shadowR / Math.max(dist, 1e-3)) / Math.tan(camera.fov * Math.PI / 360) * 0.5 / 3.0 * 1.45;   // con θE² = 6·Rs² el borde del lente cae a 3·Rs; ×1,45 lo lleva justo fuera de la sombra
             if (rs < 0.0015) return false;                    // tan lejos que el desdoble no se notaría
-            const cx = L.v.x * 0.5 + 0.5, cy = L.v.y * 0.5 + 0.5, reach = rs * 16;
+            const cx = L.v.x * 0.5 + 0.5, cy = L.v.y * 0.5 + 0.5, reach = rs * 48;
             if (cx < -reach / camera.aspect || cx > 1 + reach / camera.aspect || cy < -reach || cy > 1 + reach) return false;
             ensureBHLensTex();
             U.uCenter.value.set(cx, cy);
