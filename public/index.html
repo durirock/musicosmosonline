@@ -4113,7 +4113,7 @@
             }
             // --- NUEVO MÉTODO: playRemoteNote ---
            // --- NUEVO MÉTODO: playNote (reemplaza a playRemoteNote) ---
-           playNote(note, velocity) {
+           playNote(note, velocity, preset) {
                 // No tocamos para nosotros mismos si somos el jugador local (el AlienSynth ya lo hace)
                 if (this.isLocal) return;
                 
@@ -4121,6 +4121,14 @@
 
                 if (this.activeAudioNotes[note]) {
                     return;
+                }
+
+                // Suena con el preset o instrumento que eligió quien toca (antes: siempre 'sine')
+                if (window.XenoInstr) {
+                    try {
+                        const voz = XenoInstr.remota(preset || 'sine', note, velocity, this.positionalAudio.gain, this.id);
+                        if (voz) { this.activeAudioNotes[note] = voz; return; }
+                    } catch (e) { console.warn('[XenoInstr] nota remota', e); }
                 }
 
                 try {
@@ -4162,6 +4170,12 @@
                 if (this.isLocal) return;
 
                 if (!this.activeAudioNotes[note] || !audioContext) return; 
+
+                if (this.activeAudioNotes[note].detener) {          // voz de XenoInstr
+                    this.activeAudioNotes[note].detener();
+                    delete this.activeAudioNotes[note];
+                    return;
+                }
 
                 try {
                     const { oscillator, gainNode } = this.activeAudioNotes[note];
@@ -6646,7 +6660,7 @@
                         // Comprobar si está dentro de la burbuja de audio
                         if (distancia <= PLAYER_AUDIO_BUBBLE) {
                             console.log(`   ✅ DENTRO de la burbuja (${PLAYER_AUDIO_BUBBLE}u). Reproduciendo audio 3D.`);
-                            playerGalaxy.playNote(data.note, data.velocity);
+                            playerGalaxy.playNote(data.note, data.velocity, data.preset);
                         } else {
                             console.log(`   ❌ FUERA de la burbuja (${PLAYER_AUDIO_BUBBLE}u). NO se reproduce audio.`);
                             // Opcional: Asegurarnos de detener cualquier nota que pudiera haber quedado sonando
@@ -6725,7 +6739,9 @@
                     type: command, // 'note_on' o 'note_off'
                     id: username, // <-- ¡AÑADE ESTA LÍNEA!
                     note: note,
-                    velocity: velocity
+                    velocity: velocity,
+                    // el sonido elegido (preset del XenoSynth o instrumento real "inst:piano"…)
+                    preset: (window.alienSynth && window.alienSynth.currentWaveform) || 'sine'
                 };
                // console.log("--> ENVIANDO (" + command + "):", JSON.stringify(data));
                 socket.send(JSON.stringify(data));
@@ -11594,7 +11610,11 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
     sine: { w1: 'sine' }, square: { w1: 'square', vol: 0.6 }, sawtooth: { w1: 'sawtooth', vol: 0.7 }, triangle: { w1: 'triangle' }
   };
   function makeVoice(c, nt, tOn, tOff, dest) {
-    const P = PRESETS[nt.w] || PRESETS.sine;
+    if (window.XenoInstr && XenoInstr.esInstrumento(nt.w)) {   // instrumento real (piano, cuerdas…)
+      const vi = XenoInstr.programar(nt.w, nt.n, nt.v, dest, tOn, tOff);
+      if (vi) return vi;
+    }
+    const P = PRESETS[nt.w] || PRESETS[window.XenoInstr ? XenoInstr.respaldo(nt.w) : ''] || PRESETS.sine;
     const a = P.atk != null ? P.atk : (nt.a || 0.05), r = P.rel != null ? P.rel : (nt.r || 0.6);
     const f = 440 * Math.pow(2, (nt.n - 69) / 12);
     const g = c.createGain();
@@ -11622,6 +11642,7 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
   }
   function killVoice(v, t) {
     if (v.dead) return;
+    if (v.detener) { v.detener(t, 0.04); return; }
     try {
       if (v.tOn > t + 0.005) { v.oscs.forEach(o => o.stop(t)); }
       else {
@@ -17847,6 +17868,8 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
     <!-- ── FIN PORTAL ── -->
     <!-- Cosmos ordenado en el Constelador (constelador.html): púlsares sembrados, nebulosas, órbitas y carpeta de respaldo -->
     <script src="cosmos-musicosmos.js"></script>
+    <!-- Instrumentos reales en el XenoSynth: piano de cola y cuerdas sinfónicas (como Sinfonía Gravitacional) -->
+    <script src="xeno-instrumentos.js"></script>
 </body>
 
 </html>
