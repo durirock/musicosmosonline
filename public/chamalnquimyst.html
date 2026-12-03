@@ -841,56 +841,20 @@ const LensShader = {
       float defl = (uRs * uRs * 1.5 / max(r, 1e-5)) * fade;
       vec2 sd = dir * (r - defl); sd.x /= uAspect;
       vec4 col = texture2D(tDiffuse, uCenter + sd);
+      float ring = exp(-pow((r - uRs * 1.32) / (uRs * 0.07), 2.0));
+      float ring2 = exp(-pow((r - uRs * 1.55) / (uRs * 0.25), 2.0));
+      col.rgb += vec3(1.0, 0.86, 0.72) * (ring * (0.55 + uFlare) + ring2 * 0.08) * fade;
       col.rgb *= smoothstep(uRs * 0.92, uRs * 1.06, r);
       gl_FragColor = col;
     }`
 };
-/* Aro de fotones: se suma DESPUÉS del bloom (fino y nítido, igual que antes de separar el disco) */
-const LensRingShader = {
-  uniforms: { tDiffuse: { value: null }, uCenter: { value: new THREE.Vector2(0.5, 0.5) }, uRs: { value: 0 }, uAspect: { value: 1 }, uOn: { value: 0 }, uFlare: { value: 0 } },
-  vertexShader: LensShader.vertexShader,
-  fragmentShader: `
-    uniform sampler2D tDiffuse; uniform vec2 uCenter; uniform float uRs; uniform float uAspect; uniform float uOn; uniform float uFlare; varying vec2 vUv;
-    void main(){
-      vec4 col = texture2D(tDiffuse, vUv);
-      vec2 d = vUv - uCenter; d.x *= uAspect; float r = length(d);
-      if (uOn > 0.5 && uRs > 0.0 && r < uRs * 16.0) {
-        float fade = 1.0 - smoothstep(uRs * 6.0, uRs * 16.0, r);
-        float ring = exp(-pow((r - uRs * 1.32) / (uRs * 0.07), 2.0));
-        float ring2 = exp(-pow((r - uRs * 1.55) / (uRs * 0.25), 2.0));
-        col.rgb += vec3(1.0, 0.86, 0.72) * (ring * (0.55 + uFlare) + ring2 * 0.08) * fade;
-      }
-      gl_FragColor = col;
-    }`
-};
 
-/* El disco de acreción vive en la capa 1: se dibuja DESPUÉS del lente, entero y sin curvarse
-   (antes el lente re-muestreaba su borde interno desde la sombra y lo borraba: solo quedaba un trozo).
-   La esfera negra está en las capas 0 y 1 para tapar la mitad trasera del disco. */
-const BH_LAYER = 1;
-const bhDiskPass = {
-  enabled: true, needsSwap: false, clear: false, renderToScreen: false,
-  setSize() {}, dispose() {},
-  render(r, writeBuffer, readBuffer) {
-    const ac = r.autoClear, bg = scene.background;
-    r.autoClear = false; scene.background = null;
-    r.setRenderTarget(this.renderToScreen ? null : readBuffer);
-    r.clearDepth();
-    camera.layers.set(BH_LAYER);
-    r.render(scene, camera);
-    camera.layers.set(0);
-    scene.background = bg; r.autoClear = ac;
-  }
-};
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const lensPass = new ShaderPass(LensShader);
-composer.addPass(lensPass);
-composer.addPass(bhDiskPass);
 const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.85, 0.45, 0.42);
 composer.addPass(bloom);
-const lensRingPass = new ShaderPass(LensRingShader);
-composer.addPass(lensRingPass);
+const lensPass = new ShaderPass(LensShader);
+composer.addPass(lensPass);
 composer.addPass(new OutputPass());
 
 function onResize() {
@@ -900,7 +864,6 @@ function onResize() {
   camera.aspect = W / H; camera.updateProjectionMatrix();
   bloom.resolution.set(W, H);
   lensPass.uniforms.uAspect.value = W / H;
-  lensRingPass.uniforms.uAspect.value = W / H;
 }
 window.addEventListener('resize', onResize);
 onResize();
@@ -1499,21 +1462,15 @@ const ORBIT_FS = `uniform vec3 uCol; uniform float uAngle; varying vec2 vP;
     gl_FragColor = vec4(uCol, 0.03 + trail * 0.32); }`;
 const ORBIT_VS = `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
 
-const DISK_VS = `varying vec2 vP; varying vec3 vWP; varying vec3 vVel; varying vec3 vC; varying float vS;
+const DISK_VS = `varying vec2 vP; varying vec3 vWP; varying vec3 vVel;
   void main(){ vP = position.xy; vec4 wp = modelMatrix * vec4(position,1.0); vWP = wp.xyz;
-    vC = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; vS = length(modelMatrix[0].xyz);
     vVel = normalize(mat3(modelMatrix) * vec3(position.y, -position.x, 0.0));
     gl_Position = projectionMatrix * viewMatrix * wp; }`;
 const DISK_FS = GLSL_NOISE + `
   uniform float uTime; uniform float uIn; uniform float uOut; uniform float uFlare; uniform vec3 uTint;
-  varying vec2 vP; varying vec3 vWP; varying vec3 vVel; varying vec3 vC; varying float vS;
+  varying vec2 vP; varying vec3 vWP; varying vec3 vVel;
   void main(){
-    float r = length(vP);
-    // La mitad trasera se esconde (suave) tras la sombra que deja el lente (≈1,82 radios del agujero);
-    // la delantera pasa por encima de la sombra. Así el disco rodea entero al agujero.
-    vec3 vd = normalize(vC - cameraPosition); vec3 rel = vWP - vC; float along = dot(rel, vd);
-    float perp = length(rel - along * vd); float shadowR = uIn / 1.55 * 1.8 * vS;
-    float hide = (1.0 - smoothstep(shadowR * 0.86, shadowR * 1.04, perp)) * smoothstep(-0.12 * shadowR, 0.12 * shadowR, along); float x = clamp((r - uIn) / (uOut - uIn), 0.0, 1.0);
+    float r = length(vP); float x = clamp((r - uIn) / (uOut - uIn), 0.0, 1.0);
     float ang = atan(vP.y, vP.x);
     float omega = 1.4 / pow(r / uIn, 1.5);
     float a2 = ang + uTime * omega;
@@ -1523,8 +1480,8 @@ const DISK_FS = GLSL_NOISE + `
     vec3 col = mix(vec3(1.0, 0.95, 0.86), vec3(1.0, 0.55, 0.2), smoothstep(0.0, 0.35, x));
     col = mix(col, mix(vec3(0.55, 0.1, 0.06), uTint * 0.7, 0.5), smoothstep(0.35, 0.9, x));
     vec3 V = normalize(cameraPosition - vWP);
-    float beam = pow(clamp(1.0 + 0.4 * dot(vVel, V), 0.65, 1.4), 2.0);   // Doppler suave: el lado que se aleja no se apaga
-    float I = dens * beam * (1.5 - x) * 0.42 * (1.0 + uFlare * 1.8) * (1.0 - hide);
+    float beam = pow(clamp(1.0 + 0.65 * dot(vVel, V), 0.2, 1.75), 3.0);
+    float I = dens * beam * (1.5 - x) * 0.42 * (1.0 + uFlare * 1.8);
     gl_FragColor = vec4(col * I, clamp(I, 0.0, 1.0));
   }`;
 
@@ -1607,7 +1564,6 @@ PLANETS.forEach((p, i) => {
       vertexShader: DISK_VS, fragmentShader: DISK_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
     const disk = new THREE.Mesh(new THREE.RingGeometry(p.sz * 1.55, p.sz * 3.1, 192, 6), diskMat);
     disk.rotation.x = -Math.PI / 2 + 0.38; disk.raycast = () => {};
-    disk.layers.set(BH_LAYER);
     mesh.add(disk); mesh.userData.diskMat = diskMat;
     blackHoleMesh = mesh;
   } else {
@@ -2695,8 +2651,6 @@ function actualizarEsferasLuz(dt) {
     LU.uCenter.value.set(v.x * 0.5 + 0.5, v.y * 0.5 + 0.5);
     LU.uRs.value = (blackHoleMesh.userData.sz / Math.max(dist, 0.001)) / Math.tan(camera.fov * Math.PI / 360) * 0.5;
     LU.uFlare.value = window._bhFlare;
-    const RU = lensRingPass.uniforms;
-    RU.uOn.value = LU.uOn.value; RU.uCenter.value.copy(LU.uCenter.value); RU.uRs.value = LU.uRs.value; RU.uFlare.value = LU.uFlare.value;
   }
 
   _frame++;
