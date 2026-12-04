@@ -54,6 +54,15 @@ service cloud.firestore {
       allow read, write: if dentro();
     }
 
+    // ── Presencia: qué universo está abierto ahora (pulso-vivo.js); lo ven Alsinea y el felino ──
+    match /presencia/{id} {
+      allow read, delete: if dentro();
+      allow create, update: if dentro() && request.resource.data.aspecto == yo()
+        && request.resource.data.keys().hasOnly(['mundo', 'aspecto', 'ts'])
+        && request.resource.data.mundo is string && request.resource.data.mundo.size() <= 24
+        && request.resource.data.ts is number;
+    }
+
     match /botica/{doc} {                     // premios de la Botica: compartidos entre aspectos
       allow read, write: if dentro();
     }

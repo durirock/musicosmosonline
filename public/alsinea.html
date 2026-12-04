@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Alsinea</title>
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#02040a;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#02040a;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block}
-#n{position:fixed;left:0;right:0;bottom:6vh;text-align:center;color:#cfeee4;font:italic 18px Georgia,serif;letter-spacing:.14em;opacity:0;transition:opacity .8s;pointer-events:none}
+#n{position:fixed;left:0;right:0;bottom:3vh;text-align:center;color:#cfeee4;font:italic 18px Georgia,serif;letter-spacing:.14em;opacity:0;transition:opacity .8s;pointer-events:none}
 #s{position:fixed;right:14px;top:14px;width:8px;height:8px;border-radius:50%;background:#444}
 </style>
 <script type="importmap">{"imports":{
@@ -16,14 +16,14 @@ canvas{display:block}
 "three/tsl":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js",
 "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script src="kp-nube.js"></script>
+<script src="pulso-vivo.js"></script>
 </head>
 <body>
 <div id="n"></div><div id="s"></div>
 <script type="module">
 import * as THREE from 'three/webgpu';
-import {pass,uniform,uniformArray,time,instancedBufferAttribute,positionLocal,cameraPosition,Fn,Loop,int,float,vec3,sin,cos,fract,mix,clamp,dot,cross,normalize,length,smoothstep,uv,varying,pow,abs,min} from 'three/tsl';
+import {pass,uniform,uniformArray,time,instancedBufferAttribute,positionLocal,normalWorld,positionWorld,cameraPosition,Fn,Loop,int,float,vec3,sin,cos,mix,clamp,dot,normalize,smoothstep,uv,varying,pow,abs,max} from 'three/tsl';
 import {bloom} from 'three/addons/tsl/display/BloomNode.js';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 
 const movil = matchMedia('(pointer:coarse)').matches, K = movil ? .55 : 1;
 const V = (x=0,y=0,z=0) => new THREE.Vector3(x,y,z);
@@ -33,392 +33,272 @@ renderer.setSize(innerWidth,innerHeight);
 document.body.appendChild(renderer.domElement);
 await renderer.init();
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x02040a);
-const camera = new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,300);
-const controls = new OrbitControls(camera,renderer.domElement);
-controls.enableDamping = true; controls.enablePan = false; controls.target.set(0,0,0);
+const camera = new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,300);
+/* el cuerpo toma la forma de la pantalla */
+const R = V(11,7,3);
 function encuadrar(){
-  const d = Math.max(15, 5.9/(Math.tan(camera.fov*Math.PI/360)*camera.aspect));
-  camera.position.set(.28,.07,1).setLength(d).add(controls.target);
-  controls.maxDistance = d*1.6; controls.minDistance = 6;
+  const a = innerWidth/innerHeight;
+  R.set(a>1 ? Math.min(12,7.2*a) : 6.4, a>1 ? 7.2 : Math.min(11.5,6.4/a), 3.2);
+  const t = Math.tan(camera.fov*Math.PI/360);
+  camera.userData.d = Math.max(R.y*1.14/t, R.x*1.1/(t*a)) + R.z*.4;
+  camera.aspect = a; camera.updateProjectionMatrix();
 }
 encuadrar();
 
-/* ───── Esqueleto: cada hueso es una cápsula (a, b, radios) que la GPU viste ───── */
-const NH = 60;
-const A = Array.from({length:NH},()=>new THREE.Vector4(0,-99,0,0));
-const B = Array.from({length:NH},()=>new THREE.Vector4(0,-99,0,0));
-const uA = uniformArray(A,'vec4'), uB = uniformArray(B,'vec4');
-function hueso(i,a,ra,b,rb){ A[i].set(a.x,a.y,a.z,ra); B[i].set(b.x,b.y,b.z,rb); }
-const largo = new Float32Array(NH);   // para repartir células según tamaño
-
-const ojosAlerta = uniform(0), vida = uniform(1);
-
-/* Distancia al resto del cuerpo: borra las células interiores y deja un solo contorno */
-const fuera = Fn(([p,propio]) => {
-  const d = float(10).toVar();
-  Loop(NH, ({i}) => {
-    const a = uA.element(i), b = uB.element(i);
-    const ab = b.xyz.sub(a.xyz);
-    const h = clamp(dot(p.sub(a.xyz),ab).div(dot(ab,ab).add(1e-5)),0,1);
-    const di = length(p.sub(a.xyz).sub(ab.mul(h))).sub(mix(a.w,b.w,h));
-    d.assign(min(d, di.add(float(i).equal(propio).select(10,0))));
-  });
-  return d;
-});
-
-function celulas(n, reparto, {color,tam,brillo,modo,uColor}){
-  const q = new Float32Array(n*4), f = new Float32Array(n);
-  for(let i=0;i<n;i++){ const [h,t,ang,rad]=reparto(i/n); q.set([h,t,ang,rad],i*4); f[i]=Math.random()*6.283; }
-  const aq = instancedBufferAttribute(new THREE.InstancedBufferAttribute(q,4));
-  const af = instancedBufferAttribute(new THREE.InstancedBufferAttribute(f,1));
-  const m = new THREE.SpriteNodeMaterial({transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending});
-  const idx = int(aq.x);
-  const a = uA.element(idx), b = uB.element(idx);
-  const t = modo==='sangre' ? fract(aq.y.add(time.mul(.22))) : aq.y;
-  const eje = normalize(b.xyz.sub(a.xyz).add(vec3(1e-4,0,0)));
-  const u1 = normalize(cross(eje, vec3(0,0,1))), u2 = cross(eje,u1);
-  const ang = modo==='helice' ? aq.z.sub(time.mul(1.6)) : aq.z;
-  const nor = u1.mul(cos(ang)).add(u2.mul(sin(ang)));
-  const radio = mix(a.w,b.w,t).mul(aq.w);
-  const pos = mix(a.xyz,b.xyz,t).add(nor.mul(radio));
-  const humo = vec3(sin(time.mul(1.1).add(af)),cos(time.mul(.8).add(af.mul(2))),sin(time.mul(.9).add(af.mul(3)))).mul(modo==='piel'?.025:.015);
-  m.positionNode = pos.add(humo);
-  let alfa;
-  if(modo==='piel'){
-    const ver = normalize(cameraPosition.sub(pos));
-    const borde = pow(float(1).sub(abs(dot(nor,ver))),2.6);
-    const libre = smoothstep(-.14,-.055, fuera(pos,float(idx)));
-    const hondo = smoothstep(-.55,.45,pos.z).mul(.65).add(.35);          // las patas del fondo quedan en penumbra
-    const colaSuave = float(1).sub(smoothstep(47.5,47.9,aq.x).mul(.5));
-    alfa = borde.mul(libre).add(libre.mul(.012)).mul(hondo).mul(colaSuave);
-  } else if(modo==='nervio'){
-    alfa = pow(sin(aq.x.mul(.9).add(t.mul(2.5)).add(time.mul(3.2))).mul(.5).add(.5),6).add(.08);
-  } else if(modo==='helice'){
-    alfa = pow(sin(aq.x.add(t).mul(1.1).sub(time.mul(3.4))).mul(.5).add(.5),3).mul(.65).add(.35);
-  } else alfa = float(.7);
-  m.scaleNode = float(tam).mul(sin(af.add(time.mul(2))).mul(.3).add(1));
-  const c = uColor || uniform(new THREE.Color(color));
-  m.colorNode = c.mul(float(brillo).mul(vida));
-  m.opacityNode = smoothstep(.5,0,uv().sub(.5).length()).mul(varying(alfa));
-  const s = new THREE.Sprite(m); s.count = n; s.frustumCulled = false; scene.add(s); return s;
-}
-
-/* ───── El felino ───── */
-const piel = uniform(new THREE.Color(0xbfe6ff));
-const T = V(), S = V();
-const estado = {ritmo:.55, fase:0, vel:1, quieto:0, trote:0, medita:0, salto:-1, mira:0, x:0, y:0};
-function ik(o, fin, l1, l2, lado){            // dos huesos en el plano, con tope blando para que la rodilla no dé tirones
-  const L=l1+l2, dx=fin.x-o.x, dy=fin.y-o.y; let d=Math.hypot(dx,dy);
-  if(d>L*.9) d = L*.9 + L*.098*(1-Math.exp(-(d-L*.9)/(L*.098)));
-  const base=Math.atan2(dy,dx), ang=Math.acos(THREE.MathUtils.clamp((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1));
-  return V(o.x+Math.cos(base+ang*lado)*l1, o.y+Math.sin(base+ang*lado)*l1, (o.z+fin.z)/2);
-}
-const PATAS = [ {tras:true,z:.4,off:0,h:12}, {tras:false,z:.4,off:.25,h:21}, {tras:true,z:-.4,off:.5,h:30}, {tras:false,z:-.4,off:.75,h:39} ];
-PATAS.forEach(p=>p.apoyada=true);
-const SUELO = -2.45, DUTY = .66, ZANCADA = 1.6, NC = 12, COLA0 = 48;
-const RAD_DEL = [.5,.42,.33,.28,.24,.2,.175,.18,.21], RAD_TRAS = [.6,.52,.4,.31,.24,.19,.17,.175,.21];
-/* paso de una pata: apoyo a velocidad constante y vuelo que sale y llega a esa misma velocidad (sin tirones) */
-function zancada(u){
-  if(u<DUTY) return [ZANCADA/2 - ZANCADA*(u/DUTY), 0, 0];
-  const w=(u-DUTY)/(1-DUTY), w2=w*w, w3=w2*w, m=-ZANCADA*(1-DUTY)/DUTY;
-  const x=(2*w3-3*w2+1)*(-ZANCADA/2) + (w3-2*w2+w)*m + (-2*w3+3*w2)*(ZANCADA/2) + (w3-w2)*m;
-  const alza=Math.sin(Math.PI*Math.pow(w,.8))**2;
-  return [x, alza*.42, alza];
-}
-/* la pata es una sola curva suave que pasa por sus articulaciones */
-function miembro(base, puntos, radios, punta){
-  const c = new THREE.CatmullRomCurve3(puntos,false,'centripetal'); let a=c.getPoint(0);
-  for(let i=0;i<8;i++){ const b=c.getPoint((i+1)/8); hueso(base+i,a,radios[i],b,radios[i+1]); a=b; }
-  hueso(base+8, a, radios[8], punta, radios[8]*.9);
-}
-const J = {pecho:V(), vientre:V(), cadera:V(), cabeza:V(), cuello:V(), cola:Array.from({length:13},()=>V())};
-
-function pose(t){
-  const andar = estado.vel, sal = estado.salto;
-  let alto=0, agacha=0, vuelo=0;
-  if(sal>=0){                                   // agazapo → salto → caída
-    if(sal<.22) agacha = Math.sin(sal/.22*Math.PI/2);
-    else if(sal<.82){ const u=(sal-.22)/.6; vuelo=Math.sin(u*Math.PI); alto=vuelo*1.25; agacha=Math.max(0,1-u*5); }
-    else agacha = Math.sin((sal-.82)/.18*Math.PI)*.6;
-  }
-  const resp = Math.sin(t*(estado.medita>0?.9:1.9))*.04;
-  const bob = Math.sin(estado.fase*Math.PI*4)*.06*andar;
-  const y = bob + alto - agacha*.5;
-  estado.y = y;
-  const cab = Math.sin(estado.fase*Math.PI*4+1.3)*.04*andar;
-  const on = estado.fase*Math.PI*4;
-  J.cadera.set(-1.7, y+.02+Math.sin(on+2.2)*.045*andar, 0); J.vientre.set(-.55, y-.1+resp*.5+Math.sin(on+1.1)*.025*andar, 0); J.pecho.set(.85, y+.02+Math.sin(on+.3)*.03*andar, 0);
-  const hombro = V(1.55, y+.08+bob*.3, 0);
-  hueso(0, J.cadera,.7+resp*.2, J.vientre,.56+resp);
-  hueso(1, J.vientre,.56+resp, J.pecho,.83+resp);
-  hueso(2, J.pecho,.83+resp, hombro,.76);
-  const m = estado.mira;                        // a ratos vuelve la cabeza hacia quien mira
-  J.cuello.set(2.15, y+.42+cab, m*.15);
-  J.cabeza.set(2.78-m*.12, y+.84+cab*1.5-agacha*.2, m*.3);
-  hueso(3, hombro,.66, J.cuello,.42);
-  hueso(4, J.cuello,.42, J.cabeza,.4);
-  const fz = V(Math.cos(m*1.15), 0, Math.sin(m*1.15)), lz = V(-fz.z,0,fz.x), h=J.cabeza;
-  const en = (adel,arr,lat) => h.clone().addScaledVector(fz,adel).addScaledVector(lz,lat).add(V(0,arr,0));
-  hueso(5, en(-.05,.05,0),.54, en(.24,.01,0),.5);
-  hueso(6, en(.44,-.14,0),.3, en(.65,-.18,0),.22);
-  hueso(7, en(.3,-.32,0),.2, en(.54,-.35,0),.13);
-  const orej = Math.sin(t*7)*.03*(Math.sin(t*.7)>.93) + ojosAlerta.value*.06;
-  hueso(8, en(-.02,.38,.29),.2, en(-.08+orej,.7,.42),.055);
-  hueso(9, en(-.02,.38,-.29),.2, en(-.08+orej,.7,-.42),.055);
-  J.ojos = [en(.56,.07,.2), en(.56,.07,-.2)];
-
-  PATAS.forEach(p => {
-    const u = (estado.fase + p.off) % 1;
-    let [dx,dy,doblez] = zancada(u);
-    dx*=andar; dy*=andar; doblez*=andar;
-    const carga = u<DUTY ? Math.sin(u/DUTY*Math.PI)*andar : 0;      // el omóplato asoma cuando la pata carga
-    const raiz = p.tras ? V(-1.68+dx*.1, y-.08+carga*.07, p.z*.8) : V(1.48+dx*.16, y-.1+carga*.13, p.z*.8);
-    const pie = V((p.tras?-1.72:1.78)+dx, SUELO+.18+dy, p.z);
-    if(vuelo>0){ const k=vuelo*vuelo*(3-2*vuelo); pie.x = THREE.MathUtils.lerp(pie.x, p.tras?-3.0:3.15, k); pie.y = THREE.MathUtils.lerp(pie.y, y-(p.tras?1.0:.85), k); }
-    const punta = V(pie.x+.36-doblez*.24, pie.y-.04-doblez*.26, p.z);   // la garra se recoge en el aire
-    if(p.tras){
-      const corv = V(pie.x-.34-doblez*.04, pie.y+.6-doblez*.08, p.z);
-      const rod = ik(raiz, corv, 1.12, 1.08, 1);
-      miembro(p.h, [raiz, rod, corv, pie], RAD_TRAS, punta);
-    } else {
-      const mun = V(pie.x-.08-doblez*.16, pie.y+.34+doblez*.04, p.z);
-      const codo = ik(raiz, mun, 1.08, 1.06, -1);
-      miembro(p.h, [raiz, codo, mun, pie], RAD_DEL, punta);
-    }
-    const toca = u<DUTY && sal<0;
-    if(toca && !p.apoyada && andar>.4) ondaSuelo(pie.x,p.z);
-    p.apoyada = toca;
-  });
-
-  const c = J.cola; c[0].copy(J.cadera).add(V(-.42,.16,0));
-  for(let i=1;i<=NC;i++){           // una S larga: baja, cuelga y la punta se enrosca, con una ola que viaja
-    const k=i/NC, ola=Math.sin(t*1.25-k*3.4)*(.05+.22*k);
-    const ang = Math.PI + .72 - 1.35*Math.min(1,k*1.7) - 1.25*Math.max(0,k-.45)**1.3*1.9 - vuelo*.45*(1-k) + ola;
-    c[i].set(c[i-1].x+Math.cos(ang)*.29, c[i-1].y+Math.sin(ang)*.29, Math.sin(t*.8-k*3.2)*.5*k*k);
-  }
-  for(let i=0;i<NC;i++) hueso(COLA0+i, c[i], .27-i*.0135, c[i+1], .27-(i+1)*.0135);
-  J.vuelo = vuelo;
-}
-
-/* Reparto de células sobre los huesos usados, proporcional a su superficie */
-const USADOS = Array.from({length:NH},(_,i)=>i).filter(i=>i!==10 && i!==11);
-const sueloOndas = []; function ondaSuelo(x,z){ const w=sueloOndas.find(w=>w.t>=1); if(w){ w.t=0; w.m.position.set(x,SUELO,z); } }
-{ const g = new THREE.TorusGeometry(1,.012,4,64);
-  for(let i=0;i<14;i++){ const m=new THREE.Mesh(g,new THREE.MeshBasicNodeMaterial({color:0x6fb8ff,transparent:true,depthWrite:false,opacity:0}));
-    m.rotation.x=Math.PI/2; scene.add(m); sueloOndas.push({m,t:1}); } }
-pose(0);
-let total=0; const acum = USADOS.map(i=>{ const l = Math.hypot(B[i].x-A[i].x,B[i].y-A[i].y,B[i].z-A[i].z); largo[i]=l; return total += (l+.25)*(A[i].w+B[i].w+.12); });
-const elegir = () => { const r=Math.random()*total; return USADOS[acum.findIndex(a=>a>=r)]; };
-
-celulas(Math.round(38000*K), () => [elegir(), Math.random()*1.12-.06, Math.random()*6.283, .96+Math.random()*.08], {uColor:piel,tam:.046,brillo:.85,modo:'piel'});
-/* Micelator: el sistema nervioso, médula y nervios de cada pata */
-const NERVIOS = USADOS.filter(i => i<=4 || (i>=12 && i<COLA0 && (i-12)%9<8));
-celulas(Math.round(2400*K), () => [NERVIOS[Math.random()*NERVIOS.length|0], Math.random(), Math.random()*6.283, Math.random()*.07], {color:0xd9fff0,tam:.04,brillo:.85,modo:'nervio'});
-/* Kairós: ADN calipso, dos hebras y sus peldaños, con energía que corre hacia la punta */
-const vuelta = (h,t) => ((h-COLA0)+t)*1.45;
-celulas(Math.round(1500*K), (u) => { const h=COLA0+(Math.random()*NC|0), t=Math.random(); return [h,t,vuelta(h,t)+(u<.5?0:Math.PI),.8]; }, {color:0x00e8d8,tam:.055,brillo:1.35,modo:'helice'});
-celulas(Math.round(700*K), () => { const h=COLA0+(Math.random()*NC|0), t=((Math.random()*3|0)+.5)/3; return [h,t,vuelta(h,t),(Math.random()*2-1)*.8]; }, {color:0x4ff6ff,tam:.038,brillo:1,modo:'helice'});
-/* Guardianes del Umbral: células de defensa que circulan */
-const VASOS = USADOS.filter(i => i<=4 || (i>=12 && i<COLA0 && (i-12)%9<5));
-celulas(Math.round(300*K), () => [VASOS[Math.random()*VASOS.length|0], Math.random(), Math.random()*6.283, Math.random()*.5], {color:0xc6e24a,tam:.06,brillo:1,modo:'sangre'});
-
-/* ───── Órganos: tus universos ───── */
-function organo(nombre,color,n,forma,tam=.06){
-  const pos=new Float32Array(n*3), f=new Float32Array(n);
-  for(let i=0;i<n;i++){ const p=forma(i/n); pos.set([p.x,p.y,p.z],i*3); f[i]=Math.random()*6.283; }
-  const aP=instancedBufferAttribute(new THREE.InstancedBufferAttribute(pos,3)), aF=instancedBufferAttribute(new THREE.InstancedBufferAttribute(f,1));
-  const fuego=uniform(0);
-  const m=new THREE.SpriteNodeMaterial({transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending});
-  // el sprite se coloca en el espacio del propio órgano, así acompaña su giro, escala y posición
-  m.positionNode=aP.add(vec3(sin(time.add(aF)),cos(time.mul(.8).add(aF)),sin(time.mul(.6).add(aF.mul(2)))).mul(.015));
-  m.scaleNode=float(tam).mul(fuego.mul(.3).add(1));
-  m.colorNode=uniform(new THREE.Color(color)).mul(float(.8).add(fuego.mul(.7)));
-  m.opacityNode=smoothstep(.5,0,uv().sub(.5).length()).mul(.85);
-  const s=new THREE.Sprite(m); s.count=n; s.frustumCulled=false;
-  const g=new THREE.Group(); g.add(s); scene.add(g);
-  return {nombre,color,g,s,fuego};
-}
+const U = (window.PulsoVivo ? PulsoVivo.UNIVERSOS : []);
+const N = U.length;                       // el 0 es el corazón: Killer Pendiente
+const POS = Array.from({length:N},()=>V()), BASE = Array.from({length:N},()=>V());
+const uP = uniformArray(POS,'vec3');
+const aditivo = o => new THREE.SpriteNodeMaterial(Object.assign({transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending},o));
+const redondo = () => smoothstep(.5,0,uv().sub(.5).length());
+const atr = (arr,k) => instancedBufferAttribute(new THREE.InstancedBufferAttribute(arr,k));
+function sprites(n,m){ const s=new THREE.Sprite(m); s.count=n; s.frustumCulled=false; return s; }
 const al = () => V().randomDirection();
-const bola = (r,hueco=.4) => () => al().multiplyScalar(r*(hueco+Math.random()*(1-hueco)));
-const corazon = organo('Killer Pendiente',0xff5a48,Math.round(1200*K), () => { const t=Math.random()*6.283, s=Math.sqrt(Math.random());
-  return V(16*Math.sin(t)**3*s, (13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*s, (Math.random()-.5)*14*(1-s*s)).multiplyScalar(.019); }, .055);
-const mente = organo('Mundo Interior',0x9d7bff,Math.round(520*K), bola(.27,.75), .045);
-const pulmones = organo('Musicosmos',0x46cfff,Math.round(900*K), (u) => { const p=al().multiplyScalar(.35+Math.random()*.65); return V(p.x*.36+(u<.5?-.2:.2),p.y*.26+.1,p.z*.2+(u<.5?.18:-.18)); }, .05);
-const solar = organo('Sol de Voluntad',0xffcf5a,Math.round(650*K), () => al().multiplyScalar(.3*Math.random()**1.6), .06);
-const sagitario = organo('Sagitario A*',0xff8a2a,Math.round(800*K), (u) => { const r=.14+Math.random()*.34, a=r*11+(u<.5?0:Math.PI)+Math.random()*.7; return V(Math.cos(a)*r,Math.sin(a)*r*.85,(Math.random()-.5)*.08); }, .045);
-const arbol = organo('Hermilaño',0x6dff8a,Math.round(620*K), () => { if(Math.random()<.2) return V((Math.random()-.5)*.05,-.45+Math.random()*.4,0);
-  const rama=(Math.random()*7|0), a=.35+rama/6*2.45, l=Math.random(); return V(Math.cos(a)*l*.48+(Math.random()-.5)*.09, -.1+Math.sin(a)*l*.46+(Math.random()-.5)*.09, (Math.random()-.5)*.2); }, .045);
-const voz = organo('Planeta Funk',0xff4fd8,Math.round(260*K), (u) => { const a=u*6.283*3; return V((Math.random()-.5)*.05, Math.sin(a)*.17, Math.cos(a)*.17); }, .045);
-const ORG = [corazon,mente,pulmones,solar,sagitario,arbol,voz];
-const toques = ORG.map((o,i)=>{ const m=new THREE.Mesh(new THREE.SphereGeometry(.48),new THREE.MeshBasicNodeMaterial()); m.visible=false; m.userData.i=i; o.g.add(m); return m; });
 
-/* Ojos que parpadean */
-const ojos = [0,1].map(()=>{ const m=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8),new THREE.MeshBasicNodeMaterial({color:new THREE.Color(0xffd35c).multiplyScalar(2.4),depthTest:false})); scene.add(m); return m; });
+/* ───── La membrana: respira, se mueve como ameba y se abulta donde la tocan ───── */
+const NG = 8;
+const golpes = Array.from({length:NG},()=>new THREE.Vector4(1,0,0,0));   // dirección + fuerza
+const edades = new Array(NG).fill(9);
+const uG = uniformArray(golpes,'vec4'), uEdad = uniformArray(edades,'float');
+const uR = uniform(R), respira = uniform(0), tinte = uniform(new THREE.Color(0x4fb8c8)), animoU = uniform(0);
+const deformar = Fn(([d]) => {
+  const r = float(1).add(respira.mul(.035))
+    .add(sin(d.x.mul(3.1).add(time.mul(.7))).mul(sin(d.y.mul(2.6).sub(time.mul(.55)))).mul(.045))
+    .add(sin(d.y.mul(5.3).add(d.z.mul(3.7)).add(time.mul(1.25))).mul(.018)).toVar();
+  Loop(NG, ({i}) => {
+    const g = uG.element(i), e = uEdad.element(i);
+    const ang = float(1).sub(dot(d,g.xyz));                                  // 0 en el punto tocado, 2 al otro lado
+    const bulto = pow(max(float(0),float(1).sub(ang.mul(2.2))),3).mul(sin(e.mul(9)).mul(.5).add(1));
+    const onda = pow(max(float(0),float(1).sub(abs(ang.sub(e.mul(1.5))).mul(4))),2).mul(.55);
+    r.addAssign(bulto.add(onda).mul(g.w));
+  });
+  return d.mul(uR).mul(r);
+});
+function membrana(escala, alfa, detalle){
+  const m = new THREE.MeshBasicNodeMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
+  const dir = normalize(positionLocal);
+  m.positionNode = deformar(dir).mul(escala);
+  const frente = abs(normalize(positionWorld.div(uR.mul(uR))).dot(normalize(cameraPosition.sub(positionWorld))));
+  const borde = pow(float(1).sub(clamp(frente.mul(6.5),0,1)),2);
+  const veta = sin(dir.x.mul(11).add(sin(dir.y.mul(7).add(time.mul(.4))).mul(2))).mul(sin(dir.y.mul(13).sub(time.mul(.3)))).mul(.5).add(.5);
+  m.colorNode = tinte.mul(animoU.mul(1.4).add(1));
+  m.opacityNode = borde.mul(alfa).add(pow(veta,6).mul(.035).mul(alfa)).add(.006);
+  const malla = new THREE.Mesh(new THREE.IcosahedronGeometry(1,detalle),m); malla.frustumCulled=false; scene.add(malla);
+}
+membrana(1, .5, movil?24:40); membrana(.955, .22, movil?16:28);
+{ // cilios sobre la piel y citoplasma adentro, todo movido en la GPU
+  const mk = (n, rad, tam, alfa, deriva) => {
+    const d=new Float32Array(n*3), f=new Float32Array(n), q=new Float32Array(n);
+    for(let i=0;i<n;i++){ al().toArray(d,i*3); f[i]=Math.random()*6.283; q[i]=rad(); }
+    const ad=atr(d,3), af=atr(f,1), aq=atr(q,1), m=aditivo();
+    m.positionNode = deformar(ad).mul(aq).add(vec3(sin(time.mul(.5).add(af)),cos(time.mul(.4).add(af.mul(2))),sin(time.mul(.3).add(af.mul(3)))).mul(deriva));
+    m.scaleNode = float(tam).mul(sin(time.mul(1.7).add(af)).mul(.35).add(1));
+    m.colorNode = tinte; m.opacityNode = redondo().mul(alfa).mul(animoU.add(1));
+    scene.add(sprites(n,m));
+  };
+  mk(Math.round(2400*K), () => 1+Math.random()*.012+(Math.random()<.2?Math.random()*.05:0), .075, .55, .06);
+  mk(Math.round(1300*K), () => Math.cbrt(Math.random())*.9, .07, .3, .55);
+}
+function empujar(dir, fuerza){
+  let k=0; for(let i=1;i<NG;i++) if(edades[i]>edades[k]) k=i;
+  const d = V(dir.x/R.x, dir.y/R.y, dir.z/R.z).normalize();
+  golpes[k].set(d.x,d.y,d.z,fuerza); edades[k]=0;
+}
 
-/* Alas de Alsino: solo se abren en el salto */
-const alaFuego = uniform(0), aleteo = uniform(0);
-const alas = [1,-1].map(lado => {
-  const n=Math.round(2200*K), pos=new Float32Array(n*3), k=new Float32Array(n);
-  for(let i=0;i<n;i++){ const pl=Math.random()*13|0, w=pl/12, u=Math.random();
-    const fin=V(-3.1+w*2.9, .35+w*2.8, lado*(1.2+w*.5)), med=V(-.6+w*.5, .8+w*1.5, lado*.8);
-    const p=V().multiplyScalar(0).addScaledVector(med,2*u*(1-u)).addScaledVector(fin,u*u).add(al().multiplyScalar(.035));
-    pos.set([p.x,p.y,p.z],i*3); k[i]=u; }
-  const aP=instancedBufferAttribute(new THREE.InstancedBufferAttribute(pos,3)), aK=instancedBufferAttribute(new THREE.InstancedBufferAttribute(k,1));
-  const m=new THREE.SpriteNodeMaterial({transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending});
-  m.positionNode=aP.mul(alaFuego.mul(.75).add(.25)).add(vec3(0, sin(time.mul(7).sub(aK.mul(2.5))).mul(aK).mul(aleteo), 0));
-  m.scaleNode=float(.045); m.colorNode=uniform(new THREE.Color(0xfff0c2));
-  m.opacityNode=smoothstep(.5,0,uv().sub(.5).length()).mul(alaFuego).mul(float(1).sub(aK.mul(.55)));
-  const s=new THREE.Sprite(m); s.count=n; s.frustumCulled=false; scene.add(s); return s;
+/* ───── Los órganos ───── */
+const bola = (r,hueco=.2) => () => al().multiplyScalar(r*(hueco+Math.random()*(1-hueco)));
+const FORMAS = {
+  kp: () => { const t=Math.random()*6.283, v=Math.acos(2*Math.random()-1), s=Math.sin(v);
+    return V(16*Math.sin(t)**3*s, 13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t), 9*Math.cos(v)).multiplyScalar(.105*(.8+Math.random()*.2)); },
+  sol: () => al().multiplyScalar(Math.random()<.65 ? .8*Math.cbrt(Math.random()) : .9+Math.random()**2*.55),
+  musicosmos: bola(1.1,.5),
+  mundointerior: (u) => { if(u<.75) return al().multiplyScalar(.9+Math.random()*.06); const p=[0,0,0]; const e=Math.random()*3|0; p.forEach((_,i)=>p[i]=i===e?(Math.random()-.5)*.9:(Math.random()<.5?-.45:.45)); return V(...p); },
+  sagitario: (u) => { const r=.45+Math.random()**1.5*.8, a=r*4+(u<.5?0:Math.PI)+Math.random()*.7; return V(Math.cos(a)*r,Math.sin(a)*r*.55,Math.sin(a)*r*.35); },
+  micelator: () => { const d=[V(1,.3,0),V(-.8,.6,.2),V(0,-1,.1),V(.3,.9,-.4),V(-.6,-.5,-.5),V(.7,-.6,.5),V(0,.1,1)][Math.random()*7|0]; const l=Math.random()*1.25; return d.clone().normalize().multiplyScalar(l).add(al().multiplyScalar(.05+l*.07)); },
+  kairos: (u) => { const t=Math.random(), a=t*11+(u<.5?0:Math.PI); if(u>.85){ const k=Math.random()*2-1, b=((Math.random()*8|0)+.5)/8; return V(Math.cos(b*11)*.5*k,b*2.4-1.2,Math.sin(b*11)*.5*k); } return V(Math.cos(a)*.5,t*2.4-1.2,Math.sin(a)*.5); },
+  hermilano: () => { if(Math.random()<.22) return V((Math.random()-.5)*.14,-1.2+Math.random(),0); const a=.3+(Math.random()*7|0)/6*2.55, l=Math.random(); return V(Math.cos(a)*l*1.15+(Math.random()-.5)*.22, -.25+Math.sin(a)*l*1.2+(Math.random()-.5)*.22, (Math.random()-.5)*.45); },
+  guardianes: () => { const p=al(); const m=Math.abs(p.x)+Math.abs(p.y)+Math.abs(p.z); return p.multiplyScalar(1.2/m); },
+  planetafunk: (u) => { if(u<.6) return al().multiplyScalar(.62); const a=Math.random()*6.283, r=1+Math.random()*.2; return V(Math.cos(a)*r,Math.sin(a)*r*.3,Math.sin(a)*r*.75); },
+  kalpa: () => { const t=Math.random()*6.283, p=Math.random()*6.283; return V((.8+.28*Math.cos(p))*Math.cos(t),(.8+.28*Math.cos(p))*Math.sin(t),.28*Math.sin(p)); },
+  pikitipu: (u) => { if(u<.1){ return V((u<.05?-.28:.28)+(Math.random()-.5)*.14,.2+(Math.random()-.5)*.18,.8); } const p=al(); if(u>.82) return V((p.x*.2)+(u<.91?-.45:.45), .85+p.y*.3, p.z*.2); return p.multiplyScalar(.75); }
+};
+const CUANTAS = {kp:3400};
+const organos = U.map((u,i) => {
+  const n=Math.round((CUANTAS[u.id]||1000)*K), pos=new Float32Array(n*3), f=new Float32Array(n);
+  for(let j=0;j<n;j++){ const p=(FORMAS[u.id]||bola(1))(j/n); p.toArray(pos,j*3); f[j]=Math.random()*6.283; }
+  const aP=atr(pos,3), aF=atr(f,1), fuego=uniform(0), vivo=uniform(0), m=aditivo();
+  const late = sin(time.mul(1.3).add(aF)).mul(.035).add(1).add(fuego.mul(.3).mul(abs(sin(aF.mul(3).add(time.mul(9))))));
+  m.positionNode = aP.mul(late).add(vec3(sin(time.add(aF)),cos(time.mul(.8).add(aF)),sin(time.mul(.6).add(aF.mul(2)))).mul(fuego.mul(.1).add(.035)));
+  m.scaleNode = float(.085).mul(fuego.mul(.5).add(vivo.mul(.25)).add(1));
+  m.colorNode = uniform(new THREE.Color(u.color)).mul(float(u.id==='kp'?.42:.62).add(vivo.mul(.75)).add(fuego.mul(1.1)));
+  m.opacityNode = redondo().mul(float(.78).add(vivo.mul(.22)));
+  const g=new THREE.Group(), s=new THREE.Sprite(m); s.count=n; s.frustumCulled=false; g.add(s); scene.add(g);
+  // posiciones en el espacio del órgano: giran y crecen con él
+  const aro=new THREE.Mesh(new THREE.TorusGeometry(1.75,.018,4,90),new THREE.MeshBasicNodeMaterial({color:u.color,transparent:true,opacity:0,depthWrite:false,depthTest:false})); scene.add(aro);
+  const toque=new THREE.Mesh(new THREE.SphereGeometry(1.4,12,8),new THREE.MeshBasicNodeMaterial()); toque.visible=false; toque.userData.i=i; g.add(toque);
+  return Object.assign({},u,{i,g,aro,toque,fuego,vivo,abierto:false,giro:0,fase:Math.random()*6.283,empuje:V()});
+});
+const porId = Object.fromEntries(organos.map(o=>[o.id,o]));
+function acomodar(t){
+  const vert = innerHeight>innerWidth;
+  organos.forEach((o,i)=>{
+    if(i===0){ BASE[0].set(0,0,.4); return; }
+    const a = Math.PI/2 - (i-1)/(N-1)*6.2832, lejos = i%2 ? .74 : .55;
+    const kx = R.x*(vert?lejos*.98:lejos), ky = R.y*(vert?lejos*1.04:lejos*.98);
+    BASE[i].set(Math.cos(a)*kx, Math.sin(a)*ky, Math.sin(i*2.4)*R.z*.45);
+  });
+}
+
+/* ───── La red: todos con el corazón y entre sí ───── */
+const LAZOS = [];
+for(let i=1;i<N;i++) LAZOS.push([0,i,(i%2?.7:-.7),1]);
+for(let i=1;i<N;i++) LAZOS.push([i, i%(N-1)+1, .5, .55]);
+[['musicosmos','planetafunk'],['musicosmos','kalpa'],['mundointerior','kairos'],['mundointerior','hermilano'],['sol','sagitario'],['sol','pikitipu'],['micelator','hermilano'],['micelator','sagitario'],['guardianes','sol'],['kairos','musicosmos'],['kalpa','sagitario'],['pikitipu','guardianes']]
+  .forEach(([a,b],i)=>{ if(porId[a]&&porId[b]) LAZOS.push([porId[a].i,porId[b].i,(i%2?1.3:-1.3),.45]); });
+const luz = new Array(LAZOS.length).fill(0), uL=uniformArray(luz,'float');
+{
+  const POR = Math.round(190*K), n=POR*LAZOS.length;
+  const dat=new Float32Array(n*4), idx=new Float32Array(n*3), c1=new Float32Array(n*3), c2=new Float32Array(n*3);
+  for(let i=0;i<n;i++){ const e=i%LAZOS.length,[a,b,comba,peso]=LAZOS[e];
+    dat.set([comba,Math.random(),peso,Math.random()*6.283],i*4); idx.set([e,a,b],i*3);
+    new THREE.Color(U[a].color).toArray(c1,i*3); new THREE.Color(U[b].color).toArray(c2,i*3); }
+  const ad=atr(dat,4), ai=atr(idx,3), a1=atr(c1,3), a2=atr(c2,3), m=aditivo();
+  const u=ad.y, fa=ad.w, e=int(ai.x), pa=uP.element(int(ai.y)), pb=uP.element(int(ai.z));
+  const lado = normalize(vec3(pb.y.sub(pa.y).negate(), pb.x.sub(pa.x), 0).add(vec3(1e-4,0,0)));
+  const medio = mix(pa,pb,.5).add(lado.mul(ad.x.add(sin(time.mul(.6).add(e.toFloat())).mul(.35))));
+  const q = mix(mix(pa,medio,u), mix(medio,pb,u), u);
+  const viaje = pow(sin(u.mul(6.283).sub(time.mul(2.2)).add(e.toFloat().mul(1.7))).mul(.5).add(.5),10);
+  const b = varying(viaje.mul(.8).add(.22).mul(ad.z).add(uL.element(e).mul(1.1)));
+  m.positionNode = q.add(vec3(sin(time.add(fa)),cos(time.mul(1.3).add(fa)),sin(time.mul(.7).add(fa))).mul(.035));
+  m.scaleNode = float(.07).mul(viaje.mul(.9).add(1));
+  m.colorNode = mix(a1,a2,u).mul(b.add(.4));
+  m.opacityNode = redondo().mul(clamp(b,0,1));
+  scene.add(sprites(n,m));
+}
+const bez = (k,u,dest) => { const [a,b,comba]=LAZOS[k], A=POS[a], B=POS[b], v=1-u;
+  const lx=-(B.y-A.y), ly=B.x-A.x+1e-4, l=Math.hypot(lx,ly)||1, c=comba+Math.sin(reloj0*.6+k)*.35;
+  const mx=(A.x+B.x)/2+lx/l*c, my=(A.y+B.y)/2+ly/l*c, mz=(A.z+B.z)/2;
+  return dest.set(v*v*A.x+2*v*u*mx+u*u*B.x, v*v*A.y+2*v*u*my+u*u*B.y, v*v*A.z+2*v*u*mz+u*u*B.z); };
+
+/* ───── Señales y reacciones ───── */
+const geoS=new THREE.SphereGeometry(.13,8,6), senales=[], ondas=[], chispas=[];
+function senal(k,desde,color,fin,espera=0,dur=.55){
+  const m=new THREE.Mesh(geoS,new THREE.MeshBasicNodeMaterial({color:new THREE.Color(color).multiplyScalar(2),depthTest:false})); m.visible=false; scene.add(m);
+  senales.push({m,k,inv:LAZOS[k][0]!==desde,fin,t:-espera/dur,dur});
+}
+const geoO=new THREE.TorusGeometry(1,.012,4,90);
+function onda(pos,color,tam=4){ const m=new THREE.Mesh(geoO,new THREE.MeshBasicNodeMaterial({color,transparent:true,depthWrite:false,depthTest:false})); m.position.copy(pos); scene.add(m); ondas.push({m,t:0,tam}); }
+let animo=0, calma=0, agita=0;
+function sentir(o, fuerza=1){
+  o.fuego.value=Math.max(o.fuego.value,fuerza); o.giro+=3.5*fuerza;
+  onda(POS[o.i],o.color,1.6+2.6*fuerza);
+}
+/* el mensaje salta de órgano en órgano; cada uno responde y el cuerpo entero lo acusa */
+function propagar(origen){
+  const visto=new Set([origen.i]);
+  const sigue=(n,nivel)=>{ LAZOS.forEach(([a,b],k)=>{ const o=a===n?b:b===n?a:-1; if(o<0||visto.has(o)||nivel>2) return; visto.add(o);
+    senal(k,n,organos[n].color,()=>{ const x=organos[o]; sentir(x,Math.max(.35,.85-nivel*.2));
+      x.empuje.copy(POS[origen.i]).sub(POS[o]).multiplyScalar(.12); if(o!==0) sigue(o,nivel+1); else { agita=1; sigue(0,1); } }, Math.random()*.12); }); };
+  sigue(origen.i,0);
+}
+function estimular(o){
+  animo=Math.min(1,animo+.55); agita=1;
+  sentir(o,1);
+  tinte.value.set(o.color);
+  const dir = POS[o.i].lengthSq()>.5 ? POS[o.i].clone() : al();
+  empujar(dir,.17); empujar(dir.clone().negate(),.05);
+  organos.forEach(x=>{ if(x!==o) x.empuje.add(POS[o.i].clone().sub(POS[x.i]).multiplyScalar(x.i?.07:.1)); });
+  propagar(o);
+}
+/* lo que pasa en Killer Pendiente */
+function accion(tipo,mundo){
+  const kp=organos[0];
+  if(tipo==='VISITA'){ const o=porId[mundo]; if(o){ estimular(o); } return; }
+  if(tipo==='TASK_COMPLETE'){
+    animo=1; agita=1.6; tinte.value.set(0xffc070); sentir(kp,1.4); onda(POS[0],0xff8a6a,14);
+    for(let k=0;k<N-1;k++){ const o=organos[k+1];
+      senal(k,0,0xff8a6a,()=>{ sentir(o,1); empujar(POS[o.i],.06); senal(k,o.i,o.color,()=>sentir(kp,.6),.25); }, k*.09, .8); }
+    for(let i=0;i<4;i++) empujar(al(),.1);
+  } else if(tipo==='TIMER_START'){ animo=.6; sentir(kp,1); empujar(al(),.1); propagar(porId.guardianes||kp);
+  } else if(tipo==='TASK_CREATED'){ const o=porId.sagitario||kp; sentir(o,1); senal(0,0,o.color,()=>sentir(kp,.5)); empujar(POS[o.i],.08);
+  } else if(tipo==='DHANA'){ calma=40; tinte.value.set(0x9d7bff); const o=porId.mundointerior||kp; sentir(o,1); onda(POS[0],0x9d7bff,12); propagar(o);
+  } else if(tipo==='MU'){ const o=porId.sol||kp; tinte.value.set(0xffd75a); sentir(kp,1);
+    for(let i=0;i<9;i++) senal(o.i-1,0,0xffd75a,()=>sentir(o,.8),i*.11,.9); empujar(POS[o.i],.12); }
+}
+
+const punto=document.getElementById('s'), nom=document.getElementById('n'); let ocultar;
+const decir=(t,seg=2)=>{ nom.textContent=t; nom.style.opacity=.85; clearTimeout(ocultar); ocultar=setTimeout(()=>nom.style.opacity=0,seg*1000); };
+if(window.PulsoVivo) PulsoVivo.escuchar((m)=>{
+  if(m.tipo==='presencia') organos.forEach(o=>{ const si=m.mundos.has(o.id); if(si&&!o.abierto){ sentir(o,1); empujar(POS[o.i],.07); } o.abierto=si; });
+  else if(m.tipo==='accion') accion(m.accion,m.mundo);
+  else if(m.tipo==='nube') punto.style.background = m.ok ? '#6dff8a' : '#554433';
 });
 
-/* Estrellas lejanas y suelo de agua que avanza bajo las patas */
-const avance = uniform(0);
-function campo(n,forma,color,tam,alfa,corre){
-  const pos=new Float32Array(n*3); for(let i=0;i<n;i++){ const p=forma(); pos.set([p.x,p.y,p.z],i*3); }
-  const aP=instancedBufferAttribute(new THREE.InstancedBufferAttribute(pos,3));
-  const m=new THREE.SpriteNodeMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
-  const x = corre ? fract(aP.x.sub(avance).add(14).div(28)).mul(28).sub(14) : aP.x;
-  m.positionNode=vec3(x,aP.y,aP.z); m.scaleNode=float(tam); m.colorNode=uniform(new THREE.Color(color));
-  m.opacityNode=smoothstep(.5,0,uv().sub(.5).length()).mul(alfa).mul(corre?smoothstep(14,5,abs(x)):float(1));
-  const s=new THREE.Sprite(m); s.count=n; s.frustumCulled=false; scene.add(s);
-}
-campo(Math.round(1400*K), ()=>al().multiplyScalar(60+Math.random()*40), 0x8aa0c8, .22, .6, false);
-campo(Math.round(2200*K), ()=>V(Math.random()*28-14, SUELO-.04, (Math.random()-.5)*9), 0x4f86c6, .035, .6, true);
+/* ───── Tocar: un clic estimula, dos clics abren el universo ───── */
+const ray=new THREE.Raycaster();
+const bajoDedo=e=>{ ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1),camera); scene.updateMatrixWorld();
+  const h=ray.intersectObjects(organos.map(o=>o.toque),false)[0]; return h?organos[h.object.userData.i]:null; };
+let previo={o:null,t:0}, mira={x:0,y:0};
+addEventListener('pointermove',e=>{ mira={x:e.clientX/innerWidth-.5,y:e.clientY/innerHeight-.5}; const o=bajoDedo(e); document.body.style.cursor=o?'pointer':''; if(o) decir(o.nombre); });
+addEventListener('pointerup',e=>{
+  const o=bajoDedo(e), ahora=performance.now();
+  if(o && previo.o===o && ahora-previo.t<420){ previo={o:null,t:0}; if(!window.open(o.url,'alsinea-'+o.id)) location.href=o.url; return; }
+  previo={o,t:ahora};
+  if(o){ decir(o.nombre); estimular(o); }
+  else { ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1),camera); const p=ray.ray.at(camera.userData.d,V()); empujar(p,.12); animo=Math.min(1,animo+.2); }
+});
 
-/* ───── La red: los órganos conectados entre sí por hifas con energía en tránsito ───── */
-const raizCola = { nombre:'Kairós', color:0x00e8d8, g:new THREE.Group(), fuego:{value:0} }; scene.add(raizCola.g);
-const NODOS = [...ORG, raizCola];     // 0 corazón · 1 mente · 2 pulmones · 3 sol · 4 sagitario · 5 árbol · 6 voz · 7 cola
-const LAZOS = [[0,2,.3],[0,3,-.3],[3,4,.28],[4,5,-.26],[0,6,-.28],[6,1,.2],[1,0,-.75],[2,4,.34],[2,3,.12],[0,5,-.62],[5,7,.1],[3,5,.5],[2,6,.24]];
-const posNodo = NODOS.map(()=>V()), uN = uniformArray(posNodo,'vec3');
-const luzLazo = LAZOS.map(()=>0), uL = uniformArray(luzLazo,'float');
-{
-  const n=Math.round(5200*K), d=new Float32Array(n*4), c1=new Float32Array(n*3), c2=new Float32Array(n*3);
-  for(let i=0;i<n;i++){ const e=i%LAZOS.length, [a,b,comba]=LAZOS[e];
-    d.set([e,Math.random(),comba,Math.random()*6.283],i*4);
-    new THREE.Color(NODOS[a].color).toArray(c1,i*3); new THREE.Color(NODOS[b].color).toArray(c2,i*3); }
-  const at = (arr,k) => instancedBufferAttribute(new THREE.InstancedBufferAttribute(arr,k));
-  const ad=at(d,4), a1=at(c1,3), a2=at(c2,3);
-  const e=int(ad.x), u=ad.y, fa=ad.w;
-  const par = (k) => { const arr=uniformArray(LAZOS.map(l=>l[k]),'int'); return arr.element(e); };
-  const pa=uN.element(par(0)), pb=uN.element(par(1));
-  const medio = mix(pa,pb,.5).add(vec3(0,ad.z,0));
-  const q = mix(mix(pa,medio,u), mix(medio,pb,u), u);
-  const m=new THREE.SpriteNodeMaterial({transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending});
-  m.positionNode = q.add(vec3(sin(time.add(fa)), cos(time.mul(1.3).add(fa)), sin(time.mul(.7).add(fa))).mul(.014));
-  const viaje = pow(sin(u.mul(6.283).sub(time.mul(2.6)).add(ad.x.mul(1.7))).mul(.5).add(.5),9);
-  const brillo = varying(viaje.mul(.9).add(.34).add(uL.element(e).mul(1.4)));
-  m.scaleNode = float(.036).mul(viaje.add(.9));
-  m.colorNode = mix(a1,a2,u).mul(brillo.add(.35));
-  m.opacityNode = smoothstep(.5,0,uv().sub(.5).length()).mul(clamp(brillo,0,1));
-  const sp=new THREE.Sprite(m); sp.count=n; sp.frustumCulled=false; scene.add(sp);
-}
-const enLazo = (i,u,dest) => { const [a,b,comba]=LAZOS[i], A0=posNodo[a], B0=posNodo[b], v=1-u;
-  return dest.set(v*v*A0.x+2*v*u*(A0.x+B0.x)/2+u*u*B0.x, v*v*A0.y+2*v*u*((A0.y+B0.y)/2+comba)+u*u*B0.y, v*v*A0.z+2*v*u*(A0.z+B0.z)/2+u*u*B0.z); };
-
-/* Impulsos: la señal salta de órgano en órgano siguiendo la red */
-const geo = new THREE.SphereGeometry(.06,8,6), impulsos = [];
-function impulso(lazo,desde,fin){
-  const hacia = LAZOS[lazo][0]===desde ? LAZOS[lazo][1] : LAZOS[lazo][0];
-  const m=new THREE.Mesh(geo,new THREE.MeshBasicNodeMaterial({color:new THREE.Color(NODOS[desde].color).multiplyScalar(2),depthTest:false}));
-  scene.add(m); impulsos.push({m,lazo,inversa:LAZOS[lazo][0]!==desde,hacia,fin,t:0});
-}
-let animo = 0;
-const despertar = o => { o.fuego.value=1; };
-function onda(origen){
-  const visto = new Set([origen]); despertar(NODOS[origen]);
-  const sigue = (n) => LAZOS.forEach(([a,b],i) => { const o = a===n?b : b===n?a : -1; if(o<0 || visto.has(o)) return;
-    visto.add(o); impulso(i,n,()=>{ despertar(NODOS[o]); sigue(o); }); });
-  sigue(origen);
-}
-function saltar(){ if(estado.salto<0){ estado.salto=0; estado.medita=0; estado.quieto=0; } }
-/* Un acto de voluntad: nace en un órgano, recorre la red y el felino salta */
-function acto(o){ animo=1; onda(NODOS.indexOf(o)); saltar(); }
-const difundir = () => { animo=1; onda(0); };
-
-/* Nervios reales: KP del PC y nube. Solo escucha, nunca escribe */
-const luz=document.getElementById('s'), vistos=new Map();
-function pulso(d){
-  const tipo = d && (d.type||d.tipo);
-  if(!['TASK_COMPLETE','tarea_completada','quest_completada','TIMER_START','TASK_CREATED','DHANA','MEGA_TASK'].includes(tipo)) return;
-  const llave=tipo+':'+(d.task_id ?? d.seq ?? ''), ahora=Date.now();
-  if(ahora-(vistos.get(llave)||0)<4000) return; vistos.set(llave,ahora);
-  if(tipo==='TIMER_START'){ estado.trote=30; estado.medita=0; estado.quieto=0; despertar(corazon); }
-  else if(tipo==='DHANA'){ estado.medita=30; despertar(mente); }
-  else if(tipo==='TASK_CREATED' || tipo==='MEGA_TASK'){ ojosAlerta.value=1; despertar(sagitario); }
-  else { despertar(sagitario); acto(solar); }
-}
-(function conectar(){
-  let ws; try{ ws=new WebSocket('ws://127.0.0.1:8765'); }catch(_){ return; }
-  ws.onopen=()=>luz.style.background='#6dff8a';
-  ws.onmessage=e=>{ try{ pulso(JSON.parse(e.data)); }catch(_){} };
-  ws.onclose=()=>{ luz.style.background='#444'; setTimeout(conectar,8000); };
-})();
-try{ window.KPNube && KPNube.escucharPulsos(pulso)?.catch?.(()=>{}); }catch(_){}
-
-const ray=new THREE.Raycaster(), nom=document.getElementById('n'); let ocultar, x0=0, y0=0;
-const bajoDedo = e => { ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1),camera); scene.updateMatrixWorld();
-  const h=ray.intersectObjects(toques,false)[0]; return h ? ORG[h.object.userData.i] : null; };
-const nombrar = o => { nom.textContent=o.nombre; nom.style.opacity=.85; clearTimeout(ocultar); ocultar=setTimeout(()=>nom.style.opacity=0,1800); };
-addEventListener('pointerdown',e=>{ x0=e.clientX; y0=e.clientY; });
-addEventListener('pointermove',e=>{ const o=bajoDedo(e); if(o) nombrar(o); });
-addEventListener('pointerup',e=>{ if(Math.hypot(e.clientX-x0,e.clientY-y0)>6) return; const o=bajoDedo(e); if(o){ nombrar(o); acto(o); } else { difundir(); saltar(); } });
-addEventListener('keydown',e=>{ if(e.code==='Space') acto(solar); });
+{ const n=Math.round(1200*K), p=new Float32Array(n*3); for(let i=0;i<n;i++) al().multiplyScalar(70+Math.random()*40).toArray(p,i*3);
+  const a=atr(p,3), m=aditivo(); m.positionNode=a; m.scaleNode=float(.28); m.colorNode=uniform(new THREE.Color(0x8aa0c8)); m.opacityNode=redondo().mul(.55); scene.add(sprites(n,m)); }
 
 const post=new THREE.RenderPipeline(renderer);
 const escena=pass(scene,camera).getTextureNode('output');
-post.outputNode=escena.add(bloom(escena,.45,.4,.3));
+post.outputNode=escena.add(bloom(escena,.5,.45,.25));
 
 /* ───── Vida ───── */
-let t=0, latido=0, proximaPausa=14;
+let reloj0=0, latido=0, soplo=0, espontaneo=5;
 function paso(dt){
-  t+=dt; animo*=Math.exp(-dt*.12);
-  estado.trote=Math.max(0,estado.trote-dt); estado.medita=Math.max(0,estado.medita-dt); estado.quieto=Math.max(0,estado.quieto-dt);
-  proximaPausa-=dt; if(proximaPausa<0){ estado.quieto=4.5; proximaPausa=18+Math.random()*14; }
-  const parado = estado.quieto>0 || estado.medita>0;
-  estado.vel += ((parado?0:1)-estado.vel)*Math.min(1,dt*2.2);
-  estado.mira += ((estado.quieto>0?1:0)-estado.mira)*Math.min(1,dt*2);
-  estado.ritmo += (((estado.trote>0?1.0:.52) + animo*.18) - estado.ritmo)*Math.min(1,dt*1.6);
-  const ritmo = estado.ritmo;
-  if(estado.salto<0) estado.fase=(estado.fase+dt*ritmo*(estado.vel>.02?1:0))%1;
-  avance.value += dt*ritmo*ZANCADA/DUTY*estado.vel;
-  if(estado.salto>=0){ estado.salto+=dt/1.8; if(estado.salto>=1){ estado.salto=-1; ondaSuelo(1.8,0); ondaSuelo(-1.75,0); } }
-  pose(t);
-
-  latido += dt*(estado.medita>0?.6:1+animo*.9+(estado.trote>0?.5:0));
-  const f=latido%1.2, golpe=Math.exp(-(((f-.1)/.06)**2))+.6*Math.exp(-(((f-.36)/.07)**2));
-  const y=estado.y, resp=Math.sin(t*(estado.medita>0?.9:1.9));
-  corazon.g.position.set(1.18,y-.27,0); corazon.g.scale.setScalar(1+golpe*.22);
-  mente.g.position.copy(J.cabeza).add(V(.02,.14,0)); mente.g.rotation.y+=dt*.4;
-  pulmones.g.position.set(.78,y+.14,0); pulmones.g.scale.setScalar(1+resp*.09);
-  solar.g.position.set(.22,y-.27,0); solar.g.rotation.y+=dt*.3; solar.g.scale.setScalar(1+golpe*.08);
-  sagitario.g.position.set(-.55,y-.12,0); sagitario.g.rotation.z-=dt*(.9+sagitario.fuego.value*4);
-  arbol.g.position.set(-1.62,y+.06,0); arbol.g.rotation.z=Math.sin(t*.8)*.06; arbol.g.scale.setScalar(1+arbol.fuego.value*.35);
-  voz.g.position.copy(J.cuello); voz.g.rotation.z=.65; voz.g.scale.setScalar(1+voz.fuego.value*Math.abs(Math.sin(t*22))*.4);
-
-  const parpadeo = (t%4.3<.13) ? .1 : 1;
-  ojos.forEach((o,i)=>{ o.position.copy(J.ojos[i]); o.scale.set(1.15,(estado.medita>0?.15:.8)*parpadeo,1); });
-  alaFuego.value += ((J.vuelo>0?1:0)-alaFuego.value)*Math.min(1,dt*(J.vuelo>0?7:1.6));
-  aleteo.value = alaFuego.value*.45;
-  alas.forEach(a=>a.position.set(.8,y+.55,0));
-
-  ORG.forEach(o=>o.fuego.value*=Math.exp(-dt*1.2)); ojosAlerta.value*=Math.exp(-dt*1.5);
-  piel.value.setRGB(.5,.78,1).lerp(new THREE.Color(1,.78,.42), animo);
-  [corazon,mente,pulmones,solar,sagitario,arbol,voz].forEach((o,i)=>posNodo[i].copy(o.g.position));
-  raizCola.g.position.copy(J.cola[1]); posNodo[7].copy(J.cola[1]);
-  for(let i=0;i<LAZOS.length;i++) luzLazo[i]*=Math.exp(-dt*1.6);
-  for(let i=impulsos.length-1;i>=0;i--){ const p=impulsos[i]; p.t+=dt/.55; luzLazo[p.lazo]=1;
-    if(p.t>=1){ scene.remove(p.m); p.m.material.dispose(); impulsos.splice(i,1); p.fin(); continue; }
-    enLazo(p.lazo, p.inversa?1-p.t:p.t, p.m.position); }
-  sueloOndas.forEach(w=>{ if(w.t>=1) return; w.t=Math.min(1,w.t+dt*.75); w.m.scale.setScalar(.1+w.t*1.2); w.m.material.opacity=(1-w.t)*.55; w.m.position.x-=dt*ritmo*ZANCADA/DUTY*estado.vel; });
+  reloj0+=dt; const t=reloj0;
+  animo*=Math.exp(-dt*.35); agita*=Math.exp(-dt*1.4); calma=Math.max(0,calma-dt); animoU.value=animo*.7;
+  soplo += dt*(calma>0?.7:1.35+animo*1.6); respira.value=Math.sin(soplo)*(calma>0?1.9:1.15);
+  tinte.value.lerp(new THREE.Color(0x4fb8c8), Math.min(1,dt*.5));
+  latido+=dt*(calma>0?.65:1+animo*.9); const f=latido%1.15, golpe=Math.exp(-(((f-.1)/.06)**2))+.6*Math.exp(-(((f-.36)/.07)**2));
+  for(let i=0;i<NG;i++){ edades[i]+=dt; golpes[i].w*=Math.exp(-dt*1.5); }
+  acomodar(t);
+  const inhala=1+respira.value*.025;
+  organos.forEach((o,i)=>{
+    o.empuje.multiplyScalar(Math.exp(-dt*1.8));
+    const deriva = i ? .32 : .08;
+    const meta = V(BASE[i].x*inhala+Math.sin(t*.43+o.fase)*deriva, BASE[i].y*inhala+Math.cos(t*.37+o.fase*2)*deriva, BASE[i].z+Math.sin(t*.29+o.fase)*deriva).add(o.empuje);
+    POS[i].lerp(meta, Math.min(1,dt*4));
+    o.fuego.value*=Math.exp(-dt*1.1); o.giro*=Math.exp(-dt*1.2);
+    o.vivo.value+=((o.abierto?1:0)-o.vivo.value)*Math.min(1,dt*2);
+    o.g.position.copy(POS[i]);
+    o.g.scale.setScalar(i===0 ? 1+golpe*.12+o.fuego.value*.12 : .92+Math.sin(t*1.3+o.fase)*.04+o.fuego.value*.22+o.vivo.value*(.14+golpe*.07));
+    if(i) o.g.rotation.y += dt*(.18+o.giro+o.vivo.value*.4);
+    if(o.id==='sagitario'||o.id==='kalpa') o.g.rotation.z -= dt*(.25+o.giro);
+    o.aro.position.copy(POS[i]); o.aro.material.opacity=o.vivo.value*(.35+golpe*.45); o.aro.scale.setScalar((i?1:1.45)*(1+golpe*.07));
+    if(i && o.abierto) luz[i-1]=Math.max(luz[i-1],.25+golpe*.5);
+  });
+  for(let k=0;k<luz.length;k++) luz[k]*=Math.exp(-dt*1.8);
+  espontaneo-=dt; if(espontaneo<0){ espontaneo=(calma>0?9:3)+Math.random()*4;      // el cuerpo conversa solo
+    const k=Math.random()*LAZOS.length|0, [a,b]=LAZOS[k]; senal(k,a,organos[a].color,()=>sentir(organos[b],.3),0,1.1); }
+  for(let i=senales.length-1;i>=0;i--){ const s=senales[i]; s.t+=dt/s.dur; if(s.t<0) continue; luz[s.k]=1;
+    if(s.t>=1){ scene.remove(s.m); s.m.material.dispose(); senales.splice(i,1); s.fin(); continue; }
+    s.m.visible=true; bez(s.k, s.inv?1-s.t:s.t, s.m.position); }
+  for(let i=ondas.length-1;i>=0;i--){ const w=ondas[i]; w.t+=dt/1.4; w.m.scale.setScalar(.4+w.t*w.tam); w.m.material.opacity=Math.max(0,1-w.t)*.6;
+    if(w.t>=1){ scene.remove(w.m); w.m.material.dispose(); ondas.splice(i,1); } }
+  const d=camera.userData.d, ax=Math.sin(t*.09)*.1+mira.x*.12, ay=Math.sin(t*.07)*.04-mira.y*.08;
+  camera.position.set(Math.sin(ax)*d, Math.sin(ay)*d, Math.cos(ax)*Math.cos(ay)*d); camera.lookAt(0,0,0);
 }
 const reloj=new THREE.Timer();
-function cuadro(){ reloj.update(); paso(Math.min(reloj.getDelta(),.05)); controls.update(); post.render(); }
+function cuadro(){ reloj.update(); paso(Math.min(reloj.getDelta(),.05)); post.render(); }
+paso(.016); organos.forEach((o,i)=>POS[i].copy(BASE[i]));
 renderer.setAnimationLoop(cuadro);
 document.addEventListener('visibilitychange',()=>renderer.setAnimationLoop(document.hidden?null:cuadro));
-addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); encuadrar(); renderer.setSize(innerWidth,innerHeight); });
-/* para pruebas: congelar y avanzar el tiempo a mano */
-window.__alsinea={ acto:()=>acto(solar), estado,
-  avanzar(seg){ renderer.setAnimationLoop(null); for(let i=0;i<seg*30;i++) paso(1/30); controls.update(); post.render(); } };
+addEventListener('resize',()=>{ renderer.setSize(innerWidth,innerHeight); encuadrar(); });
+window.__alsinea={ organos, estimular, accion,
+  avanzar(seg){ renderer.setAnimationLoop(null); for(let i=0;i<seg*30;i++) paso(1/30); post.render(); } };
 </script>
 </body>
 </html>
