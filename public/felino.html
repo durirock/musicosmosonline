@@ -17,6 +17,7 @@ canvas{display:block}
 "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script src="kp-nube.js"></script>
 <script src="pulso-vivo.js"></script>
+<script src="oido-vivo.js"></script>
 </head>
 <body>
 <div id="n"></div><div id="s"></div>
@@ -24,6 +25,7 @@ canvas{display:block}
 import * as THREE from 'three/webgpu';
 import {pass,uniform,uniformArray,time,instancedBufferAttribute,positionLocal,cameraPosition,Fn,Loop,int,float,vec3,sin,cos,fract,mix,clamp,dot,cross,normalize,length,smoothstep,uv,varying,pow,abs,min} from 'three/tsl';
 import {bloom} from 'three/addons/tsl/display/BloomNode.js';
+import {crearHifas} from './hifas.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 
 const movil = matchMedia('(pointer:coarse)').matches, K = movil ? .55 : 1;
@@ -479,6 +481,40 @@ addEventListener('pointermove',e=>{ const o=bajoDedo(e); if(o) nombrar(o); });
 addEventListener('pointerup',e=>{ if(Math.hypot(e.clientX-x0,e.clientY-y0)>6) return; const o=bajoDedo(e); if(o){ nombrar(o); acto(o); } else { difundir(); saltar(); } });
 addEventListener('keydown',e=>{ if(e.code==='Space') acto(solar); });
 
+/* ───── El piano: hifas que brotan del suelo y lo alimentan por dentro ───── */
+const NHF = NODOS.length, hifas = crearHifas(NHF,{colores:[0xfff6e0,0xdff4ff],anchos:[.045],brillo:1.15});
+scene.add(hifas.mesh);
+let oido={nivel:0,graves:0,agudos:0}, gota=0;
+const pendientes=[];
+function trazarHifas(){
+  for(let i=0;i<NHF;i++){
+    const fin=posNodo[i], f=i/(NHF-1)-.5, ini=V(f*9+fin.x*.15, SUELO-1.1, (i%3-1)*.6);
+    hifas.fijar(i,[ini, V(ini.x*.7+Math.sin(t*.7+i)*.45, SUELO+.05, ini.z*.6), V(fin.x+Math.cos(t*.6+i*2)*.5, (SUELO+fin.y)/2, fin.z), fin]);
+  }
+}
+function nutrir(i,f){
+  hifas.lanzar(i,f,()=>{ const o=NODOS[i]; despertar(o); o.fuego.value=Math.max(o.fuego.value,Math.min(1.4,f));
+    pendientes.push({s:.38,fn:()=>{ o.fuego.value=Math.max(o.fuego.value,f*.8); onda(i); animo=Math.min(1,animo+f*.1); ojosAlerta.value=Math.max(ojosAlerta.value,f*.5); }}); });
+}
+const GRAVE_A_AGUDO=[7,5,4,9,3,8,0,2,6,1];
+let tocando=0;
+function nota({nota,vel}){
+  animo=Math.min(1,animo+vel*.25);
+  nutrir(GRAVE_A_AGUDO[Math.max(0,Math.min(9,Math.floor((nota-33)/63*10)))] % NHF, .35+vel*.8);
+  if(tocando<=0 && estado.alt<=0 && gesto.id!=='fija' && Math.random()<.5) empezar('fija',6);   // al oírte, te mira
+  tocando=8;
+}
+if(window.OidoVivo) OidoVivo.escuchar(nota);
+function escuchar(dt){
+  if(window.OidoVivo) oido=OidoVivo.leer(dt);
+  tocando=Math.max(0,tocando-dt);
+  for(let i=pendientes.length-1;i>=0;i--){ const p=pendientes[i]; p.s-=dt; if(p.s<=0){ pendientes.splice(i,1); p.fn(); } }
+  if(oido.nivel>.06){ tocando=Math.max(tocando,2); gota-=dt*(2+oido.nivel*12); if(gota<0){ gota=1; nutrir(Math.random()*NHF|0, oido.nivel*.7); }
+    animo=Math.max(animo,oido.nivel*.5); ORG.forEach(o=>o.fuego.value=Math.max(o.fuego.value,oido.nivel*.35)); for(const k in redes) redes[k].value=Math.max(redes[k].value,oido.nivel); }
+  trazarHifas(); hifas.mesh.visible=!!oido.activo||tocando>0||pendientes.length>0;
+  hifas.actualizar(dt,oido.nivel*.8);
+}
+
 const post=new THREE.RenderPipeline(renderer);
 const escena=pass(scene,camera).getTextureNode('output');
 post.outputNode=escena.add(bloom(escena,.45,.4,.3));
@@ -543,6 +579,7 @@ function paso(dt){
     if(p.t>=1){ scene.remove(p.m); p.m.material.dispose(); impulsos.splice(i,1); p.fin(); continue; }
     enLazo(p.lazo, p.inversa?1-p.t:p.t, p.m.position); }
   sueloOndas.forEach(w=>{ if(w.t>=1) return; w.t=Math.min(1,w.t+dt*.75); w.m.scale.setScalar(.1+w.t*1.2); w.m.material.opacity=(1-w.t)*.55; w.m.position.x-=dt*correr; });
+  escuchar(dt);
 }
 const reloj=new THREE.Timer();
 function cuadro(){ reloj.update(); paso(Math.min(reloj.getDelta(),.05)); controls.update(); post.render(); }
@@ -550,8 +587,10 @@ renderer.setAnimationLoop(cuadro);
 document.addEventListener('visibilitychange',()=>renderer.setAnimationLoop(document.hidden?null:cuadro));
 addEventListener('resize',()=>{ camera.userData.lejos=1; lejos=1; camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); encuadrar(); renderer.setSize(innerWidth,innerHeight); });
 /* para pruebas: congelar y avanzar el tiempo a mano */
-window.__alsinea={ acto:()=>acto(solar), estado, empezar, accion, G, cab,
+window.__alsinea={ nota, acto:()=>acto(solar), estado, empezar, accion, G, cab,
   avanzar(seg){ renderer.setAnimationLoop(null); for(let i=0;i<seg*30;i++) paso(1/30); controls.update(); post.render(); } };
 </script>
+<a id="mayor" href="organismo.html" title="el organismo mayor" aria-label="el organismo mayor" style="position:fixed;left:12px;top:12px;z-index:9;width:40px;height:40px;color:#8a93a8"><svg width="40" height="40" viewBox="-8 -8 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><circle cx="8.5" cy="10" r="3"/><circle cx="15.8" cy="9.5" r="2.4"/><circle cx="12.5" cy="16.3" r="2.6"/></svg></a>
+<script>{ const a=document.getElementById('mayor'); if(window.top!==window) a.remove(); else a.addEventListener('pointerup',e=>e.stopPropagation()); }</script>
 </body>
 </html>

@@ -17,6 +17,7 @@ canvas{display:block}
 "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script src="kp-nube.js"></script>
 <script src="pulso-vivo.js"></script>
+<script src="oido-vivo.js"></script>
 </head>
 <body>
 <div id="n"></div><div id="s"></div>
@@ -24,6 +25,7 @@ canvas{display:block}
 import * as THREE from 'three/webgpu';
 import {pass,uniform,uniformArray,time,instancedBufferAttribute,positionLocal,normalWorld,positionWorld,cameraPosition,Fn,Loop,int,float,vec3,sin,cos,mix,clamp,dot,normalize,smoothstep,uv,varying,pow,abs,max} from 'three/tsl';
 import {bloom} from 'three/addons/tsl/display/BloomNode.js';
+import {crearHifas} from './hifas.js';
 
 const movil = matchMedia('(pointer:coarse)').matches, K = movil ? .55 : 1;
 const V = (x=0,y=0,z=0) => new THREE.Vector3(x,y,z);
@@ -251,6 +253,38 @@ addEventListener('pointerup',e=>{
 { const n=Math.round(1200*K), p=new Float32Array(n*3); for(let i=0;i<n;i++) al().multiplyScalar(70+Math.random()*40).toArray(p,i*3);
   const a=atr(p,3), m=aditivo(); m.positionNode=a; m.scaleNode=float(.28); m.colorNode=uniform(new THREE.Color(0x8aa0c8)); m.opacityNode=redondo().mul(.55); scene.add(sprites(n,m)); }
 
+/* ───── El piano: hifas que suben desde abajo y nutren a cada órgano ───── */
+const NH_ = N, hifas = crearHifas(NH_,{colores:U.map(u=>new THREE.Color(u.color).lerp(new THREE.Color(0xffffff),.6).getHex()), anchos:[.06], brillo:1.1});
+scene.add(hifas.mesh);
+const orden = organos.map((o,i)=>i).sort((a,b)=>((a+5)%N)-((b+5)%N));
+let oido={nivel:0,graves:0,agudos:0}, gota=0;
+const pendientes=[];
+function trazarHifas(t){
+  for(let i=0;i<NH_;i++){
+    const f=i/(NH_-1)-.5, ini=V(f*R.x*.9, -R.y*1.2, 0), fin=POS[i];
+    const m1=V(ini.x*.8+Math.sin(t*.7+i)*.5, ini.y+(fin.y-ini.y)*.33, 0), m2=V(fin.x*.65+Math.cos(t*.6+i*2)*.6, ini.y+(fin.y-ini.y)*.7, fin.z*.5);
+    hifas.fijar(i,[ini,m1,m2,fin]);
+  }
+}
+/* brilla al llegar y vuelve a brillar */
+function nutrir(i,f){
+  hifas.lanzar(i,f,()=>{ const o=organos[i]; sentir(o,Math.min(1,f*.9)); empujar(POS[i].lengthSq()>.5?POS[i]:al(), .025*f); tinte.value.lerp(new THREE.Color(o.color),.35);
+    pendientes.push({s:.38,fn:()=>{ o.fuego.value=Math.max(o.fuego.value,f*.8); const k=i?i-1:Math.random()*(N-1)|0; senal(k,i,o.color,()=>sentir(organos[i?0:k+1],f*.4),0,.45); }}); });
+}
+function nota({nota,vel}){
+  animo=Math.min(1,animo+vel*.18);
+  nutrir(orden[Math.max(0,Math.min(N-1,Math.floor((nota-33)/63*N)))], .35+vel*.8);
+  if(nota<52) nutrir(0,.3+vel*.7);
+}
+if(window.OidoVivo) OidoVivo.escuchar(nota);
+function escuchar(dt){
+  if(window.OidoVivo) oido=OidoVivo.leer(dt);
+  for(let i=pendientes.length-1;i>=0;i--){ const p=pendientes[i]; p.s-=dt; if(p.s<=0){ pendientes.splice(i,1); p.fn(); } }
+  if(oido.nivel>.06){ gota-=dt*(2+oido.nivel*12); if(gota<0){ gota=1; nutrir(Math.random()*N|0, oido.nivel*.7); } animoU.value+=oido.nivel*.9; organos.forEach(o=>o.fuego.value=Math.max(o.fuego.value,oido.nivel*.3)); }
+  trazarHifas(reloj0); hifas.mesh.visible=!!oido.activo||pendientes.length>0||animo>.05;
+  hifas.actualizar(dt,oido.nivel*.8);
+}
+
 const post=new THREE.RenderPipeline(renderer);
 const escena=pass(scene,camera).getTextureNode('output');
 post.outputNode=escena.add(bloom(escena,.5,.45,.25));
@@ -290,6 +324,7 @@ function paso(dt){
     if(w.t>=1){ scene.remove(w.m); w.m.material.dispose(); ondas.splice(i,1); } }
   const d=camera.userData.d, ax=Math.sin(t*.09)*.1+mira.x*.12, ay=Math.sin(t*.07)*.04-mira.y*.08;
   camera.position.set(Math.sin(ax)*d, Math.sin(ay)*d, Math.cos(ax)*Math.cos(ay)*d); camera.lookAt(0,0,0);
+  escuchar(dt);
 }
 const reloj=new THREE.Timer();
 function cuadro(){ reloj.update(); paso(Math.min(reloj.getDelta(),.05)); post.render(); }
@@ -297,8 +332,10 @@ paso(.016); organos.forEach((o,i)=>POS[i].copy(BASE[i]));
 renderer.setAnimationLoop(cuadro);
 document.addEventListener('visibilitychange',()=>renderer.setAnimationLoop(document.hidden?null:cuadro));
 addEventListener('resize',()=>{ renderer.setSize(innerWidth,innerHeight); encuadrar(); });
-window.__alsinea={ organos, estimular, accion,
+window.__alsinea={ organos, estimular, accion, nota,
   avanzar(seg){ renderer.setAnimationLoop(null); for(let i=0;i<seg*30;i++) paso(1/30); post.render(); } };
 </script>
+<a id="mayor" href="organismo.html" title="el organismo mayor" aria-label="el organismo mayor" style="position:fixed;left:12px;top:12px;z-index:9;width:40px;height:40px;color:#8a93a8"><svg width="40" height="40" viewBox="-8 -8 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><circle cx="8.5" cy="10" r="3"/><circle cx="15.8" cy="9.5" r="2.4"/><circle cx="12.5" cy="16.3" r="2.6"/></svg></a>
+<script>{ const a=document.getElementById('mayor'); if(window.top!==window) a.remove(); else a.addEventListener('pointerup',e=>e.stopPropagation()); }</script>
 </body>
 </html>
