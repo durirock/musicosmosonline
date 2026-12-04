@@ -852,7 +852,7 @@
     </div>
 
     <div id="stats-panel">
-        <h3>Micelator v5.15</h3>
+        <h3>Micelator v5.16</h3>
         <div class="stat"><span>Nodos:</span><span class="stat-value" id="stat-nodes">0</span></div>
         <div class="stat"><span>Hifas:</span><span class="stat-value" id="stat-connections">0</span></div>
         <div class="stat"><span>Modo:</span><span class="stat-value" id="stat-mode">Libre</span></div>
@@ -3774,9 +3774,12 @@ window.addEventListener('load', () => {
     let hideTimer = null;
     let uiVisible = true;
 
+    // v5.16: en celular y tablet (sin mouse) la barra de botones no se esconde:
+    // antes solo reaparecía con el mouse y en pantallas táctiles quedaba invisible e intocable (↩ incluido)
+    const TACTIL = window.matchMedia && window.matchMedia('(hover: none)').matches;
     function getUIEls() {
         const els = UI_IDS.map(id => document.getElementById(id)).filter(Boolean);
-        els.push(...document.querySelectorAll('.action-buttons'));
+        if (!TACTIL) els.push(...document.querySelectorAll('.action-buttons'));
         return els;
     }
 
@@ -3807,6 +3810,9 @@ window.addEventListener('load', () => {
             showUI();
         }
     });
+
+    // un toque también la despierta
+    document.addEventListener('pointerdown', () => { if (!uiVisible) showUI(); }, true);
 
     // Primer fade a los 5s
     hideTimer = setTimeout(hideUI, 5000);
@@ -5891,6 +5897,8 @@ function fijar(nombre, modo, vista, kp) {
   P.kp = kp != null ? !!kp : P.modo === 'huevo';     // un proyecto nuevo nace sin KP
   P.abierto = true;
   kvSet('ultimo', { nombre: P.nombre, modo: P.modo });
+  anotarReciente(P.nombre);
+  if (window.MicDeshacer) MicDeshacer.reiniciar();
   pintarProyecto(); pintarVistas(); pintarBotonKP();
 }
 async function cerrarActual() {
@@ -5905,16 +5913,24 @@ function abrirDatos(data, nombreSugerido) {           // un .mycelium importado 
   if (window.MicKP) MicKP.redibujar(true);
   cerrarPortal();
 }
-async function abrirGuardado(nombre) {
+async function abrirGuardado(nombre, detrasDelPortal) {
   const data = await leer(nombre);
-  if (!data) { aviso('No pude leer «' + nombre + '»'); return; }
+  if (!data) { if (!detrasDelPortal) aviso('No pude leer «' + nombre + '»'); return false; }
+  if (P.abierto && P.nombre === nombre && !detrasDelPortal) { cerrarPortal(); return true; }   // ya está abierto detrás
   await cerrarActual();
   fijar(nombre, data.modo === 'huevo' ? 'huevo' : 'mapa', data.vistaHuevo, kpDe(data));
   aplicarMapa(data);
   firmaGuardada = firma(datosDelMapa());
-  cerrarPortal();
+  if (window.MicDeshacer) MicDeshacer.reiniciar();
+  if (!detrasDelPortal) { cerrarPortal(); showFeedbackMessage('Mente micelar «' + nombre + '»', 'undo'); }
   if (P.kp) despertarHuevo(false);
-  showFeedbackMessage('Mente micelar «' + nombre + '»', 'undo');
+  return true;
+}
+/* Los últimos proyectos abiertos (el más nuevo primero) */
+async function anotarReciente(nombre) {
+  const r = ((await kvGet('recientes')) || []).filter((n) => n !== nombre);
+  r.unshift(nombre);
+  await kvSet('recientes', r.slice(0, 12));
 }
 function kpDe(data) {
   if (data.kpVisible != null) return !!data.kpVisible;
@@ -6003,6 +6019,8 @@ portal.innerHTML = `
         <small id="mp-huevo-est">tus pendientes de Killer Pendiente, vivos, para ordenarlos</small></button>
       <button class="mp-op" data-op="abrir"><span class="sig">◇</span><b>Abrir</b>
         <small>un mapa de tu carpeta micelar</small></button>
+      <button class="mp-op" data-op="reciente"><span class="sig">◈</span><b>Abrir reciente</b>
+        <small>los últimos 5 mapas que abriste</small></button>
       <button class="mp-op" data-op="nuevo"><span class="sig">✦</span><b>Nuevo proyecto</b>
         <small>un micelio en blanco, con nombre propio</small></button>
     </div>
@@ -6040,6 +6058,24 @@ portal.querySelector('[data-op=huevo]').addEventListener('click', async () => {
   marcarOp('huevo'); await asegurarCarpeta(); abrirHuevo();
 });
 portal.querySelector('[data-op=abrir]').addEventListener('click', () => mostrarAbrir(false));
+portal.querySelector('[data-op=reciente]').addEventListener('click', () => mostrarRecientes());
+
+async function mostrarRecientes() {
+  marcarOp('reciente');
+  panel.innerHTML = '<div class="mp-sub-caja"><div class="mp-vacio">buscando…</div></div>';
+  const existen = new Map((await listar()).map((m) => [m.nombre, m]));
+  const lista = ((await kvGet('recientes')) || []).filter((n) => existen.has(n)).slice(0, 5);
+  let h = '<div class="mp-sub-caja"><div class="mp-lista">';
+  lista.forEach((n, i) => {
+    const m = existen.get(n), actual = P.abierto && P.nombre === n;
+    h += `<div class="mp-item${actual ? ' cont' : ''}" data-abrir="${esc(n)}"><span class="nom">${m.modo === 'huevo' || n === NOMBRE_HUEVO ? '◆ ' : ''}${esc(n)}</span>` +
+      `<span class="fe">${actual ? 'abierto ahora · volver' : fecha(m.mod)}</span></div>`;
+  });
+  if (!lista.length) h += '<div class="mp-vacio">Aún no has abierto mapas en este navegador.</div>';
+  h += '</div></div>';
+  panel.innerHTML = h;
+  panel.querySelectorAll('[data-abrir]').forEach((el) => el.addEventListener('click', () => abrirGuardado(el.dataset.abrir)));
+}
 portal.querySelector('[data-op=nuevo]').addEventListener('click', () => mostrarNuevo());
 
 async function mostrarAbrir(sinPedir) {
@@ -6223,6 +6259,70 @@ function alCrear(node) {
 }
 
 /* ══════════════════════════════════════════════════════
+   6b · DESHACER (Ctrl+Z, botón ↩ y en celular/tablet)
+   Fotos del mapa: cada cambio (crear, mover, escribir, color,
+   conectar, borrar…) guarda el estado anterior. Hasta 40 pasos.
+   ══════════════════════════════════════════════════════ */
+const MicDeshacer = window.MicDeshacer = (() => {
+  const MAX = 40;
+  let pila = [], actual = null, firmaAct = '', apretando = false, aplicando = false;
+  function firmaDe(d) {
+    const kp = new Set(d.nodes.filter((n) => n.kpRole).map((n) => n.id));   // la constelación de KP se mueve sola: no cuenta
+    return JSON.stringify([
+      d.nodes.filter((n) => !n.kpRole).map((n) => [n.id, n.text, n.position.map((v) => Math.round(v * 10)), n.colorCategory, n.number, n.completed, n.kpEnviado ? 1 : 0]),
+      d.connections.filter((c) => !kp.has(c.nodeA) && !kp.has(c.nodeB)).map((c) => [c.nodeA, c.nodeB, c.colorCategory])
+    ]);
+  }
+  function capturar() {
+    if (apretando || aplicando || !P.abierto || portal.classList.contains('vis')) return;
+    if (typeof isCreatingNode !== 'undefined' && isCreatingNode) return;
+    let d; try { d = datosDelMapa(); } catch (e) { return; }
+    const f = firmaDe(d);
+    if (f === firmaAct) return;
+    if (actual) { pila.push(actual); if (pila.length > MAX) pila.shift(); }
+    actual = d; firmaAct = f;
+    pintar();
+  }
+  function reiniciar() { pila = []; actual = null; firmaAct = ''; pintar(); setTimeout(capturar, 400); }
+  function deshacer() {
+    capturar();                                  // lo último que hiciste también queda registrado
+    if (!pila.length) { aviso('Nada más que deshacer'); return; }
+    const prev = pila.pop();
+    aplicando = true;
+    try {
+      if (typeof isFocusMode !== 'undefined' && (isFocusMode || isFlying) && typeof exitFocusMode === 'function') { try { exitFocusMode(); } catch (e) {} }
+      const cam = { p: avatarObject.position.clone(), y: yawAngle, pi: pitchAngle, z: zoomDistance };
+      aplicarMapa(prev);
+      avatarObject.position.copy(cam.p); yawAngle = cam.y; pitchAngle = cam.pi; zoomDistance = cam.z;   // la cámara no salta
+      actual = prev; firmaAct = firmaDe(prev);
+      if (P.kp && window.MicKP) MicKP.redibujar(false);
+    } finally { aplicando = false; }
+    pintar();
+    showFeedbackMessage('↩ Deshecho' + (pila.length ? ' · quedan ' + pila.length : ''), 'undo');
+  }
+  function pintar() {
+    const b = document.getElementById('btn-undo'); if (!b) return;
+    b.style.opacity = pila.length ? '1' : '0.5';
+    b.style.cursor = pila.length ? 'pointer' : 'not-allowed';
+    b.title = 'Deshacer (Ctrl+Z)' + (pila.length ? ' · ' + pila.length + ' pasos' : '');
+  }
+  // mientras se arrastra no se toman fotos intermedias; al soltar, sí
+  const abajo = () => { apretando = true; };
+  const arriba = () => { apretando = false; setTimeout(capturar, 80); };
+  window.addEventListener('pointerdown', abajo, true);
+  window.addEventListener('pointerup', arriba, true);
+  window.addEventListener('pointercancel', arriba, true);
+  window.addEventListener('touchend', arriba, { capture: true, passive: true });
+  setInterval(capturar, 800);
+  // el ↩ y Ctrl+Z existentes pasan por aquí
+  if (typeof UndoManager !== 'undefined') {
+    UndoManager.performUndo = deshacer;
+    UndoManager.updateUI = pintar;
+  }
+  return { deshacer, reiniciar, capturar, pasos: () => pila.length };
+})();
+
+/* ══════════════════════════════════════════════════════
    7 · ARRANQUE
    ══════════════════════════════════════════════════════ */
 async function arrancar() {
@@ -6230,7 +6330,22 @@ async function arrancar() {
   if (FS) { V.dir = (await kvGet('carpeta')) || null; if (V.dir) V.perm = await permOf(V.dir, false); }
   const q = new URLSearchParams(location.search).get('abrir');
   if (q === 'huevo') { abrirHuevo(); return; }
-  if (q === 'ultimo') { const u = await kvGet('ultimo'); if (u && u.nombre && await leer(u.nombre)) { abrirGuardado(u.nombre); return; } }
+  // Siempre se abre lo último que tenías: queda detrás del menú y con × (o Esc) vuelves a él
+  const u = await kvGet('ultimo');
+  let detras = false;
+  if (u && u.nombre) detras = await abrirGuardado(u.nombre, q !== 'ultimo');
+  if (!detras) {                         // mapas de antes de la carpeta micelar: el autoguardado del navegador
+    try {
+      const a = JSON.parse(localStorage.getItem('micelator_autosave') || 'null');
+      if (a && a.nodes && a.nodes.length && restoreFromAutoSave()) {
+        fijar(limpio(a.nombre || 'Mapa recuperado'), a.modo === 'huevo' ? 'huevo' : 'mapa', a.vistaHuevo, kpDe(a));
+        firmaGuardada = '';
+        if (P.kp) despertarHuevo(false);
+        detras = true;
+      }
+    } catch (e) {}
+  }
+  if (q === 'ultimo' && detras) return;
   abrirPortal();
   if (q === 'nuevo') mostrarNuevo();
   // el estado del huevo se actualiza cuando KP responde
