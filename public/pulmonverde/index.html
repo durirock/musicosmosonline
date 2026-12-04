@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pulmón Verde · tres bosques, una raíz</title>
+<meta name="description" content="Pulmón Verde: conservación de bosques en el sur de Chile. Territorios, revista y noticias.">
+<script src="../portal.js" data-mundo="pulmonverde"></script>
+<style>
+  :root{--v:#7dffb0;--t:#dcffe9;--s:rgba(220,255,233,.55);--p:rgba(5,18,13,.82)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:#010604;color:var(--t);font:15px/1.55 Georgia,'Times New Roman',serif}
+  canvas{display:block;touch-action:none}
+  button,a{font:inherit;color:inherit;cursor:pointer;background:none;border:0;text-decoration:none}
+  button:focus-visible,a:focus-visible{outline:1px solid var(--v);outline-offset:3px}
+  #titulo{position:fixed;top:max(18px,env(safe-area-inset-top));left:0;right:0;text-align:center;pointer-events:none}
+  #titulo h1{font-weight:400;font-size:clamp(22px,6vw,34px);letter-spacing:.34em;text-indent:.34em;text-transform:uppercase}
+  #titulo p{font-style:italic;color:var(--s)}
+  nav{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;padding:6px;
+      background:var(--p);border:1px solid rgba(125,255,176,.22);border-radius:999px;z-index:5}
+  nav button{min-width:62px;padding:6px 10px;border-radius:999px;font-size:11px;letter-spacing:.08em;color:var(--s);line-height:1.2}
+  nav button b{display:block;font-size:19px;font-weight:400}
+  nav button[aria-current=true]{color:var(--v);background:rgba(125,255,176,.12)}
+  .rot{position:fixed;transform:translate(-50%,-100%);white-space:nowrap;text-align:center;text-shadow:0 0 8px #000,0 0 3px #000;display:none}
+  button.rot{letter-spacing:.12em;font-size:14px}
+  button.rot small{display:block;font-size:11px;color:var(--s);letter-spacing:0}
+  .rot.km{font:11px 'Courier New',monospace;color:var(--v);pointer-events:none;transform:translate(-50%,-50%)}
+  .rot.ref{font-size:10px;color:rgba(220,255,233,.35);pointer-events:none;transform:translate(6px,-50%)}
+  aside,section{position:fixed;z-index:4;background:var(--p);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:auto;display:none}
+  aside{right:12px;top:12px;bottom:92px;width:min(360px,calc(100% - 24px));border:1px solid rgba(125,255,176,.2);border-radius:18px;padding:18px}
+  section{inset:0;padding:70px 20px 120px}
+  section>div{max-width:680px;margin:0 auto}
+  h2{font-weight:400;letter-spacing:.14em;font-size:21px;margin-bottom:4px}
+  h3{font-weight:400;font-size:19px;color:var(--v)}
+  .suave{color:var(--s);font-size:13px}
+  article{border-top:1px solid rgba(125,255,176,.18);padding:18px 0}
+  .cerrar{position:absolute;right:10px;top:8px;font-size:22px;color:var(--s)}
+  .barra{display:flex;justify-content:space-between;margin:14px 0 4px}
+  .barra button{font-size:12px;color:var(--v)}
+  .mes{margin:14px 0 6px;font:11px 'Courier New',monospace;letter-spacing:.16em;color:var(--s);text-transform:uppercase}
+  .rejilla{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .rejilla button{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#0a2016}
+  .rejilla img{width:100%;height:100%;object-fit:cover}
+  .rejilla .play::after{content:'▶';position:absolute;inset:0;display:grid;place-items:center;text-shadow:0 0 8px #000}
+  .vacio{text-align:center;padding:36px 8px;color:var(--s)}
+  .vacio b{display:block;font-size:46px;color:var(--v);font-weight:400}
+  .boton{display:inline-block;margin-top:14px;padding:9px 22px;border:1px solid var(--v);border-radius:999px}
+  #visor{position:fixed;inset:0;z-index:9;background:rgba(0,6,3,.96);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px}
+  #v-medio{width:min(98vw,1200px);height:82vh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:auto}
+  #visor img,#visor video{width:100%;height:100%;min-height:0;object-fit:contain;border-radius:14px}
+  #visor audio{width:min(90vw,420px)}
+  #visor .ctl{display:flex;gap:34px;font-size:24px}
+  #satelite{position:fixed;inset:0;z-index:8;background:#010604;display:none;flex-direction:column}
+  #satelite iframe{flex:1;border:0;width:100%}
+  #satelite div{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px;font-size:14px}
+  .acciones{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+  .acciones button,.acciones label,.acciones a{border:1px solid rgba(125,255,176,.35);border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer}
+  .acciones input{display:none}
+  .grabando{color:#ff8d7a;border-color:#ff8d7a!important}
+  textarea{width:100%;min-height:70px;background:#04140d;color:var(--t);border:1px solid rgba(125,255,176,.3);border-radius:12px;padding:10px;font:inherit}
+  .eco{border-left:2px solid var(--v);padding:2px 0 2px 10px;margin:10px 0}
+  .eco audio,.eco video{width:100%;margin-top:4px}
+  #cine{position:fixed;inset:0;z-index:8;background:#000;display:none;overflow:hidden}
+  #cine .toma{position:absolute;inset:0;opacity:0;transition:opacity 1.6s}
+  #cine .toma.on{opacity:1}
+  #cine .toma>*{width:100%;height:100%;object-fit:cover}
+  #cine .toma img{animation:deriva 9s ease-out forwards}
+  @keyframes deriva{from{transform:scale(1.02)}to{transform:scale(1.16) translate(-2%,-1.5%)}}
+  @media (prefers-reduced-motion:reduce){#cine .toma img{animation:none}}
+  #cine .velo{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(0,8,4,.55),transparent 28%,transparent 62%,rgba(0,8,4,.82))}
+  #cine .letra{position:absolute;left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom));text-align:center;pointer-events:none}
+  #cine .letra h2{font-size:clamp(26px,7vw,52px);letter-spacing:.3em;text-indent:.3em;text-transform:uppercase}
+  #cine .ctl{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:34px;font-size:22px}
+  .entrar{display:block;width:100%;margin:14px 0 4px;padding:0;border-radius:14px;overflow:hidden;position:relative;aspect-ratio:16/9;background:#0a2016}
+  .entrar img{width:100%;height:100%;object-fit:cover}
+  .entrar span{position:absolute;inset:0;display:grid;place-items:center;font-size:30px;text-shadow:0 0 14px #000;background:rgba(0,10,5,.25)}
+  #orbita{position:fixed;z-index:3;right:12px;top:max(12px,env(safe-area-inset-top));display:none;flex-direction:column;gap:8px}
+  #orbita button{width:42px;height:42px;border-radius:50%;background:var(--p);border:1px solid rgba(125,255,176,.3);font-size:17px}
+  #orbita button.apagado{opacity:.4}
+  #vuelo{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));display:none;gap:8px;white-space:nowrap}
+  #vuelo button{min-height:34px;background:var(--p);border:1px solid rgba(125,255,176,.35);border-radius:999px;padding:7px 15px;font-size:13px}
+  #guia{position:fixed;left:0;right:0;bottom:calc(136px + env(safe-area-inset-bottom));text-align:center;pointer-events:none;display:none;text-shadow:0 0 12px #000,0 0 3px #000;padding:0 16px}
+  #guia h2{font-size:clamp(24px,6.5vw,44px);letter-spacing:.28em;text-indent:.28em;text-transform:uppercase}
+  body.volando #titulo{display:none!important}
+  #velo{position:fixed;inset:0;z-index:2;background:radial-gradient(circle,#bff5da,#04170f 75%);opacity:0;pointer-events:none;transition:opacity .9s}
+  .rot.nombre{z-index:1;transform:translate(-50%,34px)}
+  .rot.llama{color:var(--v);text-shadow:0 0 14px var(--v)}
+  @media (max-width:700px){#titulo h1{padding:0 62px}}
+  @media (max-width:700px){body.leyendo .pt-btn,body.leyendo .pt-radio-txt{display:none!important}}
+  @media (max-width:700px){aside{left:8px;right:8px;width:auto;top:46%;bottom:86px}}
+</style>
+</head>
+<body>
+<div id="titulo"><h1></h1><p></p></div>
+<div id="rotulos"></div>
+<div id="velo"></div>
+<div id="guia" aria-live="polite"><h2></h2><p></p></div>
+<div id="vuelo"><button data-f="dia">☀ día</button><button data-f="tour">▷ recorrido</button><button data-f="real">◈ real</button><button data-f="tam" aria-label="Tamaño de las fotos" title="fotos">●</button></div>
+<aside id="ficha" aria-live="polite"></aside>
+<section id="hoja"><div></div></section>
+<div id="orbita">
+  <button data-o="salir" aria-label="Volver al mapa" title="volver">✕</button>
+  <button data-o="son" aria-label="Sonido del bosque" title="sonido">♪</button>
+  <button data-o="cine" aria-label="Pantalla completa" title="entrar">▶</button>
+  <button data-o="cielo" aria-label="Ver desde el cielo" title="cielo">◍</button>
+  <button data-o="ficha" aria-label="Escribir, grabar o subir" title="dejar un Kairós">✎</button>
+  <button data-o="tam" aria-label="Tamaño de las fotos" title="fotos">●</button>
+</div>
+<div id="cine" role="dialog" aria-label="Entrar al bosque"></div>
+<div id="satelite" role="dialog" aria-label="Mapa satelital"></div>
+<div id="visor" role="dialog" aria-label="Registro">
+  <div id="v-medio"></div><p class="suave" id="v-pie"></p>
+  <div class="ctl"><button data-v="-1" aria-label="Anterior">‹</button><button data-v="auto" aria-label="Recorrido automático">▷</button><button data-v="0" aria-label="Cerrar">✕</button><button data-v="1" aria-label="Siguiente">›</button></div>
+</div>
+<nav>
+  <button data-ir="planeta"><b>◉</b>planeta</button>
+  <button data-ir="mapa"><b>◈</b>bosques</button>
+  <button data-ir="revista"><b>❧</b>revista</button>
+  <button data-ir="noticias"><b>✦</b>noticias</button>
+  <button data-ir="apoyo"><b>◇</b>sembrar</button>
+</nav>
+
+<script src="mundo.js"></script>
+<script src="media.js"></script>
+<script src="costa.js"></script>
+<script src="kairos.js"></script>
+<script src="continentes.js"></script>
+<script type="importmap">{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const M = window.PV_MUNDO, MEDIA = (window.PV_MEDIA || []).filter(x => !x.oculto);
+const $ = s => document.querySelector(s);
+const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const de = id => MEDIA.filter(x => x.lugar === id).sort((a, b) => a.fecha.localeCompare(b.fecha));
+const fecha = (iso, o) => new Date(iso.length === 7 ? iso + '-01T12:00' : iso.length === 10 ? iso + 'T12:00' : iso).toLocaleDateString('es-CL', o);
+$('#titulo h1').textContent = M.nombre; $('#titulo p').textContent = M.lema;
+
+/* ── escena ── */
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(48, 1, .1, 4000);
+const ctr = new OrbitControls(camera, renderer.domElement);
+ctr.enableDamping = true; ctr.enablePan = false;
+const planeta = new THREE.Group(), mapa = new THREE.Group(); scene.add(planeta, mapa);
+
+function halo(color) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, '#fff'); r.addColorStop(.18, color); r.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const sprite = (color, s, op = 1) => {
+  const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: halo(color), transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending }));
+  m.scale.setScalar(s); return m;
+};
+function polvo(n, r0, r1, color, size, op) {
+  const p = new Float32Array(n * 3), v = new THREE.Vector3();
+  for (let i = 0; i < n; i++) { v.randomDirection().multiplyScalar(r0 + Math.random() * (r1 - r0)); v.toArray(p, i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  return new THREE.Points(g, new THREE.PointsMaterial({ color, map: halo('#ffffff'), size: size * 1.7, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending }));
+}
+scene.add(polvo(1400, 600, 1500, 0x9fd8c0, 1.6, .55));
+
+/* ── el mapa: distancias reales (1 unidad = 4 km) ── */
+const T = M.territorios, KM = 4;
+const lat0 = T.reduce((s, t) => s + t.lat, 0) / T.length, lon0 = T.reduce((s, t) => s + t.lon, 0) / T.length;
+const aXZ = (lat, lon, y = 0) => new THREE.Vector3((lon - lon0) * 111.32 * Math.cos(lat0 * Math.PI / 180) / KM, y, -(lat - lat0) * 110.95 / KM);
+const kmEntre = (a, b) => { const r = Math.PI / 180, h = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
+const redondo = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#fff'; g.beginPath(); g.arc(128, 128, 122, 0, 7); g.fill(); return new THREE.CanvasTexture(c); })();
+const soñado = PVContinentes({ THREE, M, de, kmEntre, polvo, camara: camera, capaRotulos: $('#rotulos'), escena: scene, redonda, circulo: redondo,
+  halo: (color, esc_) => sprite(color, esc_, .85), alTocarNombre: (id, directo) => llamar(id, directo) });
+planeta.add(soñado.grupo);
+const linea = (pts, color, op) => new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color, transparent: true, opacity: op }));
+for (const l of window.PV_COSTA.costa) for (const [y, op] of [[0, .75], [-.7, .22], [-1.6, .08]]) mapa.add(linea(l.map(p => aXZ(p[1], p[0], y)), 0x3fd9a0, op));
+for (const l of window.PV_COSTA.borde) mapa.add(linea(l.map(p => aXZ(p[1], p[0])), 0x7a9c8c, .25));
+const suelo = new THREE.GridHelper(250, 50, 0x0d3323, 0x08201a); suelo.position.y = -2; mapa.add(suelo);
+
+const rotulos = [];
+/* los recuerdos son círculos: la foto recortada al centro con un aro de su bosque */
+function redonda(src, color, listo) {
+  new THREE.ImageLoader().load(src, img => {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), l = Math.min(img.width, img.height);
+    g.beginPath(); g.arc(128, 128, 120, 0, 7); g.save(); g.clip(); g.drawImage(img, (img.width - l) / 2, (img.height - l) / 2, l, l, 0, 0, 256, 256); g.restore();
+    g.lineWidth = 7; g.strokeStyle = color; g.stroke();
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; listo(t);
+  });
+}
+/* fotos normales ● · pequeñas ∙ · ocultas ○ */
+const TAMANOS = [1, .55, 0], SIGNOS = ['●', '∙', '○'];
+let tam = 0; try { tam = +localStorage.getItem('pv_tam') % 3 || 0; } catch (_) {}
+function ponerTam(k) {
+  tam = k % 3; soñado.tamanoDe(TAMANOS[tam]);
+  $('#vuelo [data-f=tam]').textContent = $('#orbita [data-o=tam]').textContent = SIGNOS[tam];
+  try { localStorage.setItem('pv_tam', tam); } catch (_) {}
+}
+function rotulo(html, pos, clase, alTocar) {
+  const e = document.createElement(alTocar ? 'button' : 'div'); e.className = 'rot ' + clase; e.innerHTML = html;
+  if (alTocar) e.onclick = alTocar;
+  $('#rotulos').append(e); rotulos.push({ e, pos }); return e;
+}
+for (const [nombre, lat, lon] of M.referencias) {
+  const p = aXZ(lat, lon); const s = sprite('#5f8f7a', 1.4, .5); s.position.copy(p); mapa.add(s); rotulo(esc(nombre), p, 'ref');
+}
+
+/* Kairós verdes: crecen con cada registro */
+const nodos = {}, tocables = [];
+for (const t of T) {
+  const n = de(t.id).length, base = aXZ(t.lat, t.lon), g = new THREE.Group(), alto = 7;
+  const r = 1.1 + Math.min(1.6, Math.sqrt(n) * .16);
+  const nucleo = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 3), new THREE.MeshBasicMaterial({ color: t.color }));
+  const malla = new THREE.Mesh(new THREE.IcosahedronGeometry(r * 1.6, 1), new THREE.MeshBasicMaterial({ color: t.color, wireframe: true, transparent: true, opacity: .22 }));
+  const luz = sprite(t.color, r * 7, .7); const raiz = linea([new THREE.Vector3(0, -alto, 0), new THREE.Vector3()], t.color, .6);
+  const toque = new THREE.Mesh(new THREE.SphereGeometry(3, 10, 8), new THREE.MeshBasicMaterial({ visible: false }));
+  toque.userData.id = t.id; tocables.push(toque);
+  const album = new THREE.Group();
+  g.add(nucleo, malla, luz, raiz, toque, album); g.position.set(base.x, alto, base.z); mapa.add(g);
+  nodos[t.id] = { t, g, malla, luz, album, base, r };
+  rotulo(`${esc(t.nombre)}<small>${n ? n + (n === 1 ? ' registro' : ' registros') : 'por sembrar'}</small>`,
+    new THREE.Vector3(base.x + (t.id === 'puelo' ? 7 : t.id === 'lenca' ? -3 : 0), alto + r + (t.id === 'puelo' ? 0 : 2.4), base.z), '', e => llamar(t.id, e.detail === 0));
+  nodos[t.id].rotulo = rotulos[rotulos.length - 1].e;
+}
+
+/* Micelio: los tres unidos; la savia viaja entre ellos */
+const pulsos = [];
+for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) {
+  const a = nodos[T[i].id].g.position, b = nodos[T[j].id].g.position, d = kmEntre(T[i], T[j]);
+  const medio = a.clone().lerp(b, .5); medio.y += 2 + a.distanceTo(b) * .18;
+  const curva = new THREE.QuadraticBezierCurve3(a, medio, b);
+  mapa.add(linea(curva.getPoints(60), 0x7dffb0, .38));
+  for (let k = 0; k < 3; k++) { const s = sprite('#7dffb0', 1.7); mapa.add(s); pulsos.push({ s, curva, f: k / 3 }); }
+  rotulo(`${Math.round(d)} km`, curva.getPoint(d < 100 ? .5 : j === 1 ? .62 : i === 0 ? .42 : .58), 'km');
+}
+
+/* La órbita: al entrar a un bosque (dos toques) sus recuerdos nacen y giran a su alrededor */
+const fotos3d = [];
+const cargador = new THREE.ImageLoader();
+let turno = 0, vivos = [], temporales = [];
+function lienzo(w, h, pintar) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; pintar(c.getContext('2d'));
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const sello = (signo, color) => lienzo(128, 128, g => {
+  const r = g.createRadialGradient(64, 64, 6, 64, 64, 64); r.addColorStop(0, color); r.addColorStop(.45, 'rgba(20,90,55,.75)'); r.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128); g.fillStyle = '#eafff2'; g.font = '46px Georgia'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(signo, 64, 66);
+});
+const carta = texto => lienzo(320, 180, g => {
+  g.fillStyle = 'rgba(4,28,18,.9)'; g.fillRect(0, 0, 320, 180); g.strokeStyle = '#7dffb0'; g.strokeRect(2, 2, 316, 176);
+  g.fillStyle = '#dcffe9'; g.font = '20px Georgia'; let linea_ = '', y = 38;
+  for (const p of texto.split(/\s+/)) { if (g.measureText(linea_ + p).width > 280 && linea_) { g.fillText(linea_, 18, y); y += 27; linea_ = ''; if (y > 160) return; } linea_ += p + ' '; }
+  g.fillText(linea_, 18, y);
+});
+function vaciar() {
+  turno++;
+  for (const n of Object.values(nodos)) n.album.clear();
+  for (const v of vivos) { v.pause(); v.removeAttribute('src'); v.load(); }
+  for (const s of fotos3d) { s.material.map?.dispose(); s.material.dispose(); }
+  temporales.forEach(URL.revokeObjectURL);
+  vivos = []; temporales = []; fotos3d.length = 0;
+}
+function colgar(n, datos, tx, w, h) {
+  const i = fotos3d.length, s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, color: tx ? 0xffffff : 0x1c4a34, transparent: true, depthWrite: false }));
+  /* tres cinturones inclinados; el ángulo áureo reparte sin amontonar */
+  s.userData = { ...datos, a: i * 2.39996, R: n.r + 3 + (i % 3) * 1.7, y: ((i % 3) - 1) * 2.1 + Math.sin(i * 1.7) * .8, v: .13 - (i % 3) * .025, w, h, nace: i * .09, edad: 0 };
+  s.scale.set(.01, .01, 1); n.album.add(s); fotos3d.push(s); return s;
+}
+async function desplegar(id) {
+  vaciar();
+  const n = nodos[id]; if (!n) return;
+  const mio = turno, todo = de(id), lista = [...todo.filter(m => m.destacado), ...todo.filter(m => !m.destacado).reverse()].slice(0, 24);
+  for (const m of lista) {
+    if (m.tipo === 'audio') { colgar(n, { item: m }, sello('♪', '#9dffd0'), 1.7, 1.7); continue; }
+    const s = colgar(n, { item: m }, null, 2.3, 1.7);
+    const mini = () => redonda(m.mini, n.t.color, tx => { if (mio !== turno) return tx.dispose(); s.material.map = tx; s.material.color.set(0xffffff); s.material.needsUpdate = true; s.userData.w = s.userData.h = 2.2; });
+    if (m.tipo === 'video' && vivos.length < 3) vivo(s, m.src, mio); else mini();
+  }
+  for (const [nombre, u] of n.t.enlaces || []) colgar(n, { enlace: u }, sello(nombre.trim()[0] + ' ↗', '#c8ff6a'), 1.9, 1.9);
+  try {
+    for (const k of (await PVKairos.leer(id)).slice(0, 10)) {
+      if (mio !== turno) return;
+      if (k.type === 'text') { colgar(n, { kairos: k }, carta(k.text), 2.9, 1.65); continue; }
+      const b = await PVKairos.blob(k.id); if (!b || mio !== turno) continue;
+      const u = URL.createObjectURL(b); temporales.push(u);
+      if (k.type === 'voice') colgar(n, { kairos: k, url: u }, sello('●', '#ffd27a'), 1.6, 1.6);
+      else { const s = colgar(n, { kairos: k, url: u }, sello('▶', '#9dffd0'), 2, 2); if (vivos.length < 3) vivo(s, u, mio); }
+    }
+  } catch (_) { /* sin almacén: solo lo publicado */ }
+}
+/* pantalla viva: máximo tres a la vez para cuidar la batería */
+function vivo(s, src, mio) {
+  const v = Object.assign(document.createElement('video'), { src, muted: true, loop: true, playsInline: true });
+  v.onloadeddata = () => { if (mio !== turno) return; const tx = new THREE.VideoTexture(v); tx.colorSpace = THREE.SRGBColorSpace; s.material.map = tx; s.material.color.set(0xffffff); s.material.needsUpdate = true;
+    const q = v.videoWidth / v.videoHeight || 16 / 9; tx.repeat.set(Math.min(1, 1 / q), Math.min(1, q)); tx.offset.set((1 - tx.repeat.x) / 2, (1 - tx.repeat.y) / 2);
+    s.material.alphaMap = redondo; s.userData.w = s.userData.h = 2.6; };
+  v.play().catch(() => {}); vivos.push(v);
+}
+
+/* sonidos del bosque: grabaciones reales de entrada/<lugar>; entran y salen con suavidad */
+const bosque = new Audio(); bosque.loop = true; bosque.volume = 0;
+let conSonido = true, meta = 0;
+function sonar(id) {
+  const lista = id ? de(id).filter(m => m.tipo === 'audio') : [], m = lista.find(x => x.destacado) || lista[0];
+  meta = m && conSonido ? .6 : 0;
+  if (m && bosque.getAttribute('src') !== m.src) { bosque.src = m.src; bosque.volume = 0; }
+  if (meta) bosque.play().catch(() => {});
+}
+setInterval(() => {
+  const d = meta - bosque.volume;
+  if (Math.abs(d) < .04) { bosque.volume = meta; if (!meta) bosque.pause(); } else bosque.volume += Math.sign(d) * .04;
+}, 80);
+const voces = new Audio();
+voces.onplay = () => { meta = Math.min(meta, .15); };
+voces.onended = voces.onpause = () => sonar(nodos[vista] ? vista : null);
+function tocar(d) {
+  if (d.enlace) return window.open(d.enlace, '_blank', 'noopener');
+  if (d.item?.tipo === 'audio' || d.kairos?.type === 'voice') {
+    const src = d.url || d.item.src;
+    if (!voces.paused && voces.src.endsWith(src)) return voces.pause();
+    voces.src = src; return voces.play().catch(() => {});
+  }
+  if (d.item) { vistos = de(vista); return ver(vistos.indexOf(d.item)); }
+  const k = d.kairos;
+  $('#v-medio').innerHTML = k.type === 'video' ? `<video src="${d.url}" controls autoplay playsinline></video>` : `<p style="max-width:560px;font-size:21px">${esc(k.text)}</p>`;
+  $('#v-pie').textContent = fecha(new Date(k.createdAt).toISOString(), { dateStyle: 'long' });
+  vistos = []; $('#visor').style.display = 'flex';
+}
+
+/* si el bosque tiene video, su Kairós se abre como un ojo y lo muestra vivo */
+let ojo = null;
+function abrirOjo(id) {
+  if (ojo) { ojo.video.pause(); ojo.video.removeAttribute('src'); ojo.video.load(); ojo.sprite.removeFromParent(); ojo.sprite.material.map.dispose(); ojo.sprite.material.dispose(); ojo = null; }
+  const n = nodos[id], m = n && de(id).filter(x => x.tipo === 'video').pop(); if (!m) return;
+  const video = Object.assign(document.createElement('video'), { src: m.src, muted: true, loop: true, playsInline: true });
+  const tx = new THREE.VideoTexture(video); tx.colorSpace = THREE.SRGBColorSpace;
+  video.onloadedmetadata = () => { const q = video.videoWidth / video.videoHeight; tx.repeat.set(Math.min(1, 1 / q), Math.min(1, q)); tx.offset.set((1 - tx.repeat.x) / 2, (1 - tx.repeat.y) / 2); };
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, alphaMap: redondo, transparent: true, depthTest: false }));
+  sprite.scale.setScalar(n.r * 3); sprite.renderOrder = 5; n.g.add(sprite);
+  video.play().catch(() => {});
+  ojo = { video, sprite };
+}
+
+/* ── ficha del territorio ── */
+let antiguoPrimero = false, vistos = [], actual = 0, ultimaLista = [], fichaAbierta = false;
+function ficha(id) {
+  const t = nodos[id].t, lista = de(id); if (!antiguoPrimero) lista.reverse();
+  ultimaLista = lista;
+  const dist = T.filter(o => o.id !== id).map(o => `${esc(o.nombre)} ${Math.round(kmEntre(t, o))} km`).join(' · ');
+  let cuerpo = `<div class="vacio"><b>◎</b>Este Kairós espera su primer registro.</div>`;
+  if (lista.length) {
+    const grupos = new Map();
+    const dest = lista.filter(m => m.destacado); if (dest.length) grupos.set('✦ elegidos', dest);
+    for (const m of lista) { const k = fecha(m.fecha, { month: 'long', year: 'numeric' }); if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(m); }
+    cuerpo = `<div class="barra"><span class="suave">${lista.length} en el tiempo</span><button id="orden">${antiguoPrimero ? '↑ desde el origen' : '↓ desde hoy'}</button></div>` +
+      [...grupos].map(([k, v]) => `<div class="mes">${esc(k)}</div><div class="rejilla">${v.map(m =>
+        `<button data-m="${lista.indexOf(m)}" class="${m.tipo === 'video' ? 'play' : ''}" aria-label="${esc(m.titulo || fecha(m.fecha))}"><img loading="lazy" src="${esc(m.mini)}" alt=""></button>`).join('')}</div>`).join('');
+  }
+  $('#ficha').innerHTML = `<button class="cerrar" aria-label="Cerrar">✕</button><h2>${esc(t.nombre)}</h2><p class="suave">${esc(t.datos)}</p>
+    <p>${esc(t.texto)}</p><p class="suave">${dist} (en línea recta${t.aprox ? ', ubicación aproximada' : ''})</p>
+    ${lista.length ? `<button class="entrar" id="entrar" aria-label="Entrar a ${esc(t.nombre)}"><img src="${esc((lista.find(m => m.destacado) || lista.find(m => m.tipo === 'video') || lista[0]).mini)}" alt=""><span>▶</span></button>` : ''}
+    <div class="acciones"><button id="ver-sat">◍ ver desde el cielo</button></div>
+    ${t.enlaces ? `<div class="acciones">${t.enlaces.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join('')}</div><p class="suave">${esc(t.credito)}</p>` : ''}
+    ${cuerpo}
+    <div class="mes">◎ Kairós de este bosque</div>
+    <p class="suave">Quedan en este equipo y aparecen como estrella en Mundo Interior.</p>
+    <div class="acciones"><button id="k-texto">✎ escribir</button><button id="k-voz">● voz</button>
+      <label>▲ video o foto<input id="k-archivo" type="file" accept="image/*,video/*"></label></div>
+    <div id="k-forma"></div><div id="k-ecos"></div>`;
+  ecos(id);
+  $('#ficha').style.display = 'block'; fichaAbierta = true; encuadre();
+}
+$('#ficha').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.classList.contains('cerrar')) return cerrarFicha();
+  if (b.id === 'ver-sat') return cielo(vista);
+  if (b.id === 'entrar') return cine(vista);
+  if (b.id === 'k-texto') { $('#k-forma').innerHTML = '<textarea aria-label="Tu mensaje" maxlength="1000"></textarea><div class="acciones"><button id="k-guardar">guardar</button></div>'; $('#k-forma textarea').focus(); return; }
+  if (b.id === 'k-guardar') { const v = $('#k-forma textarea').value.trim(); if (v) dejar(vista, { type: 'text', text: v }); return; }
+  if (b.id === 'k-voz') return voz(b, vista);
+  if (b.id === 'orden') { antiguoPrimero = !antiguoPrimero; return ficha(vista); }
+  if (b.dataset.m !== undefined) { vistos = ultimaLista; ver(+b.dataset.m); }
+};
+/* entrar al bosque: los registros a pantalla completa, del más antiguo al más nuevo */
+let reloj_cine = 0, toma = 0, tomas = [], mudo = true;
+function cine(id) {
+  tomas = de(id).filter(m => m.tipo !== 'audio'); if (!tomas.length) return;
+  const v = tomas.findIndex(m => m.tipo === 'video'); toma = v < 0 ? 0 : v; mudo = true;
+  $('#cine').innerHTML = `<div id="tomas"></div><div class="velo"></div><div class="letra"><h2>${esc(nodos[id].t.nombre)}</h2><p class="suave"></p></div>
+    <div class="ctl"><button data-c="-1" aria-label="Anterior">‹</button><button data-c="son" aria-label="Sonido">♪ ×</button><button data-c="0" aria-label="Salir">✕</button><button data-c="1" aria-label="Siguiente">›</button></div>`;
+  $('#cine').style.display = 'block'; proyectar();
+}
+function proyectar() {
+  clearTimeout(reloj_cine);
+  toma = (toma + tomas.length) % tomas.length; const m = tomas[toma], capa = document.createElement('div');
+  capa.className = 'toma';
+  capa.innerHTML = m.tipo === 'video' ? `<video src="${esc(m.src)}" poster="${esc(m.mini)}" autoplay playsinline muted></video>` : `<img src="${esc(m.src)}" alt="${esc(m.titulo)}">`;
+  $('#tomas').append(capa);
+  requestAnimationFrame(() => requestAnimationFrame(() => capa.classList.add('on')));
+  const viejas = [...$('#tomas').children].slice(0, -1);
+  viejas.forEach(x => { const vd = x.querySelector('video'); if (vd) vd.muted = true; });
+  setTimeout(() => viejas.forEach(x => x.remove()), 1700);
+  $('#cine .letra p').textContent = [m.titulo, fecha(m.fecha, { month: 'long', year: 'numeric' })].filter(Boolean).join(' · ');
+  const video = capa.querySelector('video');
+  if (video) {
+    video.muted = mudo;
+    video.onended = () => { if (tomas.length === 1) video.play(); else { toma++; proyectar(); } };
+    video.onerror = () => { reloj_cine = setTimeout(() => { toma++; proyectar(); }, 3000); };
+  } else if (tomas.length > 1) reloj_cine = setTimeout(() => { toma++; proyectar(); }, 6500);
+}
+const cerrarCine = () => { clearTimeout(reloj_cine); $('#cine').style.display = 'none'; $('#cine').innerHTML = ''; if (nodos[vista]) sonar(vista); };
+$('#cine').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.c === 'son') { mudo = !mudo; b.textContent = mudo ? '♪ ×' : '♪'; const vd = $('#tomas .toma:last-child video'); if (vd) vd.muted = mudo; return; }
+  if (+b.dataset.c) { toma += +b.dataset.c; proyectar(); } else cerrarCine();
+};
+
+/* ver desde el cielo: mapa satelital navegable (solo se carga al pedirlo) */
+function cielo(id) {
+  const t = nodos[id].t, c = `${t.lat},${t.lon}`;
+  $('#satelite').innerHTML = `<iframe title="Satélite ${esc(t.nombre)}" src="https://maps.google.com/maps?q=${c}&t=k&z=${t.aprox ? 13 : 16}&hl=es&output=embed" loading="lazy" referrerpolicy="no-referrer"></iframe>
+    <div><span class="suave">${esc(t.nombre)}${t.aprox ? ' · ubicación aproximada' : ''}</span>
+    <a href="https://earth.google.com/web/@${c},500a,${t.aprox ? 4000 : 1200}d,35y,0h,62t,0r" target="_blank" rel="noopener">◉ volar en Google Earth</a>
+    <button aria-label="Cerrar mapa">✕ volver</button></div>`;
+  $('#satelite').style.display = 'flex';
+}
+const cerrarCielo = () => { $('#satelite').style.display = 'none'; $('#satelite').innerHTML = ''; };
+$('#satelite').onclick = e => { if (e.target.closest('button')) cerrarCielo(); };
+
+const cerrarFicha = () => { $('#ficha').style.display = 'none'; fichaAbierta = false; encuadre(); };
+$('#orbita').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const o = b.dataset.o;
+  if (o === 'salir') ir('mapa');
+  if (o === 'son') { conSonido = !conSonido; b.classList.toggle('apagado', !conSonido); if (!conSonido) voces.pause(); sonar(vista); }
+  if (o === 'cine') { voces.pause(); meta = 0; cine(vista); }
+  if (o === 'cielo') cielo(vista);
+  if (o === 'ficha') fichaAbierta ? cerrarFicha() : ficha(vista);
+  if (o === 'tam') ponerTam(tam + 1);
+};
+
+/* Kairós: texto, voz y video van al almacén de Mundo Interior */
+let urls = [], grabadora = null;
+async function ecos(id) {
+  urls.forEach(URL.revokeObjectURL); urls = [];
+  try {
+    const lista = await PVKairos.leer(id), html = [];
+    for (const m of lista.slice(0, 12)) {
+      let medio = esc(m.text);
+      if (m.type === 'voice' || m.type === 'video') {
+        const b = await PVKairos.blob(m.id); if (!b) continue;
+        const u = URL.createObjectURL(b); urls.push(u);
+        medio = m.type === 'voice' ? `<audio controls src="${u}"></audio>`
+          : `<video controls playsinline preload="metadata" src="${u}"></video><a class="suave" href="${u}" download="${paraPublicar(id, m.createdAt, m.name)}">⇩ copia para publicar</a>`;
+      }
+      html.push(`<div class="eco"><span class="suave">${new Date(m.createdAt).toLocaleString('es-CL', { dateStyle: 'medium', timeStyle: 'short' })}</span><div>${medio}</div></div>`);
+    }
+    if (vista === id && $('#k-ecos')) $('#k-ecos').innerHTML = html.join('');
+  } catch (_) { if ($('#k-ecos')) $('#k-ecos').innerHTML = '<p class="suave">Este navegador no deja guardar Kairós.</p>'; }
+}
+/* nombre que sembrar.py entiende: lugar__AAAAMMDD_HHMMSS.ext */
+function paraPublicar(lugar, ms, nombre) {
+  const d = new Date(ms), p = n => String(n).padStart(2, '0');
+  const ext = (/\.(\w{2,5})$/.exec(nombre || '') || [, 'mp4'])[1].toLowerCase();
+  return `${lugar}__${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.${ext}`;
+}
+async function dejar(id, datos) {
+  try {
+    await PVKairos.dejar(nodos[id].t, datos);
+    if (vista === id) { $('#k-forma').innerHTML = ''; ecos(id); desplegar(id); }
+  } catch (_) { alert('No se pudo guardar el Kairós (¿sin espacio?). No se ha borrado nada.'); }
+}
+async function voz(boton, id) {
+  if (grabadora) return grabadora.stop();
+  try {
+    const flujo = await navigator.mediaDevices.getUserMedia({ audio: true }), trozos = [];
+    grabadora = new MediaRecorder(flujo);
+    grabadora.ondataavailable = e => trozos.push(e.data);
+    grabadora.onstop = () => {
+      flujo.getTracks().forEach(x => x.stop());
+      const tipo = grabadora.mimeType; grabadora = null; boton.classList.remove('grabando'); boton.textContent = '● voz';
+      dejar(id, { type: 'voice', blob: new Blob(trozos, { type: tipo }) });
+    };
+    grabadora.start(); boton.classList.add('grabando'); boton.textContent = '■ detener';
+  } catch (_) { alert('No pude usar el micrófono.'); }
+}
+$('#ficha').onchange = e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const id = vista;
+  if (f.type.startsWith('video/')) return dejar(id, { type: 'video', blob: f, name: f.name });
+  /* Mundo Interior todavía no dibuja fotos: la foto sale renombrada, lista para sembrar.py */
+  const u = URL.createObjectURL(f);
+  $('#k-forma').innerHTML = `<div class="acciones"><a href="${u}" download="${paraPublicar(id, f.lastModified, f.name)}">⇩ guardar foto para publicar</a></div>`;
+};
+
+function ver(i) {
+  if (!vistos.length) return;
+  actual = (i + vistos.length) % vistos.length; const m = vistos[actual];
+  $('#v-medio').innerHTML = m.tipo === 'audio' ? `<img src="${esc(m.mini)}" alt=""><audio src="${esc(m.src)}" controls autoplay></audio>` : m.tipo === 'video' ? `<video src="${esc(m.src)}" poster="${esc(m.mini)}" controls autoplay playsinline></video>` : `<img src="${esc(m.src)}" alt="${esc(m.titulo)}">`;
+  $('#v-pie').textContent = [m.titulo, fecha(m.fecha, { day: 'numeric', month: 'long', year: 'numeric' }) + (m.fechaAprox ? ' (aprox.)' : '')].filter(Boolean).join(' · ');
+  $('#visor').style.display = 'flex';
+}
+let pasaSolo = 0;
+function solo(si) { clearInterval(pasaSolo); pasaSolo = 0; if (si) pasaSolo = setInterval(() => { const v = $('#v-medio video'); if (!v || v.ended || v.paused) ver(actual + 1); }, 5000); $('#visor [data-v=auto]').textContent = si ? '❚❚' : '▷'; }
+const cerrarVisor = () => { solo(false); $('#visor').style.display = 'none'; $('#v-medio').innerHTML = ''; };
+$('#visor').onclick = e => { const v = e.target.dataset.v; if (v === undefined) return; if (v === 'auto') return solo(!pasaSolo && vistos.length > 1); +v ? ver(actual + +v) : cerrarVisor(); };
+addEventListener('keydown', e => {
+  const abierto = $('#visor').style.display === 'flex';
+  if (e.key === 'Escape' && $('#satelite').style.display === 'flex') return cerrarCielo();
+  if (e.key === 'Escape' && $('#cine').style.display === 'block') return cerrarCine();
+  if (e.target.matches('textarea')) return;
+  if (e.key === 'Escape') abierto ? cerrarVisor() : ir(vista === 'planeta' ? 'planeta' : nodos[vista] ? 'mapa' : 'planeta');
+  if (abierto && e.key === 'ArrowRight') ver(actual + 1);
+  if (abierto && e.key === 'ArrowLeft') ver(actual - 1);
+});
+
+/* ── hojas: revista, noticias, apoyo ── */
+const HOJAS = {
+  revista: () => `<h2>Revista</h2>` + M.revista.map(r => `<article><p class="suave">n.º ${esc(r.numero)} · ${esc(fecha(r.fecha, { month: 'long', year: 'numeric' }))} · ${esc(r.estado)}</p><h3>${esc(r.titulo)}</h3><p>${esc(r.texto)}</p></article>`).join(''),
+  noticias: () => `<h2>Noticias</h2>` + [...M.noticias].sort((a, b) => b.fecha.localeCompare(a.fecha)).map(r => `<article><p class="suave">${esc(fecha(r.fecha, { day: 'numeric', month: 'long', year: 'numeric' }))}</p><h3>${esc(r.titulo)}</h3><p>${esc(r.texto)}</p></article>`).join(''),
+  apoyo: () => `<p style="float:right"><a class="suave" href="subir.html">▲ subir registros</a></p><h2>Para qué se siembra</h2>` + M.apoyo.causas.map(c => `<article><h3>${esc(c[0])}</h3><p>${esc(c[1])}</p></article>`).join('') +
+    (/^https:\/\//.test(M.apoyo.url) ? `<a class="boton" href="${esc(M.apoyo.url)}" target="_blank" rel="noopener">◇ Donar</a>` : `<p class="suave">${esc(M.apoyo.estado)}</p>`)
+};
+
+/* ── navegación (cada vista tiene su dirección: #mapa, #lenca, #revista…) ── */
+let vista = '', vuelo = null;
+const movil = () => innerWidth <= 700;
+function destino(v) {
+  const k = Math.max(1, .95 / camera.aspect);
+  if (v === 'planeta') return { p: soñado.inicio(k), o: new THREE.Vector3() };
+  if (v === 'mapa') return { p: new THREE.Vector3(-8, 78 * k, 66 * k), o: new THREE.Vector3(0, 0, 3) };
+  const g = nodos[v].g.position;
+  return { p: g.clone().add(new THREE.Vector3(2, 7, 19 * k ** .75)), o: g.clone() };
+}
+function ir(v, sinHash) {
+  if (!HOJAS[v] && !nodos[v] && v !== 'mapa') v = 'planeta';
+  const enMapa = v === 'mapa' || !!nodos[v];
+  if (grabadora) grabadora.stop();
+  recorrido(false);
+  const cruza = !!vista && (vista === 'planeta') !== (v === 'planeta') && !HOJAS[v];
+  if (cruza) { const velo = $('#velo'); velo.style.transition = 'none'; velo.style.opacity = .92; requestAnimationFrame(() => requestAnimationFrame(() => { velo.style.transition = ''; velo.style.opacity = 0; })); }
+  vista = v; sonar(nodos[v] ? v : null);
+  if (HOJAS[v]) vaciar(), abrirOjo(null);
+  cerrarVisor(); cerrarCielo(); cerrarCine();
+  $('#ficha').style.display = 'none'; fichaAbierta = false; voces.pause();
+  $('#orbita').style.display = nodos[v] ? 'flex' : 'none';
+  $('#orbita [data-o=cine]').style.display = nodos[v] && de(v).some(m => m.tipo !== 'audio') ? 'block' : 'none';
+  $('#hoja').style.display = HOJAS[v] ? 'block' : 'none';
+  if (HOJAS[v]) { $('#hoja div').innerHTML = HOJAS[v](); $('#hoja').scrollTop = 0; }
+  else {
+    const estabaEnMapa = mapa.visible; planeta.visible = !enMapa; mapa.visible = enMapa;
+    if (enMapa && !estabaEnMapa) camera.position.set(0, 190, 60);
+    if (!enMapa && estabaEnMapa) camera.position.set(0, 30, 160);
+    desplegar(v); abrirOjo(v);
+    vuelo = destino(v); ctr.minDistance = enMapa ? 8 : 27; ctr.maxDistance = enMapa ? 260 : 190;
+    ctr.autoRotate = v === 'planeta' && !calma; ctr.autoRotateSpeed = .45; ctr.maxPolarAngle = enMapa ? 1.35 : Math.PI;
+    encuadre();
+  }
+  $('#vuelo').style.display = v === 'planeta' ? 'flex' : 'none';
+  soñado.ponerDia(false, true); marcarDia(); ponerTam(tam);
+  soñado.activar(v === 'planeta');
+  $('#titulo').style.display = v === 'planeta' || nodos[v] ? 'block' : 'none';
+  $('#titulo h1').textContent = nodos[v] ? nodos[v].t.nombre.split(' · ')[0] : M.nombre;
+  $('#titulo p').textContent = nodos[v] ? nodos[v].t.datos : M.lema;
+  for (const [id, n] of Object.entries(nodos)) n.g.visible = !nodos[v] || id === v;
+  document.body.classList.toggle('leyendo', !!(HOJAS[v] || nodos[v]));
+  encuadre();
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.ir === (nodos[v] ? 'mapa' : v)));
+  if (!sinHash) history.replaceState(null, '', v === 'planeta' ? location.pathname + location.search : '#' + v);
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => ir(b.dataset.ir));
+addEventListener('hashchange', () => ir(location.hash.slice(1), true));
+ctr.addEventListener('start', () => vuelo = null);
+
+/* un toque despierta el bosque; dos toques entran (con teclado basta Enter) */
+let ultimo = { id: '', t: 0 };
+function llamar(id, directo) {
+  const ahora = performance.now();
+  if (directo || vista === id || (ultimo.id === id && ahora - ultimo.t < 600)) {
+    ultimo.id = '';
+    if (vista === 'planeta' && !soñado.dia) return verDia(true);   // primera capa: el doble toque despeja el día
+    if (vista !== id) ir(id);
+    return;
+  }
+  ultimo = { id, t: ahora };
+  if (vista === 'planeta') return soñado.despertar(id);
+  const n = nodos[id]; n.despierta = 1; n.rotulo.classList.add('llama'); setTimeout(() => n.rotulo.classList.remove('llama'), 700);
+}
+/* sobrevuelo guiado sobre los tres continentes */
+function recorrido(si) {
+  if (soñado.enTour === si) return;
+  soñado.recorrer(si, ctr.target);
+  ctr.enabled = !si; vuelo = null; guiado = '';
+  document.body.classList.toggle('volando', si);
+  $('#guia').style.display = si ? 'block' : 'none';
+  $('#vuelo [data-f=tour]').textContent = si ? '✕ detener' : '▷ recorrido';
+  if (!si) { ctr.target.set(0, 0, 0); vuelo = destino('planeta'); sonar(null); }
+}
+let guiado = '', tocado = 0;
+function marcarDia() { $('#vuelo [data-f=dia]').textContent = soñado.dia ? '◉ neón' : '☀ día'; }
+function verDia(si) { if (!si) recorrido(false); soñado.ponerDia(si); marcarDia(); }
+function guiar(t) {
+  if (!t || t.id === guiado) return;
+  guiado = t.id; sonar(t.id);
+  const n = de(t.id).length;
+  $('#guia h2').textContent = t.nombre.split(' · ')[0];
+  $('#guia p').textContent = t.datos + ' · ' + (n ? n + (n === 1 ? ' registro' : ' registros') : 'por sembrar');
+}
+$('#vuelo').onclick = e => {
+  const f = e.target.closest('button')?.dataset.f;
+  if (f === 'tour') { if (!soñado.enTour) verDia(true); recorrido(!soñado.enTour); }
+  if (f === 'dia') verDia(!soñado.dia);
+  if (f === 'tam') ponerTam(tam + 1);
+  if (f === 'real') ir('mapa');
+};
+/* tocar: planeta → continente; Kairós → su ficha; foto flotante → visor */
+const rayo = new THREE.Raycaster(), p2 = new THREE.Vector2(); let abajo = [0, 0];
+renderer.domElement.addEventListener('pointerdown', e => abajo = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener('pointerup', e => {
+  if (Math.hypot(e.clientX - abajo[0], e.clientY - abajo[1]) > 8) return;
+  p2.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  rayo.setFromCamera(p2, camera);
+  if (planeta.visible) {
+    if (soñado.enTour) return recorrido(false);
+    const q = soñado.tocar(rayo); if (!q) return;
+    if (q.item) { vistos = de(q.id); return ver(vistos.indexOf(q.item)); }
+    if (!soñado.dia) {                                             // en la portada vale el doble toque en cualquier parte
+      const ahora = performance.now();
+      if (ahora - tocado < 600) { tocado = 0; return verDia(true); }
+      tocado = ahora; return q.id && soñado.despertar(q.id);
+    }
+    return q.id && llamar(q.id);
+  }
+  const f = rayo.intersectObjects(fotos3d)[0];
+  if (f) return tocar(f.object.userData);
+  const h = rayo.intersectObjects(tocables.filter(o => o.parent.visible))[0]; if (h) llamar(h.object.userData.id);
+});
+
+/* con la ficha abierta, el bosque se corre para no quedar tapado */
+const corr = { x: 0, y: 0 };
+function encuadre() {
+  camera.clearViewOffset();
+  corr.x = corr.y = 0;
+  if (nodos[vista] && fichaAbierta) {
+    if (movil()) corr.y = innerHeight * .24; else corr.x = 186;
+    camera.setViewOffset(innerWidth, innerHeight, corr.x, corr.y, innerWidth, innerHeight);
+  }
+  camera.updateProjectionMatrix();
+}
+function medir() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; encuadre(); if (vista && !HOJAS[vista]) vuelo = destino(vista); }
+addEventListener('resize', medir);
+
+/* ── latido: 30 cuadros por segundo, y quieto si no se ve (cuida la batería) ── */
+const v3 = new THREE.Vector3(), reloj = new THREE.Clock(); let acum = 0, t = 0;
+function latido() {
+  requestAnimationFrame(latido);
+  acum += reloj.getDelta();
+  if (acum < 1 / 31 || document.hidden || HOJAS[vista]) { if (HOJAS[vista]) acum = 0; return; }
+  const dt = Math.min(acum, .1); acum = 0; if (!calma) t += dt;
+  if (vuelo) {
+    const k = 1 - Math.exp(-dt * 3.2); camera.position.lerp(vuelo.p, k); ctr.target.lerp(vuelo.o, k);
+    if (camera.position.distanceTo(vuelo.p) < .4) vuelo = null;
+  }
+  if (!soñado.enTour) ctr.update(dt);
+  if (planeta.visible) { planeta.scale.setScalar(1 + Math.sin(t * 1.05) * .006); guiar(soñado.paso(dt, t, true)); }
+  for (const n of Object.values(nodos)) { n.malla.rotation.y = t * .3; n.despierta = Math.max(0, (n.despierta || 0) - dt * 1.4); n.luz.scale.setScalar(n.r * 7 * (1 + Math.sin(t * 1.05 + n.base.x) * .1 + n.despierta)); }
+  for (const s of fotos3d) {
+    const d = s.userData; d.edad += dt; if (!calma) d.a += dt * d.v;
+    const k = Math.min(1, Math.max(0, (d.edad - d.nace) * 1.6)), e = 1 - (1 - k) ** 3;
+    s.position.set(Math.cos(d.a) * d.R * e, (d.y + Math.sin(t * .7 + d.a) * .25) * e, Math.sin(d.a) * d.R * e);
+    s.scale.set(Math.max(.01, d.w * e * 1.4), Math.max(.01, d.h * e * 1.4), 1);
+  }
+  for (const p of pulsos) p.curva.getPoint((p.f + t * .07) % 1, p.s.position);
+  renderer.render(scene, camera);
+  for (const { e, pos } of rotulos) {
+    v3.copy(pos).project(camera);
+    const ver_ = mapa.visible && !HOJAS[vista] && v3.z < 1 && !nodos[vista];
+    e.style.display = ver_ ? 'block' : 'none';
+    if (ver_) { e.style.left = (v3.x + 1) / 2 * innerWidth + 'px'; e.style.top = (1 - v3.y) / 2 * innerHeight + 'px'; }
+  }
+}
+mapa.visible = false; camera.position.copy(soñado.inicio(2.4));
+medir(); ir(location.hash.slice(1), true); latido();
+window.Portal?.escenario?.({ THREE, escena: scene, camara: camera, renderer });
+</script>
+</body>
+</html>

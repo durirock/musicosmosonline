@@ -39,9 +39,10 @@
         mundointerior: { archivo: 'mundointerior_completo.html', nombre: 'Mundo Interior',  color: '#00E5CC', c2: '#7B3FE4' },
         pikitipu:      { archivo: 'pikitipu2.html',              nombre: 'Pikitipu',        color: '#B8FF5A', c2: '#FF6FD8' },
         kairos:        { archivo: 'tiempo.html',                 nombre: 'Kairós',          color: '#5AD1FF', c2: '#C8A2FF' },
-        micelator:     { archivo: 'micelator.html',              nombre: 'Micelator',       color: '#FFD75A', c2: '#5CFFA0' }
+        micelator:     { archivo: 'micelator.html',              nombre: 'Micelator',       color: '#FFD75A', c2: '#5CFFA0' },
+        pulmonverde:   { archivo: 'pulmonverde/index.html',      nombre: 'Pulmón Verde',    color: '#5DFFA0', c2: '#C8FF6A' }
     };
-    const ORDEN = ['sol', 'musicosmos', 'kalpa', 'planetafunk', 'sagitario', 'mundointerior', 'pikitipu', 'kairos', 'micelator'];
+    const ORDEN = ['sol', 'musicosmos', 'kalpa', 'planetafunk', 'sagitario', 'mundointerior', 'pikitipu', 'kairos', 'micelator', 'pulmonverde'];
     const GRIETA = { color: '#7B2FFF', c2: '#4B0082' };
     const VIAJAN = ['pv', 'seq', 'aspecto'];
 
@@ -65,7 +66,7 @@
         if (AQUI) p.set('desde', AQUI);
         if (extra) Object.keys(extra).forEach(k => { if (extra[k] !== undefined && extra[k] !== null) p.set(k, extra[k]); });
         VIAJAN.forEach(k => { if (maleta[k] !== undefined && !p.has(k)) p.set(k, maleta[k]); });
-        return new URL(MUNDOS[id].archivo + '?' + p.toString(), location.href).href;
+        return new URL(MUNDOS[id].archivo + '?' + p.toString(), (script && script.src) || location.href).href;
     }
 
     // ══ Estilos ═══════════════════════════════════════════════════════════════
