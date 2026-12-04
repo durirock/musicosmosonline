@@ -16820,6 +16820,41 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
         </div>
 
         <div class="synth-body">
+            <!-- Sonido: siempre a la vista al abrir el XenoSynth (sintetizados + instrumentos reales) -->
+            <div class="sound-section" id="sectionSound">
+                <div class="sound-title">&#9632; SONIDO <span id="soundNow" class="sound-now"></span></div>
+                    <!-- **** INICIO: HTML DE BOTONES DE PRESET (REEMPLAZADO) **** -->
+                <div class="wave-selector">
+                    <label>SINTETIZADOS</label>
+                    <div class="wave-buttons">
+                        <button class="wave-button" data-wave="synth_lead_elp" title="Lead sintetizado (ELP)">
+                          <svg width="32" height="22" viewBox="0 0 32 22">
+                            <path d="M1 16 L7 5 L7 16 L13 5 L13 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M14 16 L20 5 L20 16 L26 5 L26 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
+                          </svg><span class="wb-name">LEAD</span></button>
+                        <button class="wave-button" data-wave="jazz_organ" title="Órgano jazz">
+                          <svg width="32" height="22" viewBox="0 0 32 22">
+                            <path d="M1 11 Q4 3 8 11 Q12 19 16 11 Q20 3 24 11 Q28 19 31 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                            <path d="M1 11 Q4 6 8 11 Q12 16 16 11 Q20 6 24 11 Q28 16 31 11" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.4"/>
+                          </svg><span class="wb-name">ÓRGANO</span></button>
+                        <button class="wave-button" data-wave="synth_strings" title="Cuerdas sintetizadas">
+                          <svg width="32" height="22" viewBox="0 0 32 22">
+                            <path d="M1 16 L9 5 L9 16 L17 5 L17 16 L25 5 L25 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M1 14 L9 7 L9 14 L17 7 L17 14 L25 7 L25 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"/>
+                          </svg><span class="wb-name">STRINGS</span></button>
+                        <button class="wave-button" data-wave="sine" title="Onda seno: pura y suave">
+                          <svg width="28" height="18" viewBox="0 0 28 18"><path d="M2 9 Q5 2 8 9 Q11 16 14 9 Q17 2 20 9 Q23 16 26 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="wb-name">SENO</span></button>
+                        <button class="wave-button" data-wave="square" title="Onda cuadrada: hueca, tipo 8 bits">
+                          <svg width="28" height="18" viewBox="0 0 28 18"><path d="M2 14 L2 5 L10 5 L10 14 L18 14 L18 5 L26 5 L26 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="wb-name">CUADRADA</span></button>
+                        <button class="wave-button" data-wave="sawtooth" title="Onda sierra: brillante, analógica">
+                          <svg width="28" height="18" viewBox="0 0 28 18"><path d="M2 14 L11 4 L11 14 L20 4 L20 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="wb-name">SIERRA</span></button>
+                        <button class="wave-button" data-wave="triangle" title="Onda triángulo: dulce, tipo flauta">
+                          <svg width="28" height="18" viewBox="0 0 28 18"><path d="M2 14 L8 4 L14 14 L20 4 L26 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="wb-name">TRIÁNGULO</span></button>
+                    </div>
+                </div>
+                <!-- **** FIN: HTML DE BOTONES DE PRESET **** -->
+            </div>
+
             <div class="section-toggle" id="toggleDisplay">
                 <span class="section-toggle-label">&#9632; ANALYZER</span>
                 <span class="section-toggle-arrow">&#9650;</span>
@@ -16877,43 +16912,6 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
                         <input type="range" id="virtualVelocity" min="1" max="127" value="78">
                     </div>
                     
-                    <!-- **** INICIO: HTML DE BOTONES DE PRESET (REEMPLAZADO) **** -->
-                    <div class="wave-selector">
-                        <label>SOUND PRESET</label>
-                        <div class="wave-buttons">
-                            <button class="wave-button" data-wave="synth_lead_elp" title="Synth Lead (ELP)">
-                              <svg width="32" height="22" viewBox="0 0 32 22">
-                                <path d="M1 16 L7 5 L7 16 L13 5 L13 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                                <path d="M14 16 L20 5 L20 16 L26 5 L26 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
-                              </svg>
-                            </button>
-                            <button class="wave-button" data-wave="jazz_organ" title="Jazz Organ">
-                              <svg width="32" height="22" viewBox="0 0 32 22">
-                                <path d="M1 11 Q4 3 8 11 Q12 19 16 11 Q20 3 24 11 Q28 19 31 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                                <path d="M1 11 Q4 6 8 11 Q12 16 16 11 Q20 6 24 11 Q28 16 31 11" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.4"/>
-                              </svg>
-                            </button>
-                            <button class="wave-button" data-wave="synth_strings" title="Synth Strings">
-                              <svg width="32" height="22" viewBox="0 0 32 22">
-                                <path d="M1 16 L9 5 L9 16 L17 5 L17 16 L25 5 L25 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                                <path d="M1 14 L9 7 L9 14 L17 7 L17 14 L25 7 L25 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"/>
-                              </svg>
-                            </button>
-                            <button class="wave-button" data-wave="sine" title="Sine Wave">
-                              <svg width="28" height="18" viewBox="0 0 28 18"><path d="M2 9 Q5 2 8 9 Q11 16 14 9 Q17 2 20 9 Q23 16 26 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                            </button>
-                            <button class="wave-button" data-wave="square" title="Square Wave">
-                              <svg width="28" height="18" viewBox="0 0 28 18"><path d="M2 14 L2 5 L10 5 L10 14 L18 14 L18 5 L26 5 L26 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            </button>
-                            <button class="wave-button" data-wave="sawtooth" title="Sawtooth Wave">
-                              <svg width="28" height="18" viewBox="0 0 28 18"><path d="M2 14 L11 4 L11 14 L20 4 L20 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            </button>
-                            <button class="wave-button" data-wave="triangle" title="Triangle Wave">
-                              <svg width="28" height="18" viewBox="0 0 28 18"><path d="M2 14 L8 4 L14 14 L20 4 L26 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            </button>
-                        </div>
-                    </div>
-                    <!-- **** FIN: HTML DE BOTONES DE PRESET **** -->
                     
                 </div>
             </div>
@@ -17455,6 +17453,21 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
         
         /* **** ESTILOS DE SÃMBOLO MOVIDOS A .wave-button **** */
 
+
+        /* Sección SONIDO: nombre bajo cada símbolo */
+        .sound-section { padding: 8px 10px 10px; border-bottom: 1px solid rgba(98, 215, 255, 0.3); background: rgba(16, 23, 46, 0.15); }
+        .sound-title { font-size: 10px; color: #62d7ff; letter-spacing: .12em; margin-bottom: 6px; }
+        .sound-now { color: #fff; margin-left: 6px; letter-spacing: .06em; }
+        .sound-section .wave-selector, .sound-section .xi-sel { align-items: stretch; margin-top: 4px; }
+        .sound-section .wave-selector label, .sound-section .xi-sel label { font-size: 8px; color: #7fa9b8; letter-spacing: .1em; text-align: left; }
+        .sound-section .wave-buttons, .sound-section .xi-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; justify-content: stretch; }
+        .sound-section .wave-button, .sound-section .wave-button.xi-btn {
+            width: auto; min-width: 0; height: auto; min-height: 34px; flex-direction: column; gap: 2px; padding: 4px 3px;
+            font: 8px Orbitron, monospace; letter-spacing: .05em; border-radius: 5px;
+        }
+        .sound-section .wave-button.xi-btn { min-height: 26px; font-size: 9px; }
+        .sound-section .wb-name { display: block; font: 8px Orbitron, monospace; letter-spacing: .05em; line-height: 1; white-space: nowrap; }
+        .sound-section .xi-nota { text-align: left; }
 
         /* Teclado */
         .keyboard-container {
