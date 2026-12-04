@@ -22,8 +22,9 @@ service cloud.firestore {
     match /aspectos/{nombre} {
       allow read: if dentro();
       allow create, update: if dentro() && yo() == nombre;
-      // objetivo semanal: cualquiera puede SUMAR Pv a los demás (nunca restar ni tocar otra cosa)
-      allow update: if dentro() && soloCambia(['pv', '_mod']) && request.resource.data.pv >= resource.data.pv;
+      // objetivo semanal y Eneagramator: cualquiera puede SUMAR Pv (y Pv canjeables) a los demás, nunca restar ni tocar otra cosa
+      allow update: if dentro() && soloCambia(['pv', 'pv_canjeables', '_mod']) && request.resource.data.pv >= resource.data.pv
+                    && request.resource.data.get('pv_canjeables', 0) >= resource.data.get('pv_canjeables', 0);
 
       match /tareas/{id} {
         // leer: todos los aspectos (son de la misma persona) — así los universos dibujan el cinturón completo
@@ -34,6 +35,9 @@ service cloud.firestore {
         allow update: if dentro() && soloCambia(['completed', 'color', 'date_completed', '_mod']);
         // orden de inicio desde cualquier universo o aspecto («inicia esta tarea»): solo el campo iniciar
         allow update: if dentro() && soloCambia(['iniciar', '_mod']);
+        // ◐ avance desde el Eneagramator con otro aspecto: solo los campos del avance, y el % nunca baja
+        allow update: if dentro() && soloCambia(['avance_pct', 'pv_avance', 'falta', 'avances', '_mod'])
+                      && request.resource.data.avance_pct >= resource.data.get('avance_pct', 0);
         // un universo abierto con un aspecto puede sembrar un pendiente nuevo en otro (queda firmado en «de»)
         allow create: if dentro() && request.resource.data.de == yo() && request.resource.data.completed == false;
       }
@@ -82,7 +86,8 @@ service cloud.firestore {
 
     match /pulsos/{id} {
       allow read: if dentro();
-      allow create: if dentro() && request.resource.data.user == yo();
+      // propio, o el aviso de una tarea de otro aspecto cerrada desde el Eneagramator (firmado en «por»)
+      allow create: if dentro() && (request.resource.data.user == yo() || request.resource.data.get('por', '') == yo());
     }
 
     // ── bitácoras (app web y PC) ──

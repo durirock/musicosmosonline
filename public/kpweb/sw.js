@@ -1,8 +1,8 @@
 // Killer Pendiente · service worker
 // Red primero (siempre la versión nueva si hay señal), caché como respaldo sin señal.
 // También abre la app al tocar la notificación de fin del timer.
-const CACHE = 'kp-web-v3';
-const BASE = ['./', 'index.html', 'estilo.css', 'app.js', 'sinapsis.js', 'flotante.js', 'respaldo.js', 'config.js', 'manifest.json', 'icono.svg', 'icono-192.png',
+const CACHE = 'kp-web-v4';
+const BASE = ['./', 'index.html', 'estilo.css', 'app.js', 'armonia.js', 'sinapsis.js', 'flotante.js', 'respaldo.js', 'eneagramator.js', 'config.js', 'manifest.json', 'icono.svg', 'icono-192.png',
   'vendor/firebase-app-compat.js', 'vendor/firebase-auth-compat.js', 'vendor/firebase-firestore-compat.js'];
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(BASE)).catch(() => { })); self.skipWaiting(); });

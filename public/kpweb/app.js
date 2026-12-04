@@ -39,7 +39,7 @@
   };
 
   // ══ preferencias locales ═════════════════════════════════════════
-  const PREF0 = { flotar: true, sonido: true, pantalla: true, tema: 'auto', orden: 'priority', ordenDesc: true };
+  const PREF0 = { flotar: true, miniUniversos: true, sonido: true, pantalla: true, tema: 'auto', orden: 'priority', ordenDesc: true };
   let pref = Object.assign({}, PREF0);
   try { pref = Object.assign(pref, JSON.parse(localStorage.getItem('kp_prefs') || '{}')); } catch (e) { }
   const guardarPref = () => { try { localStorage.setItem('kp_prefs', JSON.stringify(pref)); } catch (e) { } };
@@ -254,10 +254,19 @@
         <span class="muestra">${col.map((x) => `<i style="background:${x}"></i>`).join('')}</span><b>${n}</b><small>${d}</small></button>`; }).join('');
     c.querySelectorAll('[data-skin]').forEach((b) => b.onclick = () => { pref.tema = b.dataset.skin; guardarPref(); aplicarTema(); pintarSkins(); tic(); });
   }
+  // la paleta entera nace del color del aspecto (armonia.js)
+  let _armonia = '';
+  function armonizar() {
+    const t = document.documentElement.dataset.tema, c = yo ? colorDe(yo) : '#7dffb0';
+    if (_armonia === c + t || !window.KPArmonia) return;
+    _armonia = c + t; KPArmonia.aplicar(c, t);
+    try { Flotante.armonia && Flotante.armonia(KPArmonia.actual.v); } catch (e) { }
+  }
   function temaPorHora() { const h = new Date().getHours(); return h >= 5 && h < 9 ? 'amanecer' : h >= 9 && h < 18 ? 'sol' : 'noche'; }
   function aplicarTema() {
     const t = pref.tema === 'auto' || !TEMAS.includes(pref.tema) ? temaPorHora() : pref.tema;
     document.documentElement.dataset.tema = t;
+    armonizar();
     $('#b-tema').title = 'Skin: ' + (SKINS[pref.tema] || SKINS.auto)[0] + (pref.tema === 'auto' ? ' (' + t + ')' : '');
   }
   $('#b-tema').onclick = () => { if (!TEMAS.includes(pref.tema)) pref.tema = 'auto'; pref.tema = TEMAS[(TEMAS.indexOf(pref.tema) + 1) % TEMAS.length]; guardarPref(); aplicarTema(); pintarSkins(); avisar('Skin: ' + SKINS[pref.tema][0]); };
@@ -366,6 +375,7 @@
     st.desuscribir.forEach((f) => { try { f(); } catch (e) { } }); st.desuscribir = [];
     Object.values(ordenesAjenas).forEach((f) => { try { f(); } catch (e) { } }); ordenesAjenas = {};
     yo = null; $('#v-app').classList.remove('activa'); $('#v-entrada').classList.add('activa');
+    armonizar();
   }
   const mapa = (s) => { const m = {}; s.docs.forEach((d) => { m[d.id] = d.data(); }); return m; };
 
@@ -380,13 +390,15 @@
     oir(db.collection('aspectos'), (s) => {
       st.aspectos = {}; s.docs.forEach((d) => { st.aspectos[d.id] = d.data(); });
       escucharOrdenesAjenas();
-      document.documentElement.style.setProperty('--asp', colorDe(yo));
+      armonizar();
       pintarCabecera(); pintarSer(); pintarSalas(); pintarChat(); pintarAhora(); pintarBanco(); pintarBotica(); guardarHuevoLuego();
+      Flotante.refrescarMini();
     });
     oir(refYo().collection('tareas'), (s) => {
       st.desdeCopia = false; st.tareas = {}; s.docs.forEach((d) => { const t = d.data(); if (!t._borrada) st.tareas[d.id] = Object.assign({ id: d.id }, t); });
       pintarCampo(); pintarAhora(); pintarSer(); guardarHuevoLuego(); red();
       if (timer) pintarTimer();
+      Flotante.refrescarMini();
       ordenesDeInicio();
     });
     oir(db.collection('chat_general').orderBy('timestamp').limitToLast(300), (s) => { st.general = s.docs.map((d) => d.data()); pintarChat(); pintarSalas(); });
@@ -451,12 +463,13 @@
   // ══ navegación ═══════════════════════════════════════════════════
   function irA(panel) {
     st.panel = panel;
-    $$('.navegacion button').forEach((x) => x.classList.toggle('activa', x.dataset.panel === ({ botica: 'taller', banco: 'taller' }[panel] || panel)));
+    $$('.navegacion button').forEach((x) => x.classList.toggle('activa', x.dataset.panel === ({ botica: 'taller', banco: 'taller', enea: 'taller' }[panel] || panel)));
     $$('.panel').forEach((p) => p.classList.toggle('activa', p.id === 'p-' + panel));
     document.body.classList.toggle('dual', (panel === 'ahora' || panel === 'campo') && innerWidth >= 980);
     if (panel === 'red' && st.red === 'chat') { marcarLeido(st.sala); pintarChat(true); }
     if (panel === 'ser') animarSol();
     if (panel === 'taller' && !$('#en-taller').firstChild) montarEneagrama($('#en-taller'));
+    if (panel === 'enea' && window.Eneagramator) window.Eneagramator.abrir();
     scrollTo({ top: 0, behavior: reducido ? 'auto' : 'smooth' });
   }
   $$('.navegacion button').forEach((b) => b.onclick = () => { tic(); irA(b.dataset.panel); });
@@ -993,10 +1006,63 @@
     const a = st.aspectos && st.aspectos[yo]; if (a && a.pv != null) p.set('pv', String(Math.round(a.pv)));
     return UNIVERSOS_BASE + u.archivo + (p.toString() ? '?' + p : '');
   }
-  function irAUniverso(u) {
-    window.open(urlUniverso(u), '_blank', 'noopener');
-    avisar('✶ ' + u.nombre + ' se abrió en otra ventana', 3500);
+  // Entrar a un universo = abrirlo en SU propia ventana y dejar a Killer Pendiente flotando en chico
+  // (la mini KP: timer, la siguiente batalla y lo que viene; ⤢ la devuelve a tamaño completo).
+  //  · PC (Chrome/Edge): ventana aparte + mini KP en Document PiP, encima de todo.
+  //    El navegador pide un toque para cada ventana nueva: si al abrir la mini se "gasta" el toque
+  //    y bloquea el universo, la mini muestra «Entrar a … ↗» y con ese toque entra.
+  //  · Android con KP instalada: el universo se abre en el navegador (otra app, otra ventana),
+  //    no encima de KP; la mini queda como video flotante. Tocarla devuelve la app.
+  //  · iPhone y el resto: otra pestaña, y la mini si el navegador la permite.
+  const enAndroidApp = () => /Android/i.test(navigator.userAgent) && matchMedia('(display-mode: standalone)').matches;
+  function rasgosVentana() {
+    const W = screen.availWidth || 1280, H = screen.availHeight || 800;
+    const w = Math.round(Math.min(1600, W * 0.82)), h = Math.round(Math.min(1000, H * 0.86));
+    return `popup=yes,width=${w},height=${h},left=${Math.round((W - w) / 2)},top=${Math.round((H - h) / 2)}`;
   }
+  function irAUniverso(u) {
+    const url = new URL(urlUniverso(u), location.href).href;
+    const soporta = Flotante.soporte();
+    const pedido = { nombre: u.nombre, url, color: u.color, ventana: 'kp-universo-' + u.id, rasgos: Flotante.esMovil ? '' : rasgosVentana() };
+    const usarMini = pref.miniUniversos !== false && !!soporta;
+    if (usarMini) Flotante.mini(true);
+    if (enAndroidApp()) {
+      if (usarMini) { Flotante.preparar(); Flotante.abrir(); }
+      const sin = url.replace(/^https?:\/\//, '');
+      location.href = `intent://${sin}#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(url)};end`;
+      setTimeout(() => { if (document.visibilityState === 'visible') window.open(url, '_blank'); }, 1800);   // no salió: pestaña nueva
+      return;
+    }
+    if (usarMini && !Flotante.abierto() && soporta === 'doc') {
+      // primero la mini (necesita el toque); después el universo
+      Flotante.universo(pedido);
+      Flotante.abrir().then((ok) => {
+        if (!ok) { Flotante.mini(false); abrirVentanaUniverso(pedido, u); return; }
+        if (!Flotante.abrirUniverso()) avisar('◱ Toca «Entrar a ' + u.nombre + ' ↗» en la mini ventana', 5000);
+        else avisar('✶ ' + u.nombre + ' en su ventana · KP sigue flotando', 3500);
+      });
+      return;
+    }
+    abrirVentanaUniverso(pedido, u);
+    if (usarMini && !Flotante.abierto()) { Flotante.preparar(); Flotante.abrir(); }
+  }
+  function abrirVentanaUniverso(pedido, u) {
+    let w = null;
+    try { w = window.open(pedido.url, pedido.ventana, pedido.rasgos); } catch (e) { }
+    if (w) { try { w.opener = null; w.focus(); } catch (e) { } avisar('✶ ' + u.nombre + ' en su propia ventana', 3500); }
+    else avisar('El navegador bloqueó la ventana de ' + u.nombre + '. Permite ventanas emergentes para este sitio.', 6000);
+  }
+  // ◱ en la cabecera: la mini KP cuando quieras (sin entrar a ningún universo)
+  async function abrirMiniKP() {
+    if (!Flotante.soporte()) { avisar('Este navegador no permite ventanas flotantes. Usa Chrome.'); return; }
+    if (Flotante.esMini()) { Flotante.mini(false); avisar('Mini KP cerrada'); return; }
+    Flotante.mini(true);
+    if (Flotante.soporte() !== 'doc') Flotante.preparar();
+    if (timer) Flotante.pintar(estadoFlotante());
+    const ok = await Flotante.abrir();
+    if (!ok) { Flotante.mini(false); avisar('No se pudo abrir la mini ventana'); }
+  }
+  $('#b-mini').onclick = abrirMiniKP;
   // El eneagrama completo (círculo, triángulo 9-3-6 y héxada 1-4-2-8-5-7) siempre dibujado.
   // Los universos se ENCIENDEN cuando kpweb tiene conexión viva con la nube (los universos te reconocerán);
   // al tocar uno se activan sus posibilidades: sus líneas, sus vecinos y el botón para entrar.
@@ -1051,14 +1117,31 @@
       const caminos = [...vecinos].map((m) => ENEAGRAMA[m] ? ENEAGRAMA[m].nombre : '·' + m).join(' · ');
       cont.querySelector('.en-elegido').innerHTML = `<div class="en-tit" style="--c:${u.color}"><b>${n === 0 ? '◎' : n}</b>${esc(u.nombre)}</div>${u.txt ? `<p class="sub">${esc(u.txt)}</p>` : ''}
         <p class="en-caminos">Caminos: ${esc(caminos)}</p>
-        <button class="primario en-ir">Entrar a ${esc(u.nombre)} ↗</button>`;
+        <button class="primario en-ir">Entrar a ${esc(u.nombre)} ↗</button>
+        <p class="en-pista">o tócalo otra vez · se abre en su ventana y KP queda flotando en chico</p>`;
       cont.querySelector('.en-ir').onclick = () => irAUniverso(u);
     };
+    // Primer toque: elige y muestra sus caminos. Segundo toque sobre el mismo (rápido o lento,
+    // corto o mantenido): entra. Se mide el toque a mano para que un toque largo en el celular
+    // no se pierda en el menú contextual.
+    const tocar = (n) => { if (sel === n) irAUniverso(ENEAGRAMA[n]); else elegir(n); };
     cont.querySelectorAll('.en-nodo').forEach((g) => {
       const n = +g.dataset.n;
-      g.onclick = () => { if (sel === n) irAUniverso(ENEAGRAMA[n]); else elegir(n); };   // segundo toque: entrar
-      g.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); g.onclick(); } };
+      let ini = null, hecho = 0;
+      g.addEventListener('pointerdown', (ev) => { ini = { x: ev.clientX, y: ev.clientY, id: ev.pointerId }; });
+      g.addEventListener('pointerup', (ev) => {
+        if (!ini || ev.pointerId !== ini.id) return;
+        const lejos = Math.hypot(ev.clientX - ini.x, ev.clientY - ini.y) > 14; ini = null;
+        if (lejos) return;
+        hecho = performance.now(); tocar(n);
+      });
+      g.addEventListener('pointercancel', () => { ini = null; });
+      g.addEventListener('contextmenu', (ev) => ev.preventDefault());
+      g.addEventListener('click', () => { if (performance.now() - hecho > 600) tocar(n); });   // teclado / lectores de pantalla
+      g.onkeydown = (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tocar(n); } };
     });
+    // en el celular el video de la mini se prepara antes, así al entrar se abre al tiro
+    if (Flotante.esMovil && pref.miniUniversos !== false && (Flotante.soporte() === 'video' || Flotante.soporte() === 'webkit')) Flotante.preparar();
     ENEAGRAMAS.add(cont); encenderEneagramas();
   }
   // ¿Hay conexión viva con Firebase? (no basta con tener internet: la última lectura vino del servidor)
@@ -1072,7 +1155,7 @@
     });
   }
   function abrirConexiones() {
-    abrirHoja(`<h2>Conexiones</h2><p class="sub">Elige un universo. Se abre en otra ventana; Killer Pendiente sigue aquí.</p><div class="en-montaje"></div>`,
+    abrirHoja(`<h2>Conexiones</h2><p class="sub">Elige un universo. Se abre en su propia ventana y Killer Pendiente te acompaña en chico, flotando.</p><div class="en-montaje"></div>`,
       (h) => montarEneagrama(h.querySelector('.en-montaje')));
   }
   $('#b-conexiones').onclick = abrirConexiones;
@@ -1254,7 +1337,23 @@
   };
   $('#f-listo').onclick = () => pulsarListo();
   $('#f-distraccion').onclick = () => anotarDistraccion(false);
-  Flotante.alAccion((a) => { if (a === 'listo') pulsarListo(); else if (a === 'distraccion') anotarDistraccion(true); });
+  Flotante.alAccion((a) => {
+    if (a === 'listo') pulsarListo();
+    else if (a === 'distraccion') anotarDistraccion(true);
+    else if (a === 'otra') { st.sugerida += 1; pintarAhora(); Flotante.refrescarMini(); }
+    else if (/^(iniciar|dos):/.test(a)) {                       // desde la mini KP
+      const [tipo, id] = a.split(':'), t = tareaPorId(id);
+      if (t && !t.completed) iniciarTarea(t, tipo === 'dos' ? 'dos' : 'tarea');
+    }
+  });
+  // Lo que muestra la mini KP cuando no hay timer: la siguiente batalla y lo que viene
+  Flotante.datosMini(() => {
+    if (!yo) return null;
+    const a = miAspecto(), c = candidatas(), t = sugerida();
+    const corto = (x) => x && { id: x.id, nombre: x.name, prioridad: x.priority || 'C', min: x.time || 0, xp: x.xp || 0 };
+    return { aspecto: yo, color: colorDe(yo), pv: a.pv || 0, mu: a.mu || 0, hoy: completadasHoy().length,
+      ahora: corto(t), lista: c.filter((x) => !t || x.id !== t.id).slice(0, 6).map(corto) };
+  });
 
   function cerrarTimer(mantenerFlotante) {
     Reloj.detener();
@@ -2173,7 +2272,7 @@
     } catch (e) { avisar('No pude leer ese archivo: ' + e.message, 5000); }
   };
   document.addEventListener('click', (ev) => {
-    const b = ev.target.closest('#p-taller [data-ir], #p-banco [data-ir], #p-botica .volver'); if (b) { tic(); irA(b.dataset.ir); }
+    const b = ev.target.closest('#p-taller [data-ir], #p-banco [data-ir], #p-botica .volver, #p-enea .volver'); if (b) { tic(); irA(b.dataset.ir); }
   });
 
   // ══ zazen ════════════════════════════════════════════════════════
@@ -2224,13 +2323,13 @@
 
   // ══ ajustes ══════════════════════════════════════════════════════
   function pintarAjustes() {
-    $('#aj-flotar').checked = !!pref.flotar; $('#aj-sonido').checked = !!pref.sonido; $('#aj-pantalla').checked = !!pref.pantalla;
+    $('#aj-flotar').checked = !!pref.flotar; $('#aj-mini').checked = pref.miniUniversos !== false; $('#aj-sonido').checked = !!pref.sonido; $('#aj-pantalla').checked = !!pref.pantalla;
     const s = Flotante.soporte();
     $('#aj-pip-info').textContent = s === 'doc' ? 'Ventana flotante: completa, con botones (este navegador de PC la soporta).'
       : s ? 'Ventana flotante: el timer flota sobre cualquier app. Al terminar llega una notificación; responde al volver.'
         : 'Este navegador no tiene ventana flotante. En Android y PC usa Chrome; en iPhone, Safari.';
   }
-  [['#aj-flotar', 'flotar'], ['#aj-sonido', 'sonido'], ['#aj-pantalla', 'pantalla']].forEach(([s, k]) => $(s).onchange = () => { pref[k] = $(s).checked; guardarPref(); });
+  [['#aj-flotar', 'flotar'], ['#aj-mini', 'miniUniversos'], ['#aj-sonido', 'sonido'], ['#aj-pantalla', 'pantalla']].forEach(([s, k]) => $(s).onchange = () => { pref[k] = $(s).checked; guardarPref(); });
 
   // ══ huevo cósmico (.cegg) ═══════════════════════════════════════
   function huevo() {
@@ -2266,6 +2365,10 @@
     navigator.serviceWorker.addEventListener && navigator.serviceWorker.addEventListener('message', (e) => { if (e.data === 'kp-foco' && timer) mostrarFoco(); });
   }
 
-  window.KP_WEB = { st, nivel, presion, multiplicadorCalibracion, interpretar, get yo() { return yo; }, get timer() { return timer; }, sesiones: () => sesiones };
+  window.KP_WEB = { st, nivel, presion, multiplicadorCalibracion, interpretar, get yo() { return yo; }, get timer() { return timer; }, sesiones: () => sesiones,
+    // para las herramientas del Taller (Eneagramator): los mismos datos, hojas, sonidos y fechas de la app
+    get db() { return db; }, get FV() { return FV; }, colorDe, otros, avisar, abrirHoja, cerrarHoja, opcionesHoja, gong, campanas, tic, esc, uuid,
+    fechaKP, fechaDia, fechaBit, diasDesde, irA, notificarTexto, reducido,
+    alAccionKP: (a) => { if (a === 'listo') pulsarListo(); else if (a === 'distraccion') anotarDistraccion(true); } };
   iniciar();
 })();
