@@ -852,7 +852,7 @@
     </div>
 
     <div id="stats-panel">
-        <h3>Micelator v5.13</h3>
+        <h3>Micelator v5.14</h3>
         <div class="stat"><span>Nodos:</span><span class="stat-value" id="stat-nodes">0</span></div>
         <div class="stat"><span>Hifas:</span><span class="stat-value" id="stat-connections">0</span></div>
         <div class="stat"><span>Modo:</span><span class="stat-value" id="stat-mode">Libre</span></div>
@@ -860,13 +860,13 @@
 
     <div class="action-buttons">
         <button class="action-btn" id="btn-undo" title="Deshacer (Ctrl+Z)" style="opacity: 0.5; cursor: not-allowed;">↩</button>
-        <button class="action-btn" id="btn-new" title="Nuevo mapa (borra el actual)">🆕</button>
-        <button class="action-btn" id="btn-save" title="Guardar mapa local">💾</button>
-        <button class="action-btn" id="btn-load" title="Cargar mapa (.mycelium)">📂</button>
-        <button class="action-btn" id="btn-load-cegg" title="Cargar Huevo Cósmico (.cegg)">🥚</button>
+        <button class="action-btn" id="btn-new" title="Nuevo proyecto (el actual queda guardado)">🆕</button>
+        <button class="action-btn" id="btn-save" title="Guardar en la carpeta micelar">💾</button>
+        <button class="action-btn" id="btn-load" title="Abrir un mapa de la carpeta micelar">📂</button>
+        <button class="action-btn" id="btn-load-cegg" title="Huevo cósmico de pendientes">🥚</button>
         <button class="action-btn" id="btn-map2d" title="Vista 2D plana — mapa del universo (tecla M)">🗺</button>
         <button class="action-btn" id="btn-help" title="Ver guía de uso">❔</button>
-        <input type="file" id="file-input" accept=".mycelium" style="display:none;">
+        <input type="file" id="file-input" accept=".mycelium,.json,application/json" style="display:none;">
         <input type="file" id="file-input-cegg" accept=".cegg,.json" style="display:none;">
     </div>
 
@@ -888,6 +888,8 @@
             <button id="input-confirm-btn" title="Confirmar (Enter)">✓</button>
             <div class="input-color-btn" id="input-color-btn" title="Seleccionar color inicial"></div>
         </div>
+        <!-- v5.14: el cuadro nuevo puede nacer también en Killer Pendiente -->
+        <div id="mic-destino"></div>
     </div>
 
     <div id="color-picker-dropdown"></div>
@@ -936,6 +938,12 @@
             • Pulsa <strong>Q</strong> o <strong>E</strong> para orbitar la cámara alrededor del nodo enfocado.<br>
             • Usa las <strong>flechas (↑↓←→)</strong> o <strong>Z/X</strong>. Si hay conexiones, seguirás las hifas. Si no hay conexiones, el radar buscará el nodo espacial más cercano y volarás hacia él.<br>
             • Pulsa <kbd>Espacio</kbd> para retroceder en tu historial de vuelo.</p>
+        </div>
+        <div class="help-section">
+            <h4>◈ Carpeta micelar y Huevo de pendientes</h4>
+            <p>Al abrir eliges: <strong>Huevo cósmico de pendientes</strong>, <strong>Abrir</strong> o <strong>Nuevo proyecto</strong>. Cada proyecto se guarda solo en tu carpeta micelar como <em>nombre.mycelium</em>.<br>
+            • En el huevo, la barra de arriba cambia la vista: Cúpula · Muro de prioridad · Río del tiempo · Espiral de urgencia.<br>
+            • Al crear un cuadro elige su destino: <strong>solo mapa</strong>, <strong>tarea en KP</strong> (aspecto y prioridad) o <strong>lluvia de ideas</strong>. Con ⚡ envías también cuadros que ya existen.</p>
         </div>
         <div class="help-section">
             <h4>🎨 Leyenda Personalizable</h4>
@@ -1688,18 +1696,23 @@ function setupEventListeners() {
     document.addEventListener('touchmove', onTouchMove, { passive: false });
     document.addEventListener('touchend', onTouchEnd);
 
-    document.getElementById('btn-save').addEventListener('click', saveMap);
+    // v5.14: guardar / nuevo / abrir / huevo pasan por el portal y la carpeta micelar
+    document.getElementById('btn-save').addEventListener('click', () => {
+        if (window.MicProyecto) MicProyecto.guardarAhora(true); else saveMap();
+    });
     
-    document.getElementById('btn-new').addEventListener('click', newMap);
+    document.getElementById('btn-new').addEventListener('click', () => {
+        if (window.MicProyecto) MicProyecto.portal('nuevo'); else newMap();
+    });
     
     document.getElementById('btn-load').addEventListener('click', () => {
-        document.getElementById('file-input').click();
+        if (window.MicProyecto) MicProyecto.portal('abrir'); else document.getElementById('file-input').click();
     });
     
     document.getElementById('file-input').addEventListener('change', loadMap);
 
     document.getElementById('btn-load-cegg').addEventListener('click', () => {
-        document.getElementById('file-input-cegg').click();
+        if (window.MicProyecto) MicProyecto.portal('huevo'); else document.getElementById('file-input-cegg').click();
     });
 
     document.getElementById('file-input-cegg').addEventListener('change', loadCeggFile);
@@ -2551,6 +2564,7 @@ function showNodeInput(x, y) {
     modal.style.left = (x - 20) + 'px'; 
     modal.style.top = (y - 30) + 'px';
     modal.classList.add('visible');
+    if (window.MicDestino) MicDestino.mostrar();
     
     input.value = ''; 
     input.style.height = 'auto'; 
@@ -2565,7 +2579,8 @@ function confirmNodeCreation() {
     
     if (text && pendingNodeScreenPosition) {
         const pos = getWorldPositionFromScreen(pendingNodeScreenPosition.x, pendingNodeScreenPosition.y);
-        createNode(text, pos, pendingColorCategory);
+        const nuevo = createNode(text, pos, pendingColorCategory);
+        if (window.MicDestino) MicDestino.alCrear(nuevo);
     }
     
     cancelNodeCreation();
@@ -2775,110 +2790,112 @@ function rebuildAutoLegend() {
 // ==========================================
 // 14. SAVE / LOAD JSON SYSTEM (Parcheado v5.7)
 // ==========================================
-function saveMap() {
-    const data = { 
-        version: 5.8, 
-        nodes: nodes.map(n => ({ 
-            id: n.id, 
-            text: n.text, 
-            position: n.position.toArray(), 
-            colorCategory: n.colorCategory || 'default', 
+/* v5.14 · un solo formato para guardar: archivo, carpeta micelar y autosave */
+function datosDelMapa() {
+    return {
+        version: 5.8,
+        formato: 'micelator',
+        nombre: (window.MicProyecto && MicProyecto.nombre) || '',
+        modo: (window.MicProyecto && MicProyecto.modo) || 'mapa',
+        vistaHuevo: (window.MicProyecto && MicProyecto.vista) || null,
+        guardado: new Date().toISOString(),
+        nodes: nodes.map(n => ({
+            id: n.id,
+            text: n.text,
+            position: n.position.toArray(),
+            colorCategory: n.colorCategory || 'default',
             number: n.number,
             ceggMeta: n.ceggMeta || null,
             kpLink: n.kpLink || null,
             map2d: n.map2d || null,
             kpKey: n.kpKey || null,
             kpRole: n.kpRole || null,
+            kpEnviado: n.kpEnviado || null,
             completed: n.element.classList.contains('completed')
-        })), 
-        connections: connections.map(c => ({ 
-            nodeA: c.nodeA.id, 
-            nodeB: c.nodeB.id, 
-            colorCategory: c.colorCategory 
-        })), 
-        camera: { 
-            position: avatarObject.position.toArray(), 
-            yaw: yawAngle, 
-            pitch: pitchAngle, 
-            zoom: zoomDistance 
+        })),
+        connections: connections.map(c => ({
+            nodeA: c.nodeA.id,
+            nodeB: c.nodeB.id,
+            colorCategory: c.colorCategory
+        })),
+        camera: {
+            position: avatarObject.position.toArray(),
+            yaw: yawAngle,
+            pitch: pitchAngle,
+            zoom: zoomDistance
         },
-        palettes: currentLegend
+        palettes: Object.fromEntries(
+            Object.entries(COLOR_PALETTES).filter(([k]) => !k.startsWith('#')).map(([k, v]) => [k, v.label])
+        )
     };
-    
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); 
+}
+
+/* Respaldo descargable (sin carpeta micelar o para llevar el mapa a otro equipo) */
+function saveMap() {
+    const data = datosDelMapa();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
-    
-    const a = document.createElement('a'); 
-    a.href = url; 
-    a.download = 'mycelium-v5.8-' + Date.now() + '.mycelium'; 
-    a.click(); 
-    
+    const a = document.createElement('a');
+    a.href = url;
+    const base = (data.nombre || 'mycelium').replace(/[\\/:*?"<>|]+/g, '_').trim() || 'mycelium';
+    a.download = base + '-' + Date.now() + '.mycelium';
+    a.click();
     URL.revokeObjectURL(url);
     showFeedbackMessage("Mapa guardado exitosamente", "undo");
 }
 
-function loadMap(event) {
-    const file = event.target.files[0]; 
-    if (!file) {
-        return;
+/* Arma el universo desde los datos de un .mycelium (archivo, carpeta o autosave) */
+function aplicarMapa(data) {
+    // Retrocompatibilidad con v5 (palettes) y V3/V4 (legend)
+    const labels = data.palettes || data.legend;
+    if (labels) {
+        for (const [cat, label] of Object.entries(labels)) {
+            if (COLOR_PALETTES[cat]) COLOR_PALETTES[cat].label = label;
+        }
     }
-    
+    clearAll();
+    const map = {};
+    (data.nodes || []).forEach(n => {
+        if (window._paletaHex) window._paletaHex(n.colorCategory);
+        const node = createNode(n.text, new THREE.Vector3().fromArray(n.position), n.colorCategory || 'default', n.number);
+        node.id = n.id;
+        if (n.ceggMeta) node.ceggMeta = n.ceggMeta;
+        if (n.kpLink) node.kpLink = n.kpLink;
+        if (n.map2d) node.map2d = n.map2d;
+        if (n.kpKey) { node.kpKey = n.kpKey; node.kpRole = n.kpRole; }
+        if (n.kpEnviado && window.MicSembrar) MicSembrar.marcar(node, n.kpEnviado);
+        if (n.completed) node.element.classList.add('completed');
+        map[n.id] = node;
+    });
+    (data.connections || []).forEach(c => {
+        const a = map[c.nodeA], b = map[c.nodeB];
+        if (a && b) createConnection(a, b, c.colorCategory);
+    });
+    if (data.camera) {
+        avatarObject.position.fromArray(data.camera.position);
+        yawAngle = data.camera.yaw || 0;
+        pitchAngle = data.camera.pitch || 0;
+        zoomDistance = data.camera.zoom || 15;
+    }
+    rebuildAutoLegend();
+}
+
+function loadMap(event) {
+    const file = event.target.files[0];
+    if (!file) return;
     const reader = new FileReader();
-    
     reader.onload = (e) => {
         try {
-            const data = JSON.parse(e.target.result); 
-            
-            // Retrocompatibilidad con v5 (palettes)
-            if (data.palettes) {
-                for (const [cat, label] of Object.entries(data.palettes)) {
-                    if (COLOR_PALETTES[cat]) {
-                        COLOR_PALETTES[cat].label = label;
-                    }
-                }
-            // Retrocompatibilidad con V3/V4 (legend)
-            } else if (data.legend) {
-                for (const [cat, label] of Object.entries(data.legend)) {
-                    if (COLOR_PALETTES[cat]) {
-                        COLOR_PALETTES[cat].label = label;
-                    }
-                }
-            }
-            
-            clearAll(); 
-            const map = {};
-            
-            data.nodes.forEach(n => { 
-                const node = createNode(n.text, new THREE.Vector3().fromArray(n.position), n.colorCategory || 'default', n.number); 
-                node.id = n.id; if (n.ceggMeta) node.ceggMeta = n.ceggMeta; if (n.kpLink) node.kpLink = n.kpLink; if (n.map2d) node.map2d = n.map2d; if (n.kpKey) { node.kpKey = n.kpKey; node.kpRole = n.kpRole; } if (n.completed) node.element.classList.add('completed'); 
-                map[n.id] = node; 
-            });
-            
-            data.connections.forEach(c => { 
-                const a = map[c.nodeA];
-                const b = map[c.nodeB]; 
-                
-                if (a && b) {
-                    createConnection(a, b, c.colorCategory); 
-                }
-            });
-            
-            if (data.camera) { 
-                avatarObject.position.fromArray(data.camera.position); 
-                yawAngle = data.camera.yaw || 0; 
-                pitchAngle = data.camera.pitch || 0; 
-                zoomDistance = data.camera.zoom || 15; 
-            }
-            
+            const data = JSON.parse(e.target.result);
+            if (window.MicProyecto) MicProyecto.abrirDatos(data, file.name.replace(/\.mycelium$/i, ''));
+            else aplicarMapa(data);
             showFeedbackMessage("Mente Micelar Cargada", "undo");
-            
-        } catch(err) { 
-            console.error(err); 
-            alert('Error al leer el archivo. ¿Formato correcto?'); 
+        } catch(err) {
+            console.error(err);
+            alert('Error al leer el archivo. ¿Formato correcto?');
         }
-    }; 
-    
-    reader.readAsText(file); 
+    };
+    reader.readAsText(file);
     event.target.value = '';
 }
 
@@ -3630,7 +3647,7 @@ function updateCamera() {
     }
 </style>
 
-<a id="chml-logo-container" href="https://www.chamalnquimystlabs.com" target="_blank" title="Chamalnquimyst Labs">
+<a id="chml-logo-container" href="https://durirock.github.io/musicosmosonline/public/labs/" target="_blank" title="Chamalnquimyst Labs">
     <div class="chml-logo-text">Chamalnquimyst Labs</div>
 </a>
 
@@ -3745,77 +3762,26 @@ function updateCamera() {
 function autoSaveToLocalStorage() {
     if (nodes.length === 0) return;
     try {
-        const data = {
-            version: 5.8,
-            nodes: nodes.map(n => ({
-                id: n.id,
-                text: n.text,
-                position: n.position.toArray(),
-                colorCategory: n.colorCategory || 'default',
-                number: n.number,
-            ceggMeta: n.ceggMeta || null,
-            kpLink: n.kpLink || null,
-            map2d: n.map2d || null,
-            kpKey: n.kpKey || null,
-            kpRole: n.kpRole || null,
-            completed: n.element.classList.contains('completed')
-            })),
-            connections: connections.map(c => ({
-                nodeA: c.nodeA.id,
-                nodeB: c.nodeB.id,
-                colorCategory: c.colorCategory
-            })),
-            camera: {
-                position: avatarObject.position.toArray(),
-                yaw: yawAngle,
-                pitch: pitchAngle,
-                zoom: zoomDistance
-            },
-            palettes: Object.fromEntries(
-                Object.entries(COLOR_PALETTES).map(([k, v]) => [k, v.label])
-            )
-        };
+        const data = datosDelMapa();
         localStorage.setItem('micelator_autosave', JSON.stringify(data));
+        // v5.14: además, el proyecto abierto se guarda en la carpeta micelar
+        if (window.MicProyecto) MicProyecto.alAutoguardar(data);
     } catch(e) { /* silencioso */ }
 }
 
 function restoreFromAutoSave() {
     try {
         const raw = localStorage.getItem('micelator_autosave');
-        if (!raw) return;
+        if (!raw) return false;
         const data = JSON.parse(raw);
-        if (!data || !data.nodes || data.nodes.length === 0) return;
-
-        // Restaurar labels de paletas guardadas
-        if (data.palettes) {
-            Object.entries(data.palettes).forEach(([k, label]) => {
-                if (COLOR_PALETTES[k]) COLOR_PALETTES[k].label = label;
-            });
-        }
-
-        const map = {};
-        data.nodes.forEach(n => {
-            const pos = new THREE.Vector3().fromArray(n.position);
-            const node = createNode(n.text, pos, n.colorCategory || 'default', n.number);
-            node.id = n.id; if (n.ceggMeta) node.ceggMeta = n.ceggMeta; if (n.kpLink) node.kpLink = n.kpLink; if (n.map2d) node.map2d = n.map2d; if (n.kpKey) { node.kpKey = n.kpKey; node.kpRole = n.kpRole; } if (n.completed) node.element.classList.add('completed');
-            map[n.id] = node;
-        });
-        data.connections.forEach(c => {
-            const a = map[c.nodeA], b = map[c.nodeB];
-            if (a && b) createConnection(a, b, c.colorCategory);
-        });
-        if (data.camera) {
-            avatarObject.position.fromArray(data.camera.position);
-            yawAngle = data.camera.yaw || 0;
-            pitchAngle = data.camera.pitch || 0;
-            zoomDistance = data.camera.zoom || 15;
-        }
-    } catch(e) { /* silencioso */ }
+        if (!data || !data.nodes || data.nodes.length === 0) return false;
+        aplicarMapa(data);
+        return true;
+    } catch(e) { return false; }
 }
 
-// Iniciar autosave y restaurar al cargar
+// v5.14: al abrir ya no se restaura solo: el portal de inicio pregunta qué abrir
 window.addEventListener('load', () => {
-    restoreFromAutoSave();
     setInterval(autoSaveToLocalStorage, 5000);
 });
 
@@ -3933,6 +3899,16 @@ _st.textContent =
   '#kp-start{background:rgba(255,215,0,.15);border-color:#FFD700;color:#FFD700;font-weight:bold;}' +
   '#kp-start:hover{background:rgba(255,215,0,.28);}' +
   '#kp-start:disabled{opacity:.4;cursor:not-allowed;}' +
+  '.kp-sembrar{margin-top:8px;}' +
+  '.kp-sembrar button{font-size:10.5px;padding:7px 4px;background:rgba(77,219,255,.07);border-color:rgba(77,219,255,.45);color:#9FE9FF;}' +
+  '.kp-sembrar button:hover{background:rgba(77,219,255,.18);}' +
+  '#kp-lluvia{border-color:rgba(157,77,255,.55);color:#C9A3FF;background:rgba(157,77,255,.08);}' +
+  '#kp-lluvia:hover{background:rgba(157,77,255,.2);}' +
+  '.kp-sembrar button:disabled{opacity:.4;cursor:not-allowed;}' +
+  '.mic-tag{position:absolute;left:6px;top:-9px;font:9px "Fira Code",monospace;letter-spacing:.04em;' +
+  'padding:1px 7px;border-radius:9px;background:#05070a;border:1px solid #4DDBFF;color:#9FE9FF;pointer-events:none;white-space:nowrap;}' +
+  '.mic-tag.lluvia{border-color:#9D4DFF;color:#C9A3FF;}' +
+  '.mic-tag.cola{border-style:dashed;opacity:.8;}' +
   '#kp-stat{font-size:10px;text-align:center;margin-top:7px;min-height:14px;}' +
   '#kp-x{position:absolute;top:10px;right:12px;color:#444;' +
   'font-size:17px;cursor:pointer;border-radius:3px;padding:1px 4px;}' +
@@ -3969,9 +3945,15 @@ _ov.innerHTML =
   '<input type="number" id="kp-pv" value="25" min="1" max="200" step="5">' +
   '<label>Duración del Timer (minutos)</label>' +
   '<input type="number" id="kp-min" value="25" min="1" max="180" step="5">' +
+  '<label>Prioridad</label>' +
+  '<select id="kp-pri"><option value="A">A · urgente</option><option value="B" selected>B · importante</option><option value="C">C · cuando se pueda</option></select>' +
   '<div class="kp-btns">' +
   '<button id="kp-cancel">Cancelar</button>' +
   '<button id="kp-start">\u26a1 Iniciar Timer</button>' +
+  '</div>' +
+  '<div class="kp-btns kp-sembrar">' +
+  '<button id="kp-solo-tarea" title="Queda en la lista de pendientes del aspecto, sin encender el timer">\u25c6 Solo agregar como tarea</button>' +
+  '<button id="kp-lluvia" title="A la lluvia de ideas (Brainstorming) de KP, sin aspecto">\u25c7 A la lluvia de ideas</button>' +
   '</div><div id="kp-stat"></div></div>';
 document.body.appendChild(_ov);
 
@@ -3981,6 +3963,13 @@ function _open(node) {
   document.getElementById('kp-prev').textContent = _taskNameOf(node);
   document.getElementById('kp-stat').textContent = '';
   document.getElementById('kp-start').disabled = false;
+  // un pendiente que ya vive en KP (casilla del huevo o ya sembrado) no se vuelve a crear
+  var yaEnKP = !!(node.ceggMeta || (node.kpEnviado && node.kpEnviado.destino === 'tarea' && node.kpEnviado.estado === 'enviado'));
+  var bT = document.getElementById('kp-solo-tarea');
+  bT.disabled = yaEnKP; bT.title = yaEnKP ? 'Ya es un pendiente de Killer Pendiente' : 'Queda en la lista de pendientes del aspecto, sin encender el timer';
+  document.getElementById('kp-lluvia').disabled = false;
+  var preP = (node.ceggMeta && node.ceggMeta.priority) || (node.kpEnviado && node.kpEnviado.priority);
+  document.getElementById('kp-pri').value = (preP === 'A' || preP === 'C') ? preP : 'B';
   _fillUsers();
   // v5.11: preseleccionar el aspecto dueño de la tarea (CEGG) o el último vinculado
   var owner = (node.ceggMeta && node.ceggMeta.username) || (node.kpLink && node.kpLink.user);
@@ -4088,17 +4077,27 @@ function _encenderNube() {
     return true;
   }).catch(function(){ return false; });
 }
-function _recibirHuevo(d) {
-  if (!d) return;
-  _cegg = d;
-  try { _mapaKP(d); } catch (e) { console.warn('[Micelator] mapa KP', e); }
-  _syncCompletedFromCegg(d);
+/* v5.14: la constelación de KP se dibuja en el «Huevo cósmico de pendientes»
+   (o si el mapa abierto ya la trae, como los mapas de antes). En un proyecto
+   propio solo se usa el huevo para tachar las misiones ⚡ y llenar los aspectos. */
+function _dibujaHuevo() {
+  return (window.MicProyecto && MicProyecto.modo === 'huevo') || nodes.some(function(n){ return n.kpKey === 'kp:nucleo'; });
 }
+function _recibirHuevo(d) {
+  if (!d || d.error || !d.perfiles_usuarios) return null;
+  _cegg = d;
+  if (_dibujaHuevo()) { try { _mapaKP(d); } catch (e) { console.warn('[Micelator] mapa KP', e); } }
+  _syncCompletedFromCegg(d);
+  return d;
+}
+var _fuenteHuevo = '';   // 'pc' | 'nube' | 'archivo'
 function _loadCEGG() {
-  fetch(KP_URL+'/api/egg').then(function(r){return r.json();})
-    .then(_recibirHuevo)
+  return fetch(KP_URL+'/api/egg').then(function(r){return r.json();})
+    .then(function(d){ if (d && d.perfiles_usuarios) _fuenteHuevo = 'pc'; return _recibirHuevo(d); })
     .catch(function(){
-      _encenderNube().then(function(ok){ return ok ? KPNube.huevo() : null; }).then(_recibirHuevo).catch(function(){});
+      return _encenderNube().then(function(ok){ return ok ? KPNube.huevo() : null; })
+        .then(function(d){ if (d) _fuenteHuevo = 'nube'; return _recibirHuevo(d); })
+        .catch(function(){ return null; });
     });
 }
 
@@ -4121,13 +4120,133 @@ function _ponerEn(n, pos) {
   updateNodeConnections(n);
 }
 function _textoTarea(t) { return '◆ [' + (t.priority || 'C') + '] ' + t.name + '\n────────────────\n· ' + _diasDe(t) + ' días'; }
-function _mapaKP(d) {
+/* ── Vistas del huevo: la misma constelación, ordenada de cuatro maneras ──
+   cupula     · Cúpula de aspectos: cada aspecto con su cortina de pendientes
+   prioridad  · Muro de prioridad: una columna por aspecto, franjas A · B · C · R
+   tiempo     · Río del tiempo: lo más antiguo queda más lejos, un carril por aspecto
+   espiral    · Espiral de urgencia: todos juntos; lo más urgente, al centro      */
+var VISTAS_HUEVO = {
+  cupula:    { nombre: 'Cúpula de aspectos', signo: '◈' },
+  prioridad: { nombre: 'Muro de prioridad',  signo: '▤' },
+  tiempo:    { nombre: 'Río del tiempo',     signo: '⟿' },
+  espiral:   { nombre: 'Espiral de urgencia', signo: '◎' }
+};
+function _urgencia(t) {   // A pesa más que la antigüedad; la antigüedad desempata y empuja
+  var w = { A: 300, B: 200, C: 100, R: 50 }[t.priority] || 100;
+  return w + Math.min(_diasDe(t), 120) * 1.5;
+}
+function _layoutHuevo(vista, grupos, C0) {
+  var V = THREE.Vector3, out = { asp: {}, tar: {} }, N = grupos.length;
+  var COL = 9.5, ROW = 2.7, PER = 5, GOLDEN = Math.PI * (3 - Math.sqrt(5));
+  var kT = function(g, tk){ return 'kp:t:' + g.u + ':' + (tk.id || tk.name); };
+
+  if (vista === 'prioridad') {
+    var BANDAS = ['A', 'B', 'C', 'R'], COLW = 11, BAND_GAP = 2.2;
+    // alto de cada franja = la columna más llena de esa prioridad
+    var alto = {}; BANDAS.forEach(function(b){ alto[b] = 0; });
+    grupos.forEach(function(g){ BANDAS.forEach(function(b){
+      alto[b] = Math.max(alto[b], g.lista.filter(function(t){ return (t.priority || 'C') === b; }).length);
+    }); });
+    grupos.forEach(function(g, gi){
+      var x = C0.x + (gi - (N - 1) / 2) * COLW;
+      out.asp[g.u] = new V(x, C0.y + 6, C0.z);
+      var y = C0.y + 2;
+      BANDAS.forEach(function(b){
+        var deB = g.lista.filter(function(t){ return (t.priority || 'C') === b; });
+        deB.forEach(function(tk, i){ out.tar[kT(g, tk)] = new V(x, y - i * ROW, C0.z + (b === 'A' ? 2 : 0)); });
+        if (alto[b]) y -= alto[b] * ROW + BAND_GAP;
+      });
+    });
+    return out;
+  }
+
+  if (vista === 'tiempo') {
+    // de frente, como un río que corre hacia la derecha: hoy a la derecha, lo más antiguo lejos a la izquierda.
+    // Un carril por aspecto; el tiempo en escala raíz para que los muy viejos no se pierdan.
+    var ESC = 7, TRAMO = 8.5, LANE_GAP = 3, y0 = C0.y + 4;
+    grupos.forEach(function(g){
+      var usados = {}, pos = [], alto = 1;
+      g.lista.slice().sort(function(a, b){ return _diasDe(a) - _diasDe(b); }).forEach(function(tk){
+        var x = C0.x - Math.sqrt(_diasDe(tk)) * ESC;
+        var slot = Math.round(x / TRAMO); usados[slot] = (usados[slot] || 0) + 1;
+        alto = Math.max(alto, usados[slot]);
+        pos.push([tk, x, usados[slot] - 1]);          // los del mismo tramo se apilan hacia abajo
+      });
+      out.asp[g.u] = new V(C0.x + 9, y0, C0.z);
+      pos.forEach(function(p){ out.tar[kT(g, p[0])] = new V(p[1], y0 - p[2] * ROW, C0.z); });
+      y0 -= alto * ROW + LANE_GAP;
+    });
+    return out;
+  }
+
+  if (vista === 'espiral') {
+    var todas = [];
+    grupos.forEach(function(g){ g.lista.forEach(function(tk){ todas.push({ g: g, tk: tk }); }); });
+    todas.sort(function(a, b){ return _urgencia(b.tk) - _urgencia(a.tk); });
+    todas.forEach(function(it, i){                    // de frente: lo más urgente en el ojo de la espiral
+      var r = 6 + Math.sqrt(i + 1) * 5.6, ang = i * GOLDEN;
+      out.tar[kT(it.g, it.tk)] = new V(C0.x + Math.cos(ang) * r * 1.35, C0.y + Math.sin(ang) * r * 0.8, C0.z - i * 0.05);
+    });
+    var Rmax = 6 + Math.sqrt(todas.length + 1) * 5.6 + 9;
+    grupos.forEach(function(g, gi){
+      var ang = Math.PI / 2 + (gi / Math.max(1, N)) * Math.PI * 2;
+      out.asp[g.u] = new V(C0.x + Math.cos(ang) * Rmax * 1.35, C0.y + Math.sin(ang) * Rmax * 0.8, C0.z - 2);
+    });
+    return out;
+  }
+
+  // cupula (la forma original)
+  var maxCols = 1; grupos.forEach(function(g){ maxCols = Math.max(maxCols, Math.ceil(g.pend.length / PER)); });
+  var R = Math.max(34, Math.sqrt(N) * 11 + maxCols * COL * 0.6);
+  grupos.forEach(function(g, gi){
+    var t = (gi + 0.5) / N, yN = Math.max(-1, Math.min(1, 1 - t * 1.55)), rXZ = Math.sqrt(Math.max(0, 1 - yN * yN)), phi = GOLDEN * gi;
+    var posA = new V(C0.x + Math.cos(phi) * rXZ * R, C0.y + yN * R * 0.52, C0.z + Math.sin(phi) * rXZ * R);
+    out.asp[g.u] = posA;
+    var o = posA.clone().sub(C0).setY(0); if (o.lengthSq() < 1e-3) o.set(0, 0, 1); o.normalize();
+    var lado = new V().crossVectors(o, new V(0, 1, 0)).normalize();
+    var cols = Math.max(1, Math.ceil(g.pend.length / PER));
+    g.lista.forEach(function(tk, i){
+      var col = Math.floor(i / PER), fila = i % PER;
+      out.tar[kT(g, tk)] = posA.clone().add(lado.clone().multiplyScalar((col - (cols - 1) / 2) * COL))
+        .add(o.clone().multiplyScalar(3.5 + col * 1.2)).add(new V(0, -(3.2 + fila * ROW), 0));
+    });
+  });
+  return out;
+}
+function _encuadrar(msg, frontal) {
+  var caja = new THREE.Box3(); nodes.forEach(function(n){ caja.expandByPoint(n.position); });
+  if (caja.isEmpty()) return;
+  if (typeof exitFocusMode === 'function' && (isFocusMode || isFlying)) { try { exitFocusMode(); } catch (e) {} }
+  if (frontal) {   // vistas planas (muro, río, espiral): de frente, todo dentro del cuadro
+    var c = caja.getCenter(new THREE.Vector3()), t = Math.tan((camera.fov / 2) * Math.PI / 180);
+    var w = (caja.max.x - caja.min.x) + 10, h = (caja.max.y - caja.min.y) + 6;
+    var d = Math.max(h / 2 / t, w / 2 / (t * camera.aspect)) + (caja.max.z - c.z);
+    avatarObject.position.copy(c); yawAngle = 0; pitchAngle = 0;
+    zoomDistance = Math.max(CONFIG.minZoom, Math.min(CONFIG.maxZoom, d));
+  } else {
+    var esf = caja.getBoundingSphere(new THREE.Sphere()), dist = Math.max(20, esf.radius * 0.95);
+    avatarObject.position.set(esf.center.x, esf.center.y + dist * 0.18, esf.center.z);
+    yawAngle = 0; pitchAngle = -0.12; zoomDistance = dist;
+  }
+  if (msg) showFeedbackMessage(msg, 'undo');
+}
+/* Un cuadro propio que se sembró en KP como tarea pasa a ser la casilla de esa tarea (sin duplicados) */
+function _adoptarSembrado(u, tk) {
+  var nom = _norm(tk.name);
+  return nodes.find(function(n){
+    var e = n.kpEnviado;
+    return !n.kpKey && e && e.destino === 'tarea' && e.aspecto === u &&
+      ((e.id && tk.id && e.id === tk.id) || _norm(e.nombre) === nom);
+  }) || null;
+}
+function _mapaKP(d, reencuadrar) {
   if (!d || !d.perfiles_usuarios) return;
   var V = THREE.Vector3;
   var perfiles = d.perfiles_usuarios;
   var lista = ((d.perfil_global || {}).lista_usuarios || Object.keys(perfiles)).filter(function(u){ return perfiles[u]; });
   if (!lista.length) return;
   var porClave = {}; nodes.forEach(function(n){ if (n.kpKey) porClave[n.kpKey] = n; });
+  var vista = (window.MicProyecto && VISTAS_HUEVO[MicProyecto.vista]) ? MicProyecto.vista : 'cupula';
 
   var nucleo = porClave['kp:nucleo'], primera = !nucleo;
   if (!nucleo) {
@@ -4146,18 +4265,17 @@ function _mapaKP(d) {
       var pa = PRI_ORDEN[a.priority] != null ? PRI_ORDEN[a.priority] : 9, pb = PRI_ORDEN[b.priority] != null ? PRI_ORDEN[b.priority] : 9;
       return pa !== pb ? pa - pb : _diasDe(b) - _diasDe(a);
     });
-    return { u: u, pend: pend, todas: ts,
+    // los completados que ya tenían casilla quedan al final, tachados
+    var hechas = ts.filter(function(t){ return t.completed && porClave['kp:t:' + u + ':' + (t.id || t.name)]; });
+    return { u: u, pend: pend, lista: pend.concat(hechas), todas: ts,
       color: ((perfiles[u] || {}).perfil_arquetipo || {}).color_hex || ceggHashColor(u) };
   });
 
-  var COL = 9.5, ROW = 2.7, PER = 5, GOLDEN = Math.PI * (3 - Math.sqrt(5)), N = grupos.length;
-  var maxCols = 1; grupos.forEach(function(g){ maxCols = Math.max(maxCols, Math.ceil(g.pend.length / PER)); });
-  var R = Math.max(34, Math.sqrt(N) * 11 + maxCols * COL * 0.6);
+  var L = _layoutHuevo(vista, grupos, C0);
   var vivas = {};
 
-  grupos.forEach(function(g, gi){
-    var t = (gi + 0.5) / N, yN = Math.max(-1, Math.min(1, 1 - t * 1.55)), rXZ = Math.sqrt(Math.max(0, 1 - yN * yN)), phi = GOLDEN * gi;
-    var posA = new V(C0.x + Math.cos(phi) * rXZ * R, C0.y + yN * R * 0.52, C0.z + Math.sin(phi) * rXZ * R);
+  grupos.forEach(function(g){
+    var posA = L.asp[g.u] || C0.clone();
     var kA = 'kp:asp:' + g.u, an = porClave[kA];
     if (!an) {
       an = window.createNode('ARQUETIPO: ' + g.u, posA, g.color);
@@ -4166,21 +4284,24 @@ function _mapaKP(d) {
     } else _ponerEn(an, posA);
     vivas[kA] = 1;
 
-    var out = posA.clone().sub(C0).setY(0); if (out.lengthSq() < 1e-3) out.set(0, 0, 1); out.normalize();
-    var lado = new V().crossVectors(out, new V(0, 1, 0)).normalize();
-    var cols = Math.max(1, Math.ceil(g.pend.length / PER));
-    // los completados que ya tenían casilla quedan al final, tachados
-    var hechas = g.todas.filter(function(t){ return t.completed && porClave['kp:t:' + g.u + ':' + (t.id || t.name)]; });
-    g.pend.concat(hechas).forEach(function(tk, i){
-      var col = Math.floor(i / PER), fila = i % PER;
-      var pos = posA.clone().add(lado.clone().multiplyScalar((col - (cols - 1) / 2) * COL))
-        .add(out.clone().multiplyScalar(3.5 + col * 1.2)).add(new V(0, -(3.2 + fila * ROW), 0));
+    g.lista.forEach(function(tk){
       var k = 'kp:t:' + g.u + ':' + (tk.id || tk.name), n = porClave[k];
+      var pos = L.tar[k] || posA.clone();
       var color = PRI_COLOR[tk.priority] || PRI_COLOR.C;
       if (!n) {
-        n = window.createNode(_textoTarea(tk), pos, color);
-        n.kpKey = k; n.kpRole = 'tarea'; porClave[k] = n;
-        createConnection(an, n, color);
+        n = _adoptarSembrado(g.u, tk);
+        if (n) {                                   // el cuadro sembrado se vuelve la casilla de su tarea
+          n.kpKey = k; n.kpRole = 'tarea'; porClave[k] = n;
+          if (n.colorCategory !== color) changeNodeColor(n, color);
+          var txt0 = _textoTarea(tk); n.text = txt0;
+          var c0 = n.element.querySelector('.node-content'); if (c0) c0.textContent = txt0;
+          _ponerEn(n, pos);
+          if (!existeHifa(an, n)) createConnection(an, n, color);
+        } else {
+          n = window.createNode(_textoTarea(tk), pos, color);
+          n.kpKey = k; n.kpRole = 'tarea'; porClave[k] = n;
+          createConnection(an, n, color);
+        }
       } else {
         _ponerEn(n, pos);
         if (n.colorCategory !== color) changeNodeColor(n, color);            // cambió la prioridad → cambia el color
@@ -4193,15 +4314,13 @@ function _mapaKP(d) {
   });
   // lo que ya no existe en KP (borrado, aspecto retirado) se va del mapa
   nodes.filter(function(n){ return n.kpRole && n.kpRole !== 'nucleo' && !vivas[n.kpKey]; }).forEach(function(n){ deleteNode(n, true); });
-  // la primera vez, si no hay mapa propio, la cámara entra a la constelación
-  if (primera && !nodes.some(function(n){ return !n.kpRole; })) {
-    var caja = new THREE.Box3(); nodes.forEach(function(n){ caja.expandByPoint(n.position); });
-    var esf = caja.getBoundingSphere(new THREE.Sphere()), dist = Math.max(20, esf.radius * 0.95);
-    avatarObject.position.set(esf.center.x, esf.center.y + dist * 0.18, esf.center.z);
-    yawAngle = 0; pitchAngle = -0.12; zoomDistance = dist;
-    showFeedbackMessage('Killer Pendiente conectado · ' + grupos.length + ' aspectos', 'undo');
-  }
+  // la primera vez (o al cambiar de vista) la cámara entra a la constelación
+  var plana = vista !== 'cupula';
+  if (reencuadrar) _encuadrar(VISTAS_HUEVO[vista].signo + ' ' + VISTAS_HUEVO[vista].nombre, plana);
+  else if (primera && !nodes.some(function(n){ return !n.kpRole; })) _encuadrar('Killer Pendiente conectado · ' + grupos.length + ' aspectos', plana);
 }
+function existeHifa(a, b) { return connections.some(function(c){ return (c.nodeA === a && c.nodeB === b) || (c.nodeA === b && c.nodeB === a); }); }
+
 _loadCEGG();
 // Red de seguridad: sigue funcionando aunque el WS nunca conecte.
 // v5.11: 8s si hay misiones ⚡ en curso, 30s en reposo.
@@ -4209,6 +4328,7 @@ var _pollTimer = null;
 function _pollLoop(){
   clearTimeout(_pollTimer);
   _loadCEGG();
+  if (window.MicKP) setTimeout(_vaciarCola, 1500);
   var live = nodes.some(function(n){ return n.kpLink && !n.element.classList.contains('completed'); });
   _pollTimer = setTimeout(_pollLoop, live ? 8000 : 30000);
 }
@@ -4383,7 +4503,7 @@ document.getElementById('kp-start').addEventListener('click', function() {
   if(_pnode) _flash(_pnode);
   fetch(KP_URL+'/api/micelator-task',{
     method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({user:user,task_name:task,pv_points:pv,timer_minutes:mins})
+    body:JSON.stringify({user:user,task_name:task,pv_points:pv,timer_minutes:mins,priority:document.getElementById('kp-pri').value||'B'})
   }).then(function(r){return r.json();})
   .then(function(d){
     if(d.ok){
@@ -4406,7 +4526,7 @@ document.getElementById('kp-start').addEventListener('click', function() {
       var idMeta = node && node.ceggMeta && node.ceggMeta.username === user && node.ceggMeta.id;
       var hay = idMeta ? { id: idMeta } : lista.find(function(t){ return t && !t.completed && t.id && _norm(t.name) === _norm(task); });
       var paso = hay ? Promise.resolve({ ok: true, id: hay.id })
-        : KPNube.crearTarea({ aspecto: user, name: task, xp: pv, time: mins, priority: 'B', origen: 'micelator' });
+        : KPNube.crearTarea({ aspecto: user, name: task, xp: pv, time: mins, priority: document.getElementById('kp-pri').value || 'B', origen: 'micelator' });
       paso.then(function(r){
         if (!r || !r.ok) throw new Error((r && r.error) || 'no se pudo crear');
         if (node) node.kpLink = { user: user, taskName: task, sentAt: Date.now() };
@@ -4420,6 +4540,160 @@ document.getElementById('kp-start').addEventListener('click', function() {
     });
   });
 });
+
+/* ══════════════════════════════════════════════════════════════
+   v5.14 · SEMBRAR EN KP — un cuadro se vuelve pendiente o idea
+   · tarea  → aspectos/{aspecto}/tareas en la nube (sin contraseña) o,
+              si no hay sesión de kpweb, KP del PC (pide la contraseña)
+   · lluvia → la lluvia de ideas compartida (colección «lluvia»), la misma
+              que el Brainstorming de KP del PC y «◇ Por asignar» de Google
+   Si no hay conexión queda en cola y se reintenta en cada pulso.
+   ══════════════════════════════════════════════════════════════ */
+var _COLA = 'micelator_cola_kp';
+function _leerCola() { try { return JSON.parse(localStorage.getItem(_COLA) || '[]'); } catch (e) { return []; } }
+function _escribirCola(c) { try { localStorage.setItem(_COLA, JSON.stringify(c)); } catch (e) {} }
+function _aspectos() {
+  var u = [];
+  try { u = ((_cegg || {}).perfil_global || {}).lista_usuarios || []; } catch (e) {}
+  if (!u.length && _cegg && _cegg.perfiles_usuarios) u = Object.keys(_cegg.perfiles_usuarios);
+  return u.filter(function(x){ return x && x !== 'Dios'; });
+}
+function _sinRed(e) { return e && (e.sinRed || /fetch|network|failed|load/i.test(e.message || '')); }
+function _errNube(r, porDefecto) {
+  var m = (r && r.error) || porDefecto;
+  if (/permission|insufficient|permis/i.test(m)) m = 'la nube no da permiso: publica las reglas nuevas de kpweb/firestore.rules';
+  return new Error(m);
+}
+function _tareaPorPC(o) {
+  return fetch(KP_URL + '/api/micelator-task', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ user: o.aspecto, task_name: o.nombre, pv_points: o.xp, timer_minutes: o.time,
+      priority: o.priority, abrir_timer: false, origen: 'Micelator' })
+  }).catch(function(){ var e = new Error('KP apagado y sin kpweb en este navegador'); e.sinRed = true; throw e; })
+    .then(function(r){ return r.json(); })
+    .then(function(d){ if (d && d.ok) return { ok: true, via: 'pc' }; throw new Error((d && d.error) || 'KP no aceptó la tarea'); });
+}
+function _sembrarTarea(o) {
+  return _encenderNube().then(function(ok){
+    if (!ok) return _tareaPorPC(o);
+    return KPNube.crearTarea({ aspecto: o.aspecto, name: o.nombre, xp: o.xp, time: o.time, priority: o.priority, origen: 'micelator' })
+      .then(function(r){
+        if (r && r.ok) return { ok: true, via: 'nube', id: r.id };
+        // la nube no la tomó (reglas, sin red): si KP del PC está, va por ahí
+        return _tareaPorPC(o).catch(function(){ throw _errNube(r, 'la nube no aceptó la tarea'); });
+      });
+  });
+}
+function _sembrarLluvia(o) {
+  return _encenderNube().then(function(ok){
+    if (!ok || !KPNube.lluvia) { var e = new Error('la lluvia de ideas viaja por la nube: entra una vez a kpweb en este navegador'); e.sinRed = true; throw e; }
+    return KPNube.lluvia({ name: o.nombre, origen: 'micelator' }).then(function(r){
+      if (r && r.ok) return { ok: true, via: 'nube', id: r.id };
+      throw _errNube(r, 'la nube no aceptó la idea');
+    });
+  });
+}
+function _marcar(node, info) {
+  if (!node) return;
+  node.kpEnviado = info || null;
+  var t = node.element.querySelector('.mic-tag');
+  if (!info) { if (t) t.remove(); return; }
+  if (!t) { t = document.createElement('span'); t.className = 'mic-tag'; node.element.appendChild(t); }
+  t.className = 'mic-tag' + (info.destino === 'lluvia' ? ' lluvia' : '') + (info.estado === 'cola' ? ' cola' : '');
+  t.textContent = (info.destino === 'lluvia' ? '◇ lluvia de ideas' : '◆ KP · ' + info.aspecto + ' · ' + (info.priority || 'B')) +
+    (info.estado === 'cola' ? ' · en cola' : '');
+  t.title = info.estado === 'cola' ? 'Se enviará apenas haya conexión con KP' : 'Sembrado en Killer Pendiente';
+}
+window.MicSembrar = { marcar: _marcar };
+var _pcAvisado = false;
+/* node: el cuadro · destino: 'tarea' | 'lluvia' · o: {aspecto, priority, xp, time} → Promise<{ok, via, cola?, error?}> */
+function _sembrar(node, destino, o) {
+  o = o || {};
+  var nombre = _taskNameOf(node);
+  if (!nombre) return Promise.resolve({ ok: false, error: 'el cuadro está vacío' });
+  var info = { destino: destino, nombre: nombre, aspecto: o.aspecto || '', priority: o.priority || 'B',
+    xp: o.xp || 25, time: o.time || 25, at: Date.now() };
+  if (destino === 'tarea' && !info.aspecto) return Promise.resolve({ ok: false, error: 'elige el aspecto' });
+  var paso = destino === 'lluvia' ? _sembrarLluvia(info) : _sembrarTarea(info);
+  return paso.then(function(r){
+    info.via = r.via; info.id = r.id || null; info.estado = 'enviado';
+    _marcar(node, info); _flash(node);
+    if (r.via === 'pc' && !_pcAvisado) { _pcAvisado = true; _kpKeyLock(true); }
+    setTimeout(_loadCEGG, r.via === 'pc' ? 9000 : 1500);
+    guardarYaKP();
+    return r;
+  }).catch(function(e){
+    if (_sinRed(e)) {                                       // sin KP ni nube: a la cola
+      info.estado = 'cola'; _marcar(node, info);
+      var c = _leerCola().filter(function(x){ return x.nodeId !== node.id; });
+      c.push({ nodeId: node.id, destino: destino, o: info }); _escribirCola(c);
+      guardarYaKP();
+      return { ok: false, cola: true, error: e.message };
+    }
+    return { ok: false, error: e.message };
+  });
+}
+function guardarYaKP() { try { autoSaveToLocalStorage(); } catch (e) {} }
+var _vaciando = false;
+function _vaciarCola() {
+  var c = _leerCola(); if (!c.length || _vaciando) return;
+  _vaciando = true;
+  var resto = [];
+  c.reduce(function(p, it){
+    return p.then(function(){
+      var n = nodes.find(function(x){ return x.id === it.nodeId; });
+      if (!n) return;                                         // el cuadro no está en este mapa: espera a que se abra
+      var paso = it.destino === 'lluvia' ? _sembrarLluvia(it.o) : _sembrarTarea(it.o);
+      return paso.then(function(r){
+        it.o.via = r.via; it.o.id = r.id || null; it.o.estado = 'enviado'; _marcar(n, it.o);
+        showFeedbackMessage('◈ En KP: ' + it.o.nombre, 'undo');
+      }).catch(function(){ resto.push(it); });
+    }).catch(function(){ resto.push(it); });
+  }, Promise.resolve()).then(function(){
+    var siguen = _leerCola().filter(function(x){ return !nodes.some(function(n){ return n.id === x.nodeId; }); });
+    _escribirCola(siguen.concat(resto)); _vaciando = false; guardarYaKP();
+  });
+}
+
+function _sembrarDesdePopup(destino) {
+  var node = _pnode; if (!node) return;
+  var stat = document.getElementById('kp-stat');
+  var user = document.getElementById('kp-usr').value;
+  if (destino === 'tarea' && !user) { stat.style.color = '#FF6B4D'; stat.textContent = 'Selecciona un aspecto'; return; }
+  document.getElementById('kp-solo-tarea').disabled = true; document.getElementById('kp-lluvia').disabled = true;
+  stat.style.color = '#9FE9FF'; stat.textContent = destino === 'lluvia' ? 'Sembrando en la lluvia de ideas…' : 'Sembrando en ' + user + '…';
+  _sembrar(node, destino, { aspecto: user, priority: document.getElementById('kp-pri').value || 'B',
+    xp: parseInt(document.getElementById('kp-pv').value) || 25, time: parseInt(document.getElementById('kp-min').value) || 25 })
+    .then(function(r){
+      if (r.ok) {
+        stat.style.color = '#4DFF88';
+        stat.textContent = destino === 'lluvia' ? '◇ En la lluvia de ideas de KP' :
+          (r.via === 'pc' ? '◆ Escribe la contraseña en KP' : '◆ Pendiente creado en ' + user);
+        setTimeout(_close, 1300);
+      } else if (r.cola) {
+        stat.style.color = '#FFD700'; stat.textContent = '◇ En cola: ' + r.error; setTimeout(_close, 2600);
+      } else {
+        stat.style.color = '#FF6B4D'; stat.textContent = '◇ ' + r.error;
+        document.getElementById('kp-solo-tarea').disabled = false; document.getElementById('kp-lluvia').disabled = false;
+      }
+    });
+}
+document.getElementById('kp-solo-tarea').addEventListener('click', function(){ _sembrarDesdePopup('tarea'); });
+document.getElementById('kp-lluvia').addEventListener('click', function(){ _sembrarDesdePopup('lluvia'); });
+
+/* Lo que el portal, la vista del huevo y el modal de creación necesitan de KP */
+window.MicKP = {
+  aspectos: _aspectos,
+  aspectoEnSesion: function(){ return (_cegg && _cegg.aspecto_en_sesion) || _nube.aspecto || ''; },
+  sembrar: _sembrar,
+  cargarHuevo: _loadCEGG,                                 // → Promise<huevo | null>
+  fuente: function(){ return _fuenteHuevo; },
+  hayHuevo: function(){ return !!(_cegg && _cegg.perfiles_usuarios); },
+  desdeArchivo: function(d){ _fuenteHuevo = 'archivo'; _cegg = d; _mapaKP(d, true); _syncCompletedFromCegg(d); },
+  redibujar: function(reencuadrar){ if (_cegg && _dibujaHuevo()) _mapaKP(_cegg, reencuadrar); else if (reencuadrar) _encuadrar(); },
+  vistas: VISTAS_HUEVO,
+  vaciarCola: _vaciarCola
+};
 
 /* Un color suelto '#RRGGBB' (prioridad, arquetipo) pasa a ser categoría real:
    antes el 3D no lo conocía y pintaba esas casillas e hifas de celeste. */
@@ -5378,6 +5652,572 @@ document.addEventListener('keydown', e => {
 
 document.getElementById('btn-map2d').onclick = open;
 
+})();
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     v5.14 · PORTAL DE INICIO · CARPETA MICELAR · VISTAS DEL HUEVO · DESTINO
+     ───────────────────────────────────────────────────────────────
+     · Al abrir pregunta: Huevo cósmico de pendientes / Abrir / Nuevo proyecto
+     · Carpeta micelar (como la Bóveda de Kairós): eliges una carpeta y cada
+       proyecto se guarda solo ahí como «nombre.mycelium». Si el navegador no
+       deja elegir carpeta (celular), los mapas viven en una biblioteca interna
+       protegida y se pueden exportar / importar como archivo.
+     · Vistas del huevo: Cúpula · Muro de prioridad · Río del tiempo · Espiral
+     · Cada cuadro nuevo puede nacer también en KP: como tarea o en la lluvia
+       de ideas (Brainstorming).
+     ═══════════════════════════════════════════════════════════════ -->
+<script>
+(function () {
+'use strict';
+
+/* ══════════════════════════════════════════════════════
+   1 · ESTILOS
+   ══════════════════════════════════════════════════════ */
+const css = document.createElement('style');
+css.textContent = `
+  #mic-portal{position:fixed;inset:0;z-index:29000;display:none;align-items:center;justify-content:center;
+    background:radial-gradient(ellipse at 50% 40%,rgba(10,22,30,.78),rgba(2,4,10,.94));backdrop-filter:blur(10px);
+    font-family:"Fira Code",monospace;color:#dfe8ee;overflow:auto;padding:18px;box-sizing:border-box}
+  #mic-portal.vis{display:flex}
+  .mp-caja{width:min(620px,100%);margin:auto;position:relative}
+  .mp-titulo{font-family:Cinzel,serif;font-size:clamp(26px,6vw,40px);letter-spacing:.32em;text-align:center;
+    color:#FFD75A;text-shadow:0 0 28px rgba(255,215,90,.35);padding-left:.32em}
+  .mp-sub{text-align:center;font-size:12px;color:#7d9aa6;margin:6px 0 22px;letter-spacing:.06em}
+  .mp-ops{display:grid;gap:12px}
+  .mp-op{display:grid;grid-template-columns:42px 1fr;align-items:center;gap:4px 12px;text-align:left;cursor:pointer;
+    background:rgba(5,10,18,.82);border:1px solid rgba(77,219,255,.25);border-radius:14px;padding:15px 18px;
+    color:inherit;font:inherit;transition:border-color .2s,background .2s,transform .15s}
+  .mp-op:hover,.mp-op.on{border-color:rgba(77,219,255,.75);background:rgba(10,24,34,.9)}
+  .mp-op:active{transform:scale(.99)}
+  .mp-op .sig{grid-row:span 2;font-size:26px;text-align:center;color:#4DDBFF}
+  .mp-op b{font-size:14.5px;font-weight:600;color:#eef6fa;letter-spacing:.02em}
+  .mp-op small{font-size:11px;color:#7d9aa6;line-height:1.45}
+  .mp-op[data-op=huevo] .sig{color:#FFD75A}
+  .mp-op[data-op=huevo]:hover,.mp-op[data-op=huevo].on{border-color:rgba(255,215,90,.75)}
+  .mp-op[data-op=nuevo] .sig{color:#4DFF88}
+  .mp-op[data-op=nuevo]:hover,.mp-op[data-op=nuevo].on{border-color:rgba(77,255,136,.7)}
+  #mp-panel{margin-top:12px}
+  #mp-panel:empty{display:none}
+  .mp-sub-caja{background:rgba(3,7,14,.9);border:1px solid rgba(77,219,255,.2);border-radius:12px;padding:14px 16px}
+  .mp-lista{display:grid;gap:6px;max-height:min(46vh,380px);overflow:auto}
+  .mp-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;cursor:pointer;
+    background:rgba(77,219,255,.05);border:1px solid rgba(77,219,255,.12);font-size:12.5px}
+  .mp-item:hover{background:rgba(77,219,255,.13);border-color:rgba(77,219,255,.45)}
+  .mp-item .nom{flex:1;color:#eef6fa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mp-item .fe{font-size:10px;color:#6d8a96;white-space:nowrap}
+  .mp-item .ex{background:none;border:1px solid rgba(255,255,255,.15);border-radius:6px;color:#9fb6c0;
+    font:11px "Fira Code",monospace;padding:2px 7px;cursor:pointer}
+  .mp-item .ex:hover{border-color:#4DDBFF;color:#4DDBFF}
+  .mp-item.cont{border-color:rgba(255,215,90,.4);background:rgba(255,215,90,.06)}
+  .mp-item.cont .nom{color:#FFD75A}
+  .mp-vacio{font-size:11.5px;color:#7d9aa6;padding:6px 2px;line-height:1.6}
+  .mp-fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .mp-btn{background:rgba(77,219,255,.08);border:1px solid rgba(77,219,255,.4);border-radius:8px;color:#9FE9FF;
+    font:12px "Fira Code",monospace;padding:8px 14px;cursor:pointer}
+  .mp-btn:hover{background:rgba(77,219,255,.2)}
+  .mp-btn.verde{border-color:rgba(77,255,136,.6);color:#4DFF88;background:rgba(77,255,136,.08)}
+  .mp-btn.verde:hover{background:rgba(77,255,136,.2)}
+  .mp-btn.oro{border-color:rgba(255,215,90,.6);color:#FFD75A;background:rgba(255,215,90,.07)}
+  .mp-in{width:100%;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid rgba(77,255,136,.45);
+    border-radius:8px;color:#eef6fa;font:14px "Fira Code",monospace;padding:10px 12px;outline:none}
+  .mp-in:focus{border-color:#4DFF88;box-shadow:0 0 18px rgba(77,255,136,.25)}
+  .mp-nota{font-size:11px;color:#8aa3ad;line-height:1.55;margin-top:8px}
+  .mp-nota.alerta{color:#FFB37A}
+  #mp-carpeta{margin-top:16px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+    font-size:11px;color:#7d9aa6;text-align:center}
+  #mp-carpeta .ok{color:#4DFF88}
+  #mp-carpeta button{background:none;border:1px solid rgba(255,255,255,.18);border-radius:14px;color:#9fb6c0;
+    font:11px "Fira Code",monospace;padding:4px 11px;cursor:pointer}
+  #mp-carpeta button:hover{border-color:#4DDBFF;color:#4DDBFF}
+  #mp-x{position:absolute;top:-6px;right:0;background:none;border:none;color:#5b7480;font-size:22px;cursor:pointer;display:none}
+  #mp-x:hover{color:#cfe}
+  #mic-vistas{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:900;display:none;gap:4px;align-items:center;
+    background:rgba(3,6,12,.78);border:1px solid rgba(255,215,90,.3);border-radius:22px;padding:4px 6px 4px 12px;
+    font:11px "Fira Code",monospace;color:#b9a66a;backdrop-filter:blur(8px);opacity:.55;transition:opacity .3s;max-width:96vw;flex-wrap:wrap;justify-content:center}
+  #mic-vistas:hover{opacity:1}
+  #mic-vistas.vis{display:flex}
+  #mic-vistas .t{margin-right:4px;color:#FFD75A;letter-spacing:.05em}
+  #mic-vistas button{background:none;border:1px solid transparent;border-radius:16px;color:#c9d6dc;
+    font:11px "Fira Code",monospace;padding:4px 10px;cursor:pointer;white-space:nowrap}
+  #mic-vistas button:hover{border-color:rgba(255,215,90,.4)}
+  #mic-vistas button.on{border-color:#FFD75A;color:#FFD75A;background:rgba(255,215,90,.1)}
+  #mic-vistas .f{font-size:9.5px;color:#6d8a96;margin:0 6px}
+  #mic-destino{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;max-width:440px}
+  #mic-destino .ch{background:rgba(2,4,10,.9);border:1px solid rgba(255,255,255,.16);border-radius:14px;
+    color:#9fb6c0;font:10.5px "Fira Code",monospace;padding:4px 10px;cursor:pointer;white-space:nowrap;user-select:none}
+  #mic-destino .ch:hover{border-color:rgba(77,219,255,.6)}
+  #mic-destino .ch.on{border-color:#4DFF88;color:#4DFF88;background:rgba(77,255,136,.1)}
+  #mic-destino .ch.on.tarea{border-color:#4DDBFF;color:#9FE9FF;background:rgba(77,219,255,.12)}
+  #mic-destino .ch.on.lluvia{border-color:#9D4DFF;color:#C9A3FF;background:rgba(157,77,255,.12)}
+  #mic-destino .ch.dato{border-style:dashed;color:#cfe}
+  #mic-destino .ch.dato.aviso{color:#FFB37A;border-color:rgba(255,179,122,.5)}
+`;
+document.head.appendChild(css);
+
+/* ══════════════════════════════════════════════════════
+   2 · BÓVEDA MICELAR (carpeta elegida + biblioteca interna)
+   ══════════════════════════════════════════════════════ */
+const FS = !!window.showDirectoryPicker;
+const EXT = '.mycelium';
+const V = { dir: null, perm: false, persist: false, saltada: false };
+const db = () => new Promise((ok, mal) => {
+  const rq = indexedDB.open('micelator_boveda', 1);
+  rq.onupgradeneeded = () => { rq.result.createObjectStore('kv'); rq.result.createObjectStore('mapas'); };
+  rq.onerror = () => mal(rq.error);
+  rq.onsuccess = () => ok(rq.result);
+});
+function tx(store, mode, fn) {
+  return db().then((d) => new Promise((ok, mal) => {
+    const t = d.transaction(store, mode), r = fn(t.objectStore(store));
+    t.oncomplete = () => { d.close(); ok(r && r.result); };
+    t.onerror = () => { d.close(); mal(t.error); };
+  })).catch(() => null);
+}
+const kvGet = (k) => tx('kv', 'readonly', (s) => s.get(k));
+const kvSet = (k, v) => tx('kv', 'readwrite', (s) => s.put(v, k));
+const libGet = (k) => tx('mapas', 'readonly', (s) => s.get(k));
+const libSet = (k, v) => tx('mapas', 'readwrite', (s) => s.put(v, k));
+const libDel = (k) => tx('mapas', 'readwrite', (s) => s.delete(k));
+const libTodo = () => db().then((d) => new Promise((ok) => {
+  const out = [], t = d.transaction('mapas', 'readonly'), c = t.objectStore('mapas').openCursor();
+  c.onsuccess = () => { const cur = c.result; if (cur) { out.push({ clave: cur.key, v: cur.value }); cur.continue(); } };
+  t.oncomplete = () => { d.close(); ok(out); };
+  t.onerror = () => { d.close(); ok(out); };
+})).catch(() => []);
+
+const limpio = (n) => String(n || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Mapa sin nombre';
+async function permOf(h, pedir) {
+  if (!h) return false;
+  try { let p = await h.queryPermission({ mode: 'readwrite' }); if (p !== 'granted' && pedir) p = await h.requestPermission({ mode: 'readwrite' }); return p === 'granted'; }
+  catch (e) { return false; }
+}
+async function elegirCarpeta() {
+  if (!FS) { aviso('Este navegador no deja elegir carpeta: tus mapas quedan en la biblioteca de este dispositivo (puedes exportarlos).'); return false; }
+  let d;
+  try { d = await showDirectoryPicker({ id: 'micelator', mode: 'readwrite', startIn: 'documents' }); }
+  catch (e) { if (e.name !== 'AbortError') aviso('No se pudo usar esa carpeta: ' + e.message); return false; }
+  V.dir = d; V.perm = true; V.saltada = false; await kvSet('carpeta', d);
+  await subirBiblioteca();
+  aviso('Carpeta micelar «' + d.name + '»: aquí se guardan tus mapas.');
+  pintarCarpeta();
+  return true;
+}
+/* Pide la carpeta (primera vez) o su permiso (tras recargar). Siempre desde un clic. */
+async function asegurarCarpeta() {
+  if (!FS || V.saltada) return V.perm;
+  if (V.dir && !V.perm) V.perm = await permOf(V.dir, true);
+  if (!V.dir) { const ok = await elegirCarpeta(); if (!ok) V.saltada = true; }
+  pintarCarpeta();
+  return V.perm;
+}
+/* Los mapas que vivían solo en la biblioteca (antes de elegir carpeta) se copian a la carpeta */
+async function subirBiblioteca() {
+  if (!V.perm) return;
+  const enCarpeta = new Set((await listarCarpeta()).map((m) => m.nombre));
+  for (const { clave, v } of await libTodo()) {
+    if (!enCarpeta.has(clave) && v && v.data) { try { await escribirArchivo(clave, v.data); } catch (e) {} }
+  }
+}
+async function listarCarpeta() {
+  const out = [];
+  if (!V.perm) return out;
+  try {
+    for await (const h of V.dir.values()) {
+      if (h.kind !== 'file' || !h.name.toLowerCase().endsWith(EXT)) continue;
+      const f = await h.getFile();
+      out.push({ nombre: h.name.slice(0, -EXT.length), mod: f.lastModified, peso: f.size, donde: 'carpeta' });
+    }
+  } catch (e) { console.warn('[Micelator] carpeta', e); }
+  return out;
+}
+async function escribirArchivo(nombre, data) {
+  const fh = await V.dir.getFileHandle(limpio(nombre) + EXT, { create: true });
+  const w = await fh.createWritable(); await w.write(JSON.stringify(data, null, 1)); await w.close();
+}
+async function listar() {
+  const lib = (await libTodo()).map(({ clave, v }) => ({ nombre: clave, mod: (v && v.mod) || 0, peso: 0, donde: 'interna', modo: v && v.data && v.data.modo }));
+  if (!V.perm) return lib.sort((a, b) => b.mod - a.mod);
+  const car = await listarCarpeta();
+  const vistos = new Set(car.map((m) => m.nombre));
+  return car.concat(lib.filter((m) => !vistos.has(m.nombre))).sort((a, b) => b.mod - a.mod);
+}
+async function leer(nombre) {
+  if (V.perm) {
+    try { const f = await (await V.dir.getFileHandle(limpio(nombre) + EXT)).getFile(); return JSON.parse(await f.text()); }
+    catch (e) { /* no está en la carpeta: probar la biblioteca */ }
+  }
+  const v = await libGet(nombre); return v ? v.data : null;
+}
+async function escribir(nombre, data) {
+  await libSet(nombre, { data, mod: Date.now() });            // copia interna siempre (por si se pierde el permiso)
+  if (V.perm) { try { await escribirArchivo(nombre, data); return 'carpeta'; } catch (e) { console.warn('[Micelator] guardar', e); V.perm = false; pintarCarpeta(); } }
+  return 'interna';
+}
+function exportar(nombre, data) {
+  const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+  const archivo = limpio(nombre) + EXT;
+  try {
+    const f = new File([blob], archivo, { type: 'application/json' });
+    if (!FS && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: archivo }).catch(() => {}); return; }
+  } catch (e) {}
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = archivo; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/* ══════════════════════════════════════════════════════
+   3 · EL PROYECTO ABIERTO
+   ══════════════════════════════════════════════════════ */
+const P = window.MicProyecto = {
+  nombre: '', modo: 'mapa', vista: 'cupula', abierto: false,
+  portal: abrirPortal,
+  alAutoguardar,
+  guardarAhora,
+  abrirDatos,
+};
+let firmaGuardada = '', guardando = null;
+const firma = (d) => JSON.stringify(Object.assign({}, d, { guardado: 0 }));
+function alAutoguardar(data) {
+  if (!P.abierto || !P.nombre) return;
+  const f = firma(data);
+  if (f === firmaGuardada || guardando) return;
+  guardando = escribir(P.nombre, data).then(() => { firmaGuardada = f; }).finally(() => { guardando = null; });
+}
+async function guardarAhora(manual) {
+  if (!P.abierto) { if (manual) abrirPortal('nuevo'); return; }
+  if (manual && FS && !V.perm) await asegurarCarpeta();
+  const data = datosDelMapa();
+  if (guardando) await guardando;
+  const donde = await escribir(P.nombre, data);
+  firmaGuardada = firma(data);
+  await kvSet('ultimo', { nombre: P.nombre, modo: P.modo });
+  if (manual) {
+    if (donde === 'carpeta') aviso('◈ Guardado en «' + V.dir.name + '» · ' + limpio(P.nombre) + EXT);
+    else if (!FS) { aviso('◈ Guardado en este dispositivo · también te dejo el archivo'); exportar(P.nombre, data); }
+    else aviso('◈ Guardado en el navegador (sin carpeta micelar)');
+  }
+}
+function fijar(nombre, modo, vista) {
+  P.nombre = nombre; P.modo = modo || 'mapa'; P.vista = (window.MicKP && MicKP.vistas[vista]) ? vista : 'cupula';
+  P.abierto = true;
+  kvSet('ultimo', { nombre: P.nombre, modo: P.modo });
+  pintarProyecto(); pintarVistas();
+}
+async function cerrarActual() {
+  if (P.abierto && nodes.length) { try { await guardarAhora(false); } catch (e) {} }
+}
+function abrirDatos(data, nombreSugerido) {           // un .mycelium importado desde un archivo
+  const nombre = limpio(data.nombre || nombreSugerido || 'Mapa importado');
+  fijar(nombre, data.modo === 'huevo' ? 'huevo' : 'mapa', data.vistaHuevo);
+  aplicarMapa(data);
+  firmaGuardada = '';
+  escribir(nombre, datosDelMapa());
+  if (window.MicKP) MicKP.redibujar(true);
+  cerrarPortal();
+}
+async function abrirGuardado(nombre) {
+  const data = await leer(nombre);
+  if (!data) { aviso('No pude leer «' + nombre + '»'); return; }
+  await cerrarActual();
+  fijar(nombre, data.modo === 'huevo' ? 'huevo' : 'mapa', data.vistaHuevo);
+  aplicarMapa(data);
+  firmaGuardada = firma(datosDelMapa());
+  cerrarPortal();
+  if (P.modo === 'huevo') despertarHuevo(false); else if (window.MicKP) MicKP.redibujar(false);
+  showFeedbackMessage('Mente micelar «' + nombre + '»', 'undo');
+}
+async function crearNuevo(nombre) {
+  nombre = limpio(nombre);
+  const existentes = new Set((await listar()).map((m) => m.nombre));
+  let final = nombre, i = 2;
+  while (existentes.has(final)) final = nombre + ' (' + (i++) + ')';
+  await cerrarActual();
+  clearAll();
+  localStorage.removeItem('micelator_autosave');
+  avatarObject.position.set(0, 5, 20); yawAngle = 0; pitchAngle = 0; zoomDistance = 15;
+  fijar(final, 'mapa');
+  firmaGuardada = '';
+  await escribir(final, datosDelMapa());
+  cerrarPortal();
+  showFeedbackMessage('Nuevo micelio «' + final + '» · doble click para sembrar la primera idea', 'undo');
+}
+const NOMBRE_HUEVO = 'Huevo de pendientes';
+async function abrirHuevo() {
+  await cerrarActual();
+  const previo = await leer(NOMBRE_HUEVO);            // conserva tus cuadros y la vista elegida
+  if (previo) { fijar(NOMBRE_HUEVO, 'huevo', previo.vistaHuevo); aplicarMapa(previo); }
+  else { clearAll(); fijar(NOMBRE_HUEVO, 'huevo', P.vista); }
+  firmaGuardada = '';
+  cerrarPortal();
+  despertarHuevo(true);
+}
+function despertarHuevo(reencuadrar) {
+  if (!window.MicKP) return;
+  showFeedbackMessage('Despertando el huevo cósmico…', 'flying');
+  MicKP.cargarHuevo().then((d) => {
+    if (d) { MicKP.redibujar(reencuadrar); pintarVistas(); return; }
+    if (MicKP.hayHuevo()) { MicKP.redibujar(reencuadrar); return; }
+    abrirPortal('huevo-sin-kp');                      // ni KP del PC ni sesión de kpweb
+  });
+}
+function recuperarAutosave() {
+  cerrarActual().then(() => {
+    let nombre = 'Mapa recuperado';
+    try { const d = JSON.parse(localStorage.getItem('micelator_autosave') || 'null'); if (d && d.nombre) nombre = d.nombre; } catch (e) {}
+    if (!restoreFromAutoSave()) { aviso('No quedó nada guardado en este navegador'); return; }
+    fijar(limpio(nombre), 'mapa');
+    firmaGuardada = '';
+    cerrarPortal();
+    if (window.MicKP) MicKP.redibujar(false);
+  });
+}
+
+/* ══════════════════════════════════════════════════════
+   4 · PORTAL DE INICIO
+   ══════════════════════════════════════════════════════ */
+const portal = document.createElement('div');
+portal.id = 'mic-portal';
+portal.innerHTML = `
+  <div class="mp-caja">
+    <button id="mp-x" title="Volver al mapa (Esc)">×</button>
+    <div class="mp-titulo">MICELATOR</div>
+    <div class="mp-sub">¿qué micelio quieres cultivar?</div>
+    <div class="mp-ops">
+      <button class="mp-op" data-op="huevo"><span class="sig">◆</span><b>Huevo cósmico de pendientes</b>
+        <small id="mp-huevo-est">tus pendientes de Killer Pendiente, vivos, para ordenarlos</small></button>
+      <button class="mp-op" data-op="abrir"><span class="sig">◇</span><b>Abrir</b>
+        <small>un mapa de tu carpeta micelar</small></button>
+      <button class="mp-op" data-op="nuevo"><span class="sig">✦</span><b>Nuevo proyecto</b>
+        <small>un micelio en blanco, con nombre propio</small></button>
+    </div>
+    <div id="mp-panel"></div>
+    <div id="mp-carpeta"></div>
+    <input type="file" id="mp-file-map" accept=".mycelium,.json,application/json" style="display:none">
+    <input type="file" id="mp-file-cegg" accept=".cegg,.json,application/json" style="display:none">
+  </div>`;
+document.body.appendChild(portal);
+// el universo de atrás no escucha nada mientras el portal está abierto
+['mousedown', 'mouseup', 'mousemove', 'dblclick', 'click', 'wheel', 'touchstart', 'touchmove', 'touchend', 'keydown', 'keyup']
+  .forEach((ev) => portal.addEventListener(ev, (e) => {
+    e.stopPropagation();
+    if (ev === 'keydown' && e.key === 'Escape' && P.abierto) cerrarPortal();
+  }, { passive: true }));
+const $ = (id) => document.getElementById(id);
+const panel = $('mp-panel');
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fecha = (ms) => ms ? new Date(ms).toLocaleString('es-CL', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+
+function marcarOp(op) { portal.querySelectorAll('.mp-op').forEach((b) => b.classList.toggle('on', b.dataset.op === op)); }
+function cerrarPortal() { portal.classList.remove('vis'); panel.innerHTML = ''; marcarOp(''); }
+function abrirPortal(op) {
+  portal.classList.add('vis');
+  $('mp-x').style.display = P.abierto ? 'block' : 'none';
+  pintarCarpeta(); pintarEstadoHuevo();
+  if (op === 'abrir') mostrarAbrir(true);
+  else if (op === 'nuevo') mostrarNuevo();
+  else if (op === 'huevo-sin-kp') mostrarHuevoSinKP();
+  else if (op === 'huevo') { marcarOp('huevo'); }
+  else { panel.innerHTML = ''; marcarOp(''); }
+}
+$('mp-x').addEventListener('click', cerrarPortal);
+portal.querySelector('[data-op=huevo]').addEventListener('click', async () => {
+  marcarOp('huevo'); await asegurarCarpeta(); abrirHuevo();
+});
+portal.querySelector('[data-op=abrir]').addEventListener('click', () => mostrarAbrir(false));
+portal.querySelector('[data-op=nuevo]').addEventListener('click', () => mostrarNuevo());
+
+async function mostrarAbrir(sinPedir) {
+  marcarOp('abrir');
+  panel.innerHTML = '<div class="mp-sub-caja"><div class="mp-vacio">buscando mapas…</div></div>';
+  if (!sinPedir) await asegurarCarpeta();
+  const lista = await listar();
+  const ultimo = await kvGet('ultimo');
+  let auto = null; try { auto = JSON.parse(localStorage.getItem('micelator_autosave') || 'null'); } catch (e) {}
+  let h = '<div class="mp-sub-caja"><div class="mp-lista">';
+  if (ultimo && ultimo.nombre && lista.some((m) => m.nombre === ultimo.nombre) && !(P.abierto && P.nombre === ultimo.nombre))
+    h += `<div class="mp-item cont" data-abrir="${esc(ultimo.nombre)}"><span class="nom">◈ Continuar «${esc(ultimo.nombre)}»</span><span class="fe">donde quedaste</span></div>`;
+  else if (!lista.length && auto && auto.nodes && auto.nodes.length)
+    h += `<div class="mp-item cont" data-recuperar="1"><span class="nom">◈ Recuperar el último mapa de este navegador</span><span class="fe">${auto.nodes.length} cuadros</span></div>`;
+  lista.forEach((m) => {
+    h += `<div class="mp-item" data-abrir="${esc(m.nombre)}"><span class="nom">${m.modo === 'huevo' || m.nombre === NOMBRE_HUEVO ? '◆ ' : ''}${esc(m.nombre)}</span>` +
+      `<span class="fe">${fecha(m.mod)}${m.donde === 'interna' && V.perm ? ' · solo en el navegador' : ''}</span>` +
+      `<button class="ex" data-exportar="${esc(m.nombre)}" title="Descargar / compartir el archivo">⇩</button></div>`;
+  });
+  if (!lista.length) h += `<div class="mp-vacio">${V.perm ? 'La carpeta «' + esc(V.dir.name) + '» aún no tiene mapas.' : 'Aún no hay mapas guardados.'} Crea un nuevo proyecto o abre un archivo.</div>`;
+  h += '</div><div class="mp-fila"><button class="mp-btn" id="mp-otro">◇ Abrir otro archivo…</button></div>';
+  if (!FS) h += '<div class="mp-nota">En este navegador los mapas viven en la biblioteca protegida del dispositivo. Con ⇩ los guardas como archivo donde quieras (Drive, Descargas…).</div>';
+  h += '</div>';
+  panel.innerHTML = h;
+  panel.querySelectorAll('[data-abrir]').forEach((el) => el.addEventListener('click', (e) => { if (!e.target.closest('[data-exportar]')) abrirGuardado(el.dataset.abrir); }));
+  panel.querySelectorAll('[data-exportar]').forEach((el) => el.addEventListener('click', async (e) => {
+    e.stopPropagation(); const d = await leer(el.dataset.exportar); if (d) exportar(el.dataset.exportar, d);
+  }));
+  const rec = panel.querySelector('[data-recuperar]'); if (rec) rec.addEventListener('click', recuperarAutosave);
+  $('mp-otro').addEventListener('click', () => $('mp-file-map').click());
+}
+$('mp-file-map').addEventListener('change', (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = async () => {
+    try { const d = JSON.parse(r.result); await cerrarActual(); abrirDatos(d, f.name.replace(/\.(mycelium|json)$/i, '')); showFeedbackMessage('Mente micelar cargada', 'undo'); }
+    catch (err) { aviso('Ese archivo no es un mapa micelar (.mycelium)'); }
+  };
+  r.readAsText(f); e.target.value = '';
+});
+
+function mostrarNuevo() {
+  marcarOp('nuevo');
+  const sug = 'Micelio ' + new Date().toLocaleDateString('es-CL', { day: '2-digit', month: 'short', year: 'numeric' });
+  panel.innerHTML = `<div class="mp-sub-caja">
+    <input class="mp-in" id="mp-nombre" maxlength="80" placeholder="nombre del proyecto" value="${esc(sug)}">
+    <div class="mp-fila"><button class="mp-btn verde" id="mp-crear">✦ Crear</button></div>
+    <div class="mp-nota">${FS ? (V.perm ? 'Se guardará solo en «' + esc(V.dir.name) + '» como «nombre.mycelium».' : 'Te pediré la carpeta micelar donde guardarlo.') : 'Se guardará en este dispositivo; podrás exportarlo con ⇩.'}${P.abierto ? ' «' + esc(P.nombre) + '» queda guardado tal como está.' : ''}</div></div>`;
+  const inp = $('mp-nombre');
+  setTimeout(() => { inp.focus(); inp.select(); }, 30);
+  const crear = async () => { const n = inp.value.trim() || sug; await asegurarCarpeta(); crearNuevo(n); };
+  $('mp-crear').addEventListener('click', crear);
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); crear(); } });
+}
+
+function mostrarHuevoSinKP() {
+  marcarOp('huevo');
+  panel.innerHTML = `<div class="mp-sub-caja">
+    <div class="mp-nota alerta">No encontré KP abierto en el PC ni la sesión de kpweb en este navegador.</div>
+    <div class="mp-fila">
+      <button class="mp-btn oro" id="mp-cegg">◆ Cargar un huevo (.cegg)</button>
+      <button class="mp-btn" id="mp-reint">⟲ Reintentar</button>
+      <a class="mp-btn" href="kpweb/" target="_blank" rel="noopener" style="text-decoration:none">◈ Entrar a kpweb</a>
+    </div>
+    <div class="mp-nota">Al entrar a kpweb una vez en este navegador, el huevo llega solo desde la nube aunque el PC esté apagado.</div></div>`;
+  $('mp-cegg').addEventListener('click', () => $('mp-file-cegg').click());
+  $('mp-reint').addEventListener('click', () => { cerrarPortal(); despertarHuevo(true); });
+}
+$('mp-file-cegg').addEventListener('change', (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = async () => {
+    try {
+      let raw = r.result;
+      if (raw.includes('<<<DATA-START>>>')) raw = raw.split('<<<DATA-START>>>')[1].split('<<<DATA-END>>>')[0].trim();
+      const d = JSON.parse(raw);
+      if (!d.perfiles_usuarios) throw new Error('sin perfiles');
+      if (!(P.abierto && P.modo === 'huevo')) { await cerrarActual(); clearAll(); fijar(NOMBRE_HUEVO, 'huevo', P.vista); }
+      cerrarPortal();
+      MicKP.desdeArchivo(d); pintarVistas();
+    } catch (err) { aviso('Ese archivo no parece un Huevo Cósmico (.cegg)'); }
+  };
+  r.readAsText(f); e.target.value = '';
+});
+
+function pintarEstadoHuevo() {
+  const el = $('mp-huevo-est'); if (!el || !window.MicKP) return;
+  const f = MicKP.fuente();
+  el.textContent = f === 'pc' ? 'tus pendientes vivos · KP del PC conectado'
+    : f === 'nube' ? 'tus pendientes vivos · desde la nube de KP'
+    : 'tus pendientes de Killer Pendiente, vivos, para ordenarlos';
+}
+function pintarCarpeta() {
+  const el = $('mp-carpeta'); if (!el) return;
+  if (!FS) { el.innerHTML = '<span>◈ mapas en la biblioteca de este dispositivo' + (V.persist ? ' (protegida)' : '') + '</span>'; return; }
+  if (V.dir && V.perm) el.innerHTML = `<span class="ok">◈ carpeta micelar «${esc(V.dir.name)}»</span><button id="mp-cambiar">cambiar</button>`;
+  else if (V.dir) el.innerHTML = `<span>◈ carpeta «${esc(V.dir.name)}» (pide permiso al elegir)</span><button id="mp-cambiar">otra carpeta</button>`;
+  else el.innerHTML = '<span>◈ aún sin carpeta micelar</span><button id="mp-cambiar">elegir carpeta</button>';
+  const b = $('mp-cambiar');
+  if (b) b.addEventListener('click', async () => { if (await elegirCarpeta()) { if (P.abierto) guardarAhora(false); if (panel.querySelector('.mp-lista')) mostrarAbrir(true); } });
+}
+
+/* ══════════════════════════════════════════════════════
+   5 · VISTAS DEL HUEVO
+   ══════════════════════════════════════════════════════ */
+const barra = document.createElement('div');
+barra.id = 'mic-vistas';
+document.body.appendChild(barra);
+['mousedown', 'dblclick', 'touchstart', 'wheel'].forEach((ev) => barra.addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
+function pintarVistas() {
+  const hayHuevo = P.modo === 'huevo' || nodes.some((n) => n.kpKey === 'kp:nucleo');
+  barra.classList.toggle('vis', !!(window.MicKP && hayHuevo && P.abierto));
+  if (!window.MicKP) return;
+  const f = MicKP.fuente();
+  barra.innerHTML = '<span class="t">◆ huevo</span>' +
+    Object.entries(MicKP.vistas).map(([k, v]) => `<button data-v="${k}" class="${P.vista === k ? 'on' : ''}" title="${v.nombre}">${v.signo} ${v.nombre.split(' ')[0]}</button>`).join('') +
+    `<span class="f">${f === 'pc' ? 'KP del PC' : f === 'nube' ? 'nube' : f === 'archivo' ? '.cegg' : '…'}</span>`;
+  barra.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    P.vista = b.dataset.v; pintarVistas(); MicKP.redibujar(true); guardarAhora(false);
+  }));
+}
+setInterval(() => { if (P.abierto) pintarVistas(); }, 6000);
+
+/* nombre del proyecto en el panel de estado */
+const statP = document.createElement('div');
+statP.className = 'stat';
+statP.innerHTML = '<span>Mapa:</span><span class="stat-value" id="stat-proyecto" style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</span>';
+const sp = document.getElementById('stats-panel'); if (sp) sp.appendChild(statP);
+function pintarProyecto() { const el = $('stat-proyecto'); if (el) { el.textContent = P.nombre || '—'; el.title = P.nombre; } }
+
+function aviso(t) { try { showFeedbackMessage(t, 'undo'); } catch (e) {} }
+
+/* ══════════════════════════════════════════════════════
+   6 · DESTINO DE LOS CUADROS NUEVOS (mapa · tarea KP · lluvia)
+   ══════════════════════════════════════════════════════ */
+const D = window.MicDestino = {
+  destino: 'mapa',
+  aspecto: (() => { try { return localStorage.getItem('micelator_destino_aspecto') || ''; } catch (e) { return ''; } })(),
+  pri: 'B',
+  mostrar: pintarDestino,
+  alCrear,
+};
+const caja = document.getElementById('mic-destino');
+function chip(txt, cls, fn, titulo) {
+  const b = document.createElement('span');
+  b.className = 'ch ' + (cls || ''); b.textContent = txt; if (titulo) b.title = titulo;
+  // sin robar el foco: el cuadro se confirma al perder el foco
+  b.addEventListener('mousedown', (e) => { e.preventDefault(); e.stopPropagation(); });
+  b.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+  b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); fn(); pintarDestino(); const i = document.getElementById('node-input'); if (i) i.focus(); });
+  caja.appendChild(b);
+}
+function pintarDestino() {
+  if (!caja) return;
+  caja.innerHTML = '';
+  const asp = window.MicKP ? MicKP.aspectos() : [];
+  if (D.destino === 'tarea' && asp.length && asp.indexOf(D.aspecto) < 0) D.aspecto = (MicKP.aspectoEnSesion() && asp.indexOf(MicKP.aspectoEnSesion()) >= 0) ? MicKP.aspectoEnSesion() : asp[0];
+  chip('◌ solo mapa', D.destino === 'mapa' ? 'on' : '', () => { D.destino = 'mapa'; }, 'El cuadro vive solo en este micelio');
+  chip('◆ tarea en KP', D.destino === 'tarea' ? 'on tarea' : '', () => { D.destino = 'tarea'; }, 'Aparece como pendiente del aspecto en Killer Pendiente');
+  chip('◇ lluvia de ideas', D.destino === 'lluvia' ? 'on lluvia' : '', () => { D.destino = 'lluvia'; }, 'Va al Brainstorming de KP, sin aspecto');
+  if (D.destino === 'tarea') {
+    if (!asp.length) chip('sin aspectos: abre KP o kpweb', 'dato aviso', () => { if (window.MicKP) MicKP.cargarHuevo(); });
+    else {
+      chip('aspecto ▸ ' + D.aspecto, 'dato', () => { D.aspecto = asp[(asp.indexOf(D.aspecto) + 1) % asp.length]; try { localStorage.setItem('micelator_destino_aspecto', D.aspecto); } catch (e) {} }, 'Toca para cambiar de aspecto');
+      chip('prioridad ▸ ' + D.pri, 'dato', () => { D.pri = { A: 'B', B: 'C', C: 'A' }[D.pri]; }, 'Toca para cambiar: A · B · C');
+    }
+  }
+}
+function alCrear(node) {
+  if (!node || D.destino === 'mapa' || !window.MicKP) return;
+  if (D.destino === 'tarea' && !D.aspecto) { aviso('◇ sin aspecto: el cuadro quedó solo en el mapa (usa ⚡ para enviarlo)'); return; }
+  const destino = D.destino;
+  MicKP.sembrar(node, destino, { aspecto: D.aspecto, priority: D.pri }).then((r) => {
+    if (r.ok) aviso(destino === 'lluvia' ? '◇ A la lluvia de ideas de KP' : (r.via === 'pc' ? '◆ Escribe la contraseña en KP' : '◆ Pendiente creado en ' + D.aspecto));
+    else if (r.cola) aviso('◇ En cola: ' + r.error);
+    else aviso('◇ No llegó a KP: ' + r.error);
+  });
+}
+
+/* ══════════════════════════════════════════════════════
+   7 · ARRANQUE
+   ══════════════════════════════════════════════════════ */
+async function arrancar() {
+  try { if (navigator.storage && navigator.storage.persist) V.persist = await navigator.storage.persist(); } catch (e) {}
+  if (FS) { V.dir = (await kvGet('carpeta')) || null; if (V.dir) V.perm = await permOf(V.dir, false); }
+  const q = new URLSearchParams(location.search).get('abrir');
+  if (q === 'huevo') { abrirHuevo(); return; }
+  if (q === 'ultimo') { const u = await kvGet('ultimo'); if (u && u.nombre && await leer(u.nombre)) { abrirGuardado(u.nombre); return; } }
+  abrirPortal();
+  if (q === 'nuevo') mostrarNuevo();
+  // el estado del huevo se actualiza cuando KP responde
+  setTimeout(pintarEstadoHuevo, 2500); setTimeout(pintarEstadoHuevo, 7000);
+}
+if (document.readyState === 'complete') arrancar(); else window.addEventListener('load', arrancar);
 })();
 </script>
 

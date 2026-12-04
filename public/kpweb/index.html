@@ -23,6 +23,16 @@
     <div class="sello" aria-hidden="true"><span></span></div>
     <h1>Killer<br>Pendiente</h1>
     <p class="sub">Transmisión desde 2044 · entra con el nombre de tu aspecto</p>
+    <div id="e-google" class="sinapsis">
+      <p class="sinapsis-nombre">◈ Primera Sinapsis</p>
+      <button id="b-google" type="button"><b aria-hidden="true">G</b> Continuar con Google</button>
+      <p id="e-error-g" class="error"></p>
+    </div>
+    <div id="e-germen" class="recordado oculto">
+      <p>◇ Tu espora ya está en la red.<br><b id="e-germen-correo"></b><br>Espera a germinar.</p>
+      <button id="b-germen-revisar" class="primario">Revisar</button>
+      <button id="b-germen-salir">Salir</button>
+    </div>
     <div id="e-recordado" class="recordado oculto">
       <button id="e-continuar" class="primario grande">Continuar como <b id="e-nombre"></b></button>
       <button id="e-otro">Entrar con otro aspecto</button>
@@ -150,6 +160,9 @@
 
       <div class="bloque botones-ser">
         <p class="sub">El huevo (.cegg) de tu aspecto se guarda solo en la nube con cada cambio.</p>
+        <p id="aj-resp-info" class="sub"></p>
+        <button id="b-resp-carpeta">Elegir carpeta de respaldo</button>
+        <button id="b-resp-copia">Guardar copia ahora</button>
         <button id="b-conexiones-ser">✶ Conexiones · universos</button>
         <button id="b-cegg">Descargar mi .cegg</button>
         <button id="b-cambiar">Cambiar de aspecto</button>
@@ -330,6 +343,8 @@
 <script src="config.js"></script>
 <script src="armonia.js"></script>
 <script src="flotante.js"></script>
+<script src="respaldo.js"></script>
+<script src="sinapsis.js"></script>
 <script src="app.js"></script>
 <script src="eneagramator.js"></script>
 </body>

@@ -58,3 +58,17 @@ Reglas del Semillero: ver el comentario "SEMILLERO" en hermitano.html (son las m
   al comprar uno queda como recompensa pendiente, prioridad R). Todo se paga con Mu.
 - Los universos usan ../kp-nube.js cuando KP del PC no está: Pikitipu lee la bolsa y come; portal.js cobra Mu y usa
   el 🌀 Portal propio. Necesita publicar firestore.rules (inventario, movimientos, botica).
+
+## Lluvia de ideas desde los universos (Micelator)
+Micelator siembra ideas en la colección `lluvia` (la misma que el Brainstorming de KP del PC y «◇ Por asignar»
+del puente de Google). Necesita la regla `match /lluvia/{id}` de firestore.rules: publícala (Firebase →
+Firestore → Reglas → pegar → Publicar). Sin ella las ideas quedan en cola en el navegador y se reintentan.
+
+## Respaldo local (modo avión)
+`respaldo.js` guarda una copia del huevo (.cegg) del aspecto cada vez que cambia algo, con o sin señal:
+- **Copia interna** (IndexedDB): siempre, sin permisos. Si abres KP sin señal y Firestore no tiene caché, se muestra esta copia.
+- **Carpeta elegida** (PC con Chrome/Edge): `HuevoCosmico_<aspecto>.cegg` + una copia por día en `respaldos/` (las últimas 14).
+  Elige la carpeta en Ser → Ajustes. El navegador pide un toque para reactivarla al reabrir la app: aparece la pastilla
+  «Reactivar respaldo» arriba. En celulares sin selector de carpeta, «Guardar copia ahora» comparte o descarga el archivo.
+- **Subida**: sin señal, Firestore deja los cambios en cola; al volver la conexión se confirma con «Todo lo guardado sin señal
+  ya está en la nube». El punto junto al nombre parpadea mientras sube.

@@ -1,0 +1,2405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>trazo — pintar el mandala</title>
+<style>
+  :root{
+    --void:#0a0910; --paper:#f3ece0; --ash:#cdc6ba;
+    --sun:#f2a154; --violet:#8b7cf0; --rose:#e8735a; --teal:#4fd3c4;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;background:var(--void);overflow:hidden;
+    font-family: Georgia, 'Iowan Old Style', ui-serif, serif;
+    -webkit-text-size-adjust:100%; touch-action:manipulation;}
+  @supports (height: 100dvh){ html,body{height:100dvh;} }
+
+  #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    overflow:hidden; transition:background .5s; background:#050409;}
+  #stage.negro{background:#050409;}
+  #stage.paper{background:radial-gradient(ellipse at 50% 40%, #fbf7ee 0%, #ece3d1 70%, #ddd1b8 100%);}
+  #stage.contraluz{background:radial-gradient(circle at 50% 45%, #fff6e4 0%, #f2a154 28%, #2a1608 72%, #0a0910 100%);}
+
+  #canvaswrap{position:relative; width:min(78vw, 90vh); max-height:97vh;
+    display:flex;align-items:center;justify-content:center; transform-origin:50% 50%;
+    transition: transform .22s cubic-bezier(.22,.61,.36,1), width .22s cubic-bezier(.22,.61,.36,1);}
+  #canvaswrap canvas{position:absolute; top:0; left:0; width:100%; height:100%;
+    display:block; filter:drop-shadow(0 10px 40px rgba(0,0,0,0.3)); image-rendering:auto;}
+  #colorCanvas{z-index:1;}
+  #lineCanvas{z-index:2; cursor:crosshair; touch-action:none;}
+  #brushCanvas{z-index:3; pointer-events:none;}
+  /* negro mode: invert the line layer so ink reads as bright white on the void */
+  #stage.negro #lineCanvas{filter: invert(1) drop-shadow(0 0 18px rgba(255,255,255,0.25));}
+  #stage.contraluz #canvaswrap canvas{filter:drop-shadow(0 0 22px rgba(242,161,84,0.5));}
+  #canvaswrap.panning{transition:none;}
+  #canvaswrap.zooming{transition:none;} /* durante el gesto activo, el tamaño sigue al dedo sin demora */
+  #canvaswrap.panning #lineCanvas{cursor:grabbing;}
+
+  /* ---------- energía viva ----------
+     El trazado se vuelve un cristal de energía viviente: calipso profundo que
+     respira hacia el azul oscuro, nunca metronómico. El filtro se escribe frame
+     a frame desde JS (organicNoise + espectro de la radio), por eso acá sólo
+     dejamos la capa de glow y su transición; no hay @keyframes que pisar. */
+  #glowCanvas{position:absolute; top:0; left:0; width:100%; height:100%;
+    z-index: 1; pointer-events:none; opacity:0; transition:opacity .4s ease;}
+  #glowCanvas.on{opacity:.97;}
+  /* los rellenos también se energizan: no se les cambia el color elegido, se
+     los lleva hacia la frecuencia pura — el arcoíris antes de que un objeto lo
+     absorba y nos devuelva sólo el negativo */
+  #colorCanvas{transition:filter .5s ease;}
+  #colorCanvas.espectro-puro{
+    filter:saturate(1.55) contrast(1.12) brightness(1.06);
+  }
+
+  #busy{position:fixed; top:16px; left:50%; transform:translateX(-50%);
+    font-family:ui-monospace,monospace; font-size:10.5px; color:var(--sun);
+    letter-spacing:0.1em; text-transform:uppercase; opacity:0; transition:opacity .2s;
+    pointer-events:none; z-index:20;}
+  #busy.show{opacity:1;}
+
+  header{position:fixed;top:0;left:0;right:0;padding:24px 28px;
+    display:flex;justify-content:space-between;align-items:flex-start;
+    pointer-events:none; z-index:6;}
+  .title .eyebrow{font-family: ui-monospace, monospace;font-size:10.5px;
+    letter-spacing:0.18em;text-transform:uppercase;color:var(--rose);opacity:0.9;
+    display:block;margin-bottom:6px;}
+  .title h1{margin:0;font-weight:400;font-size:19px;color:#f1ece2;}
+  .title p{margin:4px 0 0;font-size:12px;color:#948c7e;max-width:320px;line-height:1.5;
+    font-family: ui-monospace, monospace;}
+  #stage.paper .title h1, #stage.paper .title p, #stage.contraluz .title h1, #stage.contraluz .title p{
+    color:#3a3228; text-shadow:0 1px 6px rgba(255,255,255,0.4);}
+  #stage.contraluz .title h1, #stage.contraluz .title p{color:#f4e8d4;text-shadow:0 1px 8px rgba(0,0,0,0.5);}
+
+  .count{font-family: ui-monospace, monospace;font-size:11px;color:#655d52;
+    text-align:right;line-height:1.7;pointer-events:auto;}
+  .zoomctl{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:6px;}
+  .zoomctl button{width:22px;height:22px;border-radius:5px;border:1px solid #423a4c;
+    background:rgba(20,17,26,0.6);color:#cdc6ba;cursor:pointer;font-family:ui-monospace,monospace;font-size:12px;}
+  .zoomctl button:hover{border-color:var(--sun);color:var(--sun);}
+  .zoomctl span{font-size:10px;color:#948c7e;min-width:34px;text-align:center;}
+
+  /* ---------- artist palette ---------- */
+  aside{position:fixed;left:0;top:0;bottom:0;width:96px;padding:96px 10px 90px;
+    display:flex;flex-direction:column;gap:14px;z-index:6; overflow-y:auto;
+    background:rgba(10,9,16,0.55); backdrop-filter:blur(10px);
+    border-right:1px solid rgba(255,255,255,0.06);
+    transition:transform .28s cubic-bezier(.22,.61,.36,1), opacity .22s ease;}
+  aside.hidden{transform:translateX(-100%); opacity:0; pointer-events:none;}
+  /* asa de la paleta: siempre visible, pegada al borde izquierdo, se corre con
+     la paleta para quedar siempre justo a su lado */
+  #palette-handle{position:fixed; left:0; top:50%; transform:translateY(-50%);
+    z-index:7; width:22px; height:74px; display:flex; align-items:center;
+    justify-content:center; cursor:pointer; user-select:none;
+    background:rgba(20,17,26,0.72); backdrop-filter:blur(6px);
+    border:1px solid #423a4c; border-left:none; border-radius:0 10px 10px 0;
+    color:#948c7e; font-family:ui-monospace,monospace; font-size:12px;
+    transition:left .28s cubic-bezier(.22,.61,.36,1), color .2s;}
+  #palette-handle.open{left:96px;}
+  #palette-handle:hover{color:var(--teal);}
+  .palette-group{display:flex;flex-direction:column;gap:6px;align-items:center;}
+  .palette-label{font-family:ui-monospace,monospace;font-size:8.5px;letter-spacing:0.12em;
+    text-transform:uppercase;color:#655d52;align-self:flex-start;margin-left:2px;}
+  .swatch-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;}
+  .swatch{width:100%;aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,0.22);
+    cursor:pointer;transition:transform .12s, border-color .12s;position:relative;}
+  .swatch:hover{transform:scale(1.1);}
+  .swatch.active{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,0.15);}
+  .swatch .key{position:absolute;bottom:-1px;right:-1px;font-family:ui-monospace,monospace;
+    font-size:7.5px;color:#0a0910;background:rgba(255,255,255,0.85);border-radius:3px;
+    padding:0 2px;line-height:1.3;pointer-events:none;}
+  .color-wheel, #custom-color{width:100%;aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,0.3);
+    padding:0;cursor:pointer;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);grid-column:1/3;}
+
+  /* quick palette popup (right-click near cursor) — persistent, draggable */
+  #quickpalette{position:fixed; z-index:30; background:rgba(15,13,20,0.94); backdrop-filter:blur(8px);
+    border:1px solid #423a4c; border-radius:14px; padding:10px; display:none; flex-direction:column;
+    box-shadow:0 12px 30px rgba(0,0,0,0.5);}
+  #quickpalette.show{display:flex;}
+  .qp-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;
+    cursor:grab; font-family:ui-monospace,monospace;font-size:9.5px;color:#948c7e;
+    letter-spacing:0.1em;text-transform:uppercase;user-select:none;gap:14px;}
+  .qp-header:active{cursor:grabbing;}
+  .qp-close{background:none;border:none;color:#948c7e;font-size:16px;line-height:1;
+    cursor:pointer;padding:0 2px;}
+  .qp-close:hover{color:var(--rose);}
+  .qp-grid{display:grid;grid-template-columns:repeat(5,26px);gap:6px;}
+  #quickpalette .swatch{width:26px;height:26px;}
+  #qp-custom-color{width:100%; height:32px; border-radius:9px; margin-top:9px; aspect-ratio:unset;}
+
+  /* ---------- footer: ahora plegable hacia abajo ----------
+     #footer-handle siempre visible; #footer-buttons se colapsa dentro del
+     propio footer (altura 0) plegándose "hacia abajo" en vez de saltar
+     fuera de la pantalla, así el asa nunca se mueve. */
+  footer{position:fixed;left:0;right:0;bottom:0;z-index:6;
+    display:flex;flex-direction:column;align-items:center;pointer-events:none;}
+  footer > *{pointer-events:auto;}
+  #footer-handle{cursor:pointer;user-select:none;
+    font-family: ui-monospace, monospace;font-size:10px;letter-spacing:0.1em;
+    text-transform:uppercase;color:#948c7e;background:rgba(20,17,26,0.62);
+    backdrop-filter:blur(6px);border:1px solid #423a4c;border-bottom:none;
+    border-radius:14px 14px 0 0;padding:6px 22px;transition:color .2s;}
+  #footer-handle:hover{color:var(--sun);}
+  #footer-buttons{width:100%;max-height:240px;overflow:hidden;
+    transition:max-height .3s cubic-bezier(.22,.61,.36,1), padding .3s ease, opacity .25s ease;
+    padding:18px 28px 22px;display:flex;align-items:center;justify-content:center;gap:10px;
+    flex-wrap:wrap;opacity:1;box-sizing:border-box;}
+  #footer-buttons.collapsed{max-height:0;padding-top:0;padding-bottom:0;opacity:0;}
+  .btn{font-family: ui-monospace, monospace;font-size:10.5px;letter-spacing:0.06em;
+    text-transform:uppercase;background:rgba(20,17,26,0.55);backdrop-filter:blur(6px);
+    border:1px solid #423a4c;color:#e4dccd;padding:10px 16px;border-radius:20px;
+    cursor:pointer;transition:all .2s;}
+  .btn:hover{border-color:var(--sun);color:var(--sun);}
+  .btn:disabled{opacity:.35; cursor:default;}
+  .btn:disabled:hover{border-color:#423a4c; color:#e4dccd;}
+  .btn.flash{animation:btnFlash .35s ease;}
+  @keyframes btnFlash{0%{transform:scale(1);}40%{transform:scale(1.08);border-color:var(--teal);}100%{transform:scale(1);}}
+  .btn.active{border-color:var(--violet);color:#fff;background:rgba(139,124,240,0.25);}
+  .btn.load{border-color:var(--teal);color:var(--teal);}
+  .btn.energia{border-color:#35f2d8;color:#9dfff0;}
+  .btn.energia.active{border-color:#c98bff;color:#fff;
+    background:linear-gradient(90deg, rgba(53,242,216,0.25), rgba(201,139,255,0.25));
+    box-shadow:0 0 14px rgba(120,220,255,0.45);}
+  #auto-mode{-webkit-appearance:none;appearance:none; padding-right:22px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23948c7e'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 9px center;}
+  #auto-mode option{background:#141019;color:#e4dccd;}
+  #stage.paper .btn, #stage.paper #footer-buttons, #stage.contraluz .btn, #stage.contraluz #footer-buttons{background:rgba(20,17,26,0.7);}
+  #file-input{display:none;}
+
+  /* ---------- panel de energía viva: pestaña arriba a la izquierda,
+     sólo aparece cuando el efecto está activo ---------- */
+  #energy-panel{position:fixed; top:calc(90px + env(safe-area-inset-top)); left:14px;
+    z-index:9; display:none; flex-direction:column; align-items:flex-start;
+    font-family:ui-monospace,monospace;}
+  #energy-panel.show{display:flex;}
+  #energy-tab{cursor:pointer; user-select:none; padding:8px 14px; border-radius:12px;
+    border:1px solid #35f2d8; color:#9dfff0; background:rgba(15,30,32,0.75);
+    backdrop-filter:blur(8px); font-size:10.5px; letter-spacing:0.08em;
+    text-transform:uppercase; box-shadow:0 0 14px rgba(53,242,216,0.25);}
+  #energy-controls{margin-top:6px; width:230px; max-height:0; overflow:hidden;
+    background:rgba(8,20,22,0.3); backdrop-filter:blur(16px) saturate(160%);
+    border:1px solid rgba(53,242,216,0.32); border-radius:12px; opacity:0;
+    transition:max-height .28s ease, opacity .22s ease, padding .28s ease;}
+  #energy-controls.open{max-height:460px; opacity:1; padding:14px 16px;}
+  .ec-row{margin-bottom:12px;}
+  .ec-row:last-child{margin-bottom:0;}
+  .ec-row label{display:flex; justify-content:space-between; font-size:9.5px;
+    letter-spacing:0.06em; text-transform:uppercase; color:#cfe6e3; margin-bottom:4px;
+    text-shadow:0 1px 3px rgba(0,0,0,0.6);}
+  .ec-row label span.val{color:#9dfff0;}
+  .ec-row input[type=range]{width:100%; accent-color:#35f2d8; touch-action:auto;}
+  #ec-live{font-size:9px; color:#8fd; letter-spacing:0.04em; opacity:.85;
+    margin-bottom:10px; text-shadow:0 1px 3px rgba(0,0,0,0.6);}
+  .ec-check{display:flex; align-items:center; gap:8px; font-size:10px;
+    color:#cfe9e6; text-transform:uppercase; letter-spacing:0.05em;}
+  .ec-check input{accent-color:#35f2d8; width:15px; height:15px;}
+  #ec-random{width:100%; margin-top:4px; padding:8px; border-radius:8px;
+    border:1px solid #c98bff; color:#e6d2ff; background:rgba(80,40,110,0.35);
+    font-family:inherit; font-size:10px; letter-spacing:0.08em; text-transform:uppercase;
+    cursor:pointer;}
+  #ec-random:hover{background:rgba(120,60,160,0.5);}
+
+  /* ---------- panel del pincel: pestaña arriba a la derecha, espejo del
+     panel de energía. Sólo aparece con el modo pincel activo. ---------- */
+  #brush-panel{position:fixed; top:calc(90px + env(safe-area-inset-top)); right:14px;
+    z-index:9; display:none; flex-direction:column; align-items:flex-end;
+    font-family:ui-monospace,monospace;}
+  #brush-panel.show{display:flex;}
+  #brush-tab{cursor:pointer; user-select:none; padding:8px 14px; border-radius:12px;
+    border:1px solid #8ee8ff; color:#cdeeff; background:rgba(15,24,32,0.75);
+    backdrop-filter:blur(8px); font-size:10.5px; letter-spacing:0.08em;
+    text-transform:uppercase; box-shadow:0 0 14px rgba(142,232,255,0.25);}
+  #brush-controls{margin-top:6px; width:230px; max-height:0; overflow:hidden;
+    background:rgba(8,16,22,0.3); backdrop-filter:blur(16px) saturate(160%);
+    border:1px solid rgba(142,232,255,0.32); border-radius:12px; opacity:0;
+    transition:max-height .28s ease, opacity .22s ease, padding .28s ease;}
+  #brush-controls.open{max-height:460px; opacity:1; padding:14px 16px;}
+
+  #brandmark{position:fixed; right:18px; bottom:16px; z-index:5;
+    font-family:ui-monospace,monospace; font-size:9.5px; letter-spacing:0.14em;
+    text-transform:uppercase; color:rgba(205,198,186,0.42); pointer-events:none;
+    mix-blend-mode:difference;}
+
+
+  #gallery-modal{position:fixed; inset:0; z-index:40; display:none;
+    background:rgba(5,4,9,0.75); backdrop-filter:blur(6px);
+    align-items:center; justify-content:center;}
+  #gallery-modal.show{display:flex;}
+  #gallery-panel{width:min(900px,94vw); max-height:86vh; overflow-y:auto;
+    background:#141019; border:1px solid #423a4c; border-radius:16px; padding:22px;}
+  .gm-header{display:flex;justify-content:space-between;align-items:center;
+    font-family:ui-monospace,monospace;font-size:12px;letter-spacing:0.1em;
+    text-transform:uppercase;color:#e4dccd;margin-bottom:14px;}
+  .gm-form{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+  .gm-form input{flex:1;min-width:110px;background:#0e0c14;border:1px solid #423a4c;
+    border-radius:8px;color:#e4dccd;padding:8px 10px;font-family:ui-monospace,monospace;font-size:11px;}
+  #gm-status{font-family:ui-monospace,monospace;font-size:10.5px;color:#948c7e;margin-bottom:10px;}
+  #gm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;}
+  .gm-item{cursor:pointer;border:1px solid #322c38;border-radius:10px;padding:10px;
+    text-align:center;transition:border-color .15s;background:#050409;}
+  .gm-item:hover{border-color:var(--sun);}
+  .gm-item .thumb{width:100%;aspect-ratio:1;background:#050409;border-radius:6px;
+    display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .gm-item img{width:92%;height:92%;object-fit:contain;filter:invert(1);}
+  .gm-item span{display:block;margin-top:8px;font-family:ui-monospace,monospace;
+    font-size:10px;color:#948c7e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+  @media (max-width:900px){
+    html,body{overscroll-behavior:none;}
+    #stage{padding-top:calc(66px + env(safe-area-inset-top));
+      padding-bottom:calc(96px + env(safe-area-inset-bottom));
+      box-sizing:border-box;}
+    .qp-grid{grid-template-columns:repeat(5,34px);}
+    #quickpalette .swatch{width:34px;height:34px;}
+
+    header{padding: calc(14px + env(safe-area-inset-top)) 16px 0 calc(16px + env(safe-area-inset-left));
+      flex-direction:row; align-items:flex-start; gap:8px;}
+    .title{max-width:62%;}
+    .title .eyebrow{font-size:8.5px;}
+    .title h1{font-size:15px;}
+    .title p{display:none;} /* description costs space we don't have on small screens */
+    .count{text-align:right;}
+    .zoomctl button{width:32px;height:32px;font-size:15px;}
+    .zoomctl span{min-width:38px;font-size:10.5px;}
+
+    /* palette becomes a horizontal strip pinned just above the footer */
+    aside{left:0; right:0; top:auto;
+      bottom: calc(44px + env(safe-area-inset-bottom));
+      width:100%; height:70px; max-height:70px;
+      padding:8px calc(10px + env(safe-area-inset-right)) 8px calc(10px + env(safe-area-inset-left));
+      flex-direction:row; align-items:center; gap:12px;
+      overflow-x:auto; overflow-y:hidden;
+      background:rgba(10,9,16,0.62); backdrop-filter:blur(10px);
+      border-top:1px solid rgba(255,255,255,0.06);}
+    /* en pantallas chicas la paleta ya es una franja horizontal abajo:
+       ahí el plegado lateral no aplica y el asa estorba */
+    aside.hidden{transform:translateY(100%); opacity:0;}
+    #palette-handle{left:auto; right:8px; top:auto;
+      bottom:calc(120px + env(safe-area-inset-bottom)); transform:none;
+      width:38px; height:28px; border-radius:8px; border-left:1px solid #423a4c;}
+    #palette-handle.open{left:auto;}
+    .palette-group{flex-direction:row; align-items:center; gap:7px; flex:none;}
+    .palette-label{writing-mode:vertical-rl; text-orientation:mixed; margin:0; align-self:stretch;
+      display:flex; align-items:center;}
+    .swatch-grid{display:flex; flex-direction:row; gap:7px; width:auto;}
+    .swatch{width:38px;height:38px;flex:none;}
+    #custom-color{width:38px;height:38px;flex:none;grid-column:unset;}
+
+    /* footer buttons become a single scrollable row of bigger tap targets */
+    #footer-buttons{width:100%; max-height:70px;
+      padding:8px calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+      flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; overflow-y:hidden; gap:8px;
+      background:rgba(10,9,16,0.55); backdrop-filter:blur(10px);}
+    #footer-buttons.collapsed{max-height:0;}
+    #footer-handle{padding:5px 26px;font-size:9px;}
+    .btn, #auto-mode{padding:10px 15px; font-size:10.5px; flex:none; min-height:40px; white-space:nowrap;}
+
+    #brandmark{bottom:calc(80px + env(safe-area-inset-bottom)); right:12px; font-size:8px;}
+    #busy{top:calc(10px + env(safe-area-inset-top));}
+  }
+
+  @media (max-width:480px){
+    .title{max-width:56%;}
+    .title h1{font-size:13.5px;}
+    .title .eyebrow{font-size:7.5px;}
+    .swatch{width:34px;height:34px;}
+    #custom-color{width:34px;height:34px;}
+    .btn, #auto-mode{padding:9px 12px; font-size:9.5px;}
+  }
+</style>
+</head>
+<body>
+
+<script type="text/plain" id="default-svg"><svg id="mandala-svg" version="1.0" xmlns="http://www.w3.org/2000/svg"
+ viewBox="0 0 1707.000000 1692.000000"
+ preserveAspectRatio="xMidYMid meet">
+
+<g transform="translate(0.000000,1692.000000) scale(0.100000,-0.100000)"
+fill="#000000" stroke="none">
+<path d="M11140 16683 c1 -18 18 -35 24 -24 4 6 4 16 1 21 -7 12 -25 13 -25 3z"/>
+<path d="M8896 16415 c-10 -26 -7 -35 9 -35 17 0 19 18 6 38 -7 11 -10 10 -15
+-3z"/>
+<path d="M6910 16347 c0 -24 33 -67 51 -67 20 0 -23 89 -43 90 -5 0 -8 -10 -8
+-23z"/>
+<path d="M9890 16301 c0 -10 30 -24 37 -17 3 3 2 9 -2 15 -8 13 -35 15 -35 2z"/>
+<path d="M7340 16200 c0 -5 9 -15 20 -22 11 -7 20 -18 20 -25 0 -15 16 -17 24
+-4 8 12 -32 61 -50 61 -8 0 -14 -4 -14 -10z"/>
+<path d="M8260 16041 c0 -5 5 -13 10 -16 6 -3 10 -2 10 4 0 5 -4 13 -10 16 -5
+3 -10 2 -10 -4z"/>
+<path d="M10742 16041 c4 -13 18 -16 19 -4 0 4 -5 9 -11 12 -7 2 -11 -2 -8 -8z"/>
+<path d="M16230 16020 c0 -5 5 -10 11 -10 5 0 7 5 4 10 -3 6 -8 10 -11 10 -2
+0 -4 -4 -4 -10z"/>
+<path d="M4780 15984 c0 -28 15 -25 23 6 3 13 0 20 -9 20 -8 0 -14 -10 -14
+-26z"/>
+<path d="M9066 15692 c-2 -4 -1 -14 5 -22 7 -12 9 -10 9 8 0 23 -5 28 -14 14z"/>
+<path d="M13440 15625 c0 -8 6 -15 14 -15 22 0 28 17 10 24 -22 9 -24 8 -24
+-9z"/>
+<path d="M8255 15590 c3 -5 10 -10 16 -10 5 0 9 5 9 10 0 6 -7 10 -16 10 -8 0
+-12 -4 -9 -10z"/>
+<path d="M7134 15558 c-4 -13 -7 -54 -6 -92 l1 -68 -42 6 c-102 15 -236 17
+-307 5 -41 -7 -98 -12 -127 -11 l-51 1 -11 -49 c-15 -69 -26 -125 -52 -262
+-26 -135 -22 -149 39 -141 20 2 68 -2 106 -10 38 -9 75 -13 82 -10 7 2 16 19
+20 36 3 17 17 48 30 69 13 21 24 43 24 49 0 25 158 -15 258 -67 38 -19 82 -34
+101 -34 19 0 42 -6 50 -13 9 -7 36 -19 61 -26 85 -25 90 -29 90 -81 0 -26 3
+-68 6 -94 l7 -46 -34 0 c-19 0 -49 9 -67 20 -18 11 -42 20 -53 20 -11 0 -31 7
+-45 16 -13 9 -27 15 -29 12 -8 -8 -55 -198 -55 -223 0 -13 -4 -26 -9 -29 -4
+-3 -14 -34 -21 -68 -6 -35 -15 -67 -19 -73 -4 -5 -13 -30 -20 -55 -12 -40 -11
+-46 4 -55 10 -5 46 -31 79 -56 l61 -46 3 -81 3 -82 -33 0 c-18 1 -44 7 -58 15
+-14 8 -35 14 -47 15 -22 0 -23 4 -23 69 0 39 -4 72 -9 75 -14 9 -179 56 -195
+56 -10 0 -17 31 -26 118 -7 64 -18 120 -23 124 -6 4 -33 10 -59 13 -26 4 -50
+11 -54 16 -11 18 -45 9 -56 -16 -6 -14 -15 -25 -20 -25 -4 0 -8 -9 -8 -19 0
+-23 -19 -31 -73 -30 -84 1 -121 12 -127 39 -5 23 -11 25 -75 28 -39 2 -106 -2
+-151 -8 -87 -11 -144 -5 -144 16 0 21 -34 34 -92 34 -29 0 -64 3 -77 7 -23 6
+-23 8 -16 72 13 118 14 115 -24 127 -19 6 -52 25 -72 43 -43 35 -69 40 -76 12
+-7 -27 -48 -45 -193 -82 -47 -12 -89 -26 -94 -30 -6 -5 -20 -9 -32 -9 -13 0
+-25 -4 -28 -9 -4 -5 -29 -12 -56 -16 -59 -8 -63 -14 -91 -128 -11 -45 -24 -91
+-29 -102 -5 -11 -14 -51 -20 -89 -6 -37 -18 -79 -27 -92 -22 -34 -10 -74 22
+-74 37 0 162 -19 232 -36 34 -8 76 -14 94 -14 19 0 42 -9 55 -21 l23 -21 19
+43 c32 73 60 152 67 187 5 22 12 32 25 32 10 0 21 4 25 9 10 18 110 23 214 11
+100 -11 107 -13 152 -51 45 -37 50 -39 118 -39 51 0 71 -4 71 -13 0 -7 13 -28
+28 -47 16 -19 34 -45 41 -57 9 -18 22 -23 64 -25 l52 -3 -4 -81 c-3 -77 -2
+-82 23 -102 14 -11 50 -26 79 -32 28 -7 61 -18 72 -25 26 -16 105 -24 105 -10
+1 13 70 45 98 45 12 0 23 -8 27 -19 3 -11 17 -36 31 -56 19 -29 24 -48 22 -83
+l-3 -46 -63 -11 c-34 -7 -67 -16 -71 -21 -5 -5 -11 -31 -14 -59 -3 -27 -9 -65
+-13 -84 -9 -44 6 -53 77 -45 l56 6 6 -79 c5 -55 2 -94 -8 -133 -8 -30 -15 -68
+-15 -84 0 -16 -7 -53 -16 -82 -21 -63 -15 -80 32 -100 36 -15 36 -15 29 -62
+-4 -26 -12 -67 -20 -92 -55 -192 -54 -178 -15 -213 31 -28 34 -38 24 -99 -5
+-28 -11 -38 -25 -38 -11 0 -19 -4 -19 -10 0 -5 -5 -10 -11 -10 -6 0 -18 -7
+-27 -16 -15 -15 -15 -17 1 -29 11 -8 17 -26 17 -54 0 -40 -1 -41 -33 -41 -36
+0 -61 -25 -88 -88 -14 -33 -15 -34 -59 -28 -137 18 -133 14 -100 106 11 30 20
+70 20 88 0 18 -9 50 -20 72 -11 22 -20 46 -20 55 0 21 28 63 67 101 25 24 33
+40 33 66 0 19 3 76 6 126 l7 91 -37 21 c-42 26 -44 42 -17 120 11 30 22 80 26
+111 8 62 4 68 -57 89 l-37 14 -6 73 -7 73 -42 11 c-22 5 -60 18 -83 27 -37 15
+-43 21 -43 47 0 44 28 109 52 120 28 13 48 46 31 52 -7 3 -13 20 -13 39 0 32
+-2 34 -57 49 -32 9 -69 20 -83 25 -14 5 -37 11 -52 14 -18 4 -37 21 -55 49
+-15 23 -34 48 -42 55 -9 7 -21 27 -27 45 -10 30 -15 32 -70 39 -136 16 -137
+16 -144 -17 -4 -16 -11 -39 -17 -50 -6 -11 -17 -39 -24 -62 -7 -24 -16 -43
+-20 -43 -4 0 -14 -12 -21 -27 -13 -26 -18 -28 -67 -27 -29 1 -65 7 -80 14 -77
+35 -91 44 -96 61 -6 17 -17 21 -100 35 -22 4 -45 11 -51 15 -20 16 -40 -1 -53
+-46 -7 -24 -28 -75 -46 -112 -18 -37 -36 -79 -40 -92 -4 -12 -18 -39 -31 -58
+l-23 -35 19 -36 c10 -21 24 -52 31 -69 14 -41 142 -163 170 -163 11 0 31 11
+45 25 23 23 31 25 70 19 44 -6 44 -6 44 23 0 38 34 58 82 49 39 -8 44 -8 131
+0 37 4 67 2 67 -3 0 -5 27 -42 61 -83 62 -76 124 -119 143 -100 14 14 59 13
+78 -2 24 -18 128 -178 132 -202 2 -12 10 -50 16 -86 16 -87 14 -161 -6 -207
+-8 -21 -18 -73 -21 -115 -5 -72 -4 -80 21 -116 41 -60 36 -75 -39 -111 -78
+-37 -84 -37 -180 -9 l-76 22 -29 63 c-33 69 -42 163 -17 163 16 0 57 53 57 75
+0 8 6 15 13 16 6 0 23 14 36 31 l25 31 -17 64 c-23 88 -61 165 -95 190 -16 11
+-52 33 -80 48 -29 15 -55 31 -58 36 -10 17 -36 9 -73 -21 -20 -17 -41 -35 -48
+-40 -7 -6 -21 -10 -31 -10 -34 0 -90 -29 -97 -49 -6 -21 16 -84 34 -95 6 -4
+11 -29 11 -55 0 -41 -5 -53 -35 -84 -19 -20 -35 -41 -35 -48 0 -8 -17 -10 -62
+-5 -53 6 -66 11 -83 34 -29 40 -128 132 -142 132 -6 0 -19 10 -27 22 -15 21
+-23 22 -93 19 -74 -3 -199 -24 -210 -35 -3 -3 2 -31 12 -61 9 -31 15 -65 12
+-75 -3 -12 0 -20 7 -20 23 0 39 -54 42 -146 l4 -91 -51 -7 c-27 -4 -76 -4
+-108 0 -58 6 -58 6 -80 55 -11 27 -26 49 -33 49 -7 0 -22 12 -34 27 l-21 27
+-47 -28 c-29 -17 -69 -30 -102 -33 -29 -3 -58 -11 -62 -17 -16 -20 -42 -101
+-42 -128 0 -14 -7 -28 -15 -32 -8 -3 -15 -12 -15 -20 0 -10 -17 -16 -57 -21
+-92 -11 -91 -9 -96 -73 -3 -31 -8 -69 -12 -84 -6 -24 -3 -28 30 -42 22 -9 67
+-16 106 -16 l69 0 0 -78 c0 -44 3 -120 7 -171 l6 -92 -44 3 -44 3 -7 55 c-4
+30 -11 68 -17 83 -6 16 -11 38 -11 51 0 20 -8 23 -75 35 -42 8 -78 12 -80 9
+-8 -8 -9 -505 -1 -630 l9 -128 -35 0 -35 0 -7 61 c-3 34 -6 84 -6 110 0 36 -4
+49 -14 49 -18 0 -96 -51 -96 -62 0 -4 -10 -8 -22 -8 -13 0 -39 -5 -59 -10
+l-36 -10 -12 -113 c-7 -61 -11 -134 -9 -162 l3 -49 55 -16 54 -16 13 -84 c7
+-47 12 -92 13 -101 0 -16 -29 -32 -83 -43 -22 -5 -26 -11 -23 -29 3 -12 10
+-67 16 -122 7 -55 14 -110 16 -122 5 -26 34 -44 84 -53 32 -5 36 -9 41 -45 20
+-120 31 -160 60 -220 l32 -67 113 4 c62 2 116 7 121 11 4 5 7 109 6 232 l-3
+223 23 6 c12 3 35 6 51 6 36 0 109 48 102 67 -3 7 -8 34 -12 60 -5 42 -3 51
+18 71 17 15 43 25 83 30 57 7 59 8 68 42 5 19 12 67 17 105 5 39 11 78 15 88
+8 20 41 22 112 7 26 -6 100 -15 163 -20 63 -5 131 -12 150 -15 19 -3 50 -8 68
+-11 l34 -5 -7 -84 c-7 -77 -6 -84 13 -94 11 -6 37 -11 56 -11 36 0 36 0 36
+-44 0 -24 -3 -58 -6 -75 l-7 -32 -86 3 -86 3 -7 61 c-3 34 -13 77 -22 97 -13
+32 -18 36 -43 32 -15 -3 -72 -6 -126 -8 -53 -2 -100 -7 -104 -11 -5 -4 -8 -31
+-9 -59 0 -29 -1 -100 -2 -159 l-2 -108 -55 0 c-66 0 -70 -6 -78 -110 -4 -41
+-11 -115 -16 -165 -37 -345 -48 -550 -29 -562 7 -4 59 -8 116 -8 82 0 103 3
+107 15 2 8 7 60 9 115 8 184 19 313 27 327 6 9 36 14 96 15 48 1 92 3 97 3 5
+0 6 39 2 89 -11 146 1 162 99 139 l55 -13 -1 -50 c0 -27 -4 -72 -9 -100 -5
+-30 -4 -54 1 -60 6 -5 47 -15 92 -21 96 -14 184 -29 247 -44 98 -24 100 -24
+100 -1 0 11 5 21 10 21 6 0 10 14 10 31 l0 32 63 -5 c57 -5 110 -26 157 -63 8
+-7 25 -15 36 -17 20 -5 22 0 29 65 9 91 21 105 83 88 26 -7 54 -19 63 -27 8
+-8 20 -14 26 -14 6 0 17 -42 25 -92 l14 -93 44 -6 c25 -4 87 -12 139 -20 l93
+-14 -3 -110 -4 -110 39 -19 c22 -11 67 -22 100 -25 l61 -6 -1 -35 c-1 -19 -5
+-74 -9 -122 l-8 -87 -48 -11 c-27 -7 -49 -16 -49 -20 0 -5 -10 -10 -22 -12
+-22 -3 -23 -9 -31 -118 -4 -63 -12 -117 -18 -118 -22 -8 15 -32 49 -32 45 0
+162 -21 162 -30 0 -3 16 -4 37 -2 l36 5 -7 -74 c-3 -40 -8 -75 -11 -77 -2 -3
+-29 -6 -60 -8 -30 -2 -59 -5 -64 -8 -4 -3 -11 -45 -15 -93 -4 -49 -12 -103
+-17 -121 -17 -51 -5 -82 31 -82 16 0 31 -4 35 -9 3 -5 21 -7 40 -4 l35 6 0
+-77 c0 -74 -1 -76 -25 -76 -13 0 -56 -5 -95 -12 -58 -10 -71 -16 -74 -33 -2
+-11 -9 -49 -16 -85 -11 -58 -10 -65 6 -77 10 -7 41 -13 68 -13 52 -1 192 -26
+299 -53 32 -9 73 -13 91 -10 l33 5 7 -55 c4 -40 0 -81 -14 -143 -17 -70 -19
+-105 -14 -171 l7 -82 -27 -11 c-15 -5 -40 -10 -56 -10 l-30 0 7 186 6 185 -59
+-6 c-55 -5 -239 -13 -345 -14 l-46 -1 -6 -87 c-4 -49 -9 -107 -13 -130 l-7
+-43 57 0 c37 0 56 -4 56 -12 0 -9 3 -9 12 0 7 7 35 12 64 12 50 0 52 -1 58
+-31 15 -75 12 -79 -53 -79 -33 0 -63 -5 -66 -10 -4 -6 -9 -36 -12 -68 -3 -31
+-12 -65 -20 -74 -22 -25 -12 -52 20 -56 15 -2 27 -8 27 -13 0 -5 15 -9 33 -9
+18 0 56 -7 83 -15 45 -13 185 -22 381 -24 65 -1 72 -3 80 -23 4 -13 8 -102 8
+-198 l0 -175 60 -15 c33 -8 65 -18 72 -23 16 -10 7 -277 -13 -382 -9 -44 -14
+-100 -12 -125 3 -41 5 -45 36 -51 20 -4 35 -2 39 5 13 21 11 136 -4 147 -7 6
+-13 27 -13 45 0 30 3 34 28 35 25 2 25 2 3 6 l-24 5 4 191 4 192 -36 -3 c-23
+-2 -49 4 -73 19 -37 21 -37 21 -32 78 17 186 17 221 2 243 -9 12 -16 35 -16
+50 0 15 -4 29 -8 32 -4 2 -71 7 -147 11 -196 8 -363 23 -407 35 -40 12 -45 24
+-32 87 6 30 7 30 74 30 37 0 72 3 77 6 9 6 -30 224 -42 236 -3 2 -22 -1 -42
+-8 -52 -17 -153 -11 -166 10 -6 9 -7 39 -3 71 l7 56 177 4 c97 2 180 2 184 -1
+4 -4 3 -91 -2 -196 -4 -104 -5 -194 0 -198 4 -5 20 3 35 17 15 14 44 28 64 32
+57 9 91 25 92 43 0 9 0 57 -1 108 -1 50 4 120 10 155 7 35 15 108 19 163 l6
+100 -50 1 c-46 1 -103 10 -215 32 -25 5 -79 15 -120 21 -127 21 -120 17 -120
+56 0 31 3 35 25 35 14 0 25 4 25 9 0 5 34 12 75 16 41 4 77 11 80 15 3 5 0 61
+-7 124 l-12 116 -37 0 c-49 0 -89 18 -89 41 0 10 5 52 11 93 l11 75 74 6 74 7
+0 104 c0 151 3 147 -143 164 l-122 15 1 35 c3 78 17 142 33 147 9 2 23 8 32
+13 9 5 32 12 51 15 l35 7 7 113 c4 62 11 126 15 142 5 17 7 41 4 55 -4 22 -12
+26 -51 31 -64 8 -131 23 -139 31 -4 4 -7 56 -7 116 -1 130 7 123 -149 144 -60
+8 -114 20 -122 26 -7 6 -16 32 -19 58 -14 99 -22 111 -93 143 -36 16 -72 29
+-80 29 -8 0 -28 8 -44 17 -40 24 -53 8 -59 -70 -6 -77 -13 -79 -120 -38 -121
+47 -160 41 -160 -24 0 -12 -6 -28 -14 -34 -15 -13 -35 -11 -254 25 l-113 19 2
+102 c1 57 0 106 -3 109 -4 3 -57 17 -118 31 -103 23 -114 24 -128 9 -14 -13
+-14 -21 -4 -49 7 -18 12 -70 12 -115 l0 -82 -75 0 c-41 0 -75 -4 -75 -9 0 -5
+-10 -11 -22 -13 -22 -3 -24 -9 -35 -158 -7 -85 -13 -185 -13 -222 l0 -68 -69
+0 -69 0 -7 73 c-4 39 -2 117 4 172 7 55 18 162 26 239 26 249 22 233 64 239
+20 3 49 10 65 16 l29 12 -7 153 -7 153 105 2 c120 1 109 12 126 -126 6 -42 12
+-78 14 -81 3 -2 22 2 43 9 21 7 75 13 120 13 l83 1 4 30 c11 67 13 203 4 218
+-6 11 -22 17 -48 17 l-40 0 0 73 c0 113 0 112 -88 126 -143 23 -207 32 -292
+41 -47 4 -113 13 -148 19 -92 17 -98 12 -106 -103 -9 -132 -15 -156 -37 -156
+-26 0 -130 -48 -156 -73 -27 -24 -28 -29 -7 -72 9 -19 14 -41 12 -51 -3 -18
+-73 -44 -120 -44 -16 0 -28 -4 -28 -10 0 -5 -6 -10 -13 -10 -29 0 -36 -21 -20
+-64 10 -28 16 -92 19 -208 l3 -168 -70 0 c-71 0 -109 11 -109 32 0 6 -8 16
+-17 23 -12 9 -18 27 -18 59 0 27 -5 46 -11 46 -12 0 -24 54 -24 113 0 20 5 37
+11 37 5 0 8 4 5 9 -3 5 -25 7 -48 4 -62 -7 -80 11 -94 93 -7 38 -13 85 -13
+105 -1 40 -8 35 89 55 35 7 36 16 13 75 -9 24 -19 80 -22 123 -4 56 -10 81
+-21 86 -8 4 -36 17 -62 30 -55 25 -55 24 -35 160 l13 84 34 9 c19 5 49 11 65
+14 l31 5 13 -79 c7 -43 14 -83 16 -88 1 -6 33 -10 76 -9 71 1 73 2 81 30 4 15
+3 66 -3 113 -13 109 -23 497 -15 556 6 38 11 45 29 45 12 0 27 -4 32 -8 16
+-11 45 -113 48 -167 l2 -50 65 -3 c35 -2 75 0 88 3 24 6 24 7 18 103 -9 143
+-10 154 -7 192 2 36 -11 112 -24 142 -8 21 -21 24 -102 33 -63 7 -63 7 -63 39
+0 33 0 33 70 46 63 12 71 16 76 39 3 14 17 57 32 96 25 65 29 70 62 76 19 3
+52 13 74 22 21 10 49 17 62 17 27 0 57 -39 76 -98 12 -41 13 -41 50 -36 24 4
+52 1 79 -10 35 -14 43 -15 53 -3 13 17 69 37 101 37 13 0 25 6 27 13 3 6 2 60
+-2 118 -5 83 -13 118 -33 163 -38 83 -36 102 11 110 20 3 67 6 103 6 65 0 68
+-1 123 -47 32 -27 75 -72 97 -100 26 -35 47 -53 62 -54 12 0 52 -8 89 -18 71
+-18 78 -16 78 29 0 9 23 46 50 80 28 34 50 65 50 69 0 3 -7 28 -15 55 -24 80
+-20 101 23 127 99 61 101 61 180 13 77 -45 86 -56 111 -131 29 -85 27 -95 -22
+-119 -45 -22 -65 -52 -74 -112 -3 -23 -15 -45 -31 -59 l-26 -22 21 -23 c11
+-13 24 -34 28 -48 4 -14 22 -57 40 -96 l32 -70 54 -12 c181 -39 188 -40 193
+-26 3 7 22 22 43 32 93 47 124 68 129 90 4 12 2 28 -3 35 -14 19 -32 86 -38
+147 -5 50 15 203 27 216 3 3 -3 44 -13 92 -10 47 -19 101 -19 118 0 33 -25 84
+-64 136 -12 14 -36 51 -55 82 -23 39 -42 58 -60 62 -14 3 -37 10 -51 14 -14 5
+-44 14 -67 20 -31 8 -52 23 -80 57 -21 25 -61 71 -90 102 -42 45 -54 54 -64
+44 -7 -7 -21 -13 -30 -13 -10 0 -24 -6 -31 -13 -7 -8 -31 -17 -53 -21 -69 -12
+-155 -48 -175 -73 -24 -31 -78 -40 -116 -19 -37 20 -84 62 -84 75 0 6 -11 27
+-25 47 -27 39 -33 84 -12 84 14 0 84 141 93 188 6 31 8 32 56 32 54 0 80 -10
+120 -48 19 -17 59 -33 139 -53 62 -15 116 -26 120 -23 4 2 10 23 14 45 4 23
+16 50 26 60 10 10 19 25 19 32 0 7 9 32 20 55 11 22 20 46 20 52 0 13 118 3
+137 -12 7 -6 37 -47 68 -92 60 -90 76 -102 148 -110 27 -3 53 -8 58 -12 15 -9
+10 -44 -16 -129 -14 -44 -25 -87 -25 -97 0 -9 -5 -18 -12 -20 -38 -13 41 -68
+97 -68 18 0 46 -3 63 -6 31 -6 31 -7 34 -78 l3 -71 48 -22 c38 -18 47 -28 47
+-48 0 -29 -34 -161 -52 -199 -13 -30 -8 -38 43 -65 l34 -19 -4 -87 c-4 -107
+-21 -155 -55 -155 -20 0 -26 -10 -45 -66 l-21 -65 25 -33 c33 -43 41 -86 23
+-127 -17 -40 -38 -121 -38 -148 0 -16 11 -22 58 -31 31 -6 83 -18 115 -26 73
+-18 77 -17 77 1 0 8 14 40 31 70 27 48 35 55 61 55 16 0 43 9 59 21 27 19 29
+25 29 86 0 56 5 73 30 115 44 71 47 98 16 127 -23 21 -26 33 -26 86 0 34 8 95
+19 136 10 41 22 100 25 132 l7 57 -30 6 -31 7 0 71 c0 39 7 105 16 146 11 51
+14 104 11 164 -5 93 -11 106 -55 106 -42 0 -62 18 -62 54 0 33 1 34 56 41 48
+6 58 11 75 38 34 57 25 133 -27 217 -12 19 -25 53 -28 75 -15 90 -28 95 -86
+35 -21 -22 -47 -40 -58 -40 -11 0 -22 -7 -26 -15 -6 -16 -71 -21 -80 -6 -3 4
+-28 11 -56 15 -57 8 -65 17 -75 91 -4 28 -15 69 -26 93 -17 40 -20 42 -61 42
+-40 0 -46 4 -90 59 -27 32 -48 64 -48 70 0 7 -26 11 -73 11 -80 0 -107 15
+-107 59 0 22 3 22 80 19 44 -2 80 0 80 3 0 10 97 20 125 13 14 -3 25 -12 25
+-19 0 -27 36 -43 105 -48 39 -2 80 -7 92 -11 22 -8 33 5 65 77 14 31 27 33 85
+11 48 -19 49 -20 58 -137 3 -43 8 -84 11 -91 5 -13 144 -56 183 -56 22 0 26
+-9 35 -95 7 -56 15 -66 71 -84 101 -32 95 -25 95 -128 l0 -93 -52 0 c-78 -1
+-87 -11 -85 -103 1 -42 4 -72 5 -67 6 16 49 11 56 -6 3 -9 6 -28 6 -44 0 -27
+-2 -29 -57 -35 -75 -8 -89 -16 -85 -51 1 -16 6 -74 11 -130 10 -112 16 -141
+39 -167 8 -9 19 -36 23 -60 4 -23 16 -78 26 -122 21 -96 20 -193 -3 -337 -18
+-112 -19 -109 21 -178 10 -16 15 -54 15 -111 l0 -87 -42 -5 c-109 -13 -133
+-29 -116 -78 6 -16 8 -43 6 -60 -3 -20 0 -33 9 -36 17 -7 16 -57 -2 -108 -8
+-22 -15 -48 -15 -57 0 -10 -7 -18 -15 -18 -8 0 -15 -4 -15 -9 0 -4 -11 -25
+-26 -46 -39 -59 -31 -77 43 -90 35 -6 71 -19 80 -27 10 -9 28 -19 41 -22 20
+-7 22 -4 22 29 0 20 6 43 14 50 11 11 13 34 9 98 l-6 84 92 7 c75 6 94 11 104
+27 14 23 54 25 85 3 17 -12 22 -25 22 -60 l0 -44 -49 0 c-28 0 -53 -4 -56 -10
+-3 -5 -14 -10 -23 -10 -10 0 -25 -8 -34 -17 -9 -10 -24 -24 -32 -31 -23 -18
+-20 -28 14 -54 27 -19 30 -28 30 -74 0 -33 5 -56 14 -63 9 -8 66 -14 150 -16
+97 -3 145 -9 166 -20 36 -19 50 -13 50 21 0 26 29 176 35 183 2 1 27 0 56 -4
+l52 -7 -8 -52 c-4 -28 -8 -71 -9 -95 l-1 -45 65 -12 c36 -7 79 -13 96 -13 27
+-1 32 -5 38 -32 3 -17 6 -59 6 -93 0 -33 4 -66 8 -72 4 -6 48 -16 97 -23 50
+-8 99 -18 110 -24 25 -14 77 -10 87 6 4 7 10 38 14 71 l7 58 36 -6 c20 -3 41
+-6 47 -6 6 0 16 -12 22 -27 15 -42 44 -216 40 -244 -3 -21 -8 -24 -38 -22 -78
+6 -107 5 -150 -2 -25 -4 -50 -12 -56 -17 -37 -29 -264 -58 -333 -43 -24 5 -31
+12 -31 31 0 13 -4 24 -9 24 -5 0 -12 16 -15 35 -7 35 -7 35 -49 29 -138 -19
+-181 -34 -201 -72 -12 -23 -28 -33 -82 -49 l-68 -20 -13 -64 c-7 -35 -17 -74
+-23 -87 -16 -35 -12 -72 8 -78 86 -29 102 -40 112 -74 5 -19 10 -61 10 -92 0
+-57 9 -73 89 -160 4 -4 43 -17 86 -29 107 -28 247 -27 276 2 10 10 19 24 19
+29 0 11 -79 16 -173 12 -33 -2 -64 1 -70 6 -7 6 -30 13 -53 17 -30 4 -51 17
+-78 45 -34 36 -38 47 -46 117 -16 135 -19 143 -70 162 -45 17 -45 17 -43 64 2
+55 18 73 99 107 30 13 57 33 65 46 15 29 39 36 105 32 l49 -3 13 -55 c14 -56
+28 -74 47 -62 5 4 53 10 105 14 126 9 237 24 280 37 19 7 80 16 135 21 133 13
+163 19 169 36 8 21 -49 359 -64 377 -4 4 -40 16 -81 26 -41 10 -80 20 -88 22
+-17 5 -39 -52 -40 -103 -1 -45 -7 -46 -133 -26 l-78 12 -1 76 c-2 104 -10 136
+-34 133 -11 -2 -53 3 -94 9 l-73 12 6 41 c3 22 9 95 13 163 l6 122 52 0 c60 0
+70 -8 80 -67 11 -66 20 -73 93 -66 41 4 62 10 62 19 0 8 20 15 58 19 98 11 97
+10 109 62 12 51 1 156 -18 179 -6 7 -28 15 -50 19 -21 4 -39 12 -39 18 0 7 8
+43 17 81 12 46 25 73 39 83 12 7 58 16 102 20 l81 6 6 41 c4 23 5 79 3 125
+l-3 84 -67 21 c-38 11 -68 25 -68 32 0 34 32 157 43 169 8 7 39 16 70 20 65 8
+65 8 69 116 3 77 -4 89 -63 96 -44 6 -44 7 -25 98 l13 60 94 -3 c52 -2 109 -8
+127 -13 23 -8 37 -8 44 -1 22 22 72 236 83 352 9 100 30 193 66 285 33 88 37
+123 12 131 -10 3 -25 10 -33 15 -8 5 -35 18 -58 29 l-44 21 7 82 7 82 -71 23
+c-39 13 -73 27 -76 32 -13 21 -47 8 -85 -30 -22 -22 -40 -47 -40 -56 0 -9 23
+-44 51 -77 50 -60 51 -63 45 -112 -3 -27 -6 -60 -6 -72 0 -36 -35 -28 -79 16
+-22 22 -50 41 -63 43 -21 3 -23 9 -28 80 -3 42 -8 80 -13 84 -4 4 -45 17 -91
+28 -66 17 -101 20 -165 16 -93 -7 -110 -17 -93 -55 6 -14 15 -61 18 -105 6
+-73 10 -83 36 -105 16 -14 35 -25 42 -25 13 0 36 -95 36 -148 0 -23 -5 -32
+-16 -32 -9 0 -34 -16 -57 -35 -22 -19 -44 -35 -49 -35 -15 0 -8 -53 9 -72 14
+-16 15 -25 6 -61 -13 -47 -10 -57 18 -57 10 0 19 -4 19 -10 0 -5 11 -10 25
+-10 20 0 25 -5 25 -27 0 -30 -57 -153 -71 -153 -5 0 -14 -11 -21 -25 -13 -29
+3 -55 33 -55 10 0 37 -9 59 -21 43 -23 48 -39 27 -95 -15 -39 -90 -122 -121
+-134 -22 -8 -24 -16 -31 -129 l-7 -121 -29 0 c-16 0 -29 4 -29 9 0 6 -16 7
+-36 4 -36 -6 -114 14 -114 29 0 4 -11 8 -24 8 -13 0 -26 5 -28 10 -2 6 -35 11
+-74 11 -62 1 -71 3 -80 22 -5 12 -18 23 -29 25 -19 3 -55 64 -55 94 0 6 -5 26
+-11 43 -18 48 -5 85 29 85 15 0 32 4 37 8 6 5 28 14 51 20 49 14 210 -2 235
+-24 14 -12 20 -9 53 23 21 21 45 50 54 66 9 15 20 27 24 27 13 0 9 73 -7 127
+-21 71 -46 99 -95 107 l-40 6 0 83 c0 45 -3 98 -6 118 l-6 36 48 9 c46 9 49
+11 62 54 7 25 16 87 19 138 6 87 5 94 -17 117 -23 25 -23 27 -12 114 15 108
+11 121 -34 121 -19 0 -34 4 -34 9 0 5 -12 11 -27 13 -19 2 -29 10 -31 23 -2
+11 -8 30 -14 42 -7 15 -7 48 1 115 12 101 0 210 -25 235 -7 7 -28 16 -46 20
+-42 7 -68 30 -68 58 0 11 -7 30 -15 41 -8 10 -15 38 -15 62 l0 42 45 0 c44 0
+45 0 45 34 0 18 7 39 15 46 25 21 135 25 178 6 l39 -16 -7 -77 c-4 -43 -8 -82
+-9 -88 0 -6 29 -11 67 -13 62 -3 69 -5 77 -28 6 -14 10 -38 10 -53 0 -45 18
+-53 84 -36 86 22 105 20 147 -21 31 -31 40 -34 57 -25 11 6 50 11 86 11 l65 0
+21 46 c11 26 20 61 20 79 l0 33 119 7 c138 9 128 0 160 136 19 80 20 90 6 135
+-23 76 -19 135 11 180 26 38 26 40 15 119 -6 44 -11 95 -11 113 0 17 -1 32 -2
+33 -2 1 -62 3 -134 5 -94 3 -135 1 -146 -9 -9 -6 -18 -35 -22 -62 -5 -44 -3
+-53 19 -77 26 -29 35 -91 14 -104 -15 -9 -69 -124 -69 -146 0 -13 -8 -18 -30
+-18 l-30 0 2 78 c1 58 -5 100 -25 172 -15 51 -31 98 -36 103 -6 6 -23 5 -43
+-2 -18 -6 -82 -12 -142 -14 -88 -2 -112 -6 -120 -19 -8 -13 -6 -22 7 -36 9
+-10 17 -29 17 -41 0 -21 -3 -23 -32 -17 -18 4 -49 10 -70 13 -32 4 -37 9 -43
+41 -4 21 -10 42 -15 47 -5 6 -10 24 -12 40 -3 28 -6 30 -58 37 -109 13 -151
+21 -156 29 -9 15 -42 10 -49 -8 -4 -10 -8 -42 -9 -70 -2 -29 -5 -55 -8 -58 -3
+-3 -25 -7 -49 -8 l-43 -2 -13 80 c-7 44 -15 94 -18 111 -5 29 -8 31 -73 42
+-37 7 -91 14 -119 17 -29 3 -75 7 -102 10 -45 5 -50 3 -57 -17z m251 -68 c3
+-5 15 -10 26 -10 25 0 35 -25 50 -135 l12 -91 66 0 c36 -1 72 -3 79 -5 16 -5
+42 62 42 110 0 34 0 34 38 26 20 -4 62 -10 92 -14 55 -6 55 -6 64 -46 5 -22
+14 -58 21 -80 l12 -40 69 -7 c38 -4 88 -14 111 -22 50 -18 54 -15 62 63 l6 56
+45 6 c25 3 63 9 86 14 40 7 40 7 51 -32 29 -97 35 -138 32 -213 l-4 -82 40
+-14 c72 -27 92 -32 102 -25 5 3 15 34 22 68 13 66 53 149 83 171 20 14 24 52
+8 68 -6 6 -13 33 -17 61 l-5 50 77 8 c42 4 80 3 84 -2 8 -9 31 -105 31 -129 0
+-8 -8 -14 -19 -14 -43 0 -46 -26 -25 -242 4 -40 1 -94 -6 -132 -11 -57 -15
+-66 -34 -66 -12 0 -27 5 -32 10 -6 6 -43 14 -82 17 -100 8 -122 -7 -122 -82 0
+-69 -25 -125 -56 -125 -13 0 -26 5 -29 10 -3 6 -22 10 -40 10 -29 0 -39 6 -57
+34 -28 42 -66 53 -90 26 -9 -12 -29 -20 -47 -20 -28 0 -31 3 -31 30 0 23 -5
+30 -19 30 -10 0 -21 9 -24 20 -4 16 -14 20 -49 20 -55 0 -71 23 -73 103 -2 65
+-13 79 -80 99 -22 7 -42 15 -45 19 -3 3 -15 11 -26 17 -18 9 -25 8 -39 -8 -13
+-14 -31 -20 -60 -20 -51 0 -92 -29 -97 -68 -2 -18 -10 -28 -23 -30 -11 -2 -31
+-21 -45 -43 -17 -27 -31 -39 -47 -39 -22 0 -23 3 -23 85 0 69 -3 85 -15 85 -8
+0 -23 4 -33 10 -28 16 -244 90 -377 129 -55 16 -126 37 -158 47 -31 9 -60 15
+-62 12 -3 -3 -9 -25 -14 -49 -11 -54 -32 -110 -48 -126 -14 -15 -45 -17 -58
+-4 -6 5 -25 11 -44 13 -54 5 -58 21 -38 161 25 171 22 164 70 172 60 11 328
+11 423 2 l81 -9 8 86 7 86 93 0 c52 0 97 -4 100 -10z m-1648 -770 c14 -11 35
+-20 45 -20 22 0 22 -12 -2 -122 -15 -69 -6 -83 63 -93 41 -6 47 -10 47 -32 0
+-24 -1 -25 -82 -22 -94 2 -197 -9 -215 -24 -7 -5 -13 -23 -13 -39 0 -34 -28
+-126 -41 -134 -5 -3 -9 -14 -9 -25 0 -31 -22 -33 -120 -10 -51 12 -113 21
+-140 21 -27 0 -61 5 -76 12 -25 12 -26 15 -20 70 3 32 17 98 30 146 14 48 26
+98 28 110 2 18 14 28 43 38 22 7 47 14 56 14 9 0 22 7 29 15 6 7 33 17 58 21
+26 4 64 13 86 20 21 8 51 14 67 14 17 0 40 12 61 30 38 35 70 38 105 10z
+m1783 -25 c0 -20 -5 -25 -25 -25 -20 0 -25 5 -25 25 0 20 5 25 25 25 20 0 25
+-5 25 -25z m-86 -52 c3 -38 9 -83 12 -100 6 -33 6 -33 -35 -33 -41 0 -41 0
+-41 39 0 21 3 66 6 100 6 54 9 61 29 61 20 0 23 -6 29 -67z m-128 40 c11 -4
+14 -28 13 -97 -2 -132 -3 -130 87 -142 76 -9 76 -9 86 16 6 14 8 64 5 113 l-6
+87 25 0 c20 0 26 -7 36 -44 11 -41 15 -45 50 -51 51 -9 78 -44 78 -101 0 -49
+-12 -54 -67 -33 -19 7 -29 7 -31 0 -2 -6 -10 -11 -18 -11 -18 0 -17 -18 1 -50
+8 -14 15 -38 15 -55 0 -40 8 -49 55 -67 41 -16 45 -22 66 -106 l10 -43 44 7
+c42 6 44 5 51 -21 4 -15 2 -58 -5 -95 -15 -91 -15 -89 14 -100 24 -9 25 -14
+25 -82 0 -111 -2 -114 -67 -121 -30 -3 -57 -8 -60 -10 -5 -6 -5 -11 3 -185 8
+-161 13 -173 85 -192 64 -17 88 -101 48 -166 -15 -25 -28 -34 -47 -34 -30 0
+-92 15 -136 33 l-28 12 6 90 c4 50 9 106 12 126 5 31 2 40 -21 62 l-28 25 9
+150 9 150 -72 5 c-83 6 -113 19 -113 50 0 12 -5 38 -10 58 -10 36 -11 37 -72
+41 -92 7 -98 18 -98 183 l0 133 -50 36 c-28 20 -53 36 -56 36 -13 0 -33 35
+-34 58 0 24 34 154 46 173 3 6 10 44 15 85 4 41 11 79 15 85 6 10 76 5 110 -8z
+m-1306 -243 c0 -32 -6 -34 -59 -24 -24 5 -31 12 -31 30 0 22 4 24 45 24 43 0
+45 -1 45 -30z m1690 -135 c0 -20 -5 -25 -25 -25 -20 0 -25 5 -25 25 0 20 5 25
+25 25 20 0 25 -5 25 -25z m894 -140 c36 -15 37 -17 34 -63 -3 -42 -6 -47 -28
+-50 -21 -2 -29 4 -43 33 -9 19 -21 35 -27 35 -5 0 -10 14 -10 30 0 35 17 39
+74 15z m-369 -72 l50 -8 6 -55 c9 -84 16 -97 65 -122 44 -21 46 -24 40 -57 -4
+-24 -1 -40 10 -52 10 -11 14 -32 12 -60 l-3 -44 -60 0 c-33 0 -66 -4 -72 -8
+-18 -11 -16 -52 3 -88 12 -25 14 -44 7 -100 -11 -79 -8 -84 52 -92 178 -24
+226 -29 241 -23 14 5 16 15 10 65 -4 33 -2 98 4 145 12 96 5 122 -32 128 -19
+2 -24 10 -26 46 -2 24 3 67 11 95 9 29 19 70 24 92 6 31 13 41 31 43 12 2 29
+-4 38 -12 8 -9 23 -16 32 -16 9 0 32 -9 50 -20 41 -25 41 -49 2 -184 -16 -55
+-31 -119 -34 -141 -3 -22 -11 -80 -17 -129 -6 -50 -18 -105 -25 -123 -8 -18
+-14 -48 -14 -68 0 -28 -4 -35 -20 -35 -11 0 -29 9 -40 20 -13 13 -34 20 -57
+20 -21 1 -60 2 -87 4 -81 6 -93 -2 -99 -76 -3 -35 -13 -88 -22 -118 -31 -98
+-29 -104 38 -114 55 -8 57 -9 57 -40 0 -51 -13 -61 -77 -61 l-57 0 -17 -100
+c-10 -55 -22 -120 -28 -145 -6 -26 -6 -49 -1 -55 5 -6 38 -19 74 -29 l66 -19
+0 -69 0 -68 -60 0 c-83 0 -140 -19 -140 -46 0 -11 -9 -47 -19 -80 -11 -32 -25
+-85 -32 -117 -14 -64 -8 -77 38 -77 12 0 33 -4 47 -10 24 -9 26 -14 26 -70 l0
+-60 -34 0 c-19 0 -36 -5 -38 -10 -2 -6 -34 -11 -72 -13 l-70 -2 -9 35 c-5 19
+-10 52 -10 73 l-1 38 -45 -5 c-26 -3 -76 -8 -114 -12 -37 -3 -70 -10 -73 -15
+-11 -19 -63 -9 -89 16 -20 21 -25 36 -25 75 l0 50 34 0 c46 0 66 29 66 95 0
+28 7 78 15 110 23 86 16 105 -40 105 -24 0 -47 5 -50 10 -3 6 -43 10 -88 10
+-111 1 -117 6 -117 105 l0 78 38 -6 c63 -11 113 -23 207 -52 115 -35 306 -77
+322 -71 9 4 13 27 13 72 0 37 6 83 12 102 11 29 10 35 -5 47 -18 13 -24 55 -7
+55 6 0 10 8 10 19 0 10 26 42 58 72 55 51 60 58 72 122 12 65 11 69 -11 102
+-13 19 -34 37 -46 40 -19 4 -23 12 -23 44 0 21 6 44 14 50 7 6 21 43 30 81 20
+80 12 110 -29 110 -20 0 -25 5 -25 28 0 15 -7 36 -15 46 -25 34 -18 62 21 85
+19 12 41 21 48 21 31 0 30 124 -1 221 -9 28 -26 55 -43 67 -20 15 -31 35 -39
+72 -18 85 -19 83 52 76 34 -3 85 -9 112 -13z m-910 -253 c3 -5 24 -10 46 -10
+l39 0 0 -45 0 -45 -49 0 c-27 0 -63 3 -80 6 -30 6 -31 9 -31 55 l0 49 34 0
+c19 0 38 -4 41 -10z m35 -158 c48 -6 57 -11 70 -37 8 -16 23 -41 33 -55 23
+-33 22 -92 -2 -107 -10 -6 -29 -32 -41 -57 -17 -36 -27 -46 -46 -46 -23 0 -24
+3 -24 64 0 80 -6 96 -35 96 -13 0 -26 4 -29 9 -3 5 -26 12 -51 15 -24 4 -47
+12 -51 17 -3 5 -3 32 1 59 l7 50 56 -1 c32 -1 82 -4 112 -7z m228 -16 c2 -10
+1 -38 -3 -62 -5 -37 -10 -44 -28 -44 -28 0 -57 49 -57 96 0 35 0 35 42 32 32
+-2 44 -8 46 -22z m945 -46 c-1 -25 -2 -72 -3 -104 l-1 -59 -86 7 c-48 3 -88 8
+-90 9 -1 2 1 37 5 78 l7 74 53 -2 c44 -2 52 0 52 16 0 25 10 32 40 29 23 -3
+25 -7 23 -48z m-1227 -141 c3 -6 3 -49 -1 -95 -6 -80 -8 -84 -30 -84 -13 0
+-27 -4 -30 -10 -3 -5 -19 -10 -36 -10 -28 0 -29 -2 -29 -45 l0 -45 -54 0 c-31
+0 -58 5 -63 13 -13 15 -24 199 -14 216 4 6 25 14 47 17 75 10 84 14 84 34 0
+18 7 20 59 20 33 0 63 -5 67 -11z m266 -41 c2 -22 10 -36 25 -42 19 -9 21 -17
+20 -88 0 -44 -4 -81 -9 -84 -5 -3 -37 -2 -72 1 l-64 7 -7 42 c-4 22 -8 63 -9
+91 -1 43 2 51 23 61 13 7 28 20 33 28 5 9 20 16 33 16 19 0 24 -6 27 -32z
+m-172 -108 c6 -10 13 -47 17 -80 8 -76 20 -90 72 -83 22 3 56 2 75 -1 29 -6
+36 -11 36 -31 0 -18 -7 -25 -30 -30 -16 -4 -32 -11 -35 -16 -4 -5 -14 -9 -23
+-9 -9 0 -47 -12 -84 -27 -75 -31 -88 -56 -45 -90 21 -17 29 -41 53 -179 l6
+-31 -78 -6 c-101 -8 -116 3 -114 83 3 114 4 110 -39 110 l-38 0 -6 72 c-4 40
+-11 74 -17 76 -5 2 -10 15 -10 28 0 22 4 24 49 24 l50 0 3 47 c3 47 3 47 51
+61 l47 13 0 45 c0 40 2 44 25 44 14 0 29 -8 35 -20z m-195 -532 c-3 -46 -2
+-89 3 -97 7 -9 38 -14 108 -15 79 -1 99 -4 101 -16 1 -8 5 -59 8 -112 l7 -97
+91 -5 c51 -3 116 -8 146 -12 l54 -6 -7 -72 c-10 -114 -12 -119 -57 -113 -24 3
+-42 0 -49 -8 -5 -6 -11 -54 -13 -106 -2 -88 -1 -94 20 -104 13 -7 31 -19 41
+-28 10 -10 31 -17 45 -17 24 0 27 -4 27 -33 0 -53 -20 -87 -53 -87 -23 0 -31
+-7 -43 -37 -8 -21 -22 -52 -30 -70 -8 -17 -14 -43 -14 -57 l0 -26 -140 0 -139
+0 -16 30 c-8 16 -15 43 -15 59 0 26 6 33 38 46 22 10 50 14 68 10 33 -6 44 5
+44 46 0 10 5 19 10 19 6 0 10 13 10 29 0 21 6 30 21 34 36 10 20 46 -33 74
+l-48 25 0 77 0 77 -67 17 c-109 28 -108 28 -107 -18 0 -22 4 -70 9 -107 l8
+-68 -66 0 c-36 0 -69 5 -72 10 -3 6 -17 10 -31 10 -16 0 -24 6 -24 18 0 9 -3
+33 -6 52 -7 40 20 80 53 80 37 0 62 41 71 116 12 96 4 152 -25 191 l-25 33 15
+87 c9 49 19 125 23 171 l7 82 29 0 30 0 -7 -82z m135 49 c0 -56 -10 -78 -35
+-78 -18 0 -24 7 -29 38 -11 68 -9 72 29 72 33 0 35 -2 35 -32z m-296 -240 c3
+-13 6 -33 6 -45 0 -21 -5 -23 -45 -23 -41 0 -45 2 -45 25 0 14 4 25 9 25 5 0
+11 9 14 20 7 29 53 27 61 -2z"/>
+<path d="M8080 14906 c0 -9 7 -16 16 -16 9 0 14 5 12 12 -6 18 -28 21 -28 4z"/>
+<path d="M3385 15090 c3 -5 10 -10 16 -10 5 0 9 5 9 10 0 6 -7 10 -16 10 -8 0
+-12 -4 -9 -10z"/>
+</g>
+</svg></script>
+
+<div id="busy">trabajando…</div>
+
+<div id="stage">
+  <div id="canvaswrap">
+    <canvas id="colorCanvas"></canvas>
+    <canvas id="glowCanvas"></canvas>
+    <canvas id="lineCanvas"></canvas>
+    <canvas id="brushCanvas"></canvas>
+  </div>
+</div>
+<div id="brush-panel">
+  <div id="brush-tab">🔦 resaltar líneas</div>
+  <div id="brush-controls">
+    <div class="ec-row">
+      <label>radio del pincel <span class="val" id="bc-grosor-val">14px</span></label>
+      <input type="range" id="bc-grosor" min="2" max="70" value="14">
+    </div>
+    <div class="ec-row">
+      <label>intensidad del brillo <span class="val" id="bc-intensity-val">100%</span></label>
+      <input type="range" id="bc-intensity" min="40" max="200" value="100">
+    </div>
+    <div class="ec-row">
+      <label>tono calipso <span class="val" id="bc-hueteal-val">138°</span></label>
+      <input type="range" id="bc-hueteal" min="90" max="180" value="138">
+    </div>
+    <div class="ec-row">
+      <label>tono azul profundo <span class="val" id="bc-hueazul-val">210°</span></label>
+      <input type="range" id="bc-hueazul" min="80" max="300" value="210">
+    </div>
+    <div class="ec-row">
+      <label class="ec-check"><input type="checkbox" id="bc-audio" checked> reacciona al audio</label>
+    </div>
+    <div class="ec-row" style="display:flex; gap:8px;">
+      <button id="bc-mode-ignite" class="btn active" style="flex:1; padding:8px;">🔥 encender</button>
+      <button id="bc-mode-erase" class="btn" style="flex:1; padding:8px;">🧼 borrar</button>
+    </div>
+    <div class="ec-row" style="margin-bottom:0;">
+      <button id="bc-clear" class="btn" style="width:100%; padding:8px;">🧹 apagar todo</button>
+    </div>
+  </div>
+</div>
+<div id="energy-panel">
+  <div id="energy-tab">⚡ energía viva</div>
+  <div id="energy-controls">
+    <div id="ec-live">canal: — · brillo —</div>
+    <div class="ec-row">
+      <label>intensidad <span class="val" id="ec-intensity-val">100%</span></label>
+      <input type="range" id="ec-intensity" min="40" max="200" value="100">
+    </div>
+    <div class="ec-row">
+      <label>tono calipso <span class="val" id="ec-hueteal-val">138°</span></label>
+      <input type="range" id="ec-hueteal" min="90" max="180" value="138">
+    </div>
+    <div class="ec-row">
+      <label>tono azul profundo <span class="val" id="ec-hueazul-val">215°</span></label>
+      <input type="range" id="ec-hueazul" min="80" max="300" value="215">
+    </div>
+    <div class="ec-row">
+      <label>velocidad de deriva <span class="val" id="ec-speed-val">100%</span></label>
+      <input type="range" id="ec-speed" min="30" max="220" value="100">
+    </div>
+    <div class="ec-row">
+      <label>reposo en calipso <span class="val" id="ec-bias-val">1.8</span></label>
+      <input type="range" id="ec-bias" min="10" max="35" value="18">
+    </div>
+    <div class="ec-row">
+      <label class="ec-check"><input type="checkbox" id="ec-audio" checked> reacciona al audio</label>
+    </div>
+    <button id="ec-random">🎲 azar</button>
+  </div>
+</div>
+<div id="quickpalette"></div>
+<div id="brandmark">Chamalanquimyst Labs Studios</div>
+
+<div id="gallery-modal">
+  <div id="gallery-panel">
+    <div class="gm-header">
+      <span>galería GitHub</span>
+      <button id="gm-close" class="qp-close">×</button>
+    </div>
+    <div class="gm-form">
+      <input type="text" id="gm-owner" placeholder="usuario">
+      <input type="text" id="gm-repo" placeholder="repositorio">
+      <input type="text" id="gm-path" placeholder="carpeta (opcional)">
+      <button id="gm-fetch" class="btn load">buscar .svg</button>
+    </div>
+    <div id="gm-status"></div>
+    <div id="gm-grid"></div>
+  </div>
+</div>
+
+<header>
+  <div class="title">
+    <span class="eyebrow">Chamalanquimyst Labs — Wild Medicine</span>
+    <h1>pintar el mandala</h1>
+    <p id="regioncount">Tocá adentro de una forma para rellenarla. Las líneas quedan siempre negras. Rueda del mouse: zoom · arrastrar: mover.</p>
+  </div>
+  <div class="count">
+    <div id="dims">— × —</div>
+    <div class="zoomctl">
+      <button id="zoom-out">−</button>
+      <span id="zoom-label">100%</span>
+      <button id="zoom-in">+</button>
+      <button id="zoom-reset" title="restablecer">⤢</button>
+    </div>
+  </div>
+</header>
+
+<div id="palette-handle" class="open" title="mostrar / ocultar paleta">‹</div>
+<aside id="palette">
+  <div class="palette-group" id="recent-group" style="display:none;">
+    <span class="palette-label">recientes</span>
+    <div class="swatch-grid" id="recent-grid"></div>
+  </div>
+  <div class="palette-group">
+    <span class="palette-label">paleta</span>
+    <div class="swatch-grid" id="curated-grid"></div>
+    <input type="color" id="custom-color" title="color personalizado" value="#e8735a">
+  </div>
+</aside>
+
+<footer>
+  <div id="footer-handle">▾ menú ▾</div>
+  <div id="footer-buttons">
+  <button class="btn load" id="btn-radio">▶ radio tagua tagua</button>
+  <button class="btn load" id="btn-load">cargar SVG</button>
+  <input type="file" id="file-input" accept=".svg,.json,image/svg+xml,application/json">
+  <button class="btn load" id="btn-gallery">galería GitHub</button>
+  <select id="auto-mode" class="btn" style="cursor:pointer;">
+    <option value="kaleido">kaleidoscopio</option>
+    <option value="ondas">ondas concéntricas</option>
+    <option value="solar">resplandor solar</option>
+    <option value="organico">orgánico / nube</option>
+    <option value="vidriera">vidriera festiva</option>
+  </select>
+  <button class="btn" id="btn-kaleido">aplicar patrón</button>
+  <button class="btn energia" id="btn-pincel">🔦 resaltar líneas</button>
+  <button class="btn energia" id="btn-relleno-vivo">🌈 relleno vivo</button>
+  <button class="btn energia" id="btn-energia">⚡ energía viva</button>
+  <button class="btn" id="btn-undo">↶ deshacer</button>
+  <button class="btn" id="btn-clear">limpiar</button>
+  <button class="btn active" id="btn-negro">fondo negro</button>
+  <button class="btn" id="btn-paper">sobre papel</button>
+  <button class="btn" id="btn-contraluz">contraluz</button>
+  <button class="btn" id="btn-save-project">guardar proyecto</button>
+  <button class="btn" id="btn-download">descargar PNG</button>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  const stage = document.getElementById('stage');
+  const wrap = document.getElementById('canvaswrap');
+  const colorCanvas = document.getElementById('colorCanvas');
+  const lineCanvas = document.getElementById('lineCanvas');
+  const glowCanvas = document.getElementById('glowCanvas');
+  const brushCanvas = document.getElementById('brushCanvas');
+  const colorCtx = colorCanvas.getContext('2d');
+  const lineCtx = lineCanvas.getContext('2d');
+  const glowCtx = glowCanvas.getContext('2d');
+  const brushCtx = brushCanvas.getContext('2d');
+  const dimsLabel = document.getElementById('dims');
+  const regionText = document.getElementById('regioncount');
+  const busy = document.getElementById('busy');
+  const zoomLabel = document.getElementById('zoom-label');
+
+  const MAX_DIM = 900;
+  const clamp = (v,a,b)=> Math.max(a, Math.min(b,v));
+
+  let ORIGINAL_SVG = '';
+  let vb = {x:0,y:0,w:1000,h:1000};
+  let rw=0, rh=0;
+  let mask=null, rawAlpha=null;
+
+  let targetZoom=1, targetCX=0.5, targetCY=0.5;
+  let renderedZoom=1, renderedCX=0.5, renderedCY=0.5;
+  let ASPECT=1;
+
+  // the display box itself grows as you zoom in, so a closer view also means
+  // more screen real estate to work in, not just more detail in the same box
+  function updateWrapSize(){
+    const isMobile = window.innerWidth <= 900;
+    // on phones/tablets the palette strip + footer bar sit fixed at the bottom
+    // and the header sits at the top — reserve that space so the canvas never
+    // hides behind them. If the palette is tucked away, we reclaim its space.
+    const paletteReserve = (isMobile && typeof paletteOpen!=='undefined' && paletteOpen) ? 78 : 0;
+    const reservedH = isMobile ? (96 + paletteReserve) : 40;
+    const reservedW = isMobile ? 12 : 40;
+    const availW = window.innerWidth - reservedW;
+    const availH = window.innerHeight - reservedH;
+
+    // en reposo se ve la pieza completa, sin recortar ("contain"); a medida
+    // que zoom AVANZA, el marco crece de forma continua hasta cubrir toda la
+    // pantalla ("cover") hacia 1.6x — sin salto brusco, así no se siente
+    // "cortado" de golpe apenas tocás la rueda o pellizcás.
+    const containSize = Math.min(0.98*availW, 0.98*availH*ASPECT);
+    const coverSize = Math.max(availW, availH*ASPECT);
+    const tt = clamp((targetZoom-1)/0.6, 0, 1);
+    const size = containSize + (coverSize-containSize)*tt;
+    wrap.style.width = size+'px';
+  }
+
+  let fillOps = [];       // {fx,fy,color:[r,g,b]} in full-image fraction space
+  let actionBoundaries = []; // fillOps.length snapshots, one per undoable action
+
+  let currentColor = [232,115,90];
+  let recentColors = [];
+  let energiaViva = false;
+
+  function setBusy(on){ busy.classList.toggle('show', on); }
+
+  // ---------- parsing / building svg crop ----------
+  function parseViewBox(text){
+    const m = text.match(/viewBox=["']([^"']+)["']/);
+    if(!m) return {x:0,y:0,w:1000,h:1000};
+    const p = m[1].trim().split(/\s+/).map(Number);
+    return {x:p[0],y:p[1],w:p[2],h:p[3]};
+  }
+  function buildCroppedSvgText(text, crop){
+    return text.replace(/viewBox=["'][^"']+["']/, 'viewBox="'+crop.x+' '+crop.y+' '+crop.w+' '+crop.h+'"');
+  }
+  function currentCrop(){
+    const fw = 1/targetZoom, fh = 1/targetZoom;
+    targetCX = clamp(targetCX, fw/2, 1-fw/2);
+    targetCY = clamp(targetCY, fh/2, 1-fh/2);
+    const fracX0 = targetCX - fw/2, fracY0 = targetCY - fh/2;
+    return {
+      x: vb.x + fracX0*vb.w, y: vb.y + fracY0*vb.h,
+      w: fw*vb.w, h: fh*vb.h,
+      fracX0, fracY0, fracW: fw, fracH: fh
+    };
+  }
+
+  // ---------- rasterize an svg string into a given canvas ctx, return mask+rawAlpha ----------
+  function rasterize(svgText, targetCtx, w, h){
+    return new Promise((resolve, reject)=>{
+      const blob = new Blob([svgText], {type:'image/svg+xml'});
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = function(){
+        targetCtx.clearRect(0,0,w,h);
+        targetCtx.drawImage(img,0,0,w,h);
+        const raster = targetCtx.getImageData(0,0,w,h);
+        const m = new Uint8Array(w*h), a = new Uint8Array(w*h);
+        for(let i=0,p=0;i<w*h;i++,p+=4){ a[i]=raster.data[p+3]; m[i] = a[i]>40 ? 1:0; }
+        URL.revokeObjectURL(url);
+        resolve({mask:m, rawAlpha:a});
+      };
+      img.onerror = ()=>{ URL.revokeObjectURL(url); reject(new Error('bad svg')); };
+      img.src = url;
+    });
+  }
+
+  // ---------- flood fill (generic, works on any mask/rw/rh) ----------
+  function floodFillOn(m, w, h, sx, sy, targetVal){
+    const startIdx = sy*w+sx;
+    if(m[startIdx] !== targetVal) return null;
+    const seen = new Uint8Array(w*h);
+    const stack = [startIdx];
+    seen[startIdx]=1;
+    const pixels=[];
+    while(stack.length){
+      const idx = stack.pop();
+      pixels.push(idx);
+      const x = idx % w, y = (idx/w)|0;
+      if(x>0){ const n=idx-1; if(!seen[n] && m[n]===targetVal){seen[n]=1; stack.push(n);} }
+      if(x<w-1){ const n=idx+1; if(!seen[n] && m[n]===targetVal){seen[n]=1; stack.push(n);} }
+      if(y>0){ const n=idx-w; if(!seen[n] && m[n]===targetVal){seen[n]=1; stack.push(n);} }
+      if(y<h-1){ const n=idx+w; if(!seen[n] && m[n]===targetVal){seen[n]=1; stack.push(n);} }
+    }
+    return pixels;
+  }
+  function findNearestBg(m, w, h, x, y, maxR){
+    if(m[y*w+x]===0) return [x,y];
+    for(let r=1;r<=maxR;r++){
+      for(let dx=-r; dx<=r; dx++){
+        for(let dy=-r; dy<=r; dy++){
+          if(Math.max(Math.abs(dx),Math.abs(dy))!==r) continue;
+          const nx=x+dx, ny=y+dy;
+          if(nx<0||ny<0||nx>=w||ny>=h) continue;
+          if(m[ny*w+nx]===0) return [nx,ny];
+        }
+      }
+    }
+    return null;
+  }
+  function paintPixels(ctx, w, h, pixels, rgb){
+    const imgData = ctx.getImageData(0,0,w,h);
+    const d = imgData.data;
+    for(let k=0;k<pixels.length;k++){
+      const p = pixels[k]*4;
+      d[p]=rgb[0]; d[p+1]=rgb[1]; d[p+2]=rgb[2]; d[p+3]=255;
+    }
+    ctx.putImageData(imgData,0,0);
+  }
+
+  // ---------- energía viva ----------
+  // El trazado deja de ser tinta y pasa a ser un conducto: calipso profundo que
+  // late hacia el azul oscuro. La fluctuación nunca es un metrónomo — es una
+  // suma de senos en frecuencias no relacionadas (organicNoise), y si la radio
+  // Tagua Tagua está sonando, el espectro real de la música empuja el pulso.
+  const glowCtxRef = glowCtx;
+  function updateGlowCanvas(){
+    if(!mask) return;
+    glowCtxRef.clearRect(0,0,rw,rh);
+    if(!energiaViva) return;
+    glowCtxRef.drawImage(lineCanvas,0,0);
+  }
+
+  // suma de senos en frecuencias inconmensurables: respira, no marca compás
+  function organicNoise(t, seed){
+    return (
+      Math.sin(t*0.37+seed)*0.5 +
+      Math.sin(t*0.71+seed*1.37)*0.3 +
+      Math.sin(t*1.23+seed*2.11)*0.15 +
+      Math.sin(t*0.19+seed*0.53)*0.25
+    ) / 1.2; // ~[-1,1]
+  }
+
+  // --- análisis de espectro de la radio (si el stream permite CORS) ---
+  let audioCtx=null, radioAnalyser=null, radioFreq=null, radioSourceNode=null;
+  let micAnalyser=null, micFreq=null, usingMic=false, watchdogTimer=null;
+  function attachRadioAnalyser(audioEl){
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==='suspended') audioCtx.resume();
+      if(!radioSourceNode){
+        radioSourceNode = audioCtx.createMediaElementSource(audioEl);
+        radioAnalyser = audioCtx.createAnalyser();
+        radioAnalyser.fftSize = 256;
+        radioAnalyser.smoothingTimeConstant = 0.8;
+        radioFreq = new Uint8Array(radioAnalyser.frequencyBinCount);
+        radioSourceNode.connect(radioAnalyser);
+        radioAnalyser.connect(audioCtx.destination); // sin esto la radio se queda muda
+      }
+      // vigía: muchos streams de radio (Zeno.fm incluido) no mandan cabeceras
+      // CORS, así que el AnalyserNode queda "tapado" — reproduce sonido normal
+      // pero entrega ceros. Si a los 2.5s seguimos en silencio total, se
+      // asume tapado y se pasa solo al micrófono para igual reaccionar a lo
+      // que estás escuchando.
+      usingMic = false;
+      clearTimeout(watchdogTimer);
+      watchdogTimer = setTimeout(()=>{
+        radioAnalyser.getByteFrequencyData(radioFreq);
+        const silent = radioFreq.every(v=>v===0);
+        if(silent) enableMicFallback();
+      }, 2500);
+    }catch(err){
+      radioAnalyser = null;
+      console.warn('El espectro de la radio no está disponible, paso a micrófono:', err);
+      enableMicFallback();
+    }
+  }
+  async function enableMicFallback(){
+    if(usingMic) return;
+    try{
+      const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+      const micSource = audioCtx.createMediaStreamSource(stream);
+      micAnalyser = audioCtx.createAnalyser();
+      micAnalyser.fftSize = 256;
+      micAnalyser.smoothingTimeConstant = 0.8;
+      micFreq = new Uint8Array(micAnalyser.frequencyBinCount);
+      micSource.connect(micAnalyser); // no se conecta a destination: no hay eco
+      usingMic = true;
+      const btnRadioEl = document.getElementById('btn-radio');
+      if(btnRadioEl && !btnRadioEl.textContent.includes('🎙')) btnRadioEl.textContent += ' 🎙';
+    }catch(err){
+      // sin permiso de micrófono: la energía sigue viva, sólo que respirando
+      // sola en vez de seguir a la música
+      console.warn('Sin acceso al micrófono, la energía respira sola:', err);
+    }
+  }
+  // devuelve {graves, medios, agudos, total} en 0..1, o null si no hay audio
+  function readSpectrum(){
+    const analyser = usingMic ? micAnalyser : radioAnalyser;
+    const freq = usingMic ? micFreq : radioFreq;
+    if(!analyser || !freq) return null;
+    analyser.getByteFrequencyData(freq);
+    const n = freq.length;
+    let lo=0, mid=0, hi=0;
+    const a = Math.floor(n*0.12), b = Math.floor(n*0.45);
+    for(let i=0;i<a;i++) lo += freq[i];
+    for(let i=a;i<b;i++) mid += freq[i];
+    for(let i=b;i<n;i++) hi += freq[i];
+    lo/= (a*255)||1; mid/=((b-a)*255)||1; hi/=((n-b)*255)||1;
+    const total = (lo+mid+hi)/3;
+    if(total < 0.002) return null; // silencio real
+    return {lo, mid, hi, total};
+  }
+
+  // rangos del calipso profundo → azul oscuro vivo, todos ajustables desde el
+  // panel de configuración (pestaña arriba a la izquierda cuando está activo)
+  let energyCfg = {
+    intensity: 1,       // multiplicador general de brillo/saturación/halo
+    hueTeal: 138,        // tono de reposo (calipso profundo)
+    hueAzul: 202,        // tono de los picos (azul nocturno)
+    speed: 1,            // multiplicador de velocidad de la deriva orgánica
+    restBias: 1.8,        // qué tanto "vive" en el calipso vs sube al azul
+    audioReactive: true   // si escucha la radio/micrófono o sólo respira sola
+  };
+
+  let energyRAF = null;
+  const energyStart = performance.now();
+  let spectrumEMA = 0; // media móvil corta: contra esto medimos el "golpe" (beat)
+  const ecLive = document.getElementById('ec-live');
+
+  function energyFrame(now){
+    if(!energiaViva){ energyRAF = null; return; }
+    const t = (now - energyStart)/1000;
+    const sp = energyCfg.audioReactive ? readSpectrum() : null;
+    const I = energyCfg.intensity;
+
+    // deriva orgánica: el calipso es el reposo. k=0 es "casa" — la mayor parte
+    // del tiempo vive ahí — y de tanto en tanto una ola sube hacia el azul
+    // profundo y vuelve, como una inhalación. restBias es lo que hace que
+    // esos picos sean breves visitas, no la mitad del tiempo.
+    const drift = organicNoise(t*0.55*energyCfg.speed, 0.7);
+    let k = Math.pow(Math.max(0,(drift+1)/2), energyCfg.restBias);
+
+    // dos parpadeos con fases distintas para línea y halo: nada se mueve
+    // exactamente igual, así se siente que fluye en vez de latir en bloque
+    const flickerLine = (organicNoise(t*2.6*energyCfg.speed, 9.4) + 1)/2;
+    const flickerGlow = (organicNoise(t*1.9*energyCfg.speed, 21.7) + 1)/2;
+
+    // el halo tiene su PROPIO viaje calipso-claro → azul-profundo, en fase
+    // distinta a la línea, para que se vea como algo que transita, no como
+    // un reflejo sincronizado de la línea
+    const glowDrift = organicNoise(t*0.42*energyCfg.speed, 5.2);
+    let kGlow = Math.pow(Math.max(0,(glowDrift+1)/2), energyCfg.restBias*0.75);
+
+    // piso base: el glow NUNCA cae a cero — siempre hay una presencia ambiental,
+    // que es lo que se lee como "vivo" incluso en calma
+    let brillo = 1.22 + flickerLine*0.5*I;
+    let sat = 7.5 + flickerLine*4.5*I;
+    let blurLine = 6 + flickerLine*6*I;
+    let blurGlow = 14 + flickerGlow*12*I;
+    let glowOpacity = 0.75 + flickerGlow*0.22*I;
+
+    if(sp){
+      // golpe: cuánto se despega el volumen actual de su media reciente —
+      // eso es lo que hace que la música se "sienta", no sólo el volumen plano
+      spectrumEMA += (sp.total - spectrumEMA) * 0.06;
+      const impact = clamp((sp.total - spectrumEMA) * 6, 0, 1);
+
+      k = clamp(0.5 + (sp.lo - sp.hi)*2.2, 0, 1);
+      kGlow = clamp(0.5 + (sp.hi - sp.lo)*2.0, 0, 1); // opuesto: los agudos llevan el halo a lo profundo
+      brillo = 1.15 + sp.total*2.0*I + impact*0.9*I;
+      sat = 7 + sp.total*13*I + impact*6*I;
+      blurLine = 5 + sp.lo*22*I + impact*10*I;
+      blurGlow = 10 + sp.total*24*I + impact*16*I;
+      glowOpacity = clamp(0.65 + sp.total*0.6*I + impact*0.3, 0.35, 1);
+    }
+
+    // más profundo hacia el azul: no sólo cambia el matiz, se oscurece un
+    // poco — así el azul se siente denso, no un celeste más
+    const oscurecer = 1 - k*0.22;
+    const hue = energyCfg.hueTeal + (energyCfg.hueAzul - energyCfg.hueTeal)*k;
+
+    // el halo transita su propio recorrido calipso-claro (brillante, casi
+    // blanco-turquesa) → azul-profundo (denso, casi negro-azulado)
+    const hueGlow = energyCfg.hueTeal + (energyCfg.hueAzul - energyCfg.hueTeal)*kGlow;
+    const brilloGlowBase = 1.6 - kGlow*1.05; // 1.6 claro → 0.55 profundo
+    const satGlow = (sat+4) * (0.85 + kGlow*0.5);
+
+    lineCanvas.style.filter =
+      'invert(1) sepia(1) saturate('+sat.toFixed(2)+') hue-rotate('+hue.toFixed(1)+'deg) '+
+      'brightness('+(brillo*oscurecer).toFixed(2)+') '+
+      'drop-shadow(0 0 4px rgba(190,255,250,0.9)) '+
+      'drop-shadow(0 0 '+blurLine.toFixed(1)+'px rgba(30,150,210,0.9))';
+    glowCanvas.style.opacity = glowOpacity.toFixed(2);
+    glowCanvas.style.filter =
+      'invert(1) sepia(1) saturate('+satGlow.toFixed(2)+') hue-rotate('+hueGlow.toFixed(1)+'deg) '+
+      'brightness('+brilloGlowBase.toFixed(2)+') blur('+blurGlow.toFixed(1)+'px)';
+
+    // los rellenos respiran junto con las líneas — así el color que elegiste
+    // vos también reacciona a la música (o al parpadeo orgánico), con más
+    // rango de movimiento para que se note de verdad
+    const vidaRelleno = sp ? clamp(sp.total*1.6 + (spectrumEMA?Math.max(0,sp.total-spectrumEMA)*4:0), 0, 1.4) : flickerLine*0.85;
+    const satRelleno = 1.28 + vidaRelleno*1.3*I;
+    colorCanvas.style.filter =
+      'saturate('+satRelleno.toFixed(2)+') contrast('+(1.1+vidaRelleno*0.12).toFixed(2)+') '+
+      'brightness('+(1.0+vidaRelleno*0.22*I).toFixed(2)+')';
+
+    if(ecLive){
+      ecLive.textContent = 'canal: '+hue.toFixed(0)+'° · brillo '+(brillo*oscurecer).toFixed(2)+
+        (sp ? ' · audio '+(sp.total*100).toFixed(0)+'%' : ' · orgánico');
+    }
+
+    energyRAF = requestAnimationFrame(energyFrame);
+  }
+
+  function setEnergiaViva(on){
+    energiaViva = on;
+    glowCanvas.classList.toggle('on', on);
+    colorCanvas.classList.toggle('espectro-puro', on);
+    document.getElementById('btn-energia').classList.toggle('active', on);
+    document.getElementById('energy-panel').classList.toggle('show', on);
+    updateGlowCanvas();
+    if(on){
+      if(!energyRAF) energyRAF = requestAnimationFrame(energyFrame);
+    } else {
+      if(energyRAF){ cancelAnimationFrame(energyRAF); energyRAF = null; }
+      // devolvemos el trazo a su estado natural: lo pinta el CSS del fondo
+      lineCanvas.style.filter = '';
+      glowCanvas.style.filter = '';
+      glowCanvas.style.opacity = '';
+      colorCanvas.style.filter = '';
+    }
+  }
+
+  // ---------- relleno vivo: otro modo de pintar — no fija un color, planta
+  // una semilla de color que deriva sola con el tiempo (y con la música).
+  // Cada figura pintada guarda sus propios píxeles la primera vez (flood fill
+  // normal), y desde ahí sólo se le recalcula el color cuadro a cuadro — no
+  // hay que volver a inundar la máscara, así rinde bien con muchas figuras. ----------
+  let rellenoVivo = false;
+  let liveRegions = [];       // {pixels, baseHue, baseSat, baseLight, phase}
+  let liveFillRAF = null;
+  const liveFillStart = performance.now();
+
+  function rebuildLiveRegions(){
+    liveRegions = [];
+    if(!mask || !fillOps.length) return;
+    const crop = currentCrop();
+    fillOps.forEach((op, idx)=>{
+      if(op.fx < crop.fracX0 || op.fx > crop.fracX0+crop.fracW) return;
+      if(op.fy < crop.fracY0 || op.fy > crop.fracY0+crop.fracH) return;
+      let px = Math.round(((op.fx-crop.fracX0)/crop.fracW) * rw);
+      let py = Math.round(((op.fy-crop.fracY0)/crop.fracH) * rh);
+      px = clamp(px,0,rw-1); py = clamp(py,0,rh-1);
+      const seed = mask[py*rw+px]===0 ? [px,py] : findNearestBg(mask, rw, rh, px, py, 6);
+      if(!seed) return;
+      const pixels = floodFillOn(mask, rw, rh, seed[0], seed[1], 0);
+      if(!pixels || !pixels.length) return;
+      const [h,s,l] = rgbToHsl(op.color);
+      // proporción áurea → fases bien repartidas entre figuras, nunca laten juntas
+      liveRegions.push({ pixels, baseHue:h, baseSat:s, baseLight:l, phase:(idx*0.6180339887)%1 });
+    });
+  }
+
+  function liveFillFrame(now){
+    if(!rellenoVivo){ liveFillRAF = null; return; }
+    if(!liveRegions.length){ liveFillRAF = requestAnimationFrame(liveFillFrame); return; }
+    const t = (now - liveFillStart)/1000;
+    const sp = energyCfg.audioReactive ? readSpectrum() : null;
+    // el sonido acelera la deriva y ensancha cuánto se aleja del tono elegido
+    const velocidad = 0.16 + (sp ? sp.total*1.1 : 0);
+    const rango = 34 + (sp ? sp.total*70 + Math.abs(sp.lo-sp.hi)*40 : 14);
+
+    const imgData = colorCtx.getImageData(0,0,rw,rh);
+    const d = imgData.data;
+    liveRegions.forEach(region=>{
+      const drift = organicNoise(t*velocidad*2 + region.phase*12, region.phase*11);
+      const hueShift = drift*rango;
+      const hue = ((region.baseHue + hueShift) % 360 + 360) % 360;
+      const luzExtra = sp ? sp.mid*0.08 : 0;
+      const [r,g,b] = hslToRgb(hue/360, clamp(region.baseSat+ (sp?sp.total*0.15:0),0,1),
+                                clamp(region.baseLight+luzExtra,0.08,0.92));
+      const px = region.pixels;
+      for(let k=0;k<px.length;k++){
+        const p = px[k]*4;
+        d[p]=r; d[p+1]=g; d[p+2]=b; d[p+3]=255;
+      }
+    });
+    colorCtx.putImageData(imgData,0,0);
+    liveFillRAF = requestAnimationFrame(liveFillFrame);
+  }
+
+  function setRellenoVivo(on){
+    rellenoVivo = on;
+    document.getElementById('btn-relleno-vivo').classList.toggle('active', on);
+    if(on){
+      rebuildLiveRegions();
+      if(!liveFillRAF) liveFillRAF = requestAnimationFrame(liveFillFrame);
+    } else {
+      if(liveFillRAF){ cancelAnimationFrame(liveFillRAF); liveFillRAF = null; }
+      rerender(); // vuelve a plasmar los colores fijos que elegiste
+    }
+  }
+
+  // ---------- pincel con energía viva ----------
+  // otra forma de intervenir la imagen: en vez de rellenar una figura cerrada,
+  // se traza libremente encima — para señalar y resaltar los patrones que la
+  // persona reconoce en la imagen proyectiva, con el mismo lenguaje visual
+  // calipso-claro → azul-profundo que el resto del "organismo".
+  let brushCfg = { grosor:14, intensity:1, hueTeal:138, hueAzul:210, audioReactive:true };
+  let brushGlowRAF = null;
+  const brushStart = performance.now();
+
+  function brushFrame(now){
+    if(!illumCount){ brushGlowRAF = null; return; }
+    const t = (now - brushStart)/1000;
+    const sp = brushCfg.audioReactive ? readSpectrum() : null;
+    const I = brushCfg.intensity;
+
+    // la misma receta que las líneas: reposo en calipso, visitas breves al
+    // azul profundo, con su propia fase — el pincel vive por su cuenta
+    const drift = organicNoise(t*0.5, 44.3);
+    let k = Math.pow(Math.max(0,(drift+1)/2), 1.7);
+    const flicker = (organicNoise(t*2.3, 58.1)+1)/2;
+
+    let brillo = 1.3 + flicker*0.55*I;
+    let sat = 8 + flicker*5*I;
+    let blur = 7 + flicker*9*I;
+
+    if(sp){
+      k = clamp(0.5 + (sp.lo - sp.hi)*2.0, 0, 1);
+      brillo = 1.2 + sp.total*2.1*I;
+      sat = 8 + sp.total*13*I;
+      blur = 6 + sp.total*22*I;
+    }
+
+    const hue = brushCfg.hueTeal + (brushCfg.hueAzul - brushCfg.hueTeal)*k;
+    brushCanvas.style.filter =
+      'invert(1) sepia(1) saturate('+sat.toFixed(2)+') hue-rotate('+hue.toFixed(1)+'deg) '+
+      'brightness('+brillo.toFixed(2)+') '+
+      'drop-shadow(0 0 3px rgba(200,255,250,0.95)) '+
+      'drop-shadow(0 0 '+blur.toFixed(1)+'px rgba(40,170,220,0.9))';
+
+    brushGlowRAF = requestAnimationFrame(brushFrame);
+  }
+
+  function setBrushMode(on){
+    brushMode = on;
+    document.getElementById('btn-pincel').classList.toggle('active', on);
+    document.getElementById('brush-panel').classList.toggle('show', on);
+    lineCanvas.style.cursor = on ? 'cell' : 'crosshair';
+    // los trazos existentes se quedan vivos y brillando aunque salgas del modo:
+    // "pincel" sólo controla si podés agregar trazos nuevos, no si brillan
+    if(illumCount && !brushGlowRAF) brushGlowRAF = requestAnimationFrame(brushFrame);
+  }
+
+  // ---------- main render: draw the current crop + replay all fills ----------
+  async function rerender(){
+    if(!ORIGINAL_SVG) return;
+    setBusy(true);
+    const crop = currentCrop();
+    const croppedText = buildCroppedSvgText(ORIGINAL_SVG, crop);
+    try{
+      const {mask:m, rawAlpha:a} = await rasterize(croppedText, lineCtx, rw, rh);
+      mask = m; rawAlpha = a;
+    }catch(err){ setBusy(false); return; }
+
+    colorCtx.clearRect(0,0,rw,rh);
+    const imgData = colorCtx.getImageData(0,0,rw,rh);
+    const d = imgData.data;
+    for(let i=0;i<fillOps.length;i++){
+      const op = fillOps[i];
+      if(op.fx < crop.fracX0 || op.fx > crop.fracX0+crop.fracW) continue;
+      if(op.fy < crop.fracY0 || op.fy > crop.fracY0+crop.fracH) continue;
+      let px = Math.round(((op.fx-crop.fracX0)/crop.fracW) * rw);
+      let py = Math.round(((op.fy-crop.fracY0)/crop.fracH) * rh);
+      px = clamp(px,0,rw-1); py = clamp(py,0,rh-1);
+      let seed = mask[py*rw+px]===0 ? [px,py] : findNearestBg(mask, rw, rh, px, py, 6);
+      if(!seed) continue;
+      const pixels = floodFillOn(mask, rw, rh, seed[0], seed[1], 0);
+      if(!pixels) continue;
+      for(let k=0;k<pixels.length;k++){
+        const p = pixels[k]*4;
+        d[p]=op.color[0]; d[p+1]=op.color[1]; d[p+2]=op.color[2]; d[p+3]=255;
+      }
+    }
+    colorCtx.putImageData(imgData,0,0);
+    updateGlowCanvas();
+    if(rellenoVivo && typeof rebuildLiveRegions==='function') rebuildLiveRegions();
+    if(typeof handleIllumCropChange==='function') handleIllumCropChange();
+
+    renderedZoom = targetZoom; renderedCX = targetCX; renderedCY = targetCY;
+    wrap.style.transform = 'none';
+    zoomLabel.textContent = Math.round(targetZoom*100)+'%';
+    setBusy(false);
+  }
+
+  // ---------- click to fill (background only — lines are never paintable) ----------
+  function clickToPixel(clientX, clientY){
+    const rect = lineCanvas.getBoundingClientRect();
+    const fx = (clientX-rect.left)/rect.width;
+    const fy = (clientY-rect.top)/rect.height;
+    if(fx<0||fx>1||fy<0||fy>1) return null;
+    return [clamp(Math.floor(fx*rw),0,rw-1), clamp(Math.floor(fy*rh),0,rh-1)];
+  }
+  function handlePick(clientX, clientY){
+    if(!mask) return;
+    const p = clickToPixel(clientX, clientY);
+    if(!p) return;
+    const [x,y] = p;
+    if(mask[y*rw+x] !== 0) return; // clicked a line — do nothing, lines stay black
+    const pixels = floodFillOn(mask, rw, rh, x, y, 0);
+    if(!pixels || !pixels.length) return;
+    paintPixels(colorCtx, rw, rh, pixels, currentColor);
+
+    const crop = currentCrop();
+    const fx = crop.fracX0 + (x/rw)*crop.fracW;
+    const fy = crop.fracY0 + (y/rh)*crop.fracH;
+    fillOps.push({fx, fy, color: currentColor.slice()});
+    actionBoundaries.push(fillOps.length);
+    if(typeof refreshUndoState==='function') refreshUndoState();
+    if(typeof rellenoVivo!=='undefined' && rellenoVivo && typeof rebuildLiveRegions==='function') rebuildLiveRegions();
+
+    pushRecentColor(rgbToHex(currentColor));
+  }
+
+  // ---------- pincel "resaltar líneas": estado y detección ----------
+  // no dibuja nada nuevo — sólo enciende los píxeles de TINTA (mask===1) que
+  // caen bajo el radio del pincel, con un borde suave. Una vez encendido, un
+  // píxel se queda así (nunca se apaga solo); "apagar todo" resetea todo.
+  let brushMode = false;
+  let brushDrawing = false;
+  let eraserMode = false;
+  let lastIgnitePoint = null;
+  let illum = null;          // Uint8ClampedArray(rw*rh): lo que se VE encendido en el recorte actual
+  let illumImgData = null;   // buffer de pixeles ya coloreado (negro con alpha=intensidad), para el recorte actual
+  let illumCount = 0;        // cuántos píxeles del recorte actual están encendidos
+  let illumCropKey = null;   // a qué recorte corresponde lo que hay dibujado ahora mismo
+  let masterIllum = null;    // Uint8ClampedArray(rw*rh) que cubre SIEMPRE la imagen COMPLETA (fracción 0..1),
+                             // independiente del zoom — acá vive lo encendido de verdad; nunca se descarta
+                             // al hacer zoom o paneo, así nada se pierde al alejarte de donde pintaste.
+
+  function clientToCanvasXY(clientX, clientY){
+    const rect = lineCanvas.getBoundingClientRect();
+    const fx = clamp((clientX-rect.left)/rect.width, 0, 1);
+    const fy = clamp((clientY-rect.top)/rect.height, 0, 1);
+    return { x: fx*rw, y: fy*rh };
+  }
+  function ensureIllum(){
+    if(!illum || illum.length !== rw*rh){
+      illum = new Uint8ClampedArray(rw*rh);
+      illumImgData = brushCtx.createImageData(rw, rh);
+      illumCount = 0;
+    }
+  }
+  function ensureMasterIllum(){
+    if(!masterIllum || masterIllum.length !== rw*rh) masterIllum = new Uint8ClampedArray(rw*rh);
+  }
+  function cropKeyOf(crop){
+    return crop.fracX0.toFixed(6)+'|'+crop.fracY0.toFixed(6)+'|'+crop.fracW.toFixed(6);
+  }
+  // si cambiaste el zoom o paneaste, lo que se VE (illum) se reconstruye
+  // desde el grid MAESTRO — que cubre siempre la imagen completa y nunca se
+  // descarta — así lo que encendiste fuera del área actual sigue ahí cuando
+  // volvés a alejar el zoom, en vez de perderse.
+  function rebuildDisplayFromMaster(){
+    ensureIllum();
+    ensureMasterIllum();
+    const crop = currentCrop();
+    const fresh = new Uint8ClampedArray(rw*rh);
+    const freshImg = brushCtx.createImageData(rw, rh);
+    const fd = freshImg.data;
+    let newCount = 0;
+    for(let y=0;y<rh;y++){
+      const fy = crop.fracY0 + (y/rh)*crop.fracH;
+      const my = Math.round(fy*rh);
+      if(my<0 || my>=rh) continue;
+      for(let x=0;x<rw;x++){
+        const fx = crop.fracX0 + (x/rw)*crop.fracW;
+        const mx = Math.round(fx*rw);
+        if(mx<0 || mx>=rw) continue;
+        const v = masterIllum[my*rw+mx];
+        if(!v) continue;
+        const idx = y*rw+x;
+        if(mask && mask[idx]!==1) continue; // sólo tiene sentido sobre tinta real de ESTE recorte
+        fresh[idx] = v;
+        fd[idx*4+3] = v;
+        newCount++;
+      }
+    }
+    illum = fresh;
+    illumImgData = freshImg;
+    illumCount = newCount;
+    renderIllum();
+    if(illumCount===0){
+      if(brushGlowRAF){ cancelAnimationFrame(brushGlowRAF); brushGlowRAF=null; }
+      brushCanvas.style.filter = '';
+    } else if(!brushGlowRAF){
+      brushGlowRAF = requestAnimationFrame(brushFrame);
+    }
+  }
+  function handleIllumCropChange(){
+    ensureIllum();
+    ensureMasterIllum();
+    const key = cropKeyOf(currentCrop());
+    if(illumCropKey === key) return; // el recorte no cambió, lo que se ve ya es correcto
+    illumCropKey = key;
+    rebuildDisplayFromMaster();
+  }
+  function igniteAt(cx, cy, radius){
+    if(!mask) return;
+    ensureIllum();
+    ensureMasterIllum();
+    const crop = currentCrop();
+    const rInt = Math.ceil(radius);
+    const x0=clamp(Math.floor(cx-rInt),0,rw-1), x1=clamp(Math.ceil(cx+rInt),0,rw-1);
+    const y0=clamp(Math.floor(cy-rInt),0,rh-1), y1=clamp(Math.ceil(cy+rInt),0,rh-1);
+    const innerR = radius*0.55; // núcleo totalmente encendido; de ahí al borde, se difumina
+    const d = illumImgData.data;
+    for(let y=y0;y<=y1;y++){
+      for(let x=x0;x<=x1;x++){
+        const idx = y*rw+x;
+        if(mask[idx]!==1) continue; // nunca toca el fondo, sólo tinta
+        const dist = Math.hypot(x-cx, y-cy);
+        if(dist>radius) continue;
+        const a = dist<=innerR ? 255 : Math.round(255*(1-(dist-innerR)/((radius-innerR)||1)));
+        if(a > illum[idx]){
+          if(illum[idx]===0) illumCount++;
+          illum[idx] = a;
+          const p = idx*4;
+          d[p]=0; d[p+1]=0; d[p+2]=0; d[p+3]=a; // negro con alpha — el filtro de energía lo tiñe
+        }
+        // se propaga también al grid maestro (imagen completa), que es lo
+        // que persiste más allá de este recorte concreto
+        const fx = crop.fracX0 + (x/rw)*crop.fracW;
+        const fy = crop.fracY0 + (y/rh)*crop.fracH;
+        const mx = Math.round(fx*rw), my = Math.round(fy*rh);
+        if(mx>=0 && mx<rw && my>=0 && my<rh){
+          const midx = my*rw+mx;
+          if(a > masterIllum[midx]) masterIllum[midx] = a;
+        }
+      }
+    }
+  }
+  function eraseAt(cx, cy, radius){
+    ensureIllum();
+    ensureMasterIllum();
+    const crop = currentCrop();
+    const rInt = Math.ceil(radius);
+    const x0=clamp(Math.floor(cx-rInt),0,rw-1), x1=clamp(Math.ceil(cx+rInt),0,rw-1);
+    const y0=clamp(Math.floor(cy-rInt),0,rh-1), y1=clamp(Math.ceil(cy+rInt),0,rh-1);
+    const innerR = radius*0.55; // núcleo: apaga del todo; hacia el borde, atenúa nomás
+    const d = illumImgData.data;
+    for(let y=y0;y<=y1;y++){
+      for(let x=x0;x<=x1;x++){
+        const dist = Math.hypot(x-cx, y-cy);
+        if(dist>radius) continue;
+        const factor = dist<=innerR ? 0 : (dist-innerR)/((radius-innerR)||1); // 0=borra todo, 1=no toca
+        const idx = y*rw+x;
+        if(illum[idx] > 0){
+          const newVal = Math.round(illum[idx]*factor);
+          if(newVal < illum[idx]){
+            if(newVal===0) illumCount--;
+            illum[idx] = newVal;
+            const p = idx*4;
+            d[p+3] = newVal;
+          }
+        }
+        const fx = crop.fracX0 + (x/rw)*crop.fracW;
+        const fy = crop.fracY0 + (y/rh)*crop.fracH;
+        const mx = Math.round(fx*rw), my = Math.round(fy*rh);
+        if(mx>=0 && mx<rw && my>=0 && my<rh){
+          const midx = my*rw+mx;
+          if(masterIllum[midx] > 0){
+            const newMaster = Math.round(masterIllum[midx]*factor);
+            if(newMaster < masterIllum[midx]) masterIllum[midx] = newMaster;
+          }
+        }
+      }
+    }
+  }
+  function igniteSegment(x0,y0,x1,y1,radius){
+    const dist = Math.hypot(x1-x0, y1-y0);
+    const step = Math.max(1, radius*0.4);
+    const n = Math.max(1, Math.ceil(dist/step));
+    for(let i=0;i<=n;i++){
+      const t = i/n;
+      igniteAt(x0+(x1-x0)*t, y0+(y1-y0)*t, radius);
+    }
+  }
+  function eraseSegment(x0,y0,x1,y1,radius){
+    const dist = Math.hypot(x1-x0, y1-y0);
+    const step = Math.max(1, radius*0.4);
+    const n = Math.max(1, Math.ceil(dist/step));
+    for(let i=0;i<=n;i++){
+      const t = i/n;
+      eraseAt(x0+(x1-x0)*t, y0+(y1-y0)*t, radius);
+    }
+  }
+  function renderIllum(){
+    if(illumImgData) brushCtx.putImageData(illumImgData,0,0);
+  }
+
+  // ---------- pointer: click = fill, drag = pan, wheel/pinch = zoom,
+  //            long-press (touch) or right-click (mouse) = quick palette ----------
+  let dragging=false, dragMoved=false, startX=0, startY=0, dragStartCX=0.5, dragStartCY=0.5;
+  let longPressTimer=null, longPressFired=false;
+  const activePointers = new Map(); // pointerId -> {x,y} — tracks pinch gestures
+  let pinchStartDist=0, pinchStartZoom=1, pinchStartMidFX=0.5, pinchStartMidFY=0.5;
+  const ptDist = (a,b)=> Math.hypot(a.x-b.x, a.y-b.y);
+  const ptMid = (a,b)=> ({x:(a.x+b.x)/2, y:(a.y+b.y)/2});
+
+  lineCanvas.addEventListener('pointerdown', e=>{
+    if(e.pointerType==='mouse' && e.button!==0) return; // right-click stays for the context menu only
+    activePointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    try{ lineCanvas.setPointerCapture(e.pointerId); }catch(err){}
+
+    if(activePointers.size===2){
+      // un segundo dedo llega a mitad de un pase de pincel: lo cortamos y
+      // pasamos a pellizcar-zoom en vez de seguir encendiendo/borrando
+      brushDrawing = false;
+      dragging=false; clearTimeout(longPressTimer);
+      const pts=[...activePointers.values()];
+      pinchStartDist = ptDist(pts[0],pts[1]) || 1;
+      pinchStartZoom = targetZoom;
+      const mid = ptMid(pts[0],pts[1]);
+      const rect = wrap.getBoundingClientRect();
+      const fx=(mid.x-rect.left)/rect.width, fy=(mid.y-rect.top)/rect.height;
+      const crop = currentCrop();
+      pinchStartMidFX = crop.fracX0 + fx*crop.fracW;
+      pinchStartMidFY = crop.fracY0 + fy*crop.fracH;
+      return;
+    }
+
+    if(activePointers.size===1 && brushMode){
+      brushDrawing = true;
+      const p = clientToCanvasXY(e.clientX, e.clientY);
+      lastIgnitePoint = p;
+      if(eraserMode) eraseAt(p.x, p.y, brushCfg.grosor/2);
+      else igniteAt(p.x, p.y, brushCfg.grosor/2);
+      renderIllum();
+      if(illumCount>0 && !brushGlowRAF) brushGlowRAF = requestAnimationFrame(brushFrame);
+      return;
+    }
+
+    if(activePointers.size===1){
+      dragging=true; dragMoved=false; startX=e.clientX; startY=e.clientY;
+      dragStartCX=targetCX; dragStartCY=targetCY;
+      longPressFired=false;
+      clearTimeout(longPressTimer);
+      longPressTimer=setTimeout(()=>{
+        if(!dragMoved){ longPressFired=true; dragging=false; showQuickPalette(e.clientX, e.clientY); }
+      }, 520);
+    }
+  });
+
+  lineCanvas.addEventListener('pointermove', e=>{
+    if(!activePointers.has(e.pointerId)) return;
+    activePointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+
+    if(brushDrawing && activePointers.size===1){
+      const p = clientToCanvasXY(e.clientX, e.clientY);
+      if(eraserMode) eraseSegment(lastIgnitePoint.x, lastIgnitePoint.y, p.x, p.y, brushCfg.grosor/2);
+      else igniteSegment(lastIgnitePoint.x, lastIgnitePoint.y, p.x, p.y, brushCfg.grosor/2);
+      lastIgnitePoint = p;
+      renderIllum();
+      if(illumCount>0 && !brushGlowRAF) brushGlowRAF = requestAnimationFrame(brushFrame);
+      return;
+    }
+
+    if(activePointers.size>=2){
+      wrap.classList.add('zooming'); // sin esto, el marco "persigue" el pellizco con demora
+      const pts=[...activePointers.values()].slice(0,2);
+      const d = ptDist(pts[0],pts[1]);
+      const newZoom = clamp(pinchStartZoom*(d/pinchStartDist), 1, 10);
+      const newFw = 1/newZoom;
+      const mid = ptMid(pts[0],pts[1]);
+      const rect = wrap.getBoundingClientRect();
+      const fx=(mid.x-rect.left)/rect.width, fy=(mid.y-rect.top)/rect.height;
+      targetCX = pinchStartMidFX - (fx-0.5)*newFw;
+      targetCY = pinchStartMidFY - (fy-0.5)*newFw;
+      targetZoom = newZoom;
+      updateWrapSize();
+      wrap.style.transformOrigin=(fx*100)+'% '+(fy*100)+'%';
+      wrap.style.transform = 'scale('+(targetZoom/renderedZoom)+')';
+      zoomLabel.textContent = Math.round(targetZoom*100)+'%';
+      scheduleZoomSettle(130);
+      return;
+    }
+
+    if(!dragging) return;
+    const dx = e.clientX-startX, dy = e.clientY-startY;
+    if(Math.hypot(dx,dy) > 6){
+      dragMoved = true;
+      clearTimeout(longPressTimer);
+      wrap.classList.add('panning');
+      wrap.style.transform = 'translate('+dx+'px,'+dy+'px)';
+    }
+  });
+
+
+  function endPointer(e){
+    activePointers.delete(e.pointerId);
+    clearTimeout(longPressTimer);
+    if(brushDrawing && activePointers.size===0){
+      brushDrawing = false;
+      lastIgnitePoint = null;
+      return;
+    }
+    if(activePointers.size>=1){ dragging=false; return; } // still mid-pinch teardown
+    if(longPressFired){ longPressFired=false; return; }
+    if(!dragging) return;
+    dragging=false;
+    wrap.classList.remove('panning');
+    if(!dragMoved){ handlePick(e.clientX, e.clientY); return; }
+    const rect = wrap.getBoundingClientRect();
+    const dx = e.clientX-startX, dy = e.clientY-startY;
+    const crop = currentCrop();
+    const fracDX = (dx/rect.width) * crop.fracW;
+    const fracDY = (dy/rect.height) * crop.fracH;
+    targetCX = dragStartCX - fracDX;
+    targetCY = dragStartCY - fracDY;
+    rerender();
+  }
+  lineCanvas.addEventListener('pointerup', endPointer);
+  lineCanvas.addEventListener('pointercancel', e=>{
+    activePointers.delete(e.pointerId);
+    brushDrawing = false; lastIgnitePoint = null;
+    dragging=false; clearTimeout(longPressTimer);
+  });
+
+  let zoomTimer=null;
+  function scheduleZoomSettle(delay){
+    clearTimeout(zoomTimer);
+    zoomTimer = setTimeout(()=>{
+      rerender().then(()=> wrap.classList.remove('zooming'));
+    }, delay);
+  }
+  lineCanvas.addEventListener('wheel', e=>{
+    e.preventDefault();
+    wrap.classList.add('zooming'); // sin esto, cada tick de la rueda "persigue" el ancho con .22s de demora
+    const rect = wrap.getBoundingClientRect();
+    const fx = (e.clientX-rect.left)/rect.width, fy = (e.clientY-rect.top)/rect.height;
+    const crop = currentCrop();
+    const pointFracX = crop.fracX0 + fx*crop.fracW;
+    const pointFracY = crop.fracY0 + fy*crop.fracH;
+
+    const factor = e.deltaY < 0 ? 1.1 : 1/1.1;
+    const newZoom = clamp(targetZoom*factor, 1, 10);
+    const newFw = 1/newZoom;
+    targetCX = pointFracX - (fx-0.5)*newFw;
+    targetCY = pointFracY - (fy-0.5)*newFw;
+    targetZoom = newZoom;
+    updateWrapSize();
+
+    const previewScale = targetZoom/renderedZoom;
+    wrap.style.transformOrigin = (fx*100)+'% '+(fy*100)+'%';
+    wrap.style.transform = 'scale('+previewScale+')';
+    zoomLabel.textContent = Math.round(targetZoom*100)+'%';
+
+    scheduleZoomSettle(130);
+  }, {passive:false});
+
+  document.getElementById('zoom-in').addEventListener('click', ()=> stepZoom(1.35));
+  document.getElementById('zoom-out').addEventListener('click', ()=> stepZoom(1/1.35));
+  document.getElementById('zoom-reset').addEventListener('click', ()=>{
+    targetZoom=1; targetCX=0.5; targetCY=0.5;
+    wrap.classList.remove('zooming'); // acá sí queremos la animación suave de vuelta
+    wrap.style.transformOrigin='50% 50%';
+    updateWrapSize();
+    rerender();
+  });
+  function stepZoom(factor){
+    targetZoom = clamp(targetZoom*factor, 1, 10);
+    wrap.classList.remove('zooming'); // los botones +/- sí se benefician de la animación suave
+    wrap.style.transformOrigin='50% 50%';
+    updateWrapSize();
+    wrap.style.transform = 'scale('+(targetZoom/renderedZoom)+')';
+    zoomLabel.textContent = Math.round(targetZoom*100)+'%';
+    clearTimeout(zoomTimer);
+    zoomTimer = setTimeout(rerender, 150);
+  }
+
+  // ---------- palette ----------
+  const CURATED = [
+    // cálidos y brillantes primero — los más pedidos, a mano
+    '#ff5a3c','#ff8c1a','#ffcc00','#ffe14d','#ff4d94','#ff2d55',
+    '#ff9f43','#f9e076','#e8735a','#f2a154','#e8d24a','#d966b8',
+    '#8fd15a','#4fd3c4','#4a90d9','#8b7cf0','#f2f0e8','#16121e',
+    '#c94040','#c9a227','#2f9e6e','#2f8fa6','#3d5fc4','#a63f8f'
+  ];
+  function hexToRgb(hex){
+    const v = hex.replace('#','');
+    return [parseInt(v.substr(0,2),16), parseInt(v.substr(2,2),16), parseInt(v.substr(4,2),16)];
+  }
+  function rgbToHex(rgb){
+    return '#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('');
+  }
+  function rgbToHsl(rgb){
+    const r=rgb[0]/255, g=rgb[1]/255, b=rgb[2]/255;
+    const max=Math.max(r,g,b), min=Math.min(r,g,b);
+    let h=0, s=0; const l=(max+min)/2;
+    if(max!==min){
+      const d=max-min;
+      s = l>0.5 ? d/(2-max-min) : d/(max+min);
+      switch(max){
+        case r: h=(g-b)/d+(g<b?6:0); break;
+        case g: h=(b-r)/d+2; break;
+        default: h=(r-g)/d+4;
+      }
+      h*=60;
+    }
+    return [h, s, l];
+  }
+
+  const curatedGrid = document.getElementById('curated-grid');
+  const recentGrid = document.getElementById('recent-grid');
+  const recentGroup = document.getElementById('recent-group');
+  let allSwatchEls = []; // for active-state syncing + number-key shortcuts
+
+  function makeSwatch(hex, keyLabel){
+    const el = document.createElement('div');
+    el.className = 'swatch';
+    el.style.background = hex;
+    el.dataset.color = hex;
+    if(keyLabel){
+      const k = document.createElement('span');
+      k.className='key'; k.textContent = keyLabel;
+      el.appendChild(k);
+    }
+    el.addEventListener('click', ()=> selectColor(hex, el));
+    return el;
+  }
+  function selectColor(hex, el){
+    currentColor = hexToRgb(hex);
+    document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('active'));
+    document.querySelectorAll('[data-color="'+hex+'"]').forEach(s=>s.classList.add('active'));
+  }
+  function rebuildCurated(){
+    curatedGrid.innerHTML='';
+    CURATED.forEach((hex,i)=>{
+      const keyNum = recentColors.length===0 && i<9 ? String(i+1) : '';
+      curatedGrid.appendChild(makeSwatch(hex, keyNum));
+    });
+  }
+  function pushRecentColor(hex){
+    recentColors = recentColors.filter(c=>c!==hex);
+    recentColors.unshift(hex);
+    if(recentColors.length>6) recentColors.length=6;
+    renderRecent();
+  }
+  function renderRecent(){
+    recentGrid.innerHTML='';
+    recentGroup.style.display = recentColors.length ? 'flex' : 'none';
+    recentColors.forEach((hex,i)=>{
+      recentGrid.appendChild(makeSwatch(hex, String(i+1)));
+    });
+    rebuildCurated(); // refresh number badges on curated grid (only shown when no recents)
+    // re-apply active highlight to the current color if it matches
+  }
+  rebuildCurated();
+
+  const customColor = document.getElementById('custom-color');
+  customColor.addEventListener('input', ()=>{
+    currentColor = hexToRgb(customColor.value);
+    document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('active'));
+  });
+
+  // number-key shortcuts: 1-9 picks from recent (if any) then curated
+  window.addEventListener('keydown', (e)=>{
+    if(e.key>='1' && e.key<='9'){
+      const idx = parseInt(e.key,10)-1;
+      const pool = recentColors.length ? recentColors : CURATED;
+      if(pool[idx]) selectColor(pool[idx]);
+    }
+  });
+
+  // ---------- quick palette: right-click opens it near the cursor; it never
+  // paints, stays open across picks, and can be dragged anywhere / closed by hand ----------
+  const qp = document.getElementById('quickpalette');
+  function buildQuickPalette(){
+    qp.innerHTML='';
+    const header = document.createElement('div');
+    header.className='qp-header';
+    const label = document.createElement('span'); label.textContent='paleta';
+    const close = document.createElement('button'); close.className='qp-close'; close.textContent='×';
+    close.title='cerrar';
+    close.addEventListener('click', hideQuickPalette);
+    header.appendChild(label); header.appendChild(close);
+    qp.appendChild(header);
+
+    const grid = document.createElement('div'); grid.className='qp-grid';
+    const pool = [...recentColors, ...CURATED].slice(0,20);
+    pool.forEach(hex=>{
+      const el = document.createElement('div');
+      el.className='swatch'; el.style.background=hex; el.dataset.color=hex;
+      el.addEventListener('click', ()=>{ selectColor(hex, el); hideQuickPalette(); });
+      grid.appendChild(el);
+    });
+    qp.appendChild(grid);
+
+    // el mismo selector de color personalizado que la paleta principal —
+    // si lo usás acá, el color queda en "recientes" y se refleja en la
+    // ruedita principal, no sólo en la selección activa
+    const qpCustom = document.createElement('input');
+    qpCustom.type = 'color';
+    qpCustom.id = 'qp-custom-color';
+    qpCustom.className = 'color-wheel';
+    qpCustom.title = 'color personalizado';
+    qpCustom.value = rgbToHex(currentColor);
+    qpCustom.addEventListener('change', ()=>{
+      const hex = qpCustom.value;
+      currentColor = hexToRgb(hex);
+      pushRecentColor(hex); // entra a recientes y redibuja la paleta principal
+      document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('active'));
+      document.querySelectorAll('[data-color="'+hex+'"]').forEach(s=>s.classList.add('active'));
+      const mainCustom = document.getElementById('custom-color');
+      if(mainCustom) mainCustom.value = hex;
+      hideQuickPalette();
+    });
+    qp.appendChild(qpCustom);
+
+    // drag the popup by its header
+    let qpDrag=false, qpStartX=0, qpStartY=0, qpOrigLeft=0, qpOrigTop=0;
+    header.addEventListener('pointerdown', e=>{
+      if(e.target===close) return;
+      qpDrag=true; qpStartX=e.clientX; qpStartY=e.clientY;
+      const r = qp.getBoundingClientRect(); qpOrigLeft=r.left; qpOrigTop=r.top;
+      header.setPointerCapture(e.pointerId);
+    });
+    header.addEventListener('pointermove', e=>{
+      if(!qpDrag) return;
+      const nx = qpOrigLeft + (e.clientX-qpStartX);
+      const ny = qpOrigTop + (e.clientY-qpStartY);
+      qp.style.left = clamp(nx, 4, window.innerWidth-qp.offsetWidth-4)+'px';
+      qp.style.top = clamp(ny, 4, window.innerHeight-qp.offsetHeight-4)+'px';
+    });
+    header.addEventListener('pointerup', ()=>{ qpDrag=false; });
+  }
+  function showQuickPalette(clientX, clientY){
+    buildQuickPalette();
+    qp.classList.add('show');
+    const w = qp.offsetWidth || 160, h = qp.offsetHeight || 180;
+    qp.style.left = clamp(clientX-w/2, 8, window.innerWidth-w-8)+'px';
+    qp.style.top = clamp(clientY-h-14, 8, window.innerHeight-h-8)+'px';
+  }
+  function hideQuickPalette(){ qp.classList.remove('show'); }
+  lineCanvas.addEventListener('contextmenu', e=>{
+    e.preventDefault();
+    showQuickPalette(e.clientX, e.clientY);
+  });
+  window.addEventListener('keydown', e=>{ if(e.key==='Escape') hideQuickPalette(); });
+
+  // ---------- undo / limpiar (viven en la barra del menú) ----------
+  const btnUndoEl = document.getElementById('btn-undo');
+  const btnClearEl = document.getElementById('btn-clear');
+
+  function flash(el){ el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+  function refreshUndoState(){
+    btnUndoEl.disabled = actionBoundaries.length === 0;
+  }
+  function doUndo(){
+    if(!actionBoundaries.length) return;
+    actionBoundaries.pop();
+    const newLen = actionBoundaries.length ? actionBoundaries[actionBoundaries.length-1] : 0;
+    fillOps.length = newLen;
+    refreshUndoState();
+    rerender();
+  }
+  function doClear(){
+    fillOps = []; actionBoundaries = [];
+    if(typeof liveRegions!=='undefined') liveRegions = [];
+    refreshUndoState();
+    rerender();
+  }
+  btnUndoEl.addEventListener('click', ()=>{ flash(btnUndoEl); doUndo(); });
+  btnClearEl.addEventListener('click', ()=>{ flash(btnClearEl); doClear(); });
+  refreshUndoState();
+
+  // ---------- energía viva toggle ----------
+  document.getElementById('btn-energia').addEventListener('click', ()=>{
+    setEnergiaViva(!energiaViva);
+  });
+
+  // ---------- relleno vivo toggle ----------
+  document.getElementById('btn-relleno-vivo').addEventListener('click', ()=>{
+    setRellenoVivo(!rellenoVivo);
+  });
+
+  // ---------- pincel toggle ----------
+  document.getElementById('btn-pincel').addEventListener('click', ()=>{
+    setBrushMode(!brushMode);
+  });
+
+  // ---------- panel del pincel: pestaña arriba a la derecha ----------
+  const bcTab = document.getElementById('brush-tab');
+  const bcPanel = document.getElementById('brush-controls');
+  const bcPanelWrap = document.getElementById('brush-panel');
+  bcTab.addEventListener('click', (e)=>{ e.stopPropagation(); bcPanel.classList.toggle('open'); });
+  bcPanel.addEventListener('click', e=> e.stopPropagation());
+  document.addEventListener('pointerdown', (e)=>{
+    if(!bcPanel.classList.contains('open')) return;
+    if(bcPanelWrap.contains(e.target)) return;
+    bcPanel.classList.remove('open');
+  });
+
+  const bcGrosor = document.getElementById('bc-grosor');
+  const bcIntensity = document.getElementById('bc-intensity');
+  const bcHueTeal = document.getElementById('bc-hueteal');
+  const bcHueAzul = document.getElementById('bc-hueazul');
+  const bcAudio = document.getElementById('bc-audio');
+  function applyBcToConfig(){
+    brushCfg.grosor = parseInt(bcGrosor.value,10);
+    brushCfg.intensity = parseInt(bcIntensity.value,10)/100;
+    brushCfg.hueTeal = parseInt(bcHueTeal.value,10);
+    brushCfg.hueAzul = parseInt(bcHueAzul.value,10);
+    brushCfg.audioReactive = bcAudio.checked;
+    document.getElementById('bc-grosor-val').textContent = brushCfg.grosor+'px';
+    document.getElementById('bc-intensity-val').textContent = bcIntensity.value+'%';
+    document.getElementById('bc-hueteal-val').textContent = bcHueTeal.value+'°';
+    document.getElementById('bc-hueazul-val').textContent = bcHueAzul.value+'°';
+  }
+  [bcGrosor, bcIntensity, bcHueTeal, bcHueAzul, bcAudio].forEach(el=>{
+    el.addEventListener('input', applyBcToConfig);
+    el.addEventListener('change', applyBcToConfig);
+    el.addEventListener('pointerdown', e=> e.stopPropagation());
+  });
+  applyBcToConfig();
+
+  const bcModeIgnite = document.getElementById('bc-mode-ignite');
+  const bcModeErase = document.getElementById('bc-mode-erase');
+  bcModeIgnite.addEventListener('click', ()=>{
+    eraserMode = false;
+    bcModeIgnite.classList.add('active');
+    bcModeErase.classList.remove('active');
+  });
+  bcModeErase.addEventListener('click', ()=>{
+    eraserMode = true;
+    bcModeErase.classList.add('active');
+    bcModeIgnite.classList.remove('active');
+  });
+
+  document.getElementById('bc-clear').addEventListener('click', ()=>{
+    if(illum) illum.fill(0);
+    if(illumImgData) illumImgData.data.fill(0);
+    if(masterIllum) masterIllum.fill(0);
+    illumCount = 0;
+    if(brushCtx) brushCtx.clearRect(0,0,rw,rh);
+    if(brushGlowRAF){ cancelAnimationFrame(brushGlowRAF); brushGlowRAF=null; }
+    brushCanvas.style.filter='';
+  });
+
+  // ---------- panel de energía viva: pestaña arriba a la izquierda ----------
+  const ecTab = document.getElementById('energy-tab');
+  const ecPanel = document.getElementById('energy-controls');
+  const ecPanelWrap = document.getElementById('energy-panel');
+  ecTab.addEventListener('click', (e)=>{ e.stopPropagation(); ecPanel.classList.toggle('open'); });
+  ecPanel.addEventListener('click', e=> e.stopPropagation());
+  document.addEventListener('pointerdown', (e)=>{
+    if(!ecPanel.classList.contains('open')) return;
+    if(ecPanelWrap.contains(e.target)) return;
+    ecPanel.classList.remove('open');
+  });
+
+  const ecIntensity = document.getElementById('ec-intensity');
+  const ecHueTeal = document.getElementById('ec-hueteal');
+  const ecHueAzul = document.getElementById('ec-hueazul');
+  const ecSpeed = document.getElementById('ec-speed');
+  const ecBias = document.getElementById('ec-bias');
+  const ecAudio = document.getElementById('ec-audio');
+
+  function syncEcLabels(){
+    document.getElementById('ec-intensity-val').textContent = ecIntensity.value+'%';
+    document.getElementById('ec-hueteal-val').textContent = ecHueTeal.value+'°';
+    document.getElementById('ec-hueazul-val').textContent = ecHueAzul.value+'°';
+    document.getElementById('ec-speed-val').textContent = ecSpeed.value+'%';
+    document.getElementById('ec-bias-val').textContent = (ecBias.value/10).toFixed(1);
+  }
+  function applyEcToConfig(){
+    const teal = parseInt(ecHueTeal.value,10), azul = parseInt(ecHueAzul.value,10);
+    energyCfg.intensity = parseInt(ecIntensity.value,10)/100;
+    energyCfg.hueTeal = teal;
+    energyCfg.hueAzul = azul;
+    energyCfg.speed = parseInt(ecSpeed.value,10)/100;
+    energyCfg.restBias = parseInt(ecBias.value,10)/10;
+    energyCfg.audioReactive = ecAudio.checked;
+    syncEcLabels();
+  }
+  [ecIntensity, ecHueTeal, ecHueAzul, ecSpeed, ecBias, ecAudio].forEach(el=>{
+    el.addEventListener('input', applyEcToConfig);
+    el.addEventListener('change', applyEcToConfig);
+    el.addEventListener('pointerdown', e=> e.stopPropagation());
+  });
+  applyEcToConfig();
+
+  document.getElementById('ec-random').addEventListener('click', ()=>{
+    ecHueTeal.value = 100 + Math.round(Math.random()*60);   // 100..160
+    ecHueAzul.value = 80 + Math.round(Math.random()*220);    // 80..300, libre
+    ecIntensity.value = 60 + Math.round(Math.random()*110);  // 60..170
+    ecSpeed.value = 50 + Math.round(Math.random()*140);      // 50..190
+    ecBias.value = 12 + Math.round(Math.random()*20);        // 1.2..3.2
+    applyEcToConfig();
+  });
+
+  // ---------- paleta lateral plegable hacia la izquierda ----------
+  const paletteEl = document.getElementById('palette');
+  const paletteHandle = document.getElementById('palette-handle');
+  let paletteOpen = true;
+  function setPaletteOpen(open){
+    paletteOpen = open;
+    paletteEl.classList.toggle('hidden', !open);
+    paletteHandle.classList.toggle('open', open);
+    paletteHandle.textContent = open ? '‹' : '›';
+    if(ASPECT) updateWrapSize();
+  }
+  paletteHandle.addEventListener('click', ()=> setPaletteOpen(!paletteOpen));
+  // auto-esconder: al empezar a pintar o mover el lienzo la paleta se aparta
+  // sola, para no comerle borde al dibujo; vuelve con un toque en el asa
+  let autoHideTimer = null;
+  lineCanvas.addEventListener('pointerdown', ()=>{
+    if(!paletteOpen) return;
+    clearTimeout(autoHideTimer);
+    autoHideTimer = setTimeout(()=> setPaletteOpen(false), 900);
+  });
+
+  // ---------- footer plegable hacia abajo ----------
+  const footerHandle = document.getElementById('footer-handle');
+  const footerButtons = document.getElementById('footer-buttons');
+  let footerOpen = false;
+  function setFooterOpen(open){
+    footerOpen = open;
+    footerButtons.classList.toggle('collapsed', !open);
+    footerHandle.textContent = open ? '▾ ocultar ▾' : '▴ menú ▴';
+  }
+  footerHandle.addEventListener('click', ()=> setFooterOpen(!footerOpen));
+  setFooterOpen(false); // arranca plegado: más lienzo, menos ruido
+
+  // ---------- smart auto-fill: several color patterns, one shared region scanner ----------
+  // electric / neon palette — high saturation, high energy
+  const WARM_BRIGHT = ['#ff1e56','#ff8c00','#ffe600','#39ff14','#00e5ff','#2979ff',
+                        '#bc13fe','#ff00c8','#ff4d94','#0aff9d'];
+
+  function colorForMode(mode, mx, my, cx, cy, maxR, index){
+    const dist = Math.min(1, Math.hypot(mx-cx,my-cy)/maxR);
+    if(mode==='ondas'){
+      const bands = 7;
+      const hue = ((dist*bands) % 1)*360;
+      return hslToRgb(hue/360, 0.92, 0.54);
+    }
+    if(mode==='solar'){
+      // electric sunset — saturated stops, no muddy midtones
+      const stops = [[255,255,180],[255,204,0],[255,110,40],[255,20,90],[188,19,254]];
+      const t = dist*(stops.length-1);
+      const i = Math.min(stops.length-2, Math.floor(t));
+      const f = t-i;
+      const c0=stops[i], c1=stops[i+1];
+      return [Math.round(c0[0]+(c1[0]-c0[0])*f), Math.round(c0[1]+(c1[1]-c0[1])*f), Math.round(c0[2]+(c1[2]-c0[2])*f)];
+    }
+    if(mode==='organico'){
+      const n = Math.sin(mx*0.018)+Math.sin(my*0.021)+Math.sin((mx+my)*0.012)+Math.sin((mx-my)*0.016);
+      const t = (n+4)/8;
+      const hue = (t*360+40)%360;
+      const light = Math.max(0.42, Math.min(0.6, 0.5+0.1*Math.sin(mx*0.01+my*0.013)));
+      return hslToRgb(hue/360, 0.95, light);
+    }
+    if(mode==='vidriera'){
+      return hexToRgb(WARM_BRIGHT[index % WARM_BRIGHT.length]);
+    }
+    // kaleidoscopio (default)
+    const angle = Math.atan2(my-cy, mx-cx);
+    const hue = ((angle+Math.PI)/(Math.PI*2))*360;
+    return hslToRgb(hue/360, 0.9, (48+dist*12)/100);
+  }
+
+  document.getElementById('btn-kaleido').addEventListener('click', async ()=>{
+    if(!ORIGINAL_SVG) return;
+    const mode = document.getElementById('auto-mode').value;
+    setBusy(true);
+    const tmpCanvas = document.createElement('canvas');
+    tmpCanvas.width = rw; tmpCanvas.height = rh;
+    const tmpCtx = tmpCanvas.getContext('2d');
+    let full;
+    try{ full = await rasterize(ORIGINAL_SVG, tmpCtx, rw, rh); }
+    catch(err){ setBusy(false); return; }
+    const fm = full.mask;
+    const visited = new Uint8Array(rw*rh);
+    const cx = rw/2, cy = rh/2, maxR = Math.max(rw,rh)*0.55;
+    let index = 0;
+
+    for(let y=0;y<rh;y++){
+      for(let x=0;x<rw;x++){
+        const idx=y*rw+x;
+        if(fm[idx]!==0 || visited[idx]) continue;
+        const pixels = floodFillOn(fm, rw, rh, x, y, 0);
+        if(!pixels || !pixels.length) continue;
+        let sx=0, sy=0, touchesEdge=false;
+        for(let k=0;k<pixels.length;k++){
+          visited[pixels[k]]=1;
+          const px = pixels[k]%rw, py=(pixels[k]/rw)|0;
+          sx+=px; sy+=py;
+          if(px===0||py===0||px===rw-1||py===rh-1) touchesEdge=true;
+        }
+        // skip the outer page background (any region touching the canvas edge) —
+        // only paint the image itself: the enclosed shapes and holes within the trace
+        if(touchesEdge) continue;
+        const mx=sx/pixels.length, my=sy/pixels.length;
+        const rgb = colorForMode(mode, mx, my, cx, cy, maxR, index);
+        index++;
+        const seedIdx = pixels[0];
+        fillOps.push({ fx: (seedIdx%rw)/rw, fy: ((seedIdx/rw)|0)/rh, color: rgb });
+      }
+    }
+    actionBoundaries.push(fillOps.length);
+    refreshUndoState();
+    await rerender();
+  });
+  function hslToRgb(h,s,l){
+    let r,g,b;
+    if(s===0){ r=g=b=l; }
+    else{
+      const hue2rgb=(p,q,t)=>{ if(t<0)t+=1; if(t>1)t-=1;
+        if(t<1/6) return p+(q-p)*6*t;
+        if(t<1/2) return q;
+        if(t<2/3) return p+(q-p)*(2/3-t)*6;
+        return p; };
+      const q = l<0.5 ? l*(1+s) : l+s-l*s;
+      const p = 2*l-q;
+      r=hue2rgb(p,q,h+1/3); g=hue2rgb(p,q,h); b=hue2rgb(p,q,h-1/3);
+    }
+    return [Math.round(r*255), Math.round(g*255), Math.round(b*255)];
+  }
+
+  // ---------- load svg (file / drag-drop / initial) ----------
+  function loadSvg(text, label){
+    vb = parseViewBox(text);
+    ORIGINAL_SVG = text;
+    const aspect = vb.w/vb.h;
+    if(aspect>=1){ rw=MAX_DIM; rh=Math.round(MAX_DIM/aspect); }
+    else{ rh=MAX_DIM; rw=Math.round(MAX_DIM*aspect); }
+    colorCanvas.width=rw; colorCanvas.height=rh;
+    lineCanvas.width=rw; lineCanvas.height=rh;
+    glowCanvas.width=rw; glowCanvas.height=rh;
+    brushCanvas.width=rw; brushCanvas.height=rh;
+    ASPECT = aspect;
+    wrap.style.aspectRatio = String(aspect);
+
+    targetZoom=1; targetCX=0.5; targetCY=0.5;
+    renderedZoom=1; renderedCX=0.5; renderedCY=0.5;
+    fillOps=[]; actionBoundaries=[];
+    if(typeof refreshUndoState==='function') refreshUndoState();
+    if(typeof liveRegions!=='undefined') liveRegions=[];
+    if(typeof illum!=='undefined'){
+      illum=null; illumImgData=null; illumCount=0; illumCropKey=null;
+      masterIllum=null; brushDrawing=false; lastIgnitePoint=null;
+      if(brushGlowRAF){ cancelAnimationFrame(brushGlowRAF); brushGlowRAF=null; }
+      brushCanvas.style.filter='';
+    }
+    updateWrapSize();
+
+    dimsLabel.textContent = rw+' × '+rh+' px';
+    regionText.textContent = 'Tocá adentro de una forma para rellenarla. Las líneas quedan siempre negras.'+
+      (label?(' ('+label+')'):'');
+
+    rerender();
+  }
+
+  function loadProjectData(data, label){
+    loadSvg(data.svg, label || data.name || null);
+    fillOps = (data.fillOps || []).map(op=>({fx:op.fx, fy:op.fy, color:op.color}));
+    actionBoundaries = fillOps.length ? [fillOps.length] : [];
+    if(data.background) setBackground(data.background);
+    if(typeof refreshUndoState==='function') refreshUndoState();
+    rerender();
+  }
+
+  const fileInput = document.getElementById('file-input');
+  document.getElementById('btn-load').addEventListener('click', ()=> fileInput.click());
+  function handleIncomingFile(file){
+    const reader = new FileReader();
+    if(/\.json$/i.test(file.name)){
+      reader.onload = ev=>{
+        try{ loadProjectData(JSON.parse(ev.target.result), file.name); }
+        catch(err){ alert('Ese archivo no es un proyecto válido.'); }
+      };
+    } else {
+      reader.onload = ev=> loadSvg(ev.target.result, file.name);
+    }
+    reader.readAsText(file);
+  }
+  fileInput.addEventListener('change', e=>{
+    const file=e.target.files[0]; if(!file) return;
+    handleIncomingFile(file);
+  });
+  stage.addEventListener('dragover', e=> e.preventDefault());
+  stage.addEventListener('drop', e=>{
+    e.preventDefault();
+    const file=e.dataTransfer.files[0];
+    if(!file || !/\.(svg|json)$/i.test(file.name)) return;
+    handleIncomingFile(file);
+  });
+
+  // ---------- backgrounds: negro / papel / contraluz — mutually exclusive ----------
+  const btnNegro = document.getElementById('btn-negro');
+  const btnPaper = document.getElementById('btn-paper');
+  const btnContraluz = document.getElementById('btn-contraluz');
+  function setBackground(mode){
+    stage.classList.remove('negro','paper','contraluz');
+    stage.classList.add(mode);
+    [btnNegro,btnPaper,btnContraluz].forEach(b=>b.classList.remove('active'));
+    ({negro:btnNegro, paper:btnPaper, contraluz:btnContraluz}[mode]).classList.add('active');
+  }
+  btnNegro.addEventListener('click', ()=> setBackground('negro'));
+  btnPaper.addEventListener('click', ()=> setBackground('paper'));
+  btnContraluz.addEventListener('click', ()=> setBackground('contraluz'));
+
+  // ---------- save project (editable — svg + fills, not flattened) ----------
+  document.getElementById('btn-save-project').addEventListener('click', ()=>{
+    if(!ORIGINAL_SVG){ alert('Cargá un SVG primero.'); return; }
+    const mode = stage.classList.contains('paper') ? 'paper'
+               : stage.classList.contains('contraluz') ? 'contraluz' : 'negro';
+    const data = { svg: ORIGINAL_SVG, fillOps, background: mode, savedAt: new Date().toISOString() };
+    const blob = new Blob([JSON.stringify(data)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'mandala_proyecto.json';
+    a.click();
+  });
+
+  // ---------- GitHub gallery ----------
+  const galleryModal = document.getElementById('gallery-modal');
+  document.getElementById('btn-gallery').addEventListener('click', ()=> galleryModal.classList.add('show'));
+  document.getElementById('gm-close').addEventListener('click', ()=> galleryModal.classList.remove('show'));
+  galleryModal.addEventListener('click', e=>{ if(e.target===galleryModal) galleryModal.classList.remove('show'); });
+
+  document.getElementById('gm-fetch').addEventListener('click', async ()=>{
+    const owner = document.getElementById('gm-owner').value.trim();
+    const repo = document.getElementById('gm-repo').value.trim();
+    const path = document.getElementById('gm-path').value.trim();
+    const status = document.getElementById('gm-status');
+    const grid = document.getElementById('gm-grid');
+    grid.innerHTML=''; 
+    if(!owner || !repo){ status.textContent = 'Completá usuario y repositorio.'; return; }
+    status.textContent = 'buscando…';
+    try{
+      const url = 'https://api.github.com/repos/'+owner+'/'+repo+'/contents/'+path;
+      const res = await fetch(url);
+      if(!res.ok){ status.textContent = 'No pude leer ese repositorio ('+res.status+').'; return; }
+      const items = await res.json();
+      const svgs = (Array.isArray(items)?items:[]).filter(it=> it.type==='file' && /\.svg$/i.test(it.name));
+      if(!svgs.length){ status.textContent = 'No hay archivos .svg en esa carpeta.'; return; }
+      status.textContent = svgs.length+' trazos encontrados — tocá uno para cargarlo.';
+      svgs.forEach(it=>{
+        const cell = document.createElement('div'); cell.className='gm-item';
+        const thumb = document.createElement('div'); thumb.className='thumb';
+        const img = document.createElement('img'); img.src = it.download_url; img.loading='lazy';
+        thumb.appendChild(img);
+        const name = document.createElement('span'); name.textContent = it.name;
+        cell.appendChild(thumb); cell.appendChild(name);
+        cell.addEventListener('click', async ()=>{
+          status.textContent = 'cargando '+it.name+'…';
+          try{
+            const r = await fetch(it.download_url);
+            const text = await r.text();
+            loadSvg(text, it.name);
+            galleryModal.classList.remove('show');
+          }catch(err){ status.textContent = 'No pude cargar ese archivo.'; }
+        });
+        grid.appendChild(cell);
+      });
+    }catch(err){ status.textContent = 'Error de red al consultar GitHub.'; }
+  });
+
+  // ---------- download ----------
+  document.getElementById('btn-download').addEventListener('click', ()=>{
+    if(!mask){ alert('Cargá un SVG primero.'); return; }
+    const scale=3;
+    const out=document.createElement('canvas');
+    out.width=rw*scale; out.height=rh*scale;
+    const octx=out.getContext('2d');
+    const isNegro = stage.classList.contains('negro');
+    if(stage.classList.contains('contraluz')){
+      const grad=octx.createRadialGradient(out.width/2,out.height*0.42,0,out.width/2,out.height*0.42,out.width*0.75);
+      grad.addColorStop(0,'#fff6e4'); grad.addColorStop(0.28,'#f2a154');
+      grad.addColorStop(0.72,'#2a1608'); grad.addColorStop(1,'#0a0910');
+      octx.fillStyle=grad;
+    } else if(stage.classList.contains('paper')){ octx.fillStyle='#f3ece0'; }
+    else { octx.fillStyle='#050409'; }
+    octx.fillRect(0,0,out.width,out.height);
+    octx.drawImage(colorCanvas,0,0,out.width,out.height);
+    if(isNegro){ octx.filter='invert(1)'; octx.drawImage(lineCanvas,0,0,out.width,out.height); octx.filter='none'; }
+    else{ octx.drawImage(lineCanvas,0,0,out.width,out.height); }
+    out.toBlob(blob=>{
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob); a.download='mandala_pintado.png'; a.click();
+    });
+  });
+
+  window.addEventListener('resize', ()=>{ if(ASPECT) updateWrapSize(); });
+  window.addEventListener('orientationchange', ()=>{ setTimeout(()=>{ if(ASPECT) updateWrapSize(); }, 250); });
+
+  // ---------- radio Tagua Tagua — same stream URL Kalpa uses, play/pause only ----------
+  (function(){
+    const RADIO_URL = 'https://stream.zeno.fm/lsthmognp16uv';
+    const btnRadio = document.getElementById('btn-radio');
+    let radioAudio = null;
+
+    function setLabel(text, isActive){
+      btnRadio.textContent = text;
+      btnRadio.classList.toggle('active', !!isActive);
+    }
+
+    btnRadio.addEventListener('click', ()=>{
+      if(!radioAudio){
+        radioAudio = new Audio();
+        radioAudio.crossOrigin = 'anonymous';
+        radioAudio.preload = 'none';
+        radioAudio.src = RADIO_URL;
+        radioAudio.addEventListener('playing', ()=> setLabel('⏸ radio tagua tagua', true));
+        radioAudio.addEventListener('pause', ()=> setLabel('▶ radio tagua tagua', false));
+        radioAudio.addEventListener('waiting', ()=> setLabel('… conectando', true));
+        radioAudio.addEventListener('error', ()=> setLabel('radio: sin conexión', false));
+      }
+      if(radioAudio.paused){
+        setLabel('… conectando', true);
+        // el gesto del usuario es el único momento en que el navegador deja
+        // abrir el AudioContext, así que enganchamos el analizador acá
+        attachRadioAnalyser(radioAudio);
+        radioAudio.play().catch(()=> setLabel('radio: no se pudo conectar', false));
+      } else {
+        radioAudio.pause();
+      }
+    });
+  })();
+
+  // ---------- boot ----------
+  stage.classList.add('negro');
+  const defaultSvg = document.getElementById('default-svg').textContent;
+  loadSvg(defaultSvg, null);
+})();
+</script>
+</body>
+</html>

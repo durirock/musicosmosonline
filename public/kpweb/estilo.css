@@ -112,6 +112,13 @@ h3 { font-size: 15px; color: var(--tenue); text-transform: uppercase; letter-spa
 .cab-cifras { display: flex; gap: 12px; color: var(--tenue); font-size: 13px; font-variant-numeric: tabular-nums; }
 .red { width: 8px; height: 8px; border-radius: 50%; background: var(--logro); display: inline-block; }
 .red.fuera { background: var(--tension); }
+.red.espera { animation: espera 1.4s ease-in-out infinite; }
+@keyframes espera { 50% { opacity: .35; } }
+#resp-pildora { position: fixed; z-index: 60; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 64px);
+  display: flex; align-items: center; max-width: calc(100vw - 24px); background: var(--capa); border: 1px solid var(--tension);
+  border-radius: 999px; box-shadow: 0 6px 22px rgba(0,0,0,.35); }
+#resp-pildora .resp-b { background: none; border: 0; color: var(--tension); font: inherit; font-size: 13px; padding: 9px 14px; cursor: pointer; }
+#resp-pildora .resp-x { background: none; border: 0; color: var(--tenue); font-size: 18px; padding: 6px 12px 6px 2px; cursor: pointer; }
 
 /* ── paneles ── */
 main { max-width: 620px; margin: 0 auto; padding: 16px; }
@@ -556,3 +563,19 @@ button.herr { text-align: left; font: inherit; min-height: 0; }
 .enea-log summary { cursor: pointer; display: flex; flex-direction: column; }
 .enea-log summary span { font-size: 12px; color: var(--tenue); }
 .enea-log ul { margin: 6px 0; padding-left: 18px; font-size: 14px; }
+
+/* ── ◈ Primera Sinapsis (entrar con Google) ── */
+.sinapsis { margin-top: 22px; display: grid; gap: 6px; }
+.sinapsis-nombre { margin: 0; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--tenue); }
+.entrada .sinapsis button { margin-top: 0; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.sinapsis-destello { position: fixed; inset: 0; z-index: 999; display: grid; place-items: center; pointer-events: none; animation: sin-fin 1.9s forwards; }
+.sinapsis-destello svg { width: min(90vw, 520px); overflow: visible; fill: none; stroke: var(--acento, #5eead4); stroke-width: 1.4; stroke-linecap: round; }
+.sinapsis-destello .hifa { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sin-crece .8s ease-in forwards; }
+.sinapsis-destello .chispa, .sinapsis-destello .onda { opacity: 0; transform-origin: 100px 40px; }
+.sinapsis-destello .chispa { fill: var(--acento, #5eead4); animation: sin-chispa .8s .8s ease-out forwards; }
+.sinapsis-destello .onda { animation: sin-onda 1s .8s ease-out forwards; }
+@keyframes sin-crece { to { stroke-dashoffset: 0; } }
+@keyframes sin-chispa { 0% { opacity: 1; transform: scale(.4); } 40% { opacity: 1; transform: scale(2.4); } 100% { opacity: 0; transform: scale(1); } }
+@keyframes sin-onda { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(14); } }
+@keyframes sin-fin { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sinapsis-destello { display: none; } }

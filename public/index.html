@@ -361,11 +361,6 @@
 
         <div id="button-hyperspace" class="action-button" title="Hipersalto"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#bff0ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6"/><path d="M12 6l6 6-6 6" opacity=".55"/><path d="M19 4v16" opacity=".35"/></svg></div>
     </div>
-    <div id="info">
-        <h1>Musicosmos</h1>
-        <p>Conecta un dispositivo MIDI y toca para crear galaxias musicales.</p>
-        <p>Usa las teclas W, A, S, D para moverte, ratón para navegar en todas direcciones.</p>
-    </div>
     
     <div id="midiStatus">Esperando conexión MIDI...</div>
     <div id="coordinates">X: 0.00, Y: 0.00, Z: 0.00</div>
@@ -1313,6 +1308,7 @@
     <!-- ── PORTAL ── entrelazamiento de mundos (antes que los demás scripts) -->
     <script src="portal.js" data-mundo="musicosmos" data-grieta="mundointerior" data-crear="si"></script>
     <script src="kp-nube.js"></script>
+    <script src="cosmos-registro.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
     <script>
@@ -2985,7 +2981,46 @@
                 fadeMultiplier = Math.max(0, Math.min(1, fadeMultiplier));
             }
             
-            playlistAudio.volume = userPlaylistVolume * fadeMultiplier;
+            playlistAudio.volume = userPlaylistVolume * fadeMultiplier * (1 - 0.95 * cederRadio());
+        }
+
+        // ── La radio cede el paso ─────────────────────────────────────────
+        // Escucha lo que de verdad llega a tus oídos desde las fuentes del espacio (púlsares, soles MP3,
+        // Kairós, loops soltados): se mide la señal ya atenuada por la distancia. Si algo suena cerca,
+        // la radio de fondo se apaga despacio y le da paso; al alejarte vuelve sola, aún más despacio.
+        // El sintetizador (tu galaxia y las de otros) no cuenta: tocar encima de la radio sigue permitido.
+        const CEDER = { nivel: 0, t: 0, escaneo: 0, oidos: new Map(), buf: null };
+        function cederRadio() {
+            try {
+                const ahora = performance.now();
+                if (typeof audioListener === 'undefined' || !audioListener || typeof scene === 'undefined') return CEDER.nivel;
+                const ctx = audioListener.context;
+                if (ahora - CEDER.escaneo > 1500) {            // buscar fuentes nuevas, sin apuro
+                    CEDER.escaneo = ahora;
+                    const sinte = new Set();
+                    if (typeof galaxies !== 'undefined') for (const k in galaxies) { const g = galaxies[k]; if (g && g.positionalAudio) sinte.add(g.positionalAudio); }
+                    const vivos = new Set();
+                    scene.traverse(o => {
+                        if (!o.panner || !o.gain || sinte.has(o)) return;
+                        vivos.add(o);
+                        if (!CEDER.oidos.has(o)) { const an = ctx.createAnalyser(); an.fftSize = 512; try { o.gain.connect(an); CEDER.oidos.set(o, an); } catch (e) {} }
+                    });
+                    for (const [o, an] of CEDER.oidos) if (!vivos.has(o)) { try { o.gain.disconnect(an); } catch (e) {} CEDER.oidos.delete(o); }
+                }
+                const dt = Math.min(0.1, (ahora - (CEDER.t || ahora)) / 1000); CEDER.t = ahora;
+                let maxDb = -120;
+                if (!CEDER.buf) CEDER.buf = new Float32Array(512);
+                for (const an of CEDER.oidos.values()) {
+                    an.getFloatTimeDomainData(CEDER.buf);
+                    let sum = 0; for (let i = 0; i < CEDER.buf.length; i++) sum += CEDER.buf[i] * CEDER.buf[i];
+                    const db = 10 * Math.log10(sum / CEDER.buf.length + 1e-12);
+                    if (db > maxDb) maxDb = db;
+                }
+                const meta = Math.max(0, Math.min(1, (maxDb + 46) / 16));      // -46 dB: nada · -30 dB: cede del todo
+                const tau = meta > CEDER.nivel ? 0.9 : 3.2;                     // se va en ~1 s, vuelve en ~3 s
+                CEDER.nivel += (meta - CEDER.nivel) * (1 - Math.exp(-dt / tau));
+            } catch (e) { }
+            return CEDER.nivel;
         }
 
         // La función initAudioControls ya no es necesaria, su lógica está integrada arriba.
@@ -4112,7 +4147,7 @@
             }
             // --- NUEVO MÉTODO: playRemoteNote ---
            // --- NUEVO MÉTODO: playNote (reemplaza a playRemoteNote) ---
-           playNote(note, velocity) {
+           playNote(note, velocity, preset) {
                 // No tocamos para nosotros mismos si somos el jugador local (el AlienSynth ya lo hace)
                 if (this.isLocal) return;
                 
@@ -4120,6 +4155,14 @@
 
                 if (this.activeAudioNotes[note]) {
                     return;
+                }
+
+                // Suena con el preset o instrumento que eligió quien toca (antes: siempre 'sine')
+                if (window.XenoInstr) {
+                    try {
+                        const voz = XenoInstr.remota(preset || 'sine', note, velocity, this.positionalAudio.gain, this.id);
+                        if (voz) { this.activeAudioNotes[note] = voz; return; }
+                    } catch (e) { console.warn('[XenoInstr] nota remota', e); }
                 }
 
                 try {
@@ -4161,6 +4204,12 @@
                 if (this.isLocal) return;
 
                 if (!this.activeAudioNotes[note] || !audioContext) return; 
+
+                if (this.activeAudioNotes[note].detener) {          // voz de XenoInstr
+                    this.activeAudioNotes[note].detener();
+                    delete this.activeAudioNotes[note];
+                    return;
+                }
 
                 try {
                     const { oscillator, gainNode } = this.activeAudioNotes[note];
@@ -5242,6 +5291,7 @@
             
             avatarObject = new THREE.Mesh(geometry, material);
             avatarObject.position.set(0, 0, 0);
+            avatarObject.scale.setScalar(0.5);   // más pequeño: el cosmos manda, el avatar acompaña
             
             // No necesitamos rotar la esfera en el eje X como hacíamos con el cono
             // ya que una esfera es simétrica en todos los ejes
@@ -6181,11 +6231,24 @@
         // CORRECCIÓN EN LA FUNCIÓN ANIMATE PARA ASEGURAR UNA ANIMACIÓN FLUIDA
         // REEMPLAZAR TU FUNCIÓN ANIMATE ACTUAL POR ESTA VERSIÓN COMPLETA
         // -------------------------------------------------------------------
+        const SALIDA = { antes: false, on: false, t: 0, dur: 1.6, pos: new THREE.Vector3(), quat: new THREE.Quaternion(), qFin: new THREE.Quaternion() };
+        const INERCIA = { vel: new THREE.Vector3(), meta: new THREE.Vector3(), yaw: 0, arranque: 0.14, frenado: 0.5 };
         // REEMPLAZA TU animate ENTERA CON ESTA VERSIÓN
         function animate() {
             requestAnimationFrame(animate);
             const deltaTime = clock.getDelta();
             const time = clock.elapsedTime; // <--- ¡AÑADE ESTA LÍNEA!
+
+            // Salida de órbita (teclado, doble toque, joypad, celular): se sigue camino hacia donde
+            // ya miraba la cámara, y la cámara se desliza a su lugar en vez de saltar.
+            if (SALIDA.antes && !isOrbitingNebula) {
+                const e = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ');
+                yawAngle = e.y; pitchAngle = Math.max(-1.2, Math.min(1.2, e.x));
+                if (avatarObject) avatarObject.rotation.y = yawAngle;
+                SALIDA.pos.copy(camera.position); SALIDA.quat.copy(camera.quaternion); SALIDA.t = 0; SALIDA.on = true;
+                INERCIA.vel.set(0, 0, 0); INERCIA.yaw = 0;
+            }
+            SALIDA.antes = isOrbitingNebula;
 
             // El cálculo de velocidad y dirección se queda como lo tienes
             const speed = 0.2;
@@ -6308,19 +6371,37 @@
         const frontVector = direction.clone().normalize().multiplyScalar(adjustedSpeed);
         const rightVector = new THREE.Vector3(frontVector.z, 0, -frontVector.x);
 
-        if (moveForward) avatarObject.position.add(frontVector);
-        if (moveBackward) avatarObject.position.sub(frontVector);
-        if (moveLeft) avatarObject.position.sub(rightVector);
-        if (moveRight) avatarObject.position.add(rightVector);
-        if (moveUp) avatarObject.position.y += adjustedSpeed;
-        if (moveDown) avatarObject.position.y -= adjustedSpeed;
+        // Inercia: el movimiento arranca suave y, al soltar, se desliza un poco antes de detenerse
+        const meta = INERCIA.meta.set(0, 0, 0);
+        if (moveForward) meta.add(frontVector);
+        if (moveBackward) meta.sub(frontVector);
+        if (moveLeft) meta.sub(rightVector);
+        if (moveRight) meta.add(rightVector);
+        if (moveUp) meta.y += adjustedSpeed;
+        if (moveDown) meta.y -= adjustedSpeed;
+        const acelera = meta.lengthSq() >= INERCIA.vel.lengthSq();
+        INERCIA.vel.lerp(meta, 1 - Math.exp(-deltaTime / (acelera ? INERCIA.arranque : INERCIA.frenado)));
+        if (INERCIA.vel.lengthSq() < 1e-7) INERCIA.vel.set(0, 0, 0);
+        avatarObject.position.add(INERCIA.vel);
 
-        // En vuelo libre, Q y E rotan el yawAngle del avatar
-        if (rotateCameraLeft) { yawAngle -= cameraRotationSpeed; }
-        if (rotateCameraRight) { yawAngle += cameraRotationSpeed; }
+        // En vuelo libre, Q y E (y el joypad de giro) rotan el yawAngle del avatar, también con inercia
+        const giroMeta = (rotateCameraRight ? cameraRotationSpeed : 0) - (rotateCameraLeft ? cameraRotationSpeed : 0);
+        INERCIA.yaw += (giroMeta - INERCIA.yaw) * (1 - Math.exp(-deltaTime / (Math.abs(giroMeta) >= Math.abs(INERCIA.yaw) ? INERCIA.arranque : INERCIA.frenado)));
+        if (Math.abs(INERCIA.yaw) < 1e-5) INERCIA.yaw = 0;
+        yawAngle += INERCIA.yaw;
 
         // La cámara sigue al avatar normalmente
         updateCameraPosition();
+
+        // ...salvo justo después de dejar una órbita: se desliza desde donde estaba
+        if (SALIDA.on) {
+            SALIDA.t = Math.min(1, SALIDA.t + deltaTime / SALIDA.dur);
+            const k = SALIDA.t * SALIDA.t * (3 - 2 * SALIDA.t);
+            SALIDA.qFin.copy(camera.quaternion);
+            camera.position.lerpVectors(SALIDA.pos, camera.position, k);
+            camera.quaternion.copy(SALIDA.quat).slerp(SALIDA.qFin, k);
+            if (SALIDA.t >= 1) SALIDA.on = false;
+        }
 
         // Asegúrate de que el efecto de hipersalto esté activo si corresponde en vuelo libre
         if (hyperspaceEffect) {
@@ -6645,7 +6726,7 @@
                         // Comprobar si está dentro de la burbuja de audio
                         if (distancia <= PLAYER_AUDIO_BUBBLE) {
                             console.log(`   ✅ DENTRO de la burbuja (${PLAYER_AUDIO_BUBBLE}u). Reproduciendo audio 3D.`);
-                            playerGalaxy.playNote(data.note, data.velocity);
+                            playerGalaxy.playNote(data.note, data.velocity, data.preset);
                         } else {
                             console.log(`   ❌ FUERA de la burbuja (${PLAYER_AUDIO_BUBBLE}u). NO se reproduce audio.`);
                             // Opcional: Asegurarnos de detener cualquier nota que pudiera haber quedado sonando
@@ -6724,7 +6805,9 @@
                     type: command, // 'note_on' o 'note_off'
                     id: username, // <-- ¡AÑADE ESTA LÍNEA!
                     note: note,
-                    velocity: velocity
+                    velocity: velocity,
+                    // el sonido elegido (preset del XenoSynth o instrumento real "inst:piano"…)
+                    preset: (window.alienSynth && window.alienSynth.currentWaveform) || 'sine'
                 };
                // console.log("--> ENVIANDO (" + command + "):", JSON.stringify(data));
                 socket.send(JSON.stringify(data));
@@ -6764,20 +6847,16 @@
         }
 
         function initTabs() {
-            const tabButtons = document.querySelectorAll('.tab-button');
-            const tabContents = document.querySelectorAll('.tab-content');
-
-            tabButtons.forEach(button => {
-                button.addEventListener('click', () => {
-                    // Quitar 'active' de todos los botones y contenidos
-                    tabButtons.forEach(btn => btn.classList.remove('active'));
-                    tabContents.forEach(content => content.classList.remove('active'));
-
-                    // Añadir 'active' al botón clickeado y a su contenido correspondiente
-                    button.classList.add('active');
-                    const targetTabId = button.getAttribute('data-tab');
-                    document.getElementById(targetTabId).classList.add('active');
-                });
+            // Delegación: también sirve para las secciones que se agregan después (Vuelo, Controles, Sesión…)
+            const menu = document.getElementById('settingsMenu');
+            const tabs = menu && menu.querySelector('.settings-tabs'); if (!tabs) return;
+            tabs.addEventListener('click', e => {
+                const button = e.target.closest('.tab-button'); if (!button) return;
+                menu.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                menu.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                button.classList.add('active');
+                const pane = document.getElementById(button.getAttribute('data-tab'));
+                if (pane) pane.classList.add('active');
             });
         }
 
@@ -8823,12 +8902,13 @@ MAPEO MÚSICA → MOVIMIENTO
     staticHold: 3.0,      // s que permanecen intactos
     staticFadeDur: 2.5,   // s que tardan en disolverse
     // Vuelo automático (crucero): avanza solo para tocar con todo el teclado
-    autoOn: false,
+    autoStart: true,      // preferencia guardada: iniciar en crucero por el plano, hacia el lado del sol Tagua Tagua (ver GUIDE)
+    autoOn: true,         // estado de esta sesión (arranca = autoStart)
     autoSpeed: 20,        // u/s de crucero
     autoOrganic: true,    // true = la velocidad respira (sube y baja lento)
     autoTau: 1.6          // s de arranque / frenado suave
   };
-  let minimized = true;   // el panel arranca plegado
+  let minimized = false;  // el panel vive en Configuración → Vuelo (siempre desplegado)
   try {
     const s = localStorage.getItem('musicflightEnabled'); if (s !== null) CFG.enabled = (s === '1');
     // (el panel arranca siempre plegado; ya no se recuerda abierto)
@@ -8836,7 +8916,8 @@ MAPEO MÚSICA → MOVIMIENTO
     const cu = localStorage.getItem('musicflightCut'); if (cu !== null) CFG.cutOnSilence = (cu === '1');
     const or = localStorage.getItem('musicflightOrbits'); if (or !== null) CFG.orbitsOn = (or === '1');
     const au = JSON.parse(localStorage.getItem('musicflightAuto') || 'null');
-    if (au) { CFG.autoSpeed = au.speed || CFG.autoSpeed; CFG.autoOrganic = au.organic !== false; }
+    if (au) { CFG.autoSpeed = au.speed || CFG.autoSpeed; CFG.autoOrganic = au.organic !== false; if (au.start === false) CFG.autoStart = false; }
+    CFG.autoOn = CFG.autoStart;
   } catch (e) {}
 
   // ── Utilidades ──
@@ -9264,8 +9345,92 @@ MAPEO MÚSICA → MOVIMIENTO
     avatarObject.position.x += -Math.sin(yawAngle) * hs * d;
     avatarObject.position.z += -Math.cos(yawAngle) * hs * d;
   }
-  function saveAuto() { try { localStorage.setItem('musicflightAuto', JSON.stringify({ speed: CFG.autoSpeed, organic: CFG.autoOrganic })); } catch (e) {} }
-  function setAuto(v) { CFG.autoOn = !!v; refreshAuto(); }
+  // ═══ RUMBO INICIAL: EL SOL RADIO TAGUA TAGUA ═══════════════════════
+  // Al abrir Musicosmos el piloto automático apunta sutilmente hacia el sol
+  // Tagua Tagua y se dirige a él, con la cámara detrás del avatar inclinada
+  // para dejarlo a la vista. Se suelta en cuanto tomas el control (teclado,
+  // clic/toque en el lienzo, joypad, notas MIDI, órbita) o al llegar.
+  const GUIDE = { on: true, yawTau: 2.6, pitchTau: 1.8, frame: 0.55, arrive: 240,
+                  stopH: 120,     // distancia horizontal a la que ya debe ir a la altura del sol
+                  maxSlope: 0.55, // pendiente máxima de ascenso (≈29°), solo hacia el final
+                  h0: null, y0: 0 };
+  function taguaPulsar() {
+    return (typeof gestorDePulsares !== 'undefined' && gestorDePulsares.activos) ? gestorDePulsares.activos['tagua_tagua_matriz'] : null;
+  }
+  function taguaPos() {
+    const n = (typeof radioTaguaTaguaNebula !== 'undefined') && radioTaguaTaguaNebula;
+    if (n && n.particlesObject) return n.particlesObject.position;
+    return (typeof TAGUA_TAGUA_NEBULA_POS !== 'undefined') ? TAGUA_TAGUA_NEBULA_POS : null;
+  }
+  function releaseGuide() { GUIDE.on = false; }
+  function padTouched() {
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    for (const gp of pads || []) {
+      if (!gp) continue;
+      if (gp.axes.some(a => Math.abs(a) > 0.35) || gp.buttons.some(b => b.pressed)) return true;
+    }
+    return false;
+  }
+  // Inclinación de la cámara en 3ª persona para que la vista suba un ángulo v
+  // (la cámara mira al avatar desde cameraOffset: se busca por bisección).
+  function pitchForView(v) {
+    const y = cameraOffset.y, z = cameraOffset.z, want = -v;
+    let lo = -1.35, hi = 1.35;
+    for (let i = 0; i < 22; i++) {
+      const m = (lo + hi) / 2;
+      if (Math.atan2(y + z * Math.sin(m), z * Math.cos(m)) < want) lo = m; else hi = m;
+    }
+    return (lo + hi) / 2;
+  }
+  // Llegada: misma órbita que la tecla C alrededor del sol Tagua Tagua
+  function orbitTagua() {
+    const p = taguaPulsar();
+    CFG.autoOn = false; refreshAuto();          // solo esta sesión: la preferencia de inicio no cambia
+    if (!p || !p.nebula) return;
+    if (window.MusicosmosMovil && MusicosmosMovil.enterOrbit) { MusicosmosMovil.enterOrbit(p); return; }
+    isOrbitingNebula = true; orbitingNebulaInstance = p;
+    orbitDistance = clamp(avatarObject.position.distanceTo(p.nebula.particlesObject.position), MIN_ORBIT_DISTANCE, MAX_ORBIT_DISTANCE);
+    const d = new THREE.Vector3().subVectors(p.nebula.particlesObject.position, avatarObject.position);
+    orbitAngle = Math.atan2(d.z, d.x);
+  }
+  const ease = u => u * u * u * (u * (u * 6 - 15) + 10);   // rasante al comienzo, se eleva hacia el final
+  // Inicio: el crucero arranca en el plano (como antes), orientado hacia el lado del sol Radio Tagua Tagua
+  // pero sin apuntarle de lleno (pasa a su costado), sin subir, sin girar solo y sin entrar en órbita.
+  // La cámara parte más alejada y alzada lo justo para que el púlsar se vea a lo lejos e invite a ir.
+  const RUMBO_DESVIO = 0.32;            // rad (~18°): va hacia allá, no directo
+  function guideTick(dt) {
+    if (!GUIDE.on) return;
+    if (typeof avatarObject === 'undefined' || !avatarObject) return;
+    const T = taguaPos(); if (!T) return;
+    GUIDE.on = false;                   // una sola vez
+    if (typeof isOrbitingNebula !== 'undefined' && isOrbitingNebula) return;
+    const P0 = avatarObject.position;
+    const dx = T.x - P0.x, dy = T.y - P0.y, dz = T.z - P0.z, horiz = Math.hypot(dx, dz);
+    const hs = currentViewMode === 'thirdPerson' ? -1 : 1;
+    if (CFG.autoOn) { yawAngle = Math.atan2(-hs * dx, -hs * dz) + RUMBO_DESVIO; avatarObject.rotation.y = yawAngle; }
+    if (currentViewMode === 'thirdPerson') { cameraOffset.z = Math.max(cameraOffset.z, 46); cameraOffset.y = cameraOffset.z * 0.5; }
+    const elev = Math.atan2(dy, Math.max(horiz, 1));
+    if (currentViewMode === 'thirdPerson') pitchAngle = pitchForView(elev * 0.45);
+    else if (currentViewMode === 'firstPerson') pitchAngle = elev * 0.6;
+    if (typeof updateCameraPosition === 'function') updateCameraPosition();
+  }
+  // Tomar el control a mano suelta el rumbo guiado
+  window.addEventListener('keydown', e => {
+    const tg = e.target && e.target.tagName;
+    if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+    releaseGuide();
+  }, true);
+  window.addEventListener('mousedown', e => { if (e.target && e.target.tagName === 'CANVAS') releaseGuide(); }, true);
+  window.addEventListener('touchstart', e => { if (e.target && e.target.tagName === 'CANVAS') releaseGuide(); }, { capture: true, passive: true });
+
+  function saveAuto() { try { localStorage.setItem('musicflightAuto', JSON.stringify({ speed: CFG.autoSpeed, organic: CFG.autoOrganic, start: CFG.autoStart })); } catch (e) {} }
+  // El usuario enciende/apaga el crucero (botón, F4, joypad): queda guardado
+  // como preferencia de inicio. temp = true → solo esta sesión (llegada/órbita).
+  function setAuto(v, temp) {
+    CFG.autoOn = !!v;
+    if (!temp) { CFG.autoStart = CFG.autoOn; saveAuto(); if (!CFG.autoOn) releaseGuide(); }
+    refreshAuto();
+  }
   function refreshAuto() {
     if (!ui.auto) return;
     ui.auto.textContent = '✈ Vuelo auto: ' + (CFG.autoOn ? 'ON' : 'OFF'); ui.auto.classList.toggle('on', CFG.autoOn);
@@ -9853,7 +10018,7 @@ MAPEO MÚSICA → MOVIMIENTO
     document.head.appendChild(css);
     const hud = document.createElement('div'); hud.id = 'mfHud';
     hud.innerHTML = `
-      <div class="row" id="mfHead" style="cursor:pointer"><b style="flex:1">🎼 Vuelo musical</b><span id="mfMini" style="opacity:.8"></span><button id="mfMin" title="Minimizar / expandir">–</button></div>
+      <div class="row" id="mfHead" style="display:none"><b style="flex:1">Vuelo musical</b><span id="mfMini" style="opacity:.8"></span><button id="mfMin" title="Minimizar / expandir">–</button></div>
       <div id="mfBody" style="display:flex;flex-direction:column;gap:6px">
         <div class="row"><button id="mfToggle" style="flex:1"></button></div>
         <div id="mfSpeed" style="font-size:18px;color:#fff">0 u/s</div>
@@ -9862,17 +10027,31 @@ MAPEO MÚSICA → MOVIMIENTO
         <div class="row"><button id="mfAuto" style="flex:1" title="Crucero automático (F4): el avatar sigue volando solo para que toques con todo el teclado"></button><button id="mfAutoMode" title="Velocidad fija u orgánica (respira sola)"></button></div>
         <div class="row" title="Velocidad del crucero automático"><span id="mfAutoLbl">Crucero</span><input type="range" id="mfAutoSpeed" min="2" max="150" step="1"></div>
         <div class="row"><button id="mfCut" style="flex:1" title="Si está ON, el silencio parte la estela. Si está OFF, la estela es continua y también marca el vuelo con WASD."></button></div>
-        <div class="row"><button id="mfOrbits" style="flex:1" title="Cada nota que suena enrolla una hélice alrededor de la estela principal. Graves anchos y lentos, agudos ceñidos y rápidos.">🪐 Órbitas</button></div>
+        <div class="row"><button id="mfOrbits" style="flex:1" title="Cada nota que suena enrolla una hélice alrededor de la estela principal. Graves anchos y lentos, agudos ceñidos y rápidos.">◎ Órbitas</button></div>
         <div class="row"><button id="mfGalaxy" style="flex:1" title="Animación de galaxia: la nube de partículas que brota alrededor del avatar con cada nota"></button></div>
-        <div class="row"><button id="mfTrail" style="flex:1"></button><button id="mfClear" title="Borrar estela">🧹</button>
-          <button id="mfSave" title="Guardar mapa (.json)">💾</button><button id="mfOpen" title="Cargar mapa (.json)">📥</button>
+        <div class="row"><button id="mfTrail" style="flex:1"></button><button id="mfClear" title="Borrar estela">✕</button>
+          <button id="mfSave" title="Guardar mapa (.json)">⇩</button><button id="mfOpen" title="Cargar mapa (.json)">⇧</button>
           <input type="file" id="mfMapFile" accept=".json" hidden></div>
-        <div class="row"><button id="mfLoad" style="flex:1">📂 MIDI</button><button id="mfPlay">▶</button><button id="mfStop">■</button>
+        <div class="row"><button id="mfLoad" style="flex:1">♫ MIDI</button><button id="mfPlay">▶</button><button id="mfStop">■</button>
           <input type="file" id="mfFile" accept=".mid,.midi" hidden></div>
         <div id="mfFileName" style="opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
       </div>
-      <div id="mfHint" style="display:none;color:#8fffc8;font-size:11px">␣ ESPACIO — reproducir este trazo</div>`;
-    document.body.appendChild(hud);
+      `;
+    // Vive en Configuración → Vuelo (antes flotaba sobre el cosmos)
+    const menu = document.getElementById('settingsMenu'), tabs = menu && menu.querySelector('.settings-tabs');
+    if (tabs) {
+      const tb = document.createElement('button');
+      tb.className = 'tab-button'; tb.dataset.tab = 'tab-vuelo'; tb.textContent = 'Vuelo';
+      const gen = tabs.querySelector('[data-tab="tab-general"]');
+      if (gen && gen.nextSibling) tabs.insertBefore(tb, gen.nextSibling); else tabs.appendChild(tb);
+      const pane = document.createElement('div'); pane.id = 'tab-vuelo'; pane.className = 'tab-content';
+      pane.innerHTML = '<h3>Vuelo musical</h3>'; pane.appendChild(hud);
+      const g = document.getElementById('tab-general'); if (g) g.after(pane); else menu.appendChild(pane);
+    } else document.body.appendChild(hud);
+    // Pista de reproducción del trazo: sí queda sobre el cosmos
+    const hint = document.createElement('div'); hint.id = 'mfHint';
+    hint.style.cssText = 'display:none;position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:150;color:#8fffc8;font:11px monospace;text-shadow:0 1px 6px #000;pointer-events:none';
+    document.body.appendChild(hint);
     ['mousedown', 'touchstart', 'wheel'].forEach(ev => hud.addEventListener(ev, e => e.stopPropagation(), { passive: true }));
     ui = { toggle: hud.querySelector('#mfToggle'), info: hud.querySelector('#mfInfo'), bar: hud.querySelector('#mfBarFill'),
            gain: hud.querySelector('#mfGain'), gainLbl: hud.querySelector('#mfGainLbl'),
@@ -9880,7 +10059,7 @@ MAPEO MÚSICA → MOVIMIENTO
            stop: hud.querySelector('#mfStop'), file: hud.querySelector('#mfFile'), name: hud.querySelector('#mfFileName'),
            hud, body: hud.querySelector('#mfBody'), min: hud.querySelector('#mfMin'), mini: hud.querySelector('#mfMini'),
            speed: hud.querySelector('#mfSpeed'), trail: hud.querySelector('#mfTrail'), clear: hud.querySelector('#mfClear'),
-           hint: hud.querySelector('#mfHint'), cut: hud.querySelector('#mfCut'),
+           hint, cut: hud.querySelector('#mfCut'),
            orbits: hud.querySelector('#mfOrbits'), galaxy: hud.querySelector('#mfGalaxy'),
            auto: hud.querySelector('#mfAuto'), autoMode: hud.querySelector('#mfAutoMode'),
            autoSpeed: hud.querySelector('#mfAutoSpeed'), autoLbl: hud.querySelector('#mfAutoLbl'),
@@ -9888,26 +10067,19 @@ MAPEO MÚSICA → MOVIMIENTO
     // Minimizar / expandir (clic en el encabezado o en el botón)
     const applyMin = () => {
       ui.body.style.display = minimized ? 'none' : 'flex';
-      ui.hud.style.width = minimized ? '190px' : '210px';
       ui.min.textContent = minimized ? '+' : '–';
       ui.mini.style.display = minimized ? '' : 'none';
     };
-    const toggleMin = () => { minimized = !minimized; applyMin(); try { localStorage.setItem('musicflightMin', minimized ? '1' : '0'); } catch (e) {} };
-    ui.hud.querySelector('#mfHead').onclick = toggleMin;
     applyMin();
     // Estela y mapa
     const refreshTrail = () => {
       ui.trail.textContent = '〰 Estela: ' + (CFG.trailOn ? 'ON' : 'OFF'); ui.trail.classList.toggle('on', CFG.trailOn);
       ui.cut.textContent = '✂ Corte en silencio: ' + (CFG.cutOnSilence ? 'ON' : 'OFF'); ui.cut.classList.toggle('on', CFG.cutOnSilence);
       ui.orbits.classList.toggle('on', CFG.orbitsOn);
-      ui.galaxy.textContent = '🌌 Galaxia: ' + (window.galaxyFxOn !== false ? 'ON' : 'OFF');
+      ui.galaxy.textContent = '✧ Galaxia: ' + (window.galaxyFxOn !== false ? 'ON' : 'OFF');
       ui.galaxy.classList.toggle('on', window.galaxyFxOn !== false);
     };
     ui.galaxy.onclick = () => { setGalaxyFx(window.galaxyFxOn === false); refreshTrail(); };
-    // Clic fuera del panel → se pliega solo
-    document.addEventListener('pointerdown', e => {
-      if (!minimized && !ui.hud.contains(e.target)) { minimized = true; applyMin(); }
-    }, true);
     ui.trail.onclick = () => { TR.setOn(!CFG.trailOn); refreshTrail(); };
     ui.cut.onclick = () => { TR.setCut(!CFG.cutOnSilence); refreshTrail(); };
     ui.orbits.onclick = () => { TR.setOrbits(!CFG.orbitsOn); refreshTrail(); };
@@ -9941,7 +10113,7 @@ MAPEO MÚSICA → MOVIMIENTO
     ui.stop.onclick = stop;
     refreshToggle();
   }
-  function refreshToggle() { if (ui.toggle) { ui.toggle.textContent = '🎼 Vuelo musical: ' + (CFG.enabled ? 'ON' : 'OFF'); ui.toggle.classList.toggle('on', CFG.enabled); } }
+  function refreshToggle() { if (ui.toggle) { ui.toggle.textContent = '♪ Vuelo musical: ' + (CFG.enabled ? 'ON' : 'OFF'); ui.toggle.classList.toggle('on', CFG.enabled); } }
   function setEnabled(v) {
     CFG.enabled = !!v;
     try { localStorage.setItem('musicflightEnabled', CFG.enabled ? '1' : '0'); } catch (e) {}
@@ -9984,6 +10156,7 @@ MAPEO MÚSICA → MOVIMIENTO
     analyze(dt, t);
     if (CFG.enabled && typeof avatarObject !== 'undefined' && avatarObject && !(typeof isOrbitingNebula !== 'undefined' && isOrbitingNebula)) fly(dt, t);
     autoFly(dt, t);
+    guideTick(dt);
     TR.tick(dt, t);
   }
   function frame(now) {
@@ -11552,7 +11725,11 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
     sine: { w1: 'sine' }, square: { w1: 'square', vol: 0.6 }, sawtooth: { w1: 'sawtooth', vol: 0.7 }, triangle: { w1: 'triangle' }
   };
   function makeVoice(c, nt, tOn, tOff, dest) {
-    const P = PRESETS[nt.w] || PRESETS.sine;
+    if (window.XenoInstr && XenoInstr.esInstrumento(nt.w)) {   // instrumento real (piano, cuerdas…)
+      const vi = XenoInstr.programar(nt.w, nt.n, nt.v, dest, tOn, tOff);
+      if (vi) return vi;
+    }
+    const P = PRESETS[nt.w] || PRESETS[window.XenoInstr ? XenoInstr.respaldo(nt.w) : ''] || PRESETS.sine;
     const a = P.atk != null ? P.atk : (nt.a || 0.05), r = P.rel != null ? P.rel : (nt.r || 0.6);
     const f = 440 * Math.pow(2, (nt.n - 69) / 12);
     const g = c.createGain();
@@ -11580,6 +11757,7 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
   }
   function killVoice(v, t) {
     if (v.dead) return;
+    if (v.detener) { v.detener(t, 0.04); return; }
     try {
       if (v.tOn > t + 0.005) { v.oscs.forEach(o => o.stop(t)); }
       else {
@@ -14032,11 +14210,11 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
 
   // Vuelo musical y ✥ MOVER bajo la rueda de configuración
   function dock() {
-    const mf = $('mfHud'), oe = $('orbEdit');
-    if (!mf || !oe) return false;
+    const oe = $('orbEdit');
+    if (!oe) return false;
     let d = $('trDock');
     if (!d) { d = document.createElement('div'); d.id = 'trDock'; document.body.appendChild(d); ['mousedown', 'touchstart', 'pointerdown', 'wheel'].forEach(ev => d.addEventListener(ev, e => e.stopPropagation(), { passive: true })); }
-    d.appendChild(mf); d.appendChild(oe);
+    d.appendChild(oe);
     return true;
   }
 
@@ -17803,6 +17981,10 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
     })();
     </script>
     <!-- ── FIN PORTAL ── -->
+    <!-- Cosmos ordenado en el Constelador (constelador.html): púlsares sembrados, nebulosas, órbitas y carpeta de respaldo -->
+    <script src="cosmos-musicosmos.js"></script>
+    <!-- Instrumentos reales en el XenoSynth: piano de cola y cuerdas sinfónicas (como Sinfonía Gravitacional) -->
+    <script src="xeno-instrumentos.js"></script>
 </body>
 
 </html>

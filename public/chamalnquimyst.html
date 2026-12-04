@@ -261,14 +261,23 @@ canvas#c { position: fixed; inset: 0; z-index: 1; touch-action: none; }
 #btn-mapa2d { pointer-events: all; cursor: pointer; width: 36px; height: 36px; border-radius: 50%; margin-right: 6px;
   border: 1px solid rgba(255,204,85,.35); background: rgba(255,204,85,.06); color: #ffd98a; font-size: 17px; }
 #btn-mapa2d:hover { background: rgba(255,204,85,.14); }
-#mapa2d { position: fixed; inset: 0; z-index: 900; background: radial-gradient(circle at 50% 50%, rgb(30,20,6), rgb(3,1,8) 70%);
-  opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility .45s; }
+#mapa2d { position: fixed; inset: 0; z-index: 900; background: rgba(0,0,0,.78); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility .4s; }
 #mapa2d.vis { opacity: 1; visibility: visible; }
-#mapa2d-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: manipulation; cursor: pointer; }
-#mapa2d-tit { position: absolute; top: 18px; left: 22px; color: #ffd98a; font: 600 15px 'Space Mono', monospace; letter-spacing: .12em; text-transform: uppercase; }
-#mapa2d-tit span { color: rgba(255,255,255,.45); font-weight: 400; text-transform: none; letter-spacing: 0; font-size: 12px; }
-#mapa2d-cerrar { position: absolute; top: 12px; right: 14px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2);
-  background: rgba(0,0,0,.35); color: #fff; font-size: 16px; cursor: pointer; }
+#mapa2d-panel { position: relative; width: 96vw; height: 93vh; height: 93dvh; display: flex; flex-direction: column; overflow: hidden; border-radius: 16px;
+  background: radial-gradient(circle at 50% 52%, rgb(30,20,6), rgb(4,2,9) 68%); border: 1px solid rgba(255,204,85,.3);
+  box-shadow: 0 0 80px rgba(255,204,85,.1), 0 24px 80px rgba(0,0,0,.9); transform: scale(.97); transition: transform .4s cubic-bezier(.2,.8,.2,1); }
+#mapa2d.vis #mapa2d-panel { transform: none; }
+#mapa2d-bar { display: flex; align-items: center; gap: 10px; padding: 9px 12px 9px 16px; flex-shrink: 0; border-bottom: 1px solid rgba(255,204,85,.16); background: rgba(6,4,2,.6); }
+#mapa2d-tit { margin: 0; color: #ffd98a; font: 600 13px 'Space Mono', monospace; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+#mapa2d-tit span { color: rgba(255,255,255,.4); font-weight: 400; text-transform: none; letter-spacing: 0; font-size: 11px; white-space: normal; }
+#mapa2d-cerrar { margin-left: auto; flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,110,110,.4);
+  background: none; color: #ff8a80; font-size: 14px; cursor: pointer; }
+#mapa2d-cerrar:hover { background: rgba(255,110,110,.14); }
+#mapa2d-escena { position: relative; flex: 1; min-height: 0; }
+#mapa2d-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: manipulation; cursor: default; }
+#mapa2d-lienzo.sobre { cursor: pointer; }
+@media (max-width: 600px) { #mapa2d-panel { width: 100vw; height: 100vh; height: 100dvh; border-radius: 0; border: 0; } #mapa2d-tit span { display: none; } }
 #mapa2d-ficha { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); width: min(440px, 92vw); text-align: center;
   color: #e9e3d6; font: 14px/1.5 system-ui, sans-serif; pointer-events: none; }
 #mapa2d-ficha .f-in { background: rgba(5,4,10,.82); border: 1px solid var(--c, #ffd98a); border-radius: 16px; padding: 14px 16px; pointer-events: auto; }
@@ -331,6 +340,17 @@ canvas#c { position: fixed; inset: 0; z-index: 1; touch-action: none; }
 }
 #planet-name-tag.vis { color: rgba(255,255,255,1); }
 #planet-name-tag.hide { color: rgba(255,255,255,0); }
+/* nombres por mirada: el planeta más cerca del centro de la vista se nombra nítido, los dos siguientes tenues */
+.p-etq { position: fixed; z-index: 120; pointer-events: none; left: 0; top: 0; white-space: nowrap;
+  font-family: 'Italiana', serif; letter-spacing: .22em; text-transform: uppercase; color: var(--c, #fff);
+  text-shadow: 0 0 14px currentColor, 0 3px 10px rgba(0,0,0,.85); opacity: 0; transition: opacity .5s ease; will-change: transform, opacity; }
+#p-sel-sub { position: fixed; z-index: 130; pointer-events: none; transform: translate(-50%, 0); width: min(300px, 80vw); text-align: center;
+  font: 12px/1.4 system-ui, sans-serif; color: rgba(255,255,255,.72); text-shadow: 0 2px 8px #000; opacity: 0; transition: opacity .4s ease; }
+#p-sel-sub.vis { opacity: 1; }
+#p-sel-sub .pulso-toque { display: block; width: 10px; height: 10px; margin: 0 auto; border-radius: 50%; background: rgba(255,255,255,.85);
+  box-shadow: 0 0 0 0 rgba(255,255,255,.6); animation: pulsoToque 1.6s ease-out infinite; }
+@keyframes pulsoToque { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,.55); } 100% { box-shadow: 0 0 0 16px rgba(255,255,255,0); } }
+#p-sel-sub i { display: block; font-style: normal; margin-top: 4px; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.42); }
 
 /* ── DATA PANEL DETALLADO ── */
 #data-panel {
@@ -554,22 +574,24 @@ canvas#c { position: fixed; inset: 0; z-index: 1; touch-action: none; }
 /* ════ v5 · CONTROLES TÁCTILES ════ */
 #touch-ui { display: none; }
 body.touch #touch-ui { display: block; }
-.joy { position: fixed; bottom: 28px; z-index: 90; width: 128px; height: 128px; border-radius: 50%;
+.joy { position: fixed; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 90; width: 84px; height: 84px; border-radius: 50%; opacity: .8;
   background: radial-gradient(circle, rgba(255,255,255,.03), rgba(255,255,255,.01) 70%);
   border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); touch-action: none; }
-#joy-l { left: 26px; } #joy-r { right: 26px; }
-.joy .knob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%;
+#joy-l { left: 16px; } #joy-r { right: 16px; }
+.joy.active { opacity: 1; }
+.joy .knob { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%;
   border: 1px solid rgba(0,240,255,.45); background: radial-gradient(circle, rgba(0,240,255,.25), rgba(0,240,255,.04) 70%);
   box-shadow: 0 0 18px rgba(0,240,255,.25); transition: transform .12s ease-out; pointer-events: none; }
 .joy.active .knob { transition: none; }
 #joy-r .knob { border-color: rgba(204,68,255,.5); background: radial-gradient(circle, rgba(204,68,255,.28), rgba(204,68,255,.04) 70%); box-shadow: 0 0 18px rgba(204,68,255,.3); }
-.joy-lbl { position: absolute; bottom: -16px; left: 0; right: 0; text-align: center; font-size: .4rem; letter-spacing: .2em;
+.joy-lbl { display: none; position: absolute; bottom: -13px; left: 0; right: 0; text-align: center; font-size: .4rem; letter-spacing: .2em;
   color: rgba(255,255,255,.35); text-transform: uppercase; pointer-events: none; }
-#btn-boost { position: fixed; right: 168px; bottom: 44px; z-index: 90; width: 64px; height: 64px; border-radius: 50%;
+#btn-boost { position: fixed; right: 112px; bottom: calc(36px + env(safe-area-inset-bottom)); z-index: 90; width: 48px; height: 48px; border-radius: 50%;
   border: 1px solid rgba(255,215,0,.35); background: radial-gradient(circle, rgba(255,215,0,.12), rgba(255,215,0,.02) 70%);
   color: rgba(255,215,0,.85); font-family: 'Space Mono', monospace; font-size: .42rem; letter-spacing: .15em; text-transform: uppercase;
   touch-action: none; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-#btn-boost.on { background: radial-gradient(circle, rgba(255,215,0,.4), rgba(255,215,0,.06) 70%); box-shadow: 0 0 30px rgba(255,215,0,.45); color: #fff; }
+#btn-boost { display: grid; place-items: center; padding: 0; transition: transform .2s ease, box-shadow .3s ease, background .3s ease; }
+#btn-boost.on { transform: scale(.92); background: radial-gradient(circle, rgba(255,215,0,.4), rgba(255,215,0,.06) 70%); box-shadow: 0 0 30px rgba(255,215,0,.45); color: #fff; }
 body.touch #ctrl-hint { display: none; }
 body.touch #cegg-micro { bottom: auto; top: 70px; right: 20px; width: 40px; height: 40px; }
 body.touch #cegg-dot { bottom: auto; top: 84px; right: 70px; }
@@ -628,7 +650,7 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
 <div id="touch-ui">
   <div class="joy" id="joy-l"><div class="knob"></div><div class="joy-lbl">Desplazar</div></div>
   <div class="joy" id="joy-r"><div class="knob"></div><div class="joy-lbl">Altura · Giro</div></div>
-  <button id="btn-boost">Acelerar</button>
+  <button id="btn-boost" aria-label="Acelerar" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 6l6 6-6 6M12 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div>
 
 <div id="top-bar">
@@ -643,11 +665,17 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
 </div>
 
 <!-- ── MAPA 2D · la versión plana del Sol: todos los universos orbitando a la vez ── -->
-<div id="mapa2d" aria-hidden="true">
-  <canvas id="mapa2d-lienzo"></canvas>
-  <div id="mapa2d-tit">Los universos <span>· toca uno para ver su camino, tócalo otra vez para entrar</span></div>
-  <button id="mapa2d-cerrar" onclick="cerrarMapa2D()" aria-label="Cerrar mapa">✕</button>
-  <div id="mapa2d-ficha"></div>
+<div id="mapa2d" aria-hidden="true" onclick="if(event.target===this)cerrarMapa2D()">
+  <div id="mapa2d-panel" role="dialog" aria-label="Mapa 2D del Sol de Voluntad">
+    <div id="mapa2d-bar">
+      <h3 id="mapa2d-tit">Sol de Voluntad <span>· un toque elige · otro toque entra</span></h3>
+      <button id="mapa2d-cerrar" onclick="cerrarMapa2D()" aria-label="Cerrar mapa">✕</button>
+    </div>
+    <div id="mapa2d-escena">
+      <canvas id="mapa2d-lienzo"></canvas>
+      <div id="mapa2d-ficha"></div>
+    </div>
+  </div>
 </div>
 
 <div id="panel-cfg" class="glass-panel">
@@ -692,6 +720,7 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
 </div>
 
 <div id="planet-name-tag"></div>
+<div id="p-sel-sub"></div>
 
 <div id="planet-panel" class="glass-panel">
   <div id="pp-hdr">
@@ -823,9 +852,20 @@ window._muGroup = muGroup;
 window._moveUniverseMode = false;
 
 const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 6000);
-const CAM0 = { pos: new THREE.Vector3(0, 210, 290), radius: 358, pitch: -0.627 };   // lejos y arriba: el sistema entero desde lo alto
+// Encuadre de la primera visión, según la pantalla:
+//  · PC / horizontal: ángulo bajo y cinematográfico (órbitas como elipses con profundidad), el sistema llena el ancho
+//  · celular / vertical: más cenital, así las órbitas se separan en lo alto de la pantalla y no se montan
+// pitch negativo = la cámara mira hacia abajo desde arriba del plano. ty: el blanco un poco bajo el Sol → el Sol queda algo sobre el centro.
+const CAM0 = (() => {
+  const asp = innerWidth / Math.max(1, innerHeight), T = Math.tan(26 * Math.PI / 180);
+  const vertical = asp < 1;
+  const pitch = vertical ? -1.0 : -0.5;
+  const radius = vertical ? 300 : Math.max(190, Math.min(330, 150 / (T * asp) + 45));
+  const ty = vertical ? -8 : -14;
+  return { pitch, radius, ty, pos: new THREE.Vector3(0, ty - radius * Math.sin(pitch), radius * Math.cos(pitch)) };
+})();
 camera.position.copy(CAM0.pos);
-camera.lookAt(0, 0, 0);
+camera.lookAt(0, CAM0.ty, 0);
 
 /* ════ v5 · LENTE GRAVITACIONAL (Sagitario A*) ════ */
 const LensShader = {
@@ -1189,9 +1229,9 @@ const PLANETS = [
   { id: 'archhtml', name: 'Mundo Interior', url: 'mundointerior_completo.html', col: 0x00e5cc, orbitR: 41, spd: 0.003, sz: 3.8, detail: 5, incl: 0.24, desc: 'Navegador de archivos 3D.' },
   { id: 'pfunk', name: 'PlanetaFunk', url: 'aerocosmos.html', col: 0x66ff99, orbitR: 50.5, spd: 0.0022, sz: 3.0, detail: 3, incl: -0.1, desc: 'Mundo procedural con terreno fBm.' },
   { id: 'wildmedicine', name: 'Wild Medicine', url: 'https://www.wildmedicine.cl', col: 0x22dd88, orbitR: 60, spd: 0.0018, sz: 3.4, detail: 4, incl: 0.08, desc: 'Puente entre la sabiduría ancestral y la medicina moderna.' },
-  { id: 'kp', name: 'Killer Pendiente', url: 'https://chamalnquimyst.com/killerpendiente/', col: 0xffcc55, orbitR: 69.5, spd: 0.0016, sz: 5.2, detail: 3, incl: 0.2, isKP: true, desc: 'Sistema gamificado de productividad.' },
-  { id: 'bitacora', name: 'Bitácora', url: 'https://durirock.github.io/blog', col: 0xffaa33, orbitR: 79, spd: 0.0012, sz: 2.0, detail: 3, incl: -0.15, desc: 'Museo viviente del ecosistema Chamalnquimyst.' },
-  { id: 'botica', name: 'La Botica', url: '#', col: 0xff44cc, orbitR: 88.5, spd: 0.0009, sz: 1.8, detail: 4, incl: 0.3, isBotica: true, desc: 'Convergencia entre medicina occidental y sabiduría ancestral.' },
+  { id: 'kp', name: 'Killer Pendiente', url: 'killerpendiente/', col: 0xffcc55, orbitR: 69.5, spd: 0.0016, sz: 5.2, detail: 3, incl: 0.2, isKP: true, desc: 'Sistema gamificado de productividad.' },
+  { id: 'bitacora', name: 'Bitácora', url: 'https://durirock.github.io/blog/posts/', col: 0xffaa33, orbitR: 79, spd: 0.0012, sz: 2.0, detail: 3, incl: -0.15, desc: 'Museo viviente del ecosistema Chamalnquimyst.' },
+  { id: 'botica', name: 'La Botica', url: 'labs/index.html', col: 0xff44cc, orbitR: 88.5, spd: 0.0009, sz: 1.8, detail: 4, incl: 0.3, isBotica: true, desc: 'Convergencia entre medicina occidental y sabiduría ancestral.' },
   { id: 'sagitario', name: 'Sagitario A*', url: 'sinfonia_gravitacional.html', col: 0xd9c8ff, orbitR: 98, spd: 0.0008, sz: 3.6, detail: 5, incl: -0.22, isBlackHole: true, desc: 'Agujero negro donde los pendientes orbitan como planetas. Responde al piano MIDI y a la Música de las Esferas.' },
   { id: 'pikitipu', name: 'Pikitipu', url: 'pikitipu2.html', col: 0xb8ff5a, orbitR: 107.5, spd: 0.0007, sz: 1.6, detail: 3, incl: 0.16, desc: 'Criatura que vive del estado de Killer Pendiente.' },
   { id: 'kairos', name: 'Kairós', url: 'tiempo.html', col: 0x5ad1ff, orbitR: 117, spd: 0.0006, sz: 2.0, detail: 4, incl: -0.08, desc: 'Cápsula de tiempo: grabarse para el propio yo futuro.' },
@@ -1731,6 +1771,7 @@ function activateUniverse(data, opts = {}) {
   document.getElementById('s-mu').textContent  = totalMu;
 
   starPower = Math.min(1, Math.log(totalXP + 1) / Math.log(500000));
+  window._solXP = totalXP;
 
   buildCorona(totalXP);
   buildFilamentos(_arqs);
@@ -1928,6 +1969,19 @@ window.addEventListener('click', e => {
     const isDbl = (now - _lastClickTime < DBLCLICK_THRESHOLD) && _lastClickObj === obj;
     _lastClickTime = now; _lastClickObj  = obj;
 
+    // Celular: un toque elige (se ve qué planeta es), el segundo abre; doble toque rápido entra en órbita
+    if (IS_TOUCH && !isDbl && !_isOrbiting) {
+      if (ETQ.sel !== obj) { elegirTactil(obj); return; }
+      soltarSeleccion();
+      if (obj === coreMesh && !window._CEGG) document.getElementById('cegg-file').click();
+      else if (obj === coreMesh && window._CEGG) window.showSelfPanel();
+      else if (obj.userData.type === 'planet') window.openPP(obj.userData);
+      else if (obj.userData.type === 'aspect') window.showAspectPanel(obj.userData.arq.nombre);
+      else if (obj.userData.type === 'mu_star') window.showMuPanel();
+      return;
+    }
+    if (isDbl && IS_TOUCH) soltarSeleccion();
+
     if (isDbl) {
       if (obj.userData.type === 'planet' || obj.userData.type === 'aspect' || obj.userData.type === 'mu_star') {
          window.closePP(); document.getElementById('data-panel').classList.remove('visible'); enterOrbit(obj);
@@ -1950,6 +2004,7 @@ window.addEventListener('click', e => {
     }
   } else {
     _lastClickTime = now; _lastClickObj = null;
+    soltarSeleccion();
   }
 });
 
@@ -2103,7 +2158,7 @@ function releaseSwfDock() {
     camTarget.copy(wp);
     const diff = camera.position.clone().sub(camTarget);
     camRadius = Math.max(25, Math.min(480, diff.length()));
-    camPitch = Math.asin(THREE.MathUtils.clamp(diff.y / Math.max(camRadius, 0.001), -0.95, 0.95));
+    camPitch = Math.asin(THREE.MathUtils.clamp(-diff.y / Math.max(camRadius, 0.001), -0.95, 0.95));
     camYaw = Math.atan2(diff.x, diff.z);
   }
 
@@ -2124,13 +2179,13 @@ function returnToCenter() {
   _isFlyingTo = false;
   _flyTarget = null;
   _isTransitioning = false;
-  camTarget.set(0, 0, 0);
+  camTarget.set(0, CAM0.ty, 0);
   camYaw = 0;
   camPitch = CAM0.pitch;
   camRadius = CAM0.radius;
   if (window._CEGG) {
     camera.position.copy(CAM0.pos);
-    camera.lookAt(0, 0, 0);
+    camera.lookAt(0, CAM0.ty, 0);
     const e = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ');
     camYaw = e.y; camPitch = e.x;
   }
@@ -2201,7 +2256,7 @@ function clearAnchor() { try { sessionStorage.removeItem('cml_anchor'); } catch(
 ════════════════════════════════════ */
 const KEYS = { w:0, a:0, s:0, d:0, q:0, e:0, z:0, x:0, shift:0, space:0 };
 const CAM_SPEED = 24; const CAM_FAST  = 70; const YAW_SPEED = 1.2;
-let camYaw = 0; let camPitch = CAM0.pitch; let camRadius = CAM0.radius; let camTarget = new THREE.Vector3(0, 0, 0);   // parte lejos: todos los universos a la vista
+let camYaw = 0; let camPitch = CAM0.pitch; let camRadius = CAM0.radius; let camTarget = new THREE.Vector3(0, CAM0.ty, 0);   // parte lejos: todos los universos a la vista
 let isDrag = false; let wasDragged = false; let dragStart = { x: 0, y: 0 }; let prevMouse = { x: 0, y: 0 };
 
 document.addEventListener('keydown', ke => {
@@ -2295,7 +2350,7 @@ function updateCamera(dt) {
     const right = new THREE.Vector3(Math.cos(camYaw), 0, -Math.sin(camYaw));
     camTarget.y += aVer * sp;
     camTarget.addScaledVector(fwd, aFwd * sp); camTarget.addScaledVector(right, aStr * sp);
-    const tx = camTarget.x + camRadius * Math.sin(camYaw) * Math.cos(camPitch); const ty = camTarget.y + camRadius * Math.sin(camPitch); const tz = camTarget.z + camRadius * Math.cos(camYaw) * Math.cos(camPitch);
+    const tx = camTarget.x + camRadius * Math.sin(camYaw) * Math.cos(camPitch); const ty = camTarget.y - camRadius * Math.sin(camPitch); const tz = camTarget.z + camRadius * Math.cos(camYaw) * Math.cos(camPitch);
     camera.position.lerp(new THREE.Vector3(tx, ty, tz), damp(3.7, dt)); camera.lookAt(camTarget);
   }
 }
@@ -2311,10 +2366,319 @@ const _diveMat = new THREE.Matrix4();
 const _diveQuat = new THREE.Quaternion();
 let _frame = 0;
 
+/* ════ PV QUE LLEGAN AL SOL ════
+   Cada pendiente completado: el aspecto se enciende y de él sale una esfera de luz que viaja
+   al Sol. Al tocarlo, la superficie se comporta como la membrana de NÚCLEO (nucleonucleolo):
+   · el impacto excita los armónicos esféricos l = 2, 3, 4 (osciladores amortiguados) y el Sol
+     entero vibra como una gota de superfluido;
+   · una onda geodésica viaja desde el punto de impacto hasta el polo opuesto;
+   · ondas de Faraday rizan la membrana mientras dura la excitación;
+   · a su paso se encienden chispas bioluminiscentes y la cresta se vuelve blanca incandescente.
+   El color es el del aspecto con el arcoíris de Pikitipu. Luego el Sol integra los Pv. */
+const IMP_N = 3, LLEGADA_MS = 3000, N_MODE = 16;
+const MODE_L = [2,2,2,2,2, 3,3,3,3,3,3,3, 4,4,4,4];
+const MODE_W = MODE_L.map((l, m) => {                 // mismas frecuencias propias que NÚCLEO
+  const k = m - MODE_L.indexOf(l);
+  return Math.sqrt(l * (l - 1) * (l + 2)) * (1 + k * 0.041 * 0.618034);
+});
+function shEval(x, y, z, out) {
+  const x2 = x*x, y2 = y*y, z2 = z*z;
+  out[0]=x*y; out[1]=y*z; out[2]=3*z2-1; out[3]=x*z; out[4]=x2-y2;
+  out[5]=y*(3*x2-y2); out[6]=x*y*z; out[7]=y*(5*z2-1); out[8]=z*(5*z2-3);
+  out[9]=x*(5*z2-1); out[10]=z*(x2-y2); out[11]=x*(x2-3*y2);
+  out[12]=35*z2*z2-30*z2+3; out[13]=x*y*(x2-y2); out[14]=(x2-y2)*(7*z2-1); out[15]=x*z*(7*z2-3);
+  return out;
+}
+const MEMB = { amp: new Float32Array(N_MODE), vel: new Float32Array(N_MODE), force: new Float32Array(N_MODE),
+               exc: 0, tens: 0.75, visc: 0.05 };
+const membU = {
+  uAmp:    { value: MEMB.amp },
+  uImp:    { value: Array.from({ length: IMP_N }, () => new THREE.Vector4(0, 1, 0, -1)) },   // xyz dir (marco del Sol), w = edad
+  uImpV:   { value: Array.from({ length: IMP_N }, () => new THREE.Vector2(0, 0.8)) },        // x = fuerza inicial, y = velocidad del frente
+  uImpCol: { value: Array.from({ length: IMP_N }, () => new THREE.Color()) },
+  uExc:    { value: 0 },
+};
+const GLSL_MEMB = `
+  uniform float uAmp[${N_MODE}]; uniform vec4 uImp[${IMP_N}]; uniform vec2 uImpV[${IMP_N}];
+  uniform vec3 uImpCol[${IMP_N}]; uniform float uExc; uniform mat3 uToSol; uniform float uTime;
+  float armonicos(vec3 p){
+    float x=p.x, y=p.y, z=p.z, x2=x*x, y2=y*y, z2=z*z;
+    return uAmp[0]*x*y + uAmp[1]*y*z + uAmp[2]*(3.0*z2-1.0) + uAmp[3]*x*z + uAmp[4]*(x2-y2)
+         + uAmp[5]*y*(3.0*x2-y2) + uAmp[6]*x*y*z + uAmp[7]*y*(5.0*z2-1.0) + uAmp[8]*z*(5.0*z2-3.0)
+         + uAmp[9]*x*(5.0*z2-1.0) + uAmp[10]*z*(x2-y2) + uAmp[11]*x*(x2-3.0*y2)
+         + (uAmp[12]*(35.0*z2*z2-30.0*z2+3.0) + uAmp[13]*x*y*(x2-y2) + uAmp[14]*(x2-y2)*(7.0*z2-1.0) + uAmp[15]*x*z*(7.0*z2-3.0)) * 0.12;
+  }
+  // onda geodésica de NÚCLEO: banda en dot(p, origen) alrededor de cos(frente)
+  float ondaGeo(vec3 p, out float detras, out vec3 cOnda){
+    float acc = 0.0; detras = 0.0; cOnda = vec3(0.0); float wsum = 0.0;
+    for (int i = 0; i < ${IMP_N}; i++) {
+      float t = uImp[i].w; if (t < 0.0) continue;
+      float frente = t * uImpV[i].y;
+      if (frente > 3.54) continue;
+      float s = uImpV[i].x * exp(-t * 1.09);
+      float d = dot(p, normalize(uImp[i].xyz)) - cos(frente);
+      float b = max(0.0, 0.16 - abs(d)) * 5.6 * s;
+      acc += b;
+      detras += step(cos(frente), dot(p, normalize(uImp[i].xyz))) * s;          // ya barrido por el frente
+      vec3 iri = pow(0.5 + 0.5 * cos(6.2831 * (d * 2.5 - t * 0.35 + vec3(0.0, 0.33, 0.67))), vec3(2.2));
+      cOnda += mix(uImpCol[i] * uImpCol[i], iri, 0.6) * (b + 0.05 * s); wsum += b + 0.05 * s;
+    }
+    cOnda /= max(wsum, 1e-4);
+    return acc;
+  }
+  float faraday(vec3 p){
+    float th = atan(p.z, p.x), ph = acos(clamp(p.y, -1.0, 1.0));
+    return sin(th*3.0 + uTime*0.85 + p.y*2.5)*cos(ph*3.0 - uTime*0.65)*0.55
+         + sin(th*5.0 - uTime*1.3)*sin(ph*4.0 + uTime*0.95)*0.35
+         + cos(th*2.0 - ph*3.0 + uTime*0.48)*0.38;
+  }`;
+const VERT_MEMB = `
+  ${GLSL_MEMB}
+  uniform float uMembK;
+  varying vec3 vObj; varying vec3 vWN; varying vec3 vWP; varying vec3 vSol; varying float vDisp;
+  void main(){
+    vec3 ps = normalize(uToSol * position);
+    float detras; vec3 cO;
+    float disp = armonicos(ps) * 1.6 + ondaGeo(ps, detras, cO) * 0.55 + faraday(ps) * uExc * 0.35;
+    vDisp = disp; vSol = ps; vObj = position;
+    vec3 pos = position * (1.0 + disp * uMembK);
+    vWN = normalize(mat3(modelMatrix) * normal);
+    vec4 wp = modelMatrix * vec4(pos, 1.0); vWP = wp.xyz;
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }`;
+const FRAG_MEMB = `
+  ${GLSL_MEMB}
+  varying vec3 vSol; varying float vDisp;
+  float h31(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+  // rgb = color de la membrana excitada, a = cuánto tiñe
+  vec4 membrana(vec3 base){
+    float detras; vec3 cO;
+    float onda = ondaGeo(vSol, detras, cO);
+    float far = faraday(vSol) * uExc;
+    // chispas bioluminiscentes: celdas que se encienden tras el paso del frente
+    vec3 cel = floor(vSol * 22.0);
+    float h = h31(cel), h2 = h31(cel + 7.3);
+    float chispa = step(0.955, h) * clamp(detras, 0.0, 1.0) * (0.5 + 0.5 * sin(uTime * (6.0 + h2 * 9.0) + h * 40.0));
+    vec3 bio = h2 < 0.3 ? vec3(0.22,1.0,0.65) : h2 < 0.6 ? vec3(0.32,0.95,1.0) : h2 < 0.96 ? vec3(0.6,1.0,0.85) : vec3(1.0,0.55,0.22);
+    float blanco = min(0.85, onda * 0.9 + abs(vDisp) * 0.4);                       // núcleo incandescente en la cresta
+    vec3 c = cO * (0.7 + far * 0.25) + bio * chispa * 1.3 + vec3(0.75, 0.9, 1.12) * blanco * 0.35;
+    float w = clamp(onda * 1.8 + chispa * 0.9 + abs(far) * 0.12 + detras * 0.04, 0.0, 0.85);
+    return vec4(c, w);
+  }`;
+
+const _identidad = new THREE.Matrix3();
+function hacerMembrana(mat, K, linea, gain) {
+  Object.assign(mat.uniforms, membU, { uToSol: { value: K.rot }, uMembK: { value: K.k } });
+  mat.vertexShader = VERT_MEMB;
+  mat.fragmentShader = mat.fragmentShader
+    .replace('void main(){', FRAG_MEMB + '\n    void main(){')
+    .replace(/uniform float uTime;/, '')                      // ya viene en GLSL_MEMB
+    .replace(linea, linea + `\n      vec4 mb = membrana(col); col = mix(col, mb.rgb * ${gain}, mb.a);`);
+  mat.needsUpdate = true;
+}
+const _rotPlasma = new THREE.Matrix3();
+hacerMembrana(coreMat,   { rot: _identidad, k: 0.085 }, 'col += uEmis * pow(1.0 - mu, 2.0) * (0.35 + uInt * 1.0);', '(0.25 + uInt * 0.9)');
+hacerMembrana(plasmaMat, { rot: _rotPlasma, k: 0.10 }, 'vec3 col = hot * fil * (0.55 + limbo * 1.3) + uEmis * limbo * 0.6;', '(0.15 + fil * 1.1) * (0.18 + uInt * 0.75)');
+
+let _impIdx = 0, _solPulso = 0, _esferasLuz = [];
+const _slA = new THREE.Vector3(), _slB = new THREE.Vector3(), _slC = new THREE.Vector3(), _shTmp = new Float32Array(N_MODE);
+
+function solImpacto(puntoMundo, color, pv) {
+  const i = _impIdx++ % IMP_N;
+  const d = coreMesh.worldToLocal(_slA.copy(puntoMundo)).normalize();
+  const vel = Math.min(1, 0.55 + Math.log10(1 + Math.max(0, pv)) * 0.15);        // más Pv, golpe más hondo
+  membU.uImp.value[i].set(d.x, d.y, d.z, 0);
+  membU.uImpV.value[i].set(0.65 + vel * 0.9, 0.65 + vel * 0.35);
+  membU.uImpCol.value[i].copy(color);
+  // exciteNode de NÚCLEO: el punto de impacto empuja los modos que lo contienen
+  shEval(d.x, d.y, d.z, _shTmp);
+  for (let m = 0; m < N_MODE; m++) MEMB.force[m] += _shTmp[m] * vel * 0.065 * (MODE_L[m] === 4 ? 0.8 : 1) * 6;
+  MEMB.exc = Math.min(1.4, MEMB.exc + vel);
+  _solPulso = Math.min(1.2, _solPulso + 0.6);
+  // Integra los Pv al instante (el huevo lo confirma luego) y el Sol se ensancha un respiro
+  if (pv > 0 && window._solXP != null) {
+    window._solXP += pv;
+    starPower = Math.min(1, Math.log(window._solXP + 1) / Math.log(500000));
+  }
+  solEscala += 0.05;
+}
+
+function actualizarMembrana(dt) {
+  // osciladores amortiguados de NÚCLEO (viscosidad y tensión superficial)
+  const gBase = 0.12 + MEMB.visc * 4.8;
+  for (let m = 0; m < N_MODE; m++) {
+    const w = MODE_W[m] * MEMB.tens, g = gBase * (0.6 + MODE_L[m] * 0.2);
+    MEMB.vel[m] += (-w * w * MEMB.amp[m] - 2 * g * MEMB.vel[m] + MEMB.force[m] * w * w) * dt;
+    MEMB.amp[m] = Math.max(-0.55, Math.min(0.55, MEMB.amp[m] + MEMB.vel[m] * dt));
+    MEMB.force[m] *= Math.pow(0.84, dt * 60);
+  }
+  MEMB.exc *= Math.exp(-dt * 0.45);
+  membU.uExc.value = MEMB.exc;
+  membU.uImp.value.forEach(v => { if (v.w >= 0) { v.w += dt; if (v.w > 8) v.w = -1; } });
+  _rotPlasma.setFromMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(plasmaShell.quaternion));
+}
+
+window.solEsferaLuz = function (nombre, pv) {
+  const asp = aspectInner.find(a => a.mesh.userData.arq?.nombre === nombre);
+  const color = new THREE.Color();
+  if (asp) color.setHSL(asp.mesh.userData.hue, 1, 0.62); else color.setHSL(Math.random(), 0.9, 0.65);
+  setTimeout(() => {                                       // primero se enciende el aspecto, luego suelta la luz
+    coreMesh.getWorldPosition(_slC);
+    const P0 = new THREE.Vector3();
+    if (asp) asp.mesh.getWorldPosition(P0);
+    else P0.copy(_slC).add(new THREE.Vector3().randomDirection().multiplyScalar(30));
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX_HALO, color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const nuc  = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX_NUCLEO, color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    nuc.scale.setScalar(0.4); halo.add(nuc); halo.scale.setScalar(2.2); halo.raycast = () => {};
+    halo.position.copy(P0); scene.add(halo);
+    const N = 70, pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+    for (let k = 0; k < N; k++) { pos.set([P0.x, P0.y, P0.z], k * 3); }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const estela = new THREE.Line(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    estela.frustumCulled = false; scene.add(estela);
+    // curva: sale hacia un costado y cae sobre la cara del Sol que mira al aspecto
+    const dist = P0.distanceTo(_slC);
+    const lado = new THREE.Vector3().subVectors(P0, _slC).cross(new THREE.Vector3(0, 1, 0)).normalize();
+    if (lado.lengthSq() < 0.5) lado.set(1, 0, 0);
+    const ctrl = P0.clone().lerp(_slC, 0.45).addScaledVector(lado, dist * 0.35 * (Math.random() < 0.5 ? -1 : 1)).add(new THREE.Vector3(0, dist * 0.18, 0));
+    _esferasLuz.push({ halo, nuc, estela, P0, ctrl, color, pv: pv || 0, t: 0, T: (LLEGADA_MS - 600) / 1000, acc: 0, fin: -1 });
+  }, 600);
+};
+
+function actualizarEsferasLuz(dt) {
+  actualizarMembrana(dt);
+  _solPulso = Math.max(0, _solPulso - dt * 0.5);
+  if (!_esferasLuz.length) return;
+  coreMesh.getWorldPosition(_slC);
+  const R = 3.2 * coreMesh.getWorldScale(_slB).x;
+  _esferasLuz = _esferasLuz.filter(e => {
+    if (e.fin >= 0) {                                       // ya llegó: la estela se apaga
+      e.fin += dt; e.estela.material.opacity = Math.max(0, 1 - e.fin / 1.2);
+      if (e.fin > 1.2) { scene.remove(e.estela); e.estela.geometry.dispose(); e.estela.material.dispose(); return false; }
+      return true;
+    }
+    e.t += dt;
+    const u = Math.min(1, e.t / e.T), s = Math.pow(u, 1.6);   // acelera al caer al Sol
+    const fin = _slA.subVectors(e.ctrl, _slC).normalize().multiplyScalar(R * 1.02).add(_slC);
+    const a = 1 - s;
+    e.halo.position.set(
+      a * a * e.P0.x + 2 * a * s * e.ctrl.x + s * s * fin.x,
+      a * a * e.P0.y + 2 * a * s * e.ctrl.y + s * s * fin.y,
+      a * a * e.P0.z + 2 * a * s * e.ctrl.z + s * s * fin.z);
+    e.halo.scale.setScalar(2.2 * (1 - 0.35 * s) * (1 + Math.sin(e.t * 14) * 0.08));
+    e.acc += dt;
+    if (e.acc > 0.016) {
+      e.acc = 0;
+      const p = e.estela.geometry.attributes.position.array, c = e.estela.geometry.attributes.color.array;
+      p.copyWithin(3, 0, p.length - 3); c.copyWithin(3, 0, c.length - 3);
+      p[0] = e.halo.position.x; p[1] = e.halo.position.y; p[2] = e.halo.position.z;
+      c[0] = e.color.r; c[1] = e.color.g; c[2] = e.color.b;
+      for (let k = 3; k < c.length; k++) c[k] *= 0.955;
+      e.estela.geometry.attributes.position.needsUpdate = true; e.estela.geometry.attributes.color.needsUpdate = true;
+    }
+    if (u >= 1) {
+      solImpacto(e.halo.position, e.color, e.pv);
+      scene.remove(e.halo); e.halo.material.dispose(); e.nuc.material.dispose();
+      e.fin = 0;
+    }
+    return true;
+  });
+}
+
+/* ════ NOMBRES POR MIRADA + SELECCIÓN EN DOS TOQUES (celular) ════
+   · El planeta más cercano al centro de la vista muestra su nombre nítido; los dos siguientes, tenue. Nunca se tapan.
+   · Celular: un toque elige (brilla, nombre grande y una línea de qué es); otro toque abre su panel; doble toque rápido, órbita.
+   · Intro: al entrar, la cámara se acerca despacio desde lejos hasta el encuadre (cualquier gesto la detiene). */
+const ETQ = { pool: [], n: 0, sel: null };
+for (let i = 0; i < 3; i++) { const d = document.createElement('div'); d.className = 'p-etq'; document.body.appendChild(d); ETQ.pool.push(d); }
+const selSub = document.getElementById('p-sel-sub');
+const _etqV = new THREE.Vector3();
+function proyR(obj, dist) { return ((obj.userData.sz || 3) * 1.2) * (innerHeight / 2) / (Math.max(1, dist) * Math.tan(26 * Math.PI / 180)); }
+function etiquetasFrame() {
+  if ((++ETQ.n) % 3) return;                                          // cada 3 cuadros basta: economía
+  const quieto = _isOrbiting || _isTransitioning || _dockedSwfEntry || _diveAnim || document.getElementById('mapa2d')?.classList.contains('vis');
+  const W = innerWidth, H = innerHeight, cx = W / 2, cy = H / 2, R = Math.min(W, H) / 2;
+  const cand = [];
+  if (!quieto) planetMeshes.forEach((pm) => {
+    if (pm === hoveredPlanet || pm === ETQ.sel || !pm.visible) return;
+    pm.getWorldPosition(_etqV); const dist = camera.position.distanceTo(_etqV);
+    const v = _etqV.clone().project(camera); if (v.z > 1 || v.z < -1) return;
+    const x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H;
+    if (x < 20 || x > W - 20 || y < 50 || y > H - 20) return;
+    const d = Math.hypot(x - cx, y - cy) / R; if (d > 0.75) return;
+    cand.push({ pm, x, y, d, dist });
+  });
+  cand.sort((a, b) => a.d - b.d);
+  const elegidos = [];
+  for (const c of cand) {
+    if (elegidos.length >= 3) break;
+    const fs = Math.max(11, Math.min(20, 2600 / c.dist));
+    c.fs = fs; c.yy = c.y - proyR(c.pm, c.dist) - 6; c.w = c.pm.userData.name.length * fs * 0.78;
+    if (elegidos.some((e) => Math.abs(e.x - c.x) < (e.w + c.w) / 2 + 8 && Math.abs(e.yy - c.yy) < (e.fs + c.fs) * 0.8)) continue;
+    elegidos.push(c);
+  }
+  ETQ.pool.forEach((el, i) => {
+    const c = elegidos[i];
+    if (!c) { el.style.opacity = '0'; return; }
+    if (el._id !== c.pm.userData.id) { el._id = c.pm.userData.id; el.textContent = c.pm.userData.name; el.style.setProperty('--c', '#' + new THREE.Color(c.pm.userData.col).getHexString()); }
+    el.style.fontSize = c.fs.toFixed(1) + 'px';
+    el.style.transform = `translate(${c.x.toFixed(1)}px, ${c.yy.toFixed(1)}px) translate(-50%, -100%)`;
+    el.style.opacity = i === 0 ? '0.95' : '0.42';
+  });
+  // el elegido con un toque sigue a su planeta
+  if (ETQ.sel && !quieto) {
+    ETQ.sel.getWorldPosition(_etqV); const sc = worldToScreen(_etqV), off = (ETQ.sel.userData.sz || 4.5) * 18 + 15;
+    nameTag.style.left = sc.x + 'px'; nameTag.style.top = (sc.y + off) + 'px';
+    selSub.style.left = sc.x + 'px'; selSub.style.top = (sc.y + off + 40) + 'px';
+  } else if (ETQ.sel && quieto) soltarSeleccion();
+}
+function elegirTactil(obj) {
+  ETQ.sel = obj; hoveredPlanet = obj;
+  const ud = obj.userData;
+  nameTag.textContent = ud.name || 'Sol de Voluntad';
+  nameTag.style.color = obj === coreMesh ? '#cc44ff' : ud.type === 'mu_star' ? '#ffd700' : '#' + new THREE.Color(ud.col || 0xffffff).getHexString();
+  nameTag.classList.add('vis'); nameTag.classList.remove('hide'); clearTimeout(nameTagTimer);
+  // sin texto extra: solo el nombre y un pulso que invita al segundo toque
+  selSub.innerHTML = '<span class="pulso-toque"></span>'; selSub.classList.add('vis');
+  etiquetasFrame(); ETQ.n = 0; etiquetasFrame();
+  if (navigator.vibrate) navigator.vibrate(8);
+}
+function soltarSeleccion() {
+  if (!ETQ.sel) return;
+  if (hoveredPlanet === ETQ.sel) hoveredPlanet = null;
+  ETQ.sel = null; selSub.classList.remove('vis');
+  nameTag.classList.remove('vis'); nameTag.classList.add('hide');
+}
+window._soltarSeleccion = soltarSeleccion;
+
+// Intro: acercamiento lento hasta el encuadre (no en modo .cegg libre ni con movimiento reducido)
+const INTRO = { on: !matchMedia('(prefers-reduced-motion: reduce)').matches, t: 0, dur: 6.5,
+  r0: CAM0.radius * 1.9, r1: CAM0.radius, y0: -0.85, p0: CAM0.pitch - 0.28, p1: CAM0.pitch };
+if (INTRO.on) {
+  camRadius = INTRO.r0; camYaw = INTRO.y0; camPitch = INTRO.p0;
+  camera.position.set(INTRO.r0 * Math.sin(INTRO.y0) * Math.cos(INTRO.p0), CAM0.ty - INTRO.r0 * Math.sin(INTRO.p0), INTRO.r0 * Math.cos(INTRO.y0) * Math.cos(INTRO.p0));
+  camera.lookAt(0, CAM0.ty, 0);
+  const cortar = () => { INTRO.on = false; };
+  ['mousedown', 'wheel', 'touchstart', 'keydown'].forEach((ev) => addEventListener(ev, cortar, { once: true, passive: true }));
+}
+function introFrame(dt) {
+  if (!INTRO.on) return;
+  if (window._CEGG || _isOrbiting || _isTransitioning || _dockedSwfEntry) { INTRO.on = false; return; }
+  INTRO.t = Math.min(1, INTRO.t + dt / INTRO.dur);
+  const k = 1 - Math.pow(1 - INTRO.t, 3);
+  camRadius = INTRO.r0 + (INTRO.r1 - INTRO.r0) * k;
+  camYaw = INTRO.y0 * (1 - k);
+  camPitch = INTRO.p0 + (INTRO.p1 - INTRO.p0) * k;
+  if (INTRO.t >= 1) INTRO.on = false;
+}
+
 (function animate() {
   requestAnimationFrame(animate); const dt = Math.min(clock.getDelta(), 0.05); const t = clock.getElapsedTime();
 
+  introFrame(dt);
   updateCamera(dt);
+  etiquetasFrame();
   if (!_isOrbiting && !_dockedSwfEntry && !_diveAnim) {
     camera.position.x += Math.sin(t * 0.04) * 0.008;
     camera.position.y += Math.sin(t * 0.05) * 0.006;
@@ -2322,6 +2686,7 @@ let _frame = 0;
 
   coreMesh.rotation.x = t * 0.025; coreMesh.rotation.y = t * 0.035; coreMesh.rotation.z = t * 0.018;
   plasmaShell.rotation.y = -t * 0.02;
+  actualizarEsferasLuz(dt);   // Pv que llegan al Sol
   _pulsePhase += dt * window._pulseSpeed;
   const pulse = Math.sin(_pulsePhase) * 0.5 + 0.5;
 
@@ -2340,7 +2705,7 @@ let _frame = 0;
   }
 
   sunU.uTime.value = t; sunU.uEmis.value.copy(coreMat.emissive);
-  sunU.uInt.value = coreMat.emissiveIntensity * (window._solBrightMul ?? 1);
+  sunU.uInt.value = coreMat.emissiveIntensity * (window._solBrightMul ?? 1) + _solPulso * 0.12;
   coreMesh.getWorldPosition(sunWorld.value);
   sunCorona.quaternion.copy(camera.quaternion);
   starMat.uniforms.uTime.value = t;
@@ -2555,7 +2920,7 @@ if (IS_TOUCH) {
   const shape = v => { const a = Math.abs(v); return a < DEAD ? 0 : Math.sign(v) * Math.pow((a - DEAD) / (1 - DEAD), 1.5); };
 
   function makeJoy(el, onMove) {
-    const knob = el.querySelector('.knob'); let id = null, cx = 0, cy = 0; const R = 50;
+    const knob = el.querySelector('.knob'); let id = null, cx = 0, cy = 0; const R = 32;
     el.addEventListener('touchstart', e => {
       e.preventDefault(); e.stopPropagation();
       if (id !== null) return;
@@ -2579,11 +2944,12 @@ if (IS_TOUCH) {
   makeJoy(document.getElementById('joy-r'), (x, y) => { TA.yaw = x; TA.vert = y; });
 
   const boost = document.getElementById('btn-boost');
-  const bOn  = e => { e.preventDefault(); e.stopPropagation(); TA.boost = 1; boost.classList.add('on'); if (navigator.vibrate) navigator.vibrate(12); };
-  const bOff = e => { e.preventDefault(); TA.boost = 0; boost.classList.remove('on'); };
-  boost.addEventListener('touchstart', bOn, { passive: false });
-  boost.addEventListener('touchend', bOff, { passive: false });
-  boost.addEventListener('touchcancel', bOff, { passive: false });
+  // un toque lo deja encendido (queda hundido y brillando); otro toque lo apaga — así los dos pulgares quedan libres
+  boost.addEventListener('touchstart', e => {
+    e.preventDefault(); e.stopPropagation();
+    TA.boost = TA.boost ? 0 : 1; boost.classList.toggle('on', !!TA.boost); boost.setAttribute('aria-pressed', TA.boost ? 'true' : 'false');
+    if (navigator.vibrate) navigator.vibrate(TA.boost ? 14 : 6);
+  }, { passive: false });
 
   const cv = renderer.domElement; let lookId = null, lx = 0, ly = 0, pinchD = 0;
   cv.addEventListener('touchstart', e => {
@@ -2864,7 +3230,7 @@ window.openPP = function(pd) {
     html += `<div class="pp-section" style="padding:15px; display:flex; gap:10px; flex-wrap:wrap;">
       <a href="${pd.url}" onclick="event.preventDefault(); window.navigateToUniverse(window._currentPD)" class="pp-enter-btn" style="flex:1; border-color:${colHex}44">◈ Entrar Universo</a>
       ${pd.isKP ? `<a href="${window.KPWEB_URL || 'kpweb/'}" target="_blank" rel="noopener" class="pp-enter-btn" style="flex:1; border-color:#7FFFD066; color:#7FFFD0">◈ kpweb ↗</a>` : ''}
-      <a href="${pd.blogUrl || 'https://durirock.github.io/blog'}" target="_blank" class="pp-enter-btn" style="flex:1; border-color:rgba(255,255,255,.1)">📖 Blog</a>
+      <a href="${pd.blogUrl || 'https://durirock.github.io/blog/posts/'}" target="_blank" class="pp-enter-btn" style="flex:1; border-color:rgba(255,255,255,.1)">📖 Blog</a>
     </div>`;
   } else {
     html += `<div class="dp-empty">Este universo está en fase de desarrollo o concepto. Próximamente...</div>`;
@@ -3117,9 +3483,10 @@ function onKpEvent(d) {
     case 'quest_completada':
     case 'tarea_completada': {
       window.triggerFlash?.(d.user || d.usuario || '');
+      window.solEsferaLuz?.(d.user || d.usuario || '', d.pv || 0);
       setDot('⚡ ' + (d.task_name ? d.task_name.slice(0, 28) : 'tarea completada') + (d.pv ? ` · +${d.pv} Pv` : ''));
       setTimeout(() => setDot(window._kpLive ? '● KP vivo' : window._kpNube ? '☁ KP en la nube' : '● cegg live'), 3500);
-      scheduleEgg(); break;
+      scheduleEgg(3500); break;   // el huevo confirma después de que la luz llega al Sol
     }
     case 'TASK_CREATED': case 'COMPRA': case 'DHANA': case 'FEED':
       scheduleEgg(); break;
@@ -3182,42 +3549,74 @@ async function loadPublic() {
   loadPublic();
 })();
 
-/* ════ MAPA 2D · todos los universos orbitando el Sol de Voluntad, en un plano ════ */
+/* ════ MAPA 2D · el Sol de Voluntad y sus universos en un plano (como el mapa 2D de Micelator) ════
+   Un toque elige el planeta: crece un poco, lo rodea una onda y se detiene en su órbita para que sea fácil volver a tocarlo.
+   El segundo toque abre el universo. Tecla M abre y cierra; Esc cierra. */
 (function () {
-  const M = { on: false, sel: null, t0: 0, raf: 0, pos: [] };
+  const M = { on: false, sel: null, hov: null, last: 0, raf: 0, pos: [], ang: {}, esc: {}, onda: null };
   const hex = (n) => '#' + n.toString(16).padStart(6, '0');
+  const QUIETO = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const suave = (x) => 1 - Math.pow(1 - x, 3);
   function dibujar(now) {
     if (!M.on) return;
     M.raf = requestAnimationFrame(dibujar);
+    const dt = Math.min(0.05, (now - (M.last || now)) / 1000); M.last = now;
     const cv = document.getElementById('mapa2d-lienzo'), dpr = Math.min(2, devicePixelRatio || 1);
     const W = cv.clientWidth, H = cv.clientHeight;
-    if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+    if (!W || !H) return;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    const P = window._PLANETS || [], cx = W / 2, cy = H / 2 + 6;
-    const Rmax = Math.min(W, H) / 2 - 46, rMin = Math.min(W, H) * 0.075;
+    const P = window._PLANETS || [], cx = W / 2, cy = H / 2;
+    const Rmax = Math.min(W, H) / 2 - 34, rMin = Math.min(W, H) * 0.07;
     const oMin = Math.min(...P.map(p => p.orbitR)), oMax = Math.max(...P.map(p => p.orbitR));
-    const t = (now - M.t0) / 1000;
+    const t = now / 1000;
     // el Sol de Voluntad
     const pulso = 1 + Math.sin(t * 1.4) * 0.04;
     const sg = g.createRadialGradient(cx, cy, 0, cx, cy, rMin * 1.9 * pulso);
     sg.addColorStop(0, '#fff6d8'); sg.addColorStop(0.25, '#ffcc55'); sg.addColorStop(0.6, 'rgba(255,122,42,.35)'); sg.addColorStop(1, 'rgba(255,122,42,0)');
     g.fillStyle = sg; g.beginPath(); g.arc(cx, cy, rMin * 1.9 * pulso, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(255,240,200,.55)'; g.font = '600 11px "Space Mono", monospace'; g.textAlign = 'center';
+    g.fillText('SOL DE VOLUNTAD', cx, cy + rMin * 1.25 + 14);
     M.pos = [];
     P.forEach((p, i) => {
-      const r = rMin * 1.7 + (Rmax - rMin * 1.7) * (p.orbitR - oMin) / Math.max(1, oMax - oMin);
-      const elegido = M.sel === p.id;
-      g.strokeStyle = elegido ? hex(p.col) : 'rgba(255,255,255,.09)'; g.lineWidth = elegido ? 1.6 : 1;
-      g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
-      const a = i * 2.39996 + t * p.spd * 60;
-      const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r, s = Math.max(5, p.sz * 2.2) * (elegido ? 1.5 : 1);
+      const r = rMin * 1.8 + (Rmax - rMin * 1.8) * (p.orbitR - oMin) / Math.max(1, oMax - oMin);
+      const elegido = M.sel === p.id, sobre = M.hov === p.id;
+      // cada planeta lleva su propio ángulo: el elegido se detiene sin saltar
+      if (M.ang[p.id] == null) M.ang[p.id] = i * 2.39996;
+      if (!elegido && !QUIETO) M.ang[p.id] += dt * p.spd * 60;
+      // la escala se acerca con suavidad a su meta (elegido 1.28, bajo el puntero 1.1)
+      const meta = elegido ? 1.28 : sobre ? 1.1 : 1;
+      M.esc[p.id] = (M.esc[p.id] || 1) + (meta - (M.esc[p.id] || 1)) * Math.min(1, dt * 9);
+      const k = M.esc[p.id];
+      g.strokeStyle = elegido ? hex(p.col) : 'rgba(255,255,255,.08)'; g.lineWidth = elegido ? 1.4 : 1;
+      g.globalAlpha = elegido ? .55 : 1;
+      g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1;
+      const a = M.ang[p.id];
+      const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r, s = Math.max(5, p.sz * 2.2) * k;
       const pg = g.createRadialGradient(x - s * .35, y - s * .35, 0, x, y, s * 2.4);
       pg.addColorStop(0, '#ffffff'); pg.addColorStop(0.3, hex(p.col)); pg.addColorStop(1, 'rgba(0,0,0,0)');
       g.fillStyle = pg; g.beginPath(); g.arc(x, y, s * 2.4, 0, Math.PI * 2); g.fill();
-      g.fillStyle = elegido ? hex(p.col) : 'rgba(255,255,255,.78)';
+      if (elegido) {
+        // anillo que respira alrededor del elegido
+        const rr = s * 2.6 + Math.sin(t * 3) * 2;
+        g.strokeStyle = hex(p.col); g.lineWidth = 1.5; g.globalAlpha = .75;
+        g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1;
+      }
+      g.fillStyle = elegido ? hex(p.col) : sobre ? '#fff' : 'rgba(255,255,255,.78)';
       g.font = (elegido ? '600 14px ' : '12px ') + 'system-ui, sans-serif'; g.textAlign = 'center';
-      g.fillText(p.name, x, y - s - 8);
-      M.pos.push({ p, x, y, r: Math.max(18, s * 2) });
+      g.fillText(p.name, x, y - s * 2.4 - 4);
+      M.pos.push({ p, x, y, r: Math.max(24, s * 2.6) });
     });
+    // onda de selección: se expande y se apaga
+    if (M.onda) {
+      const o = M.onda, f = (now - o.t0) / 650;
+      if (f >= 1) M.onda = null;
+      else {
+        const hit = M.pos.find((q) => q.p.id === o.id);
+        if (hit) { g.strokeStyle = o.c; g.lineWidth = 2 * (1 - f); g.globalAlpha = 1 - suave(f);
+          g.beginPath(); g.arc(hit.x, hit.y, hit.r * (0.8 + suave(f) * 1.6), 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1; }
+      }
+    }
   }
   function ficha(p) {
     const f = document.getElementById('mapa2d-ficha');
@@ -3228,27 +3627,43 @@ async function loadPublic() {
     const b = document.getElementById('mapa2d-entrar'); if (b) b.onclick = () => entrar(p);
   }
   function entrar(p) { cerrar(); if (window.navigateToUniverse) window.navigateToUniverse(p); }
-  function toque(e) {
-    const cv = e.currentTarget, rc = cv.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top;
+  function cual(e) {
+    const rc = e.currentTarget.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top;
     let mejor = null, d0 = 1e9;
     M.pos.forEach((o) => { const d = Math.hypot(o.x - x, o.y - y); if (d < o.r && d < d0) { d0 = d; mejor = o.p; } });
-    if (!mejor) { M.sel = null; ficha(null); return; }
-    if (M.sel === mejor.id && mejor.url && mejor.url !== '#') { entrar(mejor); return; }
-    M.sel = mejor.id; ficha(mejor);
+    return mejor;
+  }
+  function toque(e) {
+    const p = cual(e);
+    if (!p) { M.sel = null; ficha(null); return; }
+    if (M.sel === p.id && p.url && p.url !== '#') { entrar(p); return; }
+    M.sel = p.id; M.onda = { id: p.id, t0: performance.now(), c: hex(p.col) }; ficha(p);
+  }
+  function mover(e) {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    const p = cual(e); M.hov = p ? p.id : null;
+    e.currentTarget.classList.toggle('sobre', !!p);
   }
   function abrir() {
     const el = document.getElementById('mapa2d'); el.classList.add('vis'); el.setAttribute('aria-hidden', 'false');
-    M.on = true; M.t0 = performance.now(); M.sel = null; ficha(null);
+    M.on = true; M.last = 0; M.sel = null; M.hov = null; ficha(null);
     cancelAnimationFrame(M.raf); M.raf = requestAnimationFrame(dibujar);
   }
   function cerrar() {
     const el = document.getElementById('mapa2d'); el.classList.remove('vis'); el.setAttribute('aria-hidden', 'true');
     M.on = false; cancelAnimationFrame(M.raf);
   }
-  document.addEventListener('DOMContentLoaded', () => {
-    const cv = document.getElementById('mapa2d-lienzo'); if (cv) cv.addEventListener('click', toque);
+  function enlazar() {
+    const cv = document.getElementById('mapa2d-lienzo'); if (!cv || cv._m2d) return; cv._m2d = 1;
+    cv.addEventListener('click', toque); cv.addEventListener('pointermove', mover);
+    cv.addEventListener('pointerleave', () => { M.hov = null; cv.classList.remove('sobre'); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', enlazar); else enlazar();
+  addEventListener('keydown', (e) => {
+    if (M.on && e.key === 'Escape') { cerrar(); return; }
+    const t = e.target && e.target.tagName;
+    if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey && t !== 'INPUT' && t !== 'TEXTAREA' && !(e.target && e.target.isContentEditable)) (M.on ? cerrar : abrir)();
   });
-  addEventListener('keydown', (e) => { if (M.on && e.key === 'Escape') cerrar(); });
   window.abrirMapa2D = abrir; window.cerrarMapa2D = cerrar;
 })();
 

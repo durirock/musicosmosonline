@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Constelador · Musicosmos</title>
+<meta name="theme-color" content="#050b16">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --fondo:#050b16; --panel:rgba(9,20,38,.92); --borde:rgba(98,215,255,.22); --borde2:rgba(98,215,255,.45);
+    --tinta:#d8ecff; --tenue:#7f9bb8; --cian:#62d7ff; --verde:#62ffb0; --ambar:#ffc870; --rojo:#ff6a80;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--fondo);color:var(--tinta);font:14px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+  button,input,select,textarea{font:inherit;color:inherit}
+  header{height:52px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--borde);
+    background:linear-gradient(180deg,rgba(20,40,70,.55),rgba(5,11,22,.2))}
+  header h1{margin:0;font:700 15px Orbitron,sans-serif;letter-spacing:.08em;color:var(--cian);white-space:nowrap}
+  header h1 small{font:500 11px Orbitron;color:var(--tenue);letter-spacing:.12em;margin-left:6px}
+  header .esp{flex:1}
+  .chip{border:1px solid var(--borde);background:rgba(5,15,30,.7);border-radius:14px;padding:4px 10px;font-size:12px;white-space:nowrap;cursor:pointer;
+    color:var(--tinta);text-decoration:none;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+  .chip:hover{border-color:var(--borde2)}
+  .chip.ok{border-color:rgba(98,255,176,.5);color:#b9ffe0}
+  .chip.pide{border-color:var(--ambar);color:#ffe2b0;animation:latir 2.4s infinite}
+  .chip.mudo{cursor:default;color:var(--tenue)}
+  @keyframes latir{50%{box-shadow:0 0 0 3px rgba(255,200,112,.18)}}
+  main{position:absolute;top:52px;left:0;right:0;bottom:0;display:flex}
+  aside{width:360px;flex:none;border-right:1px solid var(--borde);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+  .tabs{display:flex;border-bottom:1px solid var(--borde)}
+  .tabs button{flex:1;background:none;border:0;padding:11px 4px;color:var(--tenue);font:500 11px Orbitron;letter-spacing:.06em;cursor:pointer;border-bottom:2px solid transparent}
+  .tabs button.on{color:var(--cian);border-bottom-color:var(--cian)}
+  .tabs button .n{color:var(--ambar);margin-left:4px}
+  .pestana{display:none;padding:14px;overflow:auto;flex:1;min-height:0}
+  .pestana.on{display:block}
+  h3{font:700 12px Orbitron;letter-spacing:.1em;color:var(--cian);margin:4px 0 10px}
+  label.campo{display:block;margin:10px 0 4px;color:var(--tenue);font-size:12px}
+  input[type=text],input[type=number],input[type=datetime-local],textarea,select{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--borde);border-radius:8px;padding:7px 9px;outline:none}
+  input:focus,textarea:focus,select:focus{border-color:var(--borde2)}
+  textarea{resize:vertical;min-height:64px}
+  .fila{display:flex;gap:6px;align-items:center}
+  .fila>*{flex:1;min-width:0}
+  .xyz input{text-align:center}
+  .radios{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+  .radios label{border:1px solid var(--borde);border-radius:14px;padding:4px 10px;font-size:12px;cursor:pointer;color:var(--tenue)}
+  .radios input{display:none}
+  .radios label:has(input:checked){border-color:var(--cian);color:var(--tinta);background:rgba(98,215,255,.1)}
+  .btn{display:inline-block;border:1px solid var(--borde2);background:rgba(98,215,255,.1);border-radius:9px;padding:8px 12px;cursor:pointer;color:var(--tinta);text-decoration:none;text-align:center}
+  .btn:hover{background:rgba(98,215,255,.2)}
+  .btn.grande{width:100%;padding:11px;font:700 12px Orbitron;letter-spacing:.08em;margin-top:14px;color:#e8fbff;background:linear-gradient(90deg,rgba(98,215,255,.25),rgba(98,255,176,.18))}
+  .btn.peligro{border-color:rgba(255,106,128,.5);background:rgba(255,106,128,.08)}
+  .btn.sec{background:none}
+  .btn:disabled{opacity:.4;cursor:default}
+  .acciones{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .acciones .btn{flex:1 1 45%}
+  .tenue{color:var(--tenue);font-size:12px}
+  .estado{margin-top:10px;font-size:12px;color:#b9ffe0;min-height:1em}
+  .estado.mal{color:var(--rojo)}
+  .archivos{margin-top:6px;font-size:12px;color:var(--tenue)}
+  .archivos div{padding:2px 0;border-bottom:1px dashed rgba(98,215,255,.1)}
+  .hue{width:100%;accent-color:var(--cian)}
+  .muestra{width:18px;height:18px;border-radius:50%;flex:none!important;box-shadow:0 0 10px currentColor}
+  .lista .item{display:flex;gap:9px;align-items:center;padding:7px 6px;border-radius:8px;cursor:pointer}
+  .lista .item:hover,.lista .item.sel{background:rgba(98,215,255,.08)}
+  .lista .item .punto{width:10px;height:10px;border-radius:50%;flex:none}
+  .lista .item .punto.hueco{background:none!important;border:2px solid}
+  .lista .item .t{flex:1;min-width:0}
+  .lista .item .t b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lista .item .t span{font-size:11px;color:var(--tenue)}
+  .lejos{color:var(--ambar)}
+  .aviso{border:1px solid rgba(255,200,112,.4);background:rgba(255,200,112,.07);border-radius:9px;padding:8px 10px;font-size:12px;color:#ffe2b0;margin:8px 0}
+  .info{border:1px solid var(--borde);border-radius:9px;padding:8px 10px;font-size:12px;color:var(--tenue);margin:8px 0}
+  audio{width:100%;margin-top:8px;height:36px}
+
+  #mapa{position:relative;flex:1;min-width:0;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#0b1a33 0%,#050b16 70%)}
+  #lienzo,#tres{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+  #tres{display:none}
+  #mapa.v3 #lienzo{display:none} #mapa.v3 #tres{display:block}
+  .barra{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;z-index:5;pointer-events:none}
+  .barra>*{pointer-events:auto}
+  .barra .grupo{display:flex;border:1px solid var(--borde);border-radius:9px;overflow:hidden;background:rgba(5,15,30,.8)}
+  .barra .grupo button{background:none;border:0;padding:6px 11px;cursor:pointer;color:var(--tenue);font:500 11px Orbitron}
+  .barra .grupo button.on{color:var(--fondo);background:var(--cian)}
+  .barra .esp{flex:1}
+  #coordCursor{position:absolute;left:12px;bottom:10px;font:11px Orbitron;color:var(--tenue);z-index:5;pointer-events:none}
+  #ayudaMapa{position:absolute;right:12px;bottom:10px;font-size:11px;color:var(--tenue);z-index:5;text-align:right;pointer-events:none;max-width:60%}
+  #armado{position:absolute;top:52px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(255,200,112,.15);border:1px solid var(--ambar);
+    color:#ffe2b0;border-radius:14px;padding:5px 12px;font-size:12px;display:none}
+  #globo{position:absolute;z-index:20;pointer-events:none;max-width:300px;background:rgba(6,16,32,.96);border:1px solid var(--borde2);border-radius:11px;
+    padding:10px 12px;font-size:12px;box-shadow:0 8px 30px rgba(0,0,0,.5);display:none}
+  #globo b{font-size:13px;display:block;margin-bottom:3px}
+  #globo .msj{color:var(--tinta);margin:4px 0 6px;white-space:pre-wrap;font-style:italic}
+  #globo .m{color:var(--tenue)}
+  #globo .lejos{margin-top:5px}
+
+  @media (max-width:820px){
+    header{height:auto;min-height:52px;flex-wrap:wrap;padding:6px 10px;gap:6px}
+    header h1 small{display:none}
+    header .esp{display:none}
+    main{top:auto;position:fixed;inset:auto 0 0 0;height:calc(100% - var(--alto-cab,52px));flex-direction:column-reverse}
+    aside{width:auto;height:48%;border-right:0;border-top:1px solid var(--borde)}
+    #mapa{flex:1}
+    #ayudaMapa{display:none}
+  }
+</style>
+</head>
+<body>
+<header id="cab">
+  <h1>◈ CONSTELADOR<small>MUSICOSMOS</small></h1>
+  <span class="esp"></span>
+  <span id="chipDisp" class="chip" title="Nombre de este dispositivo (así lo verán tus otros dispositivos). Clic para cambiarlo."></span>
+  <a id="chipNube" class="chip mudo" href="kpweb/" target="_blank"></a>
+  <button id="chipBoveda" class="chip"></button>
+  <a class="chip" href="index.html" target="_blank" title="Abrir Musicosmos">↗ Musicosmos</a>
+</header>
+
+<main>
+  <aside>
+    <div class="tabs">
+      <button data-p="sembrar" class="on">SEMBRAR</button>
+      <button data-p="seleccion">SELECCIÓN<span class="n" id="nSel"></span></button>
+      <button data-p="nebulosas">NEBULOSAS</button>
+      <button data-p="lista">TODO</button>
+    </div>
+
+    <!-- ── Sembrar ── -->
+    <div class="pestana on" id="p-sembrar">
+      <h3>✦ SEMBRAR UN PÚLSAR</h3>
+      <label class="campo">Audio (MP3, WAV, M4A… puedes elegir varios)</label>
+      <input type="file" id="fArchivo" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac" multiple>
+      <div class="archivos" id="fLista"></div>
+
+      <div id="fUnico">
+        <label class="campo">Nombre</label>
+        <input type="text" id="fNombre" placeholder="Ensayo con la banda · 26 nov">
+        <label class="campo">Creado (fecha del archivo)</label>
+        <input type="datetime-local" id="fCreado">
+      </div>
+
+      <label class="campo">Mensaje (aparece al pasar el mouse)</label>
+      <textarea id="fMensaje" placeholder="Qué es, quién toca, qué sentiste…"></textarea>
+
+      <label class="campo">Dónde aparece en Musicosmos</label>
+      <div class="radios">
+        <label><input type="radio" name="fDonde" value="azar" checked>al azar</label>
+        <label><input type="radio" name="fDonde" value="fijo">coordenada fija</label>
+        <label><input type="radio" name="fDonde" value="orbita">orbitando un púlsar</label>
+      </div>
+      <div id="fFijo" style="display:none">
+        <div class="fila xyz" style="margin-top:8px"><input type="number" id="fX" placeholder="X" step="1"><input type="number" id="fY" placeholder="Y" step="1" value="0"><input type="number" id="fZ" placeholder="Z" step="1"></div>
+        <button class="btn sec" id="fClicMapa" style="width:100%;margin-top:6px">◎ elegir con un clic en el mapa</button>
+      </div>
+      <div id="fOrbita" style="display:none">
+        <label class="campo">Alrededor de</label>
+        <select id="fCentro"></select>
+        <label class="campo">Radio de la órbita</label>
+        <input type="number" id="fRadio" value="450" min="120" step="10">
+      </div>
+
+      <label class="campo">Nebulosa</label>
+      <div class="fila">
+        <select id="fNebulosa"></select>
+      </div>
+      <input type="text" id="fNebNueva" placeholder="Nombre de la nebulosa nueva" style="display:none;margin-top:6px">
+
+      <label class="campo">Color</label>
+      <div class="fila"><input type="range" class="hue" id="fHue" min="0" max="360"><span class="muestra" id="fMuestra"></span></div>
+
+      <button class="btn grande" id="fSembrar">✦ SEMBRAR EN MUSICOSMOS</button>
+      <div class="estado" id="fEstado"></div>
+    </div>
+
+    <!-- ── Selección ── -->
+    <div class="pestana" id="p-seleccion"><div id="selCuerpo"></div></div>
+
+    <!-- ── Nebulosas ── -->
+    <div class="pestana" id="p-nebulosas">
+      <h3>◇ NEBULOSAS</h3>
+      <p class="tenue">Una nebulosa agrupa púlsares: al moverla en el mapa se mueven todos juntos, y sus púlsares quedan unidos por una constelación en el orden en que fueron creados. Para crear una: selecciona varios púlsares (Mayús + clic, o ◫ área) y en Selección elige «agrupar».</p>
+      <div class="lista" id="listaNeb"></div>
+    </div>
+
+    <!-- ── Todo ── -->
+    <div class="pestana" id="p-lista">
+      <h3>◎ TODO EL COSMOS</h3>
+      <input type="text" id="buscar" placeholder="Buscar por nombre o mensaje…">
+      <div id="avisoLejos"></div>
+      <div class="lista" id="listaTodo" style="margin-top:8px"></div>
+    </div>
+  </aside>
+
+  <section id="mapa">
+    <div class="barra">
+      <div class="grupo"><button data-v="2" class="on">2D</button><button data-v="3">3D</button></div>
+      <div class="grupo"><button id="bArea" title="Seleccionar arrastrando un rectángulo">◫ área</button></div>
+      <div class="grupo"><button id="bCentrar" title="Encuadrar todo">◎ encuadrar</button></div>
+      <span class="esp"></span>
+    </div>
+    <div id="armado">clic en el mapa para fijar la coordenada · Esc cancela</div>
+    <canvas id="lienzo"></canvas>
+    <div id="tres"></div>
+    <div id="coordCursor"></div>
+    <div id="ayudaMapa">vista desde arriba (X → , Z ↓) · arrastra para mover el mapa · rueda o pellizco para acercar<br>arrastra un púlsar o una nebulosa para moverlos · Mayús + clic suma a la selección</div>
+    <div id="globo"></div>
+  </section>
+</main>
+
+<script src="kp-nube.js"></script>
+<script src="cosmos-registro.js"></script>
+<script>
+(function () {
+'use strict';
+const R = window.CosmosRegistro;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const fecha = (iso) => { if (!iso) return '—'; const d = new Date(iso); return isNaN(d) ? '—' : d.toLocaleString('es-CL', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+const col = (h, a, l) => `hsla(${h},85%,${l || 62}%,${a == null ? 1 : a})`;
+const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
+const dist3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const redondo = (p) => p.map((v) => Math.round(v));
+
+// ═══ DATOS ═══════════════════════════════════════════════════════════════
+const S = { O: [], id: new Map(), tengo: new Set(), sel: new Set(), vista: '2', area: false, armado: false };
+const pulsares = () => S.O.filter((o) => o.tipo === 'pulsar');
+const nebulosas = () => S.O.filter((o) => o.tipo === 'nebulosa');
+const miembros = (nb) => pulsares().filter((p) => p.nebulosa === nb.id);
+const satelites = (id) => pulsares().filter((p) => p.orbita && p.orbita.centro === id);
+const miDisp = () => R.dispositivo();
+function radioNeb(nb) {
+  let r = 0; for (const p of miembros(nb)) r = Math.max(r, dist2(p.pos, nb.pos));
+  return Math.max(320, r + 200);
+}
+function audioEstado(o) {
+  if (!o.archivo) return { aqui: false, texto: 'sin audio' };
+  if (S.tengo.has(o.id)) return { aqui: true, texto: 'el audio está en este dispositivo' };
+  const d = o.dispositivo || {};
+  return { aqui: false, texto: d.id === miDisp().id ? 'el audio se perdió en este navegador: conecta la carpeta de respaldo' : `el audio está en «${d.nombre || 'otro dispositivo'}»: se escucha solo desde allí` };
+}
+
+async function recargar() {
+  S.O = (await R.listar()).sort((a, b) => (a.creado || '').localeCompare(b.creado || ''));
+  S.id = new Map(S.O.map((o) => [o.id, o]));
+  S.tengo = await R.conAudio();
+  for (const id of [...S.sel]) if (!S.id.has(id)) S.sel.delete(id);
+  pintarTodo();
+}
+let tRe = 0;
+R.alCambiar(() => { clearTimeout(tRe); tRe = setTimeout(recargar, 60); });
+
+function pintarTodo() {
+  llenarSelects(); pintarSeleccion(); pintarListas(); dibujar(); if (T.listo) T.reconstruir();
+}
+
+// ═══ CABECERA ════════════════════════════════════════════════════════════
+R.botonBoveda($('chipBoveda'));
+R.alEstado((s) => {
+  $('chipDisp').textContent = '◇ ' + s.dispositivo.nombre;
+  const n = $('chipNube');
+  const t = { 'en-linea': `◎ nube · ${s.aspecto}`, 'conectando': '◌ conectando a la nube…', 'sin-sesion': '◌ sin nube · entra a kpweb', 'error': '◌ la nube no responde', 'apagada': '◌ nube' }[s.nube] || '◌ nube';
+  n.textContent = t; n.classList.toggle('ok', s.nube === 'en-linea');
+  n.title = s.nube === 'en-linea' ? 'Las coordenadas, mensajes y nebulosas se sincronizan entre tus dispositivos (el audio no viaja).'
+    : s.nube === 'error' ? 'Error: ' + s.errorNube + ' (¿publicaste las reglas nuevas de firestore.rules?)' : 'Entra a kpweb en este dispositivo para sincronizar el cosmos entre celular y PC.';
+  if (s.aviso && s.aviso !== S.ultimoAviso) { S.ultimoAviso = s.aviso; estado(s.aviso); }
+  const c = $('cab'); document.documentElement.style.setProperty('--alto-cab', c.offsetHeight + 'px');
+});
+$('chipDisp').onclick = () => {
+  const n = prompt('¿Cómo se llama este dispositivo? (así sabrás dónde está cada audio)', miDisp().nombre);
+  if (n && n.trim()) { R.nombrarDispositivo(n); $('chipDisp').textContent = '◇ ' + n.trim(); setTimeout(recargar, 400); }
+};
+
+// ═══ PESTAÑAS ════════════════════════════════════════════════════════════
+function abrir(p) {
+  document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.p === p));
+  document.querySelectorAll('.pestana').forEach((d) => d.classList.toggle('on', d.id === 'p-' + p));
+}
+document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => abrir(b.dataset.p)));
+
+// ═══ SEMBRAR ═════════════════════════════════════════════════════════════
+const F = { archivos: [] };
+function aLocal(ms) { const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); }
+$('fArchivo').onchange = (e) => {
+  F.archivos = [...e.target.files];
+  const uno = F.archivos.length <= 1;
+  $('fUnico').style.display = uno ? '' : 'none';
+  $('fLista').innerHTML = uno ? '' : F.archivos.map((f) => `<div>♪ ${esc(f.name)} · ${fecha(new Date(f.lastModified).toISOString())}</div>`).join('') +
+    '<div class="tenue">Cada archivo será un púlsar con su nombre y su fecha. Podrás editarlos después.</div>';
+  if (uno && F.archivos[0]) {
+    const f = F.archivos[0];
+    $('fNombre').value = f.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ');
+    $('fCreado').value = aLocal(f.lastModified || Date.now());
+  }
+};
+function donde() { return document.querySelector('input[name=fDonde]:checked').value; }
+document.querySelectorAll('input[name=fDonde]').forEach((r) => (r.onchange = () => {
+  $('fFijo').style.display = donde() === 'fijo' ? '' : 'none';
+  $('fOrbita').style.display = donde() === 'orbita' ? '' : 'none';
+  if (donde() !== 'fijo') armar(false);
+}));
+$('fNebulosa').onchange = () => { $('fNebNueva').style.display = $('fNebulosa').value === '+' ? '' : 'none'; };
+const hueIni = Math.round(Math.random() * 360);
+$('fHue').value = hueIni;
+const pintarMuestra = () => { const h = $('fHue').value; $('fMuestra').style.background = col(h); $('fMuestra').style.color = col(h); };
+$('fHue').oninput = pintarMuestra; pintarMuestra();
+$('fClicMapa').onclick = () => armar(!S.armado);
+function armar(v) { S.armado = v; $('armado').style.display = v ? 'block' : 'none'; $('fClicMapa').textContent = v ? '◎ esperando el clic…' : '◎ elegir con un clic en el mapa'; }
+
+function llenarSelects() {
+  const nb = nebulosas(), ps = pulsares();
+  const v1 = $('fNebulosa').value, v2 = $('fCentro').value;
+  $('fNebulosa').innerHTML = '<option value="">— ninguna —</option>' + nb.map((n) => `<option value="${n.id}">◇ ${esc(n.nombre)}</option>`).join('') + '<option value="+">+ nebulosa nueva…</option>';
+  $('fNebulosa').value = [...$('fNebulosa').options].some((o) => o.value === v1) ? v1 : '';
+  $('fCentro').innerHTML = ps.length ? ps.map((p) => `<option value="${p.id}">♪ ${esc(p.nombre)}</option>`).join('') : '<option value="">(aún no hay púlsares)</option>';
+  if ([...$('fCentro').options].some((o) => o.value === v2)) $('fCentro').value = v2;
+  $('fNebNueva').style.display = $('fNebulosa').value === '+' ? '' : 'none';
+}
+
+// coordenada al azar: lejos del origen y sin pisar otros púlsares
+function posAzar(cerca, radio) {
+  const ps = pulsares();
+  for (let k = 0; k < 60; k++) {
+    let p;
+    if (cerca) { const a = Math.random() * Math.PI * 2, r = 220 + Math.random() * (radio || 500); p = [cerca[0] + Math.cos(a) * r, cerca[1] + (Math.random() * 2 - 1) * 80, cerca[2] + Math.sin(a) * r]; }
+    else { const a = Math.random() * Math.PI * 2, r = 900 + Math.random() * 5200; p = [Math.cos(a) * r, (Math.random() * 2 - 1) * 250, Math.sin(a) * r]; }
+    if (ps.every((q) => dist3(q.pos, p) > (cerca ? 260 : 700))) return redondo(p);
+  }
+  return cerca ? redondo([cerca[0] + 300, cerca[1], cerca[2]]) : [Math.round((Math.random() - .5) * 8000), 0, Math.round((Math.random() - .5) * 8000)];
+}
+const AUREO = Math.PI * (3 - Math.sqrt(5));
+function posOrbita(centro, radio, extra) {
+  const n = satelites(centro.id).length + (extra || 0), fase = n * AUREO;
+  return { pos: redondo([centro.pos[0] + Math.cos(fase) * radio, centro.pos[1], centro.pos[2] + Math.sin(fase) * radio]), orbita: { centro: centro.id, radio, vel: 0.02, fase: +fase.toFixed(3) } };
+}
+
+$('fSembrar').onclick = async () => {
+  if (!F.archivos.length) return estado('Elige primero un archivo de audio.', true);
+  const btn = $('fSembrar'); btn.disabled = true;
+  try {
+    let nebId = $('fNebulosa').value || null, neb = null;
+    const modo = donde();
+    let base = null;
+    if (modo === 'fijo') {
+      const x = parseFloat($('fX').value), y = parseFloat($('fY').value) || 0, z = parseFloat($('fZ').value);
+      if (isNaN(x) || isNaN(z)) { estado('Escribe X y Z (o elige con un clic en el mapa).', true); return; }
+      base = [x, y, z];
+    }
+    const centro = modo === 'orbita' ? S.id.get($('fCentro').value) : null;
+    if (modo === 'orbita' && !centro) { estado('Elige alrededor de qué púlsar orbitará.', true); return; }
+    if (nebId === '+') {
+      const nom = $('fNebNueva').value.trim() || 'Nebulosa ' + (nebulosas().length + 1);
+      neb = await R.nuevaNebulosa({ nombre: nom, hue: +$('fHue').value, pos: base || (centro ? centro.pos : posAzar()) });
+      nebId = neb.id; S.id.set(neb.id, neb); S.O.push(neb);
+    } else if (nebId) neb = S.id.get(nebId);
+    const radio = Math.max(120, +$('fRadio').value || 450);
+    const hechos = [];
+    for (let i = 0; i < F.archivos.length; i++) {
+      const f = F.archivos[i], uno = F.archivos.length === 1;
+      let pos, orbita = null;
+      if (modo === 'fijo') {
+        pos = uno ? redondo(base) : redondo([base[0] + Math.cos(i * AUREO) * 320 * Math.sqrt(i), base[1], base[2] + Math.sin(i * AUREO) * 320 * Math.sqrt(i)]);
+      } else if (modo === 'orbita') {
+        const o = posOrbita(centro, radio, i); pos = o.pos; orbita = o.orbita;
+      } else pos = neb ? posAzar(neb.pos, radioNeb(neb)) : posAzar();
+      const creado = uno && $('fCreado').value ? new Date($('fCreado').value).toISOString() : null;
+      const p = await R.sembrar({ nombre: uno ? $('fNombre').value.trim() : null, mensaje: $('fMensaje').value.trim(), creado, pos, orbita,
+        nebulosa: nebId, hue: +$('fHue').value }, f);
+      hechos.push(p); S.O.push(p); S.id.set(p.id, p);   // para que el siguiente no caiga encima
+    }
+    const p = hechos[hechos.length - 1];
+    estado(hechos.length === 1 ? `✦ «${p.nombre}» sembrado en (${p.pos.join(', ')}).` : `✦ ${hechos.length} púlsares sembrados.`);
+    F.archivos = []; $('fArchivo').value = ''; $('fLista').innerHTML = ''; $('fNombre').value = ''; $('fMensaje').value = ''; $('fCreado').value = '';
+    $('fUnico').style.display = ''; $('fHue').value = Math.round(Math.random() * 360); pintarMuestra(); armar(false);
+    await recargar();
+    S.sel = new Set(hechos.map((h) => h.id)); centrarEn(hechos.map((h) => h.pos)); pintarSeleccion(); dibujar(); if (T.listo) T.reconstruir();
+  } catch (e) { console.error(e); estado('No se pudo sembrar: ' + e.message, true); }
+  finally { btn.disabled = false; }
+};
+function estado(t, mal) { const e = $('fEstado'); e.textContent = t; e.classList.toggle('mal', !!mal); }
+
+// ═══ SELECCIÓN ═══════════════════════════════════════════════════════════
+function seleccionar(ids, sumar) {
+  if (!sumar) S.sel.clear();
+  for (const id of ids) { if (sumar && S.sel.has(id) && ids.length === 1) S.sel.delete(id); else S.sel.add(id); }
+  pintarSeleccion(); pintarListas(); dibujar(); if (T.listo) T.marcar();
+  if (S.sel.size && innerWidth > 820) abrir('seleccion');
+}
+function opcionesNeb(actual) {
+  return '<option value="">— ninguna —</option>' + nebulosas().map((n) => `<option value="${n.id}" ${n.id === actual ? 'selected' : ''}>◇ ${esc(n.nombre)}</option>`).join('');
+}
+function opcionesCentro(excluir, actual) {
+  return '<option value="">— no orbita —</option>' + pulsares().filter((p) => !excluir.has(p.id)).map((p) => `<option value="${p.id}" ${p.id === actual ? 'selected' : ''}>♪ ${esc(p.nombre)}</option>`).join('');
+}
+const urlMusicosmos = (pos) => 'index.html?pos=' + redondo(pos).join(',');
+
+function pintarSeleccion() {
+  const sel = [...S.sel].map((id) => S.id.get(id)).filter(Boolean);
+  $('nSel').textContent = sel.length ? sel.length : '';
+  const C = $('selCuerpo');
+  if (!sel.length) { C.innerHTML = '<h3>◎ SELECCIÓN</h3><p class="tenue">Toca un púlsar o una nebulosa en el mapa. Con Mayús + clic, o con ◫ área, eliges varios para agruparlos, moverlos juntos u orbitar.</p>'; return; }
+  if (sel.length === 1 && sel[0].tipo === 'pulsar') return fichaPulsar(C, sel[0]);
+  if (sel.length === 1 && sel[0].tipo === 'nebulosa') return fichaNebulosa(C, sel[0]);
+  const ps = sel.filter((o) => o.tipo === 'pulsar');
+  C.innerHTML = `<h3>◎ ${sel.length} SELECCIONADOS</h3>
+    <p class="tenue">${ps.length} púlsar(es)${sel.length - ps.length ? ` y ${sel.length - ps.length} nebulosa(s)` : ''}. Arrástralos en el mapa para moverlos juntos.</p>
+    <label class="campo">Agrupar en una nebulosa nueva</label>
+    <div class="fila"><input type="text" id="sNebNom" placeholder="Ensayos 2026"><button class="btn" id="sAgrupar" style="flex:none">◇ agrupar</button></div>
+    <label class="campo">o llevarlos a una nebulosa existente</label>
+    <div class="fila"><select id="sNebEx">${opcionesNeb()}</select><button class="btn" id="sMover" style="flex:none">mover</button></div>
+    <label class="campo">Hacerlos orbitar alrededor de</label>
+    <div class="fila"><select id="sCentro">${opcionesCentro(S.sel)}</select><input type="number" id="sRadio" value="450" style="flex:none;width:80px"><button class="btn" id="sOrbitar" style="flex:none">orbitar</button></div>
+    <div class="acciones"><button class="btn sec" id="sSoltar">sacar de su nebulosa</button><button class="btn peligro" id="sBorrar">borrar ${sel.length}</button></div>`;
+  $('sAgrupar').onclick = async () => {
+    const pos = centroide(ps.map((p) => p.pos));
+    const nb = await R.nuevaNebulosa({ nombre: $('sNebNom').value.trim() || 'Nebulosa ' + (nebulosas().length + 1), pos, hue: ps[0] ? ps[0].hue : undefined });
+    await R.guardarVarios(ps.map((p) => Object.assign({}, p, { nebulosa: nb.id })));
+    S.sel = new Set([nb.id]); await recargar();
+  };
+  $('sMover').onclick = async () => {
+    const id = $('sNebEx').value; if (!id) return;
+    await R.guardarVarios(ps.map((p) => Object.assign({}, p, { nebulosa: id })));
+  };
+  $('sOrbitar').onclick = async () => {
+    const c = S.id.get($('sCentro').value); if (!c) return;
+    const r = Math.max(120, +$('sRadio').value || 450), base = satelites(c.id).filter((s) => !S.sel.has(s.id)).length;
+    await R.guardarVarios(ps.filter((p) => p.id !== c.id).map((p, i) => {
+      const fase = (base + i) * AUREO;
+      return Object.assign({}, p, { pos: redondo([c.pos[0] + Math.cos(fase) * r, c.pos[1], c.pos[2] + Math.sin(fase) * r]), orbita: { centro: c.id, radio: r, vel: 0.02, fase: +fase.toFixed(3) } });
+    }));
+  };
+  $('sSoltar').onclick = () => R.guardarVarios(ps.map((p) => Object.assign({}, p, { nebulosa: null })));
+  $('sBorrar').onclick = async () => {
+    if (!confirm(`¿Borrar ${sel.length} objeto(s) de Musicosmos? (Los archivos de la carpeta de respaldo no se tocan.)`)) return;
+    for (const o of sel) await R.borrar(o.id);
+    S.sel.clear();
+  };
+}
+function fichaPulsar(C, p) {
+  const a = audioEstado(p), nb = p.nebulosa && S.id.get(p.nebulosa);
+  C.innerHTML = `<h3>♪ PÚLSAR</h3>
+    <label class="campo">Nombre</label><input type="text" id="eNombre" value="${esc(p.nombre)}">
+    <label class="campo">Mensaje</label><textarea id="eMensaje">${esc(p.mensaje)}</textarea>
+    <div class="info">creado ${fecha(p.creado)}<br>sembrado ${fecha(p.subido)} desde «${esc((p.dispositivo || {}).nombre || '—')}»${p.archivo ? `<br>archivo: ${esc(p.archivo.nombre)}` : ''}</div>
+    ${a.aqui ? '' : `<div class="aviso">◌ ${esc(a.texto)}</div>`}
+    <div id="eAudio"></div>
+    <label class="campo">Coordenadas (X · Y altura · Z)</label>
+    <div class="fila xyz"><input type="number" id="eX" value="${p.pos[0]}"><input type="number" id="eY" value="${p.pos[1]}"><input type="number" id="eZ" value="${p.pos[2]}"></div>
+    <label class="campo">Nebulosa</label><select id="eNeb">${opcionesNeb(p.nebulosa)}</select>
+    <label class="campo">Orbita alrededor de</label>
+    <div class="fila"><select id="eCentro">${opcionesCentro(new Set([p.id]), p.orbita && p.orbita.centro)}</select><input type="number" id="eRadio" value="${p.orbita ? p.orbita.radio : 450}" style="flex:none;width:80px"></div>
+    <label class="campo">Color</label>
+    <div class="fila"><input type="range" class="hue" id="eHue" min="0" max="360" value="${p.hue}"><span class="muestra" id="eMuestra" style="background:${col(p.hue)};color:${col(p.hue)}"></span></div>
+    <div class="acciones">
+      <button class="btn" id="eGuardar">guardar cambios</button>
+      <a class="btn sec" href="${urlMusicosmos(p.pos)}" target="_blank">↗ ir aquí en Musicosmos</a>
+      <button class="btn peligro" id="eBorrar">borrar</button>
+    </div>${nb ? `<p class="tenue">en la nebulosa ◇ ${esc(nb.nombre)}</p>` : ''}`;
+  if (a.aqui) R.audio(p.id).then((b) => { if (b && $('eAudio')) { const au = document.createElement('audio'); au.controls = true; au.preload = 'metadata'; au.src = URL.createObjectURL(b); $('eAudio').appendChild(au); } });
+  $('eHue').oninput = () => { $('eMuestra').style.background = col($('eHue').value); $('eMuestra').style.color = col($('eHue').value); };
+  $('eGuardar').onclick = async () => {
+    const o = Object.assign({}, p, { nombre: $('eNombre').value.trim() || p.nombre, mensaje: $('eMensaje').value.trim(), hue: +$('eHue').value, nebulosa: $('eNeb').value || null });
+    const np = [+$('eX').value || 0, +$('eY').value || 0, +$('eZ').value || 0];
+    const cid = $('eCentro').value, c = cid && S.id.get(cid), r = Math.max(120, +$('eRadio').value || 450);
+    if (c && (!p.orbita || p.orbita.centro !== cid || p.orbita.radio !== r)) { const q = posOrbita(c, r); o.pos = q.pos; o.orbita = q.orbita; }
+    else if (!c) { o.orbita = null; o.pos = redondo(np); }
+    else o.pos = redondo(np);
+    const mov = [o];
+    const d = [o.pos[0] - p.pos[0], o.pos[1] - p.pos[1], o.pos[2] - p.pos[2]];
+    if (d.some((v) => v)) for (const s of satelites(p.id)) mov.push(Object.assign({}, s, { pos: redondo(s.pos.map((v, i) => v + d[i])) }));
+    await R.guardarVarios(mov);
+  };
+  $('eBorrar').onclick = async () => { if (confirm(`¿Borrar «${p.nombre}» de Musicosmos? (El archivo de la carpeta de respaldo no se toca.)`)) { await R.borrar(p.id); S.sel.clear(); } };
+}
+function fichaNebulosa(C, nb) {
+  const ms = miembros(nb);
+  C.innerHTML = `<h3>◇ NEBULOSA</h3>
+    <label class="campo">Nombre</label><input type="text" id="nNombre" value="${esc(nb.nombre)}">
+    <label class="campo">Mensaje</label><textarea id="nMensaje">${esc(nb.mensaje)}</textarea>
+    <label class="campo">Color</label>
+    <div class="fila"><input type="range" class="hue" id="nHue" min="0" max="360" value="${nb.hue}"><span class="muestra" id="nMuestra" style="background:${col(nb.hue)};color:${col(nb.hue)}"></span></div>
+    <div class="info">${ms.length} púlsar(es) · centro (${nb.pos.join(', ')})</div>
+    <div class="acciones">
+      <button class="btn" id="nGuardar">guardar</button>
+      <button class="btn sec" id="nSusPulsares">seleccionar sus púlsares</button>
+      <a class="btn sec" href="${urlMusicosmos(nb.pos)}" target="_blank">↗ ir aquí en Musicosmos</a>
+      <button class="btn peligro" id="nDisolver">disolver</button>
+    </div>
+    <div class="lista" style="margin-top:10px">${ms.map((p) => itemHTML(p)).join('')}</div>`;
+  $('nHue').oninput = () => { $('nMuestra').style.background = col($('nHue').value); $('nMuestra').style.color = col($('nHue').value); };
+  $('nGuardar').onclick = () => R.guardar(Object.assign({}, nb, { nombre: $('nNombre').value.trim() || nb.nombre, mensaje: $('nMensaje').value.trim(), hue: +$('nHue').value }));
+  $('nSusPulsares').onclick = () => seleccionar(ms.map((p) => p.id));
+  $('nDisolver').onclick = async () => { if (confirm(`¿Disolver «${nb.nombre}»? Sus púlsares quedan donde están.`)) { await R.borrar(nb.id); S.sel.clear(); } };
+  engancharLista(C);
+}
+
+// ═══ LISTAS ══════════════════════════════════════════════════════════════
+function itemHTML(o) {
+  if (o.tipo === 'nebulosa') return `<div class="item ${S.sel.has(o.id) ? 'sel' : ''}" data-id="${o.id}"><span class="punto" style="background:${col(o.hue, .5)};box-shadow:0 0 8px ${col(o.hue)}"></span><span class="t"><b>◇ ${esc(o.nombre)}</b><span>${miembros(o).length} púlsar(es)</span></span></div>`;
+  const a = audioEstado(o);
+  return `<div class="item ${S.sel.has(o.id) ? 'sel' : ''}" data-id="${o.id}"><span class="punto ${a.aqui ? '' : 'hueco'}" style="background:${col(o.hue)};border-color:${col(o.hue)}"></span>
+    <span class="t"><b>${esc(o.nombre)}</b><span>${fecha(o.creado)}${a.aqui ? '' : ` · <span class="lejos">◌ ${esc((o.dispositivo || {}).nombre || 'otro')}</span>`}</span></span></div>`;
+}
+function engancharLista(el) {
+  el.querySelectorAll('.item').forEach((it) => (it.onclick = (e) => {
+    const o = S.id.get(it.dataset.id); if (!o) return;
+    seleccionar([o.id], e.shiftKey || e.ctrlKey || e.metaKey); centrarEn([o.pos], true);
+  }));
+}
+function pintarListas() {
+  const q = ($('buscar').value || '').toLowerCase();
+  const ps = pulsares().filter((p) => !q || (p.nombre + ' ' + p.mensaje).toLowerCase().includes(q)).sort((a, b) => (b.creado || '').localeCompare(a.creado || ''));
+  $('listaTodo').innerHTML = ps.map(itemHTML).join('') || '<p class="tenue">Aún no hay púlsares. Siembra el primero en «Sembrar».</p>';
+  engancharLista($('listaTodo'));
+  const lejos = pulsares().filter((p) => p.archivo && !S.tengo.has(p.id));
+  const porDisp = {}; lejos.forEach((p) => { const n = (p.dispositivo || {}).nombre || 'otro'; porDisp[n] = (porDisp[n] || 0) + 1; });
+  $('avisoLejos').innerHTML = lejos.length ? `<div class="aviso">◌ ${lejos.length} púlsar(es) tienen su audio en otro dispositivo: ${Object.entries(porDisp).map(([n, k]) => `${k} en «${esc(n)}»`).join(', ')}. Aquí se ven y se ordenan, pero suenan solo allí.</div>` : '';
+  $('listaNeb').innerHTML = nebulosas().map(itemHTML).join('') || '<p class="tenue">Todavía no hay nebulosas.</p>';
+  engancharLista($('listaNeb'));
+}
+$('buscar').oninput = pintarListas;
+
+// ═══ MAPA 2D (vista desde arriba: X → , Z ↓) ═════════════════════════════
+const cv = $('lienzo'), g = cv.getContext('2d');
+const V = { cx: 0, cz: 0, k: 0.06, W: 0, H: 0, dpr: 1 };
+function ajustar() {
+  const r = $('mapa').getBoundingClientRect();
+  V.dpr = Math.min(2, devicePixelRatio || 1); V.W = r.width; V.H = r.height;
+  cv.width = V.W * V.dpr; cv.height = V.H * V.dpr;
+  dibujar(); if (T.listo) T.ajustar();
+}
+addEventListener('resize', ajustar);
+const aPant = (p) => [V.W / 2 + (p[0] - V.cx) * V.k, V.H / 2 + (p[2] - V.cz) * V.k];
+const aMundo = (x, y) => [V.cx + (x - V.W / 2) / V.k, V.cz + (y - V.H / 2) / V.k];
+let pend = false;
+function dibujar() { if (!pend) { pend = true; requestAnimationFrame(() => { pend = false; dibujar2D(); }); } }
+
+function dibujar2D() {
+  const W = V.W, H = V.H; g.setTransform(V.dpr, 0, 0, V.dpr, 0, 0); g.clearRect(0, 0, W, H);
+  // cuadrícula
+  let paso = Math.pow(10, Math.ceil(Math.log10(70 / V.k)));
+  if (paso * V.k > 220) paso /= 2;
+  const [x0, z0] = aMundo(0, 0), [x1, z1] = aMundo(W, H);
+  g.lineWidth = 1; g.font = '10px Orbitron'; g.fillStyle = 'rgba(127,155,184,.45)';
+  for (let x = Math.floor(x0 / paso) * paso; x <= x1; x += paso) {
+    const sx = aPant([x, 0, 0])[0]; g.strokeStyle = x === 0 ? 'rgba(98,215,255,.28)' : 'rgba(98,215,255,.06)';
+    g.beginPath(); g.moveTo(sx, 0); g.lineTo(sx, H); g.stroke(); if (x) g.fillText(Math.round(x), sx + 3, 58);
+  }
+  for (let z = Math.floor(z0 / paso) * paso; z <= z1; z += paso) {
+    const sy = aPant([0, 0, z])[1]; g.strokeStyle = z === 0 ? 'rgba(98,215,255,.28)' : 'rgba(98,215,255,.06)';
+    g.beginPath(); g.moveTo(0, sy); g.lineTo(W, sy); g.stroke(); if (z) g.fillText(Math.round(z), 4, sy - 3);
+  }
+  const o = aPant([0, 0, 0]); g.fillStyle = 'rgba(98,215,255,.6)'; g.fillText('✦ origen', o[0] + 6, o[1] - 6);
+
+  const arr = S.arrastre && S.arrastre.movido ? S.arrastre : null;
+  const P = (ob) => (arr && arr.ini.has(ob.id) ? arr.actual(ob.id) : ob.pos);
+
+  // nebulosas: halo + constelación por fecha
+  for (const nb of nebulosas()) {
+    const c = aPant(P(nb)), ms = miembros(nb);
+    let r = 0; for (const p of ms) r = Math.max(r, dist2(P(p), P(nb))); r = Math.max(320, r + 200) * V.k;
+    const gr = g.createRadialGradient(c[0], c[1], 0, c[0], c[1], r);
+    gr.addColorStop(0, col(nb.hue, .16)); gr.addColorStop(.7, col(nb.hue, .07)); gr.addColorStop(1, col(nb.hue, 0));
+    g.fillStyle = gr; g.beginPath(); g.arc(c[0], c[1], r, 0, 7); g.fill();
+    g.setLineDash([4, 6]); g.strokeStyle = col(nb.hue, S.sel.has(nb.id) ? .9 : .35); g.lineWidth = S.sel.has(nb.id) ? 1.6 : 1;
+    g.beginPath(); g.arc(c[0], c[1], r, 0, 7); g.stroke(); g.setLineDash([]);
+    const orden = ms.slice().sort((a, b) => (a.creado || '').localeCompare(b.creado || ''));
+    if (orden.length > 1) { g.strokeStyle = col(nb.hue, .35); g.lineWidth = 1; g.beginPath(); orden.forEach((p, i) => { const s = aPant(P(p)); i ? g.lineTo(s[0], s[1]) : g.moveTo(s[0], s[1]); }); g.stroke(); }
+    g.fillStyle = col(nb.hue, .95); g.font = '600 12px Orbitron'; g.textAlign = 'center';
+    g.fillText('◇ ' + nb.nombre, c[0], c[1] - Math.min(r, 140) + 2); g.textAlign = 'left';
+    g.beginPath(); g.arc(c[0], c[1], 4, 0, 7); g.fillStyle = col(nb.hue, .8); g.fill();
+  }
+  // órbitas
+  for (const p of pulsares()) {
+    if (!p.orbita) continue; const c = S.id.get(p.orbita.centro); if (!c) continue;
+    const s = aPant(P(c)), r = dist2(P(p), P(c)) * V.k;
+    g.strokeStyle = col(p.hue, .22); g.setLineDash([2, 5]); g.beginPath(); g.arc(s[0], s[1], r, 0, 7); g.stroke(); g.setLineDash([]);
+  }
+  // púlsares
+  const mostrarNombre = V.k > 0.035;
+  for (const p of pulsares()) {
+    const s = aPant(P(p)); if (s[0] < -40 || s[1] < -40 || s[0] > W + 40 || s[1] > H + 40) continue;
+    const aqui = S.tengo.has(p.id) || !p.archivo, sel = S.sel.has(p.id), hov = S.hover === p.id;
+    const gr = g.createRadialGradient(s[0], s[1], 0, s[0], s[1], 22); gr.addColorStop(0, col(p.hue, aqui ? .55 : .2)); gr.addColorStop(1, col(p.hue, 0));
+    g.fillStyle = gr; g.beginPath(); g.arc(s[0], s[1], 22, 0, 7); g.fill();
+    g.beginPath(); g.arc(s[0], s[1], hov ? 7.5 : 6, 0, 7);
+    if (aqui) { g.fillStyle = col(p.hue, 1, 70); g.fill(); } else { g.strokeStyle = col(p.hue, .9); g.lineWidth = 2; g.stroke(); }
+    if (sel) { g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(s[0], s[1], 11, 0, 7); g.stroke(); }
+    if (mostrarNombre || sel || hov) { g.font = '11px Inter'; g.fillStyle = aqui ? 'rgba(216,236,255,.85)' : 'rgba(255,200,112,.8)'; g.fillText((aqui ? '' : '◌ ') + p.nombre, s[0] + 11, s[1] + 4); }
+  }
+  // rectángulo de área
+  if (S.caja) { const b = S.caja; g.strokeStyle = 'rgba(98,215,255,.8)'; g.fillStyle = 'rgba(98,215,255,.08)'; g.setLineDash([5, 4]); g.fillRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0); g.strokeRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0); g.setLineDash([]); }
+}
+
+function tocar(x, y) {
+  let mejor = null, d = 16;
+  for (const p of pulsares()) { const s = aPant(p.pos), k = Math.hypot(s[0] - x, s[1] - y); if (k < d) { d = k; mejor = p; } }
+  if (mejor) return mejor;
+  for (const nb of nebulosas()) {
+    const c = aPant(nb.pos), r = Math.min(radioNeb(nb) * V.k, 140);
+    if (Math.hypot(c[0] - x, c[1] - y) < 18 || (Math.abs(c[0] - x) < 90 && Math.abs(c[1] - r - y + 6) < 12)) return nb;
+  }
+  return null;
+}
+
+// ── qué se mueve cuando arrastras: lo seleccionado + los púlsares de sus nebulosas + sus satélites
+function conjuntoMovil(ids) {
+  const m = new Set(ids);
+  for (const id of ids) { const o = S.id.get(id); if (o && o.tipo === 'nebulosa') miembros(o).forEach((p) => m.add(p.id)); }
+  let crece = true;
+  while (crece) { crece = false; for (const p of pulsares()) if (p.orbita && m.has(p.orbita.centro) && !m.has(p.id)) { m.add(p.id); crece = true; } }
+  return m;
+}
+function empezarArrastre(ids, delta) {
+  const m = conjuntoMovil(ids), ini = new Map();
+  m.forEach((id) => ini.set(id, S.id.get(id).pos.slice()));
+  S.arrastre = { ini, d: [0, 0, 0], movido: false, actual: (id) => ini.get(id).map((v, i) => v + S.arrastre.d[i]) };
+  return S.arrastre;
+}
+async function terminarArrastre() {
+  const A = S.arrastre; S.arrastre = null;
+  if (!A || !A.movido) return;
+  const out = [];
+  A.ini.forEach((p0, id) => {
+    const o = Object.assign({}, S.id.get(id), { pos: redondo(p0.map((v, i) => v + A.d[i])) });
+    // un satélite movido solo (sin su centro): su órbita cambia de radio y fase
+    if (o.orbita && !A.ini.has(o.orbita.centro)) {
+      const c = S.id.get(o.orbita.centro);
+      if (c) o.orbita = Object.assign({}, o.orbita, { radio: Math.max(120, Math.round(dist2(o.pos, c.pos))), fase: +Math.atan2(o.pos[2] - c.pos[2], o.pos[0] - c.pos[0]).toFixed(3) });
+    }
+    out.push(o); S.id.set(id, o);
+  });
+  S.O = S.O.map((o) => S.id.get(o.id) || o);
+  await R.guardarVarios(out);
+}
+
+// ── gestos del mapa 2D
+const punteros = new Map();
+let G = null;
+cv.addEventListener('pointerdown', (e) => {
+  cv.setPointerCapture(e.pointerId); punteros.set(e.pointerId, [e.offsetX, e.offsetY]);
+  ocultarGlobo();
+  if (punteros.size === 2) { const [a, b] = [...punteros.values()]; G = { tipo: 'pellizco', d0: Math.hypot(a[0] - b[0], a[1] - b[1]), k0: V.k }; S.arrastre = null; S.caja = null; return; }
+  const x = e.offsetX, y = e.offsetY, o = tocar(x, y), sumar = e.shiftKey || e.ctrlKey || e.metaKey;
+  if (S.armado) { G = { tipo: 'clicMapa', x, y }; return; }
+  if (o) {
+    if (sumar) { seleccionar([o.id], true); G = { tipo: 'nada' }; return; }
+    if (!S.sel.has(o.id)) seleccionar([o.id]);
+    empezarArrastre([...S.sel]);
+    G = { tipo: 'mover', x, y, o };
+  } else if (S.area || sumar) G = { tipo: 'caja', x, y, sumar };
+  else G = { tipo: 'pan', x, y, cx: V.cx, cz: V.cz };
+});
+cv.addEventListener('pointermove', (e) => {
+  const x = e.offsetX, y = e.offsetY; const w = aMundo(x, y);
+  $('coordCursor').textContent = `X ${Math.round(w[0])} · Z ${Math.round(w[1])}`;
+  if (punteros.has(e.pointerId)) punteros.set(e.pointerId, [x, y]);
+  if (!G) { const o = tocar(x, y); const id = o ? o.id : null; if (id !== S.hover) { S.hover = id; dibujar(); } if (o) mostrarGlobo(o, x, y); else ocultarGlobo(); cv.style.cursor = o ? 'grab' : 'default'; return; }
+  if (G.tipo === 'pellizco' && punteros.size === 2) { const [a, b] = [...punteros.values()]; zoom(G.k0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / G.d0, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, true); return; }
+  if (G.tipo === 'pan') { V.cx = G.cx - (x - G.x) / V.k; V.cz = G.cz - (y - G.y) / V.k; dibujar(); return; }
+  if (G.tipo === 'mover' && S.arrastre) {
+    if (!S.arrastre.movido && Math.hypot(x - G.x, y - G.y) < 5) return;
+    S.arrastre.movido = true; cv.style.cursor = 'grabbing';
+    S.arrastre.d = [(x - G.x) / V.k, 0, (y - G.y) / V.k]; dibujar(); return;
+  }
+  if (G.tipo === 'caja') { S.caja = { x0: Math.min(G.x, x), y0: Math.min(G.y, y), x1: Math.max(G.x, x), y1: Math.max(G.y, y) }; dibujar(); }
+});
+async function soltar(e) {
+  punteros.delete(e.pointerId);
+  const g0 = G; if (punteros.size) return; G = null; cv.style.cursor = 'default';
+  if (!g0) return;
+  if (g0.tipo === 'clicMapa') {
+    const w = aMundo(g0.x, g0.y); $('fX').value = Math.round(w[0]); $('fZ').value = Math.round(w[1]); armar(false); abrir('sembrar');
+    S.marca = [w[0], 0, w[1]]; return;
+  }
+  if (g0.tipo === 'mover') {
+    if (S.arrastre && S.arrastre.movido) await terminarArrastre();
+    else { S.arrastre = null; if (e.pointerType !== 'mouse') mostrarGlobo(g0.o, g0.x, g0.y, 3500); }
+    dibujar(); return;
+  }
+  if (g0.tipo === 'caja') {
+    const b = S.caja; S.caja = null;
+    if (b) {
+      const ids = S.O.filter((o) => { const s = aPant(o.pos); return s[0] >= b.x0 && s[0] <= b.x1 && s[1] >= b.y0 && s[1] <= b.y1; }).map((o) => o.id);
+      if (!g0.sumar) S.sel.clear(); ids.forEach((id) => S.sel.add(id));
+      pintarSeleccion(); pintarListas(); if (T.listo) T.marcar(); if (S.sel.size && innerWidth > 820) abrir('seleccion');
+    }
+    dibujar(); return;
+  }
+  if (g0.tipo === 'pan' && Math.abs(V.cx - g0.cx) * V.k < 3 && Math.abs(V.cz - g0.cz) * V.k < 3 && S.sel.size) seleccionar([]);
+}
+cv.addEventListener('pointerup', soltar);
+cv.addEventListener('pointercancel', soltar);
+cv.addEventListener('pointerleave', () => { if (!G) { ocultarGlobo(); S.hover = null; dibujar(); } });
+cv.addEventListener('wheel', (e) => { e.preventDefault(); zoom(V.k * Math.pow(1.0015, -e.deltaY), e.offsetX, e.offsetY); }, { passive: false });
+function zoom(k, x, y) {
+  const w = aMundo(x, y); V.k = Math.min(3, Math.max(0.004, k));
+  V.cx = w[0] - (x - V.W / 2) / V.k; V.cz = w[1] - (y - V.H / 2) / V.k; dibujar();
+}
+function centroide(ps) { const n = ps.length || 1; return redondo([0, 1, 2].map((i) => ps.reduce((a, p) => a + p[i], 0) / n)); }
+function centrarEn(ps, suave) {
+  if (!ps.length) { V.cx = 0; V.cz = 0; V.k = 0.06; dibujar(); return; }
+  const xs = ps.map((p) => p[0]), zs = ps.map((p) => p[2]);
+  const ancho = Math.max(...xs) - Math.min(...xs), alto = Math.max(...zs) - Math.min(...zs);
+  V.cx = (Math.max(...xs) + Math.min(...xs)) / 2; V.cz = (Math.max(...zs) + Math.min(...zs)) / 2;
+  if (!suave || ps.length > 1) V.k = Math.min(0.6, Math.max(0.006, Math.min(V.W / (ancho + 1400), V.H / (alto + 1400))));
+  dibujar(); if (T.listo) T.mirar(V.cx, V.cz);
+}
+$('bCentrar').onclick = () => { centrarEn(S.O.map((o) => o.pos)); if (T.listo && S.vista === '3') T.encuadrar(); };
+$('bArea').onclick = () => { S.area = !S.area; $('bArea').classList.toggle('on', S.area); };
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { armar(false); if (S.sel.size) seleccionar([]); }
+  if (e.key === 'Delete' && S.sel.size && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { abrir('seleccion'); const b = $('sBorrar') || $('eBorrar') || $('nDisolver'); if (b) b.click(); }
+});
+
+// ── globo de información
+function mostrarGlobo(o, x, y, ms) {
+  const gl = $('globo');
+  if (o.tipo === 'nebulosa') gl.innerHTML = `<b style="color:${col(o.hue)}">◇ ${esc(o.nombre)}</b>${o.mensaje ? `<div class="msj">${esc(o.mensaje)}</div>` : ''}<div class="m">${miembros(o).length} púlsar(es) · creada ${fecha(o.creado)}</div>`;
+  else {
+    const a = audioEstado(o), nb = o.nebulosa && S.id.get(o.nebulosa), c = o.orbita && S.id.get(o.orbita.centro);
+    gl.innerHTML = `<b style="color:${col(o.hue, 1, 72)}">♪ ${esc(o.nombre)}</b>${o.mensaje ? `<div class="msj">${esc(o.mensaje)}</div>` : ''}
+      <div class="m">creado ${fecha(o.creado)}</div><div class="m">sembrado ${fecha(o.subido)}</div>
+      <div class="m">(${o.pos.join(', ')})${nb ? ` · ◇ ${esc(nb.nombre)}` : ''}${c ? ` · orbita «${esc(c.nombre)}»` : ''}</div>
+      <div class="${a.aqui ? 'm' : 'lejos'}">${a.aqui ? '♪ ' : '◌ '}${esc(a.texto)}</div>`;
+  }
+  gl.style.display = 'block';
+  const r = $('mapa').getBoundingClientRect(), bw = gl.offsetWidth, bh = gl.offsetHeight;
+  gl.style.left = Math.min(r.width - bw - 8, x + 16) + 'px'; gl.style.top = Math.max(8, Math.min(r.height - bh - 8, y + 14)) + 'px';
+  clearTimeout(mostrarGlobo.t); if (ms) mostrarGlobo.t = setTimeout(ocultarGlobo, ms);
+}
+function ocultarGlobo() { $('globo').style.display = 'none'; }
+
+// ═══ VISTA 3D (Three.js r128, se carga al abrirla) ═══════════════════════
+const T = (() => {
+  const T = { listo: false };
+  let scene, cam, ren, ctl, raiz, tex, ray, plano, sprites = [];
+  const cargar = (src) => new Promise((ok, mal) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = mal; document.head.appendChild(s); });
+  async function iniciar() {
+    if (T.listo || T.cargando) return; T.cargando = true;
+    if (!window.THREE) await cargar('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');
+    if (!THREE.OrbitControls) await cargar('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js');
+    const el = $('tres');
+    ren = new THREE.WebGLRenderer({ antialias: true, alpha: true }); ren.setPixelRatio(Math.min(2, devicePixelRatio)); el.appendChild(ren.domElement);
+    ren.domElement.style.touchAction = 'none';
+    scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x050b16, 0.00006);
+    cam = new THREE.PerspectiveCamera(55, 1, 5, 80000); cam.position.set(0, 4500, 6500);
+    ctl = new THREE.OrbitControls(cam, ren.domElement); ctl.enableDamping = true; ctl.dampingFactor = 0.08; ctl.maxDistance = 40000;
+    const grid = new THREE.GridHelper(20000, 40, 0x1e5a80, 0x0c2238); grid.material.transparent = true; grid.material.opacity = 0.5; scene.add(grid);
+    const cv2 = document.createElement('canvas'); cv2.width = cv2.height = 64; const c2 = cv2.getContext('2d');
+    const gr = c2.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    c2.fillStyle = gr; c2.fillRect(0, 0, 64, 64); tex = new THREE.CanvasTexture(cv2);
+    ray = new THREE.Raycaster(); plano = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    T.listo = true; T.cargando = false; ajustar(); reconstruir(); encuadrar(); gestos(); bucle();
+  }
+  function ajustar() { if (!ren) return; const r = $('mapa').getBoundingClientRect(); ren.setSize(r.width, r.height); cam.aspect = r.width / Math.max(1, r.height); cam.updateProjectionMatrix(); }
+  function mirar(x, z) { if (!ctl) return; const d = cam.position.clone().sub(ctl.target); ctl.target.set(x, 0, z); cam.position.copy(ctl.target).add(d); }
+  // encuadre: la cámara se aleja según lo que abarca el cosmos
+  function encuadrar() {
+    if (!ctl) return;
+    const ps = S.O.map((o) => o.pos); if (!ps.length) return;
+    const c = centroide(ps), r = Math.max(900, ...ps.map((p) => dist3(p, c)));
+    ctl.target.set(c[0], c[1], c[2]); cam.position.set(c[0], c[1] + r * 1.1, c[2] + r * 1.6);
+  }
+  const c3 = (h, l) => new THREE.Color().setHSL(h / 360, 0.85, l || 0.62);
+  function texto(t, h) {
+    const c = document.createElement('canvas'), x = c.getContext('2d'); x.font = '600 34px Inter'; const w = Math.ceil(x.measureText(t).width) + 20;
+    c.width = w; c.height = 48; x.font = '600 34px Inter'; x.fillStyle = `hsl(${h},85%,78%)`; x.fillText(t, 10, 36);
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, opacity: .85 }));
+    s.scale.set(w * 1.8, 86, 1); return s;
+  }
+  function reconstruir() {
+    if (!T.listo) return;
+    if (raiz) { scene.remove(raiz); raiz.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map && o.material.map !== tex) o.material.map.dispose(); o.material.dispose(); } }); }
+    raiz = new THREE.Group(); scene.add(raiz); sprites = [];
+    const A = S.arrastre3 && S.arrastre && S.arrastre.movido ? S.arrastre : null;
+    const P = (o) => (A && A.ini.has(o.id) ? A.actual(o.id) : o.pos);
+    for (const nb of nebulosas()) {
+      const ms = miembros(nb); let r = 0; for (const p of ms) r = Math.max(r, dist3(P(p), P(nb))); r = Math.max(320, r + 200);
+      const m = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 20), new THREE.MeshBasicMaterial({ color: c3(nb.hue, .5), transparent: true, opacity: S.sel.has(nb.id) ? .14 : .07, depthWrite: false, blending: THREE.AdditiveBlending }));
+      m.position.fromArray(P(nb)); raiz.add(m);
+      const nuc = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: c3(nb.hue, .6), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .6 }));
+      nuc.position.fromArray(P(nb)); nuc.scale.setScalar(260); nuc.userData.id = nb.id; raiz.add(nuc); sprites.push(nuc);
+      const l = texto('◇ ' + nb.nombre, nb.hue); l.position.fromArray(P(nb)); l.position.y += r * .75; raiz.add(l);
+      const orden = ms.slice().sort((a, b) => (a.creado || '').localeCompare(b.creado || ''));
+      if (orden.length > 1) raiz.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(orden.map((p) => new THREE.Vector3().fromArray(P(p)))), new THREE.LineBasicMaterial({ color: c3(nb.hue, .6), transparent: true, opacity: .45 })));
+    }
+    for (const p of pulsares()) {
+      const aqui = S.tengo.has(p.id) || !p.archivo, sel = S.sel.has(p.id);
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: c3(p.hue, aqui ? .66 : .45), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: aqui ? 1 : .45 }));
+      s.position.fromArray(P(p)); s.scale.setScalar(sel ? 260 : 180); s.userData.id = p.id; raiz.add(s); sprites.push(s);
+      if (sel) { const anillo = new THREE.Mesh(new THREE.RingGeometry(150, 165, 40), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: .8 })); anillo.position.copy(s.position); anillo.rotation.x = -Math.PI / 2; raiz.add(anillo); }
+      // tallo hasta el plano y=0 para leer la altura
+      raiz.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([s.position.clone(), new THREE.Vector3(s.position.x, 0, s.position.z)]), new THREE.LineBasicMaterial({ color: c3(p.hue, .5), transparent: true, opacity: .18 })));
+      const l = texto((aqui ? '' : '◌ ') + p.nombre, aqui ? p.hue : 38); l.position.copy(s.position); l.position.y += 130; l.scale.multiplyScalar(.7); raiz.add(l);
+      if (p.orbita) {
+        const c = S.id.get(p.orbita.centro);
+        if (c) { const cp = P(c), r = dist2(P(p), cp); const pts = []; for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2; pts.push(new THREE.Vector3(cp[0] + Math.cos(a) * r, P(p)[1], cp[2] + Math.sin(a) * r)); }
+          raiz.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: c3(p.hue, .6), dashSize: 40, gapSize: 50, transparent: true, opacity: .35 })).computeLineDistances()); }
+      }
+    }
+  }
+  function marcar() { reconstruir(); }
+  function apuntado(e) {
+    const r = ren.domElement.getBoundingClientRect();
+    ray.setFromCamera({ x: ((e.clientX - r.left) / r.width) * 2 - 1, y: -((e.clientY - r.top) / r.height) * 2 + 1 }, cam);
+    const h = ray.intersectObjects(sprites, false); return h.length ? S.id.get(h[0].object.userData.id) : null;
+  }
+  function gestos() {
+    const el = ren.domElement; let D = null;
+    el.addEventListener('pointerdown', (e) => {
+      const o = apuntado(e); ocultarGlobo();
+      if (!o) { D = { vacio: true, x: e.clientX, y: e.clientY }; return; }
+      const sumar = e.shiftKey || e.ctrlKey || e.metaKey;
+      if (sumar && !e.altKey) { seleccionar([o.id], true); return; }
+      if (!S.sel.has(o.id)) seleccionar([o.id]);
+      ctl.enabled = false; el.setPointerCapture(e.pointerId);
+      // Alt = mover en altura (Y); normal = sobre el plano horizontal del objeto
+      plano.set(new THREE.Vector3(0, 1, 0), -o.pos[1]);
+      const p0 = new THREE.Vector3(); ray.ray.intersectPlane(plano, p0);
+      empezarArrastre([...S.sel]); S.arrastre3 = true;
+      D = { o, p0, y0: e.clientY, alt: e.altKey, x: e.clientX, yy: e.clientY };
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!D) { const o = apuntado(e); if (o) { const r = ren.domElement.getBoundingClientRect(); mostrarGlobo(o, e.clientX - r.left, e.clientY - r.top); el.style.cursor = 'grab'; } else { ocultarGlobo(); el.style.cursor = ''; } return; }
+      if (D.vacio || !S.arrastre) return;
+      if (!S.arrastre.movido && Math.hypot(e.clientX - D.x, e.clientY - D.yy) < 5) return;
+      S.arrastre.movido = true;
+      if (D.alt) S.arrastre.d = [0, (D.y0 - e.clientY) * cam.position.distanceTo(ctl.target) / 900, 0];
+      else { apuntado(e); const p = new THREE.Vector3(); if (ray.ray.intersectPlane(plano, p)) S.arrastre.d = [p.x - D.p0.x, 0, p.z - D.p0.z]; }
+      reconstruir();
+    });
+    const fin = async (e) => {
+      const d = D; D = null; ctl.enabled = true; if (!d) return;
+      if (d.vacio) { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 4 && S.sel.size) seleccionar([]); return; }
+      if (S.arrastre && S.arrastre.movido) { await terminarArrastre(); S.arrastre3 = false; reconstruir(); dibujar(); }
+      else { S.arrastre = null; S.arrastre3 = false; if (e.pointerType !== 'mouse') { const r = el.getBoundingClientRect(); mostrarGlobo(d.o, e.clientX - r.left, e.clientY - r.top, 3500); } }
+    };
+    el.addEventListener('pointerup', fin); el.addEventListener('pointercancel', fin);
+  }
+  function bucle() { requestAnimationFrame(bucle); if (S.vista !== '3') return; ctl.update(); ren.render(scene, cam); }
+  Object.assign(T, { iniciar, ajustar, reconstruir, marcar, mirar, encuadrar });
+  return T;
+})();
+
+document.querySelectorAll('.barra [data-v]').forEach((b) => (b.onclick = () => {
+  S.vista = b.dataset.v;
+  document.querySelectorAll('.barra [data-v]').forEach((x) => x.classList.toggle('on', x === b));
+  $('mapa').classList.toggle('v3', S.vista === '3');
+  $('ayudaMapa').innerHTML = S.vista === '3' ? 'arrastra el fondo para girar · rueda para acercar · arrastra un púlsar para moverlo en su plano<br>Alt + arrastrar = subirlo o bajarlo (altura Y)' : 'vista desde arriba (X → , Z ↓) · arrastra para mover el mapa · rueda o pellizco para acercar<br>arrastra un púlsar o una nebulosa para moverlos · Mayús + clic suma a la selección';
+  $('bArea').parentElement.style.display = S.vista === '3' ? 'none' : '';
+  if (S.vista === '3') T.iniciar().then(() => T.ajustar()).catch((e) => estado('No se pudo abrir la vista 3D: ' + e.message, true));
+  else { ajustar(); }
+}));
+
+// ═══ ARRANQUE ════════════════════════════════════════════════════════════
+ajustar(); pintarSeleccion();
+R.iniciar().then(async () => { await recargar(); if (S.O.length) centrarEn(S.O.map((o) => o.pos)); });
+})();
+</script>
+<script src="apps/instalar.js" data-nombre="Constelador" defer></script>
+</body>
+</html>
