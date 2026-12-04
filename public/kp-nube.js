@@ -62,8 +62,19 @@
       let aspecto = null;
       try { const tok = await user.getIdTokenResult(); aspecto = tok.claims && tok.claims.aspecto; }
       catch (e) { try { aspecto = localStorage.getItem(SENAL); } catch (x) { } }   // sin señal: el aspecto ya conocido
-      if (!aspecto) return null;
-      return { db, aspecto, FV: firebase.firestore.FieldValue };
+      let base = db;
+      // Cuenta de Google con espacio propio (kpweb la deja anotada): mismos universos, sus propios datos
+      if (!(user.providerData || []).some((p) => p.providerId === 'google.com')) { if (!aspecto) return null; }
+      else {
+        let propio = null; try { propio = localStorage.getItem('kp-cuenta-aspecto-' + user.uid); } catch (e) { }
+        if (propio) {
+          aspecto = propio;
+          const raiz = db.collection('cuentas').doc(user.uid);
+          base = { collection: (n) => raiz.collection(n), batch: () => db.batch(), runTransaction: (f) => db.runTransaction(f) };
+        }
+        if (!aspecto) return null;
+      }
+      return { db: base, aspecto, FV: firebase.firestore.FieldValue };
     })().catch((e) => { console.warn('[KPNube]', e.message); return null; });
     return arranque;
   }

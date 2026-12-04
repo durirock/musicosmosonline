@@ -30,6 +30,8 @@
   const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let db, auth, FV;
+  let nube, cuenta = null;   // nube = raíz de Firestore · cuenta = usuario de Google con espacio propio
+  const llaveLocal = () => (cuenta ? yo + '-' + cuenta.uid.slice(0, 6) : yo);   // lo local no se mezcla entre cuentas
   let yo = null;
   const st = {
     aspectos: {}, tareas: {}, general: [], privEnv: {}, privRec: {}, correosRec: {}, correosEnv: {}, dhana: {},
@@ -268,7 +270,7 @@
     const cfg = window.KP_FIREBASE || {};
     if (!cfg.apiKey || String(cfg.apiKey).indexOf('PEGA') === 0) { $('#e-error').textContent = 'Falta configurar Firebase en config.js.'; return; }
     firebase.initializeApp(cfg);
-    auth = firebase.auth(); db = firebase.firestore(); FV = firebase.firestore.FieldValue;
+    auth = firebase.auth(); nube = db = firebase.firestore(); FV = firebase.firestore.FieldValue;
     // En celulares y redes con proxy el canal en vivo a veces se queda mudo: que detecte solo si debe usar long-polling
     try { db.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) { }
     db.enablePersistence({ synchronizeTabs: true }).catch((e) => { st.sinPersistencia = (e && e.code) || true; });
@@ -277,16 +279,24 @@
     let primera = true;
     auth.onAuthStateChanged(async (u) => {
       const alAbrir = primera; primera = false;
-      if (!u) { try { localStorage.removeItem('kp-nube-sesion'); } catch (e) { } salirDeApp(); window.Sinapsis.reposo(); mostrarFormulario(); return; }
+      if (!u) { try { localStorage.removeItem('kp-nube-sesion'); } catch (e) { } salirDeApp(); db = nube; cuenta = null; window.Sinapsis.reposo(); mostrarFormulario(); return; }
       try {
         // Sin señal (avión) no se puede refrescar el token: se usa el aspecto ya conocido en este dispositivo
         let asp = null;
         try { const tok = await u.getIdTokenResult(navigator.onLine); asp = tok.claims && tok.claims.aspecto; }
-        catch (err) { try { asp = localStorage.getItem('kp-nube-sesion'); } catch (x) { } if (!asp) throw err; }
+        catch (err) { if (!Sinapsis.recordado(u.uid)) { try { asp = localStorage.getItem('kp-nube-sesion'); } catch (x) { } if (!asp) throw err; } }
         if (asp) { try { localStorage.setItem('kp-nube-sesion', asp); } catch (e) { } }   // los universos (kp-nube.js) saben que hay sesión
+        db = nube; cuenta = null;
+        if (!asp && Sinapsis.esGoogle(u)) {                // cuenta con espacio propio
+          cuenta = u; db = Sinapsis.espacio(nube, u.uid);
+          Sinapsis.registrar(nube, u);
+          const propio = await Sinapsis.aspectoPropio(db, u);
+          if (!auth.currentUser || auth.currentUser.uid !== u.uid) return;
+          try { localStorage.setItem('kp-nube-sesion', propio); } catch (e) { }
+          entrarApp(propio); return;
+        }
         if (asp) guardarEnLlavero(asp, u);
         if (asp && cambioPendiente === asp) { cambioPendiente = null; entradaExplicita = true; }
-        if (!asp && window.Sinapsis.esGoogle(u)) { window.Sinapsis.germinar(u); return; }
         if (!asp) { $('#e-error').textContent = 'Esta cuenta no está ligada a un aspecto. Créala con: python kp_nube.py crear-cuenta'; auth.signOut(); return; }
         if (alAbrir && !entradaExplicita) { ofrecerContinuar(asp); return; }
         entrarApp(asp);
@@ -318,6 +328,7 @@
   // → true si el cambio se hizo; false si ese aspecto nunca entró en este dispositivo
   async function cambiarA(asp) {
     if (asp === yo) return true;
+    if (cuenta) { if (!st.aspectos[asp]) return false; cambiarPropio(asp); return true; }
     if (!leerLlavero().includes(asp)) return false;
     const u = await usuarioDeLlave(asp);
     if (!u) { escribirLlavero(leerLlavero().filter((x) => x !== asp)); return false; }
@@ -325,6 +336,8 @@
     try { await auth.updateCurrentUser(u); return true; }
     catch (e) { cambioPendiente = null; console.warn('[KP] cambiar', e.message); return false; }
   }
+  // En una cuenta propia todos los aspectos son de la misma sesión: se cambia sin contraseña
+  function cambiarPropio(asp) { Sinapsis.recordar(cuenta.uid, asp); salirDeApp(); entrarApp(asp); }
   // Gmail base: el de config.js o, si no está, el que este navegador aprendió en la primera entrada con correo completo
   function correoBase() {
     const c = (window.KP_CORREO_BASE || '').trim();
@@ -411,14 +424,14 @@
     reanudarTimer();
     reanudarZazen();
     pintarAjustes();
-    Respaldo.iniciar({ aspecto: asp, dar: huevo, avisar, alCambiar: red, sinPersistencia: () => !!st.sinPersistencia }).then(() => { if (!navigator.onLine) { Respaldo.pendiente(true); copiaSiVacio(); } else subirPendiente(); });
+    Respaldo.iniciar({ aspecto: llaveLocal(), dar: huevo, avisar, alCambiar: red, sinPersistencia: () => !!st.sinPersistencia }).then(() => { if (!navigator.onLine) { Respaldo.pendiente(true); copiaSiVacio(); } else subirPendiente(); });
   }
 
   // Arrancar sin señal y sin caché de Firestore: se muestra la copia local en vez de una app vacía (solo lectura de lo ya guardado)
   function copiaSiVacio() {
     setTimeout(async () => {
       if (!yo || Object.keys(st.tareas).length) return;
-      const h = await Respaldo.leerLocal(yo); if (!h || !h.tareas || !h.tareas.length) return;
+      const h = await Respaldo.leerLocal(llaveLocal()); if (!h || !h.tareas || !h.tareas.length) return;
       h.tareas.forEach((t) => { if (t && t.id) st.tareas[t.id] = t; });
       if (!st.aspectos[yo]) { const m = h.metricas || {}; st.aspectos[yo] = { pv: m.pv_total || 0, pv_canjeables: m.pv_canjeables || 0, mu: m.mu || 0 }; }
       st.desdeCopia = true;
@@ -504,6 +517,18 @@
   }
   $('#b-cambiar').onclick = async () => {
     if (timer) { avisar('Cierra el timer antes de cambiar de aspecto'); return; }
+    if (cuenta) {
+      const v = await opcionesHoja('Cambiar de aspecto', '', Object.keys(st.aspectos).filter((a) => a !== yo)
+        .map((a) => ({ t: a, v: a, pri: 1 })).concat([{ t: 'Nuevo aspecto…', v: '__nuevo' }]));
+      if (v === undefined) return;
+      if (v !== '__nuevo') { cambiarPropio(v); return; }
+      const t = await pedirTexto('Nuevo aspecto', '', 'Nombre');
+      if (!t) return;
+      const n = Sinapsis.limpiarNombre(t);
+      if (!n) { avisar('Usa letras o números (hasta 24)'); return; }
+      try { await Sinapsis.crearAspecto(db, n); cambiarPropio(n); } catch (e) { avisar('Para crear un aspecto se necesita señal'); }
+      return;
+    }
     const otros = leerLlavero().filter((a) => a !== yo);
     if (otros.length) {
       const v = await opcionesHoja('Cambiar de aspecto', 'Los que ya entraron en este dispositivo cambian sin contraseña.',
@@ -514,6 +539,7 @@
     entradaExplicita = true; await auth.signOut(); mostrarFormulario(); setTimeout(() => $('#e-correo').focus(), 50);
   };
   $('#b-salir').onclick = async () => { if (await opcionesHoja('Cerrar sesión', '¿Salir de ' + yo + '?', [{ t: 'Salir', v: 1, pri: 1 }, { t: 'Quedarme', v: 0 }])) {
+    if (cuenta) { try { localStorage.removeItem('kp-nube-sesion'); } catch (e) { } auth.signOut(); return; }
     const a = yo;   // cerrar sesión también la saca del llavero de este dispositivo
     escribirLlavero(leerLlavero().filter((x) => x !== a));
     try { await appLlave(a).auth().signOut(); } catch (e) { }
@@ -1082,7 +1108,7 @@
   // timer = {id, total, fin, tipo:'tarea'|'dos'|'recompensa', nombre, sono}
   // sesiones[id] = {inicio, distracciones}  — una extensión no reinicia la sesión (igual que KP)
   let timer = null, sesiones = {}, wakeLock = null, alientoT = 0;
-  const kT = () => 'kp_timer_' + yo, kS = () => 'kp_ses_' + yo;
+  const kT = () => 'kp_timer_' + llaveLocal(), kS = () => 'kp_ses_' + llaveLocal();
   function guardarTimer() { try { timer ? localStorage.setItem(kT(), JSON.stringify(timer)) : localStorage.removeItem(kT()); } catch (e) { } }
   function cargarSesiones() { try { sesiones = JSON.parse(localStorage.getItem(kS()) || '{}') || {}; } catch (e) { sesiones = {}; } }
   function guardarSesiones() { try { localStorage.setItem(kS(), JSON.stringify(sesiones)); } catch (e) { } }
@@ -2178,8 +2204,8 @@
 
   // ══ zazen ════════════════════════════════════════════════════════
   let zazen = null;
-  function guardarZazen() { try { zazen ? localStorage.setItem('kp_zazen_' + yo, JSON.stringify(zazen)) : localStorage.removeItem('kp_zazen_' + yo); } catch (e) { } }
-  function reanudarZazen() { try { const z = JSON.parse(localStorage.getItem('kp_zazen_' + yo) || 'null'); if (z) { zazen = z; correrZazen(); } } catch (e) { } }
+  function guardarZazen() { try { zazen ? localStorage.setItem('kp_zazen_' + llaveLocal(), JSON.stringify(zazen)) : localStorage.removeItem('kp_zazen_' + llaveLocal()); } catch (e) { } }
+  function reanudarZazen() { try { const z = JSON.parse(localStorage.getItem('kp_zazen_' + llaveLocal()) || 'null'); if (z) { zazen = z; correrZazen(); } } catch (e) { } }
   function pintarZazen() {
     const n = Object.keys(st.dhana).length, dias = diasZazen(), d = new Date(); let html = '';
     for (let i = 6; i >= 0; i--) {
