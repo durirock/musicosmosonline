@@ -4147,7 +4147,7 @@
             }
             // --- NUEVO MÉTODO: playRemoteNote ---
            // --- NUEVO MÉTODO: playNote (reemplaza a playRemoteNote) ---
-           playNote(note, velocity) {
+           playNote(note, velocity, preset) {
                 // No tocamos para nosotros mismos si somos el jugador local (el AlienSynth ya lo hace)
                 if (this.isLocal) return;
                 
@@ -4155,6 +4155,14 @@
 
                 if (this.activeAudioNotes[note]) {
                     return;
+                }
+
+                // Suena con el preset o instrumento que eligió quien toca (antes: siempre 'sine')
+                if (window.XenoInstr) {
+                    try {
+                        const voz = XenoInstr.remota(preset || 'sine', note, velocity, this.positionalAudio.gain, this.id);
+                        if (voz) { this.activeAudioNotes[note] = voz; return; }
+                    } catch (e) { console.warn('[XenoInstr] nota remota', e); }
                 }
 
                 try {
@@ -4196,6 +4204,12 @@
                 if (this.isLocal) return;
 
                 if (!this.activeAudioNotes[note] || !audioContext) return; 
+
+                if (this.activeAudioNotes[note].detener) {          // voz de XenoInstr
+                    this.activeAudioNotes[note].detener();
+                    delete this.activeAudioNotes[note];
+                    return;
+                }
 
                 try {
                     const { oscillator, gainNode } = this.activeAudioNotes[note];
@@ -6712,7 +6726,7 @@
                         // Comprobar si está dentro de la burbuja de audio
                         if (distancia <= PLAYER_AUDIO_BUBBLE) {
                             console.log(`   ✅ DENTRO de la burbuja (${PLAYER_AUDIO_BUBBLE}u). Reproduciendo audio 3D.`);
-                            playerGalaxy.playNote(data.note, data.velocity);
+                            playerGalaxy.playNote(data.note, data.velocity, data.preset);
                         } else {
                             console.log(`   ❌ FUERA de la burbuja (${PLAYER_AUDIO_BUBBLE}u). NO se reproduce audio.`);
                             // Opcional: Asegurarnos de detener cualquier nota que pudiera haber quedado sonando
@@ -6791,7 +6805,9 @@
                     type: command, // 'note_on' o 'note_off'
                     id: username, // <-- ¡AÑADE ESTA LÍNEA!
                     note: note,
-                    velocity: velocity
+                    velocity: velocity,
+                    // el sonido elegido (preset del XenoSynth o instrumento real "inst:piano"…)
+                    preset: (window.alienSynth && window.alienSynth.currentWaveform) || 'sine'
                 };
                // console.log("--> ENVIANDO (" + command + "):", JSON.stringify(data));
                 socket.send(JSON.stringify(data));
@@ -11687,7 +11703,11 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
     sine: { w1: 'sine' }, square: { w1: 'square', vol: 0.6 }, sawtooth: { w1: 'sawtooth', vol: 0.7 }, triangle: { w1: 'triangle' }
   };
   function makeVoice(c, nt, tOn, tOff, dest) {
-    const P = PRESETS[nt.w] || PRESETS.sine;
+    if (window.XenoInstr && XenoInstr.esInstrumento(nt.w)) {   // instrumento real (piano, cuerdas…)
+      const vi = XenoInstr.programar(nt.w, nt.n, nt.v, dest, tOn, tOff);
+      if (vi) return vi;
+    }
+    const P = PRESETS[nt.w] || PRESETS[window.XenoInstr ? XenoInstr.respaldo(nt.w) : ''] || PRESETS.sine;
     const a = P.atk != null ? P.atk : (nt.a || 0.05), r = P.rel != null ? P.rel : (nt.r || 0.6);
     const f = 440 * Math.pow(2, (nt.n - 69) / 12);
     const g = c.createGain();
@@ -11715,6 +11735,7 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
   }
   function killVoice(v, t) {
     if (v.dead) return;
+    if (v.detener) { v.detener(t, 0.04); return; }
     try {
       if (v.tOn > t + 0.005) { v.oscs.forEach(o => o.stop(t)); }
       else {
@@ -17940,73 +17961,8 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
     <!-- ── FIN PORTAL ── -->
     <!-- Cosmos ordenado en el Constelador (constelador.html): púlsares sembrados, nebulosas, órbitas y carpeta de respaldo -->
     <script src="cosmos-musicosmos.js"></script>
-<!-- Configuración: panel translúcido con secciones laterales (mismo lenguaje que sinfonia_gravitacional.html) -->
-<style id="cfgCosmos">
-  #settingsMenu, #settingsMenu.ch-wide {
-    width: min(620px, calc(100vw - 2rem)); max-height: calc(100vh - 7rem); top: 80px; right: 1rem;
-    background: rgba(10, 15, 22, 0.2); border: 1px solid rgba(136, 204, 255, 0.18); border-radius: 14px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.25); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
-    text-shadow: 0 1px 6px rgba(0,0,0,0.95); padding: 1rem; box-sizing: border-box; color: #ddd;
-    font-family: 'Space Grotesk', 'Inter', Arial, sans-serif;
-  }
-  #settingsMenu::-webkit-scrollbar, #settingsMenu .playlist-container::-webkit-scrollbar { width: 6px; }
-  #settingsMenu::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 3px; }
-  #settingsMenu::-webkit-scrollbar-thumb { background: rgba(136,204,255,0.3); border-radius: 3px; }
-  /* Secciones: columna lateral fija */
-  #settingsMenu .settings-tabs {
-    float: left; position: sticky; top: 0; width: 8.4rem; display: flex; flex-direction: column; flex-wrap: nowrap; gap: 5px;
-    background: none; border: 0; padding: 0; border-radius: 0; z-index: 1;
-  }
-  #settingsMenu .tab-button {
-    text-align: left; background: rgba(255,255,255,0.035); border: 1px solid rgba(136,204,255,0.13); color: #cfe2ff;
-    border-radius: 9px; padding: 7px 9px; font-size: 0.8rem; font-family: inherit; transition: all .2s;
-  }
-  #settingsMenu .tab-button:hover { background: rgba(185,162,255,0.1); color: #fff; }
-  #settingsMenu .tab-button.active { background: rgba(185,162,255,0.2); border: 1px solid rgba(185,162,255,0.7); color: #fff; }
-  #settingsMenu .tab-content { margin-left: calc(8.4rem + 0.9rem); padding: 0 4px 0 0; }
-  #settingsMenu .tab-content h3 {
-    font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: #a99cff; opacity: 0.85;
-    margin: 0.2rem 0 0.8rem; padding: 0; border: 0;
-  }
-  #settingsMenu .tab-content h4 { font-size: 0.85rem; color: #e9e2ff; font-weight: 600; margin: 1rem 0 0.5rem; }
-  #settingsMenu .tab-content p { color: #bbb; font-size: 0.82rem; line-height: 1.5; }
-  #settingsMenu .network-status, #settingsMenu .galaxy-settings, #settingsMenu .forge-section {
-    border-top: 0; margin-top: 0.8rem; padding: 0.7rem 0.75rem; background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.08); border-radius: 10px;
-  }
-  #settingsMenu .setting-item label { color: #fff; font-size: 0.82rem; }
-  #settingsMenu input[type="range"] { appearance: none; -webkit-appearance: none; background: rgba(255,255,255,0.1); height: 6px; border-radius: 3px; outline: none; }
-  #settingsMenu input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #ffdd66; cursor: pointer; }
-  #settingsMenu input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #ffdd66; cursor: pointer; }
-  #settingsMenu input[type="checkbox"] { accent-color: #ffdd66; }
-  #settingsMenu .settings-button, #settingsMenu #connectButton {
-    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); color: #e8f2ff; border-radius: 8px;
-    font-family: inherit; transition: all .2s;
-  }
-  #settingsMenu .settings-button:hover, #settingsMenu #connectButton:hover { background: rgba(136,204,255,0.12); border-color: rgba(136,204,255,0.4); }
-  #settingsMenu .settings-button.secondary { background: rgba(255,255,255,0.03); color: #bbb; }
-  #settingsMenu input[type="text"], #settingsMenu input[type="number"], #settingsMenu select, #settingsMenu #usernameInput {
-    background: rgba(10,15,22,0.35); border: 1px solid rgba(136,204,255,0.3); color: #fff; border-radius: 8px;
-  }
-  #settingsMenu .playlist-container { background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; }
-  #settingsMenu .playlist-item { border-bottom-color: rgba(255,255,255,0.06); }
-  #settingsMenu .midi-device-item { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; }
-  #settingsMenu .midi-device-item.active { background: rgba(185,162,255,0.16); border-left: 3px solid #b9a2ff; }
-  /* Vuelo musical dentro de su sección */
-  #settingsMenu #mfHud { position: static; width: auto; padding: 0; background: none; border: 0; backdrop-filter: none;
-    font: 12px 'Space Grotesk', monospace; color: #cfe2ff; gap: 7px; }
-  #settingsMenu #mfHud button { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); border-radius: 8px;
-    padding: 6px 9px; color: #e8f2ff; font: 12px 'Space Grotesk', monospace; }
-  #settingsMenu #mfHud button:hover { background: rgba(136,204,255,0.12); }
-  #settingsMenu #mfHud button.on { background: rgba(255,221,102,0.14); border-color: rgba(255,221,102,0.55); box-shadow: 0 0 14px rgba(255,221,102,0.2); color: #fff; }
-  #settingsMenu #mfBar { background: rgba(255,255,255,0.08); }
-  #settingsMenu #mfBarFill { background: linear-gradient(90deg, #88ccff, #b9a2ff, #ffdd66); }
-  @media (max-width: 640px) {
-    #settingsMenu .settings-tabs { float: none; position: static; width: 100%; flex-direction: row; overflow-x: auto; padding-bottom: 6px; margin-bottom: 0.6rem; }
-    #settingsMenu .tab-button { flex: 0 0 auto; white-space: nowrap; }
-    #settingsMenu .tab-content { margin-left: 0; }
-  }
-</style>
+    <!-- Instrumentos reales en el XenoSynth: piano de cola y cuerdas sinfónicas (como Sinfonía Gravitacional) -->
+    <script src="xeno-instrumentos.js"></script>
 </body>
 
 </html>
