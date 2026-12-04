@@ -44,7 +44,7 @@ function encuadrar(){
 encuadrar();
 
 /* ───── Esqueleto: cada hueso es una cápsula (a, b, radios) que la GPU viste ───── */
-const NH = 40;
+const NH = 60;
 const A = Array.from({length:NH},()=>new THREE.Vector4(0,-99,0,0));
 const B = Array.from({length:NH},()=>new THREE.Vector4(0,-99,0,0));
 const uA = uniformArray(A,'vec4'), uB = uniformArray(B,'vec4');
@@ -77,7 +77,7 @@ function celulas(n, reparto, {color,tam,brillo,modo,uColor}){
   const t = modo==='sangre' ? fract(aq.y.add(time.mul(.22))) : aq.y;
   const eje = normalize(b.xyz.sub(a.xyz).add(vec3(1e-4,0,0)));
   const u1 = normalize(cross(eje, vec3(0,0,1))), u2 = cross(eje,u1);
-  const ang = modo==='helice' ? aq.z.add(time.mul(1.4)) : aq.z;
+  const ang = modo==='helice' ? aq.z.sub(time.mul(1.6)) : aq.z;
   const nor = u1.mul(cos(ang)).add(u2.mul(sin(ang)));
   const radio = mix(a.w,b.w,t).mul(aq.w);
   const pos = mix(a.xyz,b.xyz,t).add(nor.mul(radio));
@@ -87,10 +87,14 @@ function celulas(n, reparto, {color,tam,brillo,modo,uColor}){
   if(modo==='piel'){
     const ver = normalize(cameraPosition.sub(pos));
     const borde = pow(float(1).sub(abs(dot(nor,ver))),2.6);
-    const libre = smoothstep(-.1,-.03, fuera(pos,float(idx)));
-    alfa = borde.mul(libre).add(libre.mul(.012));
+    const libre = smoothstep(-.14,-.055, fuera(pos,float(idx)));
+    const hondo = smoothstep(-.55,.45,pos.z).mul(.65).add(.35);          // las patas del fondo quedan en penumbra
+    const colaSuave = float(1).sub(smoothstep(47.5,47.9,aq.x).mul(.5));
+    alfa = borde.mul(libre).add(libre.mul(.012)).mul(hondo).mul(colaSuave);
   } else if(modo==='nervio'){
     alfa = pow(sin(aq.x.mul(.9).add(t.mul(2.5)).add(time.mul(3.2))).mul(.5).add(.5),6).add(.08);
+  } else if(modo==='helice'){
+    alfa = pow(sin(aq.x.add(t).mul(1.1).sub(time.mul(3.4))).mul(.5).add(.5),3).mul(.65).add(.35);
   } else alfa = float(.7);
   m.scaleNode = float(tam).mul(sin(af.add(time.mul(2))).mul(.3).add(1));
   const c = uColor || uniform(new THREE.Color(color));
@@ -102,16 +106,32 @@ function celulas(n, reparto, {color,tam,brillo,modo,uColor}){
 /* ───── El felino ───── */
 const piel = uniform(new THREE.Color(0xbfe6ff));
 const T = V(), S = V();
-const estado = {fase:0, vel:1, quieto:0, trote:0, medita:0, salto:-1, mira:0, x:0, y:0};
-function ik(o, fin, l1, l2, lado){            // dos huesos en el plano; lado: hacia dónde dobla la articulación
-  const dx=fin.x-o.x, dy=fin.y-o.y, d=Math.min(Math.hypot(dx,dy), l1+l2-.001);
+const estado = {ritmo:.55, fase:0, vel:1, quieto:0, trote:0, medita:0, salto:-1, mira:0, x:0, y:0};
+function ik(o, fin, l1, l2, lado){            // dos huesos en el plano, con tope blando para que la rodilla no dé tirones
+  const L=l1+l2, dx=fin.x-o.x, dy=fin.y-o.y; let d=Math.hypot(dx,dy);
+  if(d>L*.9) d = L*.9 + L*.098*(1-Math.exp(-(d-L*.9)/(L*.098)));
   const base=Math.atan2(dy,dx), ang=Math.acos(THREE.MathUtils.clamp((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1));
   return V(o.x+Math.cos(base+ang*lado)*l1, o.y+Math.sin(base+ang*lado)*l1, (o.z+fin.z)/2);
 }
-const PATAS = [ {tras:true,z:.42,off:0,h:12}, {tras:false,z:.42,off:.25,h:16}, {tras:true,z:-.42,off:.5,h:20}, {tras:false,z:-.42,off:.75,h:24} ];
+const PATAS = [ {tras:true,z:.4,off:0,h:12}, {tras:false,z:.4,off:.25,h:21}, {tras:true,z:-.4,off:.5,h:30}, {tras:false,z:-.4,off:.75,h:39} ];
 PATAS.forEach(p=>p.apoyada=true);
-const SUELO = -2.45, DUTY = .66, ZANCADA = 1.7;
-const J = {pecho:V(), vientre:V(), cadera:V(), cabeza:V(), cuello:V(), cola:Array.from({length:8},()=>V())};
+const SUELO = -2.45, DUTY = .66, ZANCADA = 1.6, NC = 12, COLA0 = 48;
+const RAD_DEL = [.5,.42,.33,.28,.24,.2,.175,.18,.21], RAD_TRAS = [.6,.52,.4,.31,.24,.19,.17,.175,.21];
+/* paso de una pata: apoyo a velocidad constante y vuelo que sale y llega a esa misma velocidad (sin tirones) */
+function zancada(u){
+  if(u<DUTY) return [ZANCADA/2 - ZANCADA*(u/DUTY), 0, 0];
+  const w=(u-DUTY)/(1-DUTY), w2=w*w, w3=w2*w, m=-ZANCADA*(1-DUTY)/DUTY;
+  const x=(2*w3-3*w2+1)*(-ZANCADA/2) + (w3-2*w2+w)*m + (-2*w3+3*w2)*(ZANCADA/2) + (w3-w2)*m;
+  const alza=Math.sin(Math.PI*Math.pow(w,.8))**2;
+  return [x, alza*.42, alza];
+}
+/* la pata es una sola curva suave que pasa por sus articulaciones */
+function miembro(base, puntos, radios, punta){
+  const c = new THREE.CatmullRomCurve3(puntos,false,'centripetal'); let a=c.getPoint(0);
+  for(let i=0;i<8;i++){ const b=c.getPoint((i+1)/8); hueso(base+i,a,radios[i],b,radios[i+1]); a=b; }
+  hueso(base+8, a, radios[8], punta, radios[8]*.9);
+}
+const J = {pecho:V(), vientre:V(), cadera:V(), cabeza:V(), cuello:V(), cola:Array.from({length:13},()=>V())};
 
 function pose(t){
   const andar = estado.vel, sal = estado.salto;
@@ -126,7 +146,8 @@ function pose(t){
   const y = bob + alto - agacha*.5;
   estado.y = y;
   const cab = Math.sin(estado.fase*Math.PI*4+1.3)*.04*andar;
-  J.cadera.set(-1.7, y+.02-bob*.4, 0); J.vientre.set(-.55, y-.1+resp*.5, 0); J.pecho.set(.85, y+.02, 0);
+  const on = estado.fase*Math.PI*4;
+  J.cadera.set(-1.7, y+.02+Math.sin(on+2.2)*.045*andar, 0); J.vientre.set(-.55, y-.1+resp*.5+Math.sin(on+1.1)*.025*andar, 0); J.pecho.set(.85, y+.02+Math.sin(on+.3)*.03*andar, 0);
   const hombro = V(1.55, y+.08+bob*.3, 0);
   hueso(0, J.cadera,.7+resp*.2, J.vientre,.56+resp);
   hueso(1, J.vientre,.56+resp, J.pecho,.83+resp);
@@ -134,7 +155,7 @@ function pose(t){
   const m = estado.mira;                        // a ratos vuelve la cabeza hacia quien mira
   J.cuello.set(2.15, y+.42+cab, m*.15);
   J.cabeza.set(2.78-m*.12, y+.84+cab*1.5-agacha*.2, m*.3);
-  hueso(3, hombro,.62, J.cuello,.42);
+  hueso(3, hombro,.66, J.cuello,.42);
   hueso(4, J.cuello,.42, J.cabeza,.4);
   const fz = V(Math.cos(m*1.15), 0, Math.sin(m*1.15)), lz = V(-fz.z,0,fz.x), h=J.cabeza;
   const en = (adel,arr,lat) => h.clone().addScaledVector(fz,adel).addScaledVector(lz,lat).add(V(0,arr,0));
@@ -146,43 +167,41 @@ function pose(t){
   hueso(9, en(-.02,.38,-.29),.2, en(-.08+orej,.7,-.42),.055);
   J.ojos = [en(.56,.07,.2), en(.56,.07,-.2)];
 
-  PATAS.forEach((p,i) => {
+  PATAS.forEach(p => {
     const u = (estado.fase + p.off) % 1;
-    let dx, dy=0;
-    if(u<DUTY) dx = ZANCADA/2 - ZANCADA*(u/DUTY);
-    else { const w=(u-DUTY)/(1-DUTY); dx = -ZANCADA/2 + ZANCADA*(.5-.5*Math.cos(w*Math.PI)); dy = Math.sin(w*Math.PI)*.48; }
-    dx*=andar; dy*=andar;
-    const raiz = p.tras ? V(-1.72, y-.12, p.z*.85) : V(1.55, y-.15, p.z*.85);
-    const nido = p.tras ? -1.75 : 1.8;
-    const pie = V(nido+dx, SUELO+.17+dy, p.z);
-    if(vuelo>0){ pie.x = THREE.MathUtils.lerp(pie.x, p.tras?-3.0:3.15, vuelo); pie.y = THREE.MathUtils.lerp(pie.y, y-(p.tras?1.0:.85), vuelo); }
+    let [dx,dy,doblez] = zancada(u);
+    dx*=andar; dy*=andar; doblez*=andar;
+    const carga = u<DUTY ? Math.sin(u/DUTY*Math.PI)*andar : 0;      // el omóplato asoma cuando la pata carga
+    const raiz = p.tras ? V(-1.68+dx*.1, y-.08+carga*.07, p.z*.8) : V(1.48+dx*.16, y-.1+carga*.13, p.z*.8);
+    const pie = V((p.tras?-1.72:1.78)+dx, SUELO+.18+dy, p.z);
+    if(vuelo>0){ const k=vuelo*vuelo*(3-2*vuelo); pie.x = THREE.MathUtils.lerp(pie.x, p.tras?-3.0:3.15, k); pie.y = THREE.MathUtils.lerp(pie.y, y-(p.tras?1.0:.85), k); }
+    const punta = V(pie.x+.36-doblez*.24, pie.y-.04-doblez*.26, p.z);   // la garra se recoge en el aire
     if(p.tras){
-      const corv = V(pie.x-.38, pie.y+.62, p.z);
-      const rod = ik(raiz, corv, 1.12, 1.06, 1);
-      hueso(p.h, raiz,.6, rod,.32); hueso(p.h+1, rod,.32, corv,.18);
-      hueso(p.h+2, corv,.18, pie,.18); hueso(p.h+3, pie,.2, V(pie.x+.3,pie.y-.03,p.z),.16);
+      const corv = V(pie.x-.34-doblez*.04, pie.y+.6-doblez*.08, p.z);
+      const rod = ik(raiz, corv, 1.12, 1.08, 1);
+      miembro(p.h, [raiz, rod, corv, pie], RAD_TRAS, punta);
     } else {
-      const mun = V(pie.x-.12, pie.y+.34, p.z);
-      const codo = ik(raiz, mun, 1.08, 1.04, -1);
-      hueso(p.h, raiz,.52, codo,.28); hueso(p.h+1, codo,.28, mun,.19);
-      hueso(p.h+2, mun,.19, pie,.19); hueso(p.h+3, pie,.22, V(pie.x+.3,pie.y-.03,p.z),.17);
+      const mun = V(pie.x-.08-doblez*.16, pie.y+.34+doblez*.04, p.z);
+      const codo = ik(raiz, mun, 1.08, 1.06, -1);
+      miembro(p.h, [raiz, codo, mun, pie], RAD_DEL, punta);
     }
     const toca = u<DUTY && sal<0;
     if(toca && !p.apoyada && andar>.4) ondaSuelo(pie.x,p.z);
     p.apoyada = toca;
   });
 
-  const c = J.cola; c[0].copy(J.cadera).add(V(-.45,.15,0));
-  for(let i=1;i<8;i++){
-    const k=i/7, ang = Math.PI + .75 - k*2.35 - vuelo*.5*(1-k) + Math.sin(t*1.5-k*3)*.16;
-    c[i].set(c[i-1].x+Math.cos(ang)*.47, c[i-1].y+Math.sin(ang)*.47, Math.sin(t*1.1-k*4)*.35*k);
+  const c = J.cola; c[0].copy(J.cadera).add(V(-.42,.16,0));
+  for(let i=1;i<=NC;i++){           // una S larga: baja, cuelga y la punta se enrosca, con una ola que viaja
+    const k=i/NC, ola=Math.sin(t*1.25-k*3.4)*(.05+.22*k);
+    const ang = Math.PI + .72 - 1.35*Math.min(1,k*1.7) - 1.25*Math.max(0,k-.45)**1.3*1.9 - vuelo*.45*(1-k) + ola;
+    c[i].set(c[i-1].x+Math.cos(ang)*.29, c[i-1].y+Math.sin(ang)*.29, Math.sin(t*.8-k*3.2)*.5*k*k);
   }
-  for(let i=0;i<7;i++) hueso(28+i, c[i], .24-i*.022, c[i+1], .218-i*.022);
+  for(let i=0;i<NC;i++) hueso(COLA0+i, c[i], .27-i*.0135, c[i+1], .27-(i+1)*.0135);
   J.vuelo = vuelo;
 }
 
 /* Reparto de células sobre los huesos usados, proporcional a su superficie */
-const USADOS = [0,1,2,3,4,5,6,7,8,9, 12,13,14,15, 16,17,18,19, 20,21,22,23, 24,25,26,27, 28,29,30,31,32,33,34];
+const USADOS = Array.from({length:NH},(_,i)=>i).filter(i=>i!==10 && i!==11);
 const sueloOndas = []; function ondaSuelo(x,z){ const w=sueloOndas.find(w=>w.t>=1); if(w){ w.t=0; w.m.position.set(x,SUELO,z); } }
 { const g = new THREE.TorusGeometry(1,.012,4,64);
   for(let i=0;i<14;i++){ const m=new THREE.Mesh(g,new THREE.MeshBasicNodeMaterial({color:0x6fb8ff,transparent:true,depthWrite:false,opacity:0}));
@@ -191,15 +210,17 @@ pose(0);
 let total=0; const acum = USADOS.map(i=>{ const l = Math.hypot(B[i].x-A[i].x,B[i].y-A[i].y,B[i].z-A[i].z); largo[i]=l; return total += (l+.25)*(A[i].w+B[i].w+.12); });
 const elegir = () => { const r=Math.random()*total; return USADOS[acum.findIndex(a=>a>=r)]; };
 
-celulas(Math.round(30000*K), () => [elegir(), Math.random()*1.12-.06, Math.random()*6.283, .96+Math.random()*.08], {uColor:piel,tam:.05,brillo:.85,modo:'piel'});
-/* Micelator: el sistema nervioso */
-const NERVIOS = [0,1,2,3,4, 12,13,14,16,17,18,20,21,22,24,25,26, 28,29,30,31,32,33,34];
-celulas(Math.round(2600*K), () => [NERVIOS[Math.random()*NERVIOS.length|0], Math.random(), Math.random()*6.283, Math.random()*.08], {color:0xd9fff0,tam:.045,brillo:1,modo:'nervio'});
-/* Kairós: una doble hélice que recorre la cola */
-celulas(Math.round(900*K), (u) => { const h=28+Math.random()*7|0, t=Math.random(); return [h,t,(h+t)*5+(u<.5?0:Math.PI),.62]; }, {color:0xff7ac8,tam:.05,brillo:1.1,modo:'helice'});
+celulas(Math.round(38000*K), () => [elegir(), Math.random()*1.12-.06, Math.random()*6.283, .96+Math.random()*.08], {uColor:piel,tam:.046,brillo:.85,modo:'piel'});
+/* Micelator: el sistema nervioso, médula y nervios de cada pata */
+const NERVIOS = USADOS.filter(i => i<=4 || (i>=12 && i<COLA0 && (i-12)%9<8));
+celulas(Math.round(2400*K), () => [NERVIOS[Math.random()*NERVIOS.length|0], Math.random(), Math.random()*6.283, Math.random()*.07], {color:0xd9fff0,tam:.04,brillo:.85,modo:'nervio'});
+/* Kairós: ADN calipso, dos hebras y sus peldaños, con energía que corre hacia la punta */
+const vuelta = (h,t) => ((h-COLA0)+t)*1.45;
+celulas(Math.round(1500*K), (u) => { const h=COLA0+(Math.random()*NC|0), t=Math.random(); return [h,t,vuelta(h,t)+(u<.5?0:Math.PI),.8]; }, {color:0x00e8d8,tam:.055,brillo:1.35,modo:'helice'});
+celulas(Math.round(700*K), () => { const h=COLA0+(Math.random()*NC|0), t=((Math.random()*3|0)+.5)/3; return [h,t,vuelta(h,t),(Math.random()*2-1)*.8]; }, {color:0x4ff6ff,tam:.038,brillo:1,modo:'helice'});
 /* Guardianes del Umbral: células de defensa que circulan */
-const VASOS = [0,1,2,3,4,12,13,16,17,20,21,24,25];
-celulas(Math.round(260*K), () => [VASOS[Math.random()*VASOS.length|0], Math.random(), Math.random()*6.283, Math.random()*.55], {color:0xc6e24a,tam:.07,brillo:1.2,modo:'sangre'});
+const VASOS = USADOS.filter(i => i<=4 || (i>=12 && i<COLA0 && (i-12)%9<5));
+celulas(Math.round(300*K), () => [VASOS[Math.random()*VASOS.length|0], Math.random(), Math.random()*6.283, Math.random()*.5], {color:0xc6e24a,tam:.06,brillo:1,modo:'sangre'});
 
 /* ───── Órganos: tus universos ───── */
 function organo(nombre,color,n,forma,tam=.06){
@@ -264,18 +285,55 @@ function campo(n,forma,color,tam,alfa,corre){
 campo(Math.round(1400*K), ()=>al().multiplyScalar(60+Math.random()*40), 0x8aa0c8, .22, .6, false);
 campo(Math.round(2200*K), ()=>V(Math.random()*28-14, SUELO-.04, (Math.random()-.5)*9), 0x4f86c6, .035, .6, true);
 
-/* ───── Impulsos: aferente al corazón, eferente al cuerpo ───── */
-const geo = new THREE.SphereGeometry(.075,8,6), impulsos = [];
-function impulso(o,haciaCentro,fin,retraso=0){
-  const m=new THREE.Mesh(geo,new THREE.MeshBasicNodeMaterial({color:new THREE.Color(o.color).multiplyScalar(2),depthTest:false}));
-  m.visible=false; scene.add(m); impulsos.push({m,o,haciaCentro,fin,t:-retraso});
+/* ───── La red: los órganos conectados entre sí por hifas con energía en tránsito ───── */
+const raizCola = { nombre:'Kairós', color:0x00e8d8, g:new THREE.Group(), fuego:{value:0} }; scene.add(raizCola.g);
+const NODOS = [...ORG, raizCola];     // 0 corazón · 1 mente · 2 pulmones · 3 sol · 4 sagitario · 5 árbol · 6 voz · 7 cola
+const LAZOS = [[0,2,.3],[0,3,-.3],[3,4,.28],[4,5,-.26],[0,6,-.28],[6,1,.2],[1,0,-.75],[2,4,.34],[2,3,.12],[0,5,-.62],[5,7,.1],[3,5,.5],[2,6,.24]];
+const posNodo = NODOS.map(()=>V()), uN = uniformArray(posNodo,'vec3');
+const luzLazo = LAZOS.map(()=>0), uL = uniformArray(luzLazo,'float');
+{
+  const n=Math.round(5200*K), d=new Float32Array(n*4), c1=new Float32Array(n*3), c2=new Float32Array(n*3);
+  for(let i=0;i<n;i++){ const e=i%LAZOS.length, [a,b,comba]=LAZOS[e];
+    d.set([e,Math.random(),comba,Math.random()*6.283],i*4);
+    new THREE.Color(NODOS[a].color).toArray(c1,i*3); new THREE.Color(NODOS[b].color).toArray(c2,i*3); }
+  const at = (arr,k) => instancedBufferAttribute(new THREE.InstancedBufferAttribute(arr,k));
+  const ad=at(d,4), a1=at(c1,3), a2=at(c2,3);
+  const e=int(ad.x), u=ad.y, fa=ad.w;
+  const par = (k) => { const arr=uniformArray(LAZOS.map(l=>l[k]),'int'); return arr.element(e); };
+  const pa=uN.element(par(0)), pb=uN.element(par(1));
+  const medio = mix(pa,pb,.5).add(vec3(0,ad.z,0));
+  const q = mix(mix(pa,medio,u), mix(medio,pb,u), u);
+  const m=new THREE.SpriteNodeMaterial({transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending});
+  m.positionNode = q.add(vec3(sin(time.add(fa)), cos(time.mul(1.3).add(fa)), sin(time.mul(.7).add(fa))).mul(.014));
+  const viaje = pow(sin(u.mul(6.283).sub(time.mul(2.6)).add(ad.x.mul(1.7))).mul(.5).add(.5),9);
+  const brillo = varying(viaje.mul(.9).add(.34).add(uL.element(e).mul(1.4)));
+  m.scaleNode = float(.036).mul(viaje.add(.9));
+  m.colorNode = mix(a1,a2,u).mul(brillo.add(.35));
+  m.opacityNode = smoothstep(.5,0,uv().sub(.5).length()).mul(clamp(brillo,0,1));
+  const sp=new THREE.Sprite(m); sp.count=n; sp.frustumCulled=false; scene.add(sp);
+}
+const enLazo = (i,u,dest) => { const [a,b,comba]=LAZOS[i], A0=posNodo[a], B0=posNodo[b], v=1-u;
+  return dest.set(v*v*A0.x+2*v*u*(A0.x+B0.x)/2+u*u*B0.x, v*v*A0.y+2*v*u*((A0.y+B0.y)/2+comba)+u*u*B0.y, v*v*A0.z+2*v*u*(A0.z+B0.z)/2+u*u*B0.z); };
+
+/* Impulsos: la señal salta de órgano en órgano siguiendo la red */
+const geo = new THREE.SphereGeometry(.06,8,6), impulsos = [];
+function impulso(lazo,desde,fin){
+  const hacia = LAZOS[lazo][0]===desde ? LAZOS[lazo][1] : LAZOS[lazo][0];
+  const m=new THREE.Mesh(geo,new THREE.MeshBasicNodeMaterial({color:new THREE.Color(NODOS[desde].color).multiplyScalar(2),depthTest:false}));
+  scene.add(m); impulsos.push({m,lazo,inversa:LAZOS[lazo][0]!==desde,hacia,fin,t:0});
 }
 let animo = 0;
 const despertar = o => { o.fuego.value=1; };
-function difundir(){ despertar(corazon); animo=1; ORG.slice(1).forEach((o,i)=>impulso(o,false,()=>despertar(o),i*.08)); }
+function onda(origen){
+  const visto = new Set([origen]); despertar(NODOS[origen]);
+  const sigue = (n) => LAZOS.forEach(([a,b],i) => { const o = a===n?b : b===n?a : -1; if(o<0 || visto.has(o)) return;
+    visto.add(o); impulso(i,n,()=>{ despertar(NODOS[o]); sigue(o); }); });
+  sigue(origen);
+}
 function saltar(){ if(estado.salto<0){ estado.salto=0; estado.medita=0; estado.quieto=0; } }
-/* Un acto de voluntad: nace en un órgano, sube al corazón, vuelve a todo el cuerpo y el felino salta */
-function acto(o){ despertar(o); if(o===corazon){ difundir(); saltar(); } else impulso(o,true,()=>{ difundir(); saltar(); }); }
+/* Un acto de voluntad: nace en un órgano, recorre la red y el felino salta */
+function acto(o){ animo=1; onda(NODOS.indexOf(o)); saltar(); }
+const difundir = () => { animo=1; onda(0); };
 
 /* Nervios reales: KP del PC y nube. Solo escucha, nunca escribe */
 const luz=document.getElementById('s'), vistos=new Map();
@@ -319,7 +377,8 @@ function paso(dt){
   const parado = estado.quieto>0 || estado.medita>0;
   estado.vel += ((parado?0:1)-estado.vel)*Math.min(1,dt*2.2);
   estado.mira += ((estado.quieto>0?1:0)-estado.mira)*Math.min(1,dt*2);
-  const ritmo = (estado.trote>0?1.05:.55) + animo*.2;
+  estado.ritmo += (((estado.trote>0?1.0:.52) + animo*.18) - estado.ritmo)*Math.min(1,dt*1.6);
+  const ritmo = estado.ritmo;
   if(estado.salto<0) estado.fase=(estado.fase+dt*ritmo*(estado.vel>.02?1:0))%1;
   avance.value += dt*ritmo*ZANCADA/DUTY*estado.vel;
   if(estado.salto>=0){ estado.salto+=dt/1.8; if(estado.salto>=1){ estado.salto=-1; ondaSuelo(1.8,0); ondaSuelo(-1.75,0); } }
@@ -344,10 +403,12 @@ function paso(dt){
 
   ORG.forEach(o=>o.fuego.value*=Math.exp(-dt*1.2)); ojosAlerta.value*=Math.exp(-dt*1.5);
   piel.value.setRGB(.5,.78,1).lerp(new THREE.Color(1,.78,.42), animo);
-  for(let i=impulsos.length-1;i>=0;i--){ const p=impulsos[i]; p.t+=dt/.8; if(p.t<0) continue;
+  [corazon,mente,pulmones,solar,sagitario,arbol,voz].forEach((o,i)=>posNodo[i].copy(o.g.position));
+  raizCola.g.position.copy(J.cola[1]); posNodo[7].copy(J.cola[1]);
+  for(let i=0;i<LAZOS.length;i++) luzLazo[i]*=Math.exp(-dt*1.6);
+  for(let i=impulsos.length-1;i>=0;i--){ const p=impulsos[i]; p.t+=dt/.55; luzLazo[p.lazo]=1;
     if(p.t>=1){ scene.remove(p.m); p.m.material.dispose(); impulsos.splice(i,1); p.fin(); continue; }
-    const u=p.haciaCentro?1-p.t:p.t; p.m.visible=true;
-    p.m.position.lerpVectors(corazon.g.position,p.o.g.position,u); p.m.position.y+=Math.sin(u*Math.PI)*.45; }
+    enLazo(p.lazo, p.inversa?1-p.t:p.t, p.m.position); }
   sueloOndas.forEach(w=>{ if(w.t>=1) return; w.t=Math.min(1,w.t+dt*.75); w.m.scale.setScalar(.1+w.t*1.2); w.m.material.opacity=(1-w.t)*.55; w.m.position.x-=dt*ritmo*ZANCADA/DUTY*estado.vel; });
 }
 const reloj=new THREE.Timer();
