@@ -8,7 +8,8 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/renderers/CSS3DRenderer.js"></script>
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#02040a;color:#eaeaea;font-family:Lato,sans-serif;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#02040a;color:#eaeaea;font-family:Lato,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+::selection{background:transparent}
 #gl,#css{position:fixed;inset:0}
 #css{z-index:2;pointer-events:none}
 #css *{pointer-events:none}
@@ -27,9 +28,10 @@ body.dentro #zona,body.dentro nav,body.dentro #ayuda,body.dentro header,body.den
 .w iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}
 .w.mira{box-shadow:0 0 110px var(--c);border-width:8px}
 .w.visto .barra{background:color-mix(in srgb,var(--c) 22%,#030710)}
-#ventana{position:fixed;z-index:7;left:10px;right:10px;top:58px;bottom:10px;border:2px solid var(--c,#4ddbff);border-radius:16px;overflow:hidden;background:#030710;box-shadow:0 0 50px -10px var(--c,#4ddbff);display:none}
-#ventana iframe{width:100%;height:100%;border:0}
-body.dentro #ventana{display:block}
+#vivos{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+#vivos iframe{position:absolute;left:0;top:0;border:0;background:#030710;transform-origin:0 0;pointer-events:none}
+body.dentro #vivos{z-index:7}
+body.dentro #vivos iframe.activo{pointer-events:auto;transition:transform .35s,width .35s,height .35s}
 #salir{position:fixed;z-index:8;left:10px;top:10px;display:none}
 #abrir{position:fixed;z-index:8;right:10px;top:10px;display:none}
 body.dentro #salir,body.dentro #abrir{display:block}
@@ -71,11 +73,11 @@ button:focus-visible,a.b:focus-visible,.p:focus-visible{outline:3px solid #fff}
 </head>
 <body>
 <div id="gl"></div><div id="css"></div><div id="zona"></div>
-<div id="ventana"></div><button id="salir">← Salir al mundo</button><a id="abrir" class="b" target="_blank" rel="noopener">Abrir en pestaña ↗</a>
+<div id="vivos"></div><button id="salir">← Salir (Esc)</button><a id="abrir" class="b" target="_blank" rel="noopener">Abrir en pestaña ↗</a>
 <header><h1>Mundo Interior · Portales</h1><div id="cuenta"></div><div id="barra"><i></i></div></header>
 <div id="top"><button id="eco"></button><button id="son">♪ Sonido</button><button id="bl">≡ Lista</button></div>
 <aside id="ficha" hidden></aside>
-<div id="ayuda">Arrastra para mirar · rueda o W/S para avanzar · A/D lados · Z/X altura · Q/E giro · clic: acercarte · doble clic: entrar · Esc: centro</div>
+<div id="ayuda">Arrastra para mirar · rueda o W/S para avanzar · A/D lados · Z/X altura · Q/E giro · pasa el mouse: se enciende · doble clic: entrar · Esc: salir</div>
 <nav id="nav"></nav>
 <div id="lista" hidden></div>
 <script>
@@ -100,8 +102,8 @@ const ISLAS = [
            ['◎','Sagitario A*','La sinfonía del agujero negro','sinfonia_gravitacional.html'],
            ['◈','Constelador','Dibuja constelaciones sonoras','constelador.html'],
            ['◆','Labs · Patitos','Una piedra sobre el agua, sin fin','labs/index.html']]),
+   ...pub([['◇','Endofonía','El sonido hacia adentro','endofonia.html']]),
    ...cq([['∞','Lemniscata Viva','El infinito que suena','lemniscata_v2.html'],
-          ['◇','Endofonía','El sonido hacia adentro','endofonia.html'],
           ['✧','Radio Tagua Tagua','El pulsar que transmite','radiotaguatagua.html'],
           ['♫','Sinfonía Atlante','El eneagrama hecho música','Eneasynf.html']])]},
  {n:'Mundos', s:'◎', c:'#38d9ff', q:'Elige un lugar y piérdete un rato', i:[
@@ -114,25 +116,26 @@ const ISLAS = [
           ['✺','Aureum Nebulae','Organismos matemáticos','ecosistemapip.html'],
           ['◉','Abyssum','Descenso al fondo','ecosistemainterior.html']])]},
  {n:'Voluntad', s:'◆', c:'#ffcc55', q:'Convierte lo cotidiano en poder personal', i:[
-   ...cq([['◆','Killer Pendiente','Gamificación del ser','killerpendiente/'],
-          ['▣','KP Web','Tus tareas, en cualquier parte','kpweb/'],
+   ...pub([['◆','Killer Pendiente','Gamificación del ser','killerpendiente/']]),
+   ...pub([['▣','KP Web','Tus tareas, en cualquier parte','kpweb/']]),
+   ...pub([['侍','Warrior Log','La bitácora del guerrero','guerrerosamuray.html']]),
+   ...pub([['◎','NeuroLock','Protocolo de enfoque','neurolock.html']]),
+   ...pub([['☍','La Comunidad','Libro de visitas','comunidad/']]),
+   ...cq([
           ['✦','Eneagramator','Quests largas','eneagramator.html'],
-          ['侍','Warrior Log','La bitácora del guerrero','guerrerosamuray.html'],
-          ['⚗','Transmutator','Registro alquímico','transmutator3.html'],
-          ['◎','NeuroLock','Protocolo de enfoque','neurolock.html'],
-          ['☍','La Comunidad','Libro de visitas','comunidad/']]),
+          ['⚗','Transmutator','Registro alquímico','transmutator3.html']]),
    ...pub([['◇','Kairós','Un mensaje a tu yo futuro','tiempo.html']])]},
  {n:'Micelio', s:'❦', c:'#8dff9a', q:'Conecta ideas y mira cómo crecen', i:[
    ...pub([['⁂','Micelator','Mapas que son micelio','micelator.html'],
            ['❦','Pikitipu','Tu criatura viva','pikitipu2.html'],
            ['▤','El Hermitaño','El semillero de libros','hermitano.html']]),
    {s:'❚❚',n:'Doble Hélice',d:'Dos hebras que dialogan',u:'https://durirock.github.io/magi/doble-helice.html',c:GH+'magi'},
+   ...pub([['⌬','Arduinator','El holobionte','arduinator4.html']]),
    ...cq([['⬡','Ethos MAGI','Síntesis triádica','ETHOSMAGUI3.html'],
-          ['⌬','Arduinator','El holobionte','arduinator4.html'],
           ['☯','Eneagrama vivo','El proceso dinámico','chmn.html'],
           ['❋','Xenosynth','Evolución fractal','fractalprocedural.html']])]},
  {n:'Trazo', s:'〰', c:'#ff8fb1', q:'Tus dibujos como territorio', i:[
-   ...cq([['〰','Pintar el mandala','Trazo propio, mandala vivo','pintor.html']]),
+   ...pub([['〰','Pintar el mandala','Trazo propio, mandala vivo','pintor.html']]),
    repo('✎','Repositorio de dibujos','Los trazos originales (ent)','ent')]},
  {n:'Raíces', s:'⌘', c:'#00e5cc', q:'El taller: código y semillas', i:[
    repo('⌘','musicosmosonline','El repositorio que une los mundos','musicosmosonline'),
@@ -240,35 +243,61 @@ DIBUJOS.forEach((dib,i) => {
 const MODOS = [{n:'Ahorro',max:1},{n:'Equilibrio',max:3},{n:'Pleno',max:8}];
 let modo = matchMedia('(max-width:700px),(pointer:coarse)').matches ? 0 : 1;
 let dentro = null;
+/* Se enciende lo que señalas. Quedan vivas las últimas que tocaste, según el modo. */
+const capa = document.getElementById('vivos');
+let reloj = 0, espera = null;
 function encender(P){
-  if(P.marco || P.p.repo) return;
+  if(P.p.repo) return;
+  P.uso = ++reloj;
+  if(P.marco) return;
   const f = document.createElement('iframe');
   f.allow = 'autoplay; fullscreen; gamepad; midi; microphone';
-  f.title = P.p.n; f.src = P.p.u;
-  P.el.querySelector('.cuerpo').appendChild(f); P.marco = f;
+  f.title = P.p.n; f.tabIndex = -1; f.style.visibility = 'hidden';
+  f.addEventListener('load', ()=>{          /* en webs del mismo sitio, Esc sale aunque estés usándolas */
+    try{ f.contentWindow.addEventListener('keydown', e=>{ if(e.key==='Escape' && dentro){ e.preventDefault(); salir(); } }, true); }catch(e){}
+  });
+  f.src = P.p.u; capa.appendChild(f); P.marco = f;
+  paneles.filter(Q=>Q.marco && Q!==P).sort((a,b)=>b.uso-a.uso).slice(MODOS[modo].max-1).forEach(apagar);
+  ubicar();
 }
 function apagar(P){ if(!P.marco) return; P.marco.remove(); P.marco = null; }  /* quitar el iframe libera su WebGL y su audio */
-const frustum = new THREE.Frustum(), M = new THREE.Matrix4(), tmp = V(0,0,0);
-function economia(){
-  if(dentro) return;
-  if(document.hidden){ paneles.forEach(apagar); return; }
-  if(vuelo) return;                                   /* nada se carga en pleno vuelo */
+
+/* matriz que lleva el rectángulo w×h a las cuatro esquinas del panel en pantalla */
+function matriz(w,h,q){
+  const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]] = q;
+  const dx1=x1-x2, dx2=x3-x2, dx3=x0-x1+x2-x3, dy1=y1-y2, dy2=y3-y2, dy3=y0-y1+y2-y3;
+  const den=dx1*dy2-dx2*dy1, g=(dx3*dy2-dx2*dy3)/den, k=(dx1*dy3-dx3*dy1)/den;
+  return 'matrix3d('+[(x1-x0+g*x1)/w,(y1-y0+g*y1)/w,0,g/w, (x3-x0+k*x3)/h,(y3-y0+k*y3)/h,0,k/h, 0,0,1,0, x0,y0,0,1].join(',')+')';
+}
+const BORDE = 4, BARRA = 80, WW = PW-2*BORDE, WH = PH-BARRA-2*BORDE;
+function ubicar(){
+  cam.updateMatrixWorld();
+  paneles.forEach(P=>{
+    const f = P.marco; if(!f || f.classList.contains('activo')) return;
+    P.obj.updateMatrixWorld();
+    let delante = true;
+    const q = [[0,0],[WW,0],[WW,WH],[0,WH]].map(([x,y])=>{
+      const v = V(x+BORDE-PW/2, PH/2-(y+BARRA+BORDE), 0).applyMatrix4(P.obj.matrixWorld).applyMatrix4(cam.matrixWorldInverse);
+      if(v.z > -1) delante = false;
+      v.applyMatrix4(cam.projectionMatrix);
+      return [(v.x+1)/2*innerWidth, (1-v.y)/2*innerHeight];
+    });
+    const fuera = !delante || q.every(p=>p[0]<0) || q.every(p=>p[0]>innerWidth) || q.every(p=>p[1]<0) || q.every(p=>p[1]>innerHeight);
+    f.style.visibility = fuera ? 'hidden' : 'visible';
+    if(!fuera){ f.style.width=WW+'px'; f.style.height=WH+'px'; f.style.transform=matriz(WW,WH,q); }
+  });
+}
+const frustum = new THREE.Frustum(), M = new THREE.Matrix4();
+function economia(){                        /* apaga lo que quedó atrás o muy lejos */
+  if(dentro || vuelo) return;
   cam.updateMatrixWorld(); frustum.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
-  const f = frente();
-  const candidatos = paneles.filter(P=>{
-    if(P.p.repo) return false;
-    const d = tmp.copy(P.obj.position).sub(estado.pos), L = d.length();
-    P.nota = L*(1+4*(1-d.normalize().dot(f)));        /* cerca y al centro de la mirada */
-    return L < 5400 && frustum.containsPoint(P.obj.position) && P.normal.dot(d) < 0;
-  }).sort((a,b)=>a.nota-b.nota).slice(0, MODOS[modo].max);
-  paneles.forEach(P=>{ if(!candidatos.includes(P)) apagar(P); });
-  const falta = candidatos.find(P=>!P.marco); if(falta) encender(falta);   /* de a uno */
+  paneles.forEach(P=>{ if(P.marco && (P.obj.position.distanceTo(estado.pos)>6500 || !frustum.containsPoint(P.obj.position))) apagar(P); });
 }
 setInterval(economia, 900);
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden && !dentro) paneles.forEach(apagar); });
 const bEco = document.getElementById('eco');
 function rotulo(){ bEco.textContent = '◐ '+MODOS[modo].n; }
-bEco.onclick = ()=>{ modo=(modo+1)%MODOS.length; rotulo(); economia(); }; rotulo();
+bEco.onclick = ()=>{ modo=(modo+1)%MODOS.length; rotulo(); paneles.filter(P=>P.marco).sort((a,b)=>b.uso-a.uso).slice(MODOS[modo].max).forEach(apagar); }; rotulo();
 
 /* ── Vuelo de cámara ── */
 const estado = {pos:V(0,1700,3200), yaw:0, pitch:-.2};
@@ -304,29 +333,35 @@ function despertar(p){
 function frenteA(P, dist, ms){ const o=P.obj.position; volar(o.clone().addScaledVector(P.normal,dist), o.clone(), ms); }
 function elegir(P){
   const p = P.p;
-  frenteA(P, encaje(PW*ESC*1.5, PH*ESC*1.35), 900); nota(P.k);
+  encender(P); nota(P.k);
   abrirFicha(P.isla.c, '<h2>'+p.s+' '+p.n+'</h2><p>'+p.d+'.</p><p><small>'+P.isla.n+' · '+(p.repo?'GitHub no permite verse dentro de otra página':'doble clic sobre el panel para entrar')+'</small></p><div class="acc">'+(p.repo?'':'<button data-in>Entrar →</button>')+'<a class="b" data-t target="_blank" rel="noopener" href="'+p.u+'">'+(p.repo?'Abrir repositorio':'En pestaña')+' ↗</a>'+(p.repo?'':'<a class="b" target="_blank" rel="noopener" href="'+p.c+'">Código</a>')+'<button data-x>Cerrar</button></div>');
   const b = ficha.querySelector('[data-in]'); if(b) b.onclick = ()=>entrar(P);
   ficha.querySelector('[data-t]').addEventListener('click', ()=>despertar(p));
 }
+function pantallaCompleta(f){
+  f.style.transform='translate(10px,58px)'; f.style.width=(innerWidth-20)+'px'; f.style.height=(innerHeight-68)+'px';
+}
+let vuelta = null;
 function entrar(P){
   if(P.p.repo){ despertar(P.p); window.open(P.p.u,'_blank','noopener'); return; }
-  cerrar(); dentro = P; despertar(P.p);
-  paneles.forEach(apagar);                              /* todo el mundo se apaga */
+  if(dentro) return;
+  cerrar(); clearTimeout(espera); dentro = P; despertar(P.p); getSelection().removeAllRanges();
+  encender(P);
+  paneles.forEach(Q=>{ if(Q!==P) apagar(Q); });        /* todo lo demás se apaga */
+  vuelta = {pos:estado.pos.clone(), mira:estado.pos.clone().add(frente().multiplyScalar(500))};
   document.getElementById('abrir').href = P.p.u;
-  frenteA(P, encaje(PW*ESC, PH*ESC)*1.09, 1100);
+  frenteA(P, encaje(PW*ESC, PH*ESC)*1.09, 900);
   setTimeout(()=>{
     if(dentro!==P) return;
-    const v = document.getElementById('ventana'), f = document.createElement('iframe');
-    f.allow = 'autoplay; fullscreen; gamepad; midi; microphone'; f.title = P.p.n; f.src = P.p.u;
-    v.style.setProperty('--c', P.isla.c); v.replaceChildren(f);
-    document.body.classList.add('dentro'); f.focus();
-  }, 1150);
+    document.body.classList.add('dentro'); P.marco.classList.add('activo'); P.marco.style.visibility='visible';
+    pantallaCompleta(P.marco); P.marco.tabIndex=0;
+  }, 950);
 }
 function salir(){
   if(!dentro) return; const P=dentro; dentro=null;
-  document.body.classList.remove('dentro'); document.getElementById('ventana').replaceChildren(); window.focus();
-  frenteA(P, encaje(PW*ESC*1.8, PH*ESC*1.6), 900);
+  document.body.classList.remove('dentro');
+  if(P.marco){ P.marco.classList.remove('activo'); P.marco.tabIndex=-1; P.marco.blur(); }
+  window.focus(); volar(vuelta.pos, vuelta.mira, 800);
 }
 document.getElementById('salir').onclick = salir;
 function verDibujo(d){
@@ -377,7 +412,8 @@ function bajo(e){
   pt.set(e.clientX/innerWidth*2-1, 1-e.clientY/innerHeight*2); cam.updateMatrixWorld(); rayo.setFromCamera(pt,cam);
   const h = rayo.intersectObjects(blancos)[0]; return h ? h.object.userData : null;
 }
-function mirar(P){ if(mirado===P) return; if(mirado) mirado.el.classList.remove('mira'); mirado=P; if(P) P.el.classList.add('mira'); zona.style.cursor = P?'pointer':'grab'; }
+function mirar(P){ if(mirado===P) return;
+  clearTimeout(espera); if(P && !dentro) espera = setTimeout(()=>{ if(mirado===P && !dentro && !vuelo) encender(P); }, 250); if(mirado) mirado.el.classList.remove('mira'); mirado=P; if(P) P.el.classList.add('mira'); zona.style.cursor = P?'pointer':'grab'; }
 function toque(e){
   const h = bajo(e); if(!h) return;
   if(h.panel){
@@ -387,10 +423,12 @@ function toque(e){
   } else if(h.dibujo) verDibujo(h.dibujo);
   else aIsla(h.isla);
 }
+addEventListener('selectstart', e=>e.preventDefault());
+zona.addEventListener('mousedown', e=>e.preventDefault());
 zona.addEventListener('pointerdown',e=>{ dedos.set(e.pointerId,{x:e.clientX,y:e.clientY}); recorrido=0; pellizco=0; });
 addEventListener('pointermove',e=>{
   const d=dedos.get(e.pointerId);
-  if(!d){ if(e.target===zona){ const h=bajo(e); mirar(h&&h.panel||null); } return; }
+  if(!d){ if(!dentro && e.target===zona){ const h=bajo(e); mirar(h&&h.panel||null); } return; }
   const dx=e.clientX-d.x, dy=e.clientY-d.y; d.x=e.clientX; d.y=e.clientY; recorrido+=Math.abs(dx)+Math.abs(dy);
   if(recorrido<8) return;
   vuelo=null;
@@ -443,9 +481,10 @@ function latir(t){
     a.needsUpdate=true;
   });
   cam.position.copy(estado.pos); cam.rotation.set(estado.pitch, estado.yaw, 0, 'YXZ');
+  ubicar();
   gl.render(scene,cam); css.render(cssScene,cam);
 }
-function medir(){ cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); gl.setSize(innerWidth,innerHeight); css.setSize(innerWidth,innerHeight); }
+function medir(){ if(dentro && dentro.marco && dentro.marco.classList.contains('activo')) pantallaCompleta(dentro.marco); cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); gl.setSize(innerWidth,innerHeight); css.setSize(innerWidth,innerHeight); }
 addEventListener('resize',medir); medir(); marcador(); aCentro();
 requestAnimationFrame(latir);
 </script>
