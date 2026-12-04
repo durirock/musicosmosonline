@@ -255,6 +255,14 @@
       await c.db.collection('pulsos').add(m);
       return { ok: true };
     }
+    if (ruta === '/api/nueva_tarea') {
+      // «+ Nueva tarea» desde la lista «Cazar voluntad»: la misma escritura que hace KP web
+      const r = await KPNube.crearTarea({ name: String(cuerpo.nombre || ''), priority: cuerpo.prioridad,
+        time: cuerpo.minutos, xp: cuerpo.pv, origen: 'guardianes2' });
+      if (!r || !r.ok) return { ok: false, error: (r && r.error) || 'Sin sesión en KP web' };
+      if (r.tarea) N.tareas = N.tareas.filter((t) => t.id !== r.id).concat([Object.assign({}, r.tarea)]);
+      return { ok: true, id: r.id };
+    }
     if (ruta === '/api/cambiar_aspecto') return { ok: false, error: 'En la nube, cambia de aspecto en KP web' };
     return { ok: false, error: 'No disponible en la nube' };
   }
