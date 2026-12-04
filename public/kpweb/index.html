@@ -61,6 +61,7 @@
       <div class="cab-nombre"><span id="c-nombre"></span><i id="c-red" class="red" title="en línea"></i></div>
       <div class="cab-cifras"><span id="c-pv">0 Pv</span><span id="c-mu">0 Mu</span><span id="c-dhana">0 $D</span></div>
     </div>
+    <button id="b-mini" class="icono" aria-label="Mini Killer Pendiente: la app en chico, flotando sobre todo" title="Mini KP: flotando sobre todo">◱</button>
     <button id="b-conexiones" class="icono" aria-label="Conexiones: ir a un universo" title="Conexiones">✶</button>
     <button id="b-tema" class="icono" aria-label="Cambiar skin">◐</button>
   </header>
@@ -152,6 +153,7 @@
       <div class="bloque">
         <h3>Ajustes</h3>
         <label class="marca"><input type="checkbox" id="aj-flotar"> Abrir la ventana flotante al iniciar el timer</label>
+        <label class="marca"><input type="checkbox" id="aj-mini"> Al entrar a un universo, dejar KP flotando en chico</label>
         <label class="marca"><input type="checkbox" id="aj-sonido"> Sonidos (gong y cierre)</label>
         <label class="marca"><input type="checkbox" id="aj-pantalla"> Mantener la pantalla encendida durante el foco</label>
         <p id="aj-pip-info" class="sub"></p>
@@ -203,9 +205,16 @@
           <b>🌿 Pikitipu</b><span>Tu criatura. Usa su botón de ventana flotante para tenerla encima mientras trabajas y acariciarla.</span></a>
         <a class="herr" href="../hermitano.html?desde=kp" target="_blank" rel="noopener">
           <b>📜 El Hermitaño</b><span>Editor de libros. Lo que escribas siembra Mu para tu aspecto.</span></a>
+        <button class="herr enea-herr" data-ir="enea"><b>⬡ Eneagramator</b><span>Quests largas: traza un circuito de pendientes de todos tus aspectos y recórrelo con reloj, recompensa y Pv.</span></button>
         <button class="herr" data-ir="botica"><b>🏪 La Botica</b><span>Objetos para Pikitipu, Musicosmos y Mundo Interior, y tus premios. Todo se paga con Mu.</span></button>
         <button class="herr" data-ir="banco"><b>🏦 Banco Tagua Tagua</b><span>Canjea Pv por Mu (30 Pv = 1 Mu) y revisa tus movimientos.</span></button>
       </div>
+    </div>
+
+    <!-- ENEAGRAMATOR (quests largas) -->
+    <div id="p-enea" class="panel">
+      <button class="volver enlace" data-ir="taller">← Taller</button>
+      <div id="enea"></div>
     </div>
 
     <!-- BANCO TAGUA TAGUA -->
@@ -333,9 +342,11 @@
 <script src="vendor/firebase-auth-compat.js"></script>
 <script src="vendor/firebase-firestore-compat.js"></script>
 <script src="config.js"></script>
+<script src="armonia.js"></script>
 <script src="flotante.js"></script>
 <script src="respaldo.js"></script>
 <script src="sinapsis.js"></script>
 <script src="app.js"></script>
+<script src="eneagramator.js"></script>
 </body>
 </html>

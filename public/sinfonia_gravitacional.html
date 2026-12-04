@@ -4936,7 +4936,13 @@
         //    · A, con energía negativa, cruza el horizonte: el agujero CEDE un poco de su giro (se frena);
         //    · B sale eyectado en sentido del giro, más energético que el planeta entero, y se pierde.
         // ═══════════════════════════════════════════════════════════════════
-        const PENROSE = { list: [], spinDip: 0 };
+        const PENROSE = { list: [], spinDip: 0, pv: {} };
+        // Aviso a los otros universos abiertos en esta dirección (el Sol de Voluntad espera la eyección
+        // para encender al aspecto y mandar la voluntad recuperada al Sol central)
+        const PENROSE_BC = (function() { try { return new BroadcastChannel('kp-universos'); } catch (_) { return null; } })();
+        function penroseAvisar(m) { try { PENROSE_BC && PENROSE_BC.postMessage(m); } catch (_) {} }
+        setInterval(function() { penroseAvisar({ type: 'SAGITARIO_VIVO' }); }, 2000);
+        penroseAvisar({ type: 'SAGITARIO_VIVO' });
         const R_ERGO = BH_R * 2.2;
         const _pnV = new THREE.Vector3(), _pnW = new THREE.Vector3();
 
@@ -5004,8 +5010,10 @@
                 r0, a0: Math.atan2(dz, dx), y0: _pnV.y,
                 T: Math.min(6.5, 2.6 + r0 * 0.09),               // más lejos, más larga la caída
                 vueltas: 0.55 + Math.min(1.6, r0 / 26),           // vueltas de la espiral (co-rotante)
-                trail: penroseTrail(color, 90), acc: 0
+                trail: penroseTrail(color, 90), acc: 0,
+                aviso: { task_id: d.task_id, user: d.username, pv: PENROSE.pv[d.task_id] || 0 }
             });
+            penroseAvisar(Object.assign({ type: 'PENROSE_INICIO' }, PENROSE.list[PENROSE.list.length - 1].aviso));
         }
 
         // Altura de la caída: el embudo en r, fundiéndose con el ecuador del agujero al acercarse
@@ -5047,7 +5055,7 @@
             const dir = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a))
                 .addScaledVector(new THREE.Vector3(Math.cos(a), 0, Math.sin(a)), 0.55)
                 .add(new THREE.Vector3(0, 0.22 + Math.random() * 0.2, 0)).normalize();
-            PENROSE.list.push({ fase: 'B', t: 0, m: mB, dir, color: colB,
+            PENROSE.list.push({ fase: 'B', t: 0, m: mB, dir, color: colB, aviso: e.aviso,
                 trail: penroseTrail(colB, 70), acc: 0 });
 
             penroseDispose(e.planet);
@@ -5107,7 +5115,11 @@
                     e.acc += dt;
                     if (e.acc > 0.012) { e.acc = 0; penroseTrailPush(e.trail, e.m.position, e.m.material.color); }
                     const lejos = e.m.position.distanceTo(C) > MAX_RADIUS * 3;
-                    if (lejos || e.t > 4) { penroseDispose(e.m); e.fase = 'cola'; e.t = 0; }
+                    if (lejos || e.t > 4) {
+                        penroseDispose(e.m); e.fase = 'cola'; e.t = 0;
+                        // el fragmento se fue al infinito: en el Sol de Voluntad se enciende el aspecto
+                        if (e.aviso) { penroseAvisar(Object.assign({ type: 'PENROSE_EYECCION' }, e.aviso)); delete PENROSE.pv[e.aviso.task_id]; }
+                    }
                 } else if (e.fase === 'flash') {
                     const u = Math.min(1, e.t / e.dur);
                     const sc = e.size * (0.4 + u * 1.6);
@@ -5187,7 +5199,7 @@
             var t = msg.type || '';
             if (t === 'TASK_COMPLETE') {
                 updateStarColor(msg.user, msg.user_color);
-                if (msg.task_id) removePlanet(msg.task_id);
+                if (msg.task_id) { if (msg.pv) PENROSE.pv[msg.task_id] = msg.pv; removePlanet(msg.task_id); }
             }
             if (t === 'KP_HELLO' || t === 'PIKI_HELLO' || t === 'CEGG_UPDATE') {
                 _setWSStatus(true, wsSource);

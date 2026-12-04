@@ -4147,7 +4147,7 @@
             }
             // --- NUEVO MÉTODO: playRemoteNote ---
            // --- NUEVO MÉTODO: playNote (reemplaza a playRemoteNote) ---
-           playNote(note, velocity) {
+           playNote(note, velocity, preset) {
                 // No tocamos para nosotros mismos si somos el jugador local (el AlienSynth ya lo hace)
                 if (this.isLocal) return;
                 
@@ -4155,6 +4155,14 @@
 
                 if (this.activeAudioNotes[note]) {
                     return;
+                }
+
+                // Suena con el preset o instrumento que eligió quien toca (antes: siempre 'sine')
+                if (window.XenoInstr) {
+                    try {
+                        const voz = XenoInstr.remota(preset || 'sine', note, velocity, this.positionalAudio.gain, this.id);
+                        if (voz) { this.activeAudioNotes[note] = voz; return; }
+                    } catch (e) { console.warn('[XenoInstr] nota remota', e); }
                 }
 
                 try {
@@ -4196,6 +4204,12 @@
                 if (this.isLocal) return;
 
                 if (!this.activeAudioNotes[note] || !audioContext) return; 
+
+                if (this.activeAudioNotes[note].detener) {          // voz de XenoInstr
+                    this.activeAudioNotes[note].detener();
+                    delete this.activeAudioNotes[note];
+                    return;
+                }
 
                 try {
                     const { oscillator, gainNode } = this.activeAudioNotes[note];
@@ -6712,7 +6726,7 @@
                         // Comprobar si está dentro de la burbuja de audio
                         if (distancia <= PLAYER_AUDIO_BUBBLE) {
                             console.log(`   ✅ DENTRO de la burbuja (${PLAYER_AUDIO_BUBBLE}u). Reproduciendo audio 3D.`);
-                            playerGalaxy.playNote(data.note, data.velocity);
+                            playerGalaxy.playNote(data.note, data.velocity, data.preset);
                         } else {
                             console.log(`   ❌ FUERA de la burbuja (${PLAYER_AUDIO_BUBBLE}u). NO se reproduce audio.`);
                             // Opcional: Asegurarnos de detener cualquier nota que pudiera haber quedado sonando
@@ -6791,7 +6805,9 @@
                     type: command, // 'note_on' o 'note_off'
                     id: username, // <-- ¡AÑADE ESTA LÍNEA!
                     note: note,
-                    velocity: velocity
+                    velocity: velocity,
+                    // el sonido elegido (preset del XenoSynth o instrumento real "inst:piano"…)
+                    preset: (window.alienSynth && window.alienSynth.currentWaveform) || 'sine'
                 };
                // console.log("--> ENVIANDO (" + command + "):", JSON.stringify(data));
                 socket.send(JSON.stringify(data));
@@ -8845,8 +8861,8 @@ MAPEO MÚSICA → MOVIMIENTO
     zoomMaxThird: 400,   // distancia máxima de la cámara en tercera persona
     zoomMaxBird: 1500,   // altura máxima en vista de pájaro
     cameraFar: 4000,     // para que no se recorte la escena al alejar
-    // Estela / mapa musical
-    trailOn: true,
+    // Estela / mapa musical — arranca SIEMPRE apagada; se enciende a mano (botón o pad)
+    trailOn: false,
     cutOnSilence: false,  // false = estela continua, también marca el vuelo con WASD
     // Órbitas: cada nota que suena enrolla una hélice alrededor de la estela
     // principal, como los planetas al avanzar el sistema solar.
@@ -8896,7 +8912,7 @@ MAPEO MÚSICA → MOVIMIENTO
   try {
     const s = localStorage.getItem('musicflightEnabled'); if (s !== null) CFG.enabled = (s === '1');
     // (el panel arranca siempre plegado; ya no se recuerda abierto)
-    const tr = localStorage.getItem('musicflightTrail'); if (tr !== null) CFG.trailOn = (tr === '1');
+    // (la estela ya no se recuerda encendida: cada visita parte limpia)
     const cu = localStorage.getItem('musicflightCut'); if (cu !== null) CFG.cutOnSilence = (cu === '1');
     const or = localStorage.getItem('musicflightOrbits'); if (or !== null) CFG.orbitsOn = (or === '1');
     const au = JSON.parse(localStorage.getItem('musicflightAuto') || 'null');
@@ -9197,8 +9213,30 @@ MAPEO MÚSICA → MOVIMIENTO
     S.keyConf = smooth(S.keyConf, S._confTarget || 0, 1.2, dt);
   }
 
+  // ── Deriva única por visita ──
+  // Antes la deriva en silencio era sin(t·0.2) / sin(t·0.3) desde el mismo
+  // rumbo inicial: todos los visitantes trazaban exactamente el mismo camino.
+  // Ahora cada visita sortea su rumbo de partida, frecuencias y fases
+  // (inconmensurables, nunca se repiten) y suma un ruido de Ornstein-Uhlenbeck
+  // en el viraje: un paseo aleatorio que vuelve suave hacia el centro, sin espirales.
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const DERIVA = {
+    yaw: [[rnd(0.17, 0.33), rnd(0, 6.283), rnd(0.025, 0.045)], [rnd(0.061, 0.11), rnd(0, 6.283), rnd(0.015, 0.03)], [rnd(0.023, 0.041), rnd(0, 6.283), rnd(0.01, 0.02)]],
+    climb: [[rnd(0.14, 0.26), rnd(0, 6.283), rnd(0.05, 0.08)], [rnd(0.043, 0.079), rnd(0, 6.283), rnd(0.03, 0.05)]],
+    ou: 0,                       // ruido del viraje (rad/s)
+  };
+  try { if (typeof yawAngle !== 'undefined' && !yawAngle) yawAngle = Math.random() * Math.PI * 2; } catch (e) {}
+  const ondas = (L, t) => L.reduce((a, [f, ph, amp]) => a + amp * Math.sin(t * f + ph), 0);
+  function deriva(dt, t) {
+    DERIVA.ou += (-DERIVA.ou / 6) * dt + 0.035 * Math.sqrt(dt) * gauss();   // media cero: deambula sin dar vueltas
+    DERIVA.ou = clamp(DERIVA.ou, -0.08, 0.08);
+    return { yaw: ondas(DERIVA.yaw, t) + DERIVA.ou, climb: ondas(DERIVA.climb, t) };
+  }
+
   // ── Física de vuelo orgánico ──
   function fly(dt, t) {
+    const vaga = deriva(dt, t);
     // La sensibilidad actúa sobre todo en los tiempos de respuesta; sobre las
     // amplitudes del ascenso y el viraje solo un poco, para que girar "más
     // rápido" sea también algo más de rad/s sin volverse un trompo.
@@ -9232,7 +9270,7 @@ MAPEO MÚSICA → MOVIMIENTO
     const repeat = clamp(1 - S.spread / 1.2, 0, 1) * S.ostinato;
     const RR = regRef();
     const reg = clamp((S.centroid - RR.c) / RR.climb, -1, 1);
-    const wanderClimb = 0.10 * Math.sin(t * 0.2) * (1 - S.energy);
+    const wanderClimb = vaga.climb * (1 - S.energy);
     const climbT = (reg * 0.65 + S.contour * 0.35) * CFG.climbMax * (1 + CFG.repeatClimb * repeat)
                  * clamp(S.energy * 3 + 0.15, 0, 1) * g + wanderClimb;
     S.climb = smooth(S.climb, clamp(climbT, -1.3, 1.3), 0.9 / rt, dt);
@@ -9253,7 +9291,7 @@ MAPEO MÚSICA → MOVIMIENTO
     // vuelta de la figura es parte de ella, no un gesto, y si no sesga el
     // timón siempre hacia el mismo lado. (El sesgo por modo mayor/menor lo
     // quité: la estimación oscila entre relativas y movía el morro sola.)
-    const wanderYaw = 0.06 * Math.sin(t * 0.3) * (1 - S.energy);
+    const wanderYaw = vaga.yaw * (1 - S.energy);
     const yawT = (pull + S.bend * CFG.turnMax * 0.8 + S.kick * (1 - S.ostinato)) * g + wanderYaw;
     S.yawRate = smooth(S.yawRate, yawT, 1.1 / rt, dt);
     if (!dragging) yawAngle += S.yawRate * dt;
@@ -11687,7 +11725,11 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
     sine: { w1: 'sine' }, square: { w1: 'square', vol: 0.6 }, sawtooth: { w1: 'sawtooth', vol: 0.7 }, triangle: { w1: 'triangle' }
   };
   function makeVoice(c, nt, tOn, tOff, dest) {
-    const P = PRESETS[nt.w] || PRESETS.sine;
+    if (window.XenoInstr && XenoInstr.esInstrumento(nt.w)) {   // instrumento real (piano, cuerdas…)
+      const vi = XenoInstr.programar(nt.w, nt.n, nt.v, dest, tOn, tOff);
+      if (vi) return vi;
+    }
+    const P = PRESETS[nt.w] || PRESETS[window.XenoInstr ? XenoInstr.respaldo(nt.w) : ''] || PRESETS.sine;
     const a = P.atk != null ? P.atk : (nt.a || 0.05), r = P.rel != null ? P.rel : (nt.r || 0.6);
     const f = 440 * Math.pow(2, (nt.n - 69) / 12);
     const g = c.createGain();
@@ -11715,6 +11757,7 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
   }
   function killVoice(v, t) {
     if (v.dead) return;
+    if (v.detener) { v.detener(t, 0.04); return; }
     try {
       if (v.tOn > t + 0.005) { v.oscs.forEach(o => o.stop(t)); }
       else {
@@ -16799,6 +16842,41 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
         </div>
 
         <div class="synth-body">
+            <!-- Sonido: siempre a la vista al abrir el XenoSynth (sintetizados + instrumentos reales) -->
+            <div class="sound-section" id="sectionSound">
+                <div class="sound-title">&#9632; SONIDO <span id="soundNow" class="sound-now"></span></div>
+                    <!-- **** INICIO: HTML DE BOTONES DE PRESET (REEMPLAZADO) **** -->
+                <div class="wave-selector">
+                    <label>SINTETIZADOS</label>
+                    <div class="wave-buttons">
+                        <button class="wave-button" data-wave="synth_lead_elp" title="Lead sintetizado (ELP)">
+                          <svg width="32" height="22" viewBox="0 0 32 22">
+                            <path d="M1 16 L7 5 L7 16 L13 5 L13 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M14 16 L20 5 L20 16 L26 5 L26 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
+                          </svg><span class="wb-name">LEAD</span></button>
+                        <button class="wave-button" data-wave="jazz_organ" title="Órgano jazz">
+                          <svg width="32" height="22" viewBox="0 0 32 22">
+                            <path d="M1 11 Q4 3 8 11 Q12 19 16 11 Q20 3 24 11 Q28 19 31 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                            <path d="M1 11 Q4 6 8 11 Q12 16 16 11 Q20 6 24 11 Q28 16 31 11" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.4"/>
+                          </svg><span class="wb-name">ÓRGANO</span></button>
+                        <button class="wave-button" data-wave="synth_strings" title="Cuerdas sintetizadas">
+                          <svg width="32" height="22" viewBox="0 0 32 22">
+                            <path d="M1 16 L9 5 L9 16 L17 5 L17 16 L25 5 L25 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M1 14 L9 7 L9 14 L17 7 L17 14 L25 7 L25 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"/>
+                          </svg><span class="wb-name">STRINGS</span></button>
+                        <button class="wave-button" data-wave="sine" title="Onda seno: pura y suave">
+                          <svg width="28" height="18" viewBox="0 0 28 18"><path d="M2 9 Q5 2 8 9 Q11 16 14 9 Q17 2 20 9 Q23 16 26 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="wb-name">SENO</span></button>
+                        <button class="wave-button" data-wave="square" title="Onda cuadrada: hueca, tipo 8 bits">
+                          <svg width="28" height="18" viewBox="0 0 28 18"><path d="M2 14 L2 5 L10 5 L10 14 L18 14 L18 5 L26 5 L26 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="wb-name">CUADRADA</span></button>
+                        <button class="wave-button" data-wave="sawtooth" title="Onda sierra: brillante, analógica">
+                          <svg width="28" height="18" viewBox="0 0 28 18"><path d="M2 14 L11 4 L11 14 L20 4 L20 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="wb-name">SIERRA</span></button>
+                        <button class="wave-button" data-wave="triangle" title="Onda triángulo: dulce, tipo flauta">
+                          <svg width="28" height="18" viewBox="0 0 28 18"><path d="M2 14 L8 4 L14 14 L20 4 L26 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="wb-name">TRIÁNGULO</span></button>
+                    </div>
+                </div>
+                <!-- **** FIN: HTML DE BOTONES DE PRESET **** -->
+            </div>
+
             <div class="section-toggle" id="toggleDisplay">
                 <span class="section-toggle-label">&#9632; ANALYZER</span>
                 <span class="section-toggle-arrow">&#9650;</span>
@@ -16856,43 +16934,6 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
                         <input type="range" id="virtualVelocity" min="1" max="127" value="78">
                     </div>
                     
-                    <!-- **** INICIO: HTML DE BOTONES DE PRESET (REEMPLAZADO) **** -->
-                    <div class="wave-selector">
-                        <label>SOUND PRESET</label>
-                        <div class="wave-buttons">
-                            <button class="wave-button" data-wave="synth_lead_elp" title="Synth Lead (ELP)">
-                              <svg width="32" height="22" viewBox="0 0 32 22">
-                                <path d="M1 16 L7 5 L7 16 L13 5 L13 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                                <path d="M14 16 L20 5 L20 16 L26 5 L26 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
-                              </svg>
-                            </button>
-                            <button class="wave-button" data-wave="jazz_organ" title="Jazz Organ">
-                              <svg width="32" height="22" viewBox="0 0 32 22">
-                                <path d="M1 11 Q4 3 8 11 Q12 19 16 11 Q20 3 24 11 Q28 19 31 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                                <path d="M1 11 Q4 6 8 11 Q12 16 16 11 Q20 6 24 11 Q28 16 31 11" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.4"/>
-                              </svg>
-                            </button>
-                            <button class="wave-button" data-wave="synth_strings" title="Synth Strings">
-                              <svg width="32" height="22" viewBox="0 0 32 22">
-                                <path d="M1 16 L9 5 L9 16 L17 5 L17 16 L25 5 L25 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                                <path d="M1 14 L9 7 L9 14 L17 7 L17 14 L25 7 L25 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"/>
-                              </svg>
-                            </button>
-                            <button class="wave-button" data-wave="sine" title="Sine Wave">
-                              <svg width="28" height="18" viewBox="0 0 28 18"><path d="M2 9 Q5 2 8 9 Q11 16 14 9 Q17 2 20 9 Q23 16 26 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                            </button>
-                            <button class="wave-button" data-wave="square" title="Square Wave">
-                              <svg width="28" height="18" viewBox="0 0 28 18"><path d="M2 14 L2 5 L10 5 L10 14 L18 14 L18 5 L26 5 L26 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            </button>
-                            <button class="wave-button" data-wave="sawtooth" title="Sawtooth Wave">
-                              <svg width="28" height="18" viewBox="0 0 28 18"><path d="M2 14 L11 4 L11 14 L20 4 L20 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            </button>
-                            <button class="wave-button" data-wave="triangle" title="Triangle Wave">
-                              <svg width="28" height="18" viewBox="0 0 28 18"><path d="M2 14 L8 4 L14 14 L20 4 L26 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            </button>
-                        </div>
-                    </div>
-                    <!-- **** FIN: HTML DE BOTONES DE PRESET **** -->
                     
                 </div>
             </div>
@@ -17435,6 +17476,21 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
         /* **** ESTILOS DE SÃMBOLO MOVIDOS A .wave-button **** */
 
 
+        /* Sección SONIDO: nombre bajo cada símbolo */
+        .sound-section { padding: 8px 10px 10px; border-bottom: 1px solid rgba(98, 215, 255, 0.3); background: rgba(16, 23, 46, 0.15); }
+        .sound-title { font-size: 10px; color: #62d7ff; letter-spacing: .12em; margin-bottom: 6px; }
+        .sound-now { color: #fff; margin-left: 6px; letter-spacing: .06em; }
+        .sound-section .wave-selector, .sound-section .xi-sel { align-items: stretch; margin-top: 4px; }
+        .sound-section .wave-selector label, .sound-section .xi-sel label { font-size: 8px; color: #7fa9b8; letter-spacing: .1em; text-align: left; }
+        .sound-section .wave-buttons, .sound-section .xi-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; justify-content: stretch; }
+        .sound-section .wave-button, .sound-section .wave-button.xi-btn {
+            width: auto; min-width: 0; height: auto; min-height: 34px; flex-direction: column; gap: 2px; padding: 4px 3px;
+            font: 8px Orbitron, monospace; letter-spacing: .05em; border-radius: 5px;
+        }
+        .sound-section .wave-button.xi-btn { min-height: 26px; font-size: 9px; }
+        .sound-section .wb-name { display: block; font: 8px Orbitron, monospace; letter-spacing: .05em; line-height: 1; white-space: nowrap; }
+        .sound-section .xi-nota { text-align: left; }
+
         /* Teclado */
         .keyboard-container {
             padding: 8px 10px;
@@ -17940,73 +17996,8 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
     <!-- ── FIN PORTAL ── -->
     <!-- Cosmos ordenado en el Constelador (constelador.html): púlsares sembrados, nebulosas, órbitas y carpeta de respaldo -->
     <script src="cosmos-musicosmos.js"></script>
-<!-- Configuración: panel translúcido con secciones laterales (mismo lenguaje que sinfonia_gravitacional.html) -->
-<style id="cfgCosmos">
-  #settingsMenu, #settingsMenu.ch-wide {
-    width: min(620px, calc(100vw - 2rem)); max-height: calc(100vh - 7rem); top: 80px; right: 1rem;
-    background: rgba(10, 15, 22, 0.2); border: 1px solid rgba(136, 204, 255, 0.18); border-radius: 14px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.25); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
-    text-shadow: 0 1px 6px rgba(0,0,0,0.95); padding: 1rem; box-sizing: border-box; color: #ddd;
-    font-family: 'Space Grotesk', 'Inter', Arial, sans-serif;
-  }
-  #settingsMenu::-webkit-scrollbar, #settingsMenu .playlist-container::-webkit-scrollbar { width: 6px; }
-  #settingsMenu::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 3px; }
-  #settingsMenu::-webkit-scrollbar-thumb { background: rgba(136,204,255,0.3); border-radius: 3px; }
-  /* Secciones: columna lateral fija */
-  #settingsMenu .settings-tabs {
-    float: left; position: sticky; top: 0; width: 8.4rem; display: flex; flex-direction: column; flex-wrap: nowrap; gap: 5px;
-    background: none; border: 0; padding: 0; border-radius: 0; z-index: 1;
-  }
-  #settingsMenu .tab-button {
-    text-align: left; background: rgba(255,255,255,0.035); border: 1px solid rgba(136,204,255,0.13); color: #cfe2ff;
-    border-radius: 9px; padding: 7px 9px; font-size: 0.8rem; font-family: inherit; transition: all .2s;
-  }
-  #settingsMenu .tab-button:hover { background: rgba(185,162,255,0.1); color: #fff; }
-  #settingsMenu .tab-button.active { background: rgba(185,162,255,0.2); border: 1px solid rgba(185,162,255,0.7); color: #fff; }
-  #settingsMenu .tab-content { margin-left: calc(8.4rem + 0.9rem); padding: 0 4px 0 0; }
-  #settingsMenu .tab-content h3 {
-    font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: #a99cff; opacity: 0.85;
-    margin: 0.2rem 0 0.8rem; padding: 0; border: 0;
-  }
-  #settingsMenu .tab-content h4 { font-size: 0.85rem; color: #e9e2ff; font-weight: 600; margin: 1rem 0 0.5rem; }
-  #settingsMenu .tab-content p { color: #bbb; font-size: 0.82rem; line-height: 1.5; }
-  #settingsMenu .network-status, #settingsMenu .galaxy-settings, #settingsMenu .forge-section {
-    border-top: 0; margin-top: 0.8rem; padding: 0.7rem 0.75rem; background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.08); border-radius: 10px;
-  }
-  #settingsMenu .setting-item label { color: #fff; font-size: 0.82rem; }
-  #settingsMenu input[type="range"] { appearance: none; -webkit-appearance: none; background: rgba(255,255,255,0.1); height: 6px; border-radius: 3px; outline: none; }
-  #settingsMenu input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #ffdd66; cursor: pointer; }
-  #settingsMenu input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #ffdd66; cursor: pointer; }
-  #settingsMenu input[type="checkbox"] { accent-color: #ffdd66; }
-  #settingsMenu .settings-button, #settingsMenu #connectButton {
-    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); color: #e8f2ff; border-radius: 8px;
-    font-family: inherit; transition: all .2s;
-  }
-  #settingsMenu .settings-button:hover, #settingsMenu #connectButton:hover { background: rgba(136,204,255,0.12); border-color: rgba(136,204,255,0.4); }
-  #settingsMenu .settings-button.secondary { background: rgba(255,255,255,0.03); color: #bbb; }
-  #settingsMenu input[type="text"], #settingsMenu input[type="number"], #settingsMenu select, #settingsMenu #usernameInput {
-    background: rgba(10,15,22,0.35); border: 1px solid rgba(136,204,255,0.3); color: #fff; border-radius: 8px;
-  }
-  #settingsMenu .playlist-container { background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; }
-  #settingsMenu .playlist-item { border-bottom-color: rgba(255,255,255,0.06); }
-  #settingsMenu .midi-device-item { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; }
-  #settingsMenu .midi-device-item.active { background: rgba(185,162,255,0.16); border-left: 3px solid #b9a2ff; }
-  /* Vuelo musical dentro de su sección */
-  #settingsMenu #mfHud { position: static; width: auto; padding: 0; background: none; border: 0; backdrop-filter: none;
-    font: 12px 'Space Grotesk', monospace; color: #cfe2ff; gap: 7px; }
-  #settingsMenu #mfHud button { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); border-radius: 8px;
-    padding: 6px 9px; color: #e8f2ff; font: 12px 'Space Grotesk', monospace; }
-  #settingsMenu #mfHud button:hover { background: rgba(136,204,255,0.12); }
-  #settingsMenu #mfHud button.on { background: rgba(255,221,102,0.14); border-color: rgba(255,221,102,0.55); box-shadow: 0 0 14px rgba(255,221,102,0.2); color: #fff; }
-  #settingsMenu #mfBar { background: rgba(255,255,255,0.08); }
-  #settingsMenu #mfBarFill { background: linear-gradient(90deg, #88ccff, #b9a2ff, #ffdd66); }
-  @media (max-width: 640px) {
-    #settingsMenu .settings-tabs { float: none; position: static; width: 100%; flex-direction: row; overflow-x: auto; padding-bottom: 6px; margin-bottom: 0.6rem; }
-    #settingsMenu .tab-button { flex: 0 0 auto; white-space: nowrap; }
-    #settingsMenu .tab-content { margin-left: 0; }
-  }
-</style>
+    <!-- Instrumentos reales en el XenoSynth: piano de cola y cuerdas sinfónicas (como Sinfonía Gravitacional) -->
+    <script src="xeno-instrumentos.js"></script>
 </body>
 
 </html>
