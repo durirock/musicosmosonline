@@ -382,6 +382,12 @@
   function pintar() {
     const s = syn(), w = s ? s.currentWaveform : '';
     document.querySelectorAll('.wave-button').forEach((b) => b.classList.toggle('active', b.dataset.wave === w));
+    // Nombre del sonido elegido junto al título SONIDO
+    const now = document.getElementById('soundNow');
+    if (now) {
+      const id = idDe(w), act = document.querySelector('.wave-button.active .wb-name');
+      now.textContent = id ? INSTR[id].nombre.toUpperCase() : (act ? act.textContent : '');
+    }
     Object.keys(botones).forEach((id) => {
       const b = botones[id], st = ST[id];
       b.classList.toggle('xi-listo', st.estado === 'listo');
