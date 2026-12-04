@@ -151,6 +151,17 @@ async function buscarCopia(req) {
   if (m) return m;
   return caches.match(req.url.split('#')[0], { ignoreSearch: true, ignoreVary: true });
 }
+// La copia fresca reemplaza a la vieja en TODAS las cachés que la tengan (si no, una copia
+// offline antigua — p. ej. el .pck de Guardianes — seguiría ganando en caches.match para siempre).
+async function refrescar(req, resp) {
+  if (!resp || !resp.ok || resp.status === 206) return;
+  let puesto = false;
+  for (const nombre of await caches.keys()) {
+    const c = await caches.open(nombre);
+    if (await c.match(req, { ignoreVary: true })) { await c.put(req, resp.clone()); puesto = true; }
+  }
+  if (!puesto) await guardarVivo(req, resp, NUCLEO);
+}
 async function guardarVivo(req, resp, nombre) {
   try { if (resp && (resp.ok || resp.type === 'opaque') && resp.status !== 206) { const c = await caches.open(nombre || VIVO); await c.put(req, resp); } } catch (e) { }
 }
@@ -211,7 +222,7 @@ self.addEventListener('fetch', (e) => {
   e.respondWith((async () => {
     const copia = await buscarCopia(req);
     if (copia) {
-      if (propio) e.waitUntil(fetch(req).then((r) => guardarVivo(req, r, NUCLEO)).catch(() => { }));
+      if (propio) e.waitUntil(fetch(req).then((r) => refrescar(req, r)).catch(() => { }));
       return copia;
     }
     try { const r = await fetch(req); e.waitUntil(guardarVivo(req, r.clone(), propio ? NUCLEO : VIVO)); return r; }
