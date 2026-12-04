@@ -35,6 +35,9 @@ service cloud.firestore {
         allow update: if dentro() && soloCambia(['completed', 'color', 'date_completed', '_mod']);
         // orden de inicio desde cualquier universo o aspecto («inicia esta tarea»): solo el campo iniciar
         allow update: if dentro() && soloCambia(['iniciar', '_mod']);
+        // ◐ avance desde el Eneagramator con otro aspecto: solo los campos del avance, y el % nunca baja
+        allow update: if dentro() && soloCambia(['avance_pct', 'pv_avance', 'falta', 'avances', '_mod'])
+                      && request.resource.data.avance_pct >= resource.data.get('avance_pct', 0);
         // un universo abierto con un aspecto puede sembrar un pendiente nuevo en otro (queda firmado en «de»)
         allow create: if dentro() && request.resource.data.de == yo() && request.resource.data.completed == false;
       }

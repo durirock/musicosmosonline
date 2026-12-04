@@ -14,6 +14,12 @@
 // · Al terminar: la recompensa del punto 10 (Pv base + extra por participante) se reparte entre
 //   los aspectos que cumplieron, y la quest queda en la bitácora de campañas y en la Bitácora Cósmica.
 // · El estado vive en este dispositivo: si se recarga la página, la quest sigue donde iba.
+// · Al tocar un punto: se elige un aspecto y aparece la lista de SUS pendientes para asignar uno,
+//   o se escribe una tarea libre / nueva.
+// · ◐ Avance (como en KP del PC): si una tarea topa, se registra lo avanzado (25/50/75 %), lo que
+//   falta y se pasa a la siguiente. Se paga la mitad del avance nuevo y al cumplirla se descuenta
+//   lo ya pagado (la tarea vale lo mismo en total). Lo que quedó a medias vuelve solo al final de la
+//   ruta, mostrando primero lo que falta. Se guarda en la tarea de KP: avance_pct, pv_avance, falta, avances.
 (function () {
   'use strict';
   const K = window.KP_WEB;
@@ -70,7 +76,11 @@
   const activo = () => K.st.panel === 'enea';
   const mmss = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
   const colorPaso = (p) => !p ? '#2a3a33' : p.tipo === 'pausa' ? '#8a7bd6' : K.colorDe(p.aspecto) || '#7dffb0';
-  const minutosDe = (n) => { const p = E.puntos[n]; return p ? (p.tipo === 'pausa' ? PAUSA_MIN : (p.min || 25)) : 25; };
+  const minutosDe = (n) => {
+    const p = E.puntos[n]; if (!p) return 25; if (p.tipo === 'pausa') return PAUSA_MIN;
+    const min = p.min || 25;
+    return p.avance_pct ? Math.max(5, Math.round(min * (100 - p.avance_pct) / 100)) : min;   // al volver, solo lo que falta
+  };
   const nombreDe = (n) => { const p = E.puntos[n]; return !p ? 'Punto ' + n : p.tipo === 'pausa' ? 'Pausa · respiración' : p.nombre; };
   const totalRuta = (r = E.ruta) => r.reduce((s, n) => s + minutosDe(n), 0);
   function puntoXY(n, cx, cy, R) {
@@ -218,21 +228,27 @@
   }
 
   // ══ hojas: punto, nueva tarea, universo, varias, sagrada, premio ══
-  function hojaPunto(n) {
-    const p = E.puntos[n], u = universo().slice(0, 40);
+  function hojaPunto(n, filtro) {
+    const p = E.puntos[n];
+    if (filtro === undefined) filtro = E.filtroAspecto || '';
+    const aspectos = [K.yo].concat(K.otros());
+    if (filtro && !aspectos.includes(filtro)) filtro = '';
+    const u = universo().filter((t) => !filtro || t.aspecto === filtro).slice(0, 60);
     const enRuta = E.ruta.includes(n);
     K.abrirHoja(`<h2>Punto ${n}${LEY3.includes(n) ? ' <small class="sub">· Ley del Tres</small>' : ' <small class="sub">· Héxada</small>'}</h2>
       ${p ? `<div class="enea-actual" style="--c:${colorPaso(p)}"><b>${esc(nombreDe(n))}</b><span>${p.tipo === 'pausa' ? 'pausa de ' + PAUSA_MIN + ' min' : esc(p.aspecto) + ' · ' + (p.min || 25) + ' min · ' + (p.xp || 0) + ' Pv' + (p.tipo === 'libre' ? ' · libre (no está en KP)' : ' · ' + (p.prioridad || 'C'))}</span></div>` : '<p class="sub">Este punto no tiene paso todavía.</p>'}
       <div class="botones enea-col">
         ${p ? `<button id="ep-ruta" class="primario">${enRuta ? 'Sacar de la ruta' : 'Sumar a la ruta'}</button>` : ''}
-        <button id="ep-nueva">${p ? 'Cambiar por una tarea nueva' : 'Tarea nueva'}</button>
+        <button id="ep-nueva">${p ? 'Cambiar por una tarea escrita' : 'Escribir una tarea'} <small class="sub">· libre o nueva en KP${filtro ? ' · ' + esc(filtro) : ''}</small></button>
         <button id="ep-pausa">Pausa de respiración (${PAUSA_MIN} min)</button>
         ${p ? '<button id="ep-quitar">Vaciar el punto</button>' : ''}
       </div>
-      <h3 class="enea-h3">Universo Pendiente <small class="sub">· todos tus aspectos</small></h3>
-      <div class="enea-uni">${u.length ? u.map((t, i) => itemUni(t, i)).join('') : '<p class="sub">No hay pendientes libres (o aún están cargando).</p>'}</div>`, (h) => {
+      <h3 class="enea-h3">Pendientes de <small class="sub">· elige un aspecto y asigna uno al punto ${n}</small></h3>
+      <div class="enea-aspectos"><button data-f="" class="${filtro ? '' : 'activa'}">Todos</button>${aspectos.map((a) => `<button data-f="${esc(a)}" class="${a === filtro ? 'activa' : ''}" style="--c:${K.colorDe(a)}">${esc(a)}</button>`).join('')}</div>
+      <div class="enea-uni">${u.length ? u.map((t, i) => itemUni(t, i)).join('') : `<p class="sub">${filtro ? esc(filtro) + ' no tiene pendientes libres' : 'No hay pendientes libres'} (o aún están cargando).</p>`}</div>`, (h) => {
+      h.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => { E.filtroAspecto = b.dataset.f; guardar(); hojaPunto(n, b.dataset.f); });
       const r = h.querySelector('#ep-ruta'); if (r) r.onclick = () => { K.cerrarHoja(); alternarRuta(n); };
-      h.querySelector('#ep-nueva').onclick = () => hojaNueva(n);
+      h.querySelector('#ep-nueva').onclick = () => hojaNueva(n, filtro);
       h.querySelector('#ep-pausa').onclick = () => { E.puntos[n] = { tipo: 'pausa' }; sumarARuta(n); K.cerrarHoja(); };
       const q = h.querySelector('#ep-quitar'); if (q) q.onclick = () => { delete E.puntos[n]; E.ruta = E.ruta.filter((x) => x !== n); guardar(); pintarLado(); K.cerrarHoja(); };
       h.querySelectorAll('[data-u]').forEach((b) => b.onclick = () => { asignarKP(n, u[+b.dataset.u]); K.cerrarHoja(); });
@@ -240,10 +256,11 @@
   }
   function itemUni(t, i) {
     return `<button class="enea-item" data-u="${i}" style="--c:${K.colorDe(t.aspecto)}">
-      <i class="pri-${esc(t.priority || 'C')}">${esc(t.priority || 'C')}</i><b>${esc(t.name)}</b><span>${esc(t.aspecto)} · ${t.time || 25} min · ${t.xp || 0} Pv</span></button>`;
+      <i class="pri-${esc(t.priority || 'C')}">${esc(t.priority || 'C')}</i><b>${t.avance_pct ? '◐ ' : ''}${esc(t.name)}</b><span>${esc(t.aspecto)} · ${t.time || 25} min · ${t.xp || 0} Pv${t.avance_pct ? ' · lleva ' + t.avance_pct + '%' : ''}${t.falta ? ' · falta: ' + esc(t.falta) : ''}</span></button>`;
   }
   function asignarKP(n, t) {
-    E.puntos[n] = { tipo: 'kp', aspecto: t.aspecto, id: t.id, nombre: t.name, xp: t.xp || 0, min: t.time || 25, prioridad: t.priority || 'C' };
+    E.puntos[n] = { tipo: 'kp', aspecto: t.aspecto, id: t.id, nombre: t.name, xp: t.xp || 0, min: t.time || 25, prioridad: t.priority || 'C',
+      avance_pct: +t.avance_pct || 0, pv_avance: +t.pv_avance || 0, falta: t.falta || '' };   // trae lo avanzado en KP
     sumarARuta(n);
   }
   function sumarARuta(n) { if (!E.ruta.includes(n)) E.ruta.push(n); guardar(); pintarLado(); }
@@ -251,10 +268,10 @@
     const lista = [K.yo].concat(K.otros());
     return `<select id="${id}">${lista.map((a) => `<option ${a === elegido ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>`;
   }
-  function hojaNueva(n) {
+  function hojaNueva(n, aspecto) {
     K.abrirHoja(`<h2>Tarea nueva · punto ${n}</h2>
       <label>Tarea<input id="en-nom" maxlength="120" required placeholder="ej: Paciente J.P. · control"></label>
-      <label>Aspecto${selectorAspecto('en-asp', E.ultimoAspecto || K.yo)}</label>
+      <label>Aspecto${selectorAspecto('en-asp', aspecto || E.ultimoAspecto || K.yo)}</label>
       <div class="dos"><label>Minutos<input id="en-min" type="number" min="1" max="600" value="${E.ultimoMin || 30}"></label>
         <label>Pv<input id="en-pv" type="number" min="0" max="100000" value="${E.ultimoPv || 20}"></label></div>
       <label>Prioridad<div class="opciones" id="en-pri"><button data-p="A">A</button><button data-p="B" class="activa">B</button><button data-p="C">C</button></div></label>
@@ -410,7 +427,7 @@
   function iniciarQuest() {
     if (K.timer) { K.avisar('Cierra primero el timer de KP: la quest lleva su propio reloj', 4200); return; }
     if (!E.ruta.length) return;
-    E.mision = { ruta: E.ruta.slice(), idx: 0, hechos: [], omitidos: [], segunda: false, inicio: Date.now(), pvTareas: {}, pausada: false };
+    E.mision = { ruta: E.ruta.slice(), idx: 0, hechos: [], omitidos: [], medias: [], ronda: 1, segunda: false, inicio: Date.now(), pvTareas: {}, pausada: false };
     cargarPaso(0);
     K.campanas();
     abrirFlotanteQuest(true);
@@ -423,6 +440,7 @@
     if ((n === 3 || n === 6) && p && p.tipo !== 'pausa') { m.pausada = true; m.choque = true; }   // choque consciente (Cuarta Vía)
     guardar(); pintarLado(); reloj();
     if (m.choque) setTimeout(choque, 350);
+    else if (p && p.falta) K.avisar('◐ Vuelves a «' + p.nombre + '» · falta: ' + p.falta, 5000);
   }
   function choque() {
     const m = E.mision; if (!m || !m.choque) return;
@@ -467,8 +485,10 @@
     K.abrirHoja(`<h2>Tiempo · punto ${n}</h2><p>${esc(nombreDe(n))}</p><p class="sub">¿Lo cumpliste?</p>
       <div class="botones enea-col"><button id="ef-si" class="primario">Sí, cumplido</button>
         <div class="opciones"><button data-m="5">+5 min</button><button data-m="10">+10 min</button><button data-m="15">+15 min</button></div>
+        ${E.puntos[n] && E.puntos[n].tipo !== 'pausa' ? '<button id="ef-avance">◐ Registrar avance (vuelve al final)</button>' : ''}
         <button id="ef-omitir">Omitir por ahora (segunda ronda)</button></div>`, (h) => {
       h.querySelector('#ef-si').onclick = () => { K.cerrarHoja(); cumplir(); };
+      const av = h.querySelector('#ef-avance'); if (av) av.onclick = () => hojaAvance();
       h.querySelector('#ef-omitir').onclick = () => { K.cerrarHoja(); omitir(); };
       h.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => {
         K.cerrarHoja(); const mm = E.mision; mm.resta = +b.dataset.m * 60; mm.total = Math.max(mm.total, mm.resta); mm.sono = false; mm.pausada = true; reanudar();
@@ -480,11 +500,12 @@
     const m = E.mision; if (!m || m.terminada) return;
     const n = m.ruta[m.idx], p = E.puntos[n];
     m.hechos.push(n);
+    m.medias = (m.medias || []).filter((x) => x !== n);
     if (p && p.tipo !== 'pausa') {
-      const xp = p.xp || 0;
+      const xp = Math.max(0, (p.xp || 0) - (p.pv_avance || 0));   // lo ya pagado por avances se descuenta
       m.pvTareas[p.aspecto] = (m.pvTareas[p.aspecto] || 0) + xp;
       cerrarEnKP(p, xp, n);                       // sin esperar: el flujo sigue fluido (Firestore encola si no hay señal)
-      K.avisar(`◆ +${xp} Pv · ${p.aspecto}`);
+      K.avisar(`◆ +${xp} Pv · ${p.aspecto}${p.pv_avance ? ' (ya tenía ' + p.pv_avance + ' por avances)' : ''}`);
     }
     K.campanas();
     avanzar();
@@ -497,13 +518,70 @@
   async function avanzar() {
     const m = E.mision;
     if (m.idx < m.ruta.length - 1) { cargarPaso(m.idx + 1); return; }
+    const vuelta = (m.medias || []).slice(); let extra = [];
     if (m.omitidos.length && !m.segunda) {
-      const v = await K.opcionesHoja('Segunda ronda', `Omitiste ${m.omitidos.length} paso${m.omitidos.length > 1 ? 's' : ''}. ¿Retomarlo${m.omitidos.length > 1 ? 's' : ''} ahora?`,
-        [{ t: 'Sí, segunda ronda', v: 1, pri: 1 }, { t: 'No, cerrar la quest', v: 0 }]);
-      if (v) { m.segunda = true; m.ruta = m.omitidos.slice(); m.omitidos = []; cargarPaso(0); return; }
+      const v = await K.opcionesHoja('Segunda ronda', `Omitiste ${m.omitidos.length} paso${m.omitidos.length > 1 ? 's' : ''}. ¿Retomarlo${m.omitidos.length > 1 ? 's' : ''} ahora?` +
+        (vuelta.length ? ` (Lo que quedó a medias vuelve igual: ${vuelta.length}.)` : ''),
+        [{ t: 'Sí, segunda ronda', v: 1, pri: 1 }, { t: vuelta.length ? 'No, solo lo que quedó a medias' : 'No, cerrar la quest', v: 0 }]);
+      if (v) { m.segunda = true; extra = m.omitidos.slice(); m.omitidos = []; }
+    }
+    if (vuelta.length || extra.length) {
+      m.medias = []; m.ronda = (m.ronda || 1) + 1;
+      m.ruta = vuelta.concat(extra);
+      if (vuelta.length) K.avisar('◐ Vuelves a lo que quedó a medias', 3500);
+      cargarPaso(0); return;
     }
     terminar(true);
   }
+  // ◐ Registrar avance: la tarea queda a medias, se paga la mitad del avance nuevo y vuelve al final
+  function hojaAvance() {
+    const m = E.mision; if (!m || m.terminada) return;
+    const n = m.ruta[m.idx], p = E.puntos[n];
+    if (!p || p.tipo === 'pausa') return;
+    if (!m.pausada) pausar();
+    const previo = p.avance_pct || 0, opciones = [25, 50, 75].filter((x) => x > previo);
+    if (!opciones.length) { K.avisar('Ya lleva 75%: solo queda cumplirla u omitirla'); return; }
+    K.abrirHoja(`<h2>◐ Registrar avance · punto ${n}</h2><p>${esc(p.nombre)}</p>
+      <label>Avancé<input id="ea-hecho" maxlength="200" placeholder="ej: recopilé la información del informe"></label>
+      <label>Falta <small class="sub">(lo verás primero al volver)</small><input id="ea-falta" maxlength="200" value="${esc(p.falta || '')}" placeholder="ej: n° de licencia, pedírselo a la paciente"></label>
+      <label>¿Cuánto llevas?${previo ? ` <small class="sub">(antes: ${previo}%)</small>` : ''}<div class="opciones" id="ea-pct">${opciones.map((x, i) => `<button data-p="${x}" class="${i === 0 ? 'activa' : ''}">${x}%</button>`).join('')}</div></label>
+      <p class="sub">Ganas ahora la mitad del avance nuevo; al cumplirla recibes lo que falta para el total. No cuenta como aplazamiento.</p>
+      <div class="botones"><button id="ea-ok" class="primario">Guardar y pasar a la siguiente</button><button id="ea-no">Seguir con esta</button></div>`, (h) => {
+      let pct = opciones[0];
+      h.querySelectorAll('#ea-pct button').forEach((b) => b.onclick = (e) => { e.preventDefault(); pct = +b.dataset.p; h.querySelectorAll('#ea-pct button').forEach((x) => x.classList.toggle('activa', x === b)); });
+      h.querySelector('#ea-no').onclick = () => { K.cerrarHoja(); if (restaAhora() <= 0) { const mm = E.mision; mm.resta = 5 * 60; mm.total = Math.max(mm.total, mm.resta); mm.sono = false; } reanudar(); };
+      h.querySelector('#ea-ok').onclick = () => {
+        guardarAvance(n, pct, h.querySelector('#ea-hecho').value.trim(), h.querySelector('#ea-falta').value.trim());
+        K.cerrarHoja();
+      };
+      setTimeout(() => h.querySelector('#ea-hecho').focus(), 60);
+    });
+  }
+  function guardarAvance(n, pct, hecho, falta) {
+    const m = E.mision, p = E.puntos[n];
+    const previo = p.avance_pct || 0, nuevo = Math.max(previo, pct);
+    const pv = Math.round((p.xp || 0) * (nuevo - previo) / 100 * 0.5);
+    const minutos = Math.round(((m.total || 0) - restaAhora()) / 6) / 10;
+    const reg = { fecha: new Date().toISOString().slice(0, 19), pct: nuevo, hecho, falta, pv, minutos, origen: 'eneagramator' };
+    p.avance_pct = nuevo; p.pv_avance = (p.pv_avance || 0) + pv; p.falta = falta;
+    if (pv) m.pvTareas[p.aspecto] = (m.pvTareas[p.aspecto] || 0) + pv;
+    if (!m.medias) m.medias = [];
+    if (!m.medias.includes(n)) m.medias.push(n);
+    m.avances = (m.avances || []).concat([{ punto: n, nombre: p.nombre, aspecto: p.aspecto, pct: nuevo, falta }]);
+    avanceEnKP(p, reg, pv);
+    K.tic(); K.avisar(`◐ ${nuevo}% · +${pv} Pv · vuelve al final${falta ? ' · falta: ' + falta : ''}`, 4500);
+    avanzar();
+  }
+  async function avanceEnKP(p, reg, pv) {
+    const db = K.db, FV = K.FV, asp = p.aspecto; if (!db || !asp) return;
+    try {
+      const refA = db.collection('aspectos').doc(asp);
+      if (p.tipo === 'kp') await refA.collection('tareas').doc(p.id).update({
+        avance_pct: p.avance_pct, pv_avance: p.pv_avance, falta: p.falta, avances: FV.arrayUnion(reg), _mod: Date.now() });
+      if (pv > 0) await refA.set({ pv: FV.increment(pv), pv_canjeables: FV.increment(pv), _mod: Date.now() }, { merge: true });
+    } catch (e) { K.avisar('No se pudo guardar el avance de «' + p.nombre + '» en KP: ' + (e.code || e.message), 6000); }
+  }
+
   // Cierra la tarea en KP como si se hubiera cerrado desde kpweb (pulso incluido para los universos)
   async function cerrarEnKP(p, xp, n) {
     const db = K.db, FV = K.FV, yo = K.yo, ahora = Date.now(), asp = p.aspecto;
@@ -539,7 +617,7 @@
     const pvT = Object.values(m.pvTareas).reduce((a, b) => a + b, 0);
     const dur = Math.round((Date.now() - m.inicio) / 1000);
     const detalle = m.hechos.map((n) => E.puntos[n]).filter((p) => p && p.tipo !== 'pausa').map((p) => ({ aspecto: p.aspecto, nombre: p.nombre, xp: p.xp || 0, libre: p.tipo === 'libre' }));
-    const omitidos = m.omitidos.map((n) => nombreDe(n));
+    const omitidos = m.omitidos.concat((m.medias || []).filter((n) => !m.hechos.includes(n))).map((n) => nombreDe(n) + (E.puntos[n] && E.puntos[n].avance_pct ? ' (◐ ' + E.puntos[n].avance_pct + '%)' : ''));
     const reg = { id: Date.now(), fecha: K.fechaBit(), objetivo: E.objetivo || 'Quest libre', estado: completa ? 'Completada' : 'Terminada a mano',
       duracion: dur, pvTareas: pvT, premio: E.premio.desc || '', premioPv: premioTotal, porCabeza, participantes, detalle, omitidos, por: K.yo };
     logs.unshift(reg); guardarLog();
@@ -576,27 +654,31 @@
     const m = E.mision, n = m.ruta[m.idx], p = E.puntos[n] || {};
     const r = restaAhora();
     return `<section class="bloque enea-mision" style="--c:${colorPaso(p)}">
-      <div class="em-cab"><span>${m.segunda ? 'Segunda ronda · ' : ''}Paso ${m.idx + 1} de ${m.ruta.length} · punto ${n}</span><span>quedan <b id="em-total">${mmss(restanteQuest())}</b></span></div>
+      <div class="em-cab"><span>${(m.ronda || 1) > 1 ? 'Vuelta ' + m.ronda + ' · ' : ''}Paso ${m.idx + 1} de ${m.ruta.length} · punto ${n}</span><span>quedan <b id="em-total">${mmss(restanteQuest())}</b></span></div>
       <div class="em-asp">${p.tipo === 'pausa' ? 'pausa' : esc(p.aspecto || '')}${p.tipo === 'libre' ? ' · libre' : ''}</div>
       <div class="em-nom">${esc(nombreDe(n))}</div>
+      ${p.avance_pct || p.falta ? `<div class="em-falta">◐ lleva ${p.avance_pct || 0}%${p.falta ? ' · falta: ' + esc(p.falta) : ''}</div>` : ''}
       <div class="em-reloj ${r <= 0 ? 'fin' : ''}" id="em-reloj">${mmss(Math.ceil(r))}</div>
       <div class="em-barra"><i id="em-barra" style="width:${m.total ? 100 * r / m.total : 0}%"></i></div>
       <div class="em-bot">
         <button id="em-pausa">${m.pausada ? '▶ Seguir' : 'Ⅱ Pausa'}</button>
         <button id="em-omitir">Omitir</button>
+        <button id="em-avance" ${p.tipo === 'pausa' ? 'disabled' : ''} title="Avancé una parte: guardar lo hecho y lo que falta, y volver al final">◐ Avance</button>
         <button id="em-cumplir" class="primario">✓ Cumplido</button>
       </div>
       <div class="em-pie">
         <button id="em-flot" class="enlace">Ventana flotante</button>
         <button id="em-fin" class="enlace">Terminar la quest</button>
       </div>
-      <ol class="em-lista">${m.ruta.map((x, i) => `<li class="${m.hechos.includes(x) ? 'hecho' : m.omitidos.includes(x) ? 'omit' : i === m.idx ? 'ahora' : ''}"><b>${x}</b> ${esc(nombreDe(x))}<span>${minutosDe(x)} min</span></li>`).join('')}</ol>
+      <ol class="em-lista">${m.ruta.map((x, i) => `<li class="${m.hechos.includes(x) ? 'hecho' : m.omitidos.includes(x) ? 'omit' : i === m.idx ? 'ahora' : (m.medias || []).includes(x) ? 'medias' : ''}"><b>${x}</b> ${(E.puntos[x] || {}).avance_pct ? '◐ ' : ''}${esc(nombreDe(x))}<span>${minutosDe(x)} min</span></li>`).join('')}</ol>
+      ${(m.medias || []).length ? `<p class="em-medias">◐ Vuelven al final: ${m.medias.map((x) => esc(nombreDe(x))).join(', ')}</p>` : ''}
       ${E.premio.desc ? `<p class="em-premio">◆ Al cerrar: ${esc(E.premio.desc)}</p>` : ''}
     </section>`;
   }
   function conectarMision() {
     $('#em-pausa').onclick = () => { E.mision.pausada ? reanudar() : pausar(); };
     $('#em-omitir').onclick = omitir;
+    $('#em-avance').onclick = hojaAvance;
     $('#em-cumplir').onclick = cumplir;
     $('#em-flot').onclick = () => abrirFlotanteQuest(false);
     $('#em-fin').onclick = async () => {
