@@ -9,6 +9,16 @@ service cloud.firestore {
     function yo() { return request.auth.token.aspecto; }
     function soloCambia(campos) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos); }
 
+    // ── ◈ Primera Sinapsis: cada cuenta de Google ve y escribe solo su propia ficha ──
+    match /cuentas/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.resource.data.keys().hasOnly(['correo', 'nombre', 'visto'])
+        && request.resource.data.correo == request.auth.token.email
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 80;
+    }
+
     match /aspectos/{nombre} {
       allow read: if dentro();
       allow create, update: if dentro() && yo() == nombre;

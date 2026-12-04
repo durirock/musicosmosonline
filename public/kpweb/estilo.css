@@ -488,3 +488,19 @@ button.herr { text-align: left; font: inherit; min-height: 0; }
 .adjunto button { margin-left: auto; }
 .escribir .icono { flex: 0 0 auto; font-size: 18px; padding: 0 12px; }
 .foto-grande { display: block; max-width: 100%; max-height: 75vh; margin: 0 auto 10px; border-radius: 10px; cursor: zoom-out; }
+
+/* ── ◈ Primera Sinapsis (entrar con Google) ── */
+.sinapsis { margin-top: 22px; display: grid; gap: 6px; }
+.sinapsis-nombre { margin: 0; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--tenue); }
+.entrada .sinapsis button { margin-top: 0; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.sinapsis-destello { position: fixed; inset: 0; z-index: 999; display: grid; place-items: center; pointer-events: none; animation: sin-fin 1.9s forwards; }
+.sinapsis-destello svg { width: min(90vw, 520px); overflow: visible; fill: none; stroke: var(--acento, #5eead4); stroke-width: 1.4; stroke-linecap: round; }
+.sinapsis-destello .hifa { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sin-crece .8s ease-in forwards; }
+.sinapsis-destello .chispa, .sinapsis-destello .onda { opacity: 0; transform-origin: 100px 40px; }
+.sinapsis-destello .chispa { fill: var(--acento, #5eead4); animation: sin-chispa .8s .8s ease-out forwards; }
+.sinapsis-destello .onda { animation: sin-onda 1s .8s ease-out forwards; }
+@keyframes sin-crece { to { stroke-dashoffset: 0; } }
+@keyframes sin-chispa { 0% { opacity: 1; transform: scale(.4); } 40% { opacity: 1; transform: scale(2.4); } 100% { opacity: 0; transform: scale(1); } }
+@keyframes sin-onda { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(14); } }
+@keyframes sin-fin { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sinapsis-destello { display: none; } }
