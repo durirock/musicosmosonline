@@ -50,7 +50,7 @@ html, body {
 
 canvas#c { position: fixed; inset: 0; z-index: 1; touch-action: none; }
 
-/* Capa CSS3D para los paneles interactivos flotando en el cenit y nadir */
+/* Capa CSS3D para los paneles flotantes: Organismo en el cenit, Durakinesis en el horizonte */
 #css3d-layer {
   position: fixed;
   inset: 0;
@@ -79,6 +79,33 @@ canvas#c { position: fixed; inset: 0; z-index: 1; touch-action: none; }
   color: rgba(255, 255, 255, .7); font-family: 'Space Mono', monospace; text-align: center; }
 .swf-previa b { font-size: 64px; color: #7ff6ff; text-shadow: 0 0 30px #00f0ff; font-weight: 400; }
 .swf-previa span { font-size: 26px; letter-spacing: .12em; } .swf-previa small { opacity: .55; }
+
+/* ── PANEL DEL CENIT: ORGANISMO DEL SER ── */
+.space-org-panel { width: 900px; height: 600px; pointer-events: none; display: flex; flex-direction: column; border-radius: 22px; overflow: hidden;
+  background: radial-gradient(circle at top, rgba(18, 36, 26, .86), rgba(6, 14, 10, .93)); border: 1.5px solid rgba(232, 178, 61, .55);
+  box-shadow: 0 0 80px rgba(232, 178, 61, .22), inset 0 0 26px rgba(232, 178, 61, .08); color: #e5eee1; backface-visibility: visible; }
+.space-org-panel .org-bar { display: flex; align-items: center; gap: 14px; padding: 16px 22px 10px; }
+.space-org-panel .org-bar b { font-family: 'Italiana', serif; font-weight: 400; font-size: 30px; letter-spacing: .14em; text-transform: uppercase; }
+.space-org-panel .org-dot { width: 12px; height: 12px; border-radius: 50%; background: #e8b23d; box-shadow: 0 0 14px #e8b23d; }
+.space-org-panel .org-idx { margin-left: auto; color: #e8b23d; font-size: 34px; font-family: 'Space Mono', monospace; }
+.space-org-panel .org-duo { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 16px; }
+.space-org-panel .org-t { position: relative; border-radius: 16px; background: rgba(0, 0, 0, .28); }
+.space-org-panel .org-t canvas { position: absolute; inset: 0; width: 100%; height: 100%; color: #e5eee1; }
+.space-org-panel .org-pie { padding: 12px 22px 16px; font-size: 16px; letter-spacing: .05em; color: rgba(229, 238, 225, .78); font-family: 'Space Mono', monospace; }
+
+/* ── HIPERVELOCIDAD (aparece con Killer Pendiente conectado, junto al modo universo) ── */
+#hyper-box { position: fixed; bottom: 140px; right: 20px; z-index: 100; display: none; flex-direction: column; align-items: flex-end; gap: 6px; }
+#btn-hyper { padding: 12px 20px; background: rgba(255,255,255,0.02); border: 1px solid rgba(95,243,230,0.35); border-radius: 30px; color: rgba(191,240,255,0.85);
+  font-family: 'Space Mono', monospace; font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase; cursor: pointer;
+  backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); transition: all .3s ease; }
+#btn-hyper.active { border-color: #5ff3e6; color: #5ff3e6; background: rgba(95,243,230,0.08); box-shadow: 0 0 25px rgba(95,243,230,0.3); }
+#hyper-bar { width: 150px; height: 6px; border-radius: 4px; background: rgba(255,255,255,0.1); overflow: hidden; }
+#hyper-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #2fd6c8, #8ff7ee); transition: width .3s; }
+#hyper-note { font-size: .5rem; letter-spacing: .12em; color: rgba(191,240,255,.6); font-family: 'Space Mono', monospace; min-height: 1em; text-align: right; }
+#hyper-box.low #hyper-fill { background: #ff5a5a; }
+#hyper-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 9500; max-width: min(560px, 90vw); padding: 10px 16px; border-radius: 14px;
+  background: rgba(4, 10, 20, .82); border: 1px solid rgba(95,243,230,.35); color: #dff; font: 12px/1.5 'Space Mono', monospace; opacity: 0; transition: opacity .4s; pointer-events: none; text-align: center; }
+body.touch #hyper-box { bottom: auto; top: 165px; }
 
 /* ── PANEL FLOTANTE EN EL ESPACIO PROFUNDO (DURAKINESIS SWF) ── */
 .space-swf-panel {
@@ -636,7 +663,7 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
     <div class="swf-plano-barra">
       <div><b id="swf-plano-titulo">Durakinesis</b><small id="swf-plano-sub"></small></div>
       <div class="swf-plano-acciones">
-        <button id="swf-plano-viaje" class="swf-mini-btn">⬇ Entrar a Durakinesis</button>
+        <button id="swf-plano-viaje" class="swf-mini-btn">➜ Entrar a Durakinesis</button>
         <button class="swf-mini-btn" onclick="window.pickLocalSwf(window._DEEP_SWF_CONFIGS.find(c=>document.getElementById('swf-plano-titulo').textContent===c.name).id)">◫ .swf</button>
         <button class="swf-mini-btn" onclick="window.returnToCenter()">↩ Sol</button>
         <button class="swf-mini-btn" onclick="window.cerrarSwfPlano()" aria-label="Cerrar">✕</button>
@@ -773,6 +800,8 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
   <div class="key-h"><span class="key-b">dblclick</span> salto cuántico</div>
 </div>
 <button id="btn-universe-mode" onclick="toggleUniverseMode()">MODO: CÁMARA LIBRE</button>
+<div id="hyper-box"><button id="btn-hyper" title="Hipervelocidad: gasta la misma energía que Musicosmos">⚡ HIPERVELOCIDAD</button><div id="hyper-bar"><div id="hyper-fill"></div></div><div id="hyper-note"></div></div>
+<div id="hyper-toast"></div>
 
 <div id="cegg-micro" onclick="document.getElementById('cegg-file').click()" title="Cargar psique .cegg">🥚</div>
 <input type="file" id="cegg-file" accept=".cegg" onchange="loadCeggFile(this)">
@@ -785,6 +814,7 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
 <!-- ── PORTAL ── el Sol es el mapa: velos al entrar a cada mundo, sin astrolabio propio -->
 <script src="portal.js" data-mundo="sol" data-astrolabio="no"></script>
 <script src="kp-nube.js"></script>
+<script src="organismo/arbol.js"></script>
 <script type="importmap">
 {
   "imports": {
@@ -852,6 +882,7 @@ window._muGroup = muGroup;
 window._moveUniverseMode = false;
 
 const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 6000);
+window._cam = camera;   // la usa hipervelocidad.js
 // Encuadre de la primera visión, según la pantalla:
 //  · PC / horizontal: ángulo bajo y cinematográfico (órbitas como elipses con profundidad), el sistema llena el ancho
 //  · celular / vertical: más cenital, así las órbitas se separan en lo alto de la pantalla y no se montan
@@ -1241,38 +1272,40 @@ const PLANETS = [
 ];
 window._PLANETS = PLANETS;   // para el mapa 2D
 
-/* ════ CENIT Y NADIR: PANELES INTERACTIVOS SWF (DURAKINESIS) ════
-   - ARRIBA (Cenit, y = +430): intro.swf — oculto en la vista inicial, solo visible al mirar/volar arriba.
-   - ABAJO  (Nadir, y = -265): index800x600.swf — oculto en la vista inicial, solo visible al mirar/volar abajo
-     o al descender con animación desde el portal de Intro. */
+/* ════ HORIZONTE: PANELES INTERACTIVOS SWF (DURAKINESIS) ════
+   Se ven desde la entrada, a lo lejos, más allá de las órbitas: indican que el universo se puede recorrer.
+   - Primero (más cerca): intro.swf, el umbral.
+   - Detrás y más grande: index800x600.swf, la web de Durakinesis.
+   Con Killer Pendiente conectado se vuela libre hasta ellos (⚡ hipervelocidad gasta la energía de Musicosmos).
+   El cenit quedó para el Organismo del Ser. */
 const DEEP_SWF_PANELS = [
   {
     id: 'durakinesis_intro',
     name: 'Durakinesis · Intro',
-    subtitle: 'Cenit Cósmico · Portal SWF',
+    subtitle: 'Horizonte · primer umbral',
     swfCandidates: ['intro.swf', 'INTRO.SWF', 'Intro.swf'],
     swf: 'intro.swf',
     col: 0x00f0ff,
     accentClass: '',
     isIntro: true,
-    pos: new THREE.Vector3(0, 430, 0),
-    rotY: 0,
-    rotX: 1.32,   // Inclinado mirando hacia abajo (hacia el Sol)
-    scale: 0.095
+    pos: new THREE.Vector3(-380, -280, -1400),
+    rotY: 0.22,   // girado hacia el Sol
+    rotX: -0.25,  // inclinado hacia arriba: la cámara llega desde lo alto
+    scale: 0.22
   },
   {
     id: 'durakinesis_web',
     name: 'Web Durakinesis',
-    subtitle: 'Nadir Cósmico · Reliquia Interactiva',
+    subtitle: 'Horizonte lejano · Reliquia Interactiva',
     swfCandidates: ['index800x600.swf', 'INDEX800X600.SWF'],
     swf: 'index800x600.swf',
     col: 0xff2d95,
     accentClass: 'accent-fuchsia',
     isIntro: false,
-    pos: new THREE.Vector3(0, -430, 0),
-    rotY: 0,
-    rotX: -1.32,  // Inclinado mirando hacia arriba (hacia el Sol)
-    scale: 0.095
+    pos: new THREE.Vector3(260, -560, -2600),
+    rotY: -0.09,
+    rotX: -0.24,
+    scale: 0.5
   }
 ];
 
@@ -1285,8 +1318,8 @@ DEEP_SWF_PANELS.forEach((cfg, idx) => {
   el.id = `space-panel-${cfg.id}`;
 
   const extraBtn = cfg.isIntro
-    ? `<button class="swf-mini-btn dive-btn" onclick="window.diveToDurakinesisWeb()">⬇ Entrar a Durakinesis</button>`
-    : `<button class="swf-mini-btn" onclick="window.ascendToDurakinesisIntro()">⬆ Intro</button>`;
+    ? `<button class="swf-mini-btn dive-btn" onclick="window.diveToDurakinesisWeb()">➜ Entrar a Durakinesis</button>`
+    : `<button class="swf-mini-btn" onclick="window.ascendToDurakinesisIntro()">⬅ Intro</button>`;
 
   el.innerHTML = `
     <div class="swf-space-bar">
@@ -1408,6 +1441,53 @@ DEEP_SWF_PANELS.forEach((cfg, idx) => {
     worldH
   });
 });
+
+/* ════ CENIT: ORGANISMO DEL SER ════
+   Panel flotando sobre el universo con el árbol ideal y el árbol de hoy, uno al lado del otro.
+   Lo alimenta la app organismo/ (misma dirección → mismo localStorage 'organismo.reporte'). Un toque lo abre. */
+const ORG_CFG = { pos: new THREE.Vector3(0, 430, 0), rotX: 1.32, scale: 0.13, col: 0xe8b23d };
+{
+  const el = document.createElement('div');
+  el.className = 'space-org-panel';
+  el.innerHTML = `<div class="org-bar"><span class="org-dot"></span><b>Organismo del Ser</b><span class="org-idx" id="org-idx"></span></div>
+    <div class="org-duo"><div class="org-t"><canvas id="org-cv-ideal"></canvas></div><div class="org-t"><canvas id="org-cv-hoy"></canvas></div></div>
+    <div class="org-pie" id="org-pie">Responde el cuestionario del Organismo para ver tu árbol · toca para abrir</div>`;
+  const cssObj = new CSS3DObject(el);
+  cssObj.position.copy(ORG_CFG.pos); cssObj.rotation.set(ORG_CFG.rotX, 0, 0); cssObj.scale.setScalar(ORG_CFG.scale);
+  cssScene.add(cssObj);
+  const anchor = new THREE.Group();
+  anchor.position.copy(ORG_CFG.pos); anchor.rotation.set(ORG_CFG.rotX, 0, 0);
+  deepSwfGroup.add(anchor);
+  const W = 900 * ORG_CFG.scale, H = 600 * ORG_CFG.scale;
+  anchor.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(W + 3.2, H + 3.2)),
+    new THREE.LineBasicMaterial({ color: ORG_CFG.col, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending })));
+  const ring = new THREE.Mesh(new THREE.RingGeometry(W * 0.62, W * 0.64, 72),
+    new THREE.MeshBasicMaterial({ color: ORG_CFG.col, transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  ring.position.z = -1.2; ring.raycast = () => {}; anchor.add(ring);
+  const hit = new THREE.Mesh(new THREE.PlaneGeometry(W + 6, H + 6),
+    new THREE.MeshBasicMaterial({ color: ORG_CFG.col, transparent: true, opacity: 0.04, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+  hit.position.z = -0.35; hit.userData = { type: 'organismo', name: 'Organismo del Ser' }; anchor.add(hit);
+  window._orgHit = hit;
+}
+window._orgDibujar = function () {
+  const A = window.OrganismoArbol; if (!A) return;
+  let r = null; try { r = JSON.parse(localStorage.getItem('organismo.reporte') || 'null'); } catch (_) {}
+  const o = r && (r.organismo || r);
+  const pie = document.getElementById('org-pie'), idx = document.getElementById('org-idx');
+  if (!o || !o.actual || !o.ideal) { if (pie) pie.textContent = 'Responde el cuestionario del Organismo para ver tu árbol · toca para abrir'; return; }
+  A.draw(document.getElementById('org-cv-ideal'), o.ideal, { titulo: 'Tu forma ideal', etiquetas: true, edad: 1, energia: .8 });
+  A.draw(document.getElementById('org-cv-hoy'), o.actual, { titulo: 'Hoy', etiquetas: true, edad: o.edad == null ? 1 : o.edad });
+  if (idx) idx.textContent = o.indice != null ? o.indice : '';
+  const cr = { buho: 'búho', colibri: 'colibrí', alondra: 'alondra' }[o.cronotipo] || '';
+  if (pie) pie.textContent = `${o.arquetipo || ''}${cr ? ' · ' + cr : ''} · raíces ${o.raices ?? '–'} · copa ${o.copa ?? '–'} · ${o.fecha || ''} · toca para abrir`;
+};
+window.abrirOrganismo = function () {
+  const u = new URL('organismo/index.html', location.href); u.hash = 'arbol';
+  if (window.Portal && Portal.irUrl) Portal.irUrl(u.href, { color: '#e8b23d' }); else location.href = u.href;
+};
+addEventListener('storage', e => { if (e.key === 'organismo.reporte') window._orgDibujar(); });
+setTimeout(() => window._orgDibujar(), 300);
+setInterval(() => { if (!document.hidden) window._orgDibujar(); }, 60000);
 
 /* ════ v5 · CADA PLANETA CON IDENTIDAD PROPIA ════ */
 const PLANET_STYLE = { musicosmos: 0, kalpa: 1, archhtml: 2, pfunk: 3, wildmedicine: 4, kp: 5, bitacora: 6, botica: 7, pikitipu: 8, kairos: 9, pulmonverde: 10 };
@@ -1966,16 +2046,15 @@ window.addEventListener('click', e => {
     return;
   }
 
+  const orgHit = window._orgHit ? ray.intersectObject(window._orgHit, false)[0] : null;
+  if (orgHit && (!hits.length || orgHit.distance < hits[0].distance)) { window.abrirOrganismo(); return; }
+
   if (hits.length) {
     const obj = hits[0].object;
     if (obj.userData.type === 'satelite') { irAKpweb(); return; }        // un toque basta
     if (obj.userData.type === 'swf_panel') {
       // Sin teletransporte desde el centro: solo encuadra si el usuario navegó cerca
-      const wp = new THREE.Vector3();
-      obj.getWorldPosition(wp);
-      if (camera.position.distanceTo(wp) < 210) {
-        dockSwfPanel(obj.userData.id);
-      }
+      if (obj.userData.cerca) dockSwfPanel(obj.userData.id);
       return;
     }
 
@@ -2071,7 +2150,7 @@ function dockSwfPanel(id) {
   _isTransitioning = true;
 }
 
-/* ── ANIMACIÓN DE DESCENSO / ASCENSO ENTRE INTRO (ARRIBA) Y WEB DURAKINESIS (ABAJO) ── */
+/* ── VIAJE ENTRE INTRO (MÁS CERCA) Y WEB DURAKINESIS (MÁS LEJOS), AMBOS EN EL HORIZONTE ── */
 function startVerticalPortalFlight(targetId) {
   const targetEntry = swfSpaceEntries.find(e => e.cfg.id === targetId);
   if (!targetEntry) return;
@@ -2093,12 +2172,11 @@ function startVerticalPortalFlight(targetId) {
 
   const startPos = camera.position.clone();
   const startQuat = camera.quaternion.clone();
-  const goingDown = endPose.camPos.y < startPos.y;
-
-  // Trayectoria curva cinematográfica pasando frente al Sol y atravesando el disco orbital
-  const p1 = new THREE.Vector3(goingDown ? 52 : -52, startPos.y * 0.45, 115);
-  const p2 = new THREE.Vector3(goingDown ? -38 : 38, endPose.camPos.y * 0.45, 110);
-  const curve = new THREE.CatmullRomCurve3([startPos, p1, p2, endPose.camPos]);
+  // Trayectoria curva hacia el horizonte: se eleva un poco a mitad de camino y baja de frente al panel
+  const mid = startPos.clone().lerp(endPose.camPos, 0.5);
+  mid.y += Math.min(160, startPos.distanceTo(endPose.camPos) * 0.08);
+  mid.x += startPos.x === endPose.camPos.x ? 40 : 0;
+  const curve = new THREE.CatmullRomCurve3([startPos, mid, endPose.camPos]);
 
   const veil = document.getElementById('dive-veil');
   if (veil) {
@@ -2109,7 +2187,7 @@ function startVerticalPortalFlight(targetId) {
 
   _diveAnim = {
     t: 0,
-    duration: 2.75,
+    duration: Math.max(2.4, Math.min(4.5, startPos.distanceTo(endPose.camPos) / 420)),
     curve,
     startQuat,
     endPose,
@@ -2131,7 +2209,7 @@ function abrirSwfPlano(entry) {
   v.classList.toggle('fucsia', !cfg.isIntro);
   document.getElementById('swf-plano-titulo').textContent = cfg.name;
   document.getElementById('swf-plano-sub').textContent = cfg.subtitle;
-  document.getElementById('swf-plano-viaje').textContent = cfg.isIntro ? '⬇ Entrar a Durakinesis' : '⬆ Intro';
+  document.getElementById('swf-plano-viaje').textContent = cfg.isIntro ? '➜ Entrar a Durakinesis' : '⬅ Intro';
   document.getElementById('swf-plano-viaje').onclick = cfg.isIntro ? window.diveToDurakinesisWeb : window.ascendToDurakinesisIntro;
   v.classList.add('vis');
   const stage = document.getElementById('swf-plano-stage');
@@ -2268,7 +2346,7 @@ function clearAnchor() { try { sessionStorage.removeItem('cml_anchor'); } catch(
    TECLADO Y CONTROLES
 ════════════════════════════════════ */
 const KEYS = { w:0, a:0, s:0, d:0, q:0, e:0, z:0, x:0, shift:0, space:0 };
-const CAM_SPEED = 24; const CAM_FAST  = 70; const YAW_SPEED = 1.2;
+const CAM_SPEED = 24; const CAM_FAST  = 70; const CAM_HYPER = 420; const YAW_SPEED = 1.2;
 let camYaw = 0; let camPitch = CAM0.pitch; let camRadius = CAM0.radius; let camTarget = new THREE.Vector3(0, CAM0.ty, 0);   // parte lejos: todos los universos a la vista
 let isDrag = false; let wasDragged = false; let dragStart = { x: 0, y: 0 }; let prevMouse = { x: 0, y: 0 };
 
@@ -2286,7 +2364,7 @@ document.addEventListener('keydown', ke => {
     else if (hoveredPlanet && hoveredPlanet.userData.type === 'swf_panel') {
       const wp = new THREE.Vector3();
       hoveredPlanet.getWorldPosition(wp);
-      if (camera.position.distanceTo(wp) < 210) dockSwfPanel(hoveredPlanet.userData.id);
+      if (hoveredPlanet.userData.cerca) dockSwfPanel(hoveredPlanet.userData.id);
     }
     else if (hoveredPlanet) { enterOrbit(hoveredPlanet); }
     else if (muMesh && camera.position.distanceTo(muMesh.position) < 250) { enterOrbit(muMesh); }
@@ -2337,8 +2415,9 @@ window._TA = TA;
 const damp = (k, dt) => 1 - Math.exp(-k * dt);
 
 function updateCamera(dt) {
-  const sp = (KEYS.shift || KEYS.space || TA.boost ? CAM_FAST : CAM_SPEED) * dt;
+  const sp = (window._hyperOn ? CAM_HYPER : (KEYS.shift || KEYS.space || TA.boost ? CAM_FAST : CAM_SPEED)) * dt;
   const aFwd = (KEYS.w - KEYS.s) + TA.fwd, aStr = (KEYS.d - KEYS.a) + TA.strafe, aVer = (KEYS.z - KEYS.x) + TA.vert, aYaw = (KEYS.q - KEYS.e) - TA.yaw;
+  window._camMoving = !_dockedSwfEntry && !_diveAnim && (Math.abs(aFwd) + Math.abs(aStr) + Math.abs(aVer) > 0.05);
   const movingAll = Math.abs(aFwd) + Math.abs(aStr) + Math.abs(aVer) + Math.abs(aYaw) > 0.05;
   if (movingAll && _isOrbiting) exitOrbit();
   if (movingAll && _dockedSwfEntry && !_diveAnim) releaseSwfDock();
@@ -2759,7 +2838,7 @@ function introFrame(dt) {
     muMesh.scale.setScalar(gPulse);
   }
 
-  // ── PANELES FLOTANTES SWF EN CENIT (ARRIBA) Y NADIR (ABAJO) ──
+  // ── PANELES FLOTANTES SWF EN EL HORIZONTE (DURAKINESIS) ──
   camera.getWorldDirection(_camFwd);
   swfSpaceEntries.forEach(entry => {
     const isDocked = (_dockedSwfEntry === entry);
@@ -2777,9 +2856,10 @@ function introFrame(dt) {
     _toPanel.copy(entry.cssObj.position).sub(camera.position);
     const distToPanel = _toPanel.length();
     const inFront = _toPanel.dot(_camFwd) > 2.0;
-    // secreto: solo aparece cuando uno vuela hasta allá (o llega por el portal)
-    const cerca = isDocked || distToPanel < 240 || (_diveAnim && _diveAnim.targetEntry === entry);
-    entry.vis = (entry.vis || 0) + ((cerca ? 1 : 0) - (entry.vis || 0)) * damp(3, dt);
+    // a la vista desde la entrada (faro en el horizonte); se puede tocar y acoplar al acercarse
+    const cerca = isDocked || distToPanel < Math.max(240, entry.worldW * 1.8) || (_diveAnim && _diveAnim.targetEntry === entry);
+    const visto = cerca || distToPanel < 5200;
+    entry.vis = (entry.vis || 0) + ((visto ? 1 : 0) - (entry.vis || 0)) * damp(3, dt);
     entry.anchor.visible = entry.vis > 0.02;
     entry.backPlane.userData.cerca = cerca;
     entry.el.style.opacity = entry.vis.toFixed(3);
@@ -3566,6 +3646,7 @@ try {
 
 function onKpEvent(d) {
   if (!d) return;
+  if ((d.type || d.tipo) === 'ENERGIA' && window._energiaPulso) { window._energiaPulso(d.valor, d.origen); return; }
   if (d.seq) _kpSeq = Math.max(_kpSeq, d.seq);
   const type = d.type || d.tipo;
   if (d.user && (type === 'TASK_COMPLETE' || type === 'TIMER_START' || type === 'TASK_CREATED')) window._aspActivo = d.user;
@@ -3798,6 +3879,7 @@ window.closeCeggInfo = closeCeggInfo;
 function loginGoogle()   { closeCfg(); setDot('Firebase próximamente · carga tu .cegg'); }
 window.loginGoogle = loginGoogle;
 </script>
+<script src="hipervelocidad.js" defer></script>
 <script src="pulso-vivo.js" data-mundo="sol" defer></script>
 </body>
 </html>
