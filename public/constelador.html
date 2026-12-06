@@ -423,10 +423,8 @@ function irAMusicosmos(o) {
   setTimeout(() => {
     if (respondio) return;
     canalIr.removeEventListener('message', oir);
-    const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
-    if (standalone) location.href = url;                       // dentro de la app: navegar en la misma ventana
-    else { const w = window.open(url, '_blank'); if (!w) location.href = url; }
-  }, 450);
+    location.href = url;   // navegar en la misma ventana: window.open fuera de un toque lo bloquea el móvil, y así Chrome puede ofrecer la app instalada
+  }, 350);
 }
 // ── Convertir un púlsar en centro de gravedad: abre Sembrar con «orbitando» y ese centro ──
 function sembrarAlrededor(c) {
@@ -499,12 +497,12 @@ function fichaPulsar(C, p) {
     <div class="acciones">
       <button class="btn" id="eGuardar">guardar cambios</button>
       <button class="btn sec" id="eIr">↗ ir aquí en Musicosmos</button>
-      <button class="btn sec" id="eCentro">◎ hacerlo centro: sembrar audios alrededor${satelites(p.id).length ? ' (' + satelites(p.id).length + ' orbitan)' : ''}</button>
+      <button class="btn sec" id="eHacerCentro">◎ hacerlo centro: sembrar audios alrededor${satelites(p.id).length ? ' (' + satelites(p.id).length + ' orbitan)' : ''}</button>
       <button class="btn peligro" id="eBorrar">borrar</button>
     </div>${nb ? `<p class="tenue">en la nebulosa ◇ ${esc(nb.nombre)}</p>` : ''}`;
   if (a.aqui) R.audio(p.id).then((b) => { if (b && $('eAudio')) { const au = document.createElement('audio'); au.controls = true; au.preload = 'metadata'; au.src = URL.createObjectURL(b); $('eAudio').appendChild(au); } });
   $('eIr').onclick = () => irAMusicosmos(p);
-  $('eCentro').onclick = () => sembrarAlrededor(p);
+  $('eHacerCentro').onclick = () => sembrarAlrededor(p);
   $('eHue').oninput = () => { $('eMuestra').style.background = col($('eHue').value); $('eMuestra').style.color = col($('eHue').value); };
   $('eGuardar').onclick = async () => {
     const o = Object.assign({}, p, { nombre: $('eNombre').value.trim() || p.nombre, mensaje: $('eMensaje').value.trim(), hue: +$('eHue').value, nebulosa: $('eNeb').value || null });
