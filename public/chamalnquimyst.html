@@ -1582,6 +1582,157 @@ function moverSateliteKP(t, dt) {
   s.halo.scale.setScalar(4.2 * Math.sqrt(lejos) * 1.3 * (encima ? 1.45 : 1) * (1 + Math.sin(t * 2.2) * 0.08));
 }
 function irAKpweb() { window.open(KPWEB_URL, '_blank', 'noopener'); }
+
+/* ════ LUNA DE MUSICOSMOS → Constelador ════
+   El Constelador (donde se siembran los audios en el cosmos) orbita a Musicosmos como una luna
+   lejana, de un morado vivo. Al mirarla (puntero encima, un toque en el celular, o dejándola en el
+   centro de la vista) aparece su nombre y, cuando la mirada se deposita, suena música procedural
+   angelical (cuerdas lentas, coro y campanas en lidio, con eco largo). Al cambiar de foco, la música
+   se apaga de a poco. Un toque (en el celular, el segundo) abre el Constelador. */
+const CONSTELADOR_URL = 'constelador.html';
+const LUNA_RADIO_K = 4.2;          // órbita = tamaño del planeta × K (la de KP usa 2.9: ésta queda más lejos)
+let lunaC = null;
+function crearLunaConstelador(pivot, planeta, p) {
+  const VIVO = 0xb04dff, CLARO = 0xe9d0ff;
+  const g = new THREE.Group();
+  const halo2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX_HALO, color: 0x6a1fd8, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+  halo2.scale.setScalar(9); halo2.raycast = () => {};
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX_HALO, color: VIVO, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
+  halo.scale.setScalar(4.6); halo.raycast = () => {};
+  const nucleo = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX_NUCLEO, color: 0xf3e0ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  nucleo.scale.setScalar(1.7); nucleo.raycast = () => {};
+  const cuerpo = new THREE.Mesh(new THREE.IcosahedronGeometry(0.8, 3), new THREE.MeshBasicMaterial({ color: CLARO }));
+  cuerpo.raycast = () => {};
+  const toque = new THREE.Mesh(new THREE.SphereGeometry(3.6, 12, 10), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+  toque.userData = { type: 'satelite', luna: true, id: 'constelador', name: 'Constelador', col: VIVO, sz: 1.2, url: CONSTELADOR_URL };
+  g.add(halo2, halo, nucleo, cuerpo, toque);
+  const orbR = p.sz * LUNA_RADIO_K;
+  const anillo = new THREE.Mesh(new THREE.RingGeometry(orbR - 0.05, orbR + 0.05, 160),
+    new THREE.MeshBasicMaterial({ color: VIVO, transparent: true, opacity: 0.26, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+  anillo.raycast = () => {};
+  pivot.add(g, anillo);
+  lunaC = { g, halo, halo2, toque, planeta, anillo, orbR, ang: 1.7, dwell: 0, mirando: false, nivel: 0 };
+}
+window._lunaEnPantalla = () => {             // (diagnóstico) dónde está la luna y cuánto suena
+  if (!lunaC) return null; const v = new THREE.Vector3(); lunaC.toque.getWorldPosition(v); v.project(camera);
+  return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, nivel: lunaC.nivel, dwell: lunaC.dwell, mirando: lunaC.mirando };
+};
+function moverLuna(t, dt) {
+  if (!lunaC) return;
+  const s = lunaC, pp = s.planeta.position;
+  s.ang += dt * 0.22;                                 // lenta: es una luna lejana, casi un planeta
+  const inc = 0.8;
+  s.g.position.set(pp.x + Math.cos(s.ang) * s.orbR, pp.y + Math.sin(s.ang) * s.orbR * Math.sin(inc), pp.z + Math.sin(s.ang) * s.orbR * Math.cos(inc));
+  s.anillo.position.copy(pp); s.anillo.rotation.set(Math.PI / 2 - inc, 0, 0);
+  const wp = new THREE.Vector3(); s.g.getWorldPosition(wp);
+  const lejos = Math.max(1, camera.position.distanceTo(wp) / 95);
+  s.toque.scale.setScalar(Math.min(lejos, 2.2));
+  // ¿la están mirando? puntero encima, elegida con un toque, o en el centro de la vista
+  const quieto = _isOrbiting || _isTransitioning || _dockedSwfEntry || _diveAnim || document.hidden || document.getElementById('mapa2d')?.classList.contains('vis');
+  let mira = false;
+  if (!quieto) {
+    if (hoveredPlanet === s.toque || ETQ.sel === s.toque) mira = true;
+    else {
+      const v = wp.clone().project(camera);   // el centro de la vista solo cuenta si te acercaste: desde la vista general no suena sola
+      if (v.z > -1 && v.z < 1 && camera.position.distanceTo(wp) < CAM0.radius * 0.55) { const R = Math.min(innerWidth, innerHeight) / 2; mira = Math.hypot(v.x * innerWidth / 2, v.y * innerHeight / 2) / R < 0.22; }
+    }
+  }
+  s.mirando = mira;
+  s.dwell = mira ? s.dwell + dt : Math.max(0, s.dwell - dt * 2);
+  LunaSonido.activar(s.dwell > 0.45, dt);               // la mirada tiene que depositarse un instante
+  s.nivel = LunaSonido.nivel;
+  const resp = 1 + Math.sin(t * 2.0) * 0.08 + s.nivel * 0.9;
+  s.halo.scale.setScalar(4.6 * Math.sqrt(lejos) * 1.3 * resp);
+  s.halo2.scale.setScalar(9 * Math.sqrt(lejos) * (1 + s.nivel * 0.7 + Math.sin(t * 1.1) * 0.05));
+  s.halo2.material.opacity = 0.42 + s.nivel * 0.35;
+}
+const LunaSonido = (() => {
+  let ctx = null, master = null, bus = null, timer = null, objetivo = 0;
+  let vivas = [], proximo = 0, proxCampana = 0, paso = 0, nivel = 0, previo = false;
+  const D3 = 146.83, hz = (st) => D3 * Math.pow(2, st / 12);
+  // Re lidio (D E F# G# A B C#): luminoso, sin tensión. Semitonos desde D3.
+  const ACORDES = [
+    [0, 7, 14, 16, 19, 24],         // Re add9
+    [-7, 5, 9, 12, 16, 21],         // Sol maj7 (#11 en la melodía)
+    [-3, 4, 11, 14, 19, 23],        // Si menor 11
+    [-5, 7, 14, 16, 19, 23]         // La 6/9
+  ];
+  const CAMPANAS = [19, 21, 23, 24, 26, 28, 31, 33, 35, 36];
+  function iniciar() {
+    if (ctx) return true;
+    try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return false; }
+    master = ctx.createGain(); master.gain.value = 0;
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3;
+    bus = ctx.createGain(); bus.gain.value = 1;
+    const seco = ctx.createGain(); seco.gain.value = 0.4;
+    const largo = Math.floor(ctx.sampleRate * 3.4), buf = ctx.createBuffer(2, largo, ctx.sampleRate);   // reverberación larga, hecha de ruido que decae
+    for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < largo; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / largo, 2.7); }
+    const conv = ctx.createConvolver(); conv.buffer = buf;
+    const mojado = ctx.createGain(); mojado.gain.value = 0.9;
+    const eco = ctx.createDelay(1.5); eco.delayTime.value = 0.46; const fb = ctx.createGain(); fb.gain.value = 0.36;   // eco de las campanas
+    bus.connect(seco); seco.connect(master);
+    bus.connect(conv); conv.connect(mojado); mojado.connect(master);
+    bus.connect(eco); eco.connect(fb); fb.connect(eco); eco.connect(conv);
+    master.connect(comp); comp.connect(ctx.destination);
+    return true;
+  }
+  function osc(tipo, f, det, nodo, t0, t1) { const o = ctx.createOscillator(); o.type = tipo; o.frequency.value = f; o.detune.value = det; o.connect(nodo); o.start(t0); o.stop(t1); vivas.push({ o, fin: t1 }); return o; }
+  function nota(st, t0, dur, vol, coro) {
+    const f = hz(st), env = ctx.createGain(), lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = Math.min(2400, f * 4.2); lp.Q.value = 0.4;
+    env.gain.setValueAtTime(0, t0); env.gain.linearRampToValueAtTime(vol, t0 + 2.6); env.gain.setTargetAtTime(0, t0 + dur - 3, 1.4);
+    lp.connect(env); env.connect(bus);
+    const t1 = t0 + dur + 0.3, os = [osc('sawtooth', f, -7, lp, t0, t1), osc('triangle', f, 7, lp, t0, t1), osc('sine', f * 2, 3, lp, t0, t1)];
+    if (coro) {                                        // «ah» de coro: dientes de sierra a través de dos formantes, con vibrato que crece despacio
+      const c = ctx.createGain(); c.gain.value = 0.5; c.connect(env);
+      [[760, 5], [1230, 7]].forEach(([fq, q]) => { const b = ctx.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = fq; b.Q.value = q; b.connect(c); os.push(osc('sawtooth', f * 2, 0, b, t0, t1)); });
+      const lfo = ctx.createOscillator(); lfo.frequency.value = 5.1; const prof = ctx.createGain(); prof.gain.setValueAtTime(0, t0); prof.gain.linearRampToValueAtTime(9, t0 + 4);
+      lfo.connect(prof); os.slice(-2).forEach((o) => prof.connect(o.detune)); lfo.start(t0); lfo.stop(t1); vivas.push({ o: lfo, fin: t1 });
+    }
+  }
+  function acorde(t0) {
+    const A = ACORDES[paso++ % ACORDES.length], dur = 11;
+    A.forEach((st, i) => nota(st, t0 + i * 0.35, dur, i === 0 ? 0.055 : 0.03, i >= A.length - 2));
+    const sub = ctx.createGain(); sub.gain.setValueAtTime(0, t0); sub.gain.linearRampToValueAtTime(0.06, t0 + 3); sub.gain.setTargetAtTime(0, t0 + dur - 3, 1.5); sub.connect(bus);   // raíz profunda
+    osc('sine', hz(A[0] - 12), 0, sub, t0, t0 + dur + 0.3);
+  }
+  function campana(t0) {
+    const st = CAMPANAS[Math.floor(Math.random() * CAMPANAS.length)], f = hz(st), g = ctx.createGain();
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.05, t0 + 0.012); g.gain.setTargetAtTime(0, t0 + 0.02, 0.9);
+    g.connect(bus);
+    osc('sine', f, 0, g, t0, t0 + 5); osc('sine', f * 2.01, 0, g, t0, t0 + 3);   // sonido de campana: parcial casi armónico
+  }
+  function tic() {
+    if (!ctx || ctx.state !== 'running') return;
+    const ahora = ctx.currentTime;
+    vivas = vivas.filter((v) => v.fin > ahora);
+    while (proximo < ahora + 1.2) { acorde(Math.max(proximo, ahora + 0.05)); proximo += 8.6; }
+    if (ahora > proxCampana) { campana(ahora + 0.05); proxCampana = ahora + 1.6 + Math.random() * 3.4; }
+  }
+  function silenciar() {
+    clearInterval(timer); timer = null;
+    vivas.forEach((v) => { try { v.o.stop(); } catch (e) { } }); vivas = [];
+    if (ctx && ctx.state === 'running') ctx.suspend().catch(() => { });
+  }
+  ['pointerdown', 'touchend', 'keydown'].forEach((e) => window.addEventListener(e, () => { if (iniciar() && ctx.state === 'suspended' && objetivo > 0) ctx.resume().catch(() => { }); }, { passive: true, capture: true }));
+  return {
+    get nivel() { return nivel; },
+    activar(on, dt) {
+      // nivel visual suavizado (sube en ~1.4 s, baja en ~1.9 s: se desvanece de a poco)
+      nivel += (((on ? 1 : 0) - nivel) * (1 - Math.exp(-dt / (on ? 1.4 : 1.9))));
+      if (on === previo) { if (!on && nivel < 0.012 && timer) silenciar(); return; }
+      previo = on; objetivo = on ? 1 : 0;
+      if (on) {
+        if (!iniciar()) return;
+        if (!timer) { proximo = ctx.currentTime + 0.1; proxCampana = ctx.currentTime + 1.5; timer = setInterval(tic, 400); }
+        ctx.resume().then(tic).catch(() => { });
+      }
+      if (master) { const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(on ? 0.9 : 0, t, on ? 1.3 : 1.7); }
+    }
+  };
+})();
+function irAConstelador() { window.open(CONSTELADOR_URL, '_blank', 'noopener'); }
+
 /* El área de toque del satélite es generosa y a veces pasa por delante del planeta: si el puntero
    toca ambos, gana el que está más cerca en la pantalla (así un clic al planeta abre su panel). */
 function preferirCercano(hits, ev) {
@@ -1650,6 +1801,7 @@ PLANETS.forEach((p, i) => {
       kr.rotation.x = Math.PI / 2; kr.raycast = () => {}; mesh.add(kr);
       crearSateliteKP(pivot, mesh, p);
     }
+    if (p.id === 'musicosmos') crearLunaConstelador(pivot, mesh, p);
   }
   pivot.add(mesh); planetMeshes.push(mesh);
   mesh.userData.ringMat = rm;
@@ -1870,6 +2022,7 @@ window.addEventListener('mousemove', e => {
 
   const targets = [coreMesh, ...planetMeshes, ...swfHitMeshes.filter(m => m.userData.cerca), ...aspectInner.map(a=>a.mesh)];
   if (sateliteKP) targets.push(sateliteKP.toque);
+  if (lunaC) targets.push(lunaC.toque);
   if(muMesh) targets.push(muMesh);
   const hits = preferirCercano(ray.intersectObjects(targets, false), e);
 
@@ -1944,6 +2097,7 @@ window.addEventListener('click', e => {
 
   const targets = [coreMesh, ...planetMeshes, ...swfHitMeshes.filter(m => m.userData.cerca), ...aspectInner.map(a=>a.mesh)];
   if (sateliteKP) targets.push(sateliteKP.toque);
+  if (lunaC) targets.push(lunaC.toque);
   if(muMesh) targets.push(muMesh);
   const hits = preferirCercano(ray.intersectObjects(targets, false), e);
   const now  = Date.now();
@@ -1968,7 +2122,13 @@ window.addEventListener('click', e => {
 
   if (hits.length) {
     const obj = hits[0].object;
-    if (obj.userData.type === 'satelite') { irAKpweb(); return; }        // un toque basta
+    if (obj.userData.type === 'satelite') {
+      if (obj.userData.luna) {                                   // Constelador: en el celular un toque la elige (nombre y música), el segundo abre
+        if (IS_TOUCH && ETQ.sel !== obj) { elegirTactil(obj); return; }
+        soltarSeleccion(); irAConstelador(); return;
+      }
+      irAKpweb(); return;                                        // un toque basta
+    }
     if (obj.userData.type === 'swf_panel') {
       // Sin teletransporte desde el centro: solo encuadra si el usuario navegó cerca
       const wp = new THREE.Vector3();
@@ -2642,7 +2802,7 @@ function etiquetasFrame() {
   const quieto = _isOrbiting || _isTransitioning || _dockedSwfEntry || _diveAnim || document.getElementById('mapa2d')?.classList.contains('vis');
   const W = innerWidth, H = innerHeight, cx = W / 2, cy = H / 2, R = Math.min(W, H) / 2;
   const cand = [];
-  if (!quieto) planetMeshes.forEach((pm) => {
+  if (!quieto) (lunaC ? planetMeshes.concat([lunaC.toque]) : planetMeshes).forEach((pm) => {
     if (pm === hoveredPlanet || pm === ETQ.sel || !pm.visible) return;
     pm.getWorldPosition(_etqV); const dist = camera.position.distanceTo(_etqV);
     const v = _etqV.clone().project(camera); if (v.z > 1 || v.z < -1) return;
@@ -2666,7 +2826,7 @@ function etiquetasFrame() {
     if (el._id !== c.pm.userData.id) { el._id = c.pm.userData.id; el.textContent = c.pm.userData.name; el.style.setProperty('--c', '#' + new THREE.Color(c.pm.userData.col).getHexString()); }
     el.style.fontSize = c.fs.toFixed(1) + 'px';
     el.style.transform = `translate(${c.x.toFixed(1)}px, ${c.yy.toFixed(1)}px) translate(-50%, -100%)`;
-    el.style.opacity = i === 0 ? '0.95' : '0.42';
+    el.style.opacity = (i === 0 || (lunaC && c.pm === lunaC.toque && lunaC.mirando)) ? '0.95' : '0.42';
   });
   // el elegido con un toque sigue a su planeta
   if (ETQ.sel && !quieto) {
@@ -2835,6 +2995,7 @@ function introFrame(dt) {
   });
 
   moverSateliteKP(t, dt);
+  moverLuna(t, dt);
   planetMeshes.forEach((pm, i) => {
     const d = pm.userData;
     if (window._orbitAuto) d.angle += d.spd * _orbSpeedMult * dt * 60;
