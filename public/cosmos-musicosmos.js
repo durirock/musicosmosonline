@@ -187,13 +187,27 @@
     }
   }
 
-  // ── llegada con ?pos=x,y,z (desde el Constelador) ──
-  function llegada() {
-    const q = new URLSearchParams(location.search).get('pos'); if (!q) return;
-    const v = q.split(',').map(Number); if (v.length !== 3 || v.some(isNaN)) return;
-    avatarObject.position.set(v[0], v[1] + 30, v[2] + 240);
+  // ── llegada junto a un púlsar: ?pos=x,y,z desde el Constelador, o en vivo por el canal «musicosmos-ir» ──
+  function irA(v, id) {
+    // si el púlsar ya está en escena, se llega a su posición actual (los satélites giran)
+    const p = id && posDe(id); if (p) v = [p.x, p.y, p.z];
+    avatarObject.position.set(v[0], v[1] + 30, v[2] + 240);   // dentro de la zona audible, mirando al púlsar
     if (typeof updateCameraPosition === 'function') updateCameraPosition();
+    try { if (audioContext && audioContext.state === 'suspended') audioContext.resume(); } catch (e) { }
   }
+  function llegada() {
+    const qs = new URLSearchParams(location.search), q = qs.get('pos'); if (!q) return;
+    const v = q.split(',').map(Number); if (v.length !== 3 || v.some(isNaN)) return;
+    irA(v, qs.get('cosmos'));
+  }
+  let canalIr = null; try { canalIr = new BroadcastChannel('musicosmos-ir'); } catch (e) { }
+  if (canalIr) canalIr.onmessage = (e) => {
+    const d = e.data || {}; if (d.tipo !== 'ir' || !Array.isArray(d.pos) || !listo()) return;
+    irA(d.pos, d.id);
+    const o = M.datos.get(d.id);
+    aviso(`◎ Llegaste junto a <b>${esc(o ? o.nombre : 'el púlsar')}</b>`, 3500);
+    canalIr.postMessage({ tipo: 'aqui', nonce: d.nonce, app: matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches });
+  };
 
   function arrancar() {
     if (!listo()) return setTimeout(arrancar, 300);

@@ -170,6 +170,7 @@
 
       <button class="btn grande" id="fSembrar">✦ SEMBRAR EN MUSICOSMOS</button>
       <div class="estado" id="fEstado"></div>
+      <div class="acciones" id="fDespues" style="display:none"></div>
     </div>
 
     <!-- ── Selección ── -->
@@ -281,6 +282,7 @@ document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => abri
 const F = { archivos: [] };
 function aLocal(ms) { const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); }
 $('fArchivo').onchange = (e) => {
+  $('fDespues').style.display = 'none';
   F.archivos = [...e.target.files];
   const uno = F.archivos.length <= 1;
   $('fUnico').style.display = uno ? '' : 'none';
@@ -369,6 +371,13 @@ $('fSembrar').onclick = async () => {
     }
     const p = hechos[hechos.length - 1];
     estado(hechos.length === 1 ? `✦ «${p.nombre}» sembrado en (${p.pos.join(', ')}).` : `✦ ${hechos.length} púlsares sembrados.`);
+    // después de sembrar: ir a verlo, o hacerlo centro de gravedad
+    const nucleo = p.orbita ? S.id.get(p.orbita.centro) || p : p;
+    const fd = $('fDespues'); fd.style.display = '';
+    fd.innerHTML = `<button class="btn" id="dIr">↗ Ir a Musicosmos, junto a «${esc(p.nombre)}»</button>
+      <button class="btn sec" id="dCentro">◎ Sembrar audios orbitando «${esc(nucleo.nombre)}»</button>`;
+    $('dIr').onclick = () => irAMusicosmos(p);
+    $('dCentro').onclick = () => sembrarAlrededor(nucleo);
     F.archivos = []; $('fArchivo').value = ''; $('fLista').innerHTML = ''; $('fNombre').value = ''; $('fMensaje').value = ''; $('fCreado').value = '';
     $('fUnico').style.display = ''; $('fHue').value = Math.round(Math.random() * 360); pintarMuestra(); armar(false);
     await recargar();
@@ -391,7 +400,44 @@ function opcionesNeb(actual) {
 function opcionesCentro(excluir, actual) {
   return '<option value="">— no orbita —</option>' + pulsares().filter((p) => !excluir.has(p.id)).map((p) => `<option value="${p.id}" ${p.id === actual ? 'selected' : ''}>♪ ${esc(p.nombre)}</option>`).join('');
 }
-const urlMusicosmos = (pos) => 'index.html?pos=' + redondo(pos).join(',');
+const urlMusicosmos = (pos, id) => 'index.html?pos=' + redondo(pos).join(',') + (id ? '&cosmos=' + encodeURIComponent(id) : '');
+
+// ── Ir a Musicosmos junto a un púlsar ──
+// 1) Si Musicosmos ya está abierto en este dispositivo (la app instalada o una pestaña), lo lleva
+//    ahí al instante por el canal «musicosmos-ir» y responde si es la app.
+// 2) Si no hay ninguno abierto, abre Musicosmos con ?pos=…: si esta página corre dentro de la app
+//    instalada se queda en la app; en el navegador, el teléfono la ofrece o la abre según su sistema.
+let canalIr = null; try { canalIr = new BroadcastChannel('musicosmos-ir'); } catch (e) { }
+function irAMusicosmos(o) {
+  const url = urlMusicosmos(o.pos, o.id);
+  if (!canalIr) { location.href = url; return; }
+  const nonce = Math.random().toString(36).slice(2);
+  let respondio = false;
+  const oir = (e) => {
+    const d = e.data || {}; if (d.tipo !== 'aqui' || d.nonce !== nonce) return;
+    respondio = true; canalIr.removeEventListener('message', oir);
+    estado(d.app ? `◎ Musicosmos (la app) ya te dejó junto a «${o.nombre}». Cámbiate a la app.` : `◎ Musicosmos ya está abierto en otra pestaña: te dejó junto a «${o.nombre}».`);
+  };
+  canalIr.addEventListener('message', oir);
+  canalIr.postMessage({ tipo: 'ir', pos: o.pos, id: o.id, nonce });
+  setTimeout(() => {
+    if (respondio) return;
+    canalIr.removeEventListener('message', oir);
+    const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+    if (standalone) location.href = url;                       // dentro de la app: navegar en la misma ventana
+    else { const w = window.open(url, '_blank'); if (!w) location.href = url; }
+  }, 450);
+}
+// ── Convertir un púlsar en centro de gravedad: abre Sembrar con «orbitando» y ese centro ──
+function sembrarAlrededor(c) {
+  abrir('sembrar');
+  const r = document.querySelector('input[name=fDonde][value=orbita]'); r.checked = true; r.onchange();
+  llenarSelects(); $('fCentro').value = c.id;
+  $('fHue').value = c.hue; pintarMuestra();
+  if (c.nebulosa) $('fNebulosa').value = c.nebulosa;
+  estado(`◎ «${c.nombre}» es el centro: elige los audios que orbitarán a su alrededor.`);
+  $('fArchivo').click();
+}
 
 function pintarSeleccion() {
   const sel = [...S.sel].map((id) => S.id.get(id)).filter(Boolean);
@@ -452,10 +498,13 @@ function fichaPulsar(C, p) {
     <div class="fila"><input type="range" class="hue" id="eHue" min="0" max="360" value="${p.hue}"><span class="muestra" id="eMuestra" style="background:${col(p.hue)};color:${col(p.hue)}"></span></div>
     <div class="acciones">
       <button class="btn" id="eGuardar">guardar cambios</button>
-      <a class="btn sec" href="${urlMusicosmos(p.pos)}" target="_blank">↗ ir aquí en Musicosmos</a>
+      <button class="btn sec" id="eIr">↗ ir aquí en Musicosmos</button>
+      <button class="btn sec" id="eCentro">◎ hacerlo centro: sembrar audios alrededor${satelites(p.id).length ? ' (' + satelites(p.id).length + ' orbitan)' : ''}</button>
       <button class="btn peligro" id="eBorrar">borrar</button>
     </div>${nb ? `<p class="tenue">en la nebulosa ◇ ${esc(nb.nombre)}</p>` : ''}`;
   if (a.aqui) R.audio(p.id).then((b) => { if (b && $('eAudio')) { const au = document.createElement('audio'); au.controls = true; au.preload = 'metadata'; au.src = URL.createObjectURL(b); $('eAudio').appendChild(au); } });
+  $('eIr').onclick = () => irAMusicosmos(p);
+  $('eCentro').onclick = () => sembrarAlrededor(p);
   $('eHue').oninput = () => { $('eMuestra').style.background = col($('eHue').value); $('eMuestra').style.color = col($('eHue').value); };
   $('eGuardar').onclick = async () => {
     const o = Object.assign({}, p, { nombre: $('eNombre').value.trim() || p.nombre, mensaje: $('eMensaje').value.trim(), hue: +$('eHue').value, nebulosa: $('eNeb').value || null });
@@ -482,13 +531,14 @@ function fichaNebulosa(C, nb) {
     <div class="acciones">
       <button class="btn" id="nGuardar">guardar</button>
       <button class="btn sec" id="nSusPulsares">seleccionar sus púlsares</button>
-      <a class="btn sec" href="${urlMusicosmos(nb.pos)}" target="_blank">↗ ir aquí en Musicosmos</a>
+      <button class="btn sec" id="nIr">↗ ir aquí en Musicosmos</button>
       <button class="btn peligro" id="nDisolver">disolver</button>
     </div>
     <div class="lista" style="margin-top:10px">${ms.map((p) => itemHTML(p)).join('')}</div>`;
   $('nHue').oninput = () => { $('nMuestra').style.background = col($('nHue').value); $('nMuestra').style.color = col($('nHue').value); };
   $('nGuardar').onclick = () => R.guardar(Object.assign({}, nb, { nombre: $('nNombre').value.trim() || nb.nombre, mensaje: $('nMensaje').value.trim(), hue: +$('nHue').value }));
   $('nSusPulsares').onclick = () => seleccionar(ms.map((p) => p.id));
+  $('nIr').onclick = () => irAMusicosmos(nb);
   $('nDisolver').onclick = async () => { if (confirm(`¿Disolver «${nb.nombre}»? Sus púlsares quedan donde están.`)) { await R.borrar(nb.id); S.sel.clear(); } };
   engancharLista(C);
 }
