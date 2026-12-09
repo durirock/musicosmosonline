@@ -1237,7 +1237,8 @@ const PLANETS = [
   { id: 'kairos', name: 'Kairós', url: 'tiempo.html', col: 0x5ad1ff, orbitR: 117, spd: 0.0006, sz: 2.0, detail: 4, incl: -0.08, desc: 'Cápsula de tiempo: grabarse para el propio yo futuro.' },
   { id: 'guardianes', name: 'Guardianes', url: 'guardianes2/index.html', col: 0xff8a3d, orbitR: 126.5, spd: 0.0005, sz: 2.6, detail: 3, incl: 0.14, desc: 'Killer Pendiente 2: el juego. Cada pendiente es un guardián del umbral; vencerlo es cazar voluntad.' },
   { id: 'micelator', name: 'Micelator', url: 'micelator.html', col: 0xffd75a, orbitR: 136, spd: 0.00045, sz: 2.3, detail: 4, incl: -0.12, desc: 'Mapas micelares: cada idea es un nodo y cada nodo puede volverse misión en Killer Pendiente.' },
-  { id: 'organismo', name: 'Organismo Mayor', url: 'organismo.html', col: 0xff6a5a, orbitR: 145.5, spd: 0.0004, sz: 3.8, detail: 5, incl: 0.1, desc: 'Alsinea, el felino y la ribera: el ecosistema visto como un solo ser. Responde al piano y a Killer Pendiente.' }
+  { id: 'pulmonverde', name: 'Pulmón Verde', url: 'pulmonverde/index.html', col: 0x5dffa0, orbitR: 145.5, spd: 0.0004, sz: 4.4, detail: 6, incl: 0.1, desc: 'Tres bosques del sur de Chile unidos por una sola raíz. Territorios, revista y noticias.' },
+  { id: 'organismo', name: 'Organismo Mayor', url: 'organismo.html', col: 0xff6a5a, orbitR: 155, spd: 0.00035, sz: 3.8, detail: 5, incl: 0.1, desc: 'Alsinea, el felino y la ribera: el ecosistema visto como un solo ser. Responde al piano y a Killer Pendiente.' }
 ];
 window._PLANETS = PLANETS;   // para el mapa 2D
 
@@ -1410,7 +1411,7 @@ DEEP_SWF_PANELS.forEach((cfg, idx) => {
 });
 
 /* ════ v5 · CADA PLANETA CON IDENTIDAD PROPIA ════ */
-const PLANET_STYLE = { musicosmos: 0, kalpa: 1, archhtml: 2, pfunk: 3, wildmedicine: 4, kp: 5, bitacora: 6, botica: 7, pikitipu: 8, kairos: 9 };
+const PLANET_STYLE = { musicosmos: 0, kalpa: 1, archhtml: 2, pfunk: 3, wildmedicine: 4, kp: 5, bitacora: 6, botica: 7, pikitipu: 8, kairos: 9, pulmonverde: 10 };
 const sunWorld = { value: new THREE.Vector3() };
 
 const PLANET_VS = `varying vec3 vObj; varying vec3 vWN; varying vec3 vWP;
@@ -1475,12 +1476,24 @@ const PLANET_FS = GLSL_NOISE + `
       base = mix(c * 0.4, c * 0.95, fbm(p * 4.0));
       base = mix(base, vec3(1.0, 0.95, 0.6), s * 0.6);
       emis = c * s * 0.45 * (0.7 + 0.3 * sin(t * 3.0)) * (1.0 + uPulse * 2.0);
-    } else {
+    } else if (uStyle < 9.5) {
       float lat = asin(clamp(p.y, -1.0, 1.0)); float lon = atan(p.z, p.x);
       float rings = smoothstep(0.93, 1.0, sin(lat * 24.0 - t * 0.6));
       float hand = smoothstep(0.985, 1.0, cos(lon - t * 0.2)) * step(0.0, p.y);
       base = mix(vec3(0.05, 0.11, 0.19), c * 0.6, fbm(p * 3.0));
       emis = c * (rings * 0.7 + hand * 1.3); spec = 0.6;
+    } else {
+      float h = fbm(p * 2.3 + fbm(p * 4.0) * 0.7);
+      vec3 agua = mix(vec3(0.0, 0.07, 0.09), vec3(0.02, 0.27, 0.25), smoothstep(0.35, 0.5, h));
+      vec3 selva = mix(vec3(0.015, 0.13, 0.05), vec3(0.2, 0.55, 0.15), fbm(p * 11.0));
+      selva = mix(selva, vec3(0.55, 0.75, 0.28), smoothstep(0.62, 0.74, h));
+      float tierra = smoothstep(0.49, 0.52, h);
+      base = mix(agua, selva, tierra);
+      float costa = 1.0 - smoothstep(0.0, 0.016, abs(h - 0.505));
+      float rio = pow(1.0 - abs(fbm(p * 4.5 + 7.0) * 2.0 - 1.0), 12.0) * smoothstep(0.5, 0.54, h);
+      float savia = 0.55 + 0.45 * sin(t * 1.6 - p.y * 9.0 + p.x * 5.0);
+      emis = vec3(0.35, 1.0, 0.65) * (rio * savia * 1.1 + costa * (0.55 + 0.6 * savia)) + base * 0.35; spec = 0.2;
+      base = mix(base, vec3(0.8, 0.95, 0.88), smoothstep(0.62, 0.8, fbm(p * 3.2 + vec3(t * 0.018, 0.0, t * 0.012))) * 0.45);
     }
 
     float NL = dot(N, L);

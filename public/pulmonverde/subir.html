@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<!-- Esta página maneja tu llave de GitHub: no carga nada de terceros y solo habla con api.github.com -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data: https://raw.githubusercontent.com; media-src blob:; connect-src https://api.github.com">
+<meta name="referrer" content="no-referrer">
+<title>Sembrar · Pulmón Verde</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#010604;color:#dcffe9;font:16px/1.5 Georgia,serif;padding:20px 16px 60px;max-width:640px;margin:0 auto}
+  h1{font-weight:400;letter-spacing:.24em;text-transform:uppercase;font-size:20px}
+  h2{font-weight:400;font-size:15px;color:#7dffb0;margin:26px 0 8px;letter-spacing:.1em}
+  p,li{font-size:13px;color:rgba(220,255,233,.65)} ol{padding-left:20px}
+  a{color:#7dffb0}
+  input,select,button,label.boton{font:inherit;color:inherit;background:#04140d;border:1px solid rgba(125,255,176,.35);border-radius:12px;padding:10px 14px}
+  input[type=password],input[type=text],select{width:100%;margin:6px 0}
+  button,label.boton{cursor:pointer;display:inline-block;margin:6px 4px 0 0}
+  button.principal{background:#0e3a25;border-color:#7dffb0}
+  button:disabled{opacity:.4}
+  input[type=file]{display:none}
+  .fila{display:flex;gap:10px;align-items:center;border-top:1px solid rgba(125,255,176,.18);padding:8px 0}
+  .fila img{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid #7dffb0}
+  .fila div{flex:1;min-width:0;font-size:13px}
+  .fila button{padding:6px 11px;margin:0}
+  .fila.oculta img{opacity:.25}
+  #estado{position:sticky;bottom:8px;margin-top:14px;padding:10px 14px;border-radius:12px;background:#0a2a1b;white-space:pre-line;font-size:13px}
+  #estado:empty{display:none}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h1>Sembrar</h1>
+<p><a href="index.html">‹ volver al planeta</a></p>
+
+<section id="puerta">
+  <h2>◇ Tu llave</h2>
+  <ol>
+    <li>En GitHub: Settings → Developer settings → Fine-grained tokens → <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">crear uno</a>.</li>
+    <li>Repository access: <b>solo</b> musicosmosonline.</li>
+    <li>Permissions → Contents: <b>Read and write</b>. Ponle vencimiento.</li>
+    <li>Cópialo y pégalo aquí. No lo compartas con nadie (tampoco en un chat).</li>
+  </ol>
+  <input id="llave" type="password" placeholder="github_pat_…" autocomplete="off" aria-label="Llave de GitHub">
+  <p><label><input id="recordar" type="checkbox"> recordar en este equipo (solo si es tuyo)</label></p>
+  <button id="entrar" class="principal">entrar</button>
+</section>
+
+<section id="taller" hidden>
+  <h2>▲ Subir</h2>
+  <select id="bosque" aria-label="Bosque"></select>
+  <input id="titulo" type="text" maxlength="120" placeholder="título (opcional)" aria-label="Título">
+  <label class="boton">elegir fotos, videos, audios<input id="archivos" type="file" multiple accept="image/*,video/*,audio/*"></label>
+  <button id="subir" class="principal" disabled>sembrar</button>
+  <p id="elegidos"></p>
+  <p>Las fotos salen reducidas y sin ubicación. Videos y audios: máximo 25 MB cada uno. Todo lo que subas es <b>público</b>.</p>
+  <h2>◎ Lo sembrado</h2>
+  <div id="lista"></div>
+  <button id="salir">olvidar la llave</button>
+</section>
+<div id="estado" aria-live="polite"></div>
+
+<script src="mundo.js"></script>
+<script>
+(() => {
+const REPO = 'durirock/musicosmosonline', RAMA = 'main', DIR = 'public/pulmonverde/', MAXIMO = 25 * 1024 * 1024;
+const $ = s => document.querySelector(s), M = window.PV_MUNDO;
+const estado = t => { $('#estado').textContent = t; };
+let llave = '', elegidos = [], registros = [], ocupado = false;
+
+async function gh(ruta, opciones = {}, crudo) {
+  const r = await fetch(`https://api.github.com/repos/${REPO}${ruta}`, { cache: 'no-store', ...opciones,
+    headers: { Authorization: 'Bearer ' + llave, Accept: crudo ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } });
+  if (!r.ok) {
+    const e = new Error(r.status === 401 ? 'La llave no sirve o venció.' : r.status === 403 || r.status === 404 ? 'La llave no tiene permiso de escritura en el repositorio.' : 'GitHub respondió ' + r.status);
+    e.status = r.status; throw e;
+  }
+  return crudo ? r.text() : r.json();
+}
+const enviar = (ruta, cuerpo, metodo = 'POST') => gh(ruta, { method: metodo, body: JSON.stringify(cuerpo) });
+
+function leerLista(texto) {
+  const m = /window\.PV_MEDIA\s*=\s*(\[[\s\S]*\])\s*;/.exec(texto);
+  if (!m) throw new Error('No entiendo media.js; no lo voy a pisar.');
+  return JSON.parse(m[1]);
+}
+const escribirLista = l => '// Lo escriben sembrar.py y subir.html. Puedes editar "titulo", "destacado" y "oculto".\nwindow.PV_MEDIA = ' +
+  JSON.stringify([...l].sort((a, b) => a.fecha.localeCompare(b.fecha)), null, 1) + ';\n';
+const base64 = blob => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result.slice(f.result.indexOf(',') + 1)); f.onerror = no; f.readAsDataURL(blob); });
+
+/* Un solo commit: archivos + media.js. Si alguien escribió entremedio, se rehace sobre lo nuevo. */
+async function publicar(mensaje, cambiar, archivos = [], borrar = []) {
+  const subidos = [];
+  for (let i = 0; i < archivos.length; i++) {
+    estado(`Subiendo ${i + 1} de ${archivos.length}…`);
+    const b = await enviar('/git/blobs', { content: await base64(archivos[i].blob), encoding: 'base64' });
+    subidos.push({ path: DIR + archivos[i].ruta, mode: '100644', type: 'blob', sha: b.sha });
+  }
+  for (let intento = 0; ; intento++) {
+    const cabeza = (await gh(`/git/ref/heads/${RAMA}`)).object.sha;
+    const arbol = (await gh(`/git/commits/${cabeza}`)).tree.sha;
+    const lista = cambiar(leerLista(await gh(`/contents/${DIR}media.js?ref=${cabeza}`, {}, true)));
+    const tree = [...subidos, ...borrar.map(r => ({ path: DIR + r, mode: '100644', type: 'blob', sha: null })),
+      { path: DIR + 'media.js', mode: '100644', type: 'blob', content: escribirLista(lista) }];
+    const nuevo = await enviar('/git/trees', { base_tree: arbol, tree });
+    const commit = await enviar('/git/commits', { message: mensaje, tree: nuevo.sha, parents: [cabeza] });
+    try { await enviar(`/git/refs/heads/${RAMA}`, { sha: commit.sha, force: false }, 'PATCH'); return lista; }
+    catch (e) { if (e.status !== 422 || intento >= 2) throw e; }
+  }
+}
+
+/* ── preparar cada archivo en el propio equipo ── */
+const jpg = (c, q) => new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('no pude crear la imagen')), 'image/jpeg', q));
+function reducir(fuente, an, al, lado) {
+  const k = Math.min(1, lado / Math.max(an, al)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(an * k)); c.height = Math.max(1, Math.round(al * k));
+  c.getContext('2d').drawImage(fuente, 0, 0, c.width, c.height); return c;
+}
+const iso = d => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
+async function fechaDe(f) {
+  const cabeza = new TextDecoder('latin1').decode(await f.slice(0, 131072).arrayBuffer());
+  let m = f.type.startsWith('image/') && /(20\d\d):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/.exec(cabeza);
+  m = m || /(20\d{2})[-_]?([01]\d)[-_]?([0-3]\d)(?:[-_ T]?([0-2]\d)([0-5]\d)([0-5]\d))?/.exec(f.name);
+  if (m) { const d = new Date(m[1], m[2] - 1, m[3], m[4] || 0, m[5] || 0, m[6] || 0); if (!isNaN(d)) return { fecha: iso(d), fechaAprox: false }; }
+  return { fecha: iso(new Date(f.lastModified)), fechaAprox: true };
+}
+/* borra la ubicación que los teléfonos guardan dentro de videos y audios */
+function sinUbicacion(bytes) {
+  const t = new TextDecoder('latin1').decode(bytes);
+  for (let i = t.indexOf('©xyz'); i >= 0; i = t.indexOf('©xyz', i + 4))
+    if (t[i + 8] === '+' || t[i + 8] === '-') bytes.set([102, 114, 101, 101], i);              // el bloque pasa a ser "free"
+  const coord = /[+-]\d{2}\.\d{2,8}[+-]\d{3}\.\d{2,8}(?:[+-]\d+(?:\.\d+)?)?/g;
+  for (let m; (m = coord.exec(t));) for (let k = 0; k < m[0].length; k++) if (/\d/.test(m[0][k])) bytes[m.index + k] = 48;
+  return bytes;
+}
+function cuadroDeVideo(blob) {
+  return new Promise((ok, no) => {
+    const v = document.createElement('video'), u = URL.createObjectURL(blob);
+    const fin = (f, x) => { clearTimeout(reloj); URL.revokeObjectURL(u); f(x); };
+    const reloj = setTimeout(() => fin(no, new Error('este navegador no puede leer el video')), 20000);
+    v.muted = true; v.playsInline = true; v.preload = 'auto';
+    v.onloadeddata = () => { v.currentTime = Math.min(1, (v.duration || 2) / 2); };
+    v.onseeked = () => jpg(reducir(v, v.videoWidth, v.videoHeight, 360), .75).then(b => fin(ok, b), e => fin(no, e));
+    v.onerror = () => fin(no, new Error('este navegador no puede leer el video'));
+    v.src = u;
+  });
+}
+function dibujoDeSonido() {
+  const c = document.createElement('canvas'); c.width = c.height = 360; const g = c.getContext('2d');
+  g.fillStyle = '#04140d'; g.fillRect(0, 0, 360, 360); g.fillStyle = '#7dffb0';
+  for (let i = 0; i < 29; i++) { const h = 24 + Math.abs(Math.sin(i * 1.7) * Math.sin(i * .37)) * 190; g.fillRect(36 + i * 10, 180 - h / 2, 5, h); }
+  return jpg(c, .8);
+}
+async function preparar(f, lugar, titulo) {
+  const huella = await crypto.subtle.digest('SHA-1', await f.arrayBuffer());
+  const id = [...new Uint8Array(huella)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 12);
+  const item = { id, lugar, ...await fechaDe(f), titulo, destacado: false, oculto: false };
+  let grande, mini, ext;
+  if (f.type.startsWith('image/')) {
+    let img;
+    try { img = await createImageBitmap(f, { imageOrientation: 'from-image' }); }
+    catch (_) { throw new Error('formato de foto no legible aquí (si es HEIC, envíala como JPG)'); }
+    ext = 'jpg'; item.tipo = 'foto';
+    grande = await jpg(reducir(img, img.width, img.height, 1600), .82);   // al redibujar se pierden GPS y metadatos
+    mini = await jpg(reducir(img, img.width, img.height, 360), .72);
+  } else if (f.type.startsWith('video/') || f.type.startsWith('audio/')) {
+    if (f.size > MAXIMO) throw new Error('pesa más de 25 MB; usa sembrar.py en el computador o recórtalo');
+    item.tipo = f.type.startsWith('video/') ? 'video' : 'audio';
+    ext = (/\.(\w{2,5})$/.exec(f.name)?.[1] || (item.tipo === 'video' ? 'mp4' : 'm4a')).toLowerCase();
+    if (!['mp4', 'm4v', 'mov', 'webm', 'm4a', 'mp3', 'ogg', 'opus', 'wav', 'aac', 'flac', '3gp'].includes(ext)) throw new Error('formato no admitido');
+    grande = new Blob([sinUbicacion(new Uint8Array(await f.arrayBuffer()))], { type: f.type });
+    mini = item.tipo === 'video' ? await cuadroDeVideo(grande) : await dibujoDeSonido();
+  } else throw new Error('no es foto, video ni audio');
+  item.src = `media/${id}.${ext}`; item.mini = `media/${id}_m.jpg`;
+  return { item, archivos: [{ ruta: item.src, blob: grande }, { ruta: item.mini, blob: mini }] };
+}
+
+/* ── pantalla ── */
+async function conCuidado(tarea) {
+  if (ocupado) return;
+  ocupado = true; document.body.style.cursor = 'progress';
+  try { await tarea(); } catch (e) { estado('✕ ' + e.message); }
+  ocupado = false; document.body.style.cursor = '';
+}
+function pintar() {
+  const lista = $('#lista'); lista.textContent = registros.length ? '' : 'Todavía nada.';
+  for (const m of [...registros].reverse()) {
+    const f = document.createElement('div'); f.className = 'fila' + (m.oculto ? ' oculta' : '');
+    const img = document.createElement('img'); img.alt = ''; img.loading = 'lazy';
+    img.src = `https://raw.githubusercontent.com/${REPO}/${RAMA}/${DIR}${m.mini}`;
+    const txt = document.createElement('div');
+    const lugar = M.territorios.find(t => t.id === m.lugar);
+    txt.textContent = [lugar?.nombre || m.lugar, m.fecha.slice(0, 10), m.tipo, m.titulo].filter(Boolean).join(' · ');
+    f.append(img, txt);
+    for (const [signo, que, nombre] of [[m.destacado ? '✦' : '✧', 'destacado', 'destacar'], [m.oculto ? '○' : '●', 'oculto', 'mostrar u ocultar'], ['✕', 'borrar', 'borrar']]) {
+      const b = document.createElement('button'); b.textContent = signo; b.title = b.ariaLabel = nombre;
+      b.onclick = () => que === 'borrar' ? borrar(m) : cambiar(m, que);
+      f.append(b);
+    }
+    lista.append(f);
+  }
+}
+const cambiar = (m, campo) => conCuidado(async () => {
+  const valor = !m[campo]; estado('Guardando…');
+  registros = await publicar('Pulmón Verde: ajusta un registro', l => l.map(x => x.id === m.id ? { ...x, [campo]: valor } : x));
+  pintar(); estado('◆ Guardado.');
+});
+const borrar = m => conCuidado(async () => {
+  if (!confirm('¿Quitar este registro del sitio? (Una copia queda en el historial del repositorio.)')) return;
+  estado('Quitando…');
+  registros = await publicar('Pulmón Verde: quita un registro', l => l.filter(x => x.id !== m.id), [], [m.src, m.mini]);
+  pintar(); estado('◆ Quitado.');
+});
+
+async function abrir() {
+  estado('Abriendo…');
+  registros = leerLista(await gh(`/contents/${DIR}media.js?ref=${RAMA}`, {}, true));
+  $('#puerta').hidden = true; $('#taller').hidden = false; pintar(); estado('');
+}
+$('#bosque').append(...M.territorios.map(t => new Option(t.nombre, t.id)));
+$('#entrar').onclick = () => conCuidado(async () => {
+  llave = $('#llave').value.trim(); if (!llave) return;
+  await abrir();
+  sessionStorage.setItem('pv_llave', llave);
+  if ($('#recordar').checked) localStorage.setItem('pv_llave', llave);
+  $('#llave').value = '';
+});
+$('#salir').onclick = () => { sessionStorage.removeItem('pv_llave'); localStorage.removeItem('pv_llave'); location.reload(); };
+$('#archivos').onchange = e => {
+  elegidos = [...e.target.files];
+  $('#elegidos').textContent = elegidos.map(f => f.name).join(' · ');
+  $('#subir').disabled = !elegidos.length;
+};
+$('#subir').onclick = () => conCuidado(async () => {
+  const lugar = $('#bosque').value, titulo = $('#titulo').value.trim(), listos = [], fallos = [];
+  for (let i = 0; i < elegidos.length; i++) {
+    estado(`Preparando ${i + 1} de ${elegidos.length}…`);
+    try {
+      const p = await preparar(elegidos[i], lugar, titulo);
+      if (registros.some(r => r.id === p.item.id) || listos.some(r => r.item.id === p.item.id)) fallos.push(`${elegidos[i].name}: ya estaba`);
+      else listos.push(p);
+    } catch (e) { fallos.push(`${elegidos[i].name}: ${e.message}`); }
+  }
+  if (listos.length) {
+    registros = await publicar(`Pulmón Verde: siembra ${listos.length} en ${lugar}`,
+      l => [...l.filter(x => !listos.some(p => p.item.id === x.id)), ...listos.map(p => p.item)], listos.flatMap(p => p.archivos));
+    pintar(); elegidos = []; $('#archivos').value = ''; $('#titulo').value = ''; $('#elegidos').textContent = ''; $('#subir').disabled = true;
+  }
+  estado([listos.length ? `◆ ${listos.length} sembrado(s). El sitio se actualiza en uno o dos minutos.` : 'No se subió nada.', ...fallos].join('\n'));
+});
+
+llave = sessionStorage.getItem('pv_llave') || localStorage.getItem('pv_llave') || '';
+if (llave) conCuidado(abrir);
+})();
+</script>
+</body>
+</html>
