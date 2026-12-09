@@ -109,6 +109,17 @@ function celulas(n, reparto, {color,tam,brillo,modo,uColor,vivo}){
 /* ───── El felino ───── */
 const redes = {micelator:uniform(0), kairos:uniform(0), guardianes:uniform(0)};
 const piel = uniform(new THREE.Color(0xbfe6ff));
+const colmillo = uniform(new THREE.Color(0xe8fbff));
+/* evolución: crece con el tiempo y con cada toque, nota o acción; se guarda en este navegador */
+const evo = {v:0, largo:0, gesto:0};
+try{ evo.v = Math.max(0,Math.min(1,parseFloat(localStorage.getItem('felino-evol'))||0)); }catch(e){}
+const MARCAS=[.12,.35,.6,.85];
+let guardado=0;
+function crecer(x){
+  const antes=evo.v; evo.v=Math.min(1,evo.v+x);
+  if(MARCAS.some(m=>antes<m&&evo.v>=m)) evo.gesto=1;                    // al cruzar una marca bosteza y muestra lo que le creció
+  if(Math.abs(evo.v-guardado)>.01){ guardado=evo.v; try{ localStorage.setItem('felino-evol',evo.v.toFixed(3)); }catch(e){} }
+}
 const T = V(), S = V();
 const estado = {alt:0, vy:0, nivel:0, prepara:-1, anda:1, ritmo:.55, fase:0, vel:1, quieto:0, trote:0, medita:0, salto:-1, mira:0, x:0, y:0};
 function ik(o, fin, l1, l2, lado){            // dos huesos en el plano, con tope blando para que la rodilla no dé tirones
@@ -182,6 +193,8 @@ function pose(t){
   const atras = boca*.2 + agacha*.18;
   hueso(8, en(-.02,.38,.29),.2, en(-.08-atras+tic,.7-atras*.4,.42+atras*.5),.055);
   hueso(9, en(-.02,.38,-.29),.2, en(-.08-atras-tic,.7-atras*.4,-.42-atras*.5),.055);
+  const Lc=evo.largo, kk=Math.min(1,Lc*2.2);
+  for(const [h,lat] of [[10,.17],[11,-.17]]) hueso(h, en(.5,-.2,lat), .03+.06*kk, en(.5-.14*Lc,-.2-Lc,lat*1.1), .008+.006*kk);
   J.ojos = [en(.56,.07,.2), en(.56,.07,-.2)];
   J.nariz = en(.86,-.12,0);
 
@@ -244,6 +257,7 @@ const sueloOndas = []; function ondaSuelo(x,z){ const w=sueloOndas.find(w=>w.t>=
     m.rotation.x=Math.PI/2; scene.add(m); sueloOndas.push({m,t:1}); } }
 pose(0);
 let total=0; const acum = USADOS.map(i=>{ const l = Math.hypot(B[i].x-A[i].x,B[i].y-A[i].y,B[i].z-A[i].z); largo[i]=l; return total += (l+.25)*(A[i].w+B[i].w+.12); });
+celulas(Math.round(2600*K), () => [10+(Math.random()<.5?0:1), Math.random()*1.1-.04, Math.random()*6.283, .96+Math.random()*.06], {uColor:colmillo,tam:.04,brillo:1.05,modo:'piel'});
 const elegir = () => { const r=Math.random()*total; return USADOS[acum.findIndex(a=>a>=r)]; };
 
 celulas(Math.round(38000*K), () => [elegir(), Math.random()*1.12-.06, Math.random()*6.283, .96+Math.random()*.08], {uColor:piel,tam:.046,brillo:.85,modo:'piel'});
@@ -293,7 +307,6 @@ const toques = [...ORG,kalpa,pikitipu].map((o,i)=>{ const m=new THREE.Mesh(new T
 /* Ojos que parpadean */
 const ojos = [0,1].map(()=>{ const m=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8),new THREE.MeshBasicNodeMaterial({color:new THREE.Color(0xffd35c).multiplyScalar(2.4),depthTest:false})); scene.add(m); return m; });
 
-const pupilas = [0,1].map(()=>{ const m=new THREE.Mesh(new THREE.SphereGeometry(.05,10,8),new THREE.MeshBasicNodeMaterial({color:0x04100a,depthTest:false,depthWrite:false,transparent:true})); m.renderOrder=10; scene.add(m); return m; });
 const lengua = new THREE.Mesh(new THREE.SphereGeometry(.08,8,6), new THREE.MeshBasicNodeMaterial({color:new THREE.Color(0xff7a9a).multiplyScalar(1.4),depthTest:false})); scene.add(lengua);
 const presa = new THREE.Mesh(new THREE.SphereGeometry(.055,10,8), new THREE.MeshBasicNodeMaterial({color:new THREE.Color(0xeaff8a).multiplyScalar(3),transparent:true,depthTest:false})); presa.visible=false; scene.add(presa);
 
@@ -375,6 +388,7 @@ function onda(origen){
 }
 /* Un toque: salto suave con planeo. Cada toque más, toma vuelo */
 function saltar(){
+  crecer(.012);
   G.sienta=G.estira=G.lame=0; terminar(); estado.medita=0;
   if(estado.alt<=0 && estado.prepara<0){ estado.prepara=0; estado.nivel=1; }
   else if(estado.alt>0){ estado.nivel++; estado.vy=Math.min(3.4, Math.max(estado.vy,0)+1.9); alaFuego.value=1; golpeAla=1; }
@@ -457,6 +471,7 @@ function encender(id){                       // un universo se acaba de abrir en
   ojosAlerta.value=1; if(estado.alt<=0) empezar('fija',5);
 }
 function accion(tipo,mundo){
+  crecer(.02);
   if(tipo==='VISITA') encender(mundo);
   else if(tipo==='TASK_COMPLETE'){ despertar(sagitario); acto(solar); }
   else if(tipo==='TIMER_START'){ estado.trote=30; estado.medita=0; empezar('camina',30); despertar(corazon); }
@@ -499,6 +514,7 @@ function nutrir(i,f){
 const GRAVE_A_AGUDO=[7,5,4,9,3,8,0,2,6,1];
 let tocando=0;
 function nota({nota,vel}){
+  crecer(.004);
   animo=Math.min(1,animo+vel*.25);
   nutrir(GRAVE_A_AGUDO[Math.max(0,Math.min(9,Math.floor((nota-33)/63*10)))] % NHF, .35+vel*.8);
   if(tocando<=0 && estado.alt<=0 && gesto.id!=='fija' && Math.random()<.5) empezar('fija',6);   // al oírte, te mira
@@ -522,7 +538,9 @@ post.outputNode=escena.add(bloom(escena,.45,.4,.3));
 /* ───── Vida ───── */
 let t=0, latido=0, camY=0, lejos=1;
 function paso(dt){
-  t+=dt; animo*=Math.exp(-dt*.12); golpeAla*=Math.exp(-dt*3);
+  t+=dt; crecer(dt*.0008);
+  evo.largo += ((Math.max(0,evo.v-.1)/.9)**1.15*.82 - evo.largo)*Math.min(1,dt*1.5);
+  if(evo.gesto>0){ evo.gesto=0; if(estado.alt<=0 && estado.prepara<0) empezar('bosteza',3.2); } animo*=Math.exp(-dt*.12); golpeAla*=Math.exp(-dt*3);
   estado.trote=Math.max(0,estado.trote-dt); estado.medita=Math.max(0,estado.medita-dt);
   volar(dt);
   const id = comportarse(dt,t);
@@ -549,16 +567,13 @@ function paso(dt){
   pikitipu.g.position.set(-1.08+S*.6,y-.3-S*1.05,0); pikitipu.g.scale.setScalar(1+Math.sin(t*3)*.05+pikitipu.fuego.value*.3); arbol.g.rotation.z=Math.sin(t*.8)*.06; arbol.g.scale.setScalar(1+arbol.fuego.value*.35);
   voz.g.position.copy(J.cuello); voz.g.rotation.z=.65; voz.g.scale.setScalar(1+voz.fuego.value*Math.abs(Math.sin(t*22))*.4);
 
-  // ojos: parpadeo, parpadeo lento (el beso de gato) y pupila que se dilata al mirarte
+  // ojos: parpadeo y parpadeo lento (el beso de gato)
   let parpado = (t%4.3<.13) ? .1 : 1;
   if(id==='fija'){ const u=gesto.t/gesto.dura; if(u>.62&&u<.72) parpado=1-.94*Math.sin((u-.62)/.1*Math.PI); }
   if(id==='medita') parpado=.16;
   parpado *= 1-G.bosteza*.85;
-  const abre = Math.max(cab.fija, G.agazapa);
-  ojos.forEach((o,i)=>{ o.position.copy(J.ojos[i]); o.scale.set(1.15+abre*.5,(.8+abre*.55)*parpado,1.15+abre*.5);
-    const p=pupilas[i]; p.position.copy(J.ojos[i]).addScaledVector(camera.position.clone().sub(J.ojos[i]).normalize(),.07);
-    p.scale.set(.38+abre*.85, 1.5*parpado, .38+abre*.85); p.visible=parpado>.25; });
-  lengua.visible = G.lame>.7 && Math.sin(t*9)>0; lengua.position.copy(J.en(.74,-.34,.05)); lengua.scale.set(1.3,.6,.8);
+  ojos.forEach((o,i)=>{ o.position.copy(J.ojos[i]); o.scale.set(1.15,.8*parpado,1); });
+    lengua.visible = G.lame>.7 && Math.sin(t*9)>0; lengua.position.copy(J.en(.74,-.34,.05)); lengua.scale.set(1.3,.6,.8);
   alaFuego.value += ((enAire?Math.min(1,.4+estado.nivel*.18):0)-alaFuego.value)*Math.min(1,dt*(enAire?5:1.8));
   alaTam.value += ((enAire?Math.min(.35,estado.nivel*.06):0)-alaTam.value)*Math.min(1,dt*2);
   aleteo.value = alaFuego.value*(.12+golpeAla*.55);
@@ -587,7 +602,7 @@ renderer.setAnimationLoop(cuadro);
 document.addEventListener('visibilitychange',()=>renderer.setAnimationLoop(document.hidden?null:cuadro));
 addEventListener('resize',()=>{ camera.userData.lejos=1; lejos=1; camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); encuadrar(); renderer.setSize(innerWidth,innerHeight); });
 /* para pruebas: congelar y avanzar el tiempo a mano */
-window.__alsinea={ nota, acto:()=>acto(solar), estado, empezar, accion, G, cab,
+window.__alsinea={ evo, fijarEvol:v=>{ evo.v=v; evo.largo=(Math.max(0,v-.1)/.9)**1.15*.82; }, nota, acto:()=>acto(solar), estado, empezar, accion, G, cab,
   avanzar(seg){ renderer.setAnimationLoop(null); for(let i=0;i<seg*30;i++) paso(1/30); controls.update(); post.render(); } };
 </script>
 <a id="mayor" href="organismo.html" title="el organismo mayor" aria-label="el organismo mayor" style="position:fixed;left:12px;top:12px;z-index:9;width:40px;height:40px;color:#8a93a8"><svg width="40" height="40" viewBox="-8 -8 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><circle cx="8.5" cy="10" r="3"/><circle cx="15.8" cy="9.5" r="2.4"/><circle cx="12.5" cy="16.3" r="2.6"/></svg></a>
