@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>El organismo mayor</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#02040a;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#fondo{position:fixed;inset:0;width:100%;height:100%}
+.celula{position:fixed;border:0;padding:0;border-radius:50%;background:#050914 center/cover no-repeat;cursor:pointer;z-index:2;
+  box-shadow:0 0 0 1px #bfe6ff33,0 0 34px var(--c);transition:transform .5s,box-shadow .5s,opacity .5s;animation:respira 6s ease-in-out infinite}
+.celula.elegida{transform:scale(1.1);box-shadow:0 0 0 2px #ffffff88,0 0 70px var(--c),0 0 130px var(--c);animation-duration:3.4s}
+.celula.viva{background-image:none!important;background-color:transparent}
+.nombre{position:fixed;z-index:2;transform:translateX(-50%);color:#cfeee4;font:italic 17px Georgia,serif;letter-spacing:.14em;white-space:nowrap;pointer-events:none;opacity:.45;transition:opacity .5s}
+.nombre.elegida{opacity:1}
+@keyframes respira{0%,100%{scale:.975}50%{scale:1.025}}
+iframe{position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:1;pointer-events:none;opacity:0;background:#02040a;
+  transition:transform .9s cubic-bezier(.6,0,.2,1),clip-path .9s cubic-bezier(.6,0,.2,1),opacity .7s}
+iframe.lista{opacity:1}
+body.dentro iframe{z-index:4;pointer-events:auto}
+body.dentro .celula,body.dentro .nombre{opacity:0;pointer-events:none}
+/* adentro, el borde de la membrana mayor sigue respirando */
+#piel{position:fixed;inset:-2px;z-index:5;pointer-events:none;opacity:0;transition:opacity 1.6s;box-shadow:inset 0 0 60px 8px #4fb8c855,inset 0 0 14px 2px #bfe6ff44;border-radius:34px;animation:latir 5s ease-in-out infinite}
+body.dentro #piel{opacity:1}
+@keyframes latir{0%,100%{transform:scale(1)}50%{transform:scale(1.012)}}
+#salir{position:fixed;left:12px;top:12px;z-index:6;width:40px;height:40px;border-radius:50%;border:1px solid #ffffff33;background:#0a0e18cc;color:#8ff7e8;padding:0;cursor:pointer;display:none}
+body.dentro #salir{display:block}
+#volver{position:fixed;left:12px;top:12px;z-index:3;color:#8a93a8;font:22px/40px Georgia,serif;width:40px;text-align:center;text-decoration:none}
+body.dentro #volver,body.dentro #oido-vivo{display:none!important}
+</style>
+<script src="kp-nube.js"></script>
+<script src="pulso-vivo.js"></script>
+<script src="oido-vivo.js"></script>
+</head>
+<body>
+<canvas id="fondo"></canvas>
+<a id="volver" href="chamalnquimyst.html" title="Chamalnquimyst" aria-label="volver a Chamalnquimyst">&#9737;</a>
+<div id="piel"></div>
+<button id="salir" title="ver el organismo mayor" aria-label="salir al organismo mayor"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><circle cx="8.5" cy="10" r="3"/><circle cx="15.8" cy="9.5" r="2.4"/><circle cx="12.5" cy="16.3" r="2.6"/></svg></button>
+<script>
+const SERES = [
+  {id:'alsinea', nombre:'Alsinea', url:'alsinea.html', color:'#4fb8c8'},
+  {id:'felino', nombre:'El felino', url:'felino.html', color:'#00e8d8'},
+  {id:'ribera', nombre:'La ribera', url:'ribera.html', color:'#ff7a62'}
+];
+const lienzo = document.getElementById('fondo'), g = lienzo.getContext('2d');
+let W, H, R, marco = null, elegido = null, dentro = false, toque = {s:null, t:0};
+
+SERES.forEach((s,i) => {
+  const b = s.boton = document.createElement('button');
+  b.className = 'celula'; b.style.setProperty('--c', s.color + '66'); b.style.backgroundImage = `url(retrato-${s.id}.jpg)`;
+  b.style.animationDelay = -i*2 + 's'; b.setAttribute('aria-label', s.nombre);
+  b.onclick = () => {
+    const ahora = performance.now(), doble = toque.s === s && ahora - toque.t < 500;
+    toque = {s, t:ahora};
+    doble ? entrar(s) : elegir(s);
+  };
+  b.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); elegir(s); entrar(s); } };
+  s.rotulo = Object.assign(document.createElement('div'), {className:'nombre', textContent:s.nombre});
+  document.body.append(b, s.rotulo);
+});
+
+function acomodar() {
+  W = innerWidth; H = innerHeight;
+  const d = Math.min(devicePixelRatio, 1.5);
+  lienzo.width = W*d; lienzo.height = H*d; g.setTransform(d,0,0,d,0,0);
+  const alto = H > W;
+  R = alto ? Math.min(W*.24, H*.12) : Math.min(W*.13, H*.24);
+  const sitios = alto ? [[.5,.21],[.34,.5],[.62,.77]] : [[.21,.56],[.5,.4],[.79,.58]];
+  SERES.forEach((s,i) => {
+    s.x = sitios[i][0]*W; s.y = sitios[i][1]*H;
+    Object.assign(s.boton.style, {left:s.x-R+'px', top:s.y-R+'px', width:2*R+'px', height:2*R+'px'});
+    Object.assign(s.rotulo.style, {left:s.x+'px', top:s.y+R*1.18+'px'});
+  });
+  if (marco) encajar();
+}
+
+/* la célula elegida cobra vida: su organismo se ve a través de ella, y al entrar se expande sin cortes */
+function encajar() {
+  const s = elegido;
+  if (dentro) { marco.style.transform = 'none'; marco.style.clipPath = `circle(${Math.hypot(W,H)}px at 50% 50%)`; return; }
+  const lado = Math.min(W,H), k = 2*R*1.1/lado;
+  marco.style.transform = `translate(${s.x-W/2}px,${s.y-H/2}px) scale(${k})`;
+  marco.style.clipPath = `circle(${R*1.1/k}px at 50% 50%)`;
+}
+function elegir(s) {
+  if (elegido === s) return;
+  soltar();
+  elegido = s; s.boton.classList.add('elegida'); s.rotulo.classList.add('elegida'); impulso(s, 1);
+  const f = marco = document.createElement('iframe');
+  f.allow = 'midi; microphone; autoplay'; f.title = s.nombre; f.src = s.url;
+  f.onload = () => setTimeout(() => { if (f !== marco) return; f.classList.add('lista'); s.boton.classList.add('viva'); }, 900);
+  document.body.appendChild(f); encajar();
+}
+function soltar() {
+  if (!elegido) return;
+  elegido.boton.classList.remove('elegida','viva'); elegido.rotulo.classList.remove('elegida');
+  marco.remove(); marco = null; elegido = null;
+}
+function entrar(s) {
+  elegir(s);
+  dentro = true; document.body.classList.add('dentro'); marco.classList.add('lista'); encajar();
+  history.pushState({s:s.id}, '', '#' + s.id);
+  setTimeout(() => marco && marco.contentWindow && marco.contentWindow.focus(), 950);
+}
+function salir() {
+  if (!dentro) return;
+  dentro = false; document.body.classList.remove('dentro'); encajar(); impulso(elegido, 1.5); pintar();
+}
+document.getElementById('salir').onclick = () => history.state ? history.back() : salir();
+addEventListener('popstate', e => { if (!e.state) salir(); else { const s = SERES.find(x => x.id === e.state.s); if (s) { elegir(s); dentro = true; document.body.classList.add('dentro'); encajar(); } } });
+addEventListener('keydown', e => { if (e.key === 'Escape' && dentro) history.back(); });
+addEventListener('resize', acomodar);
+
+/* ───── El cuerpo mayor: membrana, hifas entre los tres y luz que viaja ───── */
+const luces = [], motas = Array.from({length: matchMedia('(pointer:coarse)').matches ? 130 : 260}, () => ({a:Math.random()*6.283, r:Math.sqrt(Math.random()), f:Math.random()*6.283}));
+let energia = 0, nivel = 0, antes = 0, marcha = null;
+const LAZOS = [[0,1],[1,2],[2,0]];
+function impulso(s, f=1, color) {
+  const i = SERES.indexOf(s);
+  energia = Math.min(1.5, energia + f*.35);
+  LAZOS.forEach(([a,b],k) => { if (a===i || b===i) luces.push({k, u:0, inv:b===i, f, color:color || s.color}); });
+  if (luces.length > 60) luces.splice(0, luces.length-60);
+}
+if (window.PulsoVivo) PulsoVivo.escuchar(m => { if (m.tipo === 'accion') { SERES.forEach(s => impulso(s, 1.2, '#ffc070')); } });
+if (window.OidoVivo) OidoVivo.escuchar(({nota,vel}) => impulso(SERES[nota < 55 ? 2 : nota < 72 ? 0 : 1], .4+vel, '#fff2d8'));
+
+function punto(k, u, t) {
+  const A = SERES[LAZOS[k][0]], B = SERES[LAZOS[k][1]];
+  const mx = (A.x+B.x)/2 + (W/2-(A.x+B.x)/2)*1.1 + Math.sin(t*.5+k*2)*R*.25, my = (A.y+B.y)/2 + (H/2-(A.y+B.y)/2)*1.1 + Math.cos(t*.4+k)*R*.25;
+  const v = 1-u;
+  return [v*v*A.x+2*v*u*mx+u*u*B.x, v*v*A.y+2*v*u*my+u*u*B.y];
+}
+function pintar(ms = performance.now()) {
+  cancelAnimationFrame(marcha);
+  if (dentro || document.hidden) return;                    // adentro no se gasta energía afuera
+  marcha = requestAnimationFrame(pintar);
+  if (ms - antes < 32) return;                              // 30 cuadros bastan
+  const dt = Math.min(.05, (ms-antes)/1000); antes = ms;
+  const t = ms/1000;
+  if (window.OidoVivo) nivel = OidoVivo.leer(dt).nivel;
+  energia *= Math.exp(-dt*.9);
+  const e = Math.min(1, energia*.6 + nivel);
+  g.globalCompositeOperation = 'source-over'; g.fillStyle = '#02040a'; g.fillRect(0,0,W,H);
+  const cx = W/2, cy = H/2, rx = W*.47, ry = H*.455, resp = 1 + Math.sin(t*.9)*.012 + e*.012;
+  const halo = g.createRadialGradient(cx,cy,0,cx,cy,Math.max(rx,ry));
+  halo.addColorStop(0, `rgba(40,90,120,${.2+e*.25})`); halo.addColorStop(1, 'rgba(2,4,10,0)');
+  g.fillStyle = halo; g.fillRect(0,0,W,H);
+  g.globalCompositeOperation = 'lighter';
+  for (let capa = 0; capa < 3; capa++) {                    // la membrana del organismo mayor
+    g.beginPath();
+    for (let i = 0; i <= 90; i++) {
+      const a = i/90*6.2832, q = resp*(1 - capa*.022) + Math.sin(a*3+t*.6+capa)*.016 + Math.sin(a*5-t*.45+capa*2)*.01;
+      const x = cx + Math.cos(a)*rx*q, y = cy + Math.sin(a)*ry*q;
+      i ? g.lineTo(x,y) : g.moveTo(x,y);
+    }
+    g.strokeStyle = `rgba(150,220,235,${(capa ? .09 : .26) + e*.2})`; g.lineWidth = capa ? 1 : 1.8; g.stroke();
+  }
+  for (const m of motas) {
+    const x = cx + Math.cos(m.a + t*.015)*rx*m.r*.97 + Math.sin(t*.5+m.f)*5, y = cy + Math.sin(m.a + t*.015)*ry*m.r*.97 + Math.cos(t*.4+m.f)*5;
+    g.fillStyle = `rgba(160,200,235,${.12 + .22*Math.abs(Math.sin(t*.7+m.f)) + e*.3})`; g.fillRect(x,y,1.6,1.6);
+  }
+  LAZOS.forEach((_,k) => {
+    for (let h = 0; h < 5; h++) {
+      g.beginPath();
+      for (let i = 0; i <= 30; i++) { const u = i/30, [x,y] = punto(k,u,t), o = Math.sin(u*9+t*(.8+h*.2)+h*1.7)*R*.09*Math.sin(u*3.1416)*(h-2); i ? g.lineTo(x+o*.5,y+o) : g.moveTo(x,y); }
+      g.strokeStyle = `rgba(215,235,255,${.07 + e*.14})`; g.lineWidth = h === 2 ? 1.4 : .7; g.stroke();
+    }
+  });
+  if (Math.random() < dt*(1.2 + nivel*14)) luces.push({k:Math.random()*3|0, u:0, inv:Math.random()<.5, f:.4+nivel, color:'#bfe6ff'});
+  for (let i = luces.length-1; i >= 0; i--) {
+    const l = luces[i]; l.u += dt*.75;
+    if (l.u >= 1) { luces.splice(i,1); continue; }
+    const [x,y] = punto(l.k, l.inv ? 1-l.u : l.u, t), r = 5 + l.f*7;
+    const q = g.createRadialGradient(x,y,0,x,y,r); q.addColorStop(0,'#fff'); q.addColorStop(.3,l.color); q.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle = q; g.beginPath(); g.arc(x,y,r,0,6.3); g.fill();
+  }
+}
+document.addEventListener('visibilitychange', () => pintar());
+acomodar(); pintar();
+const pedido = SERES.find(s => '#' + s.id === location.hash);
+if (pedido) { history.replaceState(null,'',location.pathname); entrar(pedido); }
+window.__mayor = {SERES, elegir, entrar, salir};
+</script>
+</body>
+</html>
