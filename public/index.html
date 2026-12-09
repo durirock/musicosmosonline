@@ -4,6 +4,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <script>
+    /* Puerta de dominios: ?ir=labs (chamalnquimystlabs.com) o ?ir=universo (chamalnquimyst.com)
+       entran por Musicosmos y saltan al destino dentro del mismo repo/origen. */
+    (function () {
+      try {
+        var m = /[?&]ir=([a-z]+)/i.exec(location.search);
+        if (!m) return;
+        var destinos = { labs: 'labs/index.html', patitos: 'labs/index.html', universo: 'chamalnquimyst.html' };
+        var d = destinos[m[1].toLowerCase()];
+        if (d) location.replace(d + location.hash);
+      } catch (e) {}
+    })();
+    </script>
     <title>Musicosmos - Universo Musical Interactivo</title>
     <style>
         body {
