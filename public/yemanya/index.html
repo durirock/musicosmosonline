@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 /* Plan: un solo mundo inmersivo, océano profundo con plata y oro. HUD mínimo y translúcido; serif para la voz, sans fina para controles. */
-:root{--abyss:#020b12;--deep:#06293a;--foam:#e8f6f3;--silver:#b9cfda;--gold:#f2c777;--hue:#7fe3ff;
+:root{--abyss:#020b12;--deep:#06293a;--foam:#e8f6f3;--silver:#b9cfda;--gold:#f2c777;--hue:#7fe3ff;--teal:#5fd3c6;--sand:#e8d9b5;--coral:#ff8a78;--panel:rgba(4,38,50,.58);--line:rgba(95,211,198,.32);
 --serif:"Cormorant Garamond",Georgia,serif;--sans:"Jost",system-ui,sans-serif;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;background:var(--abyss);color:var(--foam);font-family:var(--sans);overflow:hidden;-webkit-tap-highlight-color:transparent}
@@ -18,6 +18,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 #gl,#map{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #map{display:none}
+.stick{position:fixed;bottom:22px;width:112px;height:112px;border-radius:50%;border:1px solid rgba(232,246,243,.32);background:rgba(232,246,243,.05);backdrop-filter:blur(2px);display:none;touch-action:none;z-index:6;user-select:none;-webkit-user-select:none}
+.stick i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(232,246,243,.22);border:1px solid rgba(232,246,243,.55);pointer-events:none}
+.stick small{position:absolute;left:0;right:0;bottom:-16px;text-align:center;font-size:9px;letter-spacing:.2em;color:var(--silver);text-transform:uppercase}
+#stL{left:18px}#stR{right:18px}
+body.touch.on .stick{display:block}body.touch #swim,body.touch .orbbox{display:none}body.touch #dock{bottom:0;justify-content:center}body.touch #dock .left{display:none}
 #joy{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:1px solid rgba(232,246,243,.4);background:radial-gradient(circle,rgba(232,246,243,.08),rgba(232,246,243,0) 70%);pointer-events:none;opacity:0;transition:opacity .3s;z-index:6}
 #joy.on{opacity:1}
 #joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(232,246,243,.28);box-shadow:0 0 18px rgba(143,227,242,.5)}
@@ -43,8 +48,13 @@ body.on #hud,body.on #dock,body.on .keys{opacity:1}
 .seg{display:flex;border:1px solid rgba(185,207,218,.35);border-radius:999px;overflow:hidden;background:rgba(3,18,28,.42);backdrop-filter:blur(6px)}
 .seg button,.chip{background:none;border:0;padding:8px 15px;font-size:13px;letter-spacing:.07em}
 .seg button[aria-pressed=true]{background:rgba(232,246,243,.17);color:#fff}
-.chip{border:1px solid rgba(185,207,218,.35);border-radius:999px;background:rgba(3,18,28,.42);backdrop-filter:blur(6px)}
-#form{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border:1px solid var(--hue);border-radius:999px;background:rgba(3,18,28,.5);backdrop-filter:blur(6px);font-size:13px;letter-spacing:.05em;opacity:0;transition:opacity 1.2s;pointer-events:none;box-shadow:0 0 22px -6px var(--hue)}
+.chip{border:1px solid var(--line);border-radius:999px;background:rgba(4,38,50,.45);backdrop-filter:blur(6px)}
+.chip[aria-pressed=false].tg{opacity:.55}
+#opts{position:absolute;top:52px;right:0;display:none;flex-direction:column;gap:6px;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(8px);z-index:9;min-width:180px}
+#opts.open{display:flex}
+#opts button{text-align:left}
+.barwrap{position:relative}
+#form{position:fixed;right:16px;bottom:120px;z-index:3;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border:1px solid var(--hue);border-radius:999px;background:rgba(3,18,28,.5);backdrop-filter:blur(6px);font-size:13px;letter-spacing:.05em;opacity:0;transition:opacity 1.2s;pointer-events:none;box-shadow:0 0 22px -6px var(--hue)}
 #form.show{opacity:1;pointer-events:auto}
 #form b{font-family:var(--serif);font-size:19px;font-style:italic;font-weight:500}
 #form button{border:0;border-radius:999px;padding:6px 12px;background:rgba(232,246,243,.14);font-size:12px;letter-spacing:.08em}
@@ -64,11 +74,12 @@ body.m2 #radar{display:none}
 #phys{font-size:11px;letter-spacing:.06em;color:var(--silver);margin-top:3px;font-variant-numeric:tabular-nums}
 #mus{font-family:var(--serif);font-style:italic;font-size:14px;color:var(--gold);margin-top:3px;opacity:.85}
 #phys span{display:inline-block;transition:transform .4s}
-#etho{position:fixed;right:16px;top:118px;width:min(310px,62vw);padding:14px 16px;border-radius:16px;border:1px solid var(--hue);background:rgba(3,18,28,.58);backdrop-filter:blur(8px);opacity:0;transition:opacity 1.4s;pointer-events:none;z-index:3;box-shadow:0 0 30px -10px var(--hue)}
+#etho{position:fixed;right:16px;top:70px;width:min(270px,58vw);padding:11px 14px;border-radius:14px;border:1px solid var(--line);border-left:3px solid var(--hue);background:var(--panel);backdrop-filter:blur(8px);opacity:0;transition:opacity 1.4s;pointer-events:none;z-index:3}
+body.noinfo #etho,body.noinfo #phys,body.noinfo .keys{display:none}body.noradar #radar{display:none}
 #etho.show{opacity:1}
-#etho h4{margin:0 0 8px;font-family:var(--serif);font-size:21px;font-weight:500;font-style:italic}
+#etho h4{margin:0 0 6px;font-family:var(--serif);font-size:18px;color:var(--sand);font-weight:500;font-style:italic}
 #etho h4 small{display:block;font-family:var(--sans);font-style:normal;font-size:10px;letter-spacing:.28em;color:var(--silver);text-transform:uppercase}
-#etho ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:13px;line-height:1.45;color:var(--foam)}
+#etho ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:12.5px;line-height:1.45;color:var(--foam)}#etho li:nth-last-child(n+3){display:none}#etho li{font-style:italic}
 #etho li{animation:lin 1.8s both}
 @keyframes lin{from{opacity:0;transform:translateY(6px)}}
 @media (max-width:620px){#radar{width:104px;height:104px}#bag{width:170px}#etho{top:auto;bottom:240px;font-size:12px}}
@@ -85,16 +96,17 @@ body.m2 #radar{display:none}
     <div id="bag"><button class="chip" id="bagB" aria-expanded="false">Esencias recogidas ▾</button><div id="bagL"></div></div></div>
   <div class="bar">
     <div class="seg" role="group" aria-label="Modo de vista"><button id="m3" aria-pressed="true">3D</button><button id="m2" aria-pressed="false">2D</button></div>
-    <button class="chip" id="bV">3ª persona</button>
-    <button class="chip" id="bE">Esencias</button>
-    <button class="chip" id="bM">Música</button>
-    <button class="chip" id="bS">Sonido</button>
+    <button class="chip" id="bV" style="display:none">3ª persona</button>
+    <button class="chip" id="bE">Esenciario</button>
+    <div class="barwrap"><button class="chip" id="bO" aria-expanded="false">Ajustes</button>
+      <div id="opts"><button class="chip tg" id="bI" aria-pressed="true">Voz del animal</button><button class="chip tg" id="bR" aria-pressed="true">Radar</button>
+      <button class="chip tg" id="bM" aria-pressed="true">Música</button><button class="chip tg" id="bS" aria-pressed="true">Sonido</button></div></div>
   </div>
   <div id="form" role="status"><span>Eres <b id="formN">—</b> · <span id="formT">2:30</span></span><button id="bBack">volver</button></div>
 </div>
-<div class="keys">W A S D nadar · Shift acelerar · E / Q subir y bajar<br>arrastra para mirar · espacio mantenido: rezar<br>T tomar gotas · V vista · M carta 2D · mando compatible</div>
+<div class="keys">W A S D nadar · Shift acelerar · E / Q subir y bajar<br>arrastra para mirar · espacio mantenido: rezar<br>T tomar gotas · V vista (al habitar) · M carta 2D · mando: stick izq. nada, der. sube y gira</div>
 <div id="toast" role="status" aria-live="polite"></div>
-<div id="etho" aria-live="polite"><h4><small>etología del intento</small><span id="ethoN"></span></h4><ul id="ethoL"></ul></div>
+<div id="etho" aria-live="polite"><h4><small>la voz del animal</small><span id="ethoN"></span></h4><ul id="ethoL"></ul></div>
 
 <style>
 #dock{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:16px;pointer-events:none;opacity:0;transition:opacity 1.6s}
@@ -141,6 +153,11 @@ body.m2 #radar{display:none}
 .es small{color:var(--silver);letter-spacing:.08em;font-size:11px}
 .es p{grid-column:2/4;margin:2px 0 0;font-size:13px;line-height:1.5;color:var(--silver)}
 .es p.ck{font-size:11.5px;opacity:.75;letter-spacing:.03em}
+.es.lock{opacity:.6}.es.lock h3{letter-spacing:.3em}
+.es p.yo{font-family:var(--serif);font-style:italic;font-size:17px;line-height:1.4;color:var(--foam);margin-top:6px}
+.es ul{grid-column:2/4;margin:6px 0 0;padding-left:16px;font-size:12.5px;line-height:1.5;color:var(--silver);display:grid;gap:4px}
+.enb{grid-column:2/4;height:4px;border-radius:3px;background:rgba(185,207,218,.18);overflow:hidden;margin-top:6px}.enb b{display:block;height:100%;background:var(--c)}
+#panel{background:linear-gradient(180deg,rgba(3,30,40,.95),rgba(6,52,62,.96))!important}
 .es button{grid-column:2/4;justify-self:start;margin-top:6px;border:1px solid var(--c);background:none;border-radius:999px;padding:5px 12px;font-size:12px;letter-spacing:.08em}
 #px{position:absolute;top:18px;right:18px;border:1px solid rgba(185,207,218,.4);background:none;border-radius:999px;padding:6px 14px;font-size:12px;letter-spacing:.1em}
 .foot{margin-top:20px;padding-top:14px;border-top:1px solid rgba(185,207,218,.14);color:var(--silver);font-size:12px;line-height:1.6}
@@ -148,8 +165,8 @@ body.m2 #radar{display:none}
 </style>
 <aside id="panel" aria-label="Esencias marinas">
   <button id="px">cerrar</button>
-  <h2>Esencias</h2>
-  <p class="lead">Cada ser deja una estela en el agua. Acércate, reza hasta cerrar el círculo y recoge su agua. Al tomar las gotas, por un rato eres ese animal.</p>
+  <h2>Esenciario</h2>
+  <p class="lead">Cada ser deja una estela en el agua. Reza hasta cerrar el círculo y cosecha su esencia. Al tomar las gotas habitas al animal mientras dure su energía. <span id="esCount"></span>.</p>
   <div id="esList"></div>
   <div class="foot"><em>Esto no es ciencia. Es arte.</em>Nombres y temas de cada esencia: Esencias Marinas Yemanya, yemanya.org. Los textos de cómo se siente ser cada animal son una interpretación artística.</div>
 </aside>
@@ -181,6 +198,8 @@ body.m2 #radar{display:none}
 </div>
 <div id="fade"></div>
 <div id="joy"><i id="joyK"></i></div>
+<div class="stick" id="stL" aria-label="Nadar"><i></i><small>nadar</small></div>
+<div class="stick" id="stR" aria-label="Subir, bajar y girar"><i></i><small>subir · girar</small></div>
 <style>
 /* Celular: interfaz compacta, controles con los pulgares */
 @media (max-width:760px),(pointer:coarse) and (max-height:500px){
@@ -189,17 +208,18 @@ body.m2 #radar{display:none}
   .mark{font-size:18px}.mark small{display:none}#depth{margin-top:4px;font-size:11px}#phys{font-size:10px}
   .bar{position:absolute;right:12px;top:10px;flex-direction:column;align-items:flex-end;gap:6px}
   .seg button,.chip{padding:6px 11px;font-size:12px}
-  #form{position:absolute;right:12px;top:182px;font-size:12px;padding:4px 4px 4px 10px;flex-wrap:wrap;max-width:50vw;z-index:2}
+  #form{font-size:12px;padding:4px 4px 4px 10px;flex-wrap:wrap}
   #form b{font-size:16px}
   #radar{width:100px;height:100px;margin-top:6px}
   #bag{width:min(190px,42vw);margin-top:6px}#mus{font-size:12px}#bagB{font-size:11px}
-  #etho{top:262px;bottom:auto;right:12px;width:min(250px,50vw);padding:10px 12px;max-height:38vh;overflow:hidden}#etho h4{font-size:17px}#etho ul{font-size:12px;gap:6px}
+  #etho{top:228px!important;right:12px;width:min(230px,52vw);padding:9px 11px}#etho h4{font-size:16px}#etho ul{font-size:11.5px}
   #dock{padding:10px 12px}#orb{width:62px;height:62px}.orbbox{font-size:8px;letter-spacing:.2em}
   #pray{width:78px;height:78px}#pray span{width:66px;height:66px;font-size:16px}#swim{width:66px;height:66px;font-size:12px}
   #hint{font-size:11px;max-width:48vw}#take{padding:9px 14px;font-size:12px}
   #toast{bottom:150px;font-size:19px;width:calc(100vw - 150px)}
+  #form{right:12px;top:150px;bottom:auto;max-width:58vw}#etho{bottom:auto}
 }
-@media (orientation:landscape) and (max-height:500px){#etho{top:auto;bottom:110px;right:90px}#form{top:10px;right:120px}.bar{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:46vw}#bag #bagL{max-height:30vh}#radar{width:84px;height:84px}}
+@media (orientation:landscape) and (max-height:500px){#etho{top:10px!important;right:40vw}#form{bottom:140px}.bar{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:46vw}#bag #bagL{max-height:30vh}#radar{width:84px;height:84px}}
 </style>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -248,7 +268,7 @@ const ESP=[
  {id:'delfin',nombre:'Delfín',grupo:'Mamífero marino',temas:['amor propio','creatividad'],hue:'#7fe9ff',hz:196,pod:[3,5],size:[.85,1.15],y:[-3,-9],range:12,cruise:6,orbit:7,agil:3,trailS:.42,gap:[3,6],
   forma:{max:15,acc:13,drag:.9,turn:8,fov:80,dist:5,roll:.6,bob:1},
   versos:['Eres delfín.','Todo invita a jugar. La velocidad es risa.','Sube hacia la luz, respira, vuelve.','Tu grupo nunca está lejos.']},
- {id:'lobo',nombre:'Lobo de Mar',grupo:'Mamífero marino',temas:['familia','miedo','autoestima'],hue:'#ffb56b',hz:110,pod:[2,4],size:[.8,1.15],y:[-3,-12],range:12,cruise:4.5,orbit:6,agil:4,trailS:.42,gap:[5,9],
+ {id:'lobo',nombre:'Lobo de Mar · Agua',grupo:'Mamífero marino',temas:['familia','miedo'],hue:'#ffb56b',hz:110,pod:[2,4],size:[.8,1.15],y:[-3,-12],range:12,cruise:4.5,orbit:6,agil:4,trailS:.42,gap:[5,9],
   forma:{max:11,acc:15,drag:2.2,turn:12,fov:80,dist:4.6,roll:.9},
   versos:['Eres lobo de mar.','Giras sin pensarlo. El agua es tu casa y tu juego.','Tu familia te espera en las rocas.','El miedo se vuelve agilidad.']},
  {id:'tortuga',nombre:'Tortuga de Mar',grupo:'Tortuga',temas:['tranquilidad','paciencia','estrés'],hue:'#aee68e',hz:73.4,pod:[1,2],size:[.75,1.3],y:[-6,-16],range:10,cruise:1.3,orbit:5,agil:1.4,trailS:.45,gap:[9,14],
@@ -263,14 +283,24 @@ const ESP=[
 ];
 ESP.forEach(e=>e.chakras={anterior:null,posterior:null});
 /* Etología: lo que se va revelando mientras se habita la especie */
-const ETO={
- ballena:['Los machos cantan canciones largas y estructuradas que cambian de temporada en temporada y viajan de una población a otra.','Cazan en grupo con redes de burbujas: encierran a los peces en una cortina de burbujas en espiral.','Hacen una de las migraciones más largas entre los mamíferos, de aguas frías de alimento a aguas cálidas de crianza.','La cría pasa su primer año pegada a la madre. El vínculo es estrecho y protector.','La cara inferior de la cola es única en cada individuo, como una huella.'],
- delfin:['Se orientan por ecolocalización: emiten clics y leen el eco que vuelve.','Cada delfín tiene un silbido propio que funciona como su nombre.','Duermen con medio cerebro a la vez, para seguir respirando y atentos.','Viven en grupos de alianzas cambiantes; el juego es parte central de su vida social.','Respiran aire: cada pocos minutos suben a la superficie.'],
- lobo:['Nadan impulsándose con las aletas delanteras, como si volaran bajo el agua.','Viven en colonias ruidosas. Madre y cría se reconocen por la voz y el olor.','La madre alterna viajes de pesca al mar con días de amamantar en tierra.','Pueden girar las aletas traseras hacia adelante para caminar por las rocas.','Su pelaje y su grasa los protegen del frío de las aguas del sur.'],
- tortuga:['Las hembras vuelven a desovar a la playa donde nacieron, a veces décadas después.','Se orientan con el campo magnético de la Tierra.','Viajan miles de kilómetros entre zonas de alimento y de anidación, a menudo dejándose llevar por corrientes.','La tortuga verde adulta pasta en praderas marinas y ayuda a mantenerlas sanas.','Pueden pasar horas bajo el agua cuando descansan, con el corazón muy lento.'],
- manta:['Tienen uno de los cerebros más grandes entre los peces, en proporción a su cuerpo.','Visitan estaciones de limpieza del arrecife, donde peces pequeños les quitan parásitos.','Se alimentan de plancton filtrando el agua, a veces dando volteretas.','Vuelven una y otra vez a los mismos lugares. Un estudio sugirió que podrían reconocer su reflejo.','No pueden dejar de nadar: el agua que pasa por sus branquias es su respiración.'],
- martillo:['Su cabeza ancha reparte sensores eléctricos que detectan el pulso de otros animales.','Los ojos separados le dan una visión muy amplia a su alrededor.','El martillo festoneado forma grandes cardúmenes de día y caza solo de noche.','Usa la cabeza como timón para giros cerrados.','Sigue el campo magnético del fondo marino como un mapa.'],
+/* La voz del animal, en primera persona (como en la Gestalt de Adriana Schnake) */
+const YO={
+ ballena:'Soy la ballena jorobada. Trabajo la maternidad, la soledad y la autocrítica. Soy lenta y enorme, y mi canto cruza océanos. Viajo lejos sin apuro, con mi cría pegada al costado.',
+ delfin:'Soy el delfín. Trabajo el amor propio y la creatividad. Juego, salto y vuelvo a mi grupo. Veo con el sonido y tengo un silbido que es mi nombre.',
+ lobo:'Soy el lobo de mar. Trabajo la familia y el miedo. Vivo entre el agua y las rocas, en una colonia ruidosa. En el agua giro y vuelo; en tierra cuido a los míos.',
+ tortuga:'Soy la tortuga de mar. Trabajo la tranquilidad, la paciencia y el estrés. Llevo mi casa encima y vuelvo a la playa donde nací. Me dejo llevar por las corrientes y llego, despacio.',
+ manta:'Soy la manta raya. Trabajo la protección y la intuición. No nado, vuelo. Mi sombra cubre lo que pasa debajo y vuelvo una y otra vez a los lugares que conozco.',
+ martillo:'Soy el tiburón martillo. Trabajo la claridad, la concentración y los estudios. Mi cabeza ancha siente el pulso eléctrico de cada ser. Veo casi todo a mi alrededor y no me distraigo.',
 };
+const ETO={
+ ballena:['Canto canciones largas que cambian de temporada en temporada y pasan de una ballena a otra.','Cazo con mi grupo tejiendo redes de burbujas en espiral alrededor de los peces.','Hago una de las migraciones más largas de los mamíferos: del frío donde como al calor donde crío.','Mi cría pasa su primer año pegada a mí. La cuido de cerca.','La cara de abajo de mi cola es única, como una huella.'],
+ delfin:['Veo con el sonido: lanzo clics y leo el eco que vuelve.','Tengo un silbido propio que es mi nombre.','Duermo con medio cerebro a la vez, para seguir respirando y atento.','Vivo en alianzas que cambian. Jugar es parte de cómo me relaciono.','Respiro aire: cada pocos minutos subo a la superficie.'],
+ lobo:['Nado empujándome con las aletas de adelante, como si volara bajo el agua.','Vivo en colonias ruidosas. Mi madre y yo nos reconocemos por la voz y el olor.','Mi madre va al mar a pescar y vuelve a las rocas a amamantarme.','Puedo girar mis aletas de atrás hacia adelante para caminar por las rocas.','Mi pelaje y mi grasa me protegen del frío del sur.'],
+ tortuga:['Vuelvo a desovar a la playa donde nací, a veces décadas después.','Me oriento con el campo magnético de la Tierra.','Viajo miles de kilómetros y muchas veces me dejo llevar por las corrientes.','De adulta pasto en praderas marinas y las ayudo a mantenerse sanas.','Puedo descansar horas bajo el agua con el corazón muy lento.'],
+ manta:['Tengo uno de los cerebros más grandes entre los peces, para mi tamaño.','Visito estaciones de limpieza del arrecife, donde peces pequeños me quitan parásitos.','Como plancton filtrando el agua, a veces dando volteretas.','Vuelvo una y otra vez a los mismos lugares. Un estudio sugirió que podría reconocer mi reflejo.','Respiro mientras nado: el agua que pasa por mis branquias es mi aliento.'],
+ martillo:['Mi cabeza ancha reparte sensores que sienten el pulso eléctrico de otros animales.','Mis ojos separados me dan una visión muy amplia a mi alrededor.','De día nado en grandes cardúmenes; de noche cazo solo.','Uso la cabeza como timón para girar cerrado.','Sigo el campo magnético del fondo como si fuera un mapa.'],
+};
+const ZONA={ballena:'el azul abierto',delfin:'cerca de la superficie',lobo:'aguas bajas, cerca de la orilla',tortuga:'el arrecife',manta:'el azul, a media agua',martillo:'aguas profundas'};
 const MAM={delfin:90,lobo:75,ballena:200}; // segundos de aliento bajo el agua
 const CUR_K={buzo:1,tortuga:.85,manta:.6,ballena:.35,delfin:.35,lobo:.4,martillo:.45}; // por completar con sus estudios
 const ESPI=Object.fromEntries(ESP.map(e=>[e.id,e]));
@@ -837,8 +867,8 @@ function musTick(){if(!AC||!MUS.ready)return;const now=AC.currentTime;if(MUS.nex
 function musCtrl(deepK,zone,speed){if(!MUS.ready)return;MUS.deep=deepK;MUS.zone=zone;MUS.speed=Math.min(1,speed/6);
   MUS.tf=(SP_TEMPO[S.form]||1)*(1+deepK*.35);MUS.duck=(S.praying||G.pray)&&S.target?.4:1;
   mlp.frequency.setTargetAtTime(lerp(4800,900,deepK)*(S.form==='ballena'?.7:1),AC.currentTime,.6);mdelay.delayTime.setTargetAtTime(.62*PHI*MUS.tf,AC.currentTime,1);}
-function setMusic(on){MUS.on=on;$('bM').textContent=on?'Música':'Sin música';if(mbus)mbus.gain.setTargetAtTime(on?1:0,AC.currentTime,.8);}
-function setMuted(m){S.muted=m;$('bS').textContent=m?'Silencio':'Sonido';if(master)master.gain.setTargetAtTime(m?0:.9,AC.currentTime,.1);}
+function setMusic(on){MUS.on=on;$('bM').setAttribute('aria-pressed',String(on));if(mbus)mbus.gain.setTargetAtTime(on?1:0,AC.currentTime,.8);}
+function setMuted(m){S.muted=m;$('bS').setAttribute('aria-pressed',String(!m));if(master)master.gain.setTargetAtTime(m?0:.9,AC.currentTime,.1);}
 
 /* ====== Planeta (espacio) ====== */
 const PN=`float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
@@ -879,8 +909,12 @@ function fadeStep(dt){if(!fadeTw)return;fadeTw.t+=dt/fadeTw.dur;const k=sst(0,1,
 let toastT=0,wTok=0;
 function toast(t,ms=5200){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),ms);}
 function whisper(lines,gap=5800,delay=0){const tk=++wTok;lines.forEach((l,i)=>setTimeout(()=>{if(tk===wTok)toast(l,gap-500);},delay+i*gap));}
-function renderPanel(){$('esList').innerHTML=ESP.map(e=>`<div class="es${S.inv.has(e.id)?' done':''}" style="--c:${e.hue}"><i></i><h3>${e.nombre}</h3><small>${e.grupo}</small>
-  <p>Temas que trabaja: ${e.temas.join(', ')}.${S.inv.has(e.id)?` Energía: ${Math.round((S.energy[e.id]||0)*100)}%.`:''}</p><p class="ck">Chakras anterior y posterior: por registrar</p>${S.inv.has(e.id)&&(S.energy[e.id]||0)>.02?`<button data-take="${e.id}">tomar gotas</button>`:''}</div>`).join('');}
+function renderPanel(){const n=S.inv.size;$('esCount').textContent=`${n} de ${ESP.length} esencias cosechadas`;
+  $('esList').innerHTML=ESP.map(e=>{const has=S.inv.has(e.id),en=Math.round((S.energy[e.id]||0)*100);
+    if(!has)return`<div class="es lock" style="--c:${e.hue}"><i></i><h3>? ? ?</h3><small>${e.grupo}</small><p>Aún no cosechas esta esencia. Búscala en ${ZONA[e.id]}.</p></div>`;
+    return`<div class="es done" style="--c:${e.hue}"><i></i><h3>${e.nombre}</h3><small>${e.grupo}</small>
+      <p class="yo">${YO[e.id]}</p><div class="enb"><b style="width:${en}%"></b></div><p class="ck">Energía ${en}% · Temas: ${e.temas.join(', ')} · Chakras anterior y posterior: por registrar</p>
+      <ul>${ETO[e.id].map(t=>`<li>${t}</li>`).join('')}</ul>${en>2&&S.form!==e.id?`<button data-take="${e.id}">tomar gotas</button>`:''}</div>`;}).join('');}
 function renderShelf(){const ids=[...S.inv];$('bagB').textContent=`Esencias recogidas (${ids.length}) ${$('bag').classList.contains('open')?'▴':'▾'}`;
   $('bagL').innerHTML=ids.length?ids.map(id=>{const e=ESPI[id],en=Math.round((S.energy[id]||0)*100),on=S.form===id;
     return`<div class="row" style="--c:${e.hue}"><i></i><span>${e.nombre} · ${en}%${on?' · habitando':''}</span><button data-take="${id}" ${en<2||on?'disabled':''}>${on?'activa':en<2?'vacía':'tomar'}</button><div class="en"><b style="width:${en}%"></b></div></div>`;}).join('')
@@ -889,25 +923,30 @@ $('bagB').onclick=()=>{const o=$('bag').classList.toggle('open');$('bagB').setAt
 document.addEventListener('click',e=>{const b=e.target.closest('[data-take]');if(b){tomar(b.dataset.take);$('panel').classList.remove('open');}});
 function setMode(m){S.mode=m;document.body.classList.toggle('m2',m==='2d');$('gl').style.display=m==='3d'?'block':'none';$('map').style.display=m==='2d'?'block':'none';$('veil').style.display=m==='3d'?'block':'none';
   $('m3').setAttribute('aria-pressed',String(m==='3d'));$('m2').setAttribute('aria-pressed',String(m==='2d'));S.dest=null;}
-function toggleView(){S.view=S.view==='3p'?'1p':'3p';$('bV').textContent=S.view==='3p'?'3ª persona':'1ª persona';}
+function toggleView(){if(S.form==='buzo')return;S.view=S.view==='3p'?'1p':'3p';$('bV').textContent=S.view==='3p'?'3ª persona':'1ª persona';}
 function enter(mode){if(S.phase!=='space')return;initAudio();S.mode=mode;S.phase='entering';S.enterT=0;enterFrom.copy(pCam.position);$('intro').classList.add('gone');}
 $('go3').onclick=()=>enter('3d');$('go2').onclick=()=>enter('2d');
 $('m3').onclick=()=>setMode('3d');$('m2').onclick=()=>setMode('2d');$('bV').onclick=toggleView;
 $('bE').onclick=()=>{renderPanel();$('panel').classList.toggle('open');};$('px').onclick=()=>$('panel').classList.remove('open');
+const PREF={info:true,radar:true};try{Object.assign(PREF,JSON.parse(localStorage.getItem('yemanya_pref')||'{}'));}catch(e){}
+function applyPref(){document.body.classList.toggle('noinfo',!PREF.info);document.body.classList.toggle('noradar',!PREF.radar);$('bI').setAttribute('aria-pressed',String(PREF.info));$('bR').setAttribute('aria-pressed',String(PREF.radar));try{localStorage.setItem('yemanya_pref',JSON.stringify(PREF));}catch(e){}}
+applyPref();
+$('bO').onclick=()=>{const o=$('opts').classList.toggle('open');$('bO').setAttribute('aria-expanded',String(o));};
+$('bI').onclick=()=>{PREF.info=!PREF.info;applyPref();};$('bR').onclick=()=>{PREF.radar=!PREF.radar;applyPref();};
 $('bS').onclick=()=>{initAudio();setMuted(!S.muted);};$('bM').onclick=()=>{initAudio();setMusic(!MUS.on);};$('bBack').onclick=()=>volver(false);
 $('take').onclick=()=>S.ready&&tomar(S.ready);
 
 /* ====== Formas: buzo y animales ====== */
 const AV={buzo:null};let avatar=null,avFade=0;
-function avatarOf(id){if(id==='buzo'){if(!AV.buzo){const d=makeDiver();scene.add(d.group);AV.buzo={obj:d.group,diver:d,mats:d.mats};}return AV.buzo;}
+function avatarOf(id){if(id==='buzo'){if(!AV.buzo){const g=new THREE.Group();scene.add(g);AV.buzo={obj:g,mats:[]};}return AV.buzo;}
   if(!AV[id]){const a=makeAnimal(id);scene.add(a.mesh);AV[id]={obj:a.mesh,anim:a,mats:[a.mat],trail:makeTrail(ESPI[id].hue,ESPI[id].trailS*1.1)};}return AV[id];}
 function setForm(id){if(avatar){avatar.obj.visible=false;avatar.mats.forEach(m=>m.opacity=0);if(avatar.trail)avatar.trail.pts.material.uniforms.uOp.value=0;}
-  S.form=id;avatar=avatarOf(id);avatar.obj.visible=true;avFade=0;if(avatar.trail)avatar.trail.init=false;
+  S.form=id;avatar=avatarOf(id);S.view=id==='buzo'?'1p':'3p';$('bV').style.display=id==='buzo'?'none':'';$('bV').textContent='3ª persona';avatar.obj.visible=true;avFade=0;if(avatar.trail)avatar.trail.init=false;
   const sp=ESPI[id];S.sense=id==='martillo'?1:0;if(sp&&MUS.ready)MUS.want=sp.hz;S.ts=id==='tortuga'?.55:1;
   document.documentElement.style.setProperty('--hue',sp?sp.hue:'#7fe3ff');$('tint').style.opacity=sp?.32:0;
   $('form').classList.toggle('show',!!sp);if(sp)$('formN').textContent=sp.nombre;
   S.air=1;S.airWarn=0;S.etoN=0;S.etoT=9;$('ethoL').innerHTML='';$('etho').classList.toggle('show',!!sp);
-  if(sp){$('ethoN').textContent=sp.nombre;const li=document.createElement('li');li.textContent=`Temas de la esencia: ${sp.temas.join(', ')}.`;$('ethoL').appendChild(li);}renderShelf();}
+  if(sp){$('ethoN').textContent=sp.nombre;const li=document.createElement('li');li.textContent=YO[id].split('. ').slice(0,2).join('. ')+'.';$('ethoL').appendChild(li);}renderShelf();}
 let morphing=false;
 function tomar(id){if(S.phase!=='ocean'||morphing||!S.inv.has(id))return;
   if((S.energy[id]||0)<.02){toast(`La esencia de ${ESPI[id].nombre} está vacía. Reza de nuevo a uno para cosecharla.`,5200);return;}if(S.form===id)return;initAudio();const sp=ESPI[id];morphing=true;
@@ -931,9 +970,16 @@ function hold(el,on,off){el.addEventListener('pointerdown',e=>{e.preventDefault(
 hold($('pray'),()=>{S.praying=true;initAudio();},()=>{S.praying=false;});
 hold($('swim'),()=>{S.swim=true;$('swim').classList.add('held');S.dest=null;},()=>{S.swim=false;$('swim').classList.remove('held');});
 let drag=null,joy=null;const JR=55;S.jx=0;S.jy=0;
-addEventListener('pointerdown',e=>{if(S.phase!=='ocean'||e.target.closest('button,#panel,#intro,#hud'))return;
-  if(e.pointerType!=='mouse'&&S.mode==='3d'&&e.clientX<innerWidth*.45&&!joy){joy={id:e.pointerId,x:e.clientX,y:e.clientY};const j=$('joy');j.style.left=e.clientX+'px';j.style.top=e.clientY+'px';j.classList.add('on');return;}
+addEventListener('pointerdown',e=>{if(S.phase!=='ocean'||e.target.closest('button,#panel,#intro,#hud,.stick'))return;
   if(!drag)drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now()};});
+/* joysticks fijos: izquierdo nada (adelante, atrás, lados); derecho sube/baja y gira la cabeza */
+S.rx=0;S.ry=0;
+function stick(el,set){let id=null,cx=0,cy=0;const k=el.querySelector('i'),R=46;
+  el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();id=e.pointerId;el.setPointerCapture(id);const r=el.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;mv(e);initAudio();});
+  function mv(e){if(e.pointerId!==id)return;let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy),m=R*1.15;if(d>m){dx*=m/d;dy*=m/d;}k.style.transform=`translate(${dx}px,${dy}px)`;set(dx/R,dy/R);}
+  el.addEventListener('pointermove',mv);const end=e=>{if(e.pointerId!==id)return;id=null;k.style.transform='';set(0,0);};['pointerup','pointercancel','lostpointercapture'].forEach(n=>el.addEventListener(n,end));}
+stick($('stL'),(x,y)=>{S.jx=x;S.jy=y;});stick($('stR'),(x,y)=>{S.rx=x;S.ry=y;});
+if(MOB)document.body.classList.add('touch');
 function endJoy(){joy=null;S.jx=S.jy=0;$('joy').classList.remove('on');$('joyK').style.transform='';}
 addEventListener('pointermove',e=>{if(joy&&e.pointerId===joy.id){let dx=e.clientX-joy.x,dy=e.clientY-joy.y;const d=Math.hypot(dx,dy),m=JR*1.3;if(d>m){dx*=m/d;dy*=m/d;}
     S.jx=dx/JR;S.jy=dy/JR;$('joyK').style.transform=`translate(${dx}px,${dy}px)`;return;}
@@ -944,7 +990,8 @@ addEventListener('pointerup',e=>{if(joy&&e.pointerId===joy.id){endJoy();return;}
 function pollPad(dt){const gps=navigator.getGamepads?navigator.getGamepads():[];let gp=null;for(const g of gps)if(g&&g.connected){gp=g;break;}
   if(!gp){G.fw=G.st=G.up=0;G.pray=false;return;}
   const ax=i=>Math.abs(gp.axes[i]||0)>.15?gp.axes[i]:0,b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed),ed=i=>{const p=b(i)&&!G.prev[i];G.prev[i]=b(i);return p;};
-  G.fw=-ax(1);G.st=ax(0);S.yawT-=ax(2)*dt*2.4;S.pitchT=clamp(S.pitchT-ax(3)*dt*1.8,-1.35,1.35);G.up=(gp.buttons[7]?.value||0)-(gp.buttons[6]?.value||0);G.pray=b(0);G.sprint=b(5)||b(10);
+  G.fw=-ax(1);G.st=ax(0);S.yawT-=ax(2)*dt*2.2;G.up=-ax(3)+(gp.buttons[7]?.value||0)-(gp.buttons[6]?.value||0);
+  if(gp.buttons[12]?.pressed)S.pitchT=Math.min(1.2,S.pitchT+dt);if(gp.buttons[13]?.pressed)S.pitchT=Math.max(-1.2,S.pitchT-dt);G.pray=b(0);G.sprint=b(5)||b(10);
   if(ed(1)){if(S.form!=='buzo')volver(false);else if(S.ready)tomar(S.ready);}if(ed(3))toggleView();if(ed(2))setMode(S.mode==='3d'?'2d':'3d');}
 
 /* ====== Agua interna ====== */
@@ -1000,7 +1047,7 @@ function startOcean(){S.phase='ocean';rp.scene=scene;rp.camera=camera;
   plan.forEach(([id,a,d])=>{const p=makePod(ESPI[id]);placePod(p,a,d);});
   placeSchool(makeSchool(),.4,18);placeSchool(makeSchool(),-1,40);
   camera.position.copy(S.pos);setMode(S.mode);document.body.classList.add('on');renderShelf();
-  fadeTo(null,0,3.2);whisper(['Vienes de fuera. Una conciencia que cae al agua de Yemanya.','El agua te da un cuerpo. Por ahora, el de una buzo.',...(MOB?['Pulgar izquierdo para nadar, derecho para mirar. Llévalo al borde para acelerar.']:[]),'Nada despacio. Los seres se acercan cuando bajas el ritmo.','Cuando uno te rodee, mantén «rezar» y pide permiso a su estela.'],5600,1600);}
+  fadeTo(null,0,3.2);whisper(['Vienes de fuera. Una conciencia que cae al agua de Yemanya.','El agua te da un cuerpo. Por ahora, el de una buzo.',...(MOB?['Joystick izquierdo para nadar, derecho para subir, bajar y girar. Llévalo al borde para acelerar.']:[]),'Nada despacio. Los seres se acercan cuando bajas el ritmo.','Cuando uno te rodee, mantén «rezar» y pide permiso a su estela.'],5600,1600);}
 
 /* ====== Actualización del océano ====== */
 const fwd=new THREE.Vector3(),rightV=new THREE.Vector3(),camT=new THREE.Vector3(),fc=new THREE.Color();
@@ -1009,10 +1056,12 @@ function updateOcean(dt){const wdt=dt*S.ts;S.wt+=wdt;U.uTime.value=S.wt;pollPad(
   const sp=ESPI[S.form],F=sp?sp.forma:BUZO;
   // movimiento
   const K=S.keys;let fw=(S.swim||K.w||K.arrowup?1:0)-(K.s||K.arrowdown?1:0)+G.fw-clamp(S.jy,-1,1),st=(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0)+G.st+clamp(S.jx,-1,1),up=(K.e?1:0)-(K.q?1:0)+G.up;
+  const ax=x=>Math.abs(x)<.12?0:x;S.yawT-=ax(S.rx)*dt*1.9;up+=-ax(S.ry);
+  const vin=-ax(S.ry)+G.up;if(Math.abs(vin)>.1&&S.mode==='3d')S.pitchT=damp(S.pitchT,clamp(vin,-1,1)*.4,1.5,dt);
   if(S.dest){const dx=S.dest.x-S.pos.x,dz=S.dest.z-S.pos.z,d=Math.hypot(dx,dz);if(d<1.8)S.dest=null;else{const want=Math.atan2(-dx,-dz);let dy=want-S.yawT;dy=Math.atan2(Math.sin(dy),Math.cos(dy));S.yawT+=dy*Math.min(1,dt*3);fw=Math.abs(dy)<1.2?1:fw;}}
   const pyPrev=S.yaw;S.yaw=damp(S.yaw,S.yawT,F.turn,dt);S.pitch=damp(S.pitch,S.mode==='2d'?0:S.pitchT,F.turn,dt);
   const p=S.pitch,cp=Math.cos(p);fwd.set(-Math.sin(S.yaw)*cp,Math.sin(p),-Math.cos(S.yaw)*cp);rightV.set(Math.cos(S.yaw),0,-Math.sin(S.yaw));
-  S.swimT=S.swim?(S.swimT||0)+dt:0;const sprint=!!(K.shift||G.sprint||S.swimT>1.6||Math.hypot(S.jx,S.jy)>1.18);
+  S.swimT=S.swim?(S.swimT||0)+dt:0;const sprint=!!(K.shift||G.sprint||S.swimT>1.6||Math.hypot(S.jx,S.jy)>1.08);
   let acc=F.acc*((S.praying||G.pray)&&S.target?.15:1)*(sprint?1.9:1)*(sp&&MAM[S.form]&&S.air<=0?.45:1);const vmax=F.max*(sprint?1.6:1);
   if(S.form==='manta'&&avatar.anim)acc*=.5+.9*Math.max(0,Math.sin(avatar.anim.u.uFP.value));
   S.vel.addScaledVector(fwd,clamp(fw,-1,1)*acc*dt).addScaledVector(rightV,clamp(st,-1,1)*acc*.6*dt);S.vel.y+=clamp(up,-1,1)*acc*.6*dt;
@@ -1034,12 +1083,12 @@ function updateOcean(dt){const wdt=dt*S.ts;S.wt+=wdt;U.uTime.value=S.wt;pollPad(
   updateCells(dt,false);updatePods(wdt);updateSchools(wdt);const inDeep=updateDeep(wdt);
   const can=updatePrayer(dt);
   // avatar
-  avFade=damp(avFade,1,1.3,dt);const show3p=S.view==='3p'&&S.mode==='3d';
+  avFade=damp(avFade,1,1.3,dt);const show3p=S.view==='3p'&&S.mode==='3d'&&S.form!=='buzo';
   avatar.obj.visible=show3p;avatar.mats.forEach(m=>m.opacity=avFade);
   avatar.obj.position.copy(S.pos);avatar.obj.rotation.order='YXZ';avatar.obj.rotation.set(-S.pitch,S.yaw+Math.PI,S.roll);
   const sn=Math.min(1.4,S.speed/F.max);
   if(avatar.diver){avatar.diver.legs.forEach((l,i)=>l.rotation.x=Math.sin(S.T*(3+sn*5)+i*Math.PI)*(.12+.35*sn));
-    breath-=dt;if(breath<=0){breath=rand(4.5,6.5);tv.set(0,.15,.55).applyEuler(avatar.obj.rotation).add(S.pos);emitBubbles(S.view==='3p'?tv:camera.position,9,.08);sfxBubbles();}}
+    breath-=dt;if(breath<=0){breath=rand(4.5,6.5);tv.set(0,.15,.55).applyEuler(avatar.obj.rotation).add(S.pos);emitBubbles(tv.copy(camera.position).addScaledVector(fwd,.6).add(tv2.set(0,-.25,0)),9,.08);sfxBubbles();}}
   if(avatar.anim){const a=avatar.anim;a.u.uWP.value+=dt*a.b.wspd*(.3+.9*sn);a.u.uFP.value+=dt*(a.b.fspd||0)*(.4+.9*sn);a.u.uRim.value=.35;
     tv.set(0,0,-a.b.L*.42).applyEuler(avatar.obj.rotation).add(S.pos);pushTrail(avatar.trail,tv,dt);avatar.trail.pts.material.uniforms.uOp.value=damp(avatar.trail.pts.material.uniforms.uOp.value,(.5+sn)*avFade,2,dt);
     if((S.form==='delfin'||S.form==='lobo')&&sn>.6&&Math.random()<dt*6)emitBubbles(tv,2,.2);}
