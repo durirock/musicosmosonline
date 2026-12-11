@@ -207,6 +207,16 @@ wss.on('connection', (ws, req) => {
                 });
                 return;
             }
+            // ALSINEA — encuentro sin palabras: solo se reparte entre quienes se anunciaron como Alsinea.
+            // No pasa por 'players', no inyecta ubicación y no llega a Musicosmos.
+            if (data.type === 'ALSINEA_HELLO') { ws.alsinea = true; return; }
+            if (data.type === 'ALSINEA') {
+                if (!ws.alsinea || msgString.length > 600) return;
+                wss.clients.forEach(client => {
+                    if (client !== ws && client.alsinea && client.readyState === WebSocket.OPEN) client.send(msgString);
+                });
+                return;
+            }
             // ⚡ BISTURÍ MICELATOR — browser → KP
                         if (data.type === 'MICELATOR_TASK') {
                             if (kpSocket && kpSocket.readyState === WebSocket.OPEN) {
