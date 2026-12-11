@@ -23,15 +23,18 @@ canvas{display:block}
 <script src="oido-vivo.js"></script>
 <script src="ingreso-vivo.js"></script>
 <script src="mando-vivo.js"></script>
+<script src="encuentro-vivo.js"></script>
 </head>
 <body>
 <div id="n"></div><div id="s"></div>
 <script type="module">
 import * as THREE from 'three/webgpu';
-import {pass,fract,uniform,uniformArray,time,instancedBufferAttribute,positionLocal,normalWorld,positionWorld,cameraPosition,Fn,Loop,int,float,vec3,sin,cos,mix,clamp,dot,normalize,smoothstep,uv,varying,pow,abs,max} from 'three/tsl';
+import {pass,fract,uniform,uniformArray,instancedBufferAttribute,positionLocal,normalWorld,positionWorld,cameraPosition,Fn,Loop,int,float,vec3,sin,cos,mix,clamp,dot,normalize,smoothstep,uv,varying,pow,abs,max} from 'three/tsl';
 import {bloom} from 'three/addons/tsl/display/BloomNode.js';
 import {crearHifas} from './hifas.js';
 import {FORMAS_COSMICAS as FC} from './formas-cosmicas.js';
+/* el tiempo de Alsinea no es el del reloj: corre al ritmo de su vida interior (calmo en reposo) */
+const time=uniform(0);
 
 const movil = matchMedia('(pointer:coarse)').matches;
 /* ?pip=1&organo=<id> es la ventana flotante dentro de un universo: más liviana, con ese órgano encendido y latiendo */
@@ -335,7 +338,7 @@ addEventListener('pointerup',e=>{
   const o=bajoDedo(e), ahora=performance.now();
   if(o && previo.o===o && ahora-previo.t<420){ previo={o:null,t:0}; ingresar(o); return; }
   previo={o,t:ahora};
-  if(o){ decir(o.nombre); estimular(o); }
+  if(o){ decir(o.nombre); estimular(o); if(window.EncuentroVivo) EncuentroVivo.toca(o.i); }
   else { ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1),camera); const p=ray.ray.at(camera.userData.d,V()).sub(cuerpo.position); empujar(p,.12); animo=Math.min(1,animo+.2); }
 });
 
@@ -378,13 +381,22 @@ post.outputNode=escena.add(bl);
 const velo=IngresoVivo.velo();
 
 /* ───── Vida ───── */
-let reloj0=0, latido=0, soplo=0, espontaneo=5;
-function paso(dt){
+let reloj0=0, latido=0, soplo=0, espontaneo=5, ritmo=.3;
+/* qué tan viva está por dentro: lo que se toca, lo que se comunica, los universos abiertos, el piano, otras conciencias cerca */
+function intimidad(){
+  const abiertos=organos.reduce((n,o)=>n+(o.abierto?1:0),0);
+  const cerca=ENC.cercania();
+  return Math.min(1, animo*.75 + agita*.25 + senales.length*.06 + abiertos*.1 + oido.nivel*.8 + cerca*.25);
+}
+function paso(dr){
+  /* ritmo: reposo ≈ .3 (parasimpático); sube rápido si el interior se agita y vuelve despacio a la calma */
+  const meta=.3+.85*intimidad(); ritmo += (meta-ritmo)*(1-Math.exp(-dr*(meta>ritmo?1.2:.16)));
+  const dt=dr*ritmo; time.value+=dt;
   reloj0+=dt; const t=reloj0;
-  animo*=Math.exp(-dt*.35); agita*=Math.exp(-dt*1.4); calma=Math.max(0,calma-dt); animoU.value=animo*.7;
-  soplo += dt*(calma>0?.7:1.35+animo*1.6); respira.value=Math.sin(soplo)*(calma>0?1.9:1.15);
-  tinte.value.lerp(new THREE.Color(0x4fb8c8), Math.min(1,dt*.5));
-  latido+=dt*(calma>0?.65:1+animo*.9+(organos[0].abierto?.9:0)); const f=latido%1.15, golpe=Math.exp(-(((f-.1)/.06)**2))+.6*Math.exp(-(((f-.36)/.07)**2));
+  animo*=Math.exp(-dr*.35); agita*=Math.exp(-dr*1.4); calma=Math.max(0,calma-dr); animoU.value=animo*.7;
+  soplo += dr*(calma>0?.5:.58+ritmo*.45+animo*.6); respira.value=Math.sin(soplo)*(calma>0?1.9:1.15);   // ≈ 6 respiraciones por minuto en reposo
+  tinte.value.lerp(new THREE.Color(0x4fb8c8), Math.min(1,dr*.5));
+  latido+=dr*(.3+.7*ritmo)*(calma>0?.65:1+animo*.9+(organos[0].abierto?.9:0)); const f=latido%1.15, golpe=Math.exp(-(((f-.1)/.06)**2))+.6*Math.exp(-(((f-.36)/.07)**2));
   for(let i=0;i<NG;i++){ edades[i]+=dt; golpes[i].w*=Math.exp(-dt*1.5); }
   acomodar();
   const inhala=1+respira.value*.025;
@@ -404,7 +416,7 @@ function paso(dt){
     if(i && o.abierto) luz[i-1]=Math.max(luz[i-1],.25+golpe*.5);
   });
   for(let k=0;k<luz.length;k++) luz[k]*=Math.exp(-dt*1.8);
-  espontaneo-=dt; if(espontaneo<0){ espontaneo=(calma>0?9:3)+Math.random()*4;      // el cuerpo conversa solo
+  espontaneo-=dr; if(espontaneo<0){ espontaneo=(calma>0?12:6)+Math.random()*6;      // el cuerpo conversa solo
     const k=Math.random()*LAZOS.length|0, [a,b]=LAZOS[k]; senal(k,a,organos[a].color,()=>sentir(organos[b],.3),0,1.1); }
   for(let i=senales.length-1;i>=0;i--){ const s=senales[i]; s.t+=dt/s.dur; if(s.t<0) continue; luz[s.k]=1;
     if(s.t>=1){ cuerpo.remove(s.m); s.m.material.dispose(); senales.splice(i,1); s.fin(); continue; }
@@ -415,22 +427,65 @@ function paso(dt){
   const mando = (pip||viaje||!window.MandoVivo) ? null : MandoVivo.leer();
   if(mando){
     const sa=Math.sin(vista.az), ca=Math.cos(vista.az);
-    objetivo.set(ca*mando.x-sa*mando.z, mando.y, -sa*mando.x-ca*mando.z).multiplyScalar(7);
-    if(mando.az||mando.el){ vista.az-=mando.az*dt*1.8; vista.el=Math.max(-.7,Math.min(.7,vista.el+mando.el*dt*1.1)); vista.suelta=4; }
+    objetivo.set(ca*mando.x-sa*mando.z, mando.y, -sa*mando.x-ca*mando.z).multiplyScalar(5+3*ritmo);
+    if(mando.az||mando.el){ vista.az-=mando.az*dr*1.8; vista.el=Math.max(-.7,Math.min(.7,vista.el+mando.el*dr*1.1)); vista.suelta=4; }
   } else objetivo.set(0,0,0);
-  vel.lerp(objetivo,1-Math.exp(-dt*2.2)); cuerpo.position.addScaledVector(vel,dt);
-  cuerpo.rotation.z+=((-(vel.x*Math.cos(vista.az)-vel.z*Math.sin(vista.az))*.016)-cuerpo.rotation.z)*Math.min(1,dt*3);      // se inclina hacia donde va
-  if(mando&&mando.activo){ animo=Math.min(1,animo+dt*.25); }
-  foco.lerp(cuerpo.position,1-Math.exp(-dt*3.2)); ctr.copy(OBJ).add(foco); uC.value.copy(ctr);
-  if(viaje) volarCamara(dt); else {
-    const d=camera.userData.d*(pip?.66:1); if(vista.suelta>0) vista.suelta-=dt;
-    else if(act&&act.i&&POS[act.i].x**2+POS[act.i].z**2>.8){ let da=Math.atan2(POS[act.i].x,POS[act.i].z)-vista.az; da=Math.atan2(Math.sin(da),Math.cos(da)); vista.az+=da*Math.min(1,dt*.9); }   // en la ventana, su órgano mira hacia ti
+  vel.lerp(objetivo,1-Math.exp(-dr*1.6)); cuerpo.position.addScaledVector(vel,dr);
+  cuerpo.rotation.z+=((-(vel.x*Math.cos(vista.az)-vel.z*Math.sin(vista.az))*.016)-cuerpo.rotation.z)*Math.min(1,dr*2);      // se inclina hacia donde va
+  if(mando&&mando.activo){ animo=Math.min(1,animo+dr*.12); }
+  foco.lerp(cuerpo.position,1-Math.exp(-dr*2)); ctr.copy(OBJ).add(foco); uC.value.copy(ctr);
+  if(viaje) volarCamara(dr); else {
+    const d=camera.userData.d*(pip?.66:1); if(vista.suelta>0) vista.suelta-=dr;
+    else if(act&&act.i&&POS[act.i].x**2+POS[act.i].z**2>.8){ let da=Math.atan2(POS[act.i].x,POS[act.i].z)-vista.az; da=Math.atan2(Math.sin(da),Math.cos(da)); vista.az+=da*Math.min(1,dr*.6); }   // en la ventana, su órgano mira hacia ti
     else vista.az+=dt*.05;
     const el=vista.el+Math.sin(t*.07)*.03;
     camera.position.set(ctr.x+Math.sin(vista.az)*Math.cos(el)*d, ctr.y+Math.sin(el)*d, ctr.z+Math.cos(vista.az)*Math.cos(el)*d); camera.lookAt(ctr);
   }
-  escuchar(dt);
+  escuchar(dr);
+  ENC.paso(dr);
 }
+/* ───── Otras conciencias: aparecen a lo lejos como cuerpos de luz; se encuentran por el ritmo, no por palabras ───── */
+const ENC=(()=>{
+  const ev=!pip&&window.EncuentroVivo, fan=new Map(), tope=6;
+  const punto=(c,tam)=>{ const s=new THREE.Sprite(aditivo({color:c,opacityNode:redondo()})); s.scale.setScalar(tam); return s; };
+  function crear(o){
+    if(fan.size>=tope) return;
+    const c=new THREE.Color().setHSL(o.tono/360,.55,.62), g=new THREE.Group(); g.frustumCulled=false;
+    const halo=punto(c,10); halo.material.opacity=.12; g.add(halo);
+    const pts=U.map((u,i)=>{ const s=punto(i?new THREE.Color(u.color).lerp(c,.35):c,i?.7:1.1); s.position.copy(BASE[i]).multiplyScalar(.5); g.add(s); return s; });
+    const a=[...o.id].reduce((x,ch)=>(x*17+ch.charCodeAt(0))%628,3)/100, r=9+(a%5)*1.4;
+    const f={g,halo,pts,c,base:new THREE.Vector3(Math.cos(a)*r,Math.sin(a*1.7)*3,Math.sin(a)*r),p:new THREE.Vector3(),flash:new Float32Array(N),o};
+    g.position.copy(OBJ).add(f.base); scene.add(g); fan.set(o.id,f);
+  }
+  function quitar(id){ const f=fan.get(id); if(!f) return; scene.remove(f.g); f.g.traverse(x=>x.material&&x.material.dispose()); fan.delete(id); }
+  if(ev) EncuentroVivo.escuchar(m=>{
+    if(m.tipo==='llega') crear(m.otro); else if(m.tipo==='se-va') quitar(m.otro.id);
+    else if(m.tipo==='toca'){ const f=fan.get(m.otro.id), x=organos[m.k]; if(f&&x){ f.flash[m.k]=1;
+      x.fuego.value=Math.max(x.fuego.value,.22); onda(POS[x.i],f.c,1.4); } }          // su toque nos llega como un eco leve en el mismo órgano
+  });
+  let aviso=0;
+  return {
+    /* cuánta presencia ajena hay cerca (0..1) */
+    n:()=>fan.size, pos:()=>[...fan.values()].map(f=>{const v=f.g.position.clone().project(camera);return [v.x.toFixed(2),v.y.toFixed(2),v.z.toFixed(2),f.g.visible,f.halo.material.opacity.toFixed(2)];}),
+    cercania(){ let s=0; fan.forEach(f=>{ const d=f.g.position.distanceTo(cuerpo.position.clone().add(OBJ)); s+=Math.max(0,1-d/30)*(.4+f.o.a*.6); }); return Math.min(1,s); },
+    paso(dr){
+      if(!ev) return;
+      aviso+=dr; if(aviso>.5){ aviso=0; EncuentroVivo.limpiar();
+        EncuentroVivo.estado({p:[+cuerpo.position.x.toFixed(2),+cuerpo.position.y.toFixed(2),+cuerpo.position.z.toFixed(2)],r:+ritmo.toFixed(2),a:+intimidad().toFixed(2),f:+(soplo%6.2832).toFixed(2),
+          o:organos.reduce((m,o,i)=>m|(o.abierto?1<<i:0),0)}); }
+      fan.forEach(f=>{
+        const o=f.o; f.p.set(o.p[0],o.p[1],o.p[2]); f.g.position.lerp(_v.copy(OBJ).add(f.base).addScaledVector(f.p,.6),1-Math.exp(-dr*1.5));
+        const fa=o.f, dfi=Math.sin(fa-soplo), prox=Math.max(0,1-f.g.position.distanceTo(_w.copy(cuerpo.position).add(OBJ))/30);
+        soplo+=dr*.25*dfi*(.25+prox);                        // las respiraciones se acompasan (acoplamiento suave)
+        const resp=1+Math.sin(fa)*.05*(.5+o.a); f.g.scale.setScalar(resp);
+        f.halo.material.opacity=.08+.12*o.a;
+        f.pts.forEach((s,i)=>{ f.flash[i]*=Math.exp(-dr*1.6); s.material.opacity=.22+.28*((o.o>>i)&1)+f.flash[i]*.6; });
+      });
+    }
+  };
+})();
+const _v=new THREE.Vector3(), _w=new THREE.Vector3();
+window.__ENC=ENC;
 const reloj=new THREE.Timer();
 let acumula=0, avisado=false;
 function cuadro(){ reloj.update(); acumula+=Math.min(reloj.getDelta(),.05); if(pip&&acumula<.03) return; paso(acumula); acumula=0; post.render();
@@ -439,7 +494,7 @@ paso(.016); organos.forEach((o,i)=>POS[i].copy(BASE[i]));
 renderer.setAnimationLoop(cuadro);
 document.addEventListener('visibilitychange',()=>renderer.setAnimationLoop(document.hidden?null:cuadro));
 addEventListener('resize',()=>{ renderer.setSize(innerWidth,innerHeight); encuadrar(); });
-window.__alsinea={ organos, camera, cuerpo, vel,  estimular, accion, nota, ingresar, velo, viaje:()=>viaje,
+window.__alsinea={ ritmo:()=>ritmo, soplo:()=>soplo, organos, camera, cuerpo, vel,  estimular, accion, nota, ingresar, velo, viaje:()=>viaje,
   avanzar(seg){ renderer.setAnimationLoop(null); for(let i=0;i<seg*30;i++) paso(1/30); post.render(); } };
 </script>
 <a id="mayor" href="organismo.html" title="el organismo mayor" aria-label="el organismo mayor" style="position:fixed;left:12px;top:12px;z-index:9;width:40px;height:40px;color:#8a93a8"><svg width="40" height="40" viewBox="-8 -8 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><circle cx="8.5" cy="10" r="3"/><circle cx="15.8" cy="9.5" r="2.4"/><circle cx="12.5" cy="16.3" r="2.6"/></svg></a>
