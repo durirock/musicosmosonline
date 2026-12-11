@@ -28,11 +28,12 @@
       <button id="b-google" type="button"><b aria-hidden="true">G</b> Continuar con Google</button>
       <p id="e-error-g" class="error"></p>
     </div>
-    <div id="e-germen" class="recordado oculto">
-      <p>◇ Tu espora ya está en la red.<br><b id="e-germen-correo"></b><br>Espera a germinar.</p>
-      <button id="b-germen-revisar" class="primario">Revisar</button>
-      <button id="b-germen-salir">Salir</button>
-    </div>
+    <form id="e-germen" class="recordado oculto" novalidate>
+      <label>Nombra tu primer aspecto<input id="e-germen-nombre" type="text" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false"></label>
+      <button type="submit" class="primario">◈ Germinar</button>
+      <button id="b-germen-salir" type="button">Salir</button>
+      <p id="e-germen-error" class="error"></p>
+    </form>
     <div id="e-recordado" class="recordado oculto">
       <button id="e-continuar" class="primario grande">Continuar como <b id="e-nombre"></b></button>
       <button id="e-otro">Entrar con otro aspecto</button>
