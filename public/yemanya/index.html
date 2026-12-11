@@ -28,6 +28,15 @@ body.touch.on .stick{display:block}body.touch #swim,body.touch .orbbox{display:n
 #joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(232,246,243,.28);box-shadow:0 0 18px rgba(143,227,242,.5)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<!-- app instalable (Android, tablet, PC): manifiesto propio + service worker común de los universos -->
+<link rel="manifest" href="../apps/yemanya.webmanifest">
+<meta name="theme-color" content="#06293a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Yemanya">
+<link rel="apple-touch-icon" href="../apps/iconos/yemanya-192.png">
+<link rel="icon" type="image/png" href="../apps/iconos/yemanya-192.png">
+<script src="../apps/instalar.js" data-nombre="Yemanya" defer></script>
 </head>
 <body>
 <canvas id="gl" aria-label="Planeta mar en 3D"></canvas>

@@ -1,0 +1,37 @@
+{
+  "id": "/yemanya",
+  "name": "Yemanya · planeta mar",
+  "short_name": "Yemanya",
+  "description": "Un planeta de solo mar: bucea, reza a los seres marinos, cosecha su esencia y habítalos.",
+  "start_url": "../yemanya/?app=1",
+  "scope": "../",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "any",
+  "background_color": "#020b12",
+  "theme_color": "#06293a",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "iconos/yemanya-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "iconos/yemanya-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "iconos/yemanya-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
