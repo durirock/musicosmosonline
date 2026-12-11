@@ -2,30 +2,24 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Yemanya, planeta mar</title>
-<meta name="claude:search" content="Planeta oceánico interactivo en 3D y 2D: se llega desde el espacio y se bucea en un mar procedural con arrecifes, bosques de algas y un abismo bioluminiscente. Se reza a ballenas, delfines, lobos de mar, tortugas, mantas y tiburones martillo para recoger el agua con su estela, y al tomar las gotas se habita al animal en primera o tercera persona. Experiencia contemplativa tipo juego de exploración submarina.">
+<meta name="claude:search" content="Planeta oceánico interactivo en 3D y 2D: se llega desde el espacio y se bucea en un mar procedural con arrecifes, islas, bosques de algas y un abismo bioluminiscente. Se reza a ballenas, delfines, lobos de mar, tortugas, mantas, tiburones martillo y fragatas portuguesas para cosechar su esencia y habitarlos; anillos de luz para jugar y devolver vida al arrecife. Experiencia contemplativa tipo juego de exploración submarina, en español e inglés.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-/* Plan: un solo mundo inmersivo, océano profundo con plata y oro. HUD mínimo y translúcido; serif para la voz, sans fina para controles. */
-:root{--abyss:#020b12;--deep:#06293a;--foam:#e8f6f3;--silver:#b9cfda;--gold:#f2c777;--hue:#7fe3ff;--teal:#5fd3c6;--sand:#e8d9b5;--coral:#ff8a78;--panel:rgba(4,38,50,.82);--line:rgba(95,211,198,.32);
---serif:"Cormorant Garamond",Georgia,serif;--sans:"Jost",system-ui,sans-serif;color-scheme:dark}
+/* Plan: un solo mundo inmersivo; interfaz de íconos sin texto, vidrios de mar (azul profundo, turquesa, arena, coral, oro). */
+:root{--abyss:#020b12;--deep:#06293a;--foam:#eefbff;--silver:#bfe0ea;--gold:#f2c777;--hue:#7fe3ff;--teal:#5fd3c6;--sand:#e8d9b5;--coral:#ff8a78;
+--glass:rgba(5,48,70,.74);--glass2:rgba(8,70,98,.62);--edge:rgba(130,225,245,.38);
+--serif:"Cormorant Garamond",Georgia,serif;--sans:"Jost",system-ui,sans-serif;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);color-scheme:dark}
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;background:var(--abyss);color:var(--foam);font-family:var(--sans);overflow:hidden;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--abyss);color:var(--foam);font-family:var(--sans);overflow:hidden;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #gl,#map{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #map{display:none}
-.stick{position:fixed;bottom:22px;width:112px;height:112px;border-radius:50%;border:1px solid rgba(232,246,243,.32);background:rgba(232,246,243,.05);display:none;touch-action:none;z-index:6;user-select:none;-webkit-user-select:none}
-.stick i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(232,246,243,.22);border:1px solid rgba(232,246,243,.55);pointer-events:none}
-.stick small{position:absolute;left:0;right:0;bottom:-16px;text-align:center;font-size:9px;letter-spacing:.2em;color:var(--silver);text-transform:uppercase}
-#stL{left:18px}#stR{right:18px}
-body.touch.on .stick{display:block}body.touch #swim,body.touch .orbbox{display:none}body.touch #dock{bottom:0;justify-content:center}body.touch #dock .left{display:none}
-#joy{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:1px solid rgba(232,246,243,.4);background:radial-gradient(circle,rgba(232,246,243,.08),rgba(232,246,243,0) 70%);pointer-events:none;opacity:0;transition:opacity .3s;z-index:6}
-#joy.on{opacity:1}
-#joy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(232,246,243,.28);box-shadow:0 0 18px rgba(143,227,242,.5)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <!-- app instalable (Android, tablet, PC): manifiesto propio + service worker común de los universos -->
@@ -39,197 +33,235 @@ body.touch.on .stick{display:block}body.touch #swim,body.touch .orbbox{display:n
 <script src="../apps/instalar.js" data-nombre="Yemanya" defer></script>
 </head>
 <body>
-<canvas id="gl" aria-label="Planeta mar en 3D"></canvas>
-<canvas id="map" aria-label="Carta del mar en 2D"></canvas>
+<canvas id="gl" aria-label="3D"></canvas>
+<canvas id="map" aria-label="2D"></canvas>
 
 <style>
-#tint{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 2s;background:radial-gradient(ellipse at 50% 50%,transparent 50%,var(--hue) 140%)}
-#veil{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(1,8,14,.6) 100%)}
-#fade{position:fixed;inset:0;pointer-events:none;opacity:0;background:#bff3ff;z-index:20}
-#hud{position:fixed;left:0;right:0;top:0;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-start;justify-content:space-between;padding:14px 16px;pointer-events:none;opacity:0;transition:opacity 1.6s}
-body.on #hud,body.on #dock,body.on .keys{opacity:1}
+#tint{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 2s;background:radial-gradient(ellipse at 50% 50%,transparent 52%,var(--hue) 150%)}
+#veil{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(1,8,14,.5) 100%)}
+#fade{position:fixed;inset:0;pointer-events:none;opacity:0;background:#bff3ff;z-index:30}
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1.6s;z-index:4}
+body.on #hud,body.on #dock{opacity:1}
 #hud>*{pointer-events:auto}
-.mark{font-family:var(--serif);font-size:25px;letter-spacing:.3em;font-weight:600;text-shadow:0 0 18px rgba(143,227,242,.5)}
-.mark small{display:block;font-family:var(--sans);font-size:10px;letter-spacing:.32em;font-weight:300;color:var(--silver);margin-top:-2px}
-#depth{font-family:var(--sans);font-size:12px;letter-spacing:.12em;color:var(--silver);margin-top:8px;font-variant-numeric:tabular-nums}
-#depth b{font-weight:500;color:var(--foam)}
-.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
-.seg{display:flex;border:1px solid rgba(185,207,218,.35);border-radius:999px;overflow:hidden;background:rgba(3,18,28,.42);}
-.seg button,.chip{background:none;border:0;padding:8px 15px;font-size:13px;letter-spacing:.07em}
-.seg button[aria-pressed=true]{background:rgba(232,246,243,.17);color:#fff}
-.chip{border:1px solid var(--line);border-radius:999px;background:rgba(4,38,50,.62);}
-.chip[aria-pressed=false].tg{opacity:.55}
-#opts{position:absolute;top:52px;right:0;display:none;flex-direction:column;gap:6px;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--panel);z-index:9;min-width:180px}
-#opts.open{display:flex}
-#opts button{text-align:left}
-.barwrap{position:relative}
-#form{position:fixed;right:16px;bottom:120px;z-index:3;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border:1px solid var(--hue);border-radius:999px;background:rgba(3,18,28,.5);font-size:13px;letter-spacing:.05em;opacity:0;transition:opacity 1.2s;pointer-events:none;box-shadow:0 0 22px -6px var(--hue)}
-#form.show{opacity:1;pointer-events:auto}
-#form b{font-family:var(--serif);font-size:19px;font-style:italic;font-weight:500}
-#form button{border:0;border-radius:999px;padding:6px 12px;background:rgba(232,246,243,.14);font-size:12px;letter-spacing:.08em}
-#radar{display:block;margin-top:10px;width:150px;height:150px;border-radius:50%;box-shadow:0 0 0 1px rgba(185,207,218,.35),0 0 30px rgba(0,0,0,.5)}
-body.m2 #radar{display:none}
-#bag{margin-top:10px;width:230px}
-#bagB{width:100%;text-align:left}
-#bagL{display:none;margin-top:6px;padding:6px 10px;border:1px solid rgba(185,207,218,.25);border-radius:14px;background:rgba(3,18,28,.72);max-height:42vh;overflow:auto}
-#bag.open #bagL{display:block}
-.row{display:grid;grid-template-columns:10px 1fr auto;gap:4px 8px;align-items:center;padding:7px 0;font-size:13px;border-bottom:1px solid rgba(185,207,218,.1)}
-.row:last-child{border:0}
-.row i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
-.row .en{grid-column:2/3;height:4px;border-radius:3px;background:rgba(185,207,218,.2);overflow:hidden}
-.row .en b{display:block;height:100%;background:var(--c);transition:width .8s}
-.row button{grid-row:1/3;grid-column:3;border:1px solid var(--c);background:none;border-radius:999px;padding:4px 10px;font-size:11px;letter-spacing:.06em}
-.row button:disabled{opacity:.4;cursor:default}
-#phys{font-size:11px;letter-spacing:.06em;color:var(--silver);margin-top:3px;font-variant-numeric:tabular-nums}
-#mus{font-family:var(--serif);font-style:italic;font-size:14px;color:var(--gold);margin-top:3px;opacity:.85}
+.ib{width:46px;height:46px;border-radius:50%;border:1px solid var(--edge);background:var(--glass);display:grid;place-items:center;padding:0;color:#dff7ff;box-shadow:0 4px 18px -8px rgba(0,20,40,.7);transition:background .3s,box-shadow .3s}
+.ib:hover{background:var(--glass2)}
+.ib[aria-pressed=true]{background:rgba(70,190,200,.42);box-shadow:0 0 18px -4px rgba(120,230,240,.6)}
+.ib[aria-pressed=false].tg{opacity:.55}
+.ib b{position:absolute;font:600 10px var(--sans);background:var(--gold);color:#06293a;border-radius:999px;min-width:16px;height:16px;line-height:16px;text-align:center;top:-3px;right:-3px;padding:0 4px}
+/* columna izquierda: nombre, radar, datos */
+#lcol{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));top:calc(10px + var(--st));display:flex;flex-direction:column;gap:6px;width:176px}
+.mark{font-family:var(--serif);font-size:24px;letter-spacing:.32em;font-weight:600;text-shadow:0 0 18px rgba(143,227,242,.55),0 1px 6px rgba(0,30,50,.6);line-height:1}
+#rwrap{position:relative;width:150px;height:150px}
+#radar{width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 1px var(--edge),0 0 30px rgba(0,0,0,.45);touch-action:none;cursor:crosshair}
+.rz{position:absolute;right:-38px;width:30px;height:30px;font-size:17px;line-height:1}
+#rzP{top:30px}#rzM{top:68px}
+#rtip{position:absolute;left:50%;top:-8px;transform:translate(-50%,-100%);white-space:nowrap;padding:4px 10px;border-radius:999px;background:var(--glass);border:1px solid var(--edge);font-family:var(--serif);font-style:italic;font-size:15px;opacity:0;transition:opacity .4s;pointer-events:none}
+#rtip.show{opacity:1}
+#depth{font-size:12.5px;letter-spacing:.1em;color:var(--foam);font-variant-numeric:tabular-nums;text-shadow:0 1px 6px rgba(0,30,50,.7)}
+#depth b{font-weight:500;font-size:15px}
+#phys{font-size:11px;letter-spacing:.05em;color:var(--silver);font-variant-numeric:tabular-nums;line-height:1.5;text-shadow:0 1px 6px rgba(0,30,50,.7)}
 #phys span{display:inline-block;transition:transform .4s}
-#etho{position:fixed;right:16px;top:70px;width:min(360px,58vw);padding:14px 18px;border-radius:16px;border:1px solid rgba(170,230,255,.5);background:linear-gradient(160deg,rgba(130,210,245,.30),rgba(30,105,155,.42));box-shadow:0 8px 30px -12px rgba(0,40,70,.6),inset 0 0 24px rgba(160,230,255,.12);opacity:0;transition:opacity 1.4s;pointer-events:none;z-index:3;text-shadow:0 1px 6px rgba(0,30,50,.55)}
-body.noinfo #etho,body.noinfo #phys,body.noinfo .keys{display:none}body.noradar #radar{display:none}
-#etho.show{opacity:1}
-#etho h4{margin:0 0 8px;font-family:var(--serif);font-size:22px;color:#e6f8ff;font-weight:500;font-style:italic}
-#etho h4 small{display:block;font-family:var(--sans);font-style:normal;font-size:10px;letter-spacing:.28em;color:var(--silver);text-transform:uppercase}
-#etho ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:14px;line-height:1.5;color:#f4fbff}#etho li:nth-last-child(n+5){display:none}#etho li{font-family:var(--serif);font-style:italic;font-size:16.5px}#etho h4 small{color:#bfe9ff}
-#etho li{animation:lin 1.8s both}
+#mus{font-family:var(--serif);font-style:italic;font-size:14px;color:var(--gold);text-shadow:0 1px 6px rgba(0,30,50,.7)}
+#life{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--sand);letter-spacing:.06em}
+#lifeR{width:34px;height:34px}
+#bag{position:relative;display:flex;gap:8px;align-items:center}
+#bagB{position:relative}
+#bagL{display:none;position:absolute;top:52px;left:0;width:250px;padding:6px 12px;border:1px solid var(--edge);border-radius:16px;background:var(--glass);max-height:46vh;overflow:auto;z-index:9}
+#bag.open #bagL{display:block}
+.row{display:grid;grid-template-columns:10px 1fr auto;gap:5px 9px;align-items:center;padding:8px 0;font-size:13px;border-bottom:1px solid rgba(130,225,245,.14)}
+.row:last-child{border:0}
+.row i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.row .en{grid-column:2/3;height:5px;border-radius:3px;background:rgba(190,235,250,.16);overflow:hidden}
+.row .en b{display:block;height:100%;background:linear-gradient(90deg,var(--c),#fff);transition:width .8s}
+.row .ib{grid-row:1/3;grid-column:3;width:36px;height:36px}
+.row .ib:disabled{opacity:.35;cursor:default}
+body.noinfo #etho,body.noinfo #phys{display:none}body.noradar #rwrap{display:none}
+/* columna derecha: íconos */
+#rcol{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:calc(10px + var(--st));display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+#opts{position:absolute;top:0;right:56px;display:none;gap:8px;padding:8px;border-radius:999px;border:1px solid var(--edge);background:var(--glass);z-index:9}
+#opts.open{display:flex}
+#bLang{font:500 13px var(--sans);letter-spacing:.06em}
+/* estado del animal habitado */
+#form{position:absolute;left:50%;top:calc(10px + var(--st));transform:translateX(-50%);width:min(340px,calc(100vw - 270px));min-width:170px;padding:10px 12px 11px 16px;border-radius:18px;border:1px solid var(--hue);
+  background:linear-gradient(150deg,rgba(4,40,62,.9),rgba(6,72,100,.82));box-shadow:0 0 26px -8px var(--hue),0 6px 20px -10px rgba(0,0,0,.6);opacity:0;transition:opacity 1.2s;pointer-events:none;display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+#form.show{opacity:1;pointer-events:auto}
+#formN{font-family:var(--serif);font-size:21px;font-style:italic;font-weight:500;color:#fff;text-shadow:0 0 14px var(--hue);grid-column:1/2;line-height:1.05}
+#bBack{grid-row:1/4;grid-column:2;width:40px;height:40px}
+.bar{display:flex;align-items:center;gap:7px;grid-column:1/2}
+.bar svg{width:15px;height:15px;flex:none}
+.bar .tr{flex:1;height:8px;border-radius:6px;background:rgba(190,235,250,.14);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(190,235,250,.12)}
+.bar .tr i{display:block;height:100%;border-radius:6px;transition:width .5s}
+#enB i{background:linear-gradient(90deg,var(--hue),#fff);box-shadow:0 0 12px var(--hue)}
+#airB{display:none}#airB.on{display:flex}
+#airB i{background:repeating-linear-gradient(90deg,#bff3ff 0 7px,#7fd8f0 7px 9px);box-shadow:0 0 10px #9feaff}
+#airB.low i{background:repeating-linear-gradient(90deg,#ffb4a8 0 7px,#ff8a78 7px 9px);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.45}}
+/* voz del animal */
+#etho{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:calc(232px + var(--st));width:min(370px,58vw);border-radius:18px;border:1px solid rgba(170,232,255,.5);
+  background:linear-gradient(160deg,rgba(120,205,240,.34),rgba(20,95,145,.55));box-shadow:0 10px 30px -12px rgba(0,40,70,.6),inset 0 0 24px rgba(160,230,255,.12);opacity:0;transition:opacity 1.4s;pointer-events:none;display:flex;flex-direction:column;overflow:hidden}
+#etho.show{opacity:1;pointer-events:auto}
+#ethoH{display:flex;align-items:center;gap:8px;padding:10px 10px 6px 16px}
+#ethoN{flex:1;font-family:var(--serif);font-size:22px;font-style:italic;color:#ecfaff;text-shadow:0 1px 8px rgba(0,30,50,.6)}
+#ethoMin{width:30px;height:30px}
+#ethoB{overflow-y:auto;max-height:240px;padding:0 16px 8px;scroll-behavior:smooth;overscroll-behavior:contain}
+#ethoB:focus-visible{outline:1px solid var(--gold)}
+#ethoL{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+#ethoL li{font-family:var(--serif);font-style:italic;font-size:17px;line-height:1.45;color:#f6fcff;text-shadow:0 1px 6px rgba(0,30,50,.55);animation:lin 1.8s both}
 @keyframes lin{from{opacity:0;transform:translateY(6px)}}
-@media (max-width:620px){#radar{width:104px;height:104px}#bag{width:170px}#etho{top:auto;bottom:240px;font-size:12px}}
-#toast{position:fixed;left:50%;bottom:184px;transform:translateX(-50%);width:min(620px,calc(100vw - 32px));text-align:center;font-family:var(--serif);font-style:italic;font-size:clamp(20px,3.4vw,29px);line-height:1.25;text-shadow:0 2px 22px #000,0 0 2px #000;opacity:0;transition:opacity 1.4s;pointer-events:none;text-wrap:balance;z-index:4}
+#ethoG{height:14px;cursor:ns-resize;touch-action:none;display:grid;place-items:center}
+#ethoG::after{content:"";width:42px;height:4px;border-radius:3px;background:rgba(230,250,255,.5)}
+#etho.min #ethoB,#etho.min #ethoG{display:none}
+#ethoB::-webkit-scrollbar{width:6px}#ethoB::-webkit-scrollbar-thumb{background:rgba(230,250,255,.35);border-radius:4px}
+#lcol,#rcol,#etho,#form,.orbbox,#hint,.stick,#boost,#swim{transition:opacity 1.4s}
+body.idle #lcol,body.idle #rcol,body.idle #etho.show,body.idle #form.show,body.idle .orbbox,body.idle #hint{opacity:.08}
+body.idle.touch.on .stick,body.idle #boost,body.idle #swim{opacity:.28}
+#toast{position:fixed;left:50%;bottom:calc(178px + var(--sb));transform:translateX(-50%);width:min(620px,calc(100vw - 40px));text-align:center;font-family:var(--serif);font-style:italic;font-size:clamp(20px,3.4vw,29px);line-height:1.25;text-shadow:0 2px 22px #000,0 0 2px #000;opacity:0;transition:opacity 1.4s;pointer-events:none;text-wrap:balance;z-index:5}
 #toast.show{opacity:1}
-.keys{position:fixed;left:16px;bottom:152px;font-size:11px;letter-spacing:.05em;color:var(--silver);opacity:0;line-height:1.75;display:none;transition:opacity 1.6s}
-@media (hover:hover) and (min-width:820px){.keys{display:block}}
 </style>
 <div id="tint"></div>
 <div id="veil"></div>
 <div id="hud">
-  <div><div class="mark">YEMANYA<small>PLANETA MAR</small></div><div id="depth"><b>0 m</b> · superficie</div><div id="phys"></div><div id="mus"></div>
-    <canvas id="radar" width="300" height="300" aria-label="Radar"></canvas>
-    <div id="bag"><button class="chip" id="bagB" aria-expanded="false">Esencias recogidas ▾</button><div id="bagL"></div></div></div>
-  <div class="bar">
-    <div class="seg" role="group" aria-label="Modo de vista"><button id="m3" aria-pressed="true">3D</button><button id="m2" aria-pressed="false">2D</button></div>
-    <button class="chip" id="bV" style="display:none">3ª persona</button>
-    <button class="chip" id="bE">Esenciario</button>
-    <div class="barwrap"><button class="chip" id="bO" aria-expanded="false">Ajustes</button>
-      <div id="opts"><button class="chip tg" id="bI" aria-pressed="true">Voz del animal</button><button class="chip tg" id="bR" aria-pressed="true">Radar</button>
-      <button class="chip tg" id="bM" aria-pressed="true">Música</button><button class="chip tg" id="bS" aria-pressed="true">Sonido</button></div></div>
+  <div id="lcol">
+    <div class="mark">YEMANYA</div>
+    <div id="rwrap"><canvas id="radar" width="300" height="300"></canvas>
+      <button class="ib rz" id="rzP" data-l="zoomIn">+</button><button class="ib rz" id="rzM" data-l="zoomOut">−</button><div id="rtip"></div></div>
+    <div id="depth"></div><div id="phys"></div><div id="mus"></div>
+    <div id="life" data-l="life"><canvas id="lifeR" width="68" height="68"></canvas><span id="lifeT"></span></div>
+    <div id="bag"><button class="ib" id="bagB" aria-expanded="false" data-l="bag"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v5l-4.5 9.5A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-3.5L14 8V3M7.5 14h9"/></svg><b id="bagN">0</b></button><div id="bagL"></div></div>
   </div>
-  <div id="form" role="status"><span>Eres <b id="formN">—</b> · <span id="formT">2:30</span></span><button id="bBack">volver</button></div>
+  <div id="rcol">
+    <button class="ib" id="bMode" data-l="mode"><svg viewBox="0 0 24 24" id="icMode"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></button>
+    <button class="ib" id="bV" style="display:none" data-l="view"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button class="ib" id="bE" data-l="book"><svg viewBox="0 0 24 24"><path d="M12 20.5c-4.7 0-8.5-3.8-8.5-8.5a8.5 8.5 0 0 1 17 0c0 2.9-2.2 5-4.8 5s-4.1-1.9-4.1-3.8 1.4-3 3-3 2.4 1 2.4 2.2"/></svg></button>
+    <div style="position:relative"><button class="ib" id="bO" aria-expanded="false" data-l="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
+      <div id="opts">
+        <button class="ib tg" id="bI" aria-pressed="true" data-l="voice"><svg viewBox="0 0 24 24"><path d="M4 5h16v10H10l-5 4v-4H4z"/></svg></button>
+        <button class="ib tg" id="bR" aria-pressed="true" data-l="radar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12l6-6"/></svg></button>
+        <button class="ib tg" id="bM" aria-pressed="true" data-l="music"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
+        <button class="ib tg" id="bS" aria-pressed="true" data-l="sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+        <button class="ib" id="bLang" data-l="lang">ES</button>
+        <button class="ib" id="bH" data-l="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.2v.1"/></svg></button>
+      </div></div>
+  </div>
+  <div id="form" role="status"><div id="formN">—</div>
+    <div class="bar" id="enB"><svg viewBox="0 0 24 24"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/></svg><div class="tr"><i id="enI"></i></div></div>
+    <div class="bar" id="airB"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><circle cx="16" cy="8" r="3"/><circle cx="17" cy="17" r="2"/></svg><div class="tr"><i id="airI"></i></div></div>
+    <button class="ib" id="bBack" data-l="back"><svg viewBox="0 0 24 24"><path d="M9 14l-5-5 5-5M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+  </div>
+  <div id="etho" aria-live="polite"><div id="ethoH"><span id="ethoN"></span><button class="ib" id="ethoMin" data-l="fold"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button></div>
+    <div id="ethoB" tabindex="0"><ul id="ethoL"></ul></div><div id="ethoG" data-l="resize"></div></div>
 </div>
-<div class="keys">W A S D nadar · Shift acelerar · E / Q subir y bajar<br>arrastra para mirar · espacio mantenido: rezar<br>T tomar gotas · V vista (al habitar) · M carta 2D · mando: stick izq. nada, der. sube y gira</div>
 <div id="toast" role="status" aria-live="polite"></div>
-<div id="etho" aria-live="polite"><h4><small>la voz del animal</small><span id="ethoN"></span></h4><ul id="ethoL"></ul></div>
 
 <style>
-#dock{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:16px;pointer-events:none;opacity:0;transition:opacity 1.6s}
+#dock{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:16px 16px calc(16px + var(--sb));pointer-events:none;opacity:0;transition:opacity 1.6s;z-index:4}
 #dock>*{pointer-events:auto}
-.left{display:flex;align-items:flex-end;gap:12px}
-.orbbox{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;letter-spacing:.3em;color:var(--silver);text-transform:uppercase}
-#orb{width:100px;height:100px;border-radius:50%}
-#shelf{display:flex;gap:8px;align-items:flex-end;padding-bottom:20px;flex-wrap:wrap;max-width:200px}
-.vial{--c:#7fe3ff;width:24px;height:38px;border:0;padding:0;background:none;position:relative}
-.vial::before{content:"";position:absolute;left:8px;top:0;width:8px;height:7px;border-radius:2px;background:rgba(232,246,243,.55)}
-.vial::after{content:"";position:absolute;left:2px;right:2px;top:7px;bottom:0;border-radius:6px 6px 10px 10px;border:1px solid rgba(232,246,243,.55);background:linear-gradient(to top,var(--c) 0 64%,rgba(255,255,255,.06) 64%);box-shadow:0 0 14px -2px var(--c)}
-.vial.on::after{box-shadow:0 0 22px 2px var(--c)}
+.orbbox{display:flex;flex-direction:column;align-items:center}
+#orb{width:92px;height:92px;border-radius:50%}
 .mid{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
-#hint{font-size:13px;letter-spacing:.05em;color:var(--silver);min-height:20px;display:flex;gap:8px;align-items:center;justify-content:center;text-shadow:0 1px 8px #000}
-#arrow{display:inline-block;transition:transform .25s}
+#hint{font-family:var(--serif);font-style:italic;font-size:17px;color:var(--foam);min-height:22px;display:flex;gap:8px;align-items:center;justify-content:center;text-shadow:0 1px 10px #000}
+#hint small{font-family:var(--sans);font-style:normal;font-size:11px;letter-spacing:.1em;color:var(--silver)}
+#arrow{display:inline-block;transition:transform .25s;font-style:normal}
+#dots{display:flex;gap:6px}#dots i{width:10px;height:10px;border-radius:50%;border:1px solid rgba(240,250,255,.7)}#dots i.on{background:var(--gold);border-color:var(--gold);box-shadow:0 0 10px var(--gold)}
 .acts{display:flex;align-items:center;gap:14px}
-#pray{--p:0;width:94px;height:94px;border-radius:50%;border:0;background:conic-gradient(var(--gold) calc(var(--p)*1turn),rgba(185,207,218,.22) 0);display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;transition:box-shadow .6s}
-#pray span{width:82px;height:82px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#134c5f,#06293a);display:grid;place-items:center;font-family:var(--serif);font-size:19px;font-style:italic;letter-spacing:.03em}
-#pray.ready{box-shadow:0 0 30px -4px rgba(242,199,119,.7)}
+#pray{--p:0;width:90px;height:90px;border-radius:50%;border:0;padding:0;background:conic-gradient(var(--gold) calc(var(--p)*1turn),rgba(190,235,250,.22) 0);display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;transition:box-shadow .6s,opacity .6s}
+#pray span{width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#16607a,#06293a);display:grid;place-items:center;color:#f7e7c4}
+#pray svg{width:34px;height:34px;stroke-width:1.4}
+#pray.ready{box-shadow:0 0 30px -2px rgba(242,199,119,.8);animation:breath 2.4s ease-in-out infinite}
+@keyframes breath{50%{box-shadow:0 0 44px 4px rgba(242,199,119,.85)}}
 #pray.full{box-shadow:0 0 38px 2px rgba(242,199,119,.75)}
-#pray.off{opacity:.45}
-#take{display:none;padding:12px 18px;border-radius:999px;border:1px solid var(--hue);background:rgba(3,18,28,.55);font-size:14px;letter-spacing:.08em;box-shadow:0 0 24px -6px var(--hue)}
-#take.show{display:block}
-#swim{width:86px;height:86px;border-radius:50%;border:1px solid rgba(185,207,218,.45);background:rgba(3,18,28,.5);font-size:13px;letter-spacing:.14em;touch-action:none;user-select:none;-webkit-user-select:none}
-#swim.held{background:rgba(232,246,243,.2)}
-@media (max-width:620px){#orb{width:74px;height:74px}#shelf{max-width:90px;padding-bottom:6px}#pray{width:80px;height:80px}#pray span{width:68px;height:68px;font-size:16px}#swim{width:70px;height:70px}#toast{bottom:210px}#hint{font-size:11px;max-width:44vw}.acts{flex-direction:column-reverse;gap:8px}}
+#pray.off{opacity:.3}
+#take{display:none;width:56px;height:56px;border-color:var(--hue);box-shadow:0 0 22px -4px var(--hue);color:#fff}
+#take.show{display:grid;animation:breath 2s ease-in-out infinite}
+.rbtns{display:flex;gap:12px;align-items:flex-end}
+#swim,#boost{width:74px;height:74px;touch-action:none;user-select:none;-webkit-user-select:none}
+#swim svg,#boost svg{width:30px;height:30px}
+#swim.held,#boost.held{background:rgba(242,199,119,.35);box-shadow:0 0 24px -2px rgba(242,199,119,.7)}
+.stick{position:fixed;bottom:calc(24px + var(--sb));width:118px;height:118px;border-radius:50%;border:1px solid rgba(190,240,255,.38);background:radial-gradient(circle,rgba(120,210,240,.10),rgba(10,60,90,.18));display:none;touch-action:none;z-index:6;user-select:none;-webkit-user-select:none}
+.stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(200,240,255,.22);border:1px solid rgba(220,248,255,.6);pointer-events:none;box-shadow:0 0 14px rgba(140,230,250,.35)}
+.stick svg{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:16px;height:16px;opacity:.6}
+#stL{left:calc(18px + env(safe-area-inset-left,0px))}#stR{right:calc(18px + env(safe-area-inset-right,0px))}
+body.touch.on .stick{display:block}
+body.touch #swim,body.touch .orbbox{display:none}
+body.touch #boost{position:fixed;right:calc(40px + env(safe-area-inset-right,0px));bottom:calc(160px + var(--sb));width:60px;height:60px}
+body.touch #dock{justify-content:center}
+@media (max-width:760px){
+  #lcol{width:124px;gap:5px}.mark{font-size:18px;letter-spacing:.26em}#rwrap{width:112px;height:112px}.rz{width:26px;height:26px;right:-30px;font-size:15px}#rzP{top:20px}#rzM{top:54px}
+  #depth{font-size:11px}#depth b{font-size:13px}#phys{font-size:10px}#mus{font-size:12px}#life{font-size:10px}#lifeR{width:28px;height:28px}
+  .ib{width:42px;height:42px}#rcol{gap:7px}#opts{flex-direction:column;top:0;right:50px;border-radius:24px}
+  #form{top:calc(10px + var(--st));left:150px;right:62px;width:auto;min-width:0;transform:none;padding:8px 8px 9px 12px}#formN{font-size:16px}#bBack{width:34px;height:34px}
+  #etho{top:calc(216px + var(--st));width:min(260px,calc(100vw - 160px))}#ethoN{font-size:17px}#ethoL li{font-size:14.5px}#ethoB{max-height:150px}
+  #toast{font-size:19px;bottom:calc(200px + var(--sb));width:calc(100vw - 40px)}
+  #pray{width:78px;height:78px}#pray span{width:66px;height:66px}#take{width:50px;height:50px}#hint{font-size:15px}
+  #bagL{width:min(250px,80vw)}
+}
+@media (orientation:landscape) and (max-height:520px){
+  #rwrap{width:92px;height:92px}#lcol{gap:3px}#phys,#mus,#life span{display:none}
+  #etho{top:calc(10px + var(--st));right:70px;width:min(280px,34vw)}#ethoB{max-height:110px}
+  #form{top:auto;bottom:calc(150px + var(--sb));left:50%}
+  .stick{width:104px;height:104px}#toast{bottom:calc(120px + var(--sb))}
+}
 </style>
 <div id="dock">
-  <div class="left"><div class="orbbox"><canvas id="orb" width="200" height="200"></canvas>agua interna</div></div>
-  <div class="mid"><div id="hint"><span id="arrow">↑</span><span id="hintT"></span></div>
-    <div class="acts"><button id="pray" aria-label="Mantener para rezar"><span id="prayL">rezar</span></button><button id="take">tomar gotas</button></div></div>
-  <button id="swim" aria-label="Mantener para nadar">nadar</button>
+  <div class="orbbox"><canvas id="orb" width="200" height="200" aria-hidden="true"></canvas></div>
+  <div class="mid"><div id="hint"><span id="arrow">↑</span><span id="hintT"></span><span id="dots"></span></div>
+    <div class="acts"><button id="pray" data-l="pray"><span><svg viewBox="0 0 24 24"><path d="M12 12.6a.6.6 0 1 1 .6-.6 2.4 2.4 0 1 1-2.4-2.4 4.6 4.6 0 1 1-4.6 4.6"/><path d="M12 12a6.8 6.8 0 1 0 6.8-6.8"/></svg></span></button>
+      <button class="ib" id="take" data-l="take"><svg viewBox="0 0 24 24"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5"/></svg></button></div></div>
+  <div class="rbtns"><button class="ib" id="boost" data-l="boost"><svg viewBox="0 0 24 24"><path d="M13 2L4.5 13.5h6.5L10 22l9-12h-7z"/></svg></button>
+    <button class="ib" id="swim" data-l="swim"><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6M6 19l6-6 6 6"/></svg></button></div>
 </div>
+<div class="stick" id="stL" data-l="stickL"><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg><i></i></div>
+<div class="stick" id="stR" data-l="stickR"><svg viewBox="0 0 24 24"><path d="M12 5v14M7 10l5-5 5 5"/></svg><i></i></div>
 
 <style>
-#panel{position:fixed;top:0;right:0;bottom:0;width:min(400px,100vw);padding:74px 22px 26px;background:linear-gradient(180deg,rgba(2,14,22,.93),rgba(6,41,58,.95));border-left:1px solid rgba(185,207,218,.22);transform:translateX(105%);transition:transform .55s;overflow:auto;z-index:8}
+#panel{position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);padding:calc(70px + var(--st)) 22px calc(26px + var(--sb));background:linear-gradient(180deg,rgba(3,34,48,.97),rgba(8,62,82,.97));border-left:1px solid var(--edge);transform:translateX(105%);transition:transform .55s;overflow:auto;z-index:12;overscroll-behavior:contain}
 #panel.open{transform:none}
-#panel h2{font-family:var(--serif);font-weight:500;font-size:34px;margin:0 0 4px}
-#panel p.lead{margin:0 0 16px;color:var(--silver);font-size:14px;line-height:1.55}
-.es{display:grid;grid-template-columns:14px 1fr auto;gap:3px 12px;padding:14px 0;border-top:1px solid rgba(185,207,218,.14);align-items:baseline}
-.es i{width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--c);opacity:.3;box-shadow:0 0 0 1px var(--c) inset}
+#panel h2{font-family:var(--serif);font-weight:500;font-size:36px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+#panel h2 small{font-family:var(--sans);font-size:12px;letter-spacing:.12em;color:var(--sand)}
+#px{position:absolute;top:calc(16px + var(--st));right:18px;width:40px;height:40px}
+.es{display:grid;grid-template-columns:14px 1fr auto;gap:3px 12px;padding:16px 0;border-top:1px solid rgba(130,225,245,.16);align-items:baseline}
+.es i{width:11px;height:11px;border-radius:50%;margin-top:6px;background:var(--c);opacity:.3;box-shadow:0 0 0 1px var(--c) inset}
 .es.done i{opacity:1;box-shadow:0 0 14px var(--c)}
-.es h3{margin:0;font-family:var(--serif);font-weight:600;font-size:22px}
-.es small{color:var(--silver);letter-spacing:.08em;font-size:11px}
+.es h3{margin:0;font-family:var(--serif);font-weight:600;font-size:23px}
+.es small{color:var(--sand);letter-spacing:.08em;font-size:11px}
 .es p{grid-column:2/4;margin:2px 0 0;font-size:13px;line-height:1.5;color:var(--silver)}
-.es p.ck{font-size:11.5px;opacity:.75;letter-spacing:.03em}
-.es.lock{opacity:.6}.es.lock h3{letter-spacing:.3em}
-.es p.yo{font-family:var(--serif);font-style:italic;font-size:17px;line-height:1.4;color:var(--foam);margin-top:6px}
-.es ul{grid-column:2/4;margin:6px 0 0;padding-left:16px;font-size:12.5px;line-height:1.5;color:var(--silver);display:grid;gap:4px}
-.enb{grid-column:2/4;height:4px;border-radius:3px;background:rgba(185,207,218,.18);overflow:hidden;margin-top:6px}.enb b{display:block;height:100%;background:var(--c)}
-#panel{background:linear-gradient(180deg,rgba(3,30,40,.95),rgba(6,52,62,.96))!important}
-.es button{grid-column:2/4;justify-self:start;margin-top:6px;border:1px solid var(--c);background:none;border-radius:999px;padding:5px 12px;font-size:12px;letter-spacing:.08em}
-#px{position:absolute;top:18px;right:18px;border:1px solid rgba(185,207,218,.4);background:none;border-radius:999px;padding:6px 14px;font-size:12px;letter-spacing:.1em}
-.foot{margin-top:20px;padding-top:14px;border-top:1px solid rgba(185,207,218,.14);color:var(--silver);font-size:12px;line-height:1.6}
-.foot em{display:block;font-family:var(--serif);font-size:21px;color:var(--foam);margin-bottom:6px}
+.es.lock{opacity:.62}.es.lock h3{letter-spacing:.3em}
+.es p.yo{font-family:var(--serif);font-style:italic;font-size:18px;line-height:1.42;color:var(--foam);margin-top:6px}
+.es ul{grid-column:2/4;margin:6px 0 0;padding-left:16px;font-size:13px;line-height:1.55;color:var(--silver);display:grid;gap:4px}
+.enb{grid-column:2/4;height:6px;border-radius:4px;background:rgba(190,235,250,.16);overflow:hidden;margin-top:8px}.enb b{display:block;height:100%;background:linear-gradient(90deg,var(--c),#fff)}
+.es .ib{grid-column:2/4;justify-self:start;margin-top:8px;border-color:var(--c);width:42px;height:42px}
+#help{position:fixed;inset:0;display:none;place-items:center;z-index:25;background:rgba(2,20,30,.6)}
+#help.open{display:grid}
+#help .card{width:min(520px,92vw);padding:22px 24px;border-radius:20px;border:1px solid var(--edge);background:linear-gradient(160deg,rgba(6,52,72,.96),rgba(10,80,104,.96));display:grid;grid-template-columns:auto 1fr;gap:12px 16px;align-items:center;font-size:14px;line-height:1.4}
+#help kbd{font:500 12px var(--sans);padding:3px 7px;border-radius:6px;border:1px solid var(--edge);background:rgba(255,255,255,.06);white-space:nowrap}
+#help .x{grid-column:1/3;justify-self:end}
 </style>
-<aside id="panel" aria-label="Esencias marinas">
-  <button id="px">cerrar</button>
-  <h2>Esenciario</h2>
-  <p class="lead">Cada ser deja una estela en el agua. Reza hasta cerrar el círculo y cosecha su esencia. Al tomar las gotas habitas al animal mientras dure su energía. <span id="esCount"></span>.</p>
+<aside id="panel" aria-label="Esenciario">
+  <button class="ib" id="px" data-l="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2><svg viewBox="0 0 24 24" style="width:30px;height:30px"><path d="M12 20.5c-4.7 0-8.5-3.8-8.5-8.5a8.5 8.5 0 0 1 17 0c0 2.9-2.2 5-4.8 5s-4.1-1.9-4.1-3.8 1.4-3 3-3 2.4 1 2.4 2.2"/></svg><span id="pTitle"></span><small id="esCount"></small></h2>
   <div id="esList"></div>
-  <div class="foot"><em>Esto no es ciencia. Es arte.</em>Nombres y temas de cada esencia: Esencias Marinas Yemanya, yemanya.org. Los textos de cómo se siente ser cada animal son una interpretación artística.</div>
+  <div class="foot" style="margin-top:20px;padding-top:14px;border-top:1px solid rgba(130,225,245,.16);color:var(--silver);font-size:12px;line-height:1.6"><em id="pArt" style="display:block;font-family:var(--serif);font-size:22px;color:var(--foam);margin-bottom:6px"></em><span id="pFoot"></span></div>
 </aside>
+<div id="help"><div class="card" id="helpC"></div></div>
 
 <style>
-#intro{position:fixed;inset:0;display:flex;align-items:center;padding:6vw;z-index:10;background:linear-gradient(90deg,rgba(1,4,9,.78) 0%,rgba(1,4,9,.35) 50%,rgba(1,4,9,0) 75%);transition:opacity 1.4s}
+#intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:26px;padding:6vh 6vw calc(9vh + var(--sb));z-index:10;transition:opacity 1.4s}
 #intro.gone{opacity:0;pointer-events:none}
-.inner{max-width:540px}
-#intro h1{font-family:var(--serif);font-weight:500;font-size:clamp(54px,12vw,124px);letter-spacing:.14em;margin:0;line-height:.95;text-shadow:0 0 40px rgba(143,227,242,.45)}
-.sub{font-family:var(--serif);font-style:italic;font-size:clamp(22px,4vw,34px);color:var(--silver);margin:6px 0 22px}
-.inner p{font-size:16px;line-height:1.6;margin:0 0 14px;max-width:46ch;text-wrap:pretty}
-.dedic{font-family:var(--serif);font-style:italic;font-size:21px;color:var(--gold)}
-.go{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
-.go button{padding:14px 26px;border-radius:999px;border:1px solid rgba(232,246,243,.5);background:rgba(232,246,243,.1);font-size:15px;letter-spacing:.1em}
-.go button.main{background:var(--foam);color:var(--abyss);border-color:var(--foam)}
-.tiny{font-size:12px;color:var(--silver);letter-spacing:.05em;margin-top:18px;line-height:1.6}
-@media (max-aspect-ratio:1/1){#intro{align-items:flex-start;padding-top:12vh;background:linear-gradient(180deg,rgba(1,4,9,.8) 0%,rgba(1,4,9,.3) 55%,rgba(1,4,9,0) 80%)}}
+#intro h1{font-family:var(--serif);font-weight:500;font-size:clamp(42px,9vw,96px);letter-spacing:.2em;margin:0;line-height:1;text-shadow:0 0 40px rgba(143,227,242,.6),0 2px 12px rgba(0,0,0,.6);text-indent:.2em}
+.go{display:flex;gap:16px}
+.go button{width:96px;height:96px;border-radius:50%;border:1px solid rgba(232,246,243,.55);background:rgba(6,48,70,.55);font:500 22px var(--sans);letter-spacing:.08em;color:#fff;box-shadow:0 0 34px -10px rgba(140,230,250,.8);transition:transform .3s,background .3s}
+.go button:hover{transform:scale(1.06);background:rgba(20,90,120,.6)}
+.go button.main{background:rgba(232,246,243,.92);color:#06293a}
+#langI{position:absolute;top:calc(16px + var(--st));right:16px;display:flex;border:1px solid var(--edge);border-radius:999px;overflow:hidden;background:rgba(6,48,70,.55)}
+#langI button{border:0;background:none;padding:8px 14px;font:500 13px var(--sans);letter-spacing:.08em}
+#langI button[aria-pressed=true]{background:rgba(232,246,243,.2)}
 </style>
 <div id="intro">
-  <div class="inner">
-    <h1>YEMANYA</h1>
-    <div class="sub">planeta mar</div>
-    <p>Eres una conciencia que viene de fuera. Desciendes a un planeta de mares, arrecifes y orillas, y tomas forma en su agua.</p>
-    <p>Encuentra a los seres del mar, pide permiso a su estela y cosecha su esencia. Al tomar las gotas habitas ese animal mientras dure su energía.</p>
-    <p class="dedic" id="dedic"></p>
-    <div class="go"><button class="main" id="go3">Entrar al planeta</button><button id="go2">Entrar en 2D</button></div>
-    <div class="tiny">Con sonido, mejor con audífonos. Teclado, pantalla táctil o mando.</div>
-  </div>
+  <div id="langI" role="group"><button id="lES" aria-pressed="true">ES</button><button id="lEN" aria-pressed="false">EN</button></div>
+  <h1>YEMANYA</h1>
+  <div class="go"><button class="main" id="go3" data-l="enter3">3D</button><button id="go2" data-l="enter2">2D</button></div>
 </div>
 <div id="fade"></div>
-<div id="joy"><i id="joyK"></i></div>
-<div class="stick" id="stL" aria-label="Nadar"><i></i><small>nadar</small></div>
-<div class="stick" id="stR" aria-label="Subir, bajar y girar"><i></i><small>subir · girar</small></div>
-<style>
-/* Celular: interfaz compacta, controles con los pulgares */
-@media (max-width:760px),(pointer:coarse) and (max-height:500px){
-  #hud{display:block;padding:10px 12px}
-  #hud>div:first-child{position:absolute;left:12px;top:10px}
-  .mark{font-size:18px}.mark small{display:none}#depth{margin-top:4px;font-size:11px}#phys{font-size:10px}
-  .bar{position:absolute;right:12px;top:10px;flex-direction:column;align-items:flex-end;gap:6px}
-  .seg button,.chip{padding:6px 11px;font-size:12px}
-  #form{font-size:12px;padding:4px 4px 4px 10px;flex-wrap:wrap}
-  #form b{font-size:16px}
-  #radar{width:100px;height:100px;margin-top:6px}
-  #bag{width:min(190px,42vw);margin-top:6px}#mus{font-size:12px}#bagB{font-size:11px}
-  #etho{top:228px!important;right:12px;width:min(230px,52vw);padding:9px 11px}#etho h4{font-size:16px}#etho li{font-size:13px!important}#etho li:nth-last-child(n+3){display:none}
-  #dock{padding:10px 12px}#orb{width:62px;height:62px}.orbbox{font-size:8px;letter-spacing:.2em}
-  #pray{width:78px;height:78px}#pray span{width:66px;height:66px;font-size:16px}#swim{width:66px;height:66px;font-size:12px}
-  #hint{font-size:11px;max-width:48vw}#take{padding:9px 14px;font-size:12px}
-  #toast{bottom:150px;font-size:19px;width:calc(100vw - 150px)}
-  #form{right:12px;top:150px;bottom:auto;max-width:58vw}#etho{bottom:auto}
-}
-@media (orientation:landscape) and (max-height:500px){#etho{top:10px!important;right:40vw}#form{bottom:140px}.bar{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:46vw}#bag #bagL{max-height:30vh}#radar{width:84px;height:84px}}
-</style>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
@@ -241,13 +273,11 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 
 /* ====== Personaliza aquí ====== */
-const DEDICATORIA="Hecho con amor para ti. Tu universo es hermoso, y este es mi intento de estar a su altura.";
 const DURACION_FORMA=150; // segundos que dura habitar un animal
 
 /* ====== Utilidades ====== */
 const $=id=>document.getElementById(id);
 const MOB=matchMedia('(pointer:coarse)').matches||Math.min(innerWidth,innerHeight)<600;
-$('dedic').textContent=DEDICATORIA;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, rand=(a,b)=>a+Math.random()*(b-a);
 const sst=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
 const damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
@@ -269,51 +299,120 @@ function H(x,z){
   return h>0?h*.32+.6*isl*vnoise(x*.05,z*.05)*3:h;
 }
 
+/* ====== Idioma: español / inglés (automático por país, cambiable siempre) ====== */
+let LANG='es';
+const L=o=>o==null?'':(typeof o==='object'&&!Array.isArray(o)&&('es' in o||'en' in o))?(o[LANG]??o.es):o;
+const TX={
+ es:{zoomIn:'Acercar radar',zoomOut:'Alejar radar',life:'Vida del arrecife',bag:'Esencias cosechadas',mode:'Cambiar 3D / 2D',view:'Primera o tercera persona',book:'Esenciario',settings:'Ajustes',
+  voice:'Voz del animal',radar:'Radar',music:'Música',sound:'Sonido',lang:'Idioma',help:'Controles',back:'Volver a tu cuerpo',fold:'Plegar',resize:'Cambiar tamaño',pray:'Rezar (mantener)',take:'Tomar las gotas',
+  boost:'Acelerar',swim:'Nadar',stickL:'Nadar',stickR:'Subir, bajar y girar',close:'Cerrar',enter3:'Entrar en 3D',enter2:'Entrar en 2D',
+  zones:{arrecife:'arrecife',orilla:'orilla',azul:'azul abierto',abismo:'abismo',superficie:'superficie',aire:'en el aire'},
+  light:'luz',current:'corriente',knots:'nudos',
+  start:['Vienes de fuera. Una conciencia que cae al agua de Yemanya.','El agua te da un cuerpo.','Nada despacio. Los seres se acercan cuando bajas el ritmo.','Cuando uno te rodee, mantén el espiral dorado y pide permiso a su estela.'],
+  pray:['Respiro. Me detengo.','Pido permiso al intento de la especie.','Entro en su estela.','Recojo el agua con su vibración.'],
+  harvest:n=>`Cosechaste la esencia: ${n}.`,harvest2:'Toma las gotas cuando quieras habitarla.',
+  empty:n=>`La esencia de ${n} está vacía. Vuelve a cosecharla.`,
+  backAuto:['La energía de la esencia se agotó. Vuelves a tu cuerpo.','Para habitarla otra vez, cosecha su esencia de nuevo.'],backHand:['Vuelves a tu cuerpo.','Algo de esa agua se queda contigo.'],
+  breathe:'Respiras. El aire vuelve a llenarte.',needAir:'Tu cuerpo pide aire. Sube a respirar.',
+  shore:'La orilla. Hasta aquí llega el mar.',abyss:'Aquí abajo la luz la hacen los propios seres.',blue:'El azul abierto. Aquí pasan los grandes.',
+  surface:'La superficie. Arriba, el cielo.',air:'Sales del agua. Por un instante, vuelas.',
+  allSeven:'Todas las estelas viven ahora en tu agua interna.',
+  ringsShow:'Anillos de luz. Mira el orden en que despiertan.',ringsRev:'Ahora al revés: del último al primero.',ringsGo:'Atraviésalos en ese orden.',
+  ringsDone:['El arrecife respira.','El agua se aclara.','La vida vuelve al coral.','La corriente se limpia.'],ringsWrong:'Ese no era. Mira otra vez.',ringsDark:'Esa era una red perdida. Evítala.',
+  level:n=>`Nivel ${n}`,
+  pTitle:'Esenciario',pCount:(n,t)=>`${n} / ${t}`,lock:z=>`Aún no cosechas esta esencia. Búscala en ${z}.`,energy:'Energía',themes:'Temas',chakras:'Chakras anterior y posterior: por registrar',
+  art:'Esto no es ciencia. Es arte.',foot:'Nombres y temas de cada esencia: Esencias Marinas Yemanya, yemanya.org. La voz de cada animal es una interpretación artística.',
+  bagEmpty:'Reza a un animal para cosechar su esencia.',swimAs:n=>n,
+  help:[['W A S D','nadar'],['Shift / ⚡','acelerar; hacia arriba en la superficie, saltar'],['E · Q','subir · bajar'],['ratón','mirar'],['espacio','rezar (mantener)'],['T','tomar las gotas'],['V','primera o tercera persona'],['M','3D / 2D'],['mando','stick izq. nada · stick der. sube, baja y gira · A reza · B toma / vuelve']]},
+ en:{zoomIn:'Zoom radar in',zoomOut:'Zoom radar out',life:'Reef life',bag:'Harvested essences',mode:'Switch 3D / 2D',view:'First or third person',book:'Essence book',settings:'Settings',
+  voice:'Animal voice',radar:'Radar',music:'Music',sound:'Sound',lang:'Language',help:'Controls',back:'Return to your body',fold:'Fold',resize:'Resize',pray:'Pray (hold)',take:'Take the drops',
+  boost:'Boost',swim:'Swim',stickL:'Swim',stickR:'Up, down and turn',close:'Close',enter3:'Enter in 3D',enter2:'Enter in 2D',
+  zones:{arrecife:'reef',orilla:'shore',azul:'open blue',abismo:'abyss',superficie:'surface',aire:'in the air'},
+  light:'light',current:'current',knots:'knots',
+  start:['You come from outside. A consciousness falling into the water of Yemanya.','The water gives you a body.','Swim slowly. Beings come closer when you slow down.','When one circles you, hold the golden spiral and ask its trail for permission.'],
+  pray:['I breathe. I pause.','I ask the intent of the species for permission.','I enter its trail.','I gather the water with its vibration.'],
+  harvest:n=>`Essence harvested: ${n}.`,harvest2:'Take the drops whenever you want to inhabit it.',
+  empty:n=>`The ${n} essence is empty. Harvest it again.`,
+  backAuto:['The essence ran out of energy. You return to your body.','To inhabit it again, harvest its essence once more.'],backHand:['You return to your body.','Something of that water stays with you.'],
+  breathe:'You breathe. Air fills you again.',needAir:'Your body asks for air. Rise and breathe.',
+  shore:'The shore. This is where the sea ends.',abyss:'Down here, light is made by the beings themselves.',blue:'The open blue. The great ones pass through here.',
+  surface:'The surface. Above, the sky.',air:'You leave the water. For an instant, you fly.',
+  allSeven:'Every trail now lives in your inner water.',
+  ringsShow:'Rings of light. Watch the order in which they wake.',ringsRev:'Now backwards: from last to first.',ringsGo:'Swim through them in that order.',
+  ringsDone:['The reef breathes.','The water clears.','Life returns to the coral.','The current is cleansed.'],ringsWrong:'Not that one. Watch again.',ringsDark:'That was a lost net. Avoid it.',
+  level:n=>`Level ${n}`,
+  pTitle:'Essence book',pCount:(n,t)=>`${n} / ${t}`,lock:z=>`Not harvested yet. Look for it in ${z}.`,energy:'Energy',themes:'Themes',chakras:'Front and back chakras: to be recorded',
+  art:'This is not science. It is art.',foot:'Essence names and themes: Yemanya Marine Essences, yemanya.org. Each animal’s voice is an artistic interpretation.',
+  bagEmpty:'Pray to an animal to harvest its essence.',swimAs:n=>n,
+  help:[['W A S D','swim'],['Shift / ⚡','boost; upward at the surface, jump'],['E · Q','up · down'],['mouse','look'],['space','pray (hold)'],['T','take the drops'],['V','first or third person'],['M','3D / 2D'],['gamepad','left stick swims · right stick up, down and turn · A prays · B takes / returns']]},
+};
+const ttx=(k,...a)=>{const v=TX[LANG][k]??TX.es[k];return typeof v==='function'?v(...a):v;};
+
 /* ====== Esencias (de yemanya.org) ====== */
 const ESP=[
- {id:'ballena',nombre:'Ballena Jorobada',grupo:'Mamífero marino',temas:['maternidad','soledad','autocrítica'],hue:'#9db8ff',hz:55,pod:[1,1],size:[.85,1.15],y:[-10,-24],range:26,cruise:2.1,orbit:17,agil:.7,trailS:1.5,gap:[7,12],
+ {id:'ballena',nombre:{es:'Ballena Jorobada',en:'Humpback Whale'},grupo:{es:'Mamífero marino',en:'Marine mammal'},temas:{es:['maternidad','soledad','autocrítica'],en:['motherhood','loneliness','self-criticism']},hue:'#9db8ff',hz:55,pod:[1,1],size:[.85,1.15],y:[-10,-24],range:26,cruise:2.1,orbit:17,agil:.7,trailS:1.5,gap:[7,12],jump:1.35,
   forma:{max:4.4,acc:1.1,drag:.33,turn:1.1,fov:80,dist:26,roll:.25},
-  versos:['Eres ballena jorobada.','Tu cuerpo es un continente lento. Girar toma tiempo, y está bien.','Cantas, y el canto vuelve desde muy lejos.','Nada te apura. El océano entero te sostiene.']},
- {id:'delfin',nombre:'Delfín',grupo:'Mamífero marino',temas:['amor propio','creatividad'],hue:'#7fe9ff',hz:196,pod:[3,5],size:[.85,1.15],y:[-3,-9],range:12,cruise:6,orbit:7,agil:3,trailS:.42,gap:[3,6],
+  versos:{es:['Eres ballena jorobada.','Tu cuerpo es un continente lento. Girar toma tiempo, y está bien.','Cantas, y el canto vuelve desde muy lejos.','Nada te apura. El océano entero te sostiene.'],
+   en:['You are a humpback whale.','Your body is a slow continent. Turning takes time, and that is fine.','You sing, and the song returns from far away.','Nothing rushes you. The whole ocean holds you.']}},
+ {id:'delfin',nombre:{es:'Delfín',en:'Dolphin'},grupo:{es:'Mamífero marino',en:'Marine mammal'},temas:{es:['amor propio','creatividad'],en:['self-love','creativity']},hue:'#7fe9ff',hz:196,pod:[3,5],size:[.85,1.15],y:[-3,-9],range:12,cruise:6,orbit:7,agil:3,trailS:.42,gap:[3,6],jump:1.7,
   forma:{max:15,acc:13,drag:.9,turn:8,fov:80,dist:5,roll:.6,bob:1},
-  versos:['Eres delfín.','Todo invita a jugar. La velocidad es risa.','Sube hacia la luz, respira, vuelve.','Tu grupo nunca está lejos.']},
- {id:'lobo',nombre:'Lobo de Mar · Agua',grupo:'Mamífero marino',temas:['familia','miedo'],hue:'#ffb56b',hz:110,pod:[2,4],size:[.8,1.15],y:[-3,-12],range:12,cruise:4.5,orbit:6,agil:4,trailS:.42,gap:[5,9],
+  versos:{es:['Eres delfín.','Todo invita a jugar. La velocidad es risa.','Sube hacia la luz, salta, vuelve.','Tu grupo nunca está lejos.'],en:['You are a dolphin.','Everything invites play. Speed is laughter.','Rise toward the light, leap, return.','Your pod is never far.']}},
+ {id:'lobo',nombre:{es:'Lobo de Mar · Agua',en:'Sea Lion · Water'},grupo:{es:'Mamífero marino',en:'Marine mammal'},temas:{es:['familia','miedo'],en:['family','fear']},hue:'#ffb56b',hz:110,pod:[2,4],size:[.8,1.15],y:[-3,-12],range:12,cruise:4.5,orbit:6,agil:4,trailS:.42,gap:[5,9],jump:1.45,
   forma:{max:11,acc:15,drag:2.2,turn:12,fov:80,dist:4.6,roll:.9},
-  versos:['Eres lobo de mar.','Giras sin pensarlo. El agua es tu casa y tu juego.','Tu familia te espera en las rocas.','El miedo se vuelve agilidad.']},
- {id:'tortuga',nombre:'Tortuga de Mar',grupo:'Tortuga',temas:['tranquilidad','paciencia','estrés'],hue:'#aee68e',hz:73.4,pod:[1,2],size:[.75,1.3],y:[-6,-16],range:10,cruise:1.3,orbit:5,agil:1.4,trailS:.45,gap:[9,14],
+  versos:{es:['Eres lobo de mar.','Giras sin pensarlo. El agua es tu casa y tu juego.','Tu familia te espera en las rocas.','El miedo se vuelve agilidad.'],en:['You are a sea lion.','You turn without thinking. Water is your home and your game.','Your family waits for you on the rocks.','Fear becomes agility.']}},
+ {id:'tortuga',nombre:{es:'Tortuga de Mar',en:'Sea Turtle'},grupo:{es:'Tortuga',en:'Turtle'},temas:{es:['tranquilidad','paciencia','estrés'],en:['calm','patience','stress']},hue:'#aee68e',hz:73.4,pod:[1,2],size:[.75,1.3],y:[-6,-16],range:10,cruise:1.3,orbit:5,agil:1.4,trailS:.45,gap:[9,14],jump:1.05,
   forma:{max:2.4,acc:1.2,drag:.55,turn:2.4,fov:66,dist:3.8,roll:.2},
-  versos:['Eres tortuga de mar.','Llegar es despacio. Cada aleteo es suficiente.','Llevas tu casa contigo, y tu memoria.','La prisa se disuelve en la corriente.']},
- {id:'manta',nombre:'Manta Raya',grupo:'Raya',temas:['protección','intuición'],hue:'#c0a8ff',hz:146.8,pod:[1,2],size:[.8,1.25],y:[-8,-18],range:14,cruise:2.6,orbit:9,agil:1.2,trailS:.7,gap:[5,8],
+  versos:{es:['Eres tortuga de mar.','Llegar es despacio. Cada aleteo es suficiente.','Llevas tu casa contigo, y tu memoria.','La prisa se disuelve en la corriente.'],en:['You are a sea turtle.','Arriving is slow. Each stroke is enough.','You carry your home with you, and your memory.','Hurry dissolves in the current.']}},
+ {id:'manta',nombre:{es:'Manta Raya',en:'Manta Ray'},grupo:{es:'Raya',en:'Ray'},temas:{es:['protección','intuición'],en:['protection','intuition']},hue:'#c0a8ff',hz:146.8,pod:[1,2],size:[.8,1.25],y:[-8,-18],range:14,cruise:2.6,orbit:9,agil:1.2,trailS:.7,gap:[5,8],jump:1.5,
   forma:{max:6.5,acc:3,drag:.5,turn:2.6,fov:86,dist:10,roll:1.1},
-  versos:['Eres manta raya.','No nadas, vuelas.','Tu sombra protege lo que pasa debajo.','Sientes antes de ver.']},
- {id:'martillo',nombre:'Tiburón Martillo',grupo:'Tiburón',temas:['claridad','concentración','estudios'],hue:'#6ff0d8',hz:164.8,pod:[2,4],size:[.8,1.25],y:[-14,-40],range:13,cruise:3.2,orbit:8,agil:2,trailS:.45,gap:[6,10],
+  versos:{es:['Eres manta raya.','No nadas, vuelas.','Tu sombra protege lo que pasa debajo.','Sientes antes de ver.'],en:['You are a manta ray.','You do not swim, you fly.','Your shadow protects what passes below.','You feel before you see.']}},
+ {id:'martillo',nombre:{es:'Tiburón Martillo',en:'Hammerhead Shark'},grupo:{es:'Tiburón',en:'Shark'},temas:{es:['claridad','concentración','estudios'],en:['clarity','focus','study']},hue:'#6ff0d8',hz:164.8,pod:[2,4],size:[.8,1.25],y:[-14,-40],range:13,cruise:3.2,orbit:8,agil:2,trailS:.45,gap:[6,10],jump:1.2,
   forma:{max:9.5,acc:7,drag:1,turn:6,fov:108,dist:6,roll:.5},
-  versos:['Eres tiburón martillo.','Tus ojos están lejos uno del otro: ves casi todo a tu alrededor.','Percibes el pulso eléctrico de cada ser.','Claridad. Un solo foco. Nada te distrae.']},
+  versos:{es:['Eres tiburón martillo.','Tus ojos están lejos uno del otro: ves casi todo a tu alrededor.','Percibes el pulso eléctrico de cada ser.','Claridad. Un solo foco. Nada te distrae.'],en:['You are a hammerhead shark.','Your eyes are far apart: you see almost everything around you.','You sense the electric pulse of every being.','Clarity. A single focus. Nothing distracts you.']}},
+ {id:'fragata',nombre:{es:'Fragata Portuguesa',en:'Portuguese Man o’ War'},grupo:{es:'Colonia flotante',en:'Floating colony'},temas:{es:['centro','seguridad','ansiedad'],en:['center','safety','anxiety']},hue:'#a98bff',hz:123.5,pod:[2,4],size:[.8,1.3],y:[-.2,-.2],surface:true,range:9,cruise:.7,orbit:4,agil:.6,trailS:.35,gap:[8,12],jump:0,
+  forma:{max:1.8,acc:1,drag:.45,turn:2,fov:74,dist:5.5,roll:.3,surface:true},
+  versos:{es:['Eres fragata portuguesa.','Flotas en el borde entre el aire y el agua.','El viento te lleva, y confías.','Tu centro es tu vela.'],en:['You are a Portuguese man o’ war.','You float on the edge between air and water.','The wind carries you, and you trust.','Your center is your sail.']}},
 ];
-ESP.forEach(e=>e.chakras={anterior:null,posterior:null});
-/* Etología: lo que se va revelando mientras se habita la especie */
+ESP.forEach(e=>e.chakras={anterior:null,posterior:null}); // por completar con sus estudios
+const ESPI=Object.fromEntries(ESP.map(e=>[e.id,e]));
+const nm=sp=>L(sp.nombre);
+const BUZO={max:3.4,acc:3.2,drag:1.4,turn:10,fov:70,dist:3.4,roll:.25};
 /* La voz del animal, en primera persona (como en la Gestalt de Adriana Schnake) */
 const YO={
- ballena:'Soy la ballena jorobada. Trabajo la maternidad, la soledad y la autocrítica. Soy lenta y enorme, y mi canto cruza océanos. Viajo lejos sin apuro, con mi cría pegada al costado.',
- delfin:'Soy el delfín. Trabajo el amor propio y la creatividad. Juego, salto y vuelvo a mi grupo. Veo con el sonido y tengo un silbido que es mi nombre.',
- lobo:'Soy el lobo de mar. Trabajo la familia y el miedo. Vivo entre el agua y las rocas, en una colonia ruidosa. En el agua giro y vuelo; en tierra cuido a los míos.',
- tortuga:'Soy la tortuga de mar. Trabajo la tranquilidad, la paciencia y el estrés. Llevo mi casa encima y vuelvo a la playa donde nací. Me dejo llevar por las corrientes y llego, despacio.',
- manta:'Soy la manta raya. Trabajo la protección y la intuición. No nado, vuelo. Mi sombra cubre lo que pasa debajo y vuelvo una y otra vez a los lugares que conozco.',
- martillo:'Soy el tiburón martillo. Trabajo la claridad, la concentración y los estudios. Mi cabeza ancha siente el pulso eléctrico de cada ser. Veo casi todo a mi alrededor y no me distraigo.',
+ ballena:{es:'Soy la ballena jorobada. Trabajo la maternidad, la soledad y la autocrítica. Soy lenta y enorme, y mi canto cruza océanos. Viajo lejos sin apuro, con mi cría pegada al costado.',
+  en:'I am the humpback whale. I work with motherhood, loneliness and self-criticism. I am slow and immense, and my song crosses oceans. I travel far without hurry, my calf close at my side.'},
+ delfin:{es:'Soy el delfín. Trabajo el amor propio y la creatividad. Juego, salto y vuelvo a mi grupo. Veo con el sonido y tengo un silbido que es mi nombre.',
+  en:'I am the dolphin. I work with self-love and creativity. I play, I leap and I return to my pod. I see with sound, and I have a whistle that is my name.'},
+ lobo:{es:'Soy el lobo de mar. Trabajo la familia y el miedo. Vivo entre el agua y las rocas, en una colonia ruidosa. En el agua giro y vuelo; en tierra cuido a los míos.',
+  en:'I am the sea lion. I work with family and fear. I live between water and rocks, in a noisy colony. In the water I spin and fly; on land I care for my own.'},
+ tortuga:{es:'Soy la tortuga de mar. Trabajo la tranquilidad, la paciencia y el estrés. Llevo mi casa encima y vuelvo a la playa donde nací. Me dejo llevar por las corrientes y llego, despacio.',
+  en:'I am the sea turtle. I work with calm, patience and stress. I carry my home on my back and return to the beach where I was born. I let the currents carry me and I arrive, slowly.'},
+ manta:{es:'Soy la manta raya. Trabajo la protección y la intuición. No nado, vuelo. Mi sombra cubre lo que pasa debajo y vuelvo una y otra vez a los lugares que conozco.',
+  en:'I am the manta ray. I work with protection and intuition. I do not swim, I fly. My shadow covers what passes below, and I return again and again to the places I know.'},
+ martillo:{es:'Soy el tiburón martillo. Trabajo la claridad, la concentración y los estudios. Mi cabeza ancha siente el pulso eléctrico de cada ser. Veo casi todo a mi alrededor y no me distraigo.',
+  en:'I am the hammerhead shark. I work with clarity, focus and study. My wide head feels the electric pulse of every being. I see almost everything around me and I do not get distracted.'},
+ fragata:{es:'Soy la fragata portuguesa. Trabajo el centro, la seguridad y la ansiedad. No soy un solo ser: soy una colonia que flota unida. Mi vela recibe el viento y mis tentáculos cuelgan largos bajo el mar.',
+  en:'I am the Portuguese man o’ war. I work with center, safety and anxiety. I am not one being: I am a colony floating together. My sail receives the wind and my tentacles hang long beneath the sea.'},
 };
 const ETO={
- ballena:['Canto canciones largas que cambian de temporada en temporada y pasan de una ballena a otra.','Cazo con mi grupo tejiendo redes de burbujas en espiral alrededor de los peces.','Hago una de las migraciones más largas de los mamíferos: del frío donde como al calor donde crío.','Mi cría pasa su primer año pegada a mí. La cuido de cerca.','La cara de abajo de mi cola es única, como una huella.'],
- delfin:['Veo con el sonido: lanzo clics y leo el eco que vuelve.','Tengo un silbido propio que es mi nombre.','Duermo con medio cerebro a la vez, para seguir respirando y atento.','Vivo en alianzas que cambian. Jugar es parte de cómo me relaciono.','Respiro aire: cada pocos minutos subo a la superficie.'],
- lobo:['Nado empujándome con las aletas de adelante, como si volara bajo el agua.','Vivo en colonias ruidosas. Mi madre y yo nos reconocemos por la voz y el olor.','Mi madre va al mar a pescar y vuelve a las rocas a amamantarme.','Puedo girar mis aletas de atrás hacia adelante para caminar por las rocas.','Mi pelaje y mi grasa me protegen del frío del sur.'],
- tortuga:['Vuelvo a desovar a la playa donde nací, a veces décadas después.','Me oriento con el campo magnético de la Tierra.','Viajo miles de kilómetros y muchas veces me dejo llevar por las corrientes.','De adulta pasto en praderas marinas y las ayudo a mantenerse sanas.','Puedo descansar horas bajo el agua con el corazón muy lento.'],
- manta:['Tengo uno de los cerebros más grandes entre los peces, para mi tamaño.','Visito estaciones de limpieza del arrecife, donde peces pequeños me quitan parásitos.','Como plancton filtrando el agua, a veces dando volteretas.','Vuelvo una y otra vez a los mismos lugares. Un estudio sugirió que podría reconocer mi reflejo.','Respiro mientras nado: el agua que pasa por mis branquias es mi aliento.'],
- martillo:['Mi cabeza ancha reparte sensores que sienten el pulso eléctrico de otros animales.','Mis ojos separados me dan una visión muy amplia a mi alrededor.','De día nado en grandes cardúmenes; de noche cazo solo.','Uso la cabeza como timón para girar cerrado.','Sigo el campo magnético del fondo como si fuera un mapa.'],
+ ballena:{es:['Canto canciones largas que cambian de temporada en temporada y pasan de una ballena a otra.','Cazo con mi grupo tejiendo redes de burbujas en espiral alrededor de los peces.','Hago una de las migraciones más largas de los mamíferos: del frío donde como al calor donde crío.','Mi cría pasa su primer año pegada a mí. La cuido de cerca.','La cara de abajo de mi cola es única, como una huella.'],
+  en:['I sing long songs that change from season to season and pass from one whale to another.','I hunt with my group, weaving spiral nets of bubbles around the fish.','I make one of the longest migrations of any mammal: from the cold where I feed to the warmth where I give birth.','My calf spends its first year pressed against me. I care for it closely.','The underside of my tail is unique, like a fingerprint.']},
+ delfin:{es:['Veo con el sonido: lanzo clics y leo el eco que vuelve.','Tengo un silbido propio que es mi nombre.','Duermo con medio cerebro a la vez, para seguir respirando y atento.','Vivo en alianzas que cambian. Jugar es parte de cómo me relaciono.','Respiro aire: cada pocos minutos subo a la superficie.'],
+  en:['I see with sound: I send out clicks and read the echo that returns.','I have my own whistle, which is my name.','I sleep with half my brain at a time, so I keep breathing and alert.','I live in shifting alliances. Play is part of how I relate.','I breathe air: every few minutes I rise to the surface.']},
+ lobo:{es:['Nado empujándome con las aletas de adelante, como si volara bajo el agua.','Vivo en colonias ruidosas. Mi madre y yo nos reconocemos por la voz y el olor.','Mi madre va al mar a pescar y vuelve a las rocas a amamantarme.','Puedo girar mis aletas de atrás hacia adelante para caminar por las rocas.','Mi pelaje y mi grasa me protegen del frío del sur.'],
+  en:['I swim by pulling with my front flippers, as if flying underwater.','I live in noisy colonies. My mother and I know each other by voice and smell.','My mother goes to sea to fish and returns to the rocks to nurse me.','I can turn my rear flippers forward to walk over the rocks.','My fur and blubber protect me from the cold of the south.']},
+ tortuga:{es:['Vuelvo a desovar a la playa donde nací, a veces décadas después.','Me oriento con el campo magnético de la Tierra.','Viajo miles de kilómetros y muchas veces me dejo llevar por las corrientes.','De adulta pasto en praderas marinas y las ayudo a mantenerse sanas.','Puedo descansar horas bajo el agua con el corazón muy lento.'],
+  en:['I return to nest on the beach where I was born, sometimes decades later.','I find my way using the Earth’s magnetic field.','I travel thousands of kilometers, often letting the currents carry me.','As an adult I graze on seagrass meadows and help keep them healthy.','I can rest for hours underwater with a very slow heart.']},
+ manta:{es:['Tengo uno de los cerebros más grandes entre los peces, para mi tamaño.','Visito estaciones de limpieza del arrecife, donde peces pequeños me quitan parásitos.','Como plancton filtrando el agua, a veces dando volteretas.','Vuelvo una y otra vez a los mismos lugares. Un estudio sugirió que podría reconocer mi reflejo.','Respiro mientras nado: el agua que pasa por mis branquias es mi aliento.'],
+  en:['I have one of the largest brains among fish, for my size.','I visit cleaning stations on the reef, where small fish remove my parasites.','I eat plankton by filtering the water, sometimes doing somersaults.','I return again and again to the same places. One study suggested I might recognize my reflection.','I breathe as I swim: the water flowing through my gills is my breath.']},
+ martillo:{es:['Mi cabeza ancha reparte sensores que sienten el pulso eléctrico de otros animales.','Mis ojos separados me dan una visión muy amplia a mi alrededor.','De día nado en grandes cardúmenes; de noche cazo solo.','Uso la cabeza como timón para girar cerrado.','Sigo el campo magnético del fondo como si fuera un mapa.'],
+  en:['My wide head spreads out sensors that feel the electric pulse of other animals.','My distant eyes give me a very wide view around me.','By day I swim in large schools; by night I hunt alone.','I use my head as a rudder for tight turns.','I follow the magnetic field of the seafloor as if it were a map.']},
+ fragata:{es:['No soy una medusa: soy una colonia de muchos individuos especializados que viven como uno solo.','Mi flotador lleno de gas es una vela; el viento decide mi rumbo.','Mis tentáculos pueden medir decenas de metros y pican con fuerza.','Algunas fragatas tienen la vela hacia la izquierda y otras hacia la derecha; así el viento nos reparte por el mar.','Algunos peces pequeños viven entre mis tentáculos sin ser picados.'],
+  en:['I am not a jellyfish: I am a colony of many specialized individuals living as one.','My gas-filled float is a sail; the wind decides my course.','My tentacles can reach tens of meters and sting strongly.','Some of us have the sail turned left and others right, so the wind spreads us across the sea.','Some small fish live among my tentacles without being stung.']},
 };
-const ZONA={ballena:'el azul abierto',delfin:'cerca de la superficie',lobo:'aguas bajas, cerca de la orilla',tortuga:'el arrecife',manta:'el azul, a media agua',martillo:'aguas profundas'};
+const ZONA={ballena:{es:'el azul abierto',en:'the open blue'},delfin:{es:'cerca de la superficie',en:'near the surface'},lobo:{es:'aguas bajas, cerca de la orilla',en:'shallow water, near the shore'},tortuga:{es:'el arrecife',en:'the reef'},manta:{es:'el azul, a media agua',en:'the blue, in midwater'},martillo:{es:'aguas profundas',en:'deep water'},fragata:{es:'la superficie',en:'the surface'}};
 const MAM={delfin:90,lobo:75,ballena:200}; // segundos de aliento bajo el agua
-const CUR_K={buzo:1,tortuga:.85,manta:.6,ballena:.35,delfin:.35,lobo:.4,martillo:.45}; // por completar con sus estudios
-const ESPI=Object.fromEntries(ESP.map(e=>[e.id,e]));
-const BUZO={max:3.4,acc:3.2,drag:1.4,turn:10,fov:70,dist:3.4,roll:.25};
+const CUR_K={buzo:1,tortuga:.85,manta:.6,ballena:.35,delfin:.35,lobo:.4,martillo:.45,fragata:1.8};
 
 /* ====== Estado ====== */
 const S={phase:'space',mode:'3d',view:'3p',pos:new THREE.Vector3(),vel:new THREE.Vector3(),yaw:0,pitch:0,yawT:0,pitchT:0,roll:0,
@@ -353,10 +452,11 @@ function patch(mat,o={}){
     sh.uniforms.uTime=U.uTime;sh.uniforms.uCaus=U.uCaus;
     if(swim)Object.assign(sh.uniforms,swim);
     let vp='uniform float uTime;\nvarying vec3 vWP;\n';
-    if(swim)vp+='uniform float uWP,uFP,uAmp,uFreq,uHead,uLen,uVert,uFS,uFlap,uFLag;\n';
+    if(swim)vp+='uniform float uWP,uFP,uAmp,uFreq,uHead,uLen,uVert,uFS,uFlap,uFLag;\nvarying vec3 vLP;\n';
     if(sway)vp+='attribute float aSway;\nattribute float aPh;\n';
     let vb='';
     if(swim)vb+=`
+      vLP=position;
       float iph=0.;
       #ifdef USE_INSTANCING
       iph=instanceMatrix[3].x*1.7+instanceMatrix[3].z*1.3;
@@ -376,14 +476,24 @@ function patch(mat,o={}){
       vWP=(modelMatrix*wpp).xyz;`;
     sh.vertexShader=vp+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+vb);
     let fp='uniform float uTime;\nuniform float uCaus;\nvarying vec3 vWP;\n';
-    if(swim)fp+='uniform float uRim,uGlow;\nuniform vec3 uRimC;\n';
+    if(swim)fp+=`uniform float uRim,uGlow,uPat,uPatS;uniform vec3 uRimC;varying vec3 vLP;
+float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+vec3 ancestral(){vec2 uv=vec2(vLP.z*uPatS,atan(vLP.y,vLP.x)*1.6);vec2 cell=floor(uv);vec2 c=floor((fract(uv)-.5)*9.)/9.;vec2 a=abs(c);
+  float ch=max(max(step(a.x,.17)*step(a.y,.45),step(a.y,.17)*step(a.x,.45)),step(a.x,.29)*step(a.y,.29));
+  float inner=max(max(step(a.x,.06)*step(a.y,.34),step(a.y,.06)*step(a.x,.34)),step(a.x,.18)*step(a.y,.18));
+  float hole=step(max(a.x,a.y),.06);float h=h21(cell);float alt=mod(cell.x+cell.y,2.);
+  float greca=alt*step(.5,h)*step(abs(c.y),.07)*step(c.x,.3);
+  vec3 col=.55+.45*cos(6.2831*(h*.4+uTime*.03+vLP.z*.04+vec3(0.,.33,.67)));
+  float tw=step(.95,h21(cell+floor(uTime*2.)));
+  return col*((ch-inner)*1.5+hole*1.3+greca*.9+tw*.9);}
+`;
     if(caus)fp+=CAUS;
     let fb='';
     if(caus)fb+=`{float dd=clamp((vWP.y+80.)/62.,0.,1.);vec2 q=vWP.xz;
       float cc=caus(q*.045,uTime*.55)*.65+caus(vec2(q.x*.7-q.y*.7,q.x*.7+q.y*.7)*.065+3.1,uTime*.42)*.45;
       outgoingLight+=diffuseColor.rgb*cc*uCaus*dd*dd*1.8;}`;
     if(self)fb+='outgoingLight+=diffuseColor.rgb*.14;';
-    if(swim)fb+=`{vec3 vd=normalize(vViewPosition);float fr=pow(1.-clamp(abs(dot(normal,vd)),0.,1.),2.5);outgoingLight+=uRimC*fr*uRim+uRimC*uGlow*(.45+.9*fr);}`;
+    if(swim)fb+=`{vec3 vd=normalize(vViewPosition);float fr=pow(1.-clamp(abs(dot(normal,vd)),0.,1.),2.5);outgoingLight+=uRimC*fr*uRim+uRimC*uGlow*(.45+.9*fr)+mix(uRimC,ancestral(),.75)*uPat;}`;
     sh.fragmentShader=fp+sh.fragmentShader.replace('#include <opaque_fragment>',fb+'\n#include <opaque_fragment>');
   };
   mat.customProgramCacheKey=()=>'yp'+(caus?1:0)+(swim?1:0)+(sway?1:0)+(self?1:0);
@@ -497,12 +607,27 @@ function bLobo(){const L=2.1;
 function bPez(){const L=.34;const pr=t=>({w:.034*bump(t,.35,.6,1.3)+.002,h:.074*bump(t,.35,.55,1.2)+.002,y:0});
   const body=tube(L,pr,C('#355a78'),C('#eef4f8'),{seg:12,rad:8,pat:(c,t,a,sa)=>{if(Math.abs(sa-.15)<.14)c.lerp(C('#ffd56a'),.55);}});
   return assemble([[body],[paint(finG([[0,0],[.04,.05],[.09,.09],[.08,.02],[.08,-.02],[.09,-.09],[.04,-.05]],.008),C('#bcd0de')),M4(0,0,-L/2+.02)]]);}
-const BUILD={ballena:bBallena,delfin:bDelfin,lobo:bLobo,tortuga:bTortuga,manta:bManta,martillo:bMartillo},GEO={};
+function bFragata(){const L=1.1;
+  const pr=t=>({w:.17*bump(t,.45,.6,.8)+.01,h:.2*bump(t,.45,.55,.8)+.01,y:.05});
+  const blue=C('#4f74ff'),mag=C('#d07cff'),pale=C('#d6ecff');
+  const body=tube(L,pr,mag,pale,{seg:40,rad:20,pat:(c,t,a,sa)=>{c.copy(pale).lerp(blue,sst(-.7,.1,sa)).lerp(mag,sst(.3,.95,sa)*.85);}});
+  const sail=paint(finG([[0,0],[.12,.13],[.3,.22],[.5,.27],[.7,.22],[.86,.13],[.95,0]],.02),mag,(c,x,y)=>c.lerp(C('#ff9ad6'),clamp(y*3.5,0,1)));
+  return{geo:assemble([[body],[sail,M4(0,.2,L/2-.07)]]),L,vert:0,amp:.02,freq:3,wspd:1,fs:9,flap:0,flag:1,rough:.22,tent:true};}
+function tentGeo(){const parts=[],c=new THREE.Color();
+  for(let k=0;k<16;k++){const l=k<3?rand(8,12):rand(2.5,7),g=unitG(new THREE.CylinderGeometry(k<3?.02:.012,.004,l,4,28,true).translate(0,-l/2,0));
+    const x=rand(-.13,.13),z=rand(-.4,.3);g.translate(x,0,z);const p=g.attributes.position,n=p.count,col=new Float32Array(n*3),sw=new Float32Array(n),ph=new Float32Array(n),f=rand(0,6.28);
+    for(let i=0;i<n;i++){const y=-p.getY(i);c.set('#5b6dff').lerp(C('#c77dff'),clamp(y/l,0,1)*.7).lerp(C('#e6f4ff'),.15*Math.sin(y*6)**2);col.set([c.r,c.g,c.b],i*3);sw[i]=.06*Math.pow(y,1.25);ph[i]=f;}
+    g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('aSway',new THREE.BufferAttribute(sw,1));g.setAttribute('aPh',new THREE.BufferAttribute(ph,1));parts.push(g);}
+  return mergeGeometries(parts);}
+const BUILD={ballena:bBallena,delfin:bDelfin,lobo:bLobo,tortuga:bTortuga,manta:bManta,martillo:bMartillo,fragata:bFragata},GEO={};
 function makeAnimal(id){const b=GEO[id]||(GEO[id]=BUILD[id]()),sp=ESPI[id];
   const u={uWP:{value:Math.random()*6},uFP:{value:Math.random()*6},uAmp:{value:b.amp},uFreq:{value:b.freq},uHead:{value:b.head??b.L/2},uLen:{value:b.len??b.L},
-    uVert:{value:b.vert},uFS:{value:b.fs??9},uFlap:{value:b.flap??0},uFLag:{value:b.flag??1},uRim:{value:.2},uGlow:{value:0},uRimC:{value:C(sp.hue)}};
+    uVert:{value:b.vert},uFS:{value:b.fs??9},uFlap:{value:b.flap??0},uFLag:{value:b.flag??1},uRim:{value:.2},uGlow:{value:0},uPat:{value:0},uPatS:{value:10/(b.L||2)},uRimC:{value:C(sp.hue)}};
   const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:b.rough??.5,metalness:.05,alphaHash:true,opacity:0});patch(mat,{swim:u});
-  const mesh=new THREE.Mesh(b.geo,mat);mesh.frustumCulled=false;return{mesh,mat,u,b};}
+  const mesh=new THREE.Mesh(b.geo,mat);mesh.frustumCulled=false;let xmat=null;
+  if(b.tent){const tg=GEO.tent||(GEO.tent=tentGeo());xmat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.4,side:THREE.DoubleSide,alphaHash:true,opacity:0});patch(xmat,{sway:true,self:true});
+    const tm=new THREE.Mesh(tg,xmat);tm.frustumCulled=false;mesh.add(tm);}
+  return{mesh,mat,u,b,xmat};}
 
 /* buzo */
 function makeDiver(){const g=new THREE.Group(),mats=[];
@@ -548,8 +673,10 @@ function rebuildTerrain(cx,cz){cx=Math.round(cx/4)*4;cz=Math.round(cz/4)*4;
 const surfMat=new THREE.ShaderMaterial({uniforms:{uTime:U.uTime,uOp:{value:1}},transparent:true,depthWrite:false,side:THREE.DoubleSide,
   vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader:`uniform float uTime,uOp;varying vec3 vW;void main(){float n=sin(vW.x*.15+uTime*.6)*sin(vW.z*.13-uTime*.5)+.5*sin((vW.x+vW.z)*.31+uTime*.9)+.3*sin(vW.x*.7-uTime*1.3)*sin(vW.z*.6+uTime);
-    float r=.5+.35*n;vec3 col=mix(vec3(.04,.33,.42),vec3(.8,.98,1.),r*.65);float d=length(vW.xz-cameraPosition.xz);float sn=smoothstep(90.,4.,d);
-    gl_FragColor=vec4(col*(.5+sn*.8),uOp*(.3+.45*sn));}`});
+    float r=.5+.35*n;float d=length(vW.xz-cameraPosition.xz);
+    if(cameraPosition.y>0.){vec3 V=normalize(cameraPosition-vW);float fr=pow(1.-max(V.y,0.),2.5);vec3 c=mix(vec3(.02,.22,.34),vec3(.62,.84,.93),fr*.85+.1*r);
+      c+=vec3(1.,.97,.9)*pow(max(n,0.),5.)*.5;gl_FragColor=vec4(c,.86+fr*.12);}
+    else{vec3 col=mix(vec3(.04,.33,.42),vec3(.8,.98,1.),r*.65);float sn=smoothstep(90.,4.,d);gl_FragColor=vec4(col*(.5+sn*.8),uOp*(.3+.45*sn));}}`});
 const surf=new THREE.Mesh(new THREE.PlaneGeometry(700,700).rotateX(Math.PI/2),surfMat);surf.frustumCulled=false;scene.add(surf);
 
 /* rayos de luz */
@@ -563,19 +690,21 @@ for(let i=0;i<12;i++){const m=new THREE.Mesh(shaftGeo,shaftMat);m.userData={ph:r
 const snowN=MOB?1400:2600,snowP=new Float32Array(snowN*3),snowR=new Float32Array(snowN);
 for(let i=0;i<snowN;i++){snowP[i*3]=rand(-30,30);snowP[i*3+1]=rand(-20,20);snowP[i*3+2]=rand(-30,30);snowR[i]=Math.random();}
 const snowG=new THREE.BufferGeometry();snowG.setAttribute('position',new THREE.BufferAttribute(snowP,3));snowG.setAttribute('aR',new THREE.BufferAttribute(snowR,1));
-const snowMat=new THREE.ShaderMaterial({uniforms:{uTime:U.uTime,uCam:{value:new THREE.Vector3()},uFlow:{value:flowAcc},uDeep:{value:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+const snowMat=new THREE.ShaderMaterial({uniforms:{uTime:U.uTime,uCam:{value:new THREE.Vector3()},uFlow:{value:flowAcc},uAir:{value:0},uDeep:{value:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
   vertexShader:`attribute float aR;uniform float uTime;uniform vec3 uCam;uniform vec3 uFlow;varying float vA;varying float vR;
     void main(){vec3 B=vec3(60.,40.,60.);vec3 p=position;p.y-=uTime*.12*(.3+aR);p.x+=sin(uTime*.2+aR*30.)*.6;p+=uFlow*(.8+.4*aR);p=mod(p-uCam+B*.5,B)-B*.5+uCam;
     vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;float d=-mv.z;gl_PointSize=(.6+aR)*90./max(d,.3);vA=smoothstep(42.,6.,d)*smoothstep(.2,1.2,d);vR=aR;}`,
-  fragmentShader:`uniform float uTime,uDeep;varying float vA;varying float vR;void main(){float c=length(gl_PointCoord-.5);if(c>.5)discard;
+  fragmentShader:`uniform float uTime,uDeep,uAir;varying float vA;varying float vR;void main(){float c=length(gl_PointCoord-.5);if(c>.5)discard;
     float glow=uDeep*step(.82,vR);vec3 col=mix(vec3(.75,.9,.95),vec3(.3,1.,.85)*2.5,glow);float tw=mix(1.,.4+.6*sin(uTime*3.+vR*60.),uDeep);
-    gl_FragColor=vec4(col,(1.-c*2.)*vA*(.32+glow*.6)*tw);}`});
+    gl_FragColor=vec4(col,(1.-c*2.)*vA*(.32+glow*.6)*tw*(1.-uAir));}`});
 const snow=new THREE.Points(snowG,snowMat);snow.frustumCulled=false;scene.add(snow);
 
 /* burbujas */
 const BN=140,bubP=new Float32Array(BN*3),bubL=new Float32Array(BN);for(let i=0;i<BN;i++)bubP[i*3+1]=-9999;
 const bubG=new THREE.BufferGeometry();bubG.setAttribute('position',new THREE.BufferAttribute(bubP,3));
-const bubs=new THREE.Points(bubG,new THREE.PointsMaterial({color:0xe8fbff,size:.11,transparent:true,opacity:.75,depthWrite:false}));bubs.frustumCulled=false;scene.add(bubs);
+const BUBT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,8,32,32,30);g.addColorStop(0,'rgba(255,255,255,0.05)');g.addColorStop(.75,'rgba(255,255,255,.25)');g.addColorStop(.9,'rgba(255,255,255,.95)');g.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=g;x.beginPath();x.arc(32,32,31,0,6.283);x.fill();x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.arc(24,22,5,0,6.283);x.fill();return new THREE.CanvasTexture(c);})();
+const bubs=new THREE.Points(bubG,new THREE.PointsMaterial({color:0xe8fbff,size:.07,map:BUBT,transparent:true,opacity:.8,depthWrite:false,alphaTest:.02}));bubs.frustumCulled=false;scene.add(bubs);
 function emitBubbles(p,n,spread=.1){let c=0;for(let i=0;i<BN&&c<n;i++)if(bubL[i]<=0){bubP[i*3]=p.x+rand(-spread,spread);bubP[i*3+1]=p.y+rand(-spread,spread);bubP[i*3+2]=p.z+rand(-spread,spread);bubL[i]=rand(3,6);c++;}}
 
 /* luces */
@@ -650,7 +779,7 @@ function updateCells(dt,force){const ci=Math.floor(S.pos.x/CELL),cj=Math.floor(S
     if(!cells.has(k)&&(force||built<1)){cells.set(k,buildCell(ci+di,cj+dj));built++;}}
   for(const [k,c] of cells){const [i,j]=k.split(',').map(Number),far=(i-ci)**2+(j-cj)**2>(CR+1.5)**2;
     if(!c){if(far)cells.delete(k);continue;}
-    c.fade=damp(c.fade,far?0:1,1.1,dt);c.mat.opacity=c.fade;c.mesh.visible=c.fade>.01;
+    c.fade=damp(c.fade,far?0:1,1.1,dt);c.mat.opacity=c.fade;c.mesh.visible=c.fade>.01;c.bloom=Math.max(0,(c.bloom||0)-dt*.12);c.mat.color.setScalar(.8+.25*RG.life+.8*c.bloom);
     if(far&&c.fade<.02){scene.remove(c.mesh);c.mesh.geometry.dispose();c.mat.dispose();cells.delete(k);}}}
 
 /* ====== Estelas ====== */
@@ -672,9 +801,9 @@ const AUV=`attribute float aS;uniform float uTime,uOp,uL,uW,uSz;varying float vA
 const AUF=`uniform vec3 uCol;varying float vA;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;float c=pow(1.-d*2.,1.6);gl_FragColor=vec4(mix(uCol*1.4,vec3(1.),c*.45)*2.4,min(1.,c*vA*1.5));}`;
 function makeAura(hue,L,W){const n=Math.round(clamp(L*28,60,220)),a=new Float32Array(n),p=new Float32Array(n*3);for(let i=0;i<n;i++)a[i]=Math.random();
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('aS',new THREE.BufferAttribute(a,1));
-  const m=new THREE.ShaderMaterial({uniforms:{uTime:U.uTime,uOp:{value:0},uL:{value:L},uW:{value:W},uSz:{value:Math.min(1.2,.34+L*.07)},uCol:{value:C(hue)}},vertexShader:AUV,fragmentShader:AUF,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+  const m=new THREE.ShaderMaterial({uniforms:{uTime:U.uTime,uOp:{value:0},uL:{value:L},uW:{value:W},uSz:{value:Math.min(.55,.3+L*.05)},uCol:{value:C(hue)}},vertexShader:AUV,fragmentShader:AUF,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
   const pts=new THREE.Points(g,m);pts.frustumCulled=false;return pts;}
-const AURA_W={ballena:2.6,delfin:.45,lobo:.45,tortuga:.9,manta:3.2,martillo:.7};
+const AURA_W={ballena:2.6,delfin:.45,lobo:.45,tortuga:.9,manta:3.2,martillo:.7,fragata:.6};
 
 /* ====== Seres de las esencias ====== */
 const pods=[];const tv=new THREE.Vector3(),tv2=new THREE.Vector3(),tq=new THREE.Quaternion(),tm=new THREE.Matrix4(),UPV=new THREE.Vector3(0,1,0),ZERO=new THREE.Vector3();
@@ -686,7 +815,7 @@ function makePod(sp){const pod={sp,members:[],fade:0,fadeT:1,state:'in',w:new TH
     const mm=pod.members[pod.members.length-1];mm.aura=makeAura(sp.hue,mm.b.L,AURA_W[sp.id]);mm.mesh.add(mm.aura);}
   pods.push(pod);return pod;}
 function placePod(pod,ang,dist){const sp=pod.sp;let x,z,fl;for(let t=0;t<10;t++){x=S.pos.x+Math.sin(ang)*dist;z=S.pos.z-Math.cos(ang)*dist;fl=H(x,z);if(fl<-7)break;ang+=.7;}
-  let y=rand(sp.y[1],sp.y[0]);y=clamp(y,fl+3,-2);if(fl+3>-2)y=-2;
+  let y=rand(sp.y[1],sp.y[0]);y=clamp(y,fl+3,-2);if(fl+3>-2)y=-2;if(sp.surface)y=-.18;
   pod.members.forEach((m,i)=>{m.pos.set(x,y,z).add(tv.copy(m.off).multiplyScalar(i?1:0));m.vel.set(rand(-1,1),0,rand(-1,1));m.trail.init=false;});
   pod.w.set(x+rand(-20,20),y,z+rand(-20,20));pod.state='in';pod.fadeT=1;}
 function relocate(pod){pod.glow=0;pod.trailT=0;const a=-S.yaw+rand(-1.3,1.3)+(Math.random()<.3?Math.PI:0);placePod(pod,a,rand(70,105));pod.fade=0;
@@ -694,7 +823,7 @@ function relocate(pod){pod.glow=0;pod.trailT=0;const a=-S.yaw+rand(-1.3,1.3)+(Ma
 function steer(m,tgt,speed,dt,agil){
   tv.subVectors(tgt,m.pos);const d=tv.length();tv.normalize().multiplyScalar(Math.min(speed,d*.6+.3));
   const fl=H(m.pos.x,m.pos.z),clr=2+(m.pod.sp.id==='ballena'?3:0)*m.sc;
-  if(fl>-6){const gx=H(m.pos.x+1,m.pos.z)-H(m.pos.x-1,m.pos.z),gz=H(m.pos.x,m.pos.z+1)-H(m.pos.x,m.pos.z-1),k=(fl+6)*1.5;tv.x-=gx*k;tv.z-=gz*k;}if(m.pos.y<fl+clr)tv.y+=(fl+clr-m.pos.y)*2;if(m.pos.y>-1.6)tv.y-=2;
+  if(fl>-6){const gx=H(m.pos.x+1,m.pos.z)-H(m.pos.x-1,m.pos.z),gz=H(m.pos.x,m.pos.z+1)-H(m.pos.x,m.pos.z-1),k=(fl+6)*1.5;tv.x-=gx*k;tv.z-=gz*k;}if(m.pod.sp.surface)tv.y=(-.18-m.pos.y)*3;else{if(m.pos.y<fl+clr)tv.y+=(fl+clr-m.pos.y)*2;if(m.pos.y>-1.6)tv.y-=2;}
   m.vel.lerp(tv,1-Math.exp(-dt*agil));m.pos.addScaledVector(m.vel,dt);m.pos.addScaledVector(current(m.pos.x,m.pos.y,m.pos.z,S.wt,tv3),dt*.4);m.pos.y=Math.max(m.pos.y,fl+.8);
   if(m.vel.lengthSq()>1e-4){tv2.copy(m.vel).normalize();tv2.y=clamp(tv2.y,-.8,.8);tm.lookAt(tv2,ZERO,UPV);tq.setFromRotationMatrix(tm);
     const yaw=Math.atan2(tv2.x,tv2.z);let dy=yaw-m.yawPrev;dy=Math.atan2(Math.sin(dy),Math.cos(dy));m.yawPrev=yaw;
@@ -717,10 +846,10 @@ function updatePods(dt){
     steer(L,tgt,spd,dt,sp.agil);
     for(let i=1;i<pod.members.length;i++){const m=pod.members[i];tv.copy(m.off).applyQuaternion(L.q).add(L.pos);steer(m,tv.clone(),spd*1.4,dt,sp.agil*1.2);}
     const vis=pod.fade;
-    for(const m of pod.members){m.mesh.position.copy(m.pos);m.mesh.quaternion.copy(m.q);m.mat.opacity=vis;m.mesh.visible=vis>.01;
+    for(const m of pod.members){m.mesh.position.copy(m.pos);m.mesh.quaternion.copy(m.q);m.mat.opacity=vis;if(m.xmat)m.xmat.opacity=vis;m.mesh.visible=vis>.01;
       const sn=m.vel.length()/sp.cruise;m.u.uWP.value+=dt*m.b.wspd*(.35+.65*clamp(sn,0,1.6));m.u.uFP.value+=dt*(m.b.fspd||0)*(.5+.5*clamp(sn,0,1.5));
       const tgtB=S.target&&S.target.pod===pod?.3+S.prayP*1.3:0,gl=pod.glow>0?1:0,tr=Math.min(1,pod.trailT/4);
-      m.u.uRim.value=damp(m.u.uRim.value,.18+tgtB+S.sense*.8+gl*.9+(kin?.4:0),3,dt);m.u.uGlow.value=damp(m.u.uGlow.value,gl*.55+tgtB*.25,1.5,dt);
+      m.u.uRim.value=damp(m.u.uRim.value,.18+tgtB+S.sense*.8+gl*.9+(kin?.4:0),3,dt);m.u.uGlow.value=damp(m.u.uGlow.value,gl*.55+tgtB*.25,1.5,dt);m.u.uPat.value=damp(m.u.uPat.value,gl*(.25+clamp((-m.pos.y-10)/80,0,1)*.6),1,dt);
       if(m.aura)m.aura.material.uniforms.uOp.value=damp(m.aura.material.uniforms.uOp.value,(gl+tgtB*.6)*vis,1.2,dt);
       tv.set(0,0,-(m.b.L*.42)).applyQuaternion(m.q).multiplyScalar(m.sc).add(m.pos);pushTrail(m.trail,tv,dt);
       m.trail.pts.material.uniforms.uOp.value=damp(m.trail.pts.material.uniforms.uOp.value,(tgtB*.8+tr*1.4)*vis,1.5,dt);}
@@ -728,7 +857,7 @@ function updatePods(dt){
 
 /* cardúmenes */
 const PEZ=bPez(),schools=[];
-function makeSchool(){const n=70,u={uWP:{value:0},uFP:{value:0},uAmp:{value:.05},uFreq:{value:16},uHead:{value:.17},uLen:{value:.34},uVert:{value:0},uFS:{value:9},uFlap:{value:0},uFLag:{value:1},uRim:{value:.15},uGlow:{value:0},uRimC:{value:C('#cfefff')}};
+function makeSchool(){const n=70,u={uWP:{value:0},uFP:{value:0},uAmp:{value:.05},uFreq:{value:16},uHead:{value:.17},uLen:{value:.34},uVert:{value:0},uFS:{value:9},uFlap:{value:0},uFLag:{value:1},uRim:{value:.15},uGlow:{value:0},uPat:{value:0},uPatS:{value:1},uRimC:{value:C('#cfefff')}};
   const mat=new THREE.MeshStandardMaterial({vertexColors:true,metalness:.55,roughness:.32,alphaHash:true,opacity:0});patch(mat,{swim:u});
   const im=new THREE.InstancedMesh(PEZ,mat,n);im.frustumCulled=false;scene.add(im);const f=[];const s=rand(.8,1.4);
   for(let i=0;i<n;i++)f.push({off:new THREE.Vector3(rand(-2.6,2.6),rand(-1.3,1.3),rand(-2.6,2.6)),ph:rand(0,6.28),p:new THREE.Vector3(),v:new THREE.Vector3(),s:s*rand(.8,1.2)});
@@ -811,13 +940,19 @@ const VOZ={
   tortuga(v){const t=AC.currentTime;[72,108].forEach((f,i)=>{const o=AC.createOscillator();o.frequency.value=f;const g=AC.createGain();env(g,t,1.6,v*(.07-i*.03),3);o.connect(g);out(g);o.start(t);o.stop(t+5);});},
   manta(v){const t=AC.currentTime,s=noiseSrc();s.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.Q.value=2;bp.frequency.setValueAtTime(250,t);bp.frequency.exponentialRampToValueAtTime(900,t+1.4);bp.frequency.exponentialRampToValueAtTime(260,t+3);
     const g=AC.createGain();env(g,t,1.2,v*.1,1.8);s.connect(bp);bp.connect(g);out(g);s.start(t);s.stop(t+3.2);},
+  fragata(v){const t=AC.currentTime;[880,1320,1760].forEach((f,i)=>{const o=AC.createOscillator();o.frequency.value=f*(1+i*.002);const vb=AC.createOscillator();vb.frequency.value=3+i;const vg=AC.createGain();vg.gain.value=f*.004;vb.connect(vg);vg.connect(o.frequency);
+    const g=AC.createGain();env(g,t+i*.3,.8,v*(.03-i*.008),2.6);o.connect(g);out(g);o.start(t);vb.start(t);o.stop(t+4);vb.stop(t+4);});},
   martillo(v){const t=AC.currentTime;[1600,2400].forEach((f,i)=>{const o=AC.createOscillator();o.frequency.value=f;const am=AC.createOscillator();am.frequency.value=11+i*3;const ag=AC.createGain();ag.gain.value=.5;const g2=AC.createGain();g2.gain.value=.5;
     am.connect(ag);ag.connect(g2.gain);const g=AC.createGain();o.connect(g2);g2.connect(g);env(g,t,.4,v*(.025-i*.01),1.6);out(g);o.start(t);am.start(t);o.stop(t+2.2);am.stop(t+2.2);});},
 };
 function sfxBubbles(){if(!AC||S.muted)return;const t=AC.currentTime;for(let k=0;k<7;k++){const tk=t+k*rand(.05,.11),o=AC.createOscillator(),f=rand(350,900);o.frequency.setValueAtTime(f,tk);o.frequency.exponentialRampToValueAtTime(f*1.9,tk+.05);const g=AC.createGain();env(g,tk,.004,.025,.06);o.connect(g);out(g);o.start(tk);o.stop(tk+.1);}}
 function chime(hz){if(!AC)return;[4,5,6,8].forEach((m,i)=>{const o=AC.createOscillator();o.frequency.value=hz*m;const g=AC.createGain();const t0=AC.currentTime+i*.18;env(g,t0,.05,.09,2.6);o.connect(g);out(g);o.start(t0);o.stop(t0+2.8);});}
-function sfxMorph(hz){if(!AC)return;const t=AC.currentTime,s=noiseSrc();s.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(200,t);bp.frequency.exponentialRampToValueAtTime(2400,t+1.4);const g=AC.createGain();env(g,t,1,.12,1.6);s.connect(bp);bp.connect(g);out(g);s.start(t);s.stop(t+2.8);
-  [1,1.5,2,3].forEach((m,i)=>{const o=AC.createOscillator();o.frequency.value=hz*m*2;const og=AC.createGain();env(og,t+.6,1.2,.05/(i+1),3);o.connect(og);out(og);o.start(t);o.stop(t+5);});}
+function sfxMorph(hz){if(!AC)return;const t0=AC.currentTime;let b=hz*2;while(b>=262)b/=2;while(b<131)b*=2;
+  [1,5/4,3/2,2].forEach((r,i)=>{const o=AC.createOscillator(),o2=AC.createOscillator(),lp=AC.createBiquadFilter(),g=AC.createGain();o.type='sine';o2.type='triangle';o.frequency.value=b*r;o2.frequency.value=b*r*1.003;lp.type='lowpass';lp.frequency.value=1400;
+    g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.045/(1+i*.35),t0+1.6);g.gain.exponentialRampToValueAtTime(.0001,t0+6);o.connect(lp);o2.connect(lp);lp.connect(g);out(g);o.start(t0);o2.start(t0);o.stop(t0+6.1);o2.stop(t0+6.1);});
+  [1,5/4,3/2,2,5/2,3,4].forEach((r,i)=>{const tt=t0+.5+i*.19,f=b*2*r,o=AC.createOscillator(),m=AC.createOscillator(),mg=AC.createGain(),g=AC.createGain();o.frequency.value=f;m.frequency.value=f;
+    mg.gain.setValueAtTime(f*.9,tt);mg.gain.exponentialRampToValueAtTime(1,tt+1.4);m.connect(mg);mg.connect(o.frequency);g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(.055/(1+i*.12),tt+.012);g.gain.exponentialRampToValueAtTime(.0001,tt+3.2);
+    o.connect(g);out(g);o.start(tt);m.start(tt);o.stop(tt+3.3);m.stop(tt+3.3);});}
 /* ====== Música del mar ======
    Mismo motor que Sinfonía Gravitacional: solo razones enteras de la serie armónica (afinación natural),
    ritmo y pasos según la palabra de Fibonacci (largo = φ·corto), frases de 8 o 13 notas, mundos de 34 o 55,
@@ -834,6 +969,7 @@ const SEA_WORLDS=[
   {name:'Cristal abisal · serie 8–16',zone:'abismo',drone:[1/2,1],chord:[1,3/2,2,5/2],mel:[1,9/8,5/4,3/2,2,9/4,5/2,3],tempo:1.4},
   {name:'Espiral áurea',zone:'abismo espacio',drone:[1/2,1/4],chord:[1,2],mel:[1,5/4,3/2,8/5,2,5/2,3,4],tempo:1.3},
 ];
+const SEA_EN=['Tide · natural','Luminous reef','Pure fifths','Open blue · seventh harmonic','Water mirror · just minor','Abyssal crystal · series 8–16','Golden spiral'];SEA_WORLDS.forEach((w,i)=>w.en=SEA_EN[i]);
 const SP_TEMPO={ballena:1.55,tortuga:1.35,manta:1.15,delfin:.8,lobo:.85,martillo:1};
 const MUS={on:true,ready:false,T:130.8,w:6,worldNo:0,n:0,inWorld:0,worldLen:34,phrasePos:0,phraseLen:8,idx:0,dir:1,next:0,drones:[],chord:[],zone:'espacio',deep:0,speed:0,duck:1,tf:1,want:null,seed:Math.floor(Math.random()*1e5)};
 let mbus,mlp,mdelay,musTicker=null;
@@ -875,7 +1011,7 @@ function musWorld(mod){const prev=MUS.drones.splice(0),at=MUS.next;
   MUS.worldNo++;const w=SEA_WORLDS[MUS.w];MUS.worldLen=MUS.worldNo%2?34:55;MUS.inWorld=0;MUS.idx=0;
   prev.forEach(v=>v.release(6,at));MUS.chord.forEach(v=>v.release(4,at));MUS.chord=[];
   w.drone.forEach((r,i)=>MUS.drones.push(voicePad(MUS.T*r,i?.05:.08,mod?5:3.5,at+i*1.6)));
-  const el=$('mus');if(el)el.textContent='♪ '+w.name;}
+  const el=$('mus');if(el)el.textContent='♪ '+(LANG==='en'?w.en:w.name);}
 function musStep(at){const w=SEA_WORLDS[MUS.w],n=MUS.n+MUS.nOff,long=fibWord(n)===1,base=.62*w.tempo*MUS.tf,dur=long?base*PHI:base;
   if(MUS.phrasePos===0){MUS.chord.forEach(v=>v.release(3,at));MUS.chord=w.chord.map((r,i)=>voicePad(MUS.T*r,.04/(1+i*.35),2.4,at+i*.3));
     subSwell(MUS.T/2,at,dur*MUS.phraseLen*.85);MUS.dir=fibWord(n*3+1)?1:-1;}
@@ -931,127 +1067,166 @@ const fadeEl=$('fade');let fadeTw=null;
 function fadeTo(col,op,dur,cb){if(col)fadeEl.style.background=col;fadeTw={from:+fadeEl.style.opacity||0,to:op,t:0,dur,cb};}
 function fadeStep(dt){if(!fadeTw)return;fadeTw.t+=dt/fadeTw.dur;const k=sst(0,1,fadeTw.t);fadeEl.style.opacity=lerp(fadeTw.from,fadeTw.to,k);if(fadeTw.t>=1){const cb=fadeTw.cb;fadeTw=null;cb&&cb();}}
 let toastT=0,wTok=0;
-function toast(t,ms=5200){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),ms);}
+function toast(s,ms=5200){const e=$('toast');e.textContent=s;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),ms);}
 function whisper(lines,gap=5800,delay=0){const tk=++wTok;lines.forEach((l,i)=>setTimeout(()=>{if(tk===wTok)toast(l,gap-500);},delay+i*gap));}
-function renderPanel(){const n=S.inv.size;$('esCount').textContent=`${n} de ${ESP.length} esencias cosechadas`;
+const ICON={take:'<svg viewBox="0 0 24 24"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/></svg>',on:'<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>',cube:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>',min:'<path d="M6 12h12"/>',max:'<path d="M6 12h12M12 6v12"/>'};
+function renderPanel(){$('pTitle').textContent=ttx('pTitle');$('esCount').textContent=ttx('pCount',S.inv.size,ESP.length);$('pArt').textContent=ttx('art');$('pFoot').textContent=ttx('foot');
   $('esList').innerHTML=ESP.map(e=>{const has=S.inv.has(e.id),en=Math.round((S.energy[e.id]||0)*100);
-    if(!has)return`<div class="es lock" style="--c:${e.hue}"><i></i><h3>? ? ?</h3><small>${e.grupo}</small><p>Aún no cosechas esta esencia. Búscala en ${ZONA[e.id]}.</p></div>`;
-    return`<div class="es done" style="--c:${e.hue}"><i></i><h3>${e.nombre}</h3><small>${e.grupo}</small>
-      <p class="yo">${YO[e.id]}</p><div class="enb"><b style="width:${en}%"></b></div><p class="ck">Energía ${en}% · Temas: ${e.temas.join(', ')} · Chakras anterior y posterior: por registrar</p>
-      <ul>${ETO[e.id].map(t=>`<li>${t}</li>`).join('')}</ul>${en>2&&S.form!==e.id?`<button data-take="${e.id}">tomar gotas</button>`:''}</div>`;}).join('');}
-function renderShelf(){const ids=[...S.inv];$('bagB').textContent=`Esencias recogidas (${ids.length}) ${$('bag').classList.contains('open')?'▴':'▾'}`;
+    if(!has)return`<div class="es lock" style="--c:${e.hue}"><i></i><h3>? ? ?</h3><small>${L(e.grupo)}</small><p>${ttx('lock',L(ZONA[e.id]))}</p></div>`;
+    return`<div class="es done" style="--c:${e.hue}"><i></i><h3>${nm(e)}</h3><small>${L(e.grupo)}</small>
+      <p class="yo">${L(YO[e.id])}</p><div class="enb"><b style="width:${en}%"></b></div><p class="ck">${ttx('energy')} ${en}% · ${ttx('themes')}: ${L(e.temas).join(', ')} · ${ttx('chakras')}</p>
+      <ul>${L(ETO[e.id]).map(s=>`<li>${s}</li>`).join('')}</ul>${en>2&&S.form!==e.id?`<button class="ib" data-take="${e.id}" aria-label="${ttx('take')}">${ICON.take}</button>`:''}</div>`;}).join('');}
+function renderShelf(){const ids=[...S.inv];$('bagN').textContent=ids.length;$('bagN').style.display=ids.length?'':'none';
   $('bagL').innerHTML=ids.length?ids.map(id=>{const e=ESPI[id],en=Math.round((S.energy[id]||0)*100),on=S.form===id;
-    return`<div class="row" style="--c:${e.hue}"><i></i><span>${e.nombre} · ${en}%${on?' · habitando':''}</span><button data-take="${id}" ${en<2||on?'disabled':''}>${on?'activa':en<2?'vacía':'tomar'}</button><div class="en"><b style="width:${en}%"></b></div></div>`;}).join('')
-    :'<div class="row"><span style="grid-column:1/4;color:var(--silver)">Aún no cosechas ninguna. Reza a un animal para recoger su esencia.</span></div>';}
+    return`<div class="row" style="--c:${e.hue}"><i></i><span>${nm(e)} · ${en}%</span><button class="ib" data-take="${id}" aria-label="${ttx('take')}" ${en<2||on?'disabled':''}>${on?ICON.on:ICON.take}</button><div class="en"><b style="width:${en}%"></b></div></div>`;}).join('')
+    :`<div class="row"><span style="grid-column:1/4;color:var(--silver)">${ttx('bagEmpty')}</span></div>`;}
 $('bagB').onclick=()=>{const o=$('bag').classList.toggle('open');$('bagB').setAttribute('aria-expanded',String(o));renderShelf();};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-take]');if(b){tomar(b.dataset.take);$('panel').classList.remove('open');}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-take]');if(b&&!b.disabled){tomar(b.dataset.take);$('panel').classList.remove('open');$('bag').classList.remove('open');}});
 function setMode(m){S.mode=m;document.body.classList.toggle('m2',m==='2d');$('gl').style.display=m==='3d'?'block':'none';$('map').style.display=m==='2d'?'block':'none';$('veil').style.display=m==='3d'?'block':'none';
-  $('m3').setAttribute('aria-pressed',String(m==='3d'));$('m2').setAttribute('aria-pressed',String(m==='2d'));S.dest=null;}
-function toggleView(){if(S.form==='buzo')return;S.view=S.view==='3p'?'1p':'3p';$('bV').textContent=S.view==='3p'?'3ª persona':'1ª persona';}
+  $('icMode').innerHTML=m==='3d'?ICON.map:ICON.cube;S.dest=null;}
+function toggleView(){if(S.form==='buzo')return;S.view=S.view==='3p'?'1p':'3p';$('bV').setAttribute('aria-pressed',String(S.view==='3p'));}
 function enter(mode){if(S.phase!=='space')return;initAudio();S.mode=mode;S.phase='entering';S.enterT=0;enterFrom.copy(pCam.position);$('intro').classList.add('gone');}
 $('go3').onclick=()=>enter('3d');$('go2').onclick=()=>enter('2d');
-$('m3').onclick=()=>setMode('3d');$('m2').onclick=()=>setMode('2d');$('bV').onclick=toggleView;
+$('bMode').onclick=()=>setMode(S.mode==='3d'?'2d':'3d');$('bV').onclick=toggleView;
 $('bE').onclick=()=>{renderPanel();$('panel').classList.toggle('open');};$('px').onclick=()=>$('panel').classList.remove('open');
-const PREF={info:true,radar:true};try{Object.assign(PREF,JSON.parse(localStorage.getItem('yemanya_pref')||'{}'));}catch(e){}
+const PREF={info:true,radar:true,rz:1};try{Object.assign(PREF,JSON.parse(localStorage.getItem('yemanya_pref')||'{}'));}catch(e){}
 function applyPref(){document.body.classList.toggle('noinfo',!PREF.info);document.body.classList.toggle('noradar',!PREF.radar);$('bI').setAttribute('aria-pressed',String(PREF.info));$('bR').setAttribute('aria-pressed',String(PREF.radar));try{localStorage.setItem('yemanya_pref',JSON.stringify(PREF));}catch(e){}}
 applyPref();
 $('bO').onclick=()=>{const o=$('opts').classList.toggle('open');$('bO').setAttribute('aria-expanded',String(o));};
 $('bI').onclick=()=>{PREF.info=!PREF.info;applyPref();};$('bR').onclick=()=>{PREF.radar=!PREF.radar;applyPref();};
 $('bS').onclick=()=>{initAudio();setMuted(!S.muted);};$('bM').onclick=()=>{initAudio();setMusic(!MUS.on);};$('bBack').onclick=()=>volver(false);
 $('take').onclick=()=>S.ready&&tomar(S.ready);
+$('bH').onclick=()=>{$('helpC').innerHTML=ttx('help').map(([k,v])=>`<kbd>${k}</kbd><span>${v}</span>`).join('')+`<button class="ib x" aria-label="${ttx('close')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;$('help').classList.add('open');};
+$('help').onclick=()=>$('help').classList.remove('open');
+/* idioma */
+const HISPANO=['AR','BO','CL','CO','CR','CU','DO','EC','SV','GQ','GT','HN','MX','NI','PA','PY','PE','PR','ES','UY','VE'];
+function setLang(l,user){LANG=l==='en'?'en':'es';document.documentElement.lang=LANG;if(user){try{localStorage.setItem('yemanya_lang',LANG);}catch(e){}}
+  document.querySelectorAll('[data-l]').forEach(el=>{const s=ttx(el.dataset.l);if(typeof s==='string'){el.setAttribute('aria-label',s);el.title=s;}});
+  $('lES').setAttribute('aria-pressed',String(LANG==='es'));$('lEN').setAttribute('aria-pressed',String(LANG==='en'));$('bLang').textContent=LANG.toUpperCase();
+  renderShelf();if($('panel').classList.contains('open'))renderPanel();const sp=ESPI[S.form];if(sp){$('formN').textContent=nm(sp);rebuildEtho();}
+  if(typeof MUS!=='undefined'&&MUS.ready){const w=SEA_WORLDS[MUS.w];$('mus').textContent='♪ '+(LANG==='en'?w.en:w.name);}}
+$('lES').onclick=()=>setLang('es',true);$('lEN').onclick=()=>setLang('en',true);$('bLang').onclick=()=>setLang(LANG==='es'?'en':'es',true);
+{let saved=null;try{saved=localStorage.getItem('yemanya_lang');}catch(e){}
+  setLang(saved||((navigator.language||'es').toLowerCase().startsWith('es')?'es':'en'),false);
+  if(!saved){try{fetch('https://ipapi.co/country/',{cache:'no-store'}).then(r=>r.ok?r.text():null).then(c=>{if(c&&/^[A-Z]{2}$/.test(c.trim()))setLang(HISPANO.includes(c.trim())?'es':'en',false);}).catch(()=>{});}catch(e){}}}
+/* voz del animal: plegar, estirar, desplazar */
+$('ethoMin').onclick=()=>{const m=$('etho').classList.toggle('min');$('ethoMin').querySelector('svg').innerHTML=m?ICON.max:ICON.min;};
+{const g=$('ethoG'),b=$('ethoB');let y0=0,h0=0,id=null;
+  g.addEventListener('pointerdown',e=>{e.preventDefault();id=e.pointerId;g.setPointerCapture(id);y0=e.clientY;h0=b.clientHeight;});
+  g.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;b.style.maxHeight=clamp(h0+(e.clientY-y0),60,innerHeight*.7)+'px';});
+  ['pointerup','pointercancel'].forEach(n=>g.addEventListener(n,()=>id=null));}
+function ethoAdd(s){const li=document.createElement('li');li.textContent=s;$('ethoL').appendChild(li);const b=$('ethoB');b.scrollTop=b.scrollHeight;}
+function rebuildEtho(){const id=S.form;$('ethoL').innerHTML='';if(!ESPI[id])return;$('ethoN').textContent=nm(ESPI[id]);ethoAdd(L(YO[id]).split('. ').slice(0,2).join('. ')+'.');for(let i=0;i<S.etoN;i++)ethoAdd(L(ETO[id])[i]);}
+/* paneles que se difuminan sin uso */
+let lastAct=performance.now();const wake=()=>{lastAct=performance.now();if(document.body.classList.contains('idle'))document.body.classList.remove('idle');};
+['pointerdown','pointermove','keydown','wheel','touchstart'].forEach(n=>addEventListener(n,wake,{passive:true}));
+function idleCheck(){const busy=$('panel').classList.contains('open')||$('bag').classList.contains('open')||$('opts').classList.contains('open')||S.praying||G.pray;
+  document.body.classList.toggle('idle',!busy&&performance.now()-lastAct>5000);}
 
 /* ====== Formas: buzo y animales ====== */
 const AV={buzo:null};let avatar=null,avFade=0;
 function avatarOf(id){if(id==='buzo'){if(!AV.buzo){const g=new THREE.Group();scene.add(g);AV.buzo={obj:g,mats:[]};}return AV.buzo;}
-  if(!AV[id]){const a=makeAnimal(id);scene.add(a.mesh);const au=makeAura(ESPI[id].hue,a.b.L,AURA_W[id]);a.mesh.add(au);AV[id]={obj:a.mesh,anim:a,aura:au,mats:[a.mat],trail:makeTrail(ESPI[id].hue,ESPI[id].trailS*1.1)};}return AV[id];}
+  if(!AV[id]){const a=makeAnimal(id);scene.add(a.mesh);const au=makeAura(ESPI[id].hue,a.b.L,AURA_W[id]);a.mesh.add(au);
+    AV[id]={obj:a.mesh,anim:a,aura:au,mats:[a.mat,...(a.xmat?[a.xmat]:[])],trail:makeTrail(ESPI[id].hue,ESPI[id].trailS*1.1)};}return AV[id];}
 function setForm(id){if(avatar){avatar.obj.visible=false;avatar.mats.forEach(m=>m.opacity=0);if(avatar.trail)avatar.trail.pts.material.uniforms.uOp.value=0;}
-  S.form=id;avatar=avatarOf(id);S.avTrailT=12;S.view=id==='buzo'?'1p':'3p';$('bV').style.display=id==='buzo'?'none':'';$('bV').textContent='3ª persona';avatar.obj.visible=true;avFade=0;if(avatar.trail)avatar.trail.init=false;
+  S.form=id;avatar=avatarOf(id);S.avTrailT=12;S.view=id==='buzo'?'1p':'3p';$('bV').style.display=id==='buzo'?'none':'';$('bV').setAttribute('aria-pressed','true');avatar.obj.visible=true;avFade=0;if(avatar.trail)avatar.trail.init=false;
   const sp=ESPI[id];S.sense=id==='martillo'?1:0;if(sp&&MUS.ready)MUS.want=sp.hz;S.ts=id==='tortuga'?.55:1;
-  document.documentElement.style.setProperty('--hue',sp?sp.hue:'#7fe3ff');$('tint').style.opacity=sp?.32:0;
-  $('form').classList.toggle('show',!!sp);if(sp)$('formN').textContent=sp.nombre;
-  S.air=1;S.airWarn=0;S.etoN=0;S.etoT=9;$('ethoL').innerHTML='';$('etho').classList.toggle('show',!!sp);
-  if(sp){$('ethoN').textContent=sp.nombre;const li=document.createElement('li');li.textContent=YO[id].split('. ').slice(0,2).join('. ')+'.';$('ethoL').appendChild(li);}renderShelf();}
+  document.documentElement.style.setProperty('--hue',sp?sp.hue:'#7fe3ff');$('tint').style.opacity=sp?.28:0;
+  $('form').classList.toggle('show',!!sp);if(sp)$('formN').textContent=nm(sp);$('airB').classList.toggle('on',!!MAM[id]);
+  S.air=1;S.airWarn=0;S.etoN=0;S.etoT=9;$('etho').classList.toggle('show',!!sp);$('etho').classList.remove('min');rebuildEtho();renderShelf();}
 let morphing=false;
 function tomar(id){if(S.phase!=='ocean'||morphing||!S.inv.has(id))return;
-  if((S.energy[id]||0)<.02){toast(`La esencia de ${ESPI[id].nombre} está vacía. Reza de nuevo a uno para cosecharla.`,5200);return;}if(S.form===id)return;initAudio();const sp=ESPI[id];morphing=true;
+  if((S.energy[id]||0)<.02){toast(ttx('empty',nm(ESPI[id])),5200);return;}if(S.form===id)return;initAudio();const sp=ESPI[id];morphing=true;
   if(S.ready===id){S.ready=null;S.ringHold=false;S.prayP=0;}
-  sfxMorph(sp.hz);fadeTo(sp.hue,.78,1.1,()=>{setForm(id);S.formT=DURACION_FORMA;S.vel.multiplyScalar(.3);fadeTo(null,0,1.8,()=>morphing=false);});
-  whisper(sp.versos,6200,700);}
+  sfxMorph(sp.hz);fadeTo(sp.hue,.7,1.2,()=>{setForm(id);S.vel.multiplyScalar(.3);if(sp.surface){S.pos.y=-.15;}fadeTo(null,0,1.8,()=>morphing=false);});
+  whisper(L(sp.versos),6200,700);}
 function volver(auto){if(S.form==='buzo'||morphing)return;morphing=true;sfxMorph(110);
-  fadeTo('#bff3ff',.6,1,()=>{setForm('buzo');fadeTo(null,0,1.6,()=>morphing=false);});
-  whisper(auto?['La energía de la esencia se agotó. Vuelves a tu cuerpo.','Para habitarla otra vez, cosecha su esencia de nuevo.']:['Vuelves a tu cuerpo.','Algo de esa agua se queda contigo.'],5200,500);}
+  fadeTo('#bff3ff',.55,1,()=>{setForm('buzo');fadeTo(null,0,1.6,()=>morphing=false);});
+  whisper(ttx(auto?'backAuto':'backHand'),5200,500);}
 
 /* ====== Entrada ====== */
 const G={fw:0,st:0,up:0,pray:false,prev:[]};
-addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,#ethoB'))return;
   if(e.code==='Space'){if(S.phase==='ocean'){S.praying=true;e.preventDefault();}return;}
   const k=e.key.toLowerCase();S.keys[k]=true;
   if(S.phase!=='ocean'||e.repeat)return;
-  if(k==='t'&&S.ready)tomar(S.ready);if(k==='v')toggleView();if(k==='m')setMode(S.mode==='3d'?'2d':'3d');if(k==='x')volver(false);if(k==='escape')$('panel').classList.remove('open');});
+  if(k==='t'&&S.ready)tomar(S.ready);if(k==='v')toggleView();if(k==='m')setMode(S.mode==='3d'?'2d':'3d');if(k==='x')volver(false);
+  if(k==='escape'){$('panel').classList.remove('open');$('help').classList.remove('open');}});
 addEventListener('keyup',e=>{if(e.code==='Space'){S.praying=false;return;}S.keys[e.key.toLowerCase()]=false;});
-addEventListener('blur',()=>{S.keys={};S.praying=false;S.swim=false;});
-function hold(el,on,off){el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);on();});['pointerup','pointercancel','lostpointercapture'].forEach(n=>el.addEventListener(n,off));}
+addEventListener('blur',()=>{S.keys={};S.praying=false;S.swim=false;S.boost=false;});
+function hold(el,on,off){el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();el.setPointerCapture(e.pointerId);on();});['pointerup','pointercancel','lostpointercapture'].forEach(n=>el.addEventListener(n,off));}
 hold($('pray'),()=>{S.praying=true;initAudio();},()=>{S.praying=false;});
 hold($('swim'),()=>{S.swim=true;$('swim').classList.add('held');S.dest=null;},()=>{S.swim=false;$('swim').classList.remove('held');});
-let drag=null,joy=null;const JR=55;S.jx=0;S.jy=0;
-addEventListener('pointerdown',e=>{if(S.phase!=='ocean'||e.target.closest('button,#panel,#intro,#hud,.stick'))return;
+hold($('boost'),()=>{S.boost=true;S.kick=true;$('boost').classList.add('held');initAudio();},()=>{S.boost=false;$('boost').classList.remove('held');});
+let drag=null;S.jx=0;S.jy=0;S.rx=0;S.ry=0;
+addEventListener('pointerdown',e=>{if(S.phase!=='ocean'||e.target.closest('button,#panel,#intro,#hud,.stick,#help,#dock'))return;
   if(!drag)drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now()};});
-/* joysticks fijos: izquierdo nada (adelante, atrás, lados); derecho sube/baja y gira la cabeza */
-S.rx=0;S.ry=0;
-function stick(el,set){let id=null,cx=0,cy=0;const k=el.querySelector('i'),R=46;
+function stick(el,set){let id=null,cx=0,cy=0;const k=el.querySelector('i'),R=48;
   el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();id=e.pointerId;el.setPointerCapture(id);const r=el.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;mv(e);initAudio();});
   function mv(e){if(e.pointerId!==id)return;let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy),m=R*1.15;if(d>m){dx*=m/d;dy*=m/d;}k.style.transform=`translate(${dx}px,${dy}px)`;set(dx/R,dy/R);}
   el.addEventListener('pointermove',mv);const end=e=>{if(e.pointerId!==id)return;id=null;k.style.transform='';set(0,0);};['pointerup','pointercancel','lostpointercapture'].forEach(n=>el.addEventListener(n,end));}
 stick($('stL'),(x,y)=>{S.jx=x;S.jy=y;});stick($('stR'),(x,y)=>{S.rx=x;S.ry=y;});
 if(MOB)document.body.classList.add('touch');
-function endJoy(){joy=null;S.jx=S.jy=0;$('joy').classList.remove('on');$('joyK').style.transform='';}
-addEventListener('pointermove',e=>{if(joy&&e.pointerId===joy.id){let dx=e.clientX-joy.x,dy=e.clientY-joy.y;const d=Math.hypot(dx,dy),m=JR*1.3;if(d>m){dx*=m/d;dy*=m/d;}
-    S.jx=dx/JR;S.jy=dy/JR;$('joyK').style.transform=`translate(${dx}px,${dy}px)`;return;}
-  if(!drag||e.pointerId!==drag.id)return;const tf=e.pointerType==='mouse'?1:1.5;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;S.yawT-=dx*.005*tf;if(S.mode==='3d')S.pitchT=clamp(S.pitchT-dy*.004*tf,-1.35,1.35);});
-addEventListener('pointercancel',e=>{if(joy&&e.pointerId===joy.id)endJoy();if(drag&&e.pointerId===drag.id)drag=null;});
-addEventListener('pointerup',e=>{if(joy&&e.pointerId===joy.id){endJoy();return;}if(!drag||e.pointerId!==drag.id)return;const moved=Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy);
-  if(moved<7&&performance.now()-drag.t<450&&S.mode==='2d'){const w=innerWidth,h=innerHeight,s=Math.min(w,h)/80;S.dest=new THREE.Vector3(S.pos.x+(e.clientX-w/2)/s,S.pos.y,S.pos.z+(e.clientY-h/2)/s);}drag=null;});
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const tf=e.pointerType==='mouse'?1:1.5;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
+  S.yawT-=dx*.005*tf;if(S.mode==='3d')S.pitchT=clamp(S.pitchT-dy*.004*tf,-1.4,1.4);});
+addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id)drag=null;});
+addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const moved=Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy),tap=moved<8&&performance.now()-drag.t<450;drag=null;if(!tap)return;
+  if(S.mode==='2d'){const w=innerWidth,h=innerHeight,s=Math.min(w,h)/80,wx=S.pos.x+(e.clientX-w/2)/s,wz=S.pos.z+(e.clientY-h/2)/s;
+    const m=pickNear(wx,wz,4);if(m)selectAnimal(m);else S.dest=new THREE.Vector3(wx,S.pos.y,wz);}
+  else{const m=pickScreen(e.clientX,e.clientY);if(m)selectAnimal(m);}});
 function pollPad(dt){const gps=navigator.getGamepads?navigator.getGamepads():[];let gp=null;for(const g of gps)if(g&&g.connected){gp=g;break;}
-  if(!gp){G.fw=G.st=G.up=0;G.pray=false;return;}
+  if(!gp){G.fw=G.st=G.up=0;G.pray=false;G.sprint=false;return;}
   const ax=i=>Math.abs(gp.axes[i]||0)>.15?gp.axes[i]:0,b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed),ed=i=>{const p=b(i)&&!G.prev[i];G.prev[i]=b(i);return p;};
   G.fw=-ax(1);G.st=ax(0);S.yawT-=ax(2)*dt*2.2;G.up=-ax(3)+(gp.buttons[7]?.value||0)-(gp.buttons[6]?.value||0);
-  if(gp.buttons[12]?.pressed)S.pitchT=Math.min(1.2,S.pitchT+dt);if(gp.buttons[13]?.pressed)S.pitchT=Math.max(-1.2,S.pitchT-dt);G.pray=b(0);G.sprint=b(5)||b(10);
+  if(gp.buttons[12]?.pressed)S.pitchT=Math.min(1.3,S.pitchT+dt);if(gp.buttons[13]?.pressed)S.pitchT=Math.max(-1.3,S.pitchT-dt);G.pray=b(0);G.sprint=b(5)||b(10);if(ed(5))S.kick=true;
+  if(G.fw||G.st||G.up||G.pray)wake();
   if(ed(1)){if(S.form!=='buzo')volver(false);else if(S.ready)tomar(S.ready);}if(ed(3))toggleView();if(ed(2))setMode(S.mode==='3d'?'2d':'3d');}
+
+/* ====== Elegir un animal (tocarlo en pantalla, en la carta o en el radar) ====== */
+const selSpr=new THREE.Sprite(new THREE.SpriteMaterial({map:MANDALA,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));scene.add(selSpr);
+function allMembers(){const r=[];for(const pod of pods)if(pod.fade>.4)for(const m of pod.members)r.push(m);return r;}
+function pickScreen(x,y){let best=null,bd=1e9;const w=innerWidth,h=innerHeight;
+  for(const m of allMembers()){tv.copy(m.pos).project(camera);if(tv.z>1)continue;const sx=(tv.x*.5+.5)*w,sy=(-tv.y*.5+.5)*h,d=Math.hypot(sx-x,sy-y);
+    const lim=60+(m.pod.sp.id==='ballena'?60:0);if(d<lim&&d<bd){bd=d;best=m;}}return best;}
+function pickNear(x,z,r){let best=null,bd=r;for(const m of allMembers()){const d=Math.hypot(m.pos.x-x,m.pos.z-z);if(d<bd){bd=d;best=m;}}return best;}
+function selectAnimal(m){S.sel=m;selSpr.material.color.set(m.pod.sp.hue).multiplyScalar(1.4);toast(nm(m.pod.sp),2600);chime(m.pod.sp.hz*.5);}
 
 /* ====== Agua interna ====== */
 const orb=$('orb'),octx=orb.getContext('2d');let orbCol=C('#2a8fb0'),orbLevel=.15;
 function drawOrb(dt){const tgt=C('#2a8fb0');const sp=ESPI[S.form];
   if(sp)tgt.set(sp.hue);else if(S.inv.size){tgt.setRGB(0,0,0);S.inv.forEach(id=>tgt.add(C(ESPI[id].hue).multiplyScalar(1/S.inv.size)));tgt.lerp(C('#2a8fb0'),.3);}
   if(S.target&&S.prayP>0)tgt.lerp(C(S.target.pod.sp.hue),S.prayP*.8);
-  orbCol.lerp(tgt,1-Math.exp(-dt*1.5));orbLevel=damp(orbLevel,Math.min(.95,.14+.12*S.inv.size+.1*S.prayP+(sp?.2:0)),1.2,dt);
-  const W=200,c=W/2,r=c-6;octx.clearRect(0,0,W,W);octx.save();octx.beginPath();octx.arc(c,c,r,0,6.2832);octx.clip();octx.fillStyle='rgba(3,18,28,.7)';octx.fillRect(0,0,W,W);
+  orbCol.lerp(tgt,1-Math.exp(-dt*1.5));orbLevel=damp(orbLevel,Math.min(.95,.14+.1*S.inv.size+.1*S.prayP+(sp?.2:0)),1.2,dt);
+  const W=200,c=W/2,r=c-6;octx.clearRect(0,0,W,W);octx.save();octx.beginPath();octx.arc(c,c,r,0,6.2832);octx.clip();octx.fillStyle='rgba(3,30,46,.7)';octx.fillRect(0,0,W,W);
   const top=W-orbLevel*(W-20)-8,amp=3+S.prayP*9+(sp?4:0),col=`rgb(${Math.min(255,orbCol.r*255)|0},${Math.min(255,orbCol.g*255)|0},${Math.min(255,orbCol.b*255)|0})`;
   for(let k=0;k<2;k++){octx.beginPath();octx.moveTo(0,W);for(let x=0;x<=W;x+=4)octx.lineTo(x,top+Math.sin(x*.07+S.T*(1.1+k*.5)+k*2)*amp*(k?.6:1));
     octx.lineTo(W,W);octx.closePath();const g=octx.createLinearGradient(0,top,0,W);g.addColorStop(0,col);g.addColorStop(1,'rgba(6,41,58,.95)');octx.globalAlpha=k?.5:.9;octx.fillStyle=g;octx.fill();}
-  octx.restore();octx.globalAlpha=1;octx.lineWidth=2;octx.strokeStyle='rgba(232,246,243,.55)';octx.beginPath();octx.arc(c,c,r,0,6.2832);octx.stroke();}
+  octx.restore();octx.globalAlpha=1;octx.lineWidth=2;octx.strokeStyle='rgba(200,240,250,.6)';octx.beginPath();octx.arc(c,c,r,0,6.2832);octx.stroke();}
 
 /* ====== Rezo ====== */
-const PRAY_LINES=[[0,'Respiro. Me detengo.'],[.25,'Pido permiso al intento de la especie.'],[.55,'Entro en su estela.'],[.85,'Recojo el agua con su vibración.']];
+const PRAY_T=[0,.25,.55,.85];
 let lastLine=-1,praySpr=null;const seals=[];
 function sealSprite(hue,scale){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:MANDALA,color:C(hue).multiplyScalar(1.6),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));s.scale.setScalar(scale);scene.add(s);return s;}
-function nearestTarget(){let best=null,bn=1e9;if(S.form!=='buzo')return null;
-  for(const pod of pods){if(pod.fade<.5)continue;for(const m of pod.members){const d=S.mode==='2d'?Math.hypot(m.pos.x-S.pos.x,m.pos.z-S.pos.z):m.pos.distanceTo(S.pos);const n=d/(pod.sp.range*Math.max(1,m.sc));if(n<1&&n<bn){bn=n;best=m;}}}return best;}
+function nearestTarget(){if(S.form!=='buzo')return null;const dist=m=>S.mode==='2d'?Math.hypot(m.pos.x-S.pos.x,m.pos.z-S.pos.z):m.pos.distanceTo(S.pos);
+  if(S.sel&&S.sel.pod.fade>.4&&dist(S.sel)<S.sel.pod.sp.range*Math.max(1,S.sel.sc)*1.8)return S.sel;
+  let best=null,bn=1e9;for(const m of allMembers()){const n=dist(m)/(m.pod.sp.range*Math.max(1,m.sc));if(n<1&&n<bn){bn=n;best=m;}}return best;}
 function completePrayer(m){const sp=m.pod.sp;chime(sp.hz);const first=!S.inv.has(sp.id);S.inv.add(sp.id);S.energy[sp.id]=1;save();S.ready=sp.id;S.ringHold=true;S.prayP=1;lastLine=-1;
-  m.pod.orbitT=10;m.pod.glow=1;m.pod.trailT=14; // queda encendido; la estela solo al principio
+  m.pod.orbitT=10;m.pod.glow=1;m.pod.trailT=14;
   m.pod.members.forEach(x=>{if(!x.aura){x.aura=makeAura(sp.hue,x.b.L,AURA_W[sp.id]);x.mesh.add(x.aura);}});
   const s=sealSprite(sp.hue,(sp.id==='ballena'?12:4.5));s.position.copy(m.pos);seals.push({s,life:150,max:150});
-  whisper([`Recogiste el agua con la estela de ${sp.nombre==='Delfín'?'un delfín':sp.nombre==='Ballena Jorobada'?'la ballena jorobada':'la '+sp.nombre.toLowerCase()}.`.replace('la lobo','el lobo').replace('la tiburón','el tiburón'),'Toma las gotas cuando quieras habitarla.'],5200,200);
-  renderShelf();if(first&&S.inv.size===ESP.length)setTimeout(()=>toast('Las seis estelas viven ahora en tu agua interna.',7000),11000);}
+  whisper([ttx('harvest',nm(sp)),ttx('harvest2')],5200,200);
+  renderShelf();if(first&&S.inv.size===ESP.length)setTimeout(()=>toast(ttx('allSeven'),7000),11000);}
 function updatePrayer(dt){
-  const t=nearestTarget();if(t!==S.target&&!(S.ringHold&&!t)){S.target=t;if(!S.ringHold){S.prayP=0;lastLine=-1;}}
-  if(!t&&!S.ringHold)S.target=null;
+  if(S.sel&&S.sel.pod.fade<.3)S.sel=null;
+  const t0=nearestTarget();if(t0!==S.target&&!(S.ringHold&&!t0)){S.target=t0;if(!S.ringHold){S.prayP=0;lastLine=-1;}}
+  if(!t0&&!S.ringHold)S.target=null;
   const praying=(S.praying||G.pray)&&S.form==='buzo';
-  const can=!!t&&S.cool<=0;S.cool=Math.max(0,S.cool-dt);
-  if(praying&&can){if(S.ringHold){S.ringHold=false;S.prayP=0;S.target=t;}
-    S.prayP+=dt/5;const li=PRAY_LINES.reduce((a,[th],i)=>S.prayP>=th?i:a,0);if(li!==lastLine){lastLine=li;toast(PRAY_LINES[li][1],3200);}
-    if(S.prayP>=1)completePrayer(t);}
+  const can=!!t0&&S.cool<=0;S.cool=Math.max(0,S.cool-dt);
+  if(praying&&can){if(S.ringHold){S.ringHold=false;S.prayP=0;S.target=t0;}
+    S.prayP+=dt/5;const li=PRAY_T.reduce((a,th,i)=>S.prayP>=th?i:a,0);if(li!==lastLine){lastLine=li;toast(ttx('pray')[li],3200);}
+    if(S.prayP>=1)completePrayer(t0);}
   else if(!S.ringHold)S.prayP=Math.max(0,S.prayP-dt*.5);
-  // mandala del rezo en el agua
   const live=S.target&&(praying&&can||S.ringHold);
   if(live&&!praySpr)praySpr=sealSprite(S.target.pod.sp.hue,1);
   if(praySpr){const m=S.target;if(m){praySpr.position.lerpVectors(m.pos,S.pos,.25);praySpr.scale.setScalar((1.6+S.prayP*3.5)*(m.pod.sp.id==='ballena'?2.4:1));}
@@ -1059,8 +1234,122 @@ function updatePrayer(dt){
     if(!live&&praySpr.material.opacity<.01){scene.remove(praySpr);praySpr.material.dispose();praySpr=null;}}
   for(let i=seals.length-1;i>=0;i--){const s=seals[i];s.life-=dt;s.s.material.opacity=.5*Math.min(1,(s.max-s.life)/2)*Math.min(1,s.life/30);s.s.material.rotation+=dt*.08;
     if(s.life<=0){scene.remove(s.s);s.s.material.dispose();seals.splice(i,1);}}
+  // marca del animal elegido
+  if(S.sel){selSpr.position.copy(S.sel.pos);selSpr.scale.setScalar((S.sel.pod.sp.id==='ballena'?14:3.6)*S.sel.sc*(1+.06*Math.sin(S.T*3)));selSpr.material.rotation-=dt*.5;}
+  selSpr.material.opacity=damp(selSpr.material.opacity,S.sel&&S.mode==='3d'?.55:0,3,dt);
   if(AC)ESP.forEach(sp=>{let v=0;if(S.target&&S.target.pod.sp===sp&&praying&&can)v=.02+.2*S.prayP;sp.drone.gain.setTargetAtTime(S.muted?0:v,AC.currentTime,.25);});
   return can;}
+
+/* ====== Anillos de luz: juego de funciones ejecutivas ======
+   Memoria de trabajo: los anillos despiertan en un orden y hay que atravesarlos igual.
+   Flexibilidad: a veces el orden se invierte (del último al primero).
+   Inhibición: desde el nivel 3 aparece una red perdida que hay que evitar.
+   Recompensa: cada secuencia limpia el agua y devuelve vida y color al arrecife. */
+const RCOL=['#ff8a78','#5fe3d6','#f2c777','#b892ff','#7fb8ff','#9dffb0','#ff9ad6','#ffd08a'];
+const RG={rings:[],seq:[],exp:[],step:0,phase:'idle',rev:false,errs:0,cool:18,showT:0,showI:-1,level:1,streak:0,best:0,life:.15,anchor:new THREE.Vector3(),wave:null};
+try{Object.assign(RG,JSON.parse(localStorage.getItem('yemanya_anillos')||'{}'));}catch(e){}
+function saveRG(){try{localStorage.setItem('yemanya_anillos',JSON.stringify({level:RG.level,best:RG.best,life:RG.life}));}catch(e){}}
+const ringGeo=new THREE.TorusGeometry(1.7,.085,12,80),diskGeo=new THREE.CircleGeometry(1.62,48);
+const RV=`varying vec2 vUv;varying vec3 vP;void main(){vUv=uv;vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+const RF=`uniform vec3 uCol;uniform float uOp,uLit,uTime,uDark;varying vec2 vUv;varying vec3 vP;
+  void main(){float a=atan(vP.y,vP.x);float beads=.55+.45*pow(.5+.5*sin(a*18.+uTime*2.),3.);vec3 c=mix(uCol*(.7+2.2*uLit)*beads,vec3(.12,.12,.14)+.25*vec3(1.,.3,.2)*(.5+.5*sin(uTime*6.)),uDark);
+  gl_FragColor=vec4(c,uOp*(.4+.6*uLit));}`;
+const DF=`uniform vec3 uCol;uniform float uOp,uLit;varying vec2 vUv;varying vec3 vP;void main(){float r=length(vP.xy)/1.62;gl_FragColor=vec4(uCol*1.4,uOp*uLit*.35*smoothstep(1.,.2,r));}`;
+function makeRing(col,dark){const u={uCol:{value:C(col)},uOp:{value:0},uLit:{value:0},uTime:U.uTime,uDark:{value:dark?1:0}};
+  const g=new THREE.Group(),m=new THREE.ShaderMaterial({uniforms:u,vertexShader:RV,fragmentShader:RF,transparent:true,depthWrite:false,blending:dark?THREE.NormalBlending:THREE.AdditiveBlending,side:THREE.DoubleSide});
+  const d=new THREE.Mesh(diskGeo,new THREE.ShaderMaterial({uniforms:u,vertexShader:RV,fragmentShader:DF,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
+  g.add(new THREE.Mesh(ringGeo,m),d);g.children.forEach(o=>o.frustumCulled=false);scene.add(g);return{g,u,col,dark:!!dark,prevZ:null,alive:true,lit:0,flash:0,fade:0};}
+function ringTone(i,up){if(!AC||!MUS.ready)return;const w=SEA_WORLDS[MUS.w],r=w.mel[i%w.mel.length];bell(MUS.T*2*r*(up?2:1),.9,AC.currentTime+.01,2.6,(i%3-1)*.4);}
+function spawnRings(){const n=Math.min(8,2+RG.level);const fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);
+  const ax=S.pos.x+fx*24,az=S.pos.z+fz*24,fl=H(ax,az);if(fl>-8)return false;
+  const ay=clamp(S.pos.y,fl+6,-3);RG.anchor.set(ax,ay,az);RG.rings=[];
+  const pts=[];for(let k=0;k<n+(RG.level>=3?1:0);k++){let p,ok=false;for(let tr=0;tr<30&&!ok;tr++){p=new THREE.Vector3(ax+rand(-10,10),ay+rand(-3,3),az+rand(-10,10));
+      const f=H(p.x,p.z);p.y=clamp(p.y,f+3.5,-2.2);ok=pts.every(q=>q.distanceTo(p)>5);}pts.push(p);}
+  pts.forEach((p,k)=>{const dark=k>=n;const r=makeRing(dark?'#2a2f35':RCOL[k%RCOL.length],dark);r.g.position.copy(p);r.g.lookAt(S.pos.x,p.y,S.pos.z);RG.rings.push(r);});
+  const order=RG.rings.filter(r=>!r.dark);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  RG.seq=order;RG.rev=RG.level>=4&&Math.random()<.35;RG.phase='show';RG.showI=-1;RG.showT=2.2;RG.errs=0;RG.step=0;toast(ttx('ringsShow'),4200);return true;}
+function clearRings(){RG.rings.forEach(r=>{r.alive=false;});}
+function ringBurst(p,col,big){const s=sealSprite(col,big?10:3);s.position.copy(p);seals.push({s,life:big?6:3,max:big?6:3});emitBubbles(p,big?40:16,big?2:.8);}
+function updateRings(dt){
+  // anillos que se desvanecen
+  for(let i=RG.rings.length-1;i>=0;i--){const r=RG.rings[i];r.fade=damp(r.fade,r.alive?1:0,r.alive?1.2:3,dt);r.flash=Math.max(0,r.flash-dt*2);
+    r.u.uOp.value=r.fade*(RG.phase==='play'||r.dark?.85:1);r.u.uLit.value=Math.max(r.lit,r.flash);r.lit=Math.max(0,r.lit-dt*.9);
+    if(!r.alive&&r.fade<.02){scene.remove(r.g);r.g.children.forEach(o=>o.material.dispose());RG.rings.splice(i,1);}}
+  if(RG.wave){RG.wave.t+=dt;const k=RG.wave.t/4;RG.wave.s.scale.setScalar(4+k*90);RG.wave.s.material.opacity=.6*(1-k);if(k>=1){scene.remove(RG.wave.s);RG.wave.s.material.dispose();RG.wave=null;}}
+  if(S.phase!=='ocean')return;
+  if(RG.phase==='idle'){RG.cool-=dt;if(RG.cool<=0&&!S.target&&!S.fly){if(!spawnRings())RG.cool=6;}return;}
+  if(S.pos.distanceTo(RG.anchor)>95){clearRings();RG.phase='idle';RG.cool=20;return;}
+  if(RG.phase==='show'){RG.showT-=dt;if(RG.showT<=0){RG.showI++;
+      if(RG.showI<RG.seq.length){const r=RG.seq[RG.showI];r.lit=1.4;ringTone(RG.showI,false);RG.showT=.9;}
+      else if(RG.rev&&RG.showI===RG.seq.length){toast(ttx('ringsRev'),3800);RG.showT=1.6;}
+      else{RG.phase='play';RG.exp=RG.rev?[...RG.seq].reverse():[...RG.seq];RG.step=0;if(!RG.rev)toast(ttx('ringsGo'),3400);}}}
+  // cruce del plano del anillo
+  for(const r of RG.rings){if(!r.alive)continue;tv.copy(S.pos);r.g.worldToLocal(tv);const z=tv.z,rad=Math.hypot(tv.x,tv.y);
+    if(r.prevZ!==null&&Math.sign(z)!==Math.sign(r.prevZ)&&rad<1.9&&RG.phase==='play')ringPass(r);r.prevZ=z;}}
+function ringPass(r){if(r.dark){r.flash=1.5;RG.streak=0;toast(ttx('ringsDark'),3600);if(AC)bell(MUS.T*.5,.8,AC.currentTime,2,0);r.alive=false;return;}
+  if(r===RG.exp[RG.step]){r.flash=2;ringTone(RG.seq.indexOf(r),true);ringBurst(r.g.position,r.col,false);r.alive=false;RG.step++;
+    if(RG.step>=RG.exp.length)ringsComplete();}
+  else{r.flash=.8;RG.errs++;if(AC)bell(MUS.T*.75,.7,AC.currentTime,1.6,0);toast(ttx('ringsWrong'),3000);
+    if(RG.errs>=2){RG.seq.forEach(x=>{x.alive=true;x.prevZ=null;});RG.phase='show';RG.showI=-1;RG.showT=1.8;RG.step=0;RG.errs=0;}}}
+function ringsComplete(){RG.phase='idle';RG.cool=rand(30,55);RG.streak++;RG.best=Math.max(RG.best,RG.streak);RG.life=Math.min(1,RG.life+.03+RG.level*.01);
+  if(RG.streak%2===0&&RG.level<9)RG.level++;clearRings();saveRG();
+  const s=sealSprite('#f2c777',4);s.position.copy(S.pos);s.material.opacity=.6;RG.wave={s,t:0};
+  for(const c of cells.values())if(c&&c.mesh.position.distanceTo(S.pos)<60)c.bloom=1;
+  if(AC&&MUS.ready){const w=SEA_WORLDS[MUS.w];w.chord.concat([2,3]).forEach((r,i)=>bell(MUS.T*2*r,.9,AC.currentTime+i*.14,3.2,(i%2?.4:-.4)));}
+  const d=ttx('ringsDone');whisper([d[Math.floor(Math.random()*d.length)]+' '+ttx('level',RG.level)],5000,300);}
+function drawLife(){const c=$('lifeR').getContext('2d'),W=68;c.clearRect(0,0,W,W);c.lineWidth=7;c.strokeStyle='rgba(190,235,250,.18)';c.beginPath();c.arc(W/2,W/2,27,0,6.283);c.stroke();
+  const g=c.createLinearGradient(0,0,W,W);g.addColorStop(0,'#ff8a78');g.addColorStop(1,'#f2c777');c.strokeStyle=g;c.lineCap='round';c.beginPath();c.arc(W/2,W/2,27,-1.5708,-1.5708+6.283*RG.life);c.stroke();
+  c.fillStyle='#ffd9c9';c.beginPath();for(let k=0;k<5;k++){const a=k/5*6.283-1.5708;c.moveTo(W/2,W/2);c.lineTo(W/2+Math.cos(a-.25)*12,W/2+Math.sin(a-.25)*12);c.lineTo(W/2+Math.cos(a)*15,W/2+Math.sin(a)*15);c.lineTo(W/2+Math.cos(a+.25)*12,W/2+Math.sin(a+.25)*12);}c.fill();
+  $('lifeT').textContent=Math.round(RG.life*100)+'%';}
+
+/* ====== Organismos del abismo: ctenóforos y seres áureos (de integracionorganismos.html) ====== */
+const GOLD_ANG=Math.PI*(3-Math.sqrt(5));
+function hsl2(h,s,l,a,o){const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q,f=t=>{t=(t%1+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p;};a[o]=f(h+1/3);a[o+1]=f(h);a[o+2]=f(h-1/3);}
+const CPAL=[{h:.55,s:1},{h:.74,s:.9},{h:.08,s:1}];
+const orgs=[];
+function makeCteno(){const BC=320,CR=8,PR=56,PC=BC+CR*PR,pal=CPAL[Math.floor(Math.random()*3)],el=Math.random()<.4,bR=1,bH=el?PHI*1.8:PHI;
+  const pos=new Float32Array(PC*3),col=new Float32Array(PC*3);
+  for(let i=0;i<BC;i++){const t0=i/BC,th=i*GOLD_ANG,ph=Math.acos(1-2*t0);pos.set([bR*Math.sin(ph)*Math.cos(th),bH*Math.cos(ph),bR*Math.sin(ph)*Math.sin(th)],i*3);hsl2(pal.h,pal.s*.4,.06,col,i*3);}
+  for(let r=0;r<CR;r++)for(let p=0;p<PR;p++){const i=BC+r*PR+p,t0=p/PR,ph=Math.PI*.1+t0*Math.PI*.8,a=r*6.283/CR,R=bR*1.16;pos.set([R*Math.sin(ph)*Math.cos(a),bH*Math.cos(ph),R*Math.sin(ph)*Math.sin(a)],i*3);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const m=new THREE.PointsMaterial({size:.11,map:HALO,vertexColors:true,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
+  const o=new THREE.Points(g,m);o.visible=false;o.frustumCulled=false;scene.add(o);
+  orgs.push({kind:'cteno',o,m,col,BC,CR,PR,pal,spectral:Math.random()<.15,fade:0,fadeT:0,alive:false,s:rand(.5,2.4),ph:rand(0,6),fr:0,tNote:rand(2,6)});}
+const AUR=[{h:.12,morph:'radial'},{h:.57,morph:'spiral'},{h:.02,morph:'toroidal'},{h:.32,morph:'helical'},{h:.62,morph:'petals'},{h:.10,morph:'radial'}];
+function makeAureum(){const sp=AUR[Math.floor(Math.random()*AUR.length)],cx=2+Math.floor(Math.random()*7),tg=.5+Math.random()*.8,pa=.1+Math.random()*.6,R=1,PC=1600,seed=Math.random()*99;
+  const pos=new Float32Array(PC*3),col=new Float32Array(PC*3);
+  for(let i=0;i<PC;i++){const t0=i/PC,th=i*GOLD_ANG,ph=Math.acos(clamp(1-2*t0*tg,-1,1));let x,y,z;
+    if(sp.morph==='radial'){const r=R*Math.sqrt(t0)*(1+pa*Math.sin(th*cx+seed));x=r*Math.sin(ph)*Math.cos(th);y=r*Math.sin(ph)*Math.sin(th);z=r*Math.cos(ph);}
+    else if(sp.morph==='spiral'){const r=R*t0,tw=t0*6.283*(3+cx*.5);x=r*Math.cos(th+tw);y=r*Math.sin(th+tw);z=Math.sin(t0*6.283*cx)*R*.3;}
+    else if(sp.morph==='toroidal'){const RR=R*PHI*.4,tR=R*.22*(1+.3*Math.sin(t0*6.283*cx)),psi=t0*6.283*(cx+2),ro=RR+tR*Math.cos(psi);x=ro*Math.cos(th);y=tR*Math.sin(psi);z=ro*Math.sin(th);}
+    else if(sp.morph==='helical'){const r=R*(.5+.4*Math.sin(t0*6.283*cx));y=(t0-.5)*R*PHI*1.4;const tw=t0*6.283*cx*PHI;x=r*Math.cos(th+tw);z=r*Math.sin(th+tw);}
+    else{const r=R*Math.sqrt(t0)*(1+pa*Math.sin(ph*(2+cx)+th*cx*.5));x=r*Math.sin(ph)*Math.cos(th);y=r*Math.cos(ph);z=r*Math.sin(ph)*Math.sin(th);}
+    pos.set([x,y,z],i*3);hsl2(sp.h+(Math.random()-.5)*.06+t0*.08,1,.18+.22*(1-t0),col,i*3);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const m=new THREE.PointsMaterial({size:.09,map:HALO,vertexColors:true,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
+  const o=new THREE.Points(g,m);o.visible=false;o.frustumCulled=false;o.rotation.set(rand(0,6),rand(0,6),rand(0,6));scene.add(o);
+  orgs.push({kind:'aur',o,m,fade:0,fadeT:0,alive:false,s:rand(1.5,5),ph:rand(0,6),rs:new THREE.Vector3(rand(-.2,.2),rand(-.3,.3),rand(-.2,.2)),tNote:rand(3,8)});}
+for(let i=0;i<(MOB?6:9);i++)makeCteno();for(let i=0;i<(MOB?3:5);i++)makeAureum();
+function updateOrgs(dt,pd){for(const g of orgs){const o=g.o;
+    if(g.alive){if(!pd||o.position.distanceTo(S.pos)>75)g.fadeT=0;if(g.fadeT===0&&g.fade<.02){g.alive=false;o.visible=false;}}
+    else if(pd&&Math.random()<dt*.8){const p=deepSpot();if(p){o.position.copy(p);g.alive=true;g.fade=0;g.fadeT=1;o.visible=true;}}
+    g.fade=damp(g.fade,g.fadeT,.6,dt);if(!g.alive)continue;const d=o.position.distanceTo(S.pos);
+    o.position.addScaledVector(current(o.position.x,o.position.y,o.position.z,S.wt,tv3),dt*.5);
+    if(g.kind==='cteno'){o.scale.setScalar(g.s);o.rotation.y+=dt*.15;o.position.y+=Math.sin(S.wt*.5+g.ph)*.12*dt;g.m.opacity=g.fade*.95;
+      if(d<45&&(g.fr=(g.fr+1)%2)===0){const c=g.col;for(let r=0;r<g.CR;r++)for(let p=0;p<g.PR;p++){const i=g.BC+r*g.PR+p,w=S.wt*.9-p/g.PR*4+r*(1/PHI)*2,b=(.5+Math.sin(w*6.283)*.5)*(d<20?1:.6);
+        hsl2(g.spectral?((w*.3+r*.1)%1+1)%1:(g.pal.h+((w*.15)%1)*.22+1)%1,g.pal.s,b*.3,c,i*3);}o.geometry.attributes.color.needsUpdate=true;}}
+    else{const br=1+.08*Math.sin(S.wt*.6+g.ph);o.scale.setScalar(g.s*br);o.rotation.x+=g.rs.x*dt;o.rotation.y+=g.rs.y*dt;o.rotation.z+=g.rs.z*dt;g.m.opacity=g.fade*.85;}
+    if(AC&&MUS.ready&&!S.muted&&d<16){g.tNote-=dt;if(g.tNote<=0){g.tNote=rand(3,7);const w=SEA_WORLDS[MUS.w];bell(MUS.T*2*w.mel[Math.floor(Math.random()*w.mel.length)]*(g.kind==='aur'?.5:2),.45*(1-d/16),AC.currentTime+.02,3.5,rand(-.6,.6));}}}}
+
+/* ====== Cielo sobre el mar ====== */
+const skyMat=new THREE.ShaderMaterial({uniforms:{uSun:{value:new THREE.Vector3(.35,.5,-.79).normalize()}},side:THREE.BackSide,depthWrite:false,fog:false,
+  vertexShader:`varying vec3 vD;void main(){vD=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform vec3 uSun;varying vec3 vD;void main(){float h=clamp(vD.y,-.2,1.);vec3 c=mix(vec3(.62,.8,.88),vec3(.1,.36,.68),pow(max(h,0.),.55));
+    float s=max(dot(vD,uSun),0.);c+=vec3(1.,.93,.8)*(pow(s,900.)*9.+pow(s,14.)*.28);
+    float cl=smoothstep(.55,.9,sin(vD.x*9.+sin(vD.z*7.)*2.)*sin(vD.z*8.+vD.x*3.)*.5+.5)*smoothstep(.02,.25,vD.y)*smoothstep(.7,.3,vD.y);c=mix(c,vec3(1.),cl*.55);
+    c=mix(c,vec3(.04,.28,.4),smoothstep(0.,-.12,vD.y));gl_FragColor=vec4(c,1.);}`});
+const sky=new THREE.Mesh(new THREE.SphereGeometry(240,32,16),skyMat);sky.renderOrder=-1;sky.visible=false;sky.frustumCulled=false;scene.add(sky);
+const SKYF=C('#a3cfe0');
 
 /* ====== Mundo: arranque ====== */
 function findSpawn(){for(let r=0;r<900;r+=10)for(let a=0;a<6.28;a+=.4){const x=Math.cos(a)*r,z=Math.sin(a)*r,h=H(x,z);if(h>-16&&h<-9&&H(x,z-30)>-30&&[0,1,2,3,4,5,6,7].every(k=>H(x+Math.cos(k*.785)*40,z+Math.sin(k*.785)*40)<-6))return new THREE.Vector3(x,-3,z);}return new THREE.Vector3(0,-3,0);}
@@ -1068,117 +1357,149 @@ function startOcean(){S.phase='ocean';rp.scene=scene;rp.camera=camera;
   S.pos.copy(findSpawn());S.vel.set(0,-1,-1.2);S.yaw=S.yawT=0;S.pitch=S.pitchT=-.3;
   rebuildTerrain(S.pos.x,S.pos.z);updateCells(0,true);
   setForm('buzo');
-  const plan=[['tortuga',.1,24],['lobo',.9,36],['delfin',-.7,50],['manta',-1.4,58],['martillo',2.6,70],['ballena',.3,88]];
+  const plan=[['tortuga',.1,24],['fragata',-.35,30],['lobo',.9,36],['delfin',-.7,50],['manta',-1.4,58],['martillo',2.6,70],['ballena',.3,88]];
   plan.forEach(([id,a,d])=>{const p=makePod(ESPI[id]);placePod(p,a,d);});
   placeSchool(makeSchool(),.4,18);placeSchool(makeSchool(),-1,40);
-  camera.position.copy(S.pos);setMode(S.mode);document.body.classList.add('on');renderShelf();
-  fadeTo(null,0,3.2);whisper(['Vienes de fuera. Una conciencia que cae al agua de Yemanya.','El agua te da un cuerpo. Por ahora, el de una buzo.',...(MOB?['Joystick izquierdo para nadar, derecho para subir, bajar y girar. Llévalo al borde para acelerar.']:[]),'Nada despacio. Los seres se acercan cuando bajas el ritmo.','Cuando uno te rodee, mantén «rezar» y pide permiso a su estela.'],5600,1600);}
+  camera.position.copy(S.pos);setMode(S.mode);document.body.classList.add('on');renderShelf();wake();
+  fadeTo(null,0,3.2);whisper(ttx('start'),5600,1600);}
 
 /* ====== Actualización del océano ====== */
 const fwd=new THREE.Vector3(),rightV=new THREE.Vector3(),camT=new THREE.Vector3(),fc=new THREE.Color();
-let breath=4,terrT=0,lastZone='';
+let breath=4,terrT=0,lastZone='',kickCD=0,hudT=0;
+function sfxSplash(big){if(!AC||S.muted)return;const t0=AC.currentTime,s=noiseSrc(),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(3200,t0);lp.frequency.exponentialRampToValueAtTime(380,t0+.7);
+  const g=AC.createGain();env(g,t0,.01,big?.22:.1,.8);s.connect(lp);lp.connect(g);out(g);s.start(t0,Math.random(),1);}
 function updateOcean(dt){const wdt=dt*S.ts;S.wt+=wdt;U.uTime.value=S.wt;pollPad(dt);
-  const sp=ESPI[S.form],F=sp?sp.forma:BUZO;
-  // movimiento
-  const K=S.keys;let fw=(S.swim||K.w||K.arrowup?1:0)-(K.s||K.arrowdown?1:0)+G.fw-clamp(S.jy,-1,1),st=(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0)+G.st+clamp(S.jx,-1,1),up=(K.e?1:0)-(K.q?1:0)+G.up;
+  const sp=ESPI[S.form],F=sp?sp.forma:BUZO,K=S.keys;
+  // entrada
+  let fw=(S.swim||K.w||K.arrowup?1:0)-(K.s||K.arrowdown?1:0)+G.fw-clamp(S.jy,-1,1),st=(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0)+G.st+clamp(S.jx,-1,1),up=(K.e?1:0)-(K.q?1:0)+G.up;
   const ax=x=>Math.abs(x)<.12?0:x;S.yawT-=ax(S.rx)*dt*1.9;up+=-ax(S.ry);
-  const vin=-ax(S.ry)+G.up;if(Math.abs(vin)>.1&&S.mode==='3d')S.pitchT=damp(S.pitchT,clamp(vin,-1,1)*.4,1.5,dt);
+  const sprint=!!(K.shift||G.sprint||S.boost||(S.swim&&(S.swimT=(S.swimT||0)+dt)>1.6)||Math.hypot(S.jx,S.jy)>1.08);if(!S.swim)S.swimT=0;
+  const vin=clamp(-ax(S.ry)+G.up+(K.e?1:0)-(K.q?1:0),-1,1);
+  if(Math.abs(vin)>.1&&S.mode==='3d')S.pitchT=damp(S.pitchT,vin*(sprint?1.25:.45),sprint?2.6:1.5,dt); // con acelerar se toma la vertical para saltar
   if(S.dest){const dx=S.dest.x-S.pos.x,dz=S.dest.z-S.pos.z,d=Math.hypot(dx,dz);if(d<1.8)S.dest=null;else{const want=Math.atan2(-dx,-dz);let dy=want-S.yawT;dy=Math.atan2(Math.sin(dy),Math.cos(dy));S.yawT+=dy*Math.min(1,dt*3);fw=Math.abs(dy)<1.2?1:fw;}}
-  const pyPrev=S.yaw;S.yaw=damp(S.yaw,S.yawT,F.turn,dt);S.pitch=damp(S.pitch,S.mode==='2d'?0:S.pitchT,F.turn,dt);
+  const pyPrev=S.yaw;S.yaw=damp(S.yaw,S.yawT,F.turn,dt);
+  if(S.fly){const hv=Math.hypot(S.vel.x,S.vel.z);S.pitch=damp(S.pitch,Math.atan2(S.vel.y,Math.max(hv,.5))*.9,4,dt);S.pitchT=S.pitch;}
+  else S.pitch=damp(S.pitch,S.mode==='2d'?0:S.pitchT,F.turn,dt);
   const p=S.pitch,cp=Math.cos(p);fwd.set(-Math.sin(S.yaw)*cp,Math.sin(p),-Math.cos(S.yaw)*cp);rightV.set(Math.cos(S.yaw),0,-Math.sin(S.yaw));
-  S.swimT=S.swim?(S.swimT||0)+dt:0;const sprint=!!(K.shift||G.sprint||S.swimT>1.6||Math.hypot(S.jx,S.jy)>1.08);
-  let acc=F.acc*((S.praying||G.pray)&&S.target?.15:1)*(sprint?1.9:1)*(sp&&MAM[S.form]&&S.air<=0?.45:1);const vmax=F.max*(sprint?1.6:1);
-  if(S.form==='manta'&&avatar.anim)acc*=.5+.9*Math.max(0,Math.sin(avatar.anim.u.uFP.value));
-  S.vel.addScaledVector(fwd,clamp(fw,-1,1)*acc*dt).addScaledVector(rightV,clamp(st,-1,1)*acc*.6*dt);S.vel.y+=clamp(up,-1,1)*acc*.6*dt;
-  S.vel.multiplyScalar(Math.exp(-F.drag*dt));S.speed=S.vel.length();if(S.speed>vmax)S.vel.multiplyScalar(vmax/S.speed);
-  current(S.pos.x,S.pos.y,S.pos.z,S.wt,CUR);flowAcc.addScaledVector(CUR,dt);
-  const px0=S.pos.x,pz0=S.pos.z;S.pos.addScaledVector(S.vel,dt).addScaledVector(CUR,dt*(CUR_K[S.form]??.5));
-  if(H(S.pos.x,S.pos.z)>-1.6){S.pos.x=px0;S.pos.z=pz0;S.vel.x*=-.2;S.vel.z*=-.2;S.dest=null;}
+  // física: agua o aire
+  kickCD=Math.max(0,kickCD-dt);
+  if(!S.fly){let acc=F.acc*((S.praying||G.pray)&&S.target?.15:1)*(sprint?1.9:1)*(sp&&MAM[S.form]&&S.air<=0?.45:1);const vmax=F.max*(sprint?1.6:1);
+    if(S.form==='manta'&&avatar.anim)acc*=.5+.9*Math.max(0,Math.sin(avatar.anim.u.uFP.value));
+    if(S.kick&&kickCD<=0){S.vel.addScaledVector(fwd,F.max*.55);kickCD=.9;emitBubbles(camera.position,10,.4);}S.kick=false;
+    S.vel.addScaledVector(fwd,clamp(fw,-1,1)*acc*dt).addScaledVector(rightV,clamp(st,-1,1)*acc*.6*dt);S.vel.y+=clamp(up,-1,1)*acc*.6*dt;
+    S.vel.multiplyScalar(Math.exp(-F.drag*dt));S.speed=S.vel.length();if(S.speed>vmax*1.25)S.vel.multiplyScalar(vmax*1.25/S.speed);
+    current(S.pos.x,S.pos.y,S.pos.z,S.wt,CUR);flowAcc.addScaledVector(CUR,dt);}
+  else{S.vel.y-=9.8*dt;S.vel.multiplyScalar(Math.exp(-.08*dt));S.speed=S.vel.length();S.kick=false;}
+  const px0=S.pos.x,pz0=S.pos.z;S.pos.addScaledVector(S.vel,dt);if(!S.fly)S.pos.addScaledVector(CUR,dt*(CUR_K[S.form]??.5));
+  if(H(S.pos.x,S.pos.z)>-1.6&&S.pos.y<.5){S.pos.x=px0;S.pos.z=pz0;S.vel.x*=-.2;S.vel.z*=-.2;S.dest=null;}
   const fl=H(S.pos.x,S.pos.z),clr=S.form==='ballena'?4:1.2;
-  if(S.mode==='2d')S.pos.y=damp(S.pos.y,clamp(fl+4,fl+clr,-2),1.5,dt);
-  if(S.pos.y<fl+clr){S.pos.y=fl+clr;S.vel.y=Math.max(S.vel.y,0);}if(S.pos.y>-.7){S.pos.y=-.7;S.vel.y=Math.min(S.vel.y,0);}
+  if(S.mode==='2d'&&!S.fly)S.pos.y=damp(S.pos.y,clamp(fl+4,fl+clr,-2),1.5,dt);
+  if(S.pos.y<fl+clr){S.pos.y=fl+clr;S.vel.y=Math.max(S.vel.y,0);}
+  const jumpK=sp?sp.jump:.9,surfMax=S.form==='buzo'?.22:.08;
+  if(sp&&sp.surface){S.pos.y=damp(S.pos.y,-.15+Math.sin(S.T*1.1)*.05,3,dt);S.vel.y=0;S.fly=false;}
+  else if(!S.fly){if(S.pos.y>-1&&S.vel.y>2.4&&jumpK>0&&S.mode==='3d'){S.fly=true;S.vel.y=clamp(S.vel.y*jumpK*1.2,3*jumpK+1,6*jumpK);sfxSplash(false);emitBubbles(S.pos,24,.6);if(!S.seen.air){S.seen.air=1;toast(ttx('air'),4200);}}
+    else if(S.pos.y>surfMax){S.pos.y=surfMax;S.vel.y=Math.min(S.vel.y,0);}}
+  else if(S.pos.y<0&&S.vel.y<0){S.fly=false;sfxSplash(true);emitBubbles(S.pos,40,1);S.vel.multiplyScalar(.55);}
   let dyaw=S.yaw-pyPrev;S.roll=damp(S.roll,clamp(-dyaw/Math.max(dt,1e-3)*F.roll*.35+clamp(st,-1,1)*F.roll*.35,-.9,.9),3,dt);
   if(sp&&!morphing){S.energy[S.form]=Math.max(0,(S.energy[S.form]||0)-dt/DURACION_FORMA);if(S.energy[S.form]<=0){save();volver(true);}
-    const ad=MAM[S.form];if(ad){if(S.pos.y>-2.4){if(S.air<.85&&!S.breathed){S.breathed=1;emitBubbles(S.pos,18,.5);toast('Respiras. El aire vuelve a llenarte.',3200);}S.air=Math.min(1,S.air+dt*.45);}
-      else{S.breathed=0;S.air=Math.max(0,S.air-dt/ad);if(S.air<.25&&!S.airWarn){S.airWarn=1;toast('Tu cuerpo pide aire. Sube a la superficie a respirar.',5200);}}if(S.air>.5)S.airWarn=0;}
-    S.etoT-=dt;const L=ETO[S.form];if(S.etoT<=0&&S.etoN<L.length){const li=document.createElement('li');li.textContent=L[S.etoN++];$('ethoL').appendChild(li);S.etoT=MOB?19:14;}}
+    const ad=MAM[S.form];if(ad){if(S.pos.y>-2.4){if(S.air<.85&&!S.breathed){S.breathed=1;emitBubbles(S.pos,18,.5);toast(ttx('breathe'),3200);}S.air=Math.min(1,S.air+dt*.45);}
+      else{S.breathed=0;S.air=Math.max(0,S.air-dt/ad);if(S.air<.25&&!S.airWarn){S.airWarn=1;toast(ttx('needAir'),5200);}}if(S.air>.5)S.airWarn=0;}
+    S.etoT-=dt;const LT=L(ETO[S.form]);if(S.etoT<=0&&S.etoN<LT.length){ethoAdd(LT[S.etoN++]);S.etoT=MOB?19:14;}}
   S.saveT=(S.saveT||0)-dt;if(S.saveT<=0){S.saveT=3;save();if($('bag').classList.contains('open'))renderShelf();}
-  // terreno, arrecifes, vida
+  // mundo vivo
   terrT-=dt;if(terrT<=0&&Math.hypot(S.pos.x-tCen.x,S.pos.z-tCen.z)>30){rebuildTerrain(S.pos.x,S.pos.z);terrT=.5;}
-  updateCells(dt,false);updatePods(wdt);updateSchools(wdt);const inDeep=updateDeep(wdt);
+  updateCells(dt,false);updatePods(wdt);updateSchools(wdt);const pd=updateDeep(wdt);updateOrgs(wdt,pd);updateRings(dt);
   const can=updatePrayer(dt);
+  // cámara (antes del avatar, para saber la profundidad de la vista)
+  const sn=Math.min(1.4,S.speed/F.max),deepFromPos=clamp((-S.pos.y-10)/110,0,1);
+  const tgtFov=F.fov+sn*7;if(Math.abs(camera.fov-tgtFov)>.05){camera.fov=damp(camera.fov,tgtFov,2,dt);camera.updateProjectionMatrix();}
+  const bob=F.bob&&sn>.3&&!S.fly?Math.sin(S.T*2.2)*.5*sn:0,swell=S.pos.y>-.5&&!S.fly?Math.sin(S.T*1.2)*.08:0;
+  if(S.view==='1p'||S.mode==='2d'){camera.position.copy(S.pos);camera.position.y+=bob+swell+Math.sin(S.T*.9)*.03;camera.rotation.set(S.pitch,S.yaw,S.roll*.35);}
+  else{const dist=F.dist;camT.copy(S.pos).addScaledVector(fwd,-dist).addScaledVector(UPV,dist*.22+bob);const cf=H(camT.x,camT.z)+.6;if(camT.y<cf)camT.y=cf;
+    if(!S.fly&&camT.y>-.3&&S.pos.y<-1.5)camT.y=-.3;
+    camera.position.lerp(camT,1-Math.exp(-dt*5));camera.lookAt(tv.copy(S.pos).addScaledVector(fwd,2).addScaledVector(UPV,.2));camera.rotateZ(S.roll*.15);}
   // avatar
   avFade=damp(avFade,1,1.3,dt);const show3p=S.view==='3p'&&S.mode==='3d'&&S.form!=='buzo';
   avatar.obj.visible=show3p;avatar.mats.forEach(m=>m.opacity=avFade);
-  avatar.obj.position.copy(S.pos);avatar.obj.rotation.order='YXZ';avatar.obj.rotation.set(-S.pitch,S.yaw+Math.PI,S.roll);
-  const sn=Math.min(1.4,S.speed/F.max);
-  if(avatar.diver){avatar.diver.legs.forEach((l,i)=>l.rotation.x=Math.sin(S.T*(3+sn*5)+i*Math.PI)*(.12+.35*sn));
-    breath-=dt;if(breath<=0){breath=rand(4.5,6.5);tv.set(0,.15,.55).applyEuler(avatar.obj.rotation).add(S.pos);emitBubbles(tv.copy(camera.position).addScaledVector(fwd,.6).add(tv2.set(0,-.25,0)),9,.08);sfxBubbles();}}
-  if(avatar.anim){const a=avatar.anim;a.u.uWP.value+=dt*a.b.wspd*(.3+.9*sn);a.u.uFP.value+=dt*(a.b.fspd||0)*(.4+.9*sn);a.u.uRim.value=.9;a.u.uGlow.value=.5;S.avTrailT=Math.max(0,(S.avTrailT||0)-dt);if(avatar.aura)avatar.aura.material.uniforms.uOp.value=avFade;
+  avatar.obj.position.copy(S.pos);avatar.obj.rotation.order='YXZ';avatar.obj.rotation.set(sp&&sp.surface?0:-S.pitch,S.yaw+Math.PI,S.roll);
+  if(!sp){breath-=dt;if(breath<=0){breath=rand(4.5,6.5);if(S.pos.y<-.4){emitBubbles(tv.copy(camera.position).addScaledVector(fwd,.25).addScaledVector(rightV,(Math.random()<.5?-1:1)*.35).add(tv2.set(0,-.1,0)),8,.06);sfxBubbles();}}}
+  if(avatar.anim){const a=avatar.anim;a.u.uWP.value+=dt*a.b.wspd*(.3+.9*sn);a.u.uFP.value+=dt*(a.b.fspd||0)*(.4+.9*sn);const ab=camera.position.y>0,big=a.b.L>5;a.u.uRim.value=ab?.35:.8;a.u.uGlow.value=ab?.1:big?.22:.38;a.u.uPat.value=damp(a.u.uPat.value,.45+deepFromPos*1.4,1,dt);
+    S.avTrailT=Math.max(0,(S.avTrailT||0)-dt);if(avatar.aura)avatar.aura.material.uniforms.uOp.value=avFade*(ab?.35:big?.5:1);
     tv.set(0,0,-a.b.L*.42).applyEuler(avatar.obj.rotation).add(S.pos);pushTrail(avatar.trail,tv,dt);avatar.trail.pts.material.uniforms.uOp.value=damp(avatar.trail.pts.material.uniforms.uOp.value,Math.min(1,S.avTrailT/4)*(.6+sn)*avFade,1.5,dt);
-    if((S.form==='delfin'||S.form==='lobo')&&sn>.6&&Math.random()<dt*6)emitBubbles(tv,2,.2);}
-  // cámara
-  const tgtFov=F.fov+sn*7;if(Math.abs(camera.fov-tgtFov)>.05){camera.fov=damp(camera.fov,tgtFov,2,dt);camera.updateProjectionMatrix();}
-  const bob=F.bob&&sn>.3?Math.sin(S.T*2.2)*.5*sn:0;
-  if(S.view==='1p'||S.mode==='2d'){camera.position.copy(S.pos);camera.position.y+=bob+Math.sin(S.T*.9)*.04;camera.rotation.set(S.pitch,S.yaw,S.roll*.35);}
-  else{const dist=F.dist;camT.copy(S.pos).addScaledVector(fwd,-dist).addScaledVector(UPV,dist*.22+bob);const cf=H(camT.x,camT.z)+.6;if(camT.y<cf)camT.y=cf;if(camT.y>-.3)camT.y=-.3;
-    camera.position.lerp(camT,1-Math.exp(-dt*5));camera.lookAt(tv.copy(S.pos).addScaledVector(fwd,2).addScaledVector(UPV,.2));camera.rotateZ(S.roll*.15);}
-  // ambiente según profundidad
-  const cy=-camera.position.y,deepK=clamp((cy-10)/110,0,1);
-  fc.copy(FOG0).lerp(FOG1,sst(0,.35,deepK)).lerp(FOG2,sst(.3,1,deepK));scene.fog.color.copy(fc);scene.background.copy(fc);scene.fog.density=lerp(.017,.032,deepK);
-  hemi.intensity=lerp(1.3,.05,deepK);sun.intensity=lerp(1.6,0,sst(0,.6,deepK));U.uCaus.value=1-deepK;
-  lamp.intensity=sst(.12,.5,deepK)*80;lamp.position.copy(camera.position);camera.getWorldDirection(tv);lamp.target.position.copy(camera.position).addScaledVector(tv,10);
-  surf.position.set(camera.position.x,0,camera.position.z);surfMat.uniforms.uOp.value=clamp(1-cy/55,0,1);
-  shaftMat.uniforms.uOp.value=clamp(1-deepK*1.8,0,1);
+    if((S.form==='delfin'||S.form==='lobo')&&sn>.6&&Math.random()<dt*6&&S.pos.y<-.4)emitBubbles(tv,2,.2);}
+  // ambiente: bajo el agua o en el aire
+  const above=camera.position.y>0.02,cy=Math.max(0,-camera.position.y),deepK=clamp((cy-10)/110,0,1);
+  sky.visible=above;sky.position.copy(camera.position);
+  if(above){scene.fog.color.copy(SKYF);scene.background.copy(SKYF);scene.fog.density=.0055;hemi.intensity=1.1;sun.intensity=1.6;bloom.strength=.3;U.uCaus.value=0;lamp.intensity=0;snowMat.uniforms.uAir.value=1;shaftMat.uniforms.uOp.value=0;}
+  else{fc.copy(FOG0).lerp(FOG1,sst(0,.35,deepK)).lerp(FOG2,sst(.3,1,deepK));scene.fog.color.copy(fc);scene.background.copy(fc);scene.fog.density=lerp(.017,.032,deepK);
+    bloom.strength=.62;hemi.intensity=lerp(1.3,.05,deepK);sun.intensity=lerp(1.6,0,sst(0,.6,deepK));U.uCaus.value=1-deepK;snowMat.uniforms.uAir.value=0;
+    lamp.intensity=sst(.12,.5,deepK)*80;shaftMat.uniforms.uOp.value=clamp(1-deepK*1.8,0,1);}
+  lamp.position.copy(camera.position);camera.getWorldDirection(tv);lamp.target.position.copy(camera.position).addScaledVector(tv,10);
+  surf.position.set(camera.position.x,0,camera.position.z);surfMat.uniforms.uOp.value=above?1:clamp(1-cy/55,0,1);
   for(const s of shafts){const dx=s.position.x-camera.position.x,dz=s.position.z-camera.position.z;if(dx*dx+dz*dz>55*55||s.userData.n===undefined){const a=rand(0,6.28),r=rand(8,45);s.position.set(camera.position.x+Math.cos(a)*r,0,camera.position.z+Math.sin(a)*r);s.userData.n=1;}
     s.rotation.x=Math.sin(S.wt*.13+s.userData.ph)*.05;}
   snowMat.uniforms.uCam.value.copy(camera.position);snowMat.uniforms.uDeep.value=deepK;
-  for(let i=0;i<BN;i++){if(bubL[i]>0){bubL[i]-=dt;bubP[i*3+1]+=dt*(1.1+(i%5)*.12);bubP[i*3]+=Math.sin(S.T*3+i)*dt*.12;if(bubP[i*3+1]>-.3)bubL[i]=0;}else bubP[i*3+1]=-9999;}
+  for(let i=0;i<BN;i++){if(bubL[i]>0){bubL[i]-=dt;bubP[i*3+1]+=dt*(1.1+(i%5)*.12);bubP[i*3]+=Math.sin(S.T*3+i)*dt*.12;if(bubP[i*3+1]>-.05)bubL[i]=0;}else bubP[i*3+1]=-9999;}
   bubG.attributes.position.needsUpdate=true;
   // zonas
-  const zone=fl<-55?'abismo':fl>-6?'orilla':fl>-17?'arrecife':'azul abierto';
-  if(zone!==lastZone){if(zone==='orilla'&&!S.seen.orilla){S.seen.orilla=1;toast('La orilla. Hasta aquí llega el mar, y aquí empieza la tierra.',6000);}
-    if(zone==='abismo'&&!S.seen.abismo){S.seen.abismo=1;toast('Aquí abajo la luz la hacen los propios seres.',6000);}
-    if(zone==='azul abierto'&&!S.seen.azul&&S.T>40){S.seen.azul=1;toast('El azul abierto. Aquí pasan los grandes.',5500);}lastZone=zone;}
-  const dm=Math.max(0,-S.pos.y),kn=CUR.length()*1.944,ca=Math.atan2(-CUR.x,-CUR.z)-S.yaw,fx=v=>v.toFixed(1).replace('.',',');
-  $('depth').innerHTML=`<b>−${Math.round(dm)} m</b> · ${zone}`;
-  $('phys').innerHTML=`${fx(1+dm/10)} atm · ${Math.round(4+18*Math.exp(-dm/35))} °C · luz ${Math.round(100*Math.exp(-dm/22))}%<br>corriente ${fx(kn)} nudos <span style="transform:rotate(${(-ca*180/Math.PI).toFixed(0)}deg)">↑</span>`;
-  if(S.mode==='3d')drawRadar();
-  // audio ambiente
-  if(AC)musCtrl(deepK,zone,S.speed);
-  if(AC){const t=AC.currentTime;amb.lp.frequency.setTargetAtTime(lerp(650,170,deepK)*(S.form==='ballena'?.6:1),t,.5);amb.deep.gain.setTargetAtTime(deepK*.09,t,.8);amb.rush.gain.setTargetAtTime(Math.min(.3,S.speed/12*.3),t,.2);
+  const zone=S.fly||S.pos.y>.05?'aire':S.pos.y>-.6?'superficie':fl<-55?'abismo':fl>-6?'orilla':fl>-17?'arrecife':'azul';
+  if(zone!==lastZone){if(zone==='orilla'&&!S.seen.orilla){S.seen.orilla=1;toast(ttx('shore'),6000);}
+    if(zone==='abismo'&&!S.seen.abismo){S.seen.abismo=1;toast(ttx('abyss'),6000);}
+    if(zone==='superficie'&&!S.seen.sup){S.seen.sup=1;toast(ttx('surface'),5000);}
+    if(zone==='azul'&&!S.seen.azul&&S.T>40){S.seen.azul=1;toast(ttx('blue'),5500);}lastZone=zone;}
+  // audio
+  const mz=zone==='aire'||zone==='superficie'?'orilla':zone;
+  if(AC)musCtrl(above?0:deepK,mz,S.speed);
+  if(AC){const t0=AC.currentTime;amb.lp.frequency.setTargetAtTime(above?1800:lerp(650,170,deepK)*(S.form==='ballena'?.6:1),t0,.5);amb.deep.gain.setTargetAtTime(above?0:deepK*.09,t0,.8);amb.rush.gain.setTargetAtTime(Math.min(.3,S.speed/12*.3),t0,.2);
     if(sp){S.voiceT=(S.voiceT||4)-dt;if(S.voiceT<=0){S.voiceT=rand(sp.gap[0],sp.gap[1]);if(!S.muted)VOZ[sp.id](.75);}}}
-  // HUD
+  // interfaz (el texto se refresca 6 veces por segundo)
   const pr=$('pray');pr.style.setProperty('--p',S.prayP.toFixed(3));pr.classList.toggle('ready',can&&!S.ringHold);pr.classList.toggle('full',S.ringHold);pr.classList.toggle('off',S.form!=='buzo');
-  $('prayL').textContent=S.form!=='buzo'?'habitando':S.ringHold?'recogida':'rezar';
-  const tk=$('take');tk.classList.toggle('show',!!S.ready&&S.form==='buzo');if(S.ready){tk.style.setProperty('--hue',ESPI[S.ready].hue);}
-  if(sp){$('formT').textContent=`energía ${Math.round((S.energy[S.form]||0)*100)}%`+(MAM[S.form]?` · aire ${Math.round(S.air*100)}%`:'');}
-  const hint=$('hintT'),ar=$('arrow');
-  if(sp){ar.style.display='none';hint.textContent=`Nadas como ${sp.nombre.toLowerCase()}`;}
-  else if(S.ringHold&&S.ready){ar.style.display='none';hint.textContent=`Esencia de ${ESPI[S.ready].nombre} en tus manos`;}
-  else if(S.target){ar.style.display='none';hint.textContent=can?`Mantén «rezar» · ${S.target.pod.sp.nombre}`:'…';}
-  else{let nt=null,nd=1e9;for(const pod of pods){if(pod.fade<.3)continue;const d=pod.members[0].pos.distanceTo(S.pos);const w=S.inv.has(pod.sp.id)?d*1.6:d;if(w<nd){nd=w;nt=pod;}}
-    if(nt){const q=nt.members[0].pos,ang=Math.atan2(-(q.x-S.pos.x),-(q.z-S.pos.z))-S.yaw;ar.style.display='inline-block';ar.style.transform=`rotate(${(-ang*180/Math.PI).toFixed(0)}deg)`;hint.textContent=`${nt.sp.nombre} · ${Math.round(q.distanceTo(S.pos))} m`;}
-    else{ar.style.display='none';hint.textContent='Escucha el agua.';}}
+  $('take').classList.toggle('show',!!S.ready&&S.form==='buzo');
+  if(sp){$('enI').style.width=((S.energy[S.form]||0)*100).toFixed(1)+'%';if(MAM[S.form]){$('airI').style.width=(S.air*100).toFixed(1)+'%';$('airB').classList.toggle('low',S.air<.25);}}
+  if(S.mode==='3d'&&PREF.radar)drawRadar();
+  hudT-=dt;if(hudT<=0){hudT=.16;idleCheck();drawLife();
+    const dm=Math.max(0,-S.pos.y),kn=CUR.length()*1.944,ca=Math.atan2(-CUR.x,-CUR.z)-S.yaw,fx=v=>LANG==='es'?v.toFixed(1).replace('.',','):v.toFixed(1);
+    $('depth').innerHTML=`<b>${S.pos.y>0?'+':'−'}${Math.round(Math.abs(S.pos.y))} m</b> · ${ttx('zones')[zone]}`;
+    $('phys').innerHTML=`${fx(1+dm/10)} atm · ${Math.round(above?18:4+18*Math.exp(-dm/35))} °C · ${ttx('light')} ${Math.round(100*Math.exp(-dm/22))}%<br>${ttx('current')} ${fx(kn)} ${ttx('knots')} <span style="transform:rotate(${(-ca*180/Math.PI).toFixed(0)}deg)">↑</span>`;
+    const hint=$('hintT'),ar=$('arrow'),dots=$('dots');
+    if(RG.phase==='show'||RG.phase==='play'){ar.style.display='none';hint.textContent='';dots.innerHTML=RG.exp.length&&RG.phase==='play'?RG.exp.map((r,i)=>`<i class="${i<RG.step?'on':''}"></i>`).join(''):RG.seq.map(()=>'<i></i>').join('');}
+    else{dots.innerHTML='';
+      if(sp){ar.style.display='none';hint.textContent='';}
+      else if(S.ringHold&&S.ready){ar.style.display='none';hint.textContent=nm(ESPI[S.ready]);}
+      else if(S.target){ar.style.display='none';hint.textContent=nm(S.target.pod.sp);}
+      else{let nt=S.sel?S.sel.pod:null;if(!nt){let nd=1e9;for(const pod of pods){if(pod.fade<.3)continue;const d=pod.members[0].pos.distanceTo(S.pos)*(S.inv.has(pod.sp.id)?1.6:1);if(d<nd){nd=d;nt=pod;}}}
+        if(nt){const q=(S.sel||nt.members[0]).pos,ang=Math.atan2(-(q.x-S.pos.x),-(q.z-S.pos.z))-S.yaw;ar.style.display='inline-block';ar.style.transform=`rotate(${(-ang*180/Math.PI).toFixed(0)}deg)`;hint.innerHTML=`${nm(nt.sp)} <small>${Math.round(q.distanceTo(S.pos))} m</small>`;}
+        else{ar.style.display='none';hint.textContent='';}}}}
   drawOrb(dt);}
 
-/* ====== Radar ====== */
-const rc=$('radar'),rx=rc.getContext('2d');
-function drawRadar(){const W=300,c=W/2,R=c-4,s=R/55,P=S.pos;if(Math.hypot(P.x-dC.x,P.z-dC.z)>30)buildDepthImg(P.x,P.z);
-  rx.clearRect(0,0,W,W);rx.save();rx.beginPath();rx.arc(c,c,R,0,6.283);rx.clip();rx.fillStyle='#01060c';rx.fillRect(0,0,W,W);
-  rx.translate(c,c);rx.rotate(S.yaw);rx.globalAlpha=.85;rx.imageSmoothingEnabled=true;rx.drawImage(dImg,(dC.x-DSPAN/2-P.x)*s,(dC.z-DSPAN/2-P.z)*s,DSPAN*s,DSPAN*s);
+/* ====== Radar: zoom y nombres al tocar ====== */
+const rc=$('radar'),rx=rc.getContext('2d'),RZ=[22,40,70,120];
+$('rzP').onclick=()=>{PREF.rz=Math.max(0,PREF.rz-1);applyPref();};$('rzM').onclick=()=>{PREF.rz=Math.min(RZ.length-1,PREF.rz+1);applyPref();};
+let rDots=[],rtipT=0;
+function radarHit(e,sel){const r=rc.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*300,y=(e.clientY-r.top)/r.height*300;let best=null,bd=22;
+  for(const d of rDots){const dd=Math.hypot(d.x-x,d.y-y);if(dd<bd){bd=dd;best=d;}}
+  const tip=$('rtip');if(best){tip.textContent=best.name+(best.dist?` · ${best.dist} m`:'');tip.classList.add('show');clearTimeout(rtipT);rtipT=setTimeout(()=>tip.classList.remove('show'),2600);if(sel&&best.m)selectAnimal(best.m);}
+  else if(sel)tip.classList.remove('show');}
+rc.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')radarHit(e,false);});rc.addEventListener('pointerdown',e=>{e.stopPropagation();radarHit(e,true);});
+function drawRadar(){const W=300,c=W/2,R=c-4,RM=RZ[PREF.rz]||40,s=R/RM,P=S.pos,cs=Math.cos(S.yaw),sn=Math.sin(S.yaw),lbl=RM<=40;
+  if(Math.hypot(P.x-dC.x,P.z-dC.z)>30)buildDepthImg(P.x,P.z);rDots=[];
+  const toR=(x,z)=>{const dx=(x-P.x)*s,dz=(z-P.z)*s;return[c+dx*cs-dz*sn,c+dx*sn+dz*cs];};
+  rx.clearRect(0,0,W,W);rx.save();rx.beginPath();rx.arc(c,c,R,0,6.283);rx.clip();rx.fillStyle='#02141d';rx.fillRect(0,0,W,W);
+  rx.save();rx.translate(c,c);rx.rotate(S.yaw);rx.globalAlpha=.85;rx.imageSmoothingEnabled=true;rx.drawImage(dImg,(dC.x-DSPAN/2-P.x)*s,(dC.z-DSPAN/2-P.z)*s,DSPAN*s,DSPAN*s);rx.restore();
   rx.globalCompositeOperation='lighter';
-  for(const sc of schools){rx.globalAlpha=sc.fade*.5;rx.fillStyle='#dff4ff';rx.beginPath();rx.arc((sc.lead.x-P.x)*s,(sc.lead.z-P.z)*s,5,0,6.283);rx.fill();}
-  for(const j of deep.jel)if(j.alive){rx.globalAlpha=j.fade*.6;rx.fillStyle='#'+j.m.uniforms.uCol.value.getHexString();rx.beginPath();rx.arc((j.o.position.x-P.x)*s,(j.o.position.z-P.z)*s,3,0,6.283);rx.fill();}
-  for(const pod of pods)for(const m of pod.members){const x=(m.pos.x-P.x)*s,z=(m.pos.z-P.z)*s;rx.globalAlpha=pod.fade;rx.fillStyle=pod.sp.hue;rx.shadowColor=pod.sp.hue;rx.shadowBlur=10;
-    rx.beginPath();rx.arc(x,z,pod.sp.id==='ballena'?7:4.5,0,6.283);rx.fill();rx.shadowBlur=0;
-    if(m===pod.members[0]){const ph=(S.T*pod.sp.hz/250)%1;rx.strokeStyle=pod.sp.hue;rx.lineWidth=2;rx.globalAlpha=(1-ph)*.5*pod.fade;rx.beginPath();rx.arc(x,z,6+ph*22,0,6.283);rx.stroke();}}
-  for(const sl of seals){rx.globalAlpha=sl.s.material.opacity;rx.strokeStyle='#f2c777';rx.lineWidth=2;rx.beginPath();rx.arc((sl.s.position.x-P.x)*s,(sl.s.position.z-P.z)*s,8,0,6.283);rx.stroke();}
-  rx.restore();rx.globalCompositeOperation='source-over';rx.globalAlpha=1;
-  rx.strokeStyle='rgba(232,246,243,.2)';rx.lineWidth=1.5;[R*.5,R].forEach(r=>{rx.beginPath();rx.arc(c,c,r,0,6.283);rx.stroke();});
-  const sw=(S.T*.6)%6.283;const g=rx.createConicGradient?rx.createConicGradient(sw-.6,c,c):null;if(g){g.addColorStop(0,'rgba(127,233,255,0)');g.addColorStop(.1,'rgba(127,233,255,.16)');g.addColorStop(.11,'rgba(127,233,255,0)');rx.fillStyle=g;rx.beginPath();rx.arc(c,c,R,0,6.283);rx.fill();}
+  for(const r of RG.rings)if(r.alive){const [x,y]=toR(r.g.position.x,r.g.position.z);rx.globalAlpha=r.fade;rx.strokeStyle=r.dark?'#ff6a5a':r.col;rx.lineWidth=3;rx.beginPath();rx.arc(x,y,6,0,6.283);rx.stroke();}
+  for(const sc of schools){const [x,y]=toR(sc.lead.x,sc.lead.z);rx.globalAlpha=sc.fade*.5;rx.fillStyle='#dff4ff';rx.beginPath();rx.arc(x,y,5,0,6.283);rx.fill();}
+  for(const g of orgs)if(g.alive){const [x,y]=toR(g.o.position.x,g.o.position.z);rx.globalAlpha=g.fade*.6;rx.fillStyle=g.kind==='aur'?'#ffd27a':'#7ff0ff';rx.beginPath();rx.arc(x,y,3,0,6.283);rx.fill();}
+  for(const pod of pods)for(const m of pod.members){const [x,y]=toR(m.pos.x,m.pos.z);if(Math.hypot(x-c,y-c)>R)continue;rx.globalAlpha=pod.fade;rx.fillStyle=pod.sp.hue;rx.shadowColor=pod.sp.hue;rx.shadowBlur=10;
+    const rr=pod.sp.id==='ballena'?8:5;rx.beginPath();rx.arc(x,y,rr,0,6.283);rx.fill();rx.shadowBlur=0;rDots.push({x,y,name:nm(pod.sp),dist:Math.round(m.pos.distanceTo(P)),m});
+    if(m===S.sel){rx.strokeStyle='#f2c777';rx.lineWidth=2.5;rx.beginPath();rx.arc(x,y,rr+6,0,6.283);rx.stroke();}
+    if(m===pod.members[0]){const ph=(S.T*pod.sp.hz/250)%1;rx.strokeStyle=pod.sp.hue;rx.lineWidth=2;rx.globalAlpha=(1-ph)*.5*pod.fade;rx.beginPath();rx.arc(x,y,6+ph*22,0,6.283);rx.stroke();
+      if(lbl&&pod.fade>.5){rx.globalCompositeOperation='source-over';rx.globalAlpha=pod.fade;rx.fillStyle='#eefbff';rx.font='italic 500 19px "Cormorant Garamond",serif';rx.textAlign='center';rx.fillText(nm(pod.sp),x,y-14);rx.globalCompositeOperation='lighter';}}}
+  rx.globalCompositeOperation='source-over';rx.globalAlpha=1;rx.restore();
+  rx.strokeStyle='rgba(190,240,255,.22)';rx.lineWidth=1.5;[R*.5,R].forEach(r=>{rx.beginPath();rx.arc(c,c,r,0,6.283);rx.stroke();});
+  const sw=(S.T*.6)%6.283;if(rx.createConicGradient){const g=rx.createConicGradient(sw-.6,c,c);g.addColorStop(0,'rgba(127,233,255,0)');g.addColorStop(.1,'rgba(127,233,255,.16)');g.addColorStop(.11,'rgba(127,233,255,0)');rx.fillStyle=g;rx.beginPath();rx.arc(c,c,R,0,6.283);rx.fill();}
   const hue=ESPI[S.form]?ESPI[S.form].hue:'#ffffff';rx.fillStyle=hue;rx.shadowColor=hue;rx.shadowBlur=12;rx.beginPath();rx.moveTo(c,c-12);rx.lineTo(c+8,c+9);rx.lineTo(c,c+4);rx.lineTo(c-8,c+9);rx.closePath();rx.fill();rx.shadowBlur=0;
-  rx.fillStyle='rgba(232,246,243,.6)';rx.font='500 18px Jost,sans-serif';rx.textAlign='center';rx.fillText('55 m',c,W-14);}
+  rx.fillStyle='rgba(238,251,255,.7)';rx.font='500 18px Jost,sans-serif';rx.textAlign='center';rx.fillText(RM+' m',c,W-14);}
 
 /* ====== Carta 2D ====== */
 const mapC=$('map'),mx=mapC.getContext('2d'),dImg=document.createElement('canvas');dImg.width=dImg.height=170;let dC={x:1e9,z:1e9};const DSPAN=200;
@@ -1203,7 +1524,8 @@ function render2d(){const dpr=Math.min(devicePixelRatio,2),w=innerWidth,h=innerH
       x.globalAlpha=a;x.save();x.translate(sx,sy);x.rotate(ang);x.shadowColor=sp.hue;x.shadowBlur=12;x.fillStyle=sp.hue;x.beginPath();x.ellipse(0,0,Math.max(len,4),wid,0,0,6.283);x.fill();x.restore();}
     const L=pod.members[0],[lx,ly]=toS(L.pos.x,L.pos.z),f=sp.hz/110*.45;x.strokeStyle=sp.hue;x.lineWidth=1.4;
     for(let k=0;k<3;k++){const ph=(T*f+k/3)%1;x.globalAlpha=(1-ph)*.45*a;x.beginPath();x.arc(lx,ly,8+ph*sp.range*.6*s,0,6.283);x.stroke();}
-    if(L.pos.distanceTo(P)<sp.range*3){x.globalCompositeOperation='source-over';x.globalAlpha=a;x.fillStyle='rgba(232,246,243,.92)';x.font='italic 500 17px "Cormorant Garamond",serif';x.textAlign='center';x.fillText(sp.nombre+(S.inv.has(sp.id)?' ·':''),lx,ly-18);x.globalCompositeOperation='lighter';}}
+    if(L.pos.distanceTo(P)<sp.range*3){x.globalCompositeOperation='source-over';x.globalAlpha=a;x.fillStyle='rgba(232,246,243,.92)';x.font='italic 500 17px "Cormorant Garamond",serif';x.textAlign='center';x.fillText(nm(sp)+(S.inv.has(sp.id)?' ·':''),lx,ly-18);x.globalCompositeOperation='lighter';}}
+  for(const r of RG.rings)if(r.alive){const [sx,sy]=toS(r.g.position.x,r.g.position.z);x.globalAlpha=r.fade*(.4+.6*Math.min(1,r.lit));x.strokeStyle=r.dark?'#ff6a5a':r.col;x.lineWidth=3;x.beginPath();x.arc(sx,sy,1.7*s,0,6.283);x.stroke();}
   for(const sl of seals){const [sx,sy]=toS(sl.s.position.x,sl.s.position.z);x.globalAlpha=sl.s.material.opacity;x.strokeStyle='#f2c777';x.beginPath();x.arc(sx,sy,sl.s.scale.x*s*.4,0,6.283);x.stroke();}
   if(S.target&&(S.praying||G.pray)&&S.form==='buzo'){const [tx,ty]=toS(S.target.pos.x,S.target.pos.z);x.globalAlpha=.3+.6*S.prayP;x.strokeStyle='#f2c777';x.lineWidth=2;x.setLineDash([2,7]);x.lineDashOffset=-T*14;x.beginPath();x.moveTo(cx,cy);x.lineTo(tx,ty);x.stroke();x.setLineDash([]);}
   x.globalCompositeOperation='source-over';x.globalAlpha=1;
@@ -1221,8 +1543,8 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;S.T+=dt;fade
 requestAnimationFrame(frame);
 
 /* ====== Puerta para el universo Chamalnquimyst ====== */
-window.YEMANYA={version:'planeta-mar-2',musica:()=>({mundo:SEA_WORLDS[MUS.w].name,tonica:+MUS.T.toFixed(2),notas:MUS.n,mundos:MUS.worldNo,activa:MUS.on}),entrar:m=>enter(m==='2d'?'2d':'3d'),tomar:id=>tomar(id),
-  esencias:()=>ESP.map(e=>({id:e.id,nombre:e.nombre,grupo:e.grupo,temas:e.temas,chakras:e.chakras,recogida:S.inv.has(e.id)})),
+window.YEMANYA={version:'planeta-mar-3',musica:()=>({mundo:SEA_WORLDS[MUS.w].name,tonica:+MUS.T.toFixed(2),notas:MUS.n,mundos:MUS.worldNo,activa:MUS.on}),entrar:m=>enter(m==='2d'?'2d':'3d'),tomar:id=>tomar(id),
+  esencias:()=>ESP.map(e=>({id:e.id,nombre:nm(e),grupo:L(e.grupo),temas:L(e.temas),chakras:e.chakras,recogida:S.inv.has(e.id),energia:S.energy[e.id]||0})),anillos:()=>({nivel:RG.level,racha:RG.streak,mejor:RG.best,vida:RG.life}),
   /* fn(THREE) debe devolver un Object3D; aparecerá en el abismo con fundido */
   agregarOrganismoProfundo:fn=>{const o=fn(THREE);o.visible=false;scene.add(o);deep.extra.push({o,fade:0,fadeT:0,alive:false,s:o.scale.x||1});}};
 </script>
