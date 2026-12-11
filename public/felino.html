@@ -22,6 +22,7 @@ canvas{display:block}
 <script src="pulso-vivo.js"></script>
 <script src="oido-vivo.js"></script>
 <script src="ingreso-vivo.js"></script>
+<script src="mando-vivo.js"></script>
 </head>
 <body>
 <div id="n"></div><div id="s"></div>
@@ -30,6 +31,7 @@ import * as THREE from 'three/webgpu';
 import {pass,uniform,uniformArray,time,instancedBufferAttribute,positionLocal,cameraPosition,Fn,Loop,int,float,vec3,sin,cos,fract,mix,clamp,dot,cross,normalize,length,smoothstep,uv,varying,pow,abs,min} from 'three/tsl';
 import {bloom} from 'three/addons/tsl/display/BloomNode.js';
 import {crearHifas} from './hifas.js';
+import {FORMAS_COSMICAS as FC} from './formas-cosmicas.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 
 const movil = matchMedia('(pointer:coarse)').matches;
@@ -300,15 +302,15 @@ const al = () => V().randomDirection();
 const bola = (r,hueco=.4) => () => al().multiplyScalar(r*(hueco+Math.random()*(1-hueco)));
 const corazon = organo('Killer Pendiente',0xff5a48,Math.round(1200*K), () => { const t=Math.random()*6.283, s=Math.sqrt(Math.random());
   return V(16*Math.sin(t)**3*s, (13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*s, (Math.random()-.5)*14*(1-s*s)).multiplyScalar(.019); }, .055);
-const mente = organo('Mundo Interior',0x9d7bff,Math.round(520*K), bola(.27,.75), .045);
-const pulmones = organo('Musicosmos',0x46cfff,Math.round(900*K), (u) => { const p=al().multiplyScalar(.35+Math.random()*.65); return V(p.x*.36+(u<.5?-.2:.2),p.y*.26+.1,p.z*.2+(u<.5?.18:-.18)); }, .05);
-const solar = organo('Sol de Voluntad',0xffcf5a,Math.round(650*K), () => al().multiplyScalar(.3*Math.random()**1.6), .06);
+const mente = organo('Mundo Interior',0x9d7bff,Math.round(620*K), (u) => FC.platonicos(u).multiplyScalar(.3), .036);
+const pulmones = organo('Musicosmos',0x46cfff,Math.round(1000*K), (u) => { const lado=u<.5?-1:1, p=FC.cimatica((u*2)%1).multiplyScalar(.27); return V(p.x*.9+lado*.2,p.y*.85+.1,p.z*.7+lado*-.17); }, .04);
+const solar = organo('Sol de Voluntad',0xffcf5a,Math.round(800*K), (u) => FC.sol(u).multiplyScalar(.33), .045);
 const sagitario = organo('Sagitario A*',0xff8a2a,Math.round(800*K), (u) => { const r=.14+Math.random()*.34, a=r*11+(u<.5?0:Math.PI)+Math.random()*.7; return V(Math.cos(a)*r,Math.sin(a)*r*.85,(Math.random()-.5)*.08); }, .045);
 const arbol = organo('Hermilaño',0x6dff8a,Math.round(620*K), () => { if(Math.random()<.2) return V((Math.random()-.5)*.05,-.45+Math.random()*.4,0);
   const rama=(Math.random()*7|0), a=.35+rama/6*2.45, l=Math.random(); return V(Math.cos(a)*l*.48+(Math.random()-.5)*.09, -.1+Math.sin(a)*l*.46+(Math.random()-.5)*.09, (Math.random()-.5)*.2); }, .045);
 const voz = organo('Planeta Funk',0xff4fd8,Math.round(260*K), (u) => { const a=u*6.283*3; return V((Math.random()-.5)*.05, Math.sin(a)*.17, Math.cos(a)*.17); }, .045);
 const kalpa = organo('Kalpa',0xff7a9a,Math.round(320*K), () => { const a=Math.random()*6.283, b=Math.random()*6.283; return V((.17+.06*Math.cos(b))*Math.cos(a),(.17+.06*Math.cos(b))*Math.sin(a),.06*Math.sin(b)); }, .045);
-const pikitipu = organo('Pikitipu',0xa8ff60,Math.round(300*K), (u) => { const p=V().randomDirection(); return u>.8 ? V(p.x*.05+(u<.9?-.1:.1), .19+p.y*.08, p.z*.05) : p.multiplyScalar(.15); }, .045);
+const pikitipu = organo('Pikitipu',0xa8ff60,Math.round(420*K), () => FC.sierpinski().multiplyScalar(.19), .04);
 const ORG = [corazon,mente,pulmones,solar,sagitario,arbol,voz];
 const toques = [...ORG,kalpa,pikitipu].map((o,i)=>{ const m=new THREE.Mesh(new THREE.SphereGeometry(.48),new THREE.MeshBasicNodeMaterial()); m.visible=false; m.userData.i=i; o.g.add(m); return m; });
 
@@ -395,8 +397,8 @@ function onda(origen){
   sigue(origen);
 }
 /* Un toque: salto suave con planeo. Cada toque más, toma vuelo */
-function saltar(){
-  crecer(.012);
+function saltar(crece=true){
+  if(crece) crecer(.012);
   G.sienta=G.estira=G.lame=0; terminar(); estado.medita=0;
   if(estado.alt<=0 && estado.prepara<0){ estado.prepara=0; estado.nivel=1; }
   else if(estado.alt>0){ estado.nivel++; estado.vy=Math.min(3.4, Math.max(estado.vy,0)+1.9); alaFuego.value=1; golpeAla=1; }
@@ -581,14 +583,25 @@ function paso(dt){
   evo.largo += ((Math.max(0,evo.v-.1)/.9)**1.15*.82 - evo.largo)*Math.min(1,dt*1.5);
   if(evo.gesto>0){ evo.gesto=0; if(estado.alt<=0 && estado.prepara<0) empezar('bosteza',3.2); } animo*=Math.exp(-dt*.12); golpeAla*=Math.exp(-dt*3);
   estado.trote=Math.max(0,estado.trote-dt); estado.medita=Math.max(0,estado.medita-dt);
+  /* teclado y joypad: D corre, A frena, W salta y aletea mientras se sostiene, S planea hacia abajo o se sienta */
+  const mando = (pip||viaje||!window.MandoVivo) ? null : MandoVivo.leer();
+  let corre=false;
+  if(mando){
+    const aire=estado.alt>0||estado.prepara>=0;
+    if(mando.x>.3){ corre=true; estado.trote=Math.max(estado.trote,.5); estado.medita=0; }
+    if(mando.x<-.3) estado.frena=.3;
+    if(mando.salto){ estado.alas=(estado.alas||0)-dt; if(estado.alas<=0){ saltar(!estado.alas0); estado.alas0=true; estado.alas=aire?.42:.9; } } else { estado.alas=0; estado.alas0=false; }
+    if(mando.y<-.3){ if(aire) estado.vy=Math.min(estado.vy,-1.5); else if(!estado.abajo&&gesto.id!=='sienta'){ empezar('sienta',3); } estado.abajo=true; } else estado.abajo=false;
+  }
+  estado.frena=Math.max(0,(estado.frena||0)-dt);
   volar(dt);
   const id = comportarse(dt,t);
   const enAire = estado.alt>0;
-  estado.vel += ((estado.anda && !enAire && estado.prepara<0 && G.sienta<.15 && G.estira<.15 ?1:0)-estado.vel)*Math.min(1,dt*2.4);
-  estado.ritmo += (((estado.trote>0?1.0:.52) + animo*.18) - estado.ritmo)*Math.min(1,dt*1.6);
+  estado.vel += ((estado.anda && !(estado.frena>0) && !enAire && estado.prepara<0 && G.sienta<.15 && G.estira<.15 ?1:0)-estado.vel)*Math.min(1,dt*2.4);
+  estado.ritmo += (((estado.trote>0?1.0:.52) + animo*.18 + (corre?.45:0)) - estado.ritmo)*Math.min(1,dt*1.6);
   const ritmo = estado.ritmo;
   if(estado.vel>.02) estado.fase=(estado.fase+dt*ritmo)%1;
-  const correr = enAire ? .9+estado.nivel*.18 : ritmo*ZANCADA/DUTY*estado.vel;
+  const correr = (enAire ? .9+estado.nivel*.18 : ritmo*ZANCADA/DUTY*estado.vel)*(corre&&enAire?1.7:1);
   avance.value += dt*correr;
   pose(t);
 
