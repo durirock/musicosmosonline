@@ -107,6 +107,7 @@
       '<div style="display:none;background:#0a0e18ee;border:1px solid #ffffff22;border-radius:10px;padding:6px"><select aria-label="entrada de audio" style="max-width:210px;background:#0a0e18;color:#cfe;border:0"></select> <button aria-label="dejar de escuchar" style="background:none;border:0;color:#f88;cursor:pointer">✕</button></div><span style="opacity:0;transition:opacity .6s;pointer-events:none"></span>';
     document.body.appendChild(caja);
     boton = caja.firstChild; panel = caja.children[1]; rotulo = caja.children[2];
+    if (/[?&]pip=1/.test(location.search)) { caja.style.display = 'none'; if (guardado.on) abrirMidi(); return; }   // ventana flotante: solo el piano MIDI, sin micrófono
     ['pointerdown', 'pointerup'].forEach(t => caja.addEventListener(t, e => e.stopPropagation()));
     boton.onclick = () => flujo || (midi && midi.inputs.size) ? abrirPanel() : activar();
     panel.querySelector('select').onchange = e => { guardado.id = e.target.value; guardar(); abrirAudio(); panel.style.display = 'none'; };

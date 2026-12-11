@@ -79,9 +79,14 @@
     const m = e.data || {};
     if (m.abre) { const nuevo = !locales.has(m.abre); locales.set(m.abre, { mundo: m.mundo, ts: m.ts }); revisar(); if (nuevo && oyentes.length) emitir({ tipo: 'accion', accion: 'VISITA', mundo: m.mundo }); }
     else if (m.cierra) { locales.delete(m.cierra); revisar(); }
+    else if (m.act) { if (oyentes.length) accion(m.act, { mundo: m.mundo }); }
     else if (m.quien) anunciar();
   };
   if (MUNDO) {
+    // mientras alguien toca, teclea o toca el piano aquí, el órgano de este universo se nota en el organismo (a lo más una vez por segundo)
+    let ultimo = 0;
+    const actividad = () => { const t = Date.now(); if (t - ultimo < 1200 || !canal) return; ultimo = t; canal.postMessage({ act: 'ACTIVIDAD', mundo: MUNDO }); };
+    ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchmove'].forEach((e) => addEventListener(e, actividad, { passive: true, capture: true }));
     anunciar(); setInterval(anunciar, LATIDO);
     addEventListener('pagehide', despedir); addEventListener('pageshow', (e) => { if (e.persisted) anunciar(); });
   }
@@ -90,7 +95,7 @@
   const vistas = new Map();
   function accion(nombre, extra) {
     const k = nombre + ':' + ((extra && extra.mundo) || ''), t = Date.now();
-    if (t - (vistas.get(k) || 0) < (nombre === 'TASK_COMPLETE' ? 12000 : 3000)) return;   // el mismo hecho llega por varias vías
+    if (t - (vistas.get(k) || 0) < (nombre === 'TASK_COMPLETE' ? 12000 : nombre === 'ACTIVIDAD' ? 1000 : 3000)) return;   // el mismo hecho llega por varias vías
     vistas.set(k, t); emitir(Object.assign({ tipo: 'accion', accion: nombre }, extra));
   }
   const TIPOS = { TASK_COMPLETE: 'TASK_COMPLETE', tarea_completada: 'TASK_COMPLETE', quest_completada: 'TASK_COMPLETE', TIMER_START: 'TIMER_START',
@@ -141,8 +146,23 @@
   let oyendo = false;
   const listo = contexto().catch(() => null).then((c) => { ctx = c; if (c) anunciar(); return c; });
 
+  // si llegaste a este universo desde un organismo, su ventana flotante te acompaña (ingreso-vivo.js guarda de dónde vienes)
+  const CLAVE_PIP = 'pv-organismo';
+  function viajeDesde() {
+    if (!MUNDO || window.top !== window || /[?&]pip=1/.test(location.search)) return null;
+    try {
+      const d = new URLSearchParams(location.search).get('desde');
+      if (d === 'alsinea' || d === 'felino') sessionStorage.setItem(CLAVE_PIP, JSON.stringify({ o: d, volver: BASE + d + '.html', t: Date.now() }));
+      const c = JSON.parse(sessionStorage.getItem(CLAVE_PIP) || 'null');
+      if (c && (c.o === 'alsinea' || c.o === 'felino') && Date.now() - c.t < 3 * 3600e3) return c;
+    } catch (e) { }
+    return null;
+  }
+
   window.PulsoVivo = {
-    UNIVERSOS,
+    UNIVERSOS, MUNDO, BASE, CLAVE_PIP, pip: viajeDesde(),
+    /* un universo avisa que algo ocurrió en él y repercute en el organismo: PulsoVivo.hecho('TASK_COMPLETE') */
+    hecho(nombre) { if (canal && MUNDO) canal.postMessage({ act: nombre, mundo: MUNDO }); },
     escuchar(fn) {
       oyentes.push(fn);
       if (antes) fn({ tipo: 'presencia', mundos: new Set(antes.split(',')) });
@@ -154,4 +174,5 @@
       listo.then((c) => { if (c) escucharNube(); else emitir({ tipo: 'nube', ok: false }); });
     }
   };
+  if (window.PulsoVivo.pip) cargar(BASE + 'pip-organismo.js').catch(() => { });
 })();
