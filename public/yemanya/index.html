@@ -22,12 +22,12 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 #map{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<!-- app instalable (Android, tablet, PC): manifiesto propio + service worker común de los universos -->
 <link rel="manifest" href="../apps/yemanya.webmanifest">
 <meta name="theme-color" content="#063247">
-<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Yemanya">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="../apps/iconos/yemanya-mar-192.png">
 <link rel="icon" type="image/png" href="../apps/iconos/yemanya-mar-192.png">
 <script src="../apps/instalar.js" data-nombre="Yemanya" defer></script>
@@ -482,8 +482,8 @@ function patch(mat,o={}){
     sh.vertexShader=vp+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+vb);
     let fp='uniform float uTime;\nuniform float uCaus;\nvarying vec3 vWP;\n';
     if(swim)fp+=`uniform float uRim,uGlow,uPat,uPatS;uniform vec3 uRimC;varying vec3 vLP;
-float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-vec3 ancestral(){vec2 uv=vec2(vLP.z*uPatS,atan(vLP.y,vLP.x)*1.6);vec2 cell=floor(uv);vec2 c=floor((fract(uv)-.5)*9.)/9.;vec2 a=abs(c);
+float h21(vec2 p){return fract(sin(mod(dot(p,vec2(127.1,311.7)),6283.1853))*43758.5453);}
+vec3 ancestral(){vec2 uv=vec2(vLP.z*uPatS,atan(vLP.y,vLP.x+(abs(vLP.x)<1e-4?1e-4:0.))*1.6);vec2 cell=floor(uv);vec2 c=floor((fract(uv)-.5)*9.)/9.;vec2 a=abs(c);
   float ch=max(max(step(a.x,.17)*step(a.y,.45),step(a.y,.17)*step(a.x,.45)),step(a.x,.29)*step(a.y,.29));
   float inner=max(max(step(a.x,.06)*step(a.y,.34),step(a.y,.06)*step(a.x,.34)),step(a.x,.18)*step(a.y,.18));
   float hole=step(max(a.x,a.y),.06);float h=h21(cell);float alt=mod(cell.x+cell.y,2.);
@@ -498,7 +498,7 @@ vec3 ancestral(){vec2 uv=vec2(vLP.z*uPatS,atan(vLP.y,vLP.x)*1.6);vec2 cell=floor
       float cc=caus(q*.045,uTime*.55)*.65+caus(vec2(q.x*.7-q.y*.7,q.x*.7+q.y*.7)*.065+3.1,uTime*.42)*.45;
       outgoingLight+=diffuseColor.rgb*cc*uCaus*dd*dd*1.8;}`;
     if(self)fb+='outgoingLight+=diffuseColor.rgb*.14;';
-    if(swim)fb+=`{vec3 vd=normalize(vViewPosition);float fr=pow(1.-clamp(abs(dot(normal,vd)),0.,1.),2.5);outgoingLight+=uRimC*fr*uRim+uRimC*uGlow*(.45+.9*fr)+mix(uRimC,ancestral(),.75)*uPat;}`;
+    if(swim)fb+=`{vec3 vd=normalize(vViewPosition);float fr=pow(1.-clamp(abs(dot(normal,vd)),0.,1.),2.5);outgoingLight+=uRimC*fr*uRim+uRimC*uGlow*(.45+.9*fr);if(uPat>.002)outgoingLight+=mix(uRimC,ancestral(),.75)*uPat;outgoingLight=max(outgoingLight,vec3(0.));}`;
     sh.fragmentShader=fp+sh.fragmentShader.replace('#include <opaque_fragment>',fb+'\n#include <opaque_fragment>');
   };
   mat.customProgramCacheKey=()=>'yp'+(caus?1:0)+(swim?1:0)+(sway?1:0)+(self?1:0);
@@ -710,6 +710,17 @@ const bubG=new THREE.BufferGeometry();bubG.setAttribute('position',new THREE.Buf
 const BUBT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,8,32,32,30);g.addColorStop(0,'rgba(255,255,255,0.05)');g.addColorStop(.75,'rgba(255,255,255,.25)');g.addColorStop(.9,'rgba(255,255,255,.95)');g.addColorStop(1,'rgba(255,255,255,0)');
   x.fillStyle=g;x.beginPath();x.arc(32,32,31,0,6.283);x.fill();x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.arc(24,22,5,0,6.283);x.fill();return new THREE.CanvasTexture(c);})();
 const bubs=new THREE.Points(bubG,new THREE.PointsMaterial({color:0xe8fbff,size:.07,map:BUBT,transparent:true,opacity:.8,depthWrite:false,alphaTest:.02}));bubs.frustumCulled=false;scene.add(bubs);
+/* plancton bioluminiscente: se enciende al paso de cualquier cuerpo */
+const SPK={n:700,i:0,acc:0},spP=new Float32Array(SPK.n*3),spL=new Float32Array(SPK.n),spH=new Float32Array(SPK.n);for(let i=0;i<SPK.n;i++){spP[i*3+1]=-9999;spH[i]=Math.random();}
+const spG=new THREE.BufferGeometry();spG.setAttribute('position',new THREE.BufferAttribute(spP,3));spG.setAttribute('aL',new THREE.BufferAttribute(spL,1));spG.setAttribute('aH',new THREE.BufferAttribute(spH,1));
+const spM=new THREE.ShaderMaterial({uniforms:{uK:{value:0},uTime:U.uTime},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:`attribute float aL,aH;uniform float uTime;varying float vA;varying float vH;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;
+    gl_PointSize=(1.+aH*1.6)*28./max(-mv.z,.4);vA=aL*aL*(.6+.4*sin(uTime*9.+aH*40.));vH=aH;}`,
+  fragmentShader:`uniform float uK;varying float vA;varying float vH;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;vec3 c=mix(vec3(.25,1.,.85),vec3(.35,.65,1.),vH);gl_FragColor=vec4(c*2.4,pow(1.-d*2.,1.8)*vA*uK);}`});
+const sparks=new THREE.Points(spG,spM);sparks.frustumCulled=false;scene.add(sparks);
+function spark(x,y,z,r){const k=SPK.i++%SPK.n;spP[k*3]=x+rand(-r,r);spP[k*3+1]=y+rand(-r,r);spP[k*3+2]=z+rand(-r,r);spL[k]=1;}
+function updateSparks(dt,k){spM.uniforms.uK.value=k;for(let i=0;i<SPK.n;i++){if(spL[i]>0){spL[i]-=dt/1.9;spP[i*3+1]+=dt*.05;}else spP[i*3+1]=-9999;}
+  spG.attributes.position.needsUpdate=true;spG.attributes.aL.needsUpdate=true;}
 function emitBubbles(p,n,spread=.1){let c=0;for(let i=0;i<BN&&c<n;i++)if(bubL[i]<=0){bubP[i*3]=p.x+rand(-spread,spread);bubP[i*3+1]=p.y+rand(-spread,spread);bubP[i*3+2]=p.z+rand(-spread,spread);bubL[i]=rand(3,6);c++;}}
 
 /* luces */
@@ -823,7 +834,7 @@ function placePod(pod,ang,dist){const sp=pod.sp;let x,z,fl;for(let t=0;t<10;t++)
   let y=rand(sp.y[1],sp.y[0]);y=clamp(y,fl+3,-2);if(fl+3>-2)y=-2;if(sp.surface)y=-.18;
   pod.members.forEach((m,i)=>{m.pos.set(x,y,z).add(tv.copy(m.off).multiplyScalar(i?1:0));m.vel.set(rand(-1,1),0,rand(-1,1));m.trail.init=false;});
   pod.w.set(x+rand(-20,20),y,z+rand(-20,20));pod.state='in';pod.fadeT=1;}
-function relocate(pod){pod.glow=0;pod.trailT=0;const a=-S.yaw+rand(-1.3,1.3)+(Math.random()<.3?Math.PI:0);placePod(pod,a,rand(70,105));pod.fade=0;
+function relocate(pod,near){pod.glow=0;pod.trailT=0;const a=-S.yaw+rand(-1.1,1.1)+(!near&&Math.random()<.25?Math.PI:0);placePod(pod,a,near?rand(38,55):rand(55,85));pod.fade=0;
   pod.members.forEach(m=>{const sc=rand(pod.sp.size[0],pod.sp.size[1]);m.sc=sc;m.mesh.scale.setScalar(sc);m.trail.pts.material.uniforms.uSize.value=pod.sp.trailS*sc;});}
 const LEAP={delfin:[7,14],ballena:[50,100],lobo:[22,45],manta:[30,60]},LV=new THREE.Vector3();
 function steer(m,tgt,speed,dt,agil){
@@ -839,7 +850,13 @@ function steer(m,tgt,speed,dt,agil){
     const yaw=Math.atan2(tv2.x,tv2.z);let dy=yaw-m.yawPrev;dy=Math.atan2(Math.sin(dy),Math.cos(dy));m.yawPrev=yaw;
     m.rollA=damp(m.rollA,clamp(-dy/Math.max(dt,1e-3)*.35,-.7,.7),3,dt);tq.multiply(tv2.set(0,0,1)&&new THREE.Quaternion().setFromAxisAngle(tv2.set(0,0,1),m.rollA));
     m.q.slerp(tq,1-Math.exp(-dt*3.5));}}
-function updatePods(dt){
+const PELAGIC={azul:['ballena','manta','martillo','delfin'],abismo:['martillo','ballena','manta'],arrecife:['tortuga','lobo','delfin','manta'],orilla:['lobo','tortuga','fragata'],superficie:['fragata','delfin'],aire:['delfin']};
+let lonely=0;
+function encounters(dt){if(S.phase!=='ocean')return;let near=false;for(const pod of pods)if(pod.fade>.4&&pod.members[0].pos.distanceTo(S.pos)<55){near=true;break;}
+  lonely=near?0:lonely+dt;if(lonely<16)return;lonely=0;
+  const want=PELAGIC[lastZone]||PELAGIC.azul,cand=pods.filter(p=>want.includes(p.sp.id)&&p.members[0].pos.distanceTo(S.pos)>70&&p.state!=='in');
+  const pod=cand[Math.floor(Math.random()*cand.length)];if(pod){pod.state='in';relocate(pod,true);}}
+function updatePods(dt){encounters(dt);
   const fwdFlat=tv2.set(-Math.sin(S.yaw),0,-Math.cos(S.yaw));const fx=fwdFlat.x,fz=fwdFlat.z;
   for(const pod of pods){const sp=pod.sp,L=pod.members[0],dP=L.pos.distanceTo(S.pos);
     if(pod.state==='live'&&dP>165)pod.state='out';
@@ -905,20 +922,20 @@ const jellyGeo=(()=>{const parts=[unitG(new THREE.SphereGeometry(.5,24,12,0,Math
   for(let i=0;i<4;i++){const a=i/4*6.283+.4;const g=unitG(new THREE.CylinderGeometry(.05,.015,1.2,5,12,true).translate(0,-.68,0));g.translate(Math.cos(a)*.1,0,Math.sin(a)*.1);parts.push(g);}
   return mergeGeometries(parts);})();
 const deep={jel:[],ch:[],lu:[],extra:[]};const JCOL=['#62f5ff','#ff6bd8','#9d7bff','#7dffb8','#ffa06b'];
-for(let i=0;i<14;i++){const m=new THREE.ShaderMaterial({uniforms:{uTime:U.uTime,uPh:{value:rand(0,6)},uCol:{value:C(JCOL[i%5])},uOp:{value:0}},vertexShader:JV,fragmentShader:JF,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
+for(let i=0;i<(MOB?14:20);i++){const m=new THREE.ShaderMaterial({uniforms:{uTime:U.uTime,uPh:{value:rand(0,6)},uCol:{value:C(JCOL[i%5])},uOp:{value:0}},vertexShader:JV,fragmentShader:JF,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
   const o=new THREE.Mesh(jellyGeo,m);o.visible=false;o.frustumCulled=false;scene.add(o);deep.jel.push({o,m,fade:0,fadeT:0,alive:false,s:rand(.6,2.2),ph:rand(0,6)});}
 for(let i=0;i<2;i++){const n=36,m=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
   const o=new THREE.InstancedMesh(new THREE.SphereGeometry(.11,8,6),m,n);const c=new THREE.Color();for(let k=0;k<n;k++){c.set(k%4?'#5ff3ff':'#ff7be0').multiplyScalar(2.2);o.setColorAt(k,c);}
   o.frustumCulled=false;o.visible=false;scene.add(o);deep.ch.push({o,m,n,fade:0,fadeT:0,alive:false,dir:new THREE.Vector3(1,0,0),ph:rand(0,6)});}
 for(let i=0;i<8;i++){const m=new THREE.SpriteMaterial({map:HALO,color:C('#8dffe0').multiplyScalar(2.4),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
   const o=new THREE.Sprite(m);o.scale.setScalar(.9);o.visible=false;scene.add(o);deep.lu.push({o,m,fade:0,fadeT:0,alive:false,ph:rand(0,6)});}
-function deepSpot(){for(let t=0;t<6;t++){const a=rand(0,6.28),r=rand(14,48),x=S.pos.x+Math.cos(a)*r,z=S.pos.z+Math.sin(a)*r,fl=H(x,z);
-  if(fl<-50){const y=rand(Math.max(fl+5,-140),Math.min(-36,S.pos.y+18));if(y>fl+3)return new THREE.Vector3(x,y,z);}}return null;}
-function updateDeep(dt){const pd=S.pos.y<-30||H(S.pos.x,S.pos.z)<-55;
+function deepSpot(){for(let t=0;t<8;t++){const a=rand(0,6.28),r=rand(9,46),x=S.pos.x+Math.cos(a)*r,z=S.pos.z+Math.sin(a)*r,fl=H(x,z);
+  if(fl<-20){const lo=Math.max(fl+4,S.pos.y-30,-140),hi=Math.min(-4,S.pos.y+14);if(hi>lo){const y=rand(lo,hi);return new THREE.Vector3(x,y,z);}}}return null;}
+function updateDeep(dt){const pd=S.phase==='ocean'&&(H(S.pos.x,S.pos.z)<-22||S.pos.y<-20);
   const all=[...deep.jel,...deep.ch,...deep.lu,...deep.extra];
   for(const o of all){const obj=o.o;
     if(o.alive){if(!pd||obj.position.distanceTo(S.pos)>70)o.fadeT=0;if(o.fadeT===0&&o.fade<.02){o.alive=false;obj.visible=false;}}
-    else if(pd&&Math.random()<dt*1.5){const p=deepSpot();if(p){obj.position.copy(p);o.alive=true;o.fade=0;o.fadeT=1;obj.visible=true;}}
+    else if(pd&&Math.random()<dt*3){const p=deepSpot();if(p){obj.position.copy(p);o.alive=true;o.fade=0;o.fadeT=1;obj.visible=true;}}
     o.fade=damp(o.fade,o.fadeT,.7,dt);}
   for(const j of deep.jel)if(j.alive){j.o.scale.setScalar(j.s);j.m.uniforms.uOp.value=j.fade*.9;j.o.position.y+=(.12+.1*Math.max(0,Math.sin(S.wt*1.7+j.m.uniforms.uPh.value)))*dt;j.o.position.addScaledVector(current(j.o.position.x,j.o.position.y,j.o.position.z,S.wt,tv3),dt*.6);}
   for(const c of deep.ch)if(c.alive){c.m.opacity=c.fade;const h=c.o.position;h.addScaledVector(c.dir,.25*dt);
@@ -1307,7 +1324,7 @@ function updatePrayer(dt){
    Inhibición: desde el nivel 3 aparece una red perdida que hay que evitar.
    Recompensa: cada secuencia limpia el agua y devuelve vida y color al arrecife. */
 const RCOL=['#ff8a78','#5fe3d6','#f2c777','#b892ff','#7fb8ff','#9dffb0','#ff9ad6','#ffd08a'];
-const RG={rings:[],seq:[],exp:[],step:0,phase:'idle',rev:false,errs:0,cool:18,showT:0,showI:-1,level:1,streak:0,best:0,life:.15,anchor:new THREE.Vector3(),wave:null};
+const RG={rings:[],seq:[],exp:[],step:0,phase:'idle',rev:false,errs:0,cool:10,showT:0,showI:-1,level:1,streak:0,best:0,life:.15,anchor:new THREE.Vector3(),wave:null};
 try{Object.assign(RG,JSON.parse(localStorage.getItem('yemanya_anillos')||'{}'));}catch(e){}
 function saveRG(){try{localStorage.setItem('yemanya_anillos',JSON.stringify({level:RG.level,best:RG.best,life:RG.life}));}catch(e){}}
 const ringGeo=new THREE.TorusGeometry(1.7,.085,12,80),diskGeo=new THREE.CircleGeometry(1.62,48);
@@ -1322,7 +1339,7 @@ function makeRing(col,dark){const u={uCol:{value:C(col)},uOp:{value:0},uLit:{val
   g.add(new THREE.Mesh(ringGeo,m),d);g.children.forEach(o=>o.frustumCulled=false);scene.add(g);return{g,u,col,dark:!!dark,prevZ:null,alive:true,lit:0,flash:0,fade:0};}
 function ringTone(i,up){if(!AC||!MUS.ready)return;const w=SEA_WORLDS[MUS.w],r=w.mel[i%w.mel.length];bell(MUS.T*2*r,up?1:.8,AC.currentTime+.01,2.6,(i%3-1)*.4);}
 function spawnRings(){const n=Math.min(8,2+RG.level);const fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);
-  const ax=S.pos.x+fx*24,az=S.pos.z+fz*24,fl=H(ax,az);if(fl>-28)return false;
+  const ax=S.pos.x+fx*24,az=S.pos.z+fz*24,fl=H(ax,az);if(fl>-20)return false;
   const ay=clamp(S.pos.y,fl+6,-3);RG.anchor.set(ax,ay,az);RG.rings=[];
   const pts=[];for(let k=0;k<n+(RG.level>=3?1:0);k++){let p,ok=false;for(let tr=0;tr<30&&!ok;tr++){p=new THREE.Vector3(ax+rand(-10,10),ay+rand(-3,3),az+rand(-10,10));
       const f=H(p.x,p.z);p.y=clamp(p.y,f+3.5,-2.2);ok=pts.every(q=>q.distanceTo(p)>5);}pts.push(p);}
@@ -1338,7 +1355,7 @@ function updateRings(dt){
     if(!r.alive&&r.fade<.02){scene.remove(r.g);r.g.children.forEach(o=>o.material.dispose());RG.rings.splice(i,1);}}
   if(RG.wave){RG.wave.t+=dt;const k=RG.wave.t/4;RG.wave.s.scale.setScalar(4+k*90);RG.wave.s.material.opacity=.6*(1-k);if(k>=1){scene.remove(RG.wave.s);RG.wave.s.material.dispose();RG.wave=null;}}
   if(S.phase!=='ocean')return;
-  if(RG.phase==='idle'){RG.cool-=dt;if(RG.cool<=0&&!S.target&&!S.fly&&H(S.pos.x,S.pos.z)<-30&&S.pos.y<-6){if(!spawnRings())RG.cool=6;}return;}
+  if(RG.phase==='idle'){RG.cool-=dt;if(RG.cool<=0&&!S.target&&!S.fly&&H(S.pos.x,S.pos.z)<-24&&S.pos.y<-4){if(!spawnRings())RG.cool=6;}return;}
   if(S.pos.distanceTo(RG.anchor)>95){clearRings();RG.phase='idle';RG.cool=20;return;}
   if(RG.phase==='show'){RG.showT-=dt;if(RG.showT<=0){RG.showI++;
       if(RG.showI<RG.seq.length){const r=RG.seq[RG.showI];r.lit=1.4;ringTone(RG.showI,false);RG.showT=.9;}
@@ -1352,7 +1369,7 @@ function ringPass(r){if(r.dark){r.flash=1.5;RG.streak=0;toast(ttx('ringsDark'),3
     if(RG.step>=RG.exp.length)ringsComplete();}
   else{r.flash=.8;RG.errs++;if(AC)bell(MUS.T*.75,.7,AC.currentTime,1.6,0);toast(ttx('ringsWrong'),3000);
     if(RG.errs>=2){RG.seq.forEach(x=>{x.alive=true;x.prevZ=null;});RG.phase='show';RG.showI=-1;RG.showT=1.8;RG.step=0;RG.errs=0;}}}
-function ringsComplete(){RG.phase='idle';RG.cool=rand(30,55);RG.streak++;RG.best=Math.max(RG.best,RG.streak);RG.life=Math.min(1,RG.life+.03+RG.level*.01);
+function ringsComplete(){RG.phase='idle';RG.cool=rand(20,40);RG.streak++;RG.best=Math.max(RG.best,RG.streak);RG.life=Math.min(1,RG.life+.03+RG.level*.01);
   if(RG.streak%2===0&&RG.level<9)RG.level++;clearRings();saveRG();
   const s=sealSprite('#f2c777',4);s.position.copy(S.pos);s.material.opacity=.6;RG.wave={s,t:0};
   for(const c of cells.values())if(c&&c.mesh.position.distanceTo(S.pos)<60)c.bloom=1;
@@ -1390,10 +1407,10 @@ function makeAureum(){const sp=AUR[Math.floor(Math.random()*AUR.length)],cx=2+Ma
   const m=new THREE.PointsMaterial({size:.09,map:HALO,vertexColors:true,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
   const o=new THREE.Points(g,m);o.visible=false;o.frustumCulled=false;o.rotation.set(rand(0,6),rand(0,6),rand(0,6));scene.add(o);
   orgs.push({kind:'aur',o,m,fade:0,fadeT:0,alive:false,s:rand(1.5,5),ph:rand(0,6),rs:new THREE.Vector3(rand(-.2,.2),rand(-.3,.3),rand(-.2,.2)),tNote:rand(3,8)});}
-for(let i=0;i<(MOB?6:9);i++)makeCteno();for(let i=0;i<(MOB?3:5);i++)makeAureum();
+for(let i=0;i<(MOB?9:14);i++)makeCteno();for(let i=0;i<(MOB?4:7);i++)makeAureum();
 function updateOrgs(dt,pd){for(const g of orgs){const o=g.o;
     if(g.alive){if(!pd||o.position.distanceTo(S.pos)>75)g.fadeT=0;if(g.fadeT===0&&g.fade<.02){g.alive=false;o.visible=false;}}
-    else if(pd&&Math.random()<dt*.8){const p=deepSpot();if(p){o.position.copy(p);g.alive=true;g.fade=0;g.fadeT=1;o.visible=true;}}
+    else if(pd&&Math.random()<dt*2){const p=deepSpot();if(p){o.position.copy(p);g.alive=true;g.fade=0;g.fadeT=1;o.visible=true;}}
     g.fade=damp(g.fade,g.fadeT,.6,dt);if(!g.alive)continue;const d=o.position.distanceTo(S.pos);
     o.position.addScaledVector(current(o.position.x,o.position.y,o.position.z,S.wt,tv3),dt*.5);
     if(g.kind==='cteno'){o.scale.setScalar(g.s);o.rotation.y+=dt*.15;o.position.y+=Math.sin(S.wt*.5+g.ph)*.12*dt;g.m.opacity=g.fade*.95;
@@ -1502,6 +1519,11 @@ function updateOcean(dt){const wdt=dt*S.ts;S.wt+=wdt;U.uTime.value=S.wt;pollPad(
   snowMat.uniforms.uCam.value.copy(camera.position);snowMat.uniforms.uDeep.value=deepK;
   for(let i=0;i<BN;i++){if(bubL[i]>0){bubL[i]-=dt;bubP[i*3+1]+=dt*(1.1+(i%5)*.12);bubP[i*3]+=Math.sin(S.T*3+i)*dt*.12;if(bubP[i*3+1]>-.05)bubL[i]=0;}else bubP[i*3+1]=-9999;}
   bubG.attributes.position.needsUpdate=true;
+  {const openW=fl<-18,k=above?0:clamp(.18+deepK*1.4+(openW?.25:0),0,1.2);
+    if(k>.05){SPK.acc+=dt*S.speed*(6+26*deepK+(openW?8:0));while(SPK.acc>1){SPK.acc--;spark(S.pos.x-fwd.x*1.2,S.pos.y-fwd.y*1.2,S.pos.z-fwd.z*1.2,1.4);}
+      for(const pod of pods){if(pod.fade<.5)continue;for(const m of pod.members){if(m.pos.distanceTo(S.pos)>45||m.pos.y>-3)continue;const v=m.vel.length();if(Math.random()<dt*v*(1.2+4*deepK)*Math.max(1,m.sc*(m.pod.sp.id==='ballena'?3:1)))spark(m.pos.x,m.pos.y,m.pos.z,.8*m.sc*(m.pod.sp.id==='ballena'?3:1));}}
+      for(const sc of schools)if(sc.fade>.5&&sc.lead.distanceTo(S.pos)<30&&Math.random()<dt*6*deepK)spark(sc.lead.x,sc.lead.y,sc.lead.z,2.5);}
+    updateSparks(dt,k);}
   // zonas
   const zone=S.fly||S.pos.y>.05?'aire':S.pos.y>-.6?'superficie':fl<-55?'abismo':fl>-6?'orilla':fl>-17?'arrecife':'azul';
   if(zone!==lastZone){if(zone==='orilla'&&!S.seen.orilla){S.seen.orilla=1;toast(ttx('shore'),6000);}
@@ -1605,7 +1627,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;S.T+=dt;fade
 requestAnimationFrame(frame);
 
 /* ====== Puerta para el universo Chamalnquimyst ====== */
-window.YEMANYA={version:'planeta-mar-3',musica:()=>({mundo:SEA_WORLDS[MUS.w].name,tonica:+MUS.T.toFixed(2),notas:MUS.n,mundos:MUS.worldNo,activa:MUS.on}),entrar:m=>enter(m==='2d'?'2d':'3d'),tomar:id=>tomar(id),
+window.YEMANYA={version:'planeta-mar-4',fondo:(x,z)=>H(x,z),viajar:(x,y,z)=>{S.pos.set(x,y,z);S.vel.set(0,0,0);rebuildTerrain(x,z);updateCells(0,true);},estado:()=>({x:S.pos.x,y:S.pos.y,z:S.pos.z,zona:lastZone,vivos:[...deep.jel,...orgs].filter(o=>o.alive).length,anillos:RG.phase,cercanos:pods.filter(p=>p.fade>.4&&p.members[0].pos.distanceTo(S.pos)<60).map(p=>p.sp.id)}),musica:()=>({mundo:SEA_WORLDS[MUS.w].name,tonica:+MUS.T.toFixed(2),notas:MUS.n,mundos:MUS.worldNo,activa:MUS.on}),entrar:m=>enter(m==='2d'?'2d':'3d'),tomar:id=>tomar(id),
   esencias:()=>ESP.map(e=>({id:e.id,nombre:nm(e),grupo:L(e.grupo),temas:L(e.temas),chakras:e.chakras,recogida:S.inv.has(e.id),energia:S.energy[e.id]||0})),anillos:()=>({nivel:RG.level,racha:RG.streak,mejor:RG.best,vida:RG.life}),
   /* fn(THREE) debe devolver un Object3D; aparecerá en el abismo con fundido */
   agregarOrganismoProfundo:fn=>{const o=fn(THREE);o.visible=false;scene.add(o);deep.extra.push({o,fade:0,fadeT:0,alive:false,s:o.scale.x||1});}};
