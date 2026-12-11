@@ -2,13 +2,16 @@
    Solo viajan: dónde está, a qué ritmo respira, qué tan viva está por dentro, qué órganos tiene abiertos
    y un gesto (tocar un órgano). Sin nombres, sin texto, sin ubicación.
    Canales: otras pestañas del mismo navegador (BroadcastChannel) y, cuando haya servidor, un relay WebSocket.
-   Para encender el servidor: abrir con ?relay=wss://tu-servidor  (se recuerda), o poner RELAY_ENCUENTRO abajo.
+   Si la página la sirve el propio server.js (por ejemplo http://192.168.1.20:8080/alsinea.html en una red local), se conecta solo a ese servidor.
+   Para encender otro servidor: abrir con ?relay=wss://tu-servidor  (se recuerda), o poner RELAY_ENCUENTRO abajo.
    ?relay=off lo apaga. El servidor es server.js (rama ALSINEA); si no responde, Alsinea sigue sola en silencio. */
 (function(){
   const RELAY_ENCUENTRO = '';                       // pendiente: cuando exista el servidor, ej. 'wss://musicosmosonline.com'
   const q = new URLSearchParams(location.search).get('relay');
   try{ if(q==='off') localStorage.removeItem('encuentro-relay'); else if(q) localStorage.setItem('encuentro-relay',q); }catch(e){}
   let url = RELAY_ENCUENTRO; try{ url = (q&&q!=='off') ? q : (q==='off' ? '' : (localStorage.getItem('encuentro-relay')||RELAY_ENCUENTRO)); }catch(e){}
+  /* sin servidor configurado: si la página la sirve un servidor propio (el PC de la casa, por Wi-Fi), se habla con ese mismo servidor */
+  if(!url && q!=='off' && /^https?:$/.test(location.protocol) && !/github\.io$/.test(location.hostname)) url=(location.protocol==='https:'?'wss://':'ws://')+location.host;
   if(!/^wss?:\/\//.test(url||'')) url = '';
 
   let id; try{ id=sessionStorage.getItem('encuentro-id'); if(!id){ id=Math.random().toString(36).slice(2,10); sessionStorage.setItem('encuentro-id',id); } }catch(e){ id=Math.random().toString(36).slice(2,10); }

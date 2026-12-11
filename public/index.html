@@ -6627,7 +6627,9 @@
             console.log(`Intentando conectar a ws://localhost:8080 como ${username}`);
 
             // Conectamos al servidor local que creamos
-            socket = new WebSocket('wss://musicosmosonline.com');
+            // En casa, por Wi-Fi: si la página la sirve el propio server.js (http://IP-del-PC:8080), se usa ese servidor; si no, el de siempre.
+            const _servidorPropio = /^https?:$/.test(location.protocol) && !/github\.io$/.test(location.hostname);
+            socket = new WebSocket(_servidorPropio ? (location.protocol==='https:'?'wss://':'ws://')+location.host : 'wss://musicosmosonline.com');
 
             // ---- Definimos los "oyentes" del socket ----
 
