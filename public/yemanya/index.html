@@ -847,7 +847,8 @@ function updatePods(dt){
     if(pod.state==='in'&&pod.fade>.97)pod.state='live';
     pod.fade=damp(pod.fade,pod.fadeT,.8,dt);pod.orbitT=Math.max(0,pod.orbitT-dt);pod.trailT=Math.max(0,pod.trailT-dt);
     const praying=S.target&&S.target.pod===pod&&(S.praying||S.ringHold&&S.prayP>=1);
-    const kin=S.form===sp.id&&dP<80;
+    if(S.form!==sp.id)pod.joined=false;else if(dP<32)pod.joined=true;
+    const kin=S.form===sp.id&&pod.joined&&dP<110;
     let tgt,spd=sp.cruise;
     if(praying||pod.orbitT>0){pod.ang+=dt*sp.cruise/sp.orbit*.8;tgt=tv.set(S.pos.x+Math.cos(pod.ang)*sp.orbit,S.pos.y+.5,S.pos.z+Math.sin(pod.ang)*sp.orbit).clone();spd*=.8;}
     else if(kin){spd=Math.max(S.speed*1.15,sp.cruise);
@@ -948,9 +949,9 @@ const VOZ={
   ballena(v){const t=AC.currentTime;for(let k=0;k<2;k++){const o=AC.createOscillator();o.type=k?'triangle':'sine';const f1=rand(150,420)*(k?2:1),f2=f1*rand(.5,1.7),du=rand(1.4,2.8);
     o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+du);const vb=AC.createOscillator();vb.frequency.value=rand(3,6);const vg=AC.createGain();vg.gain.value=f1*.015;vb.connect(vg);vg.connect(o.frequency);
     const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1100;const g=AC.createGain();env(g,t,.5,v*(k?.05:.16),du+.6);o.connect(lp);lp.connect(g);out(g);o.start(t);vb.start(t);o.stop(t+du+1.3);vb.stop(t+du+1.3);}},
-  delfin(v){const t=AC.currentTime;for(let k=0;k<2;k++){const tk=t+k*.4,o=AC.createOscillator(),lp=AC.createBiquadFilter(),g=AC.createGain(),f=rand(700,1050);
-    o.frequency.setValueAtTime(f,tk);o.frequency.exponentialRampToValueAtTime(f*rand(1.25,1.5),tk+.28);o.frequency.exponentialRampToValueAtTime(f*rand(.95,1.08),tk+.55);lp.type='lowpass';lp.frequency.value=1800;
-    env(g,tk,.08,v*.018,.55);o.connect(lp);lp.connect(g);out(g);o.start(tk);o.stop(tk+.75);}},
+  delfin(v){const t=AC.currentTime;for(let k=0;k<2;k++){const tk=t+k*.4,o=AC.createOscillator(),lp=AC.createBiquadFilter(),g=AC.createGain(),f=rand(1500,2300);
+    o.frequency.setValueAtTime(f,tk);o.frequency.exponentialRampToValueAtTime(f*rand(1.25,1.5),tk+.28);o.frequency.exponentialRampToValueAtTime(f*rand(.95,1.08),tk+.55);lp.type='lowpass';lp.frequency.value=4200;
+    env(g,tk,.06,v*.014,.55);o.connect(lp);lp.connect(g);out(g);o.start(tk);o.stop(tk+.75);}},
   lobo(v){const t=AC.currentTime,n=2+(Math.random()*2|0);for(let k=0;k<n;k++){const tk=t+k*.32,o=AC.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(rand(190,250),tk);o.frequency.exponentialRampToValueAtTime(rand(120,160),tk+.2);
     const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=800;const g=AC.createGain();env(g,tk,.02,v*.05,.22);o.connect(lp);lp.connect(g);out(g);o.start(tk);o.stop(tk+.3);}},
   tortuga(v){const t=AC.currentTime;[72,108].forEach((f,i)=>{const o=AC.createOscillator();o.frequency.value=f;const g=AC.createGain();env(g,t,1.6,v*(.07-i*.03),3);o.connect(g);out(g);o.start(t);o.stop(t+5);});},
@@ -1017,9 +1018,9 @@ function voicePad(f,g,att,when){const t=Math.max(when||0,AC.currentTime),out=AC.
   const os=[['sawtooth',1,-7,.2],['sawtooth',1,7,.2],['triangle',.5,0,.55]].map(([ty,m,dt,v])=>{const o=AC.createOscillator();o.type=ty;o.frequency.value=f*m;o.detune.value=dt;const og=AC.createGain();og.gain.value=v;o.connect(og);og.connect(lp);o.start(t);return o;});
   lfo.start(t);lp.connect(out);panned(out,(Math.random()-.5)*.7).connect(mbus);return relV(out,[...os,lfo]);}
 function bell(f,v,t,dur,pan){const c=AC.createOscillator(),m=AC.createOscillator(),mg=AC.createGain();c.frequency.value=f;m.frequency.value=f;
-  mg.gain.setValueAtTime(f*1.4*v,t);mg.gain.exponentialRampToValueAtTime(f*.04+1,t+dur*.5);m.connect(mg);mg.connect(c.frequency);
-  const h=AC.createOscillator(),hg=AC.createGain();h.frequency.value=f*4.002;hg.gain.setValueAtTime(.0001,t);hg.gain.exponentialRampToValueAtTime(.06*v,t+.006);hg.gain.exponentialRampToValueAtTime(.0001,t+.45);h.connect(hg);
-  const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.15*v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);c.connect(g);hg.connect(g);
+  mg.gain.setValueAtTime(Math.min(f*1.1,420)*v,t);mg.gain.exponentialRampToValueAtTime(f*.03+1,t+dur*.5);m.connect(mg);mg.connect(c.frequency);
+  const h=AC.createOscillator(),hg=AC.createGain();h.frequency.value=f*3.001;hg.gain.setValueAtTime(.0001,t);hg.gain.exponentialRampToValueAtTime(f<480?.03*v:.0002,t+.02);hg.gain.exponentialRampToValueAtTime(.0001,t+.6);h.connect(hg);
+  const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.14*v*Math.min(1,500/f),t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);c.connect(g);hg.connect(g);
   const o=panned(g,pan);o.connect(mbus);o.connect(mdelay);[c,m,h].forEach(x=>{x.start(t);x.stop(t+dur+.1);});}
 function subSwell(f,t,dur){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+1.6);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(mbus);o.start(t);o.stop(t+dur+.1);}
 function shaker(t,v){const s=noiseSrc(),hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=6500;const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.03*v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.09);
@@ -1193,13 +1194,13 @@ let morphing=false,callCD=0;
 function bringKin(id){const pod=pods.find(p=>p.sp.id===id);if(!pod)return;if(pod.members[0].pos.distanceTo(S.pos)>45){placePod(pod,-S.yaw+rand(-.7,.7),rand(14,20));pod.fade=0;pod.fadeT=1;pod.state='in';}}
 function callKin(){if(callCD>0||S.form==='buzo'||S.phase!=='ocean')return;callCD=4;const sp=ESPI[S.form];if(AC&&!S.muted)VOZ[sp.id](1);
   const s=sealSprite(sp.hue,sp.id==='ballena'?9:4);s.position.copy(S.pos).addScaledVector(fwd,3);seals.push({s,life:2.6,max:2.6});
-  for(const pod of pods){if(pod.sp.id!==sp.id)continue;const d=pod.members[0].pos.distanceTo(S.pos);if(d>120)continue;pod.orbitT=8;
+  for(const pod of pods){if(pod.sp.id!==sp.id)continue;const d=pod.members[0].pos.distanceTo(S.pos);if(d>120)continue;pod.orbitT=8;pod.joined=true;
     setTimeout(()=>{if(AC&&!S.muted)VOZ[sp.id](clamp(1-d/120,.25,.9));},1100+Math.random()*900);
     pod.members.forEach((m,i)=>{if(sp.id==='delfin'||sp.id==='ballena')m.leapIn=1.2+i*.5;else if(sp.id==='lobo'||sp.id==='manta')m.spin=1.6;});}}
 function tomar(id){if(S.phase!=='ocean'||morphing||!S.inv.has(id))return;
   if((S.energy[id]||0)<.02){toast(ttx('empty',nm(ESPI[id])),5200);return;}if(S.form===id)return;initAudio();const sp=ESPI[id];morphing=true;
   if(S.ready===id){S.ready=null;S.ringHold=false;S.prayP=0;}
-  sfxMorph(sp.hz);fadeTo(sp.hue,.7,1.2,()=>{setForm(id);bringKin(id);S.vel.multiplyScalar(.3);if(sp.surface){S.pos.y=-.15;}fadeTo(null,0,1.8,()=>morphing=false);});
+  sfxMorph(sp.hz);fadeTo(sp.hue,.7,1.2,()=>{setForm(id);pods.forEach(p=>p.joined=false);S.vel.multiplyScalar(.3);if(sp.surface){S.pos.y=-.15;}fadeTo(null,0,1.8,()=>morphing=false);});
   whisper(L(sp.versos),6200,700);}
 function volver(auto){if(S.form==='buzo'||morphing)return;morphing=true;sfxMorph(110);
   fadeTo('#bff3ff',.55,1,()=>{setForm('buzo');fadeTo(null,0,1.6,()=>morphing=false);});
@@ -1319,7 +1320,7 @@ function makeRing(col,dark){const u={uCol:{value:C(col)},uOp:{value:0},uLit:{val
   const g=new THREE.Group(),m=new THREE.ShaderMaterial({uniforms:u,vertexShader:RV,fragmentShader:RF,transparent:true,depthWrite:false,blending:dark?THREE.NormalBlending:THREE.AdditiveBlending,side:THREE.DoubleSide});
   const d=new THREE.Mesh(diskGeo,new THREE.ShaderMaterial({uniforms:u,vertexShader:RV,fragmentShader:DF,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
   g.add(new THREE.Mesh(ringGeo,m),d);g.children.forEach(o=>o.frustumCulled=false);scene.add(g);return{g,u,col,dark:!!dark,prevZ:null,alive:true,lit:0,flash:0,fade:0};}
-function ringTone(i,up){if(!AC||!MUS.ready)return;const w=SEA_WORLDS[MUS.w],r=w.mel[i%w.mel.length];bell(MUS.T*2*r*(up?2:1),.9,AC.currentTime+.01,2.6,(i%3-1)*.4);}
+function ringTone(i,up){if(!AC||!MUS.ready)return;const w=SEA_WORLDS[MUS.w],r=w.mel[i%w.mel.length];bell(MUS.T*2*r,up?1:.8,AC.currentTime+.01,2.6,(i%3-1)*.4);}
 function spawnRings(){const n=Math.min(8,2+RG.level);const fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);
   const ax=S.pos.x+fx*24,az=S.pos.z+fz*24,fl=H(ax,az);if(fl>-28)return false;
   const ay=clamp(S.pos.y,fl+6,-3);RG.anchor.set(ax,ay,az);RG.rings=[];
@@ -1399,7 +1400,7 @@ function updateOrgs(dt,pd){for(const g of orgs){const o=g.o;
       if(d<45&&(g.fr=(g.fr+1)%2)===0){const c=g.col;for(let r=0;r<g.CR;r++)for(let p=0;p<g.PR;p++){const i=g.BC+r*g.PR+p,w=S.wt*.9-p/g.PR*4+r*(1/PHI)*2,b=(.5+Math.sin(w*6.283)*.5)*(d<20?1:.6);
         hsl2(g.spectral?((w*.3+r*.1)%1+1)%1:(g.pal.h+((w*.15)%1)*.22+1)%1,g.pal.s,b*.3,c,i*3);}o.geometry.attributes.color.needsUpdate=true;}}
     else{const br=1+.08*Math.sin(S.wt*.6+g.ph);o.scale.setScalar(g.s*br);o.rotation.x+=g.rs.x*dt;o.rotation.y+=g.rs.y*dt;o.rotation.z+=g.rs.z*dt;g.m.opacity=g.fade*.85;}
-    if(AC&&MUS.ready&&!S.muted&&d<16){g.tNote-=dt;if(g.tNote<=0){g.tNote=rand(3,7);const w=SEA_WORLDS[MUS.w];bell(MUS.T*2*w.mel[Math.floor(Math.random()*w.mel.length)]*(g.kind==='aur'?.5:2),.45*(1-d/16),AC.currentTime+.02,3.5,rand(-.6,.6));}}}}
+    if(AC&&MUS.ready&&!S.muted&&d<16){g.tNote-=dt;if(g.tNote<=0){g.tNote=rand(3,7);const w=SEA_WORLDS[MUS.w];bell(MUS.T*w.mel[Math.floor(Math.random()*w.mel.length)]*(g.kind==='aur'?1:2),.3*(1-d/16),AC.currentTime+.02,3.5,rand(-.6,.6));}}}}
 
 /* ====== Cielo sobre el mar ====== */
 const skyMat=new THREE.ShaderMaterial({uniforms:{uSun:{value:new THREE.Vector3(.35,.5,-.79).normalize()}},side:THREE.BackSide,depthWrite:false,fog:false,
