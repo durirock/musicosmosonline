@@ -62,6 +62,7 @@ body.m2 #radar{display:none}
 .row button{grid-row:1/3;grid-column:3;border:1px solid var(--c);background:none;border-radius:999px;padding:4px 10px;font-size:11px;letter-spacing:.06em}
 .row button:disabled{opacity:.4;cursor:default}
 #phys{font-size:11px;letter-spacing:.06em;color:var(--silver);margin-top:3px;font-variant-numeric:tabular-nums}
+#mus{font-family:var(--serif);font-style:italic;font-size:14px;color:var(--gold);margin-top:3px;opacity:.85}
 #phys span{display:inline-block;transition:transform .4s}
 #etho{position:fixed;right:16px;top:118px;width:min(310px,62vw);padding:14px 16px;border-radius:16px;border:1px solid var(--hue);background:rgba(3,18,28,.58);backdrop-filter:blur(8px);opacity:0;transition:opacity 1.4s;pointer-events:none;z-index:3;box-shadow:0 0 30px -10px var(--hue)}
 #etho.show{opacity:1}
@@ -79,13 +80,14 @@ body.m2 #radar{display:none}
 <div id="tint"></div>
 <div id="veil"></div>
 <div id="hud">
-  <div><div class="mark">YEMANYA<small>PLANETA MAR</small></div><div id="depth"><b>0 m</b> · superficie</div><div id="phys"></div>
+  <div><div class="mark">YEMANYA<small>PLANETA MAR</small></div><div id="depth"><b>0 m</b> · superficie</div><div id="phys"></div><div id="mus"></div>
     <canvas id="radar" width="300" height="300" aria-label="Radar"></canvas>
     <div id="bag"><button class="chip" id="bagB" aria-expanded="false">Esencias recogidas ▾</button><div id="bagL"></div></div></div>
   <div class="bar">
     <div class="seg" role="group" aria-label="Modo de vista"><button id="m3" aria-pressed="true">3D</button><button id="m2" aria-pressed="false">2D</button></div>
     <button class="chip" id="bV">3ª persona</button>
     <button class="chip" id="bE">Esencias</button>
+    <button class="chip" id="bM">Música</button>
     <button class="chip" id="bS">Sonido</button>
   </div>
   <div id="form" role="status"><span>Eres <b id="formN">—</b> · <span id="formT">2:30</span></span><button id="bBack">volver</button></div>
@@ -190,7 +192,7 @@ body.m2 #radar{display:none}
   #form{position:absolute;right:12px;top:182px;font-size:12px;padding:4px 4px 4px 10px;flex-wrap:wrap;max-width:50vw;z-index:2}
   #form b{font-size:16px}
   #radar{width:100px;height:100px;margin-top:6px}
-  #bag{width:min(190px,42vw);margin-top:6px}#bagB{font-size:11px}
+  #bag{width:min(190px,42vw);margin-top:6px}#mus{font-size:12px}#bagB{font-size:11px}
   #etho{top:262px;bottom:auto;right:12px;width:min(250px,50vw);padding:10px 12px;max-height:38vh;overflow:hidden}#etho h4{font-size:17px}#etho ul{font-size:12px;gap:6px}
   #dock{padding:10px 12px}#orb{width:62px;height:62px}.orbbox{font-size:8px;letter-spacing:.2em}
   #pray{width:78px;height:78px}#pray span{width:66px;height:66px;font-size:16px}#swim{width:66px;height:66px;font-size:12px}
@@ -738,11 +740,10 @@ function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitA
   const bb=AC.createBuffer(1,AC.sampleRate*4,AC.sampleRate),bd=bb.getChannelData(0);let b=0;for(let i=0;i<bd.length;i++){b=(b+.02*(Math.random()*2-1))/1.02;bd[i]=b*3.4;}
   const bs=AC.createBufferSource();bs.buffer=bb;bs.loop=true;amb.lp=AC.createBiquadFilter();amb.lp.type='lowpass';amb.lp.frequency.value=600;amb.bed=AC.createGain();amb.bed.gain.value=.5;bs.connect(amb.lp);amb.lp.connect(amb.bed);amb.bed.connect(master);bs.start();
   const rs=AC.createBufferSource();rs.buffer=nz;rs.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=700;bp.Q.value=.7;amb.rush=AC.createGain();amb.rush.gain.value=0;rs.connect(bp);bp.connect(amb.rush);amb.rush.connect(master);rs.start();
-  amb.pad=AC.createGain();amb.pad.gain.value=0;amb.pad.gain.linearRampToValueAtTime(.13,AC.currentTime+6);const plp=AC.createBiquadFilter();plp.type='lowpass';plp.frequency.value=900;amb.pad.connect(plp);out(plp);
-  [55,82.41,110,164.81,220].forEach((f,i)=>{const o=AC.createOscillator();o.type=i%2?'triangle':'sine';o.frequency.value=f*(1+(Math.random()-.5)*.004);const g=AC.createGain();g.gain.value=.3/(i+1);
-    const l=AC.createOscillator();l.frequency.value=.03+i*.021;const lg=AC.createGain();lg.gain.value=.22/(i+1);l.connect(lg);lg.connect(g.gain);o.connect(g);g.connect(amb.pad);o.start();l.start();});
+  {const sw=AC.createOscillator();sw.frequency.value=1/9.5;const swg=AC.createGain();swg.gain.value=.26;sw.connect(swg);swg.connect(amb.bed.gain);sw.start();} // oleaje que respira
   const dd=AC.createOscillator();dd.frequency.value=41.2;amb.deep=AC.createGain();amb.deep.gain.value=0;dd.connect(amb.deep);out(amb.deep);dd.start();
-  ESP.forEach(sp=>{const g=AC.createGain();g.gain.value=0;out(g);[[1,.5],[1.004,.35],[2,.2],[3,.11],[5,.05]].forEach(([m,v])=>{const o=AC.createOscillator();o.frequency.value=sp.hz*m;const og=AC.createGain();og.gain.value=v;o.connect(og);og.connect(g);o.start();});sp.drone=g;});}
+  ESP.forEach(sp=>{const g=AC.createGain();g.gain.value=0;out(g);[[1,.5],[1.004,.35],[2,.2],[3,.11],[5,.05]].forEach(([m,v])=>{const o=AC.createOscillator();o.frequency.value=sp.hz*m;const og=AC.createGain();og.gain.value=v;o.connect(og);og.connect(g);o.start();});sp.drone=g;});
+  musInit();}
 function noiseSrc(){const s=AC.createBufferSource();s.buffer=nz;return s;}
 const VOZ={
   ballena(v){const t=AC.currentTime;for(let k=0;k<2;k++){const o=AC.createOscillator();o.type=k?'triangle':'sine';const f1=rand(150,420)*(k?2:1),f2=f1*rand(.5,1.7),du=rand(1.4,2.8);
@@ -763,6 +764,80 @@ function sfxBubbles(){if(!AC||S.muted)return;const t=AC.currentTime;for(let k=0;
 function chime(hz){if(!AC)return;[4,5,6,8].forEach((m,i)=>{const o=AC.createOscillator();o.frequency.value=hz*m;const g=AC.createGain();const t0=AC.currentTime+i*.18;env(g,t0,.05,.09,2.6);o.connect(g);out(g);o.start(t0);o.stop(t0+2.8);});}
 function sfxMorph(hz){if(!AC)return;const t=AC.currentTime,s=noiseSrc();s.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(200,t);bp.frequency.exponentialRampToValueAtTime(2400,t+1.4);const g=AC.createGain();env(g,t,1,.12,1.6);s.connect(bp);bp.connect(g);out(g);s.start(t);s.stop(t+2.8);
   [1,1.5,2,3].forEach((m,i)=>{const o=AC.createOscillator();o.frequency.value=hz*m*2;const og=AC.createGain();env(og,t+.6,1.2,.05/(i+1),3);o.connect(og);out(og);o.start(t);o.stop(t+5);});}
+/* ====== Música del mar ======
+   Mismo motor que Sinfonía Gravitacional: solo razones enteras de la serie armónica (afinación natural),
+   ritmo y pasos según la palabra de Fibonacci (largo = φ·corto), frases de 8 o 13 notas, mundos de 34 o 55,
+   modulación por nota pivote y un secuenciador con anticipación en un Web Worker.
+   Aquí el oído es marino: pedales que respiran como el oleaje, campanas de agua con eco áureo,
+   un sub que ondula y mundos que dependen de la zona, la profundidad y del animal que se habita. */
+const PHI=1.6180339887498949,fract=x=>x-Math.floor(x),fibWord=n=>Math.floor((n+2)/PHI)-Math.floor((n+1)/PHI);
+const SEA_WORLDS=[
+  {name:'Marea · natural',zone:'azul orilla',drone:[1/2,3/4],chord:[1,5/4,3/2],mel:[1,9/8,5/4,3/2,5/3,2,9/4,5/2,3],tempo:1},
+  {name:'Arrecife luminoso',zone:'arrecife orilla',drone:[1/2,3/4],chord:[1,3/2,2],mel:[1,9/8,4/3,3/2,5/3,2,9/4,8/3,3,10/3],tempo:.9},
+  {name:'Quintas puras',zone:'orilla arrecife',drone:[1/2,3/4],chord:[1,3/2,2],mel:[1,9/8,4/3,3/2,2,9/4,8/3,3],tempo:.95},
+  {name:'Azul abierto · séptimo armónico',zone:'azul',drone:[1/2,3/4],chord:[1,5/4,3/2,7/4],mel:[1,9/8,5/4,3/2,2,9/4,5/2,3],tempo:1.15},
+  {name:'Espejo de agua · menor justo',zone:'azul arrecife',drone:[1/2,3/4],chord:[1,6/5,3/2],mel:[1,9/8,6/5,4/3,3/2,8/5,9/5,2,9/4,12/5,3],tempo:1.1},
+  {name:'Cristal abisal · serie 8–16',zone:'abismo',drone:[1/2,1],chord:[1,3/2,2,5/2],mel:[1,9/8,5/4,3/2,2,9/4,5/2,3],tempo:1.4},
+  {name:'Espiral áurea',zone:'abismo espacio',drone:[1/2,1/4],chord:[1,2],mel:[1,5/4,3/2,8/5,2,5/2,3,4],tempo:1.3},
+];
+const SP_TEMPO={ballena:1.55,tortuga:1.35,manta:1.15,delfin:.8,lobo:.85,martillo:1};
+const MUS={on:true,ready:false,T:130.8,w:6,worldNo:0,n:0,inWorld:0,worldLen:34,phrasePos:0,phraseLen:8,idx:0,dir:1,next:0,drones:[],chord:[],zone:'espacio',deep:0,speed:0,duck:1,tf:1,want:null,seed:Math.floor(Math.random()*1e5)};
+let mbus,mlp,mdelay,musTicker=null;
+const normT=T=>{while(T>=220)T/=2;while(T<110)T*=2;return T;};
+const isChord=(w,r)=>w.chord.some(c=>{const q=Math.log2(r/c);return Math.abs(q-Math.round(q))<1e-6;});
+function musInit(){
+  mbus=AC.createGain();mbus.gain.value=0;mbus.gain.setTargetAtTime(MUS.on?1:0,AC.currentTime,2);
+  mlp=AC.createBiquadFilter();mlp.type='lowpass';mlp.frequency.value=4200;mlp.Q.value=.3;mbus.connect(mlp);mlp.connect(master);
+  const send=AC.createGain();send.gain.value=.6;mlp.connect(send);send.connect(rev);
+  mdelay=AC.createDelay(4);mdelay.delayTime.value=.62*PHI;const fb=AC.createGain();fb.gain.value=.36;const dl=AC.createBiquadFilter();dl.type='lowpass';dl.frequency.value=2000;
+  mdelay.connect(dl);dl.connect(fb);fb.connect(mdelay);const dg=AC.createGain();dg.gain.value=.5;dl.connect(dg);dg.connect(mlp);
+  MUS.nOff=(MUS.seed*7919)%100003;MUS.kOff=(MUS.seed*104729)%1009;MUS.T=normT(130.8*[1,9/8,6/5,5/4,4/3,3/2][Math.floor(fract(MUS.seed*PHI)*6)]);
+  MUS.ready=true;MUS.next=AC.currentTime+.4;musWorld(false);
+  try{const src="let id=null;onmessage=e=>{clearInterval(id);if(e.data==='start')id=setInterval(()=>postMessage(0),25);};";
+    const u=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));const w=new Worker(u);URL.revokeObjectURL(u);w.onmessage=musTick;w.postMessage('start');musTicker=w;}
+  catch(e){musTicker=setInterval(musTick,25);}}
+function relV(out,oscs){return{release(r=2,at){const t=Math.max(at||0,AC.currentTime);if(out.gain.cancelAndHoldAtTime)out.gain.cancelAndHoldAtTime(t);else out.gain.cancelScheduledValues(t);
+  out.gain.setTargetAtTime(0,t,r/4);oscs.forEach(o=>{try{o.stop(t+r*1.6+.1);}catch(e){}});}};}
+function panned(node,p){if(!AC.createStereoPanner)return node;const pn=AC.createStereoPanner();pn.pan.value=p;node.connect(pn);return pn;}
+function voicePad(f,g,att,when){const t=Math.max(when||0,AC.currentTime),out=AC.createGain();out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(g,t+att);
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(2200,f*4.5);lp.Q.value=.6;
+  const lfo=AC.createOscillator();lfo.frequency.value=1/9.5+Math.random()*.02;const lg=AC.createGain();lg.gain.value=f*1.5;lfo.connect(lg);lg.connect(lp.frequency);
+  const os=[['sawtooth',1,-7,.2],['sawtooth',1,7,.2],['triangle',.5,0,.55]].map(([ty,m,dt,v])=>{const o=AC.createOscillator();o.type=ty;o.frequency.value=f*m;o.detune.value=dt;const og=AC.createGain();og.gain.value=v;o.connect(og);og.connect(lp);o.start(t);return o;});
+  lfo.start(t);lp.connect(out);panned(out,(Math.random()-.5)*.7).connect(mbus);return relV(out,[...os,lfo]);}
+function bell(f,v,t,dur,pan){const c=AC.createOscillator(),m=AC.createOscillator(),mg=AC.createGain();c.frequency.value=f;m.frequency.value=f;
+  mg.gain.setValueAtTime(f*1.4*v,t);mg.gain.exponentialRampToValueAtTime(f*.04+1,t+dur*.5);m.connect(mg);mg.connect(c.frequency);
+  const h=AC.createOscillator(),hg=AC.createGain();h.frequency.value=f*4.002;hg.gain.setValueAtTime(.0001,t);hg.gain.exponentialRampToValueAtTime(.06*v,t+.006);hg.gain.exponentialRampToValueAtTime(.0001,t+.45);h.connect(hg);
+  const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.15*v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);c.connect(g);hg.connect(g);
+  const o=panned(g,pan);o.connect(mbus);o.connect(mdelay);[c,m,h].forEach(x=>{x.start(t);x.stop(t+dur+.1);});}
+function subSwell(f,t,dur){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+1.6);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(mbus);o.start(t);o.stop(t+dur+.1);}
+function shaker(t,v){const s=noiseSrc(),hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=6500;const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.03*v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.09);
+  s.connect(hp);hp.connect(g);panned(g,(Math.random()-.5)*.8).connect(mbus);s.start(t,Math.random()*1.5,.12);}
+function musWorld(mod){const prev=MUS.drones.splice(0),at=MUS.next;
+  if(mod){const oldW=SEA_WORLDS[MUS.w],k=MUS.worldNo+MUS.kOff;
+    let cand=SEA_WORLDS.map((w,i)=>i).filter(i=>i!==MUS.w&&SEA_WORLDS[i].zone.includes(MUS.zone));if(!cand.length)cand=SEA_WORLDS.map((w,i)=>i).filter(i=>i!==MUS.w);
+    MUS.w=cand[Math.floor(fract((k+1)*PHI)*cand.length)];
+    if(MUS.want){MUS.T=normT(MUS.want);MUS.want=null;}
+    else{const piv=oldW.chord.filter(r=>Math.abs(Math.log2(r)-Math.round(Math.log2(r)))>1e-6);MUS.T=normT(MUS.T*(piv.length?piv[Math.floor(fract((k+1)*PHI*PHI)*piv.length)]:3/2));}}
+  MUS.worldNo++;const w=SEA_WORLDS[MUS.w];MUS.worldLen=MUS.worldNo%2?34:55;MUS.inWorld=0;MUS.idx=0;
+  prev.forEach(v=>v.release(6,at));MUS.chord.forEach(v=>v.release(4,at));MUS.chord=[];
+  w.drone.forEach((r,i)=>MUS.drones.push(voicePad(MUS.T*r,i?.05:.08,mod?5:3.5,at+i*1.6)));
+  const el=$('mus');if(el)el.textContent='♪ '+w.name;}
+function musStep(at){const w=SEA_WORLDS[MUS.w],n=MUS.n+MUS.nOff,long=fibWord(n)===1,base=.62*w.tempo*MUS.tf,dur=long?base*PHI:base;
+  if(MUS.phrasePos===0){MUS.chord.forEach(v=>v.release(3,at));MUS.chord=w.chord.map((r,i)=>voicePad(MUS.T*r,.04/(1+i*.35),2.4,at+i*.3));
+    subSwell(MUS.T/2,at,dur*MUS.phraseLen*.85);MUS.dir=fibWord(n*3+1)?1:-1;}
+  const mel=w.mel,half=MUS.phrasePos<MUS.phraseLen/2;MUS.idx=clamp(MUS.idx+(fibWord(n+7)?2:1)*(half?MUS.dir:-MUS.dir),0,mel.length-1);
+  if(long){let best=MUS.idx,bd=99;mel.forEach((r,i)=>{if(isChord(w,r)&&Math.abs(i-MUS.idx)<bd){bd=Math.abs(i-MUS.idx);best=i;}});MUS.idx=best;}
+  if(Math.random()<(long?.9:.5)*(1-MUS.deep*.5)*MUS.duck){const oct=MUS.deep>.55?1:2;bell(MUS.T*mel[MUS.idx]*oct,(long?.9:.6)*(.7+.3*Math.random()),at,long?4.8:2.8,(fract(n*PHI)-.5)*.9);}
+  if(MUS.deep<.25&&!long&&MUS.zone!=='espacio'&&Math.random()<.4*(.3+MUS.speed))shaker(at,.6+MUS.speed*.6);
+  MUS.n++;MUS.phrasePos++;MUS.inWorld++;
+  if(MUS.phrasePos>=MUS.phraseLen){MUS.phrasePos=0;MUS.phraseLen=fibWord(n+3)?13:8;if(MUS.inWorld>=MUS.worldLen||MUS.want)musWorld(true);}
+  return dur;}
+function musTick(){if(!AC||!MUS.ready)return;const now=AC.currentTime;if(MUS.next<now-1)MUS.next=now+.05;const hz=now+(document.hidden?1.2:MOB?.5:.2);let g=0;
+  while(MUS.next<hz&&g++<32){const d=musStep(MUS.next);MUS.next+=d;}}
+function musCtrl(deepK,zone,speed){if(!MUS.ready)return;MUS.deep=deepK;MUS.zone=zone;MUS.speed=Math.min(1,speed/6);
+  MUS.tf=(SP_TEMPO[S.form]||1)*(1+deepK*.35);MUS.duck=(S.praying||G.pray)&&S.target?.4:1;
+  mlp.frequency.setTargetAtTime(lerp(4800,900,deepK)*(S.form==='ballena'?.7:1),AC.currentTime,.6);mdelay.delayTime.setTargetAtTime(.62*PHI*MUS.tf,AC.currentTime,1);}
+function setMusic(on){MUS.on=on;$('bM').textContent=on?'Música':'Sin música';if(mbus)mbus.gain.setTargetAtTime(on?1:0,AC.currentTime,.8);}
 function setMuted(m){S.muted=m;$('bS').textContent=m?'Silencio':'Sonido';if(master)master.gain.setTargetAtTime(m?0:.9,AC.currentTime,.1);}
 
 /* ====== Planeta (espacio) ====== */
@@ -819,7 +894,7 @@ function enter(mode){if(S.phase!=='space')return;initAudio();S.mode=mode;S.phase
 $('go3').onclick=()=>enter('3d');$('go2').onclick=()=>enter('2d');
 $('m3').onclick=()=>setMode('3d');$('m2').onclick=()=>setMode('2d');$('bV').onclick=toggleView;
 $('bE').onclick=()=>{renderPanel();$('panel').classList.toggle('open');};$('px').onclick=()=>$('panel').classList.remove('open');
-$('bS').onclick=()=>{initAudio();setMuted(!S.muted);};$('bBack').onclick=()=>volver(false);
+$('bS').onclick=()=>{initAudio();setMuted(!S.muted);};$('bM').onclick=()=>{initAudio();setMusic(!MUS.on);};$('bBack').onclick=()=>volver(false);
 $('take').onclick=()=>S.ready&&tomar(S.ready);
 
 /* ====== Formas: buzo y animales ====== */
@@ -828,7 +903,7 @@ function avatarOf(id){if(id==='buzo'){if(!AV.buzo){const d=makeDiver();scene.add
   if(!AV[id]){const a=makeAnimal(id);scene.add(a.mesh);AV[id]={obj:a.mesh,anim:a,mats:[a.mat],trail:makeTrail(ESPI[id].hue,ESPI[id].trailS*1.1)};}return AV[id];}
 function setForm(id){if(avatar){avatar.obj.visible=false;avatar.mats.forEach(m=>m.opacity=0);if(avatar.trail)avatar.trail.pts.material.uniforms.uOp.value=0;}
   S.form=id;avatar=avatarOf(id);avatar.obj.visible=true;avFade=0;if(avatar.trail)avatar.trail.init=false;
-  const sp=ESPI[id];S.sense=id==='martillo'?1:0;S.ts=id==='tortuga'?.55:1;
+  const sp=ESPI[id];S.sense=id==='martillo'?1:0;if(sp&&MUS.ready)MUS.want=sp.hz;S.ts=id==='tortuga'?.55:1;
   document.documentElement.style.setProperty('--hue',sp?sp.hue:'#7fe3ff');$('tint').style.opacity=sp?.32:0;
   $('form').classList.toggle('show',!!sp);if(sp)$('formN').textContent=sp.nombre;
   S.air=1;S.airWarn=0;S.etoN=0;S.etoT=9;$('ethoL').innerHTML='';$('etho').classList.toggle('show',!!sp);
@@ -996,6 +1071,7 @@ function updateOcean(dt){const wdt=dt*S.ts;S.wt+=wdt;U.uTime.value=S.wt;pollPad(
   $('phys').innerHTML=`${fx(1+dm/10)} atm · ${Math.round(4+18*Math.exp(-dm/35))} °C · luz ${Math.round(100*Math.exp(-dm/22))}%<br>corriente ${fx(kn)} nudos <span style="transform:rotate(${(-ca*180/Math.PI).toFixed(0)}deg)">↑</span>`;
   if(S.mode==='3d')drawRadar();
   // audio ambiente
+  if(AC)musCtrl(deepK,zone,S.speed);
   if(AC){const t=AC.currentTime;amb.lp.frequency.setTargetAtTime(lerp(650,170,deepK)*(S.form==='ballena'?.6:1),t,.5);amb.deep.gain.setTargetAtTime(deepK*.09,t,.8);amb.rush.gain.setTargetAtTime(Math.min(.3,S.speed/12*.3),t,.2);
     if(sp){S.voiceT=(S.voiceT||4)-dt;if(S.voiceT<=0){S.voiceT=rand(sp.gap[0],sp.gap[1]);if(!S.muted)VOZ[sp.id](.75);}}}
   // HUD
@@ -1071,7 +1147,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;S.T+=dt;fade
 requestAnimationFrame(frame);
 
 /* ====== Puerta para el universo Chamalnquimyst ====== */
-window.YEMANYA={version:'planeta-mar-1',entrar:m=>enter(m==='2d'?'2d':'3d'),tomar:id=>tomar(id),
+window.YEMANYA={version:'planeta-mar-2',musica:()=>({mundo:SEA_WORLDS[MUS.w].name,tonica:+MUS.T.toFixed(2),notas:MUS.n,mundos:MUS.worldNo,activa:MUS.on}),entrar:m=>enter(m==='2d'?'2d':'3d'),tomar:id=>tomar(id),
   esencias:()=>ESP.map(e=>({id:e.id,nombre:e.nombre,grupo:e.grupo,temas:e.temas,chakras:e.chakras,recogida:S.inv.has(e.id)})),
   /* fn(THREE) debe devolver un Object3D; aparecerá en el abismo con fundido */
   agregarOrganismoProfundo:fn=>{const o=fn(THREE);o.visible=false;scene.add(o);deep.extra.push({o,fade:0,fadeT:0,alive:false,s:o.scale.x||1});}};
