@@ -527,6 +527,25 @@ canvas#c { position: fixed; inset: 0; z-index: 1; touch-action: none; }
 #btn-universe-mode:hover { border-color: rgba(255,255,255,0.3); color: #fff; }
 #btn-universe-mode.active { border-color: var(--cyan); color: var(--cyan); background: rgba(0,240,255,0.05); box-shadow: 0 0 25px rgba(0,240,255,0.2); }
 
+/* ════ MODO VUELO ════ */
+#btn-vuelo {
+  position: fixed; bottom: 130px; right: 20px; z-index: 100; padding: 12px 20px;
+  background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.1); border-radius: 30px; color: rgba(255,255,255,0.7);
+  font-family: 'Space Mono', monospace; font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase;
+  cursor: pointer; backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); transition: all 0.4s ease;
+}
+#btn-vuelo:hover { border-color: rgba(255,255,255,0.3); color: #fff; }
+#btn-vuelo.active { border-color: #ffcc55; color: #ffcc55; background: rgba(255,204,85,0.05); box-shadow: 0 0 25px rgba(255,204,85,0.18); }
+body.touch #btn-vuelo { bottom: auto; top: 165px; right: 20px; padding: 9px 14px; font-size: .45rem; }
+#vuelo-cap {
+  position: fixed; left: 50%; bottom: 58px; transform: translateX(-50%); z-index: 90; text-align: center;
+  pointer-events: none; opacity: 0; transition: opacity 1.8s ease; max-width: min(560px, 86vw);
+  font-family: 'Space Mono', monospace; color: rgba(255,255,255,0.85); text-shadow: 0 0 18px rgba(0,0,0,0.9);
+}
+#vuelo-cap.on { opacity: 1; }
+#vuelo-cap b { display: block; font-size: .8rem; letter-spacing: .32em; text-transform: uppercase; font-weight: 400; }
+#vuelo-cap i { display: block; margin-top: 6px; font-size: .55rem; letter-spacing: .12em; font-style: normal; opacity: .65; }
+
 /* ════ v5 · ESTILOS COMPLEMENTARIOS ════ */
 #vignette { position: fixed; inset: 0; z-index: 2; pointer-events: none;
   background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(2,0,8,.55) 100%); }
@@ -771,8 +790,11 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
   <div class="key-h"><span class="key-b">C</span> anclar órbita</div>
   <div class="key-h"><span class="key-b">Shift+C / ESC</span> liberar</div>
   <div class="key-h"><span class="key-b">dblclick</span> salto cuántico</div>
+  <div class="key-h"><span class="key-b">V</span> vuelo automático</div>
 </div>
 <button id="btn-universe-mode" onclick="toggleUniverseMode()">MODO: CÁMARA LIBRE</button>
+<button id="btn-vuelo" onclick="toggleVuelo()">VUELO · V</button>
+<div id="vuelo-cap"><b></b><i></i></div>
 
 <div id="cegg-micro" onclick="document.getElementById('cegg-file').click()" title="Cargar psique .cegg">🥚</div>
 <input type="file" id="cegg-file" accept=".cegg" onchange="loadCeggFile(this)">
@@ -2716,10 +2738,112 @@ function introFrame(dt) {
   if (INTRO.t >= 1) INTRO.on = false;
 }
 
+/* ════════════════════════════════════
+   MODO VUELO · paseo cinematográfico
+   Deriva lenta y fluida: panorámica del sistema → visita a cada planeta → vuelta a empezar.
+   Arranca solo al entrar, se detiene al tomar el mando (clic, rueda, toque o tecla) y se
+   reanuda si uno se queda quieto un rato. V lo activa o lo pausa a mano.
+════════════════════════════════════ */
+const VUELO = {
+  on: false, auto: !matchMedia('(prefers-reduced-motion: reduce)').matches,
+  IDLE_SECS: 25, idle: 25,           // idle arranca "cumplido": vuela apenas termina la intro
+  leg: 0, legT: 0, t: 0, route: null, _tmp: new THREE.Vector3()
+};
+window._VUELO = VUELO;
+const _vsmooth = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+
+function vueloRuta() {
+  if (!VUELO.route) VUELO.route = [{ id: null }].concat(PLANETS.map((p) => ({ id: p.id })));
+  return VUELO.route;
+}
+function vueloPuedeVolar() {
+  if (INTRO.on || _isOrbiting || _isTransitioning || _dockedSwfEntry || _diveAnim || window._CEGG || document.hidden) return false;
+  const dp = document.getElementById('data-panel'), sp = document.getElementById('stat-popup');
+  return !((dp && dp.classList.contains('visible')) || (sp && sp.classList.contains('visible')));
+}
+function vueloUI() {
+  const b = document.getElementById('btn-vuelo'); if (!b) return;
+  b.classList.toggle('active', VUELO.on);
+  b.textContent = VUELO.on ? 'VUELO ACTIVO · V pausa' : 'INICIAR VUELO · V';
+  if (!VUELO.on) document.getElementById('vuelo-cap').classList.remove('on');
+}
+function vueloLeyenda() {
+  const stop = vueloRuta()[VUELO.leg % vueloRuta().length], cap = document.getElementById('vuelo-cap');
+  const pd = stop.id ? PLANETS.find((p) => p.id === stop.id) : null;
+  cap.querySelector('b').textContent = pd ? pd.name : 'Chamalnquimyst Universe';
+  cap.querySelector('i').textContent = pd ? pd.desc : 'Todo el sistema a la vista';
+  cap.classList.add('on');
+}
+function vueloIniciar() {
+  if (VUELO.on) return;
+  VUELO.on = true; VUELO.leg = 0; VUELO.legT = 0;
+  vueloUI(); vueloLeyenda();
+}
+function vueloDetener() {
+  if (!VUELO.on) return;
+  VUELO.on = false; VUELO.idle = 0;
+  vueloUI();
+}
+window.toggleVuelo = function () {
+  const b = document.getElementById('btn-vuelo'); if (b) b.blur();
+  if (VUELO.on) { VUELO.auto = false; vueloDetener(); return; }
+  VUELO.auto = true; VUELO.idle = VUELO.IDLE_SECS; INTRO.on = false;
+  if (vueloPuedeVolar()) vueloIniciar();
+};
+// Tomar el mando detiene el vuelo; cualquier actividad reinicia la cuenta de quietud.
+['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach((ev) => addEventListener(ev, (e) => {
+  if (e.target && e.target.closest && e.target.closest('#btn-vuelo')) return;
+  if (ev === 'keydown') {
+    if (['Shift', 'Control', 'Alt', 'Meta', 'CapsLock'].includes(e.key)) return;
+    if (e.key === 'v' || e.key === 'V') {
+      const a = document.activeElement;
+      if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+      window.toggleVuelo(); return;
+    }
+  }
+  VUELO.idle = 0; vueloDetener();
+}, { passive: true, capture: true }));
+addEventListener('pointermove', () => { VUELO.idle = 0; }, { passive: true });
+
+function vueloFrame(dt) {
+  if (!VUELO.on) {
+    VUELO.idle += dt;
+    if (VUELO.auto && VUELO.idle >= VUELO.IDLE_SECS && vueloPuedeVolar()) vueloIniciar();
+    return;
+  }
+  if (!vueloPuedeVolar()) { vueloDetener(); return; }
+  const ruta = vueloRuta(); VUELO.t += dt; VUELO.legT += dt;
+  const stop = ruta[VUELO.leg % ruta.length];
+  const dur = stop.id ? 16 : 24;
+  let R, pitch, mesh = null;
+  if (stop.id) {
+    mesh = planetMeshes.find((m) => m.userData && m.userData.id === stop.id);
+    if (!mesh) { VUELO.leg++; VUELO.legT = 0; return; }
+    mesh.getWorldPosition(VUELO._tmp);
+    R = Math.max(14, (mesh.userData.sz || 3) * 4.8);
+    pitch = -0.28 + 0.1 * Math.sin(VUELO.t * 0.17);
+  } else {
+    VUELO._tmp.set(0, CAM0.ty, 0);
+    R = CAM0.radius * 0.82;
+    pitch = CAM0.pitch + 0.08 * Math.sin(VUELO.t * 0.13);
+  }
+  // Arranque suave (sin tirón) y, ya cerca, seguimiento firme del planeta que se mueve en su órbita.
+  const ease = _vsmooth(VUELO.legT / 4.5);
+  const kViaje = 0.05 + 0.32 * ease;
+  const kSeguir = stop.id ? 2.6 * _vsmooth((VUELO.legT - 5) / 5) : 0;
+  camTarget.lerp(VUELO._tmp, damp(kViaje + kSeguir, dt));
+  camRadius += (R - camRadius) * damp(0.04 + 0.28 * ease, dt);
+  camPitch += (pitch - camPitch) * damp(0.04 + 0.28 * ease, dt);
+  camYaw += dt * (stop.id ? 0.07 : 0.04);
+  if (VUELO.legT >= dur) { VUELO.leg++; VUELO.legT = 0; vueloLeyenda(); }
+}
+vueloUI();
+
 (function animate() {
   requestAnimationFrame(animate); const dt = Math.min(clock.getDelta(), 0.05); const t = clock.getElapsedTime();
 
   introFrame(dt);
+  vueloFrame(dt);
   updateCamera(dt);
   etiquetasFrame();
   if (!_isOrbiting && !_dockedSwfEntry && !_diveAnim) {
