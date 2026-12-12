@@ -267,60 +267,60 @@ body.luna #intro h1,body.luna #intro .go,body.luna #langI{opacity:0!important;po
 #intro h1,#intro .go,#langI{transition:opacity .8s}
 #moonTip{position:fixed;z-index:12;transform:translate(-50%,-100%);padding:5px 12px;border-radius:999px;background:rgba(4,40,60,.72);border:1px solid rgba(120,245,230,.5);color:#e8fffb;font:italic 15px var(--serif);pointer-events:none;opacity:0;transition:opacity .3s;white-space:nowrap}
 #moonTip.show{opacity:1}
-#portal{position:fixed;z-index:13;left:36vw;right:3vw;top:7vh;bottom:7vh;border-radius:26px;overflow:hidden;display:flex;flex-direction:column;
-  background:linear-gradient(160deg,rgba(10,80,100,.55),rgba(6,30,60,.75));border:1px solid rgba(110,245,225,.55);box-shadow:0 0 70px -10px rgba(60,240,220,.55),inset 0 0 40px rgba(120,240,255,.12);
-  clip-path:circle(0 at var(--cx,50%) var(--cy,50%));opacity:0;pointer-events:none;transition:clip-path 1.25s cubic-bezier(.7,0,.2,1),opacity .5s}
-#portal.open{clip-path:circle(150% at var(--cx,50%) var(--cy,50%));opacity:1;pointer-events:auto}
-#portal header{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;flex-shrink:0;border-bottom:1px solid rgba(110,245,225,.25)}
-#portal header b{font:italic 20px var(--serif);color:#eafffb;letter-spacing:.04em}
-#portal header em{flex:1;font:12px var(--sans);color:#9ff0e2;opacity:0;transition:opacity 1s;font-style:normal;letter-spacing:.06em}
-#portal.eco header em{opacity:.85}
-.pl{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#c9fff4,#2fd6c4 55%,#0a6f8a);box-shadow:0 0 12px #3ff0dc}
+#portal{position:fixed;z-index:13;display:none;border-radius:50%;overflow:hidden;background:rgba(2,40,52,.2);opacity:0;transition:opacity .9s,box-shadow .4s;
+  -webkit-mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.92) 55%,transparent 95%);mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.92) 55%,transparent 95%);box-shadow:0 0 60px rgba(0,30,40,.8)}
+#portal.open{opacity:1}#portal.active{box-shadow:0 0 90px rgba(80,250,230,.5)}
+#portalF{position:absolute;left:-2.5%;top:-2.5%;width:105%;height:105%;border:0;pointer-events:none;opacity:.96;background:#fff}
+#pGlass{position:absolute;inset:0;z-index:2;cursor:pointer;background:radial-gradient(circle,transparent 55%,rgba(60,230,215,.12) 80%,rgba(60,230,215,.0))}
+#portal em{position:absolute;left:50%;top:10%;transform:translateX(-50%);z-index:3;font:11px var(--sans);letter-spacing:.14em;color:#c9fff6;background:rgba(3,50,64,.6);padding:3px 10px;border-radius:99px;opacity:0;transition:opacity 1s;font-style:normal;pointer-events:none}
+#portal.eco em{opacity:.8}
+#pBar{position:fixed;z-index:14;transform:translate(-50%,0);display:flex;gap:10px;opacity:0;pointer-events:none;transition:opacity .8s}
+#pBar.open{opacity:1;pointer-events:auto}
 .pb{width:40px;height:40px;border-radius:50%;border:1px solid rgba(160,245,235,.5);background:rgba(6,48,70,.6);color:#eafffb;display:grid;place-items:center;cursor:pointer;padding:0}
 .pb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .pb:hover{background:rgba(30,120,140,.7)}
-#portalF{flex:1;width:100%;border:0;background:#fff}
-#portal::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:26px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 #arch3d{position:fixed!important;inset:0;z-index:11;pointer-events:none;display:none;touch-action:none}
 #arch3d.open{pointer-events:auto;cursor:grab}#arch3d.open:active{cursor:grabbing}
 #arch3d>div{pointer-events:none}
-.hp{width:380px;max-height:520px;display:flex;flex-direction:column;color:#e9fdff;font:15px/1.5 var(--sans);border-radius:14px;position:relative;
-  background:linear-gradient(170deg,rgba(6,52,72,.8),rgba(8,28,64,.84) 60%,rgba(40,22,78,.8));border:1px solid rgba(130,240,255,.55);
-  box-shadow:0 0 40px -8px rgba(80,230,255,.55),inset 0 0 30px rgba(120,230,255,.1);transition:box-shadow .5s,border-color .5s;cursor:pointer;user-select:none;-webkit-user-select:none}
-.hp::before{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(160,240,255,.06) 0 1px,transparent 1px 4px);mix-blend-mode:screen}
-.hp header{display:flex;gap:12px;align-items:center;padding:14px 16px 8px}
-.hp .n{font:600 12px var(--sans);letter-spacing:.14em;color:#7ff8ff;border:1px solid rgba(127,248,255,.5);border-radius:6px;padding:3px 6px}
-.hp h3{margin:0;font:italic 25px/1.1 var(--serif);color:#fff;text-shadow:0 0 14px rgba(110,240,255,.7)}
-.hp small{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#a9eaff;margin-top:3px}
-.hp .hb{padding:2px 16px 8px;overflow:hidden;max-height:330px;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
-.hp.focus{cursor:default;border-color:rgba(200,255,250,.95);box-shadow:0 0 70px -4px rgba(110,250,240,.8),inset 0 0 40px rgba(140,240,255,.16)}
-.hp.focus .hb{overflow-y:auto;max-height:390px;-webkit-mask-image:none;mask-image:none;user-select:text;-webkit-user-select:text;pointer-events:auto;overscroll-behavior:contain}
-.hp .hb::-webkit-scrollbar{width:5px}.hp .hb::-webkit-scrollbar-thumb{background:rgba(160,240,255,.4);border-radius:3px}
-.hp p{margin:6px 0}.hp h4{margin:10px 0 2px;font:600 11px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#7ff8ff}
-.hp ul{margin:6px 0;padding-left:18px}.hp li{margin:3px 0}.hp ul.two{columns:2;column-gap:18px;font-size:13.5px}
-.hp b{color:#fff}.hp a{color:#9ffcff}.hp .pr{font-size:13px;color:#ffe3a8;border-top:1px solid rgba(255,227,168,.25);padding-top:6px}
-.hp table{width:100%;border-collapse:collapse;font-size:13.5px}.hp td{padding:4px 0;border-bottom:1px solid rgba(150,235,255,.14)}.hp td:last-child{text-align:right;color:#ffe3a8;white-space:nowrap}
-.hp .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.hp .chips i{font-style:normal;font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid rgba(127,248,255,.45);background:rgba(127,248,255,.08)}
-.hp .ess{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;font-size:12px;line-height:1.3}.hp .ess span{display:flex;flex-direction:column;padding:4px 7px;border-left:2px solid rgba(127,248,255,.6);background:rgba(127,248,255,.05)}.hp .ess b{font-size:12.5px}
-.hp .chak{display:flex;gap:9px;justify-content:center;margin:8px 0}.hp .chak i{width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:0 0 14px var(--c)}
-.hp .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hp .duo div{padding:8px;border:1px solid rgba(127,248,255,.35);border-radius:10px}.hp .duo span{display:block;font-size:12.5px;color:#bfeeff}
-.hp .big{font:italic 21px var(--serif)}
-.hp footer{padding:8px 16px 12px;font-size:12.5px;border-top:1px solid rgba(130,240,255,.2)}.hp footer a{color:#7ff8ff;text-decoration:none;letter-spacing:.04em;pointer-events:auto}
-.hp i.c1,.hp i.c2,.hp i.c3,.hp i.c4{position:absolute;width:16px;height:16px;border:2px solid #bffcff;pointer-events:none}
-.hp i.c1{left:-4px;top:-4px;border-right:0;border-bottom:0}.hp i.c2{right:-4px;top:-4px;border-left:0;border-bottom:0}.hp i.c3{left:-4px;bottom:-4px;border-right:0;border-top:0}.hp i.c4{right:-4px;bottom:-4px;border-left:0;border-top:0}
-.htitle{text-align:center;pointer-events:none;color:#fff}.htitle b{display:block;font:400 64px "Cinzel",var(--serif);letter-spacing:.4em;text-indent:.4em;text-shadow:0 0 24px rgba(110,240,255,.9)}.htitle span{font:italic 22px var(--serif);color:#bff6ff;letter-spacing:.08em}
+.hp{display:flex;flex-direction:column;color:#fff;font:15px/1.5 var(--sans);border-radius:18px;position:relative;cursor:pointer;user-select:none;-webkit-user-select:none;
+  background:linear-gradient(165deg,rgba(150,245,232,.20),rgba(40,190,205,.13) 45%,rgba(16,104,150,.20));border:1px solid rgba(215,255,250,.5);
+  box-shadow:0 0 34px -10px rgba(90,240,225,.55),inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 40px rgba(130,240,230,.07);text-shadow:0 1px 8px rgba(0,40,60,.85);transition:box-shadow .5s,border-color .5s,background .5s}
+.hp.r0{width:230px}.hp.r1{width:360px;max-height:540px}.hp.r2{width:300px}
+.hp .ph{height:140px;margin:8px 8px 0;border-radius:12px;background-size:cover;background-position:center;position:relative;box-shadow:inset 0 -40px 40px -20px rgba(4,60,80,.55)}
+.hp.r0 .ph{height:150px}.hp.r2 .ph{height:150px}
+.hp .ph::after{content:"";position:absolute;inset:0;border-radius:12px;background:linear-gradient(180deg,rgba(120,255,240,.12),transparent 40%,rgba(10,90,120,.35));mix-blend-mode:screen}
+.hp .n{position:absolute;left:10px;top:10px;z-index:1;font:600 11px var(--sans);letter-spacing:.14em;color:#fff;background:rgba(10,100,120,.55);border:1px solid rgba(220,255,250,.6);border-radius:6px;padding:2px 6px}
+.hp header{padding:10px 16px 4px}
+.hp h3{margin:0;font:italic 24px/1.1 var(--serif);color:#fff}.hp.r0 h3{font-size:19px}.hp.r2 h3{font-size:21px}
+.hp small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#bffbf2;margin-top:3px}
+.hp .hb{padding:2px 16px 6px;overflow:hidden;max-height:150px;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.hp.sel{border-color:rgba(240,255,252,.95);background:linear-gradient(165deg,rgba(150,245,232,.30),rgba(40,190,205,.2) 45%,rgba(16,104,150,.28));box-shadow:0 0 60px -6px rgba(110,250,235,.85),inset 0 1px 0 rgba(255,255,255,.5)}
+.hp.zoom{cursor:default;background:linear-gradient(165deg,rgba(10,90,105,.82),rgba(8,60,90,.86) 50%,rgba(14,50,96,.86))}
+.hp.zoom .hb{overflow-y:auto;max-height:280px;-webkit-mask-image:none;mask-image:none;user-select:text;-webkit-user-select:text;overscroll-behavior:contain}
+.hp .hb::-webkit-scrollbar{width:5px}.hp .hb::-webkit-scrollbar-thumb{background:rgba(190,255,245,.5);border-radius:3px}
+.hp p{margin:6px 0}.hp h4{margin:8px 0 2px;font:600 11px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#9ffcef}
+.hp ul{margin:6px 0;padding-left:18px}.hp li{margin:3px 0}
+.hp b{color:#fff}.hp a{color:#b8fff4}.hp .pr{font-size:13px;color:#ffe9bf;border-top:1px solid rgba(255,233,191,.3);padding-top:6px}
+.hp table{width:100%;border-collapse:collapse;font-size:13.5px}.hp td{padding:4px 0;border-bottom:1px solid rgba(190,255,245,.16)}.hp td:last-child{text-align:right;color:#ffe9bf;white-space:nowrap}
+.hp .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.hp .chips i{font-style:normal;font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,240,210,.5);background:rgba(255,236,200,.12)}
+.hp .chak{display:flex;gap:9px;justify-content:center;margin:8px 0}.hp .chak i{width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
+.hp .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hp .duo div{padding:8px;border:1px solid rgba(190,255,245,.35);border-radius:10px}.hp .duo span{display:block;font-size:12.5px;color:#d5fff8}
+.hp .big{font:italic 20px var(--serif)}
+.hp footer{padding:6px 16px 12px;font-size:12.5px}.hp footer a{color:#b8fff4;text-decoration:none;letter-spacing:.04em}
+.hp footer a.cta{display:inline-block;padding:6px 14px;border-radius:99px;background:rgba(255,236,200,.16);border:1px solid rgba(255,236,200,.55);color:#fff3dc}
+.hp i.c1,.hp i.c2,.hp i.c3,.hp i.c4{position:absolute;width:14px;height:14px;border:2px solid rgba(230,255,250,.9);pointer-events:none;opacity:0;transition:opacity .4s}
+.hp.sel i{opacity:1}
+.hp i.c1{left:-5px;top:-5px;border-right:0;border-bottom:0}.hp i.c2{right:-5px;top:-5px;border-left:0;border-bottom:0}.hp i.c3{left:-5px;bottom:-5px;border-right:0;border-top:0}.hp i.c4{right:-5px;bottom:-5px;border-left:0;border-top:0}
 #archHud{position:fixed;inset:0;z-index:12;pointer-events:none;opacity:0;transition:opacity 1s}
 #archHud.open{opacity:1}
-#archHud .tl{position:absolute;left:calc(18px + env(safe-area-inset-left,0px));top:calc(16px + var(--st));color:#bffcff;font:600 12px var(--sans);letter-spacing:.24em}
+#archHud .tl{position:absolute;left:calc(18px + env(safe-area-inset-left,0px));top:calc(16px + var(--st));color:#c9fff6;font:600 12px var(--sans);letter-spacing:.24em}
 #archHud .tl span{display:block;font-weight:400;letter-spacing:.12em;opacity:.7;margin-top:4px}
 #archHud #aX{position:absolute;right:calc(16px + env(safe-area-inset-right,0px));top:calc(14px + var(--st));pointer-events:auto}
-#archHud .nav{position:absolute;left:50%;bottom:calc(26px + var(--sb));transform:translateX(-50%);display:flex;gap:90px;pointer-events:auto}
-#archHud .hint{position:absolute;left:50%;bottom:calc(84px + var(--sb));transform:translateX(-50%);font:italic 14px var(--serif);color:#cdf8ff;opacity:.7;white-space:nowrap}
-#archHud .sc{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,20,40,.55)),repeating-linear-gradient(0deg,rgba(140,240,255,.025) 0 1px,transparent 1px 3px)}
-#archHud::before,#archHud::after{content:"";position:absolute;width:60px;height:60px;border:1.5px solid rgba(160,250,255,.55)}
-#archHud::before{left:14px;bottom:14px;border-right:0;border-top:0}#archHud::after{right:14px;bottom:14px;border-left:0;border-top:0}
-@media (max-width:760px),(orientation:portrait){#portal{left:3vw;right:3vw;top:31vh;bottom:calc(2vh + var(--sb))}#portal header b{font-size:17px}#portal header em{font-size:10px}
-  .hp{width:320px}.hp h3{font-size:22px}#archHud .nav{gap:70px}}
+#archHud .pad{position:absolute;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + var(--sb));display:grid;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(3,40px);gap:4px;pointer-events:auto}
+#archHud .pad #aU{grid-column:2;grid-row:1}#archHud .pad #aL{grid-column:1;grid-row:2}#archHud .pad #aZ{grid-column:2;grid-row:2}#archHud .pad #aR{grid-column:3;grid-row:2}#archHud .pad #aD{grid-column:2;grid-row:3}
+#archHud .hint{position:absolute;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(20px + var(--sb));font:italic 14px var(--serif);color:#d5fff8;opacity:.75;max-width:52vw}
+#archHud .sc{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 60%,rgba(0,30,40,.45));}
+@media (max-width:760px),(orientation:portrait){#archHud .hint{max-width:46vw;font-size:12.5px}}
 </style>
 <div id="intro">
   <div id="langI" role="group"><button id="lES" aria-pressed="true">ES</button><button id="lEN" aria-pressed="false">EN</button></div>
@@ -328,9 +328,11 @@ body.luna #intro h1,body.luna #intro .go,body.luna #langI{opacity:0!important;po
   <div class="go"><button class="main" id="go3" data-l="enter3">3D</button><button id="go2" data-l="enter2">2D</button></div>
 </div>
 <div id="moonTip"></div>
-<div id="portal" role="dialog" aria-label="yemanya.org"><header><span class="pl"></span><b>yemanya.org</b><em data-t="eco"></em><button id="pGo" class="pb" data-l="mEnter"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button><button id="pX" class="pb" data-l="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-  <iframe id="portalF" title="yemanya.org" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" allow="autoplay; fullscreen; clipboard-write" referrerpolicy="no-referrer" loading="eager"></iframe></div>
-<div id="archHud"><div class="tl"><b data-t="archT"></b><span>yemanya.org · 12·2026</span></div><div class="nav"><button id="aPrev" class="pb" aria-label="‹"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="aNext" class="pb" aria-label="›"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><button id="aX" class="pb" data-l="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="hint" data-t="archH"></div><i class="sc"></i></div>
+<div id="portal" aria-label="yemanya.org"><iframe id="portalF" title="yemanya.org" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" allow="autoplay; fullscreen; clipboard-write" referrerpolicy="no-referrer"></iframe><div id="pGlass"></div><em data-t="eco"></em></div>
+<div id="pBar"><button id="pGo" class="pb" data-l="mEnter"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button><button id="pX" class="pb" data-l="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="archHud"><div class="tl"><b data-t="archT"></b><span>yemanya.org · 12·2026</span></div><button id="aX" class="pb" data-l="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="hint" data-t="archH"></div>
+  <div class="pad"><button id="aU" class="pb" aria-label="↑"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button><button id="aL" class="pb" aria-label="←"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="aZ" class="pb z" aria-label="zoom"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v6M8 11h6"/></svg></button><button id="aR" class="pb" aria-label="→"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button id="aD" class="pb" aria-label="↓"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button></div><i class="sc"></i></div>
 <div id="fade"></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -377,7 +379,7 @@ const L=o=>o==null?'':(typeof o==='object'&&!Array.isArray(o)&&('es' in o||'en' 
 const TX={
  es:{call:'Llamar a los tuyos',zoomIn:'Acercar radar',zoomOut:'Alejar radar',life:'Vida del arrecife',bag:'Esencias cosechadas',mode:'Cambiar 3D / 2D',view:'Primera o tercera persona',book:'Esenciario',settings:'Ajustes',
   voice:'Voz del animal',radar:'Radar',music:'Música',sound:'Sonido',lang:'Idioma',help:'Controles',back:'Volver a tu cuerpo',fold:'Plegar',resize:'Cambiar tamaño',pray:'Rezar (mantener)',take:'Tomar las gotas',
-  boost:'Acelerar',swim:'Nadar',stickL:'Nadar',stickR:'Subir, bajar y girar',close:'Cerrar',mPortal:'Portal · yemanya.org',mArch:'Archivo holográfico',mEnter:'Entrar a yemanya.org',eco:'modo liviano · la página tiene prioridad',archT:'ARCHIVO HOLOGRÁFICO',archH:'arrastra para girar · toca un panel',enter3:'Entrar en 3D',enter2:'Entrar en 2D',
+  boost:'Acelerar',swim:'Nadar',stickL:'Nadar',stickR:'Subir, bajar y girar',close:'Cerrar',mPortal:'Portal · yemanya.org',mArch:'Archivo holográfico',mEnter:'Entrar a yemanya.org',eco:'modo liviano',archT:'ARCHIVO HOLOGRÁFICO',archH:'arrastra para mirar · toca una tarjeta · doble toque para acercar · flechas para navegar',enter3:'Entrar en 3D',enter2:'Entrar en 2D',
   zones:{arrecife:'arrecife',orilla:'orilla',azul:'azul abierto',abismo:'abismo',superficie:'superficie',aire:'en el aire'},
   light:'luz',current:'corriente',knots:'nudos',
   start:['Vienes de fuera. Una conciencia que cae al agua de Yemanya.','El agua te da un cuerpo.','Nada despacio. Los seres se acercan cuando bajas el ritmo.','Cuando uno te rodee, mantén el espiral dorado y pide permiso a su estela.'],
@@ -395,10 +397,10 @@ const TX={
   pTitle:'Esenciario',pCount:(n,t)=>`${n} / ${t}`,lock:z=>`Aún no cosechas esta esencia. Búscala en ${z}.`,energy:'Energía',themes:'Temas',chakras:'Chakras anterior y posterior: por registrar',
   art:'Esto no es ciencia. Es arte.',foot:'Nombres y temas de cada esencia: Esencias Marinas Yemanya, yemanya.org. La voz de cada animal es una interpretación artística.',
   bagEmpty:'Reza a un animal para cosechar su esencia.',swimAs:n=>n,
-  help:[['W · S','adelante · atrás'],['A · D','desplazarse a los lados'],['Q · E','girar a la izquierda · derecha'],['Z · X','subir · bajar'],['Shift / ⚡','acelerar mientras se mantiene; hacia arriba en la superficie, saltar'],['R','volver a tu cuerpo'],['ratón','mirar'],['espacio','rezar (mantener)'],['T','tomar las gotas'],['V','primera o tercera persona'],['M','3D / 2D'],['mando','stick izq. nada · stick der. sube, baja y gira · A reza · B toma / vuelve']]},
+  help:[['W · S','adelante · atrás'],['A · D','desplazarse a los lados'],['Q · E','girar a la izquierda · derecha'],['Z · X','subir · bajar'],['Shift · ⚡','Shift acelera mientras se mantiene · ⚡ se enciende y apaga con un toque; hacia arriba en la superficie, saltar'],['R','volver a tu cuerpo'],['ratón','mirar'],['espacio','rezar (mantener)'],['T','tomar las gotas'],['V','primera o tercera persona'],['M','3D / 2D'],['mando','stick izq. nada · stick der. sube, baja y gira · A reza · B toma / vuelve']]},
  en:{call:'Call your kin',zoomIn:'Zoom radar in',zoomOut:'Zoom radar out',life:'Reef life',bag:'Harvested essences',mode:'Switch 3D / 2D',view:'First or third person',book:'Essence book',settings:'Settings',
   voice:'Animal voice',radar:'Radar',music:'Music',sound:'Sound',lang:'Language',help:'Controls',back:'Return to your body',fold:'Fold',resize:'Resize',pray:'Pray (hold)',take:'Take the drops',
-  boost:'Boost',swim:'Swim',stickL:'Swim',stickR:'Up, down and turn',close:'Close',mPortal:'Portal · yemanya.org',mArch:'Holographic archive',mEnter:'Go to yemanya.org',eco:'light mode · the page comes first',archT:'HOLOGRAPHIC ARCHIVE',archH:'drag to turn · tap a panel',enter3:'Enter in 3D',enter2:'Enter in 2D',
+  boost:'Boost',swim:'Swim',stickL:'Swim',stickR:'Up, down and turn',close:'Close',mPortal:'Portal · yemanya.org',mArch:'Holographic archive',mEnter:'Go to yemanya.org',eco:'light mode',archT:'HOLOGRAPHIC ARCHIVE',archH:'drag to look · tap a card · double tap to zoom · arrows to move',enter3:'Enter in 3D',enter2:'Enter in 2D',
   zones:{arrecife:'reef',orilla:'shore',azul:'open blue',abismo:'abyss',superficie:'surface',aire:'in the air'},
   light:'light',current:'current',knots:'knots',
   start:['You come from outside. A consciousness falling into the water of Yemanya.','The water gives you a body.','Swim slowly. Beings come closer when you slow down.','When one circles you, hold the golden spiral and ask its trail for permission.'],
@@ -416,7 +418,7 @@ const TX={
   pTitle:'Essence book',pCount:(n,t)=>`${n} / ${t}`,lock:z=>`Not harvested yet. Look for it in ${z}.`,energy:'Energy',themes:'Themes',chakras:'Front and back chakras: to be recorded',
   art:'This is not science. It is art.',foot:'Essence names and themes: Yemanya Marine Essences, yemanya.org. Each animal’s voice is an artistic interpretation.',
   bagEmpty:'Pray to an animal to harvest its essence.',swimAs:n=>n,
-  help:[['W · S','forward · back'],['A · D','strafe sideways'],['Q · E','turn left · right'],['Z · X','up · down'],['Shift / ⚡','boost while held; upward at the surface, jump'],['R','return to your body'],['mouse','look'],['space','pray (hold)'],['T','take the drops'],['V','first or third person'],['M','3D / 2D'],['gamepad','left stick swims · right stick up, down and turn · A prays · B takes / returns']]},
+  help:[['W · S','forward · back'],['A · D','strafe sideways'],['Q · E','turn left · right'],['Z · X','up · down'],['Shift · ⚡','Shift boosts while held · ⚡ toggles on and off with a tap; upward at the surface, jump'],['R','return to your body'],['mouse','look'],['space','pray (hold)'],['T','take the drops'],['V','first or third person'],['M','3D / 2D'],['gamepad','left stick swims · right stick up, down and turn · A prays · B takes / returns']]},
 };
 const ttx=(k,...a)=>{const v=TX[LANG][k]??TX.es[k];return typeof v==='function'?v(...a):v;};
 
@@ -1344,9 +1346,9 @@ const holoHit=new THREE.Mesh(new THREE.SphereGeometry(3.6,12,8),new THREE.MeshBa
  st.frustumCulled=false;pScene.add(st);}
 let enterFrom=new THREE.Vector3(),enterLook=new THREE.Vector3();
 const SPD={yaw:0,pit:.18,vy:0,vp:0,id:null,x:0,y:0};
-$('intro').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;SPD.down={x:e.clientX,y:e.clientY};if(LUNA.mode)return;SPD.id=e.pointerId;SPD.x=e.clientX;SPD.y=e.clientY;$('intro').setPointerCapture(e.pointerId);$('intro').style.cursor='grabbing';});
+$('intro').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;SPD.down={x:e.clientX,y:e.clientY};if(LUNA.mode&&LUNA.mode!=='portal')return;SPD.id=e.pointerId;SPD.x=e.clientX;SPD.y=e.clientY;$('intro').setPointerCapture(e.pointerId);$('intro').style.cursor='grabbing';});
 $('intro').addEventListener('pointerup',e=>{const d=SPD.down;SPD.down=null;if(!d||e.target.closest('button')||S.phase!=='space')return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<8)lunaTap(e.clientX,e.clientY);});
-$('intro').addEventListener('pointermove',e=>{if(e.pointerId!==SPD.id)return;const dx=e.clientX-SPD.x,dy=e.clientY-SPD.y;SPD.x=e.clientX;SPD.y=e.clientY;
+$('intro').addEventListener('pointermove',e=>{if(e.pointerId!==SPD.id)return;const dx=e.clientX-SPD.x,dy=e.clientY-SPD.y;SPD.x=e.clientX;SPD.y=e.clientY;if(LUNA.mode==='portal'){LUNA.spin-=dx*.006;if(LUNA.active)portalActive(false);return;}
   SPD.vy=-dx*.006;SPD.vp=dy*.004;SPD.yaw+=SPD.vy;SPD.pit=clamp(SPD.pit+SPD.vp,-.9,.95);});
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>$('intro').addEventListener(n,e=>{if(e.pointerId===SPD.id){SPD.id=null;$('intro').style.cursor='';}}));
 function spaceUpdate(dt){if(SPD.id===null){SPD.yaw+=SPD.vy;SPD.pit=clamp(SPD.pit+SPD.vp,-.9,.95);const k=Math.exp(-dt*2.2);SPD.vy*=k;SPD.vp*=k;SPD.pit+=(.18-SPD.pit)*(1-Math.exp(-dt*.25));}planet.rotation.y+=dt*.018;clouds.rotation.y+=dt*.026;orbit.rotation.y+=dt*.01;const asp=innerWidth/innerHeight;
@@ -1360,110 +1362,167 @@ function spaceUpdate(dt){if(SPD.id===null){SPD.yaw+=SPD.vy;SPD.pit=clamp(SPD.pit
     pCam.lookAt(tv2.copy(enterLook).multiplyScalar(1-e));
     $('fade').style.background='#bff3ff';$('fade').style.opacity=sst(.55,1,S.enterT);if(S.enterT>=1)startOcean();}}
 
-/* ====== Portal y Archivo ====== */
+/* --- contenido de yemanya.org para el archivo (resumido en palabras propias; fotos servidas por la propia web) --- */
+const WX='https://static.wixstatic.com/media/';
+const wx=(p,w,h)=>WX+p.replace(/\/fill\/w_\d+,h_\d+/,`/fill/w_${w},h_${h}`);
+const ESS=[['Ballena Jorobada','maternidad, autoafecto','b16d43_0984703f1ba942878e98fde450268fdd~mv2.jpg/v1/crop/x_0,y_206,w_540,h_398/fill/w_221,h_163,al_c,q_80,enc_avif,quality_auto/ballena.jpg'],
+ ['Delfín','libertad, creatividad','b16d43_f4c951a547954f08be93f16a2e14baf1~mv2.png/v1/fill/w_221,h_163,al_c,q_85,enc_avif,quality_auto/delfin.png'],
+ ['Lobo de Mar · Agua','familia','b16d43_36be5ff9f3304505aa2d3eeb4b9ba06c~mv2_d_1920_1270_s_2.jpg/v1/fill/w_221,h_163,al_c,q_80,enc_avif,quality_auto/lobo.jpg'],
+ ['Lobo de Mar · Tierra','autocuidado','b16d43_1d32147163e9479390cef8fe69e19824~mv2_d_1920_1271_s_2.jpg/v1/fill/w_221,h_163,al_c,q_80,enc_avif,quality_auto/lobot.jpg'],
+ ['Tortuga de Mar','paciencia, calma','b16d43_10f7000e5e564b37a343fcd4b16c1d97~mv2.png/v1/crop/x_66,y_0,w_948,h_699/fill/w_221,h_163,al_c,q_85,enc_avif,quality_auto/tortuga.png'],
+ ['Tortuga Gigante','ritmo vital','b16d43_47632641771b4207bd7bbf34e9b4a8d2~mv2_d_5472_3648_s_4_2.jpg/v1/fill/w_221,h_163,al_c,q_80,enc_avif,quality_auto/gigante.jpg'],
+ ['Tiburón Martillo','claridad mental','b16d43_a607c913ff6a464b8b4bd54e103d8d2c~mv2.jpg/v1/crop/x_0,y_129,w_500,h_368/fill/w_221,h_163,al_c,q_80,enc_avif,quality_auto/martillo.jpg'],
+ ['Tiburón Punta Blanca','límites','b16d43_2e8629e0ba6540c2a2190952b15187d5~mv2.jpg/v1/fill/w_221,h_163,al_c,q_80,enc_avif,quality_auto/puntablanca.jpg'],
+ ['Fragata Portuguesa','centro, protección','b16d43_83d18f83f30544a8bccab1d6c51b44a6~mv2.jpg/v1/crop/x_0,y_73,w_373,h_275/fill/w_221,h_163,al_c,q_80,enc_avif,quality_auto/fragata.jpg'],
+ ['Pez Loro','confianza','b16d43_2e9c381d65444584bf266fab811f208d~mv2_d_1920_1272_s_2.jpg/v1/crop/x_98,y_0,w_1725,h_1272/fill/w_221,h_163,al_c,q_80,enc_avif,quality_auto/loro.jpg'],
+ ['Estrella de Mar','espiritualidad','b16d43_c078d3bf28484bbb81ae578a52655cc4~mv2.jpg/v1/fill/w_221,h_163,al_c,q_80,enc_avif,quality_auto/estrella.jpg'],
+ ['Vieja Arcoíris','aprendizaje','b16d43_94b0abe66ecc439e865dbc8ad357b0ee~mv2.jpg/v1/crop/x_0,y_0,w_250,h_185/fill/w_221,h_163,al_c,q_80,enc_avif,quality_auto/vieja.jpg'],
+ ['Caballito de Mar','compromiso','b16d43_c32c51aa55dc4ba4a9fb3ffa68688ea0~mv2.jpg/v1/crop/x_408,y_557,w_658,h_485/fill/w_221,h_163,al_c,q_80,enc_avif,quality_auto/caballito.jpg'],
+ ['Manta Raya','intuición','b16d43_e9d2f63d448549b0a2f991f736542991~mv2.jpg/v1/crop/x_0,y_215,w_564,h_416/fill/w_221,h_163,al_c,q_80,enc_avif,quality_auto/manta.jpg'],
+ ['Stingray','abrir el corazón','b16d43_9eba1e888db846ecbf8009cfecea13be~mv2.jpg/v1/crop/x_0,y_319,w_499,h_368/fill/w_221,h_163,al_c,q_80,enc_avif,quality_auto/stingray.jpg'],
+ ['Raya Sartén','pertenencia','b16d43_f29ee60af54d4faf83ca2796d7573ac1~mv2.jpg/v1/fill/w_221,h_163,al_c,q_80,enc_avif,quality_auto/sarten.jpg'],
+ ['Bahía Tortuga','abundancia, gratitud','b16d43_f068fc5d52dc414591b9e13da18f7f34~mv2.jpg/v1/crop/x_68,y_0,w_1265,h_933/fill/w_221,h_163,al_c,q_80,enc_avif,quality_auto/bahia.jpg'],
+ ['Velo de la Novia','relaciones','b16d43_310177b870a74ec1a29b921cc06211d6~mv2.jpg/v1/crop/x_0,y_229,w_768,h_566/fill/w_221,h_163,al_c,q_80,enc_avif,quality_auto/velo.jpg'],
+ ['Túneles de Lava','instinto de vida','b16d43_c5b8c71446c44caabcd4c92dbbb53125~mv2.jpg/v1/fill/w_221,h_163,al_c,q_80,enc_avif,quality_auto/lava.jpg'],
+ ['Marea','aceptar lo incontrolable','b16d43_e40855962ce8465e8c69b68fe361bf23~mv2.jpg/v1/crop/x_53,y_0,w_475,h_350/fill/w_221,h_163,al_c,q_80,enc_avif,quality_auto/marea.jpg'],
+ ['Grietas','vivir el presente','b16d43_9ae41f715c804586b991186c17259641~mv2.jpg/v1/crop/x_0,y_114,w_564,h_416/fill/w_221,h_163,al_c,q_80,enc_avif,quality_auto/grietas.jpg']];
+const SECC=[
+ {t:'Qué es Yemanya',s:'origen · misión · visión',u:'/copia-de-inicio',img:'b16d43_4f8a49ec5f774ed6aa0bb068b6c061a2~mv2.jpg/v1/fill/w_490,h_368,al_c,q_80,enc_avif,quality_auto/mar2.jpg',h:`<p>Escuela y casa chilena de terapias naturales inspiradas en el océano, con las <b>Esencias Marinas</b> en el centro.</p>
+  <p>Nicole Moretic soñó con el mar y ese sueño la llevó a <b>Galápagos en 2014</b>, donde nacieron las primeras esencias. Desde <b>2017</b> crecen la escuela, los cursos y los productos.</p>
+  <h4>Misión</h4><p>Educar y acercar la sabiduría del mar a las personas.</p><h4>Visión</h4><p>Ser un referente mundial en terapias naturales.</p>
+  <div class="chips"><i>Bienestar</i><i>Naturaleza</i><i>Confianza</i><i>Sostenibilidad</i><i>Compasión</i><i>Autenticidad</i></div>`},
+ {t:'Esencias Marinas',s:'21 tinturas vibracionales',u:'/esenciasmarinas',img:'nsplsh_5a595051444e5f7853716b~mv2_d_4272_2848_s_4_2.jpg/v1/fill/w_462,h_308,al_c,q_80,enc_avif,quality_auto/esencias.jpg',h:`<p>Tinturas vibracionales de animales marinos y fuentes de agua, hechas desde el agua, sin dañar a ningún animal.</p>
+  <p>Hay esencias para terapeutas, brumas energéticas y fórmulas listas. Mira hacia arriba: ahí flotan las 21.</p><p class="pr">tinturas y brumas desde $9.000 · fórmulas listas desde $7.000</p>`},
+ {t:'Formación Terapia Marina',s:'online · 4 meses',u:'/curso-terapia-marina',img:'98575c_766967fb75a94fe0aa553fe654640341~mv2.jpeg/v1/fill/w_420,h_314,al_c,q_80,enc_avif,quality_auto/inscripcion.jpeg',h:`<p>Formación en terapia natural con esencias de ballenas, tortugas, delfines y más.</p>
+  <ul><li>7 módulos · 16 clases en vivo por Zoom, grabadas</li><li>Agua terapéutica, peces, tiburones, mamíferos marinos y ética</li><li>Preparación de frascos y caso final · Nivel II para seguir</li></ul><p class="pr">$230.000 · o 4 cuotas de $57.500</p>`},
+ {t:'Océano de Energía',s:'formación de chakras',u:'/formacion-de-chakras',img:'b16d43_8db3e4dcefd54ae2989bd2e9f297403d~mv2.jpg/v1/fill/w_490,h_319,al_c,q_80,enc_avif,quality_auto/oceano.jpg',h:`<p>Formación online sobre los siete chakras, para terapeutas y para quien busca conocerse.</p>
+  <div class="chak">${['#e2445c','#f08a3c','#f2c94c','#5fd38a','#4fb8f0','#6a6ff0','#b58cff'].map(c=>`<i style="--c:${c}"></i>`).join('')}</div>
+  <ul><li>Diagnóstico energético y un módulo por chakra, de la raíz a la corona</li><li>Jueves 19:00 por Zoom · diploma</li></ul><p class="pr">$150.000 · o 3 cuotas de $55.000</p>`},
+ {t:'Terapias',s:'sesiones individuales',u:'/terapiasnaturales',img:'b16d43_431c5d79302d49b39d50caf48a755b6b~mv2.jpg/v1/fill/w_412,h_331,al_c,q_80,enc_avif,quality_auto/terapia.jpg',h:`<table>${[['Terapia Esencias','1 h','$39.000'],['Registro Akáshiko','1 h 30','$45.000'],['Tarot Terapéutico','1 h','$35.000'],['Consulta Inicial','1 h','$30.000'],['Viaje de Autoconocimiento','1 h','$30.000'],['Terapia de Pareja','1 h','$45.000']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>`},
+ {t:'Rituales & Ceremonias',s:'agua · luna · cacao',u:'/rituales-ceremonias',img:'b16d43_1599bf3c5a6345568c9eee2ee31a1d0d~mv2.jpg/v1/fill/w_490,h_327,al_c,q_80,enc_avif,quality_auto/ritual.jpg',h:`<ul><li><b>Rituales de Luna</b> · honrar la naturaleza y la divinidad interior</li><li><b>Ceremonias de Agua</b> · el agua como puerta</li><li><b>Ceremonias Simbólicas</b> · matrimonios, bautizos y momentos que importan</li><li><b>Ceremonia de Cacao</b> · tradición maya tolteca</li></ul>`},
+ {t:'Yoga del Agua',s:'online · sábados',u:'/yogadelagua',img:'b16d43_c062975bde1f41898b2b1cf51ff33f34~mv2.png/v1/fill/w_490,h_300,al_c,q_85,enc_avif,quality_auto/fluir.png',h:`<p>Yoga con danza, música y movimientos de olas, ríos y lluvia, con visualización y meditación.</p>
+  <div class="duo"><div><b>Nivel Delfín</b><span>sábado 10:00</span></div><div><b>Nivel Tortuga</b><span>sábado 12:00</span></div></div>`},
+ {t:'Tienda',s:'brumas · roll on · fórmulas',u:'/shop',img:'b16d43_3b7881773f35430cbc4b9395288ca26b~mv2_d_3763_2823_s_4_2.jpg/v1/fill/w_420,h_310,al_c,q_80,enc_avif,quality_auto/brumas.jpg',h:`<table>${[['Spray Mujer Sirena','$13.900'],['Spray Ángeles del Mar','$13.900'],['Spray Protección','$13.900'],['Spray Zero Stress','$13.000'],['Spray Alegría Marina','$13.000'],['Fórmula Lista 30 ml','$12.000'],['Roll On Mujer Sirena','$10.000'],['Ungüento Placer','$16.500']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`},
+ {t:'Meditaciones & Tribu',s:'online',u:'/meditacionesmarinas',img:'b16d43_fa01604b33e1472ea47d079d9af1358f~mv2_d_2048_1536_s_2.jpg/v1/fill/w_420,h_310,al_c,q_80,enc_avif,quality_auto/amor.jpg',h:`<p>Meditaciones marinas en video para volver a fluir, y la <b>Tribu</b>: membresía para meditar en comunidad.</p><ul><li>Meditación Marina</li><li>Sintonización de Esencias</li><li>Recursos gratis para terapeutas</li></ul>`},
+ {t:'Contacto',s:'Santiago · Chile',u:'/',img:'nsplsh_384f676671767731355267~mv2_d_2893_3857_s_4_2.jpg/v1/fill/w_410,h_300,al_c,q_80,enc_avif,quality_auto/contacto.jpg',h:`<p class="big"><a href="mailto:info@yemanya.org">info@yemanya.org</a></p><p class="big"><a href="https://wa.me/56988274878" target="_blank" rel="noopener">+56 9 882 74878</a></p>
+  <p><a href="https://www.instagram.com/yemanya_org/" target="_blank" rel="noopener">Instagram · @yemanya_org</a><br><a href="https://web.facebook.com/yemanya.org" target="_blank" rel="noopener">Facebook · yemanya.org</a></p>`}];
+const CURS=[
+ ['Terapia Marina · Nivel I','la formación base con esencias marinas','/curso-terapia-marina','b16d43_da886fd4dbe54267b6c1e12981a28b03~mv2_d_5000_3333_s_4_2.jpg/v1/crop/x_244,y_0,w_4513,h_3333/fill/w_454,h_225,al_c,q_80,enc_avif,quality_auto/n1.jpg'],
+ ['Terapia Marina · Nivel II','profundizar en la terapia marina','/terapia-marina-nivel-2','nsplsh_e098bbcd73384c508c2c773221050bd6~mv2.jpg/v1/crop/x_0,y_1255,w_2992,h_1483/fill/w_454,h_225,al_c,q_80,enc_avif,quality_auto/n2.jpg'],
+ ['Océano de Energía','formación completa en chakras','/formacion-de-chakras','b16d43_a9d371c1f15a407094fd8a3522ec464d~mv2.png/v1/crop/x_108,y_255,w_574,h_423/fill/w_454,h_225,al_c,q_85,enc_avif,quality_auto/oe.png'],
+ ['Navegando los 7 Chakras','taller de 8 clases','/general-7','b16d43_51436a9a05664a79a3ea39411e68305a~mv2.jpg/v1/crop/x_155,y_332,w_763,h_561/fill/w_454,h_225,al_c,q_80,enc_avif,quality_auto/7c.jpg'],
+ ['Sanar Relaciones','masterclass: merecer el amor','/events/masterclass-relaciones-de-pareja','nsplsh_3c496be139cf428da8828a4f70c158aa~mv2.jpg/v1/crop/x_110,y_0,w_5251,h_3648/fill/w_454,h_289,al_c,q_80,enc_avif,quality_auto/rel.jpg'],
+ ['Mujer Mística','taller de lo femenino sagrado','/cursos#medicinasdelbosque','b16d43_0c3729f354fa449c8bda7f2f1aeb9795~mv2.jpg/v1/fill/w_454,h_289,al_c,q_80,enc_avif,quality_auto/mistica.jpg'],
+ ['María Magdalena','taller y tribu','/tribu-maria-magdalena','b16d43_ff20f32e785449dab06bedb2eb9345f0~mv2.png/v1/fill/w_454,h_289,al_c,q_85,enc_avif,quality_auto/mm.png'],
+ ['Cacao Maya Tolteca','ceremonia y sonoterapia','/ceremonia-cacao-y-sonoterapia-1','b16d43_2d913e02d03f4a13ab40748e35d4a4b3~mv2.jpg/v1/crop/x_242,y_327,w_585,h_430/fill/w_454,h_289,al_c,q_80,enc_avif,quality_auto/cacao.jpg'],
+ ['Manejo del Estrés','masterclass para terapeutas','/cursos','nsplsh_9b627a5bfca2402dbb1a7f71e25a9949~mv2.jpg/v1/crop/x_112,y_0,w_2166,h_1593/fill/w_454,h_289,al_c,q_80,enc_avif,quality_auto/estres.jpg'],
+ ['Mujer Sirena','taller junto al agua','/cursos#medicinasdelbosque','b16d43_b672e904d75b4130ad296618c1f2743c~mv2.png/v1/fill/w_454,h_289,al_c,q_85,enc_avif,quality_auto/sirena.png'],
+ ['Acuarela','expresa tu naturaleza interior','/cursos#medicinasdelbosque','b16d43_52d5831b37554908843f148189281e18~mv2.png/v1/crop/x_76,y_397,w_928,h_683/fill/w_454,h_289,al_c,q_85,enc_avif,quality_auto/acuarela.png']];
+/* ====== Portal (Luna Caribe) y Archivo (Luna Holográfica) ====== */
 const YURL='https://www.yemanya.org';
-const LUNA={mode:null,t:0,back:false,from:new THREE.Vector3(),look:new THREE.Vector3(),lookFrom:new THREE.Vector3(),ma:0,ha:2.1,freeze:false,eco:false,fc:0,ecoT:0,vo:0,voT:0,camT:new THREE.Vector3(),lookT:new THREE.Vector3(),hover:null};
-const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+const LUNA={mode:null,t:0,back:false,from:new THREE.Vector3(),q0:new THREE.Quaternion(),qT:new THREE.Quaternion(),look:new THREE.Vector3(),lookFrom:new THREE.Vector3(),ma:0,ha:2.1,freeze:false,eco:false,fc:0,ecoT:0,camT:new THREE.Vector3(),lookT:new THREE.Vector3(),
+  pdir:new THREE.Vector3(),spin:0,pk:0,pOpen:false,active:false,hover:null,arrived:false};
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),_e=new THREE.Euler(0,0,0,'YXZ'),_m4=new THREE.Matrix4();
 function pickLuna(x,y){ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(ndc,pCam);const h=ray.intersectObjects([moonHit,holoHit],false);return h.length?h[0].object.userData.luna:null;}
 function orbitCamPos(out){const asp=innerWidth/innerHeight,a=S.T*.025+SPD.yaw,dist=10/(.5*Math.tan(21*Math.PI/180)*Math.min(1,asp)),cp=Math.cos(Math.atan(SPD.pit)),sp_=Math.sin(Math.atan(SPD.pit));
   return out.set(Math.sin(a)*dist*cp,dist*sp_+Math.sin(S.T*.2)*.6,Math.cos(a)*dist*cp);}
 function lunaChime(up){if(!AC||!MUS.ready)return;const w=SEA_WORLDS[MUS.w];(up?[1,5/4,3/2,2]:[2,3/2,1]).forEach((r,i)=>bell(Math.min(MUS.T*2*r*w.mel[0],880),.55,AC.currentTime+.02+i*.11,3.2,(i%2?.35:-.35)));}
-function lunaStart(mode){initAudio();LUNA.mode=mode;LUNA.back=false;LUNA.t=0;LUNA.freeze=true;LUNA.from.copy(pCam.position);pCam.getWorldDirection(tv);LUNA.lookFrom.copy(pCam.position).addScaledVector(tv,20);
-  document.body.classList.add('luna',mode==='portal'?'lportal':'larchivo');lunaChime(true);
-  if(mode==='portal')setTimeout(openPortal,900);else setTimeout(openArchivo,1100);}
-function lunaEnd(){if(!LUNA.mode)return;const m=LUNA.mode;if(m==='portal')closePortal();else closeArchivo();LUNA.mode=null;LUNA.back=true;LUNA.t=0;LUNA.from.copy(pCam.position);LUNA.lookFrom.copy(LUNA.look);
-  document.body.classList.remove('lportal','larchivo');setTimeout(()=>{if(!LUNA.mode)document.body.classList.remove('luna');},700);lunaChime(false);}
-function lunaCam(dt){const asp=innerWidth/innerHeight,port=asp<1;
-  if(LUNA.mode){const tgt=LUNA.mode==='portal'?moon:holo,c=tgt.position,n=tv3.copy(c).normalize().multiplyScalar(.85).addScaledVector(tv.copy(LUNA.from).sub(c).normalize(),.35).normalize();
-    const D=LUNA.mode==='portal'?(port?24:15):(port?25:21);LUNA.camT.copy(c).addScaledVector(n,D);LUNA.camT.y+=LUNA.mode==='archivo'?1.2:0;LUNA.lookT.copy(c);
-    if(LUNA.mode==='archivo')LUNA.lookT.y+=.6;LUNA.voT=LUNA.mode==='portal'?1:0;}
-  else{orbitCamPos(LUNA.camT);LUNA.lookT.set(0,asp<1?2.5:1.5,0);LUNA.voT=0;}
-  LUNA.t=Math.min(1,LUNA.t+dt/1.7);const e=LUNA.t<.5?4*LUNA.t**3:1-Math.pow(-2*LUNA.t+2,3)/2;
-  pCam.position.lerpVectors(LUNA.from,LUNA.camT,e);LUNA.look.lerpVectors(LUNA.lookFrom,LUNA.lookT,e);pCam.lookAt(LUNA.look);
-  LUNA.vo=damp(LUNA.vo,LUNA.voT,2.2,dt);const w=innerWidth,h=innerHeight;
-  if(LUNA.vo>.002){if(port)pCam.setViewOffset(w,h,0,LUNA.vo*.33*h,w,h);else pCam.setViewOffset(w,h,LUNA.vo*.31*w,0,w,h);}else if(pCam.view&&pCam.view.enabled)pCam.clearViewOffset();
-  if(LUNA.back&&LUNA.t>=1){LUNA.back=false;LUNA.freeze=false;}}
+function portalDist(){const T=Math.min(1.12*innerHeight,.98*innerWidth),th=Math.tan(pCam.fov*Math.PI/360);return 3.7*1.6*innerHeight/(2*th*T);}
+function lunaStart(mode){initAudio();LUNA.mode=mode;LUNA.back=false;LUNA.t=0;LUNA.arrived=false;LUNA.freeze=true;LUNA.from.copy(pCam.position);LUNA.q0.copy(pCam.quaternion);
+  document.body.classList.add('luna',mode==='portal'?'lportal':'larchivo');$('moonTip').classList.remove('show');lunaChime(true);
+  if(mode==='portal'){LUNA.pdir.copy(pCam.position).sub(moon.position).normalize();LUNA.spin=0;LUNA.pk=0;}
+  else{buildArchivo();arSel(1,0,true);}}
+function lunaEnd(){if(!LUNA.mode)return;const m=LUNA.mode;if(m==='portal')closePortal();else closeArchivo();LUNA.mode=null;LUNA.back=true;LUNA.t=0;LUNA.from.copy(pCam.position);
+  pCam.getWorldDirection(tv);LUNA.lookFrom.copy(pCam.position).addScaledVector(tv,25);document.body.classList.remove('lportal','larchivo');setTimeout(()=>{if(!LUNA.mode)document.body.classList.remove('luna');},700);lunaChime(false);}
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function lunaCam(dt){LUNA.t=Math.min(1,LUNA.t+dt/1.8);const e=ease(LUNA.t);
+  if(LUNA.mode==='portal'){const c=moon.position;if(LUNA.spin){LUNA.pdir.applyAxisAngle(tv2.set(0,1,0),LUNA.spin);LUNA.spin=0;}
+    LUNA.camT.copy(c).addScaledVector(LUNA.pdir,portalDist());
+    if(!LUNA.arrived){pCam.position.lerpVectors(LUNA.from,LUNA.camT,e);_m4.lookAt(pCam.position,c,pCam.up);LUNA.qT.setFromRotationMatrix(_m4);pCam.quaternion.copy(LUNA.q0).slerp(LUNA.qT,Math.min(1,e*1.4));
+      if(LUNA.t>=1){LUNA.arrived=true;openPortal();}}
+    else{pCam.position.lerp(LUNA.camT,1-Math.exp(-dt*7.7));pCam.lookAt(c);}
+    updatePortal(dt);}
+  else if(LUNA.mode==='archivo'){const c=holo.position;LUNA.camT.copy(c);if(AR.zoom>=0){const o=AR.cards[AR.zoom];tv.copy(o.o.position).sub(c).setY(0).normalize();const th_=Math.tan(pCam.fov*Math.PI/360),sc_=.0095*1.08*1.16,dz=Math.max(2.5,o.el.offsetHeight*sc_/(2*th_),o.el.offsetWidth*sc_/(2*th_*innerWidth/innerHeight));LUNA.camT.copy(o.o.position).addScaledVector(tv,-dz).setY(o.o.position.y);}
+    _e.set(AR.zoom>=0?0:AR.pitch,AR.yaw,0);LUNA.qT.setFromEuler(_e);
+    if(!LUNA.arrived){pCam.position.lerpVectors(LUNA.from,LUNA.camT,e);pCam.quaternion.copy(LUNA.q0).slerp(LUNA.qT,e);if(LUNA.t>=1){LUNA.arrived=true;openArchivo();}}
+    else{pCam.position.lerp(LUNA.camT,1-Math.exp(-dt*4));pCam.quaternion.slerp(LUNA.qT,1-Math.exp(-dt*6));}}
+  else{orbitCamPos(LUNA.camT);LUNA.lookT.set(0,innerWidth<innerHeight?2.5:1.5,0);pCam.position.lerpVectors(LUNA.from,LUNA.camT,e);LUNA.look.lerpVectors(LUNA.lookFrom,LUNA.lookT,e);pCam.lookAt(LUNA.look);
+    if(LUNA.t>=1){LUNA.back=false;LUNA.freeze=false;}}}
 /* --- ahorro: con el portal abierto 4 s, Three.js casi se detiene y la página tiene prioridad; la música sigue --- */
 const PR0=renderer.getPixelRatio();
 function setEco(on){if(LUNA.eco===on)return;LUNA.eco=on;bloom.enabled=!on;renderer.setPixelRatio(on?Math.min(PR0,.6):PR0);resize();$('portal').classList.toggle('eco',on);}
-/* --- Portal --- */
-function openPortal(){if(LUNA.mode!=='portal')return;const P=$('portal'),v=moon.position.clone().project(pCam),x=(v.x*.5+.5)*innerWidth,y=(-v.y*.5+.5)*innerHeight,r=P.getBoundingClientRect();
-  P.style.setProperty('--cx',(x-r.left)+'px');P.style.setProperty('--cy',(y-r.top)+'px');
-  const f=$('portalF');if(!f.src||f.src==='about:blank')f.src=YURL;P.classList.add('open');LUNA.ecoT=setTimeout(()=>{if(LUNA.mode==='portal')setEco(true);},4000);}
-function closePortal(){const P=$('portal');P.classList.remove('open');clearTimeout(LUNA.ecoT);setEco(false);setTimeout(()=>{if(LUNA.mode!=='portal')$('portalF').src='about:blank';},900);}
+/* --- Portal circular sobre la luna, como en chamalnquimyst --- */
+function openPortal(){if(LUNA.mode!=='portal')return;const f=$('portalF');if(!f.src||f.src==='about:blank')f.src=YURL;LUNA.pOpen=true;LUNA.pk=0;portalActive(false);$('portal').classList.add('open');$('pBar').classList.add('open');
+  clearTimeout(LUNA.ecoT);LUNA.ecoT=setTimeout(()=>{if(LUNA.mode==='portal')setEco(true);},4000);}
+function closePortal(){LUNA.pOpen=false;$('portal').classList.remove('open');$('pBar').classList.remove('open');clearTimeout(LUNA.ecoT);setEco(false);setTimeout(()=>{if(!LUNA.pOpen){$('portal').style.display='none';$('portalF').src='about:blank';}},700);}
+function updatePortal(dt){const P=$('portal');if(!LUNA.pOpen){return;}P.style.display='block';LUNA.pk=damp(LUNA.pk,1,2.6,dt);
+  const v=tv.copy(moon.position).project(pCam),cx=(v.x*.5+.5)*innerWidth,cy=(-v.y*.5+.5)*innerHeight,d=pCam.position.distanceTo(moon.position);
+  const pr=(1.6/d)*(innerHeight/(2*Math.tan(pCam.fov*Math.PI/360))),sz=pr*2*1.85*LUNA.pk;
+  P.style.width=P.style.height=sz+'px';P.style.left=(cx-sz/2)+'px';P.style.top=(cy-sz/2)+'px';
+  const B=$('pBar');B.style.left=cx+'px';B.style.top=Math.min(innerHeight-56,cy+sz*.5*.86)+'px';}
+function portalActive(on){LUNA.active=on;$('portalF').style.pointerEvents=on?'auto':'none';$('pGlass').style.display=on?'none':'block';$('portal').classList.toggle('active',on);}
+let pClickT=null;$('pGlass').addEventListener('click',()=>{if(pClickT){clearTimeout(pClickT);pClickT=null;enterYemanya();}else pClickT=setTimeout(()=>{pClickT=null;portalActive(true);},260);});
 function enterYemanya(){lunaChime(true);const w=window.open(YURL,'_blank','noopener');if(!w)location.href=YURL;}
-/* --- Archivo holográfico --- */
-const ARCH=[
- {k:'origen',t:'Qué es Yemanya',s:'origen · misión · visión',u:'/copia-de-inicio',h:`<p>Escuela y casa chilena de terapias naturales inspiradas en el océano, con las <b>Esencias Marinas</b> en el centro.</p>
-  <p>Nicole Moretic soñó con el mar y ese sueño la llevó a <b>Galápagos en 2014</b>: ahí nacieron las primeras esencias. Desde <b>2017</b> crecen la escuela, los cursos y los productos.</p>
-  <h4>Misión</h4><p>Educar y acercar la sabiduría del mar a las personas.</p><h4>Visión</h4><p>Ser un referente mundial en terapias naturales.</p>
-  <div class="chips"><i>Bienestar</i><i>Naturaleza</i><i>Confianza</i><i>Sostenibilidad</i><i>Compasión</i><i>Autenticidad</i></div>`},
- {k:'esencias',t:'Esencias Marinas',s:'21 tinturas vibracionales',u:'/esenciasmarinas',h:`<p>Tinturas vibracionales de animales marinos y fuentes de agua, hechas desde el agua, sin dañar a ningún animal.</p>
-  <div class="ess">${[['Ballena Jorobada','maternidad, autoafecto'],['Delfín','libertad, creatividad'],['Lobo de Mar Agua','familia'],['Lobo de Mar Tierra','autocuidado'],['Tortuga de Mar','paciencia, calma'],['Tortuga Gigante','ritmo vital'],['Tiburón Martillo','claridad mental'],['Tiburón Punta Blanca','límites'],['Fragata Portuguesa','centro, protección'],['Pez Loro','confianza'],['Estrella de Mar','espiritualidad'],['Vieja Arcoíris','aprendizaje'],['Caballito de Mar','compromiso'],['Manta Raya','intuición'],['Stingray','abrir el corazón'],['Raya Sartén','pertenencia'],['Bahía Tortuga','abundancia, gratitud'],['Velo de la Novia','relaciones'],['Túneles de Lava','instinto de vida'],['Marea','aceptar lo incontrolable'],['Grietas','vivir el presente']].map(([a,b])=>`<span><b>${a}</b>${b}</span>`).join('')}</div>
-  <p class="pr">Tinturas y brumas desde $9.000 · fórmulas listas desde $7.000</p>`},
- {k:'terapia',t:'Formación Terapia Marina',s:'online · 4 meses',u:'/curso-terapia-marina',h:`<p>Formación en terapia natural con esencias de ballenas, tortugas, delfines y más.</p>
-  <ul><li>7 módulos · 16 clases en vivo por Zoom de 2 h, grabadas</li><li>Historia de Yemanya, agua terapéutica, peces, tiburones, mamíferos marinos y ética</li><li>Preparación de frascos y presentación de un caso final</li><li>Nivel II para continuar</li></ul>
-  <p class="pr">$230.000 · o 4 cuotas de $57.500 (variantes con set de esencias)</p>`},
- {k:'chakras',t:'Océano de Energía',s:'formación de chakras',u:'/formacion-de-chakras',h:`<p>Formación online sobre los siete chakras, para terapeutas, profesores de yoga, psicólogos y quienes buscan conocerse.</p>
-  <div class="chak">${['#e2445c','#f08a3c','#f2c94c','#5fd38a','#4fb8f0','#6a6ff0','#b58cff'].map(c=>`<i style="--c:${c}"></i>`).join('')}</div>
-  <ul><li>Diagnóstico energético y un módulo por chakra, de la raíz a la corona</li><li>Jueves 19:00 por Zoom, grabado · videos, meditaciones y guía PDF · diploma</li><li>También: <b>Navegando los 7 Chakras</b> (8 clases) y <b>Profundidades del trauma</b> (3 meses)</li></ul>
-  <p class="pr">$150.000 · o 3 cuotas de $55.000</p>`},
- {k:'terapias',t:'Terapias',s:'sesiones individuales',u:'/terapiasnaturales',h:`<table>${[['Terapia Esencias','1 h','$39.000'],['Registro Akáshiko','1 h 30','$45.000'],['Tarot Terapéutico','1 h','$35.000'],['Consulta Inicial','1 h','$30.000'],['Viaje de Autoconocimiento','1 h','$30.000'],['Terapia de Pareja','1 h','$45.000'],['Reunión ceremonia de matrimonio','30 min','gratis']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>
-  <p>Se reserva con «Reservar mi terapia» en el calendario del sitio.</p>`},
- {k:'rituales',t:'Rituales & Ceremonias',s:'agua · luna · cacao',u:'/rituales-ceremonias',h:`<ul><li><b>Rituales de Luna</b> · honrar la naturaleza y la divinidad interior</li><li><b>Ceremonias de Agua</b> · el agua como puerta</li><li><b>Ceremonias Simbólicas</b> · matrimonios, bautizos y momentos que importan</li><li><b>Ceremonia de Cacao</b> · tradición maya tolteca para abrir el corazón</li><li><b>Ritual Yemanya</b> · ofrenda al mar</li></ul>`},
- {k:'cursos',t:'Cursos & Talleres',s:'11 caminos',u:'/cursos',h:`<ul class="two">${['Terapia Marina Nivel I','Terapia Marina Nivel II','Navegando los 7 Chakras','Profundidades del trauma','Sanar relaciones y merecer amor','Mujer Mística','María Magdalena','Cacao maya tolteca','Manejo del estrés en terapia','Mujer Sirena','Acuarela: tu naturaleza interior'].map(x=>`<li>${x}</li>`).join('')}</ul>`},
- {k:'yoga',t:'Yoga del Agua',s:'online · sábados',u:'/yogadelagua',h:`<p>Yoga con danza, música y movimientos de olas, ríos y lluvia, con visualización y meditación.</p>
-  <div class="duo"><div><b>Nivel Delfín</b><span>sábado 10:00 · más desafiante</span></div><div><b>Nivel Tortuga de Mar</b><span>sábado 12:00 · suave, restaurativo</span></div></div><p class="pr">clase de 1 hora</p>`},
- {k:'tienda',t:'Tienda',s:'sprays · roll on · fórmulas',u:'/shop',h:`<table>${[['Spray Mujer Sirena 60 ml','$13.900'],['Spray Mujer Mística 60 ml','$13.900'],['Spray Ángeles del Mar 60 ml','$13.900'],['Spray Protección 60 ml','$13.900'],['Spray Zero Stress 60 ml','$13.000'],['Spray Alegría Marina 60 ml','$13.000'],['Spray Abundancia 60 ml','$13.900'],['Fórmula Lista 30 ml','$12.000'],['Roll On Mujer Sirena','$10.000'],['Ungüento Placer','$16.500'],['Péndulo lapislázuli','$7.000']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`},
- {k:'medita',t:'Meditaciones & Tribu',s:'online',u:'/meditacionesmarinas',h:`<p>Meditaciones marinas en video para volver a fluir, y la <b>Tribu</b>: membresía para meditar en comunidad.</p><ul><li>Meditación Marina</li><li>Sintonización de Esencias</li><li>Recursos gratis para terapeutas</li></ul>`},
- {k:'contacto',t:'Contacto',s:'Santiago · Chile',u:'/',h:`<p class="big"><a href="mailto:info@yemanya.org">info@yemanya.org</a></p><p class="big"><a href="https://wa.me/56988274878" target="_blank" rel="noopener">+56 9 882 74878</a></p>
-  <p><a href="https://www.instagram.com/yemanya_org/" target="_blank" rel="noopener">Instagram · @yemanya_org</a><br><a href="https://web.facebook.com/yemanya.org" target="_blank" rel="noopener">Facebook · yemanya.org</a></p>`}
-];
-let cssR=null,cssScene=null;const AR={ov:new THREE.Vector3(),objs:[],A:0,vA:0,tA:null,focus:-1,drag:null,title:null,lines:null,flow:null,open:false,k:0};
+/* --- Archivo: entras al holograma y yemanya.org te rodea en tres pisos --- */
+let cssR=null,cssScene=null;
+const AR={cards:[],rows:[],row:1,col:0,sel:-1,zoom:-1,yaw:0,pitch:0,vy:0,vp:0,drag:null,open:false,k:0,fov:42,floor:null,rain:null,lastTap:0};
+const ROWS=[{y:4.7,w:230,R:9.4},{y:0,w:360,R:9.4},{y:-4.9,w:300,R:9.4}];
+function cardHTML(r,item,i){if(r===0)return `<div class="ph" style="background-image:url('${wx(item[2],442,326)}')"></div><header><h3>${item[0]}</h3><small>${item[1]}</small></header><footer><a href="${YURL}/esenciasmarinas" target="_blank" rel="noopener">esencia marina ↗</a></footer>`;
+  if(r===1)return `<div class="ph" style="background-image:url('${WX+item.img}')"><span class="n">${String(i+1).padStart(2,'0')}</span></div><header><h3>${item.t}</h3><small>${item.s}</small></header><div class="hb">${item.h}</div><footer><a href="${YURL}${item.u}" target="_blank" rel="noopener">yemanya.org${item.u==='/'?'':item.u} ↗</a></footer>`;
+  return `<div class="ph" style="background-image:url('${WX+item[3]}')"></div><header><h3>${item[0]}</h3><small>${item[1]}</small></header><footer><a class="cta" href="${YURL}${item[2]}" target="_blank" rel="noopener">más información ↗</a></footer>`;}
 function buildArchivo(){if(cssR)return;cssR=new CSS3DRenderer();cssR.setSize(innerWidth,innerHeight);cssR.domElement.id='arch3d';document.body.appendChild(cssR.domElement);cssScene=new THREE.Scene();
-  ARCH.forEach((p,i)=>{const el=document.createElement('article');el.className='hp';el.style.setProperty('--i',i);
-    el.innerHTML=`<header><span class="n">${String(i+1).padStart(2,'0')}</span><div><h3>${p.t}</h3><small>${p.s}</small></div></header><div class="hb">${p.h}</div><footer><a href="${YURL}${p.u}" target="_blank" rel="noopener">yemanya.org${p.u==='/'?'':p.u} ↗</a></footer><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>`;
-    el.addEventListener('click',ev=>{if(AR.moved||ev.target.closest('a'))return;ev.stopPropagation();arFocus(AR.focus===i?-1:i);});
-    const o=new CSS3DObject(el);o.scale.setScalar(.009);cssScene.add(o);AR.objs.push({o,el,i});});
-  const t=document.createElement('div');t.className='htitle';t.innerHTML='<b>YEMANYA</b><span>Esencias Marinas · yemanya.org</span>';AR.title=new CSS3DObject(t);AR.title.scale.setScalar(.012);cssScene.add(AR.title);
-  const n=ARCH.length,lp=new Float32Array(n*6);const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(lp,3));
-  AR.lines=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x6ff6ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));AR.lines.frustumCulled=false;pScene.add(AR.lines);
-  const fN=n*14,fp=new Float32Array(fN*3),fa=new Float32Array(fN);for(let i=0;i<fN;i++)fa[i]=Math.random();const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.BufferAttribute(fp,3));fg.setAttribute('aT',new THREE.BufferAttribute(fa,1));
-  AR.flow=new THREE.Points(fg,new THREE.PointsMaterial({color:0xbffcff,size:.09,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));AR.flow.frustumCulled=false;pScene.add(AR.flow);
+  [ESS,SECC,CURS].forEach((list,r)=>{const row=[];list.forEach((item,i)=>{const el=document.createElement('article');el.className='hp r'+r;el.innerHTML=cardHTML(r,item,i)+'<i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>';
+      const o=new CSS3DObject(el);o.scale.setScalar(.0095);cssScene.add(o);const idx=AR.cards.length,card={o,el,r,i,th:0};AR.cards.push(card);row.push(idx);
+      el.addEventListener('click',ev=>{if(AR.moved)return;const a=ev.target.closest('a');if(a){ev.preventDefault();ev.stopPropagation();const w=window.open(a.href,'_blank','noopener');if(!w)location.href=a.href;return;}
+        ev.stopPropagation();const now=performance.now();if(now-AR.lastTap<330&&AR.sel===idx){AR.lastTap=0;arZoom(AR.zoom===idx?-1:idx);}else{AR.lastTap=now;arSel(r,i);}});
+      el.addEventListener('dblclick',ev=>{ev.preventDefault();});});AR.rows.push(row);});
+  AR.rows.forEach((row,r)=>row.forEach((idx,k)=>{AR.cards[idx].th=k/row.length*6.2832+(r===1?0:r===0?.13:.21);}));
+  // piso y cielo holográficos, y lluvia de luz que sube
+  const g=new THREE.Group();for(let k=1;k<=4;k++){const m=new THREE.Mesh(new THREE.RingGeometry(k*2.6-.02,k*2.6+.02,128),new THREE.MeshBasicMaterial({color:k%2?0x5ff3e2:0x8fb8ff,transparent:true,opacity:.0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;g.add(m);}
+  for(let k=0;k<24;k++){const a=k/24*6.2832,ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(Math.cos(a)*1.5,0,Math.sin(a)*1.5),new THREE.Vector3(Math.cos(a)*10.5,0,Math.sin(a)*10.5)]),new THREE.LineBasicMaterial({color:0x5ff3e2,transparent:true,opacity:0,blending:THREE.AdditiveBlending}));g.add(ln);}
+  const cl=g.clone();cl.children.forEach(o=>{o.material=o.material.clone();});AR.floor=[g,cl];pScene.add(g);pScene.add(cl);
+  const n=MOB?260:520,p=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.random()*6.2832,r=rand(3,10.5);p.set([Math.cos(a)*r,rand(-7.5,7.5),Math.sin(a)*r],i*3);}
+  const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(p,3));AR.rain=new THREE.Points(rg,new THREE.PointsMaterial({color:0xaafcf0,size:.07,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));AR.rain.frustumCulled=false;pScene.add(AR.rain);
   const L=cssR.domElement;
-  L.addEventListener('pointerdown',e=>{if(e.target.closest('.hb')&&AR.focus>=0)return;AR.drag={id:e.pointerId,x:e.clientX,x0:e.clientX,t:performance.now()};AR.moved=false;});
-  addEventListener('pointermove',e=>{if(!AR.drag||e.pointerId!==AR.drag.id)return;const dx=e.clientX-AR.drag.x;AR.drag.x=e.clientX;if(Math.abs(e.clientX-AR.drag.x0)>8){AR.moved=true;if(AR.focus>=0)arFocus(-1);}
-    if(AR.moved){AR.A+=dx*.0065*(innerWidth<700?1.6:1);AR.vA=dx*.0065;AR.tA=null;}});
+  L.addEventListener('pointerdown',e=>{if(AR.zoom>=0&&e.target.closest('.hb'))return;AR.drag={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY};AR.moved=false;});
+  addEventListener('pointermove',e=>{if(!AR.drag||e.pointerId!==AR.drag.id)return;const dx=e.clientX-AR.drag.x,dy=e.clientY-AR.drag.y;AR.drag.x=e.clientX;AR.drag.y=e.clientY;
+    if(Math.hypot(e.clientX-AR.drag.x0,e.clientY-AR.drag.y0)>8){if(!AR.moved&&AR.zoom>=0)arZoom(-1);AR.moved=true;}
+    if(AR.moved){const k=(pCam.fov/58)*.0042*(innerWidth<700?1.5:1);AR.yaw+=dx*k;AR.pitch=clamp(AR.pitch+dy*k,-.85,.85);AR.vy=dx*k;AR.vp=dy*k;}});
   addEventListener('pointerup',e=>{if(AR.drag&&e.pointerId===AR.drag.id){AR.drag=null;setTimeout(()=>AR.moved=false,30);}});
-  L.addEventListener('click',e=>{if(!AR.moved&&!e.target.closest('.hp')&&AR.focus>=0)arFocus(-1);});
-  L.addEventListener('wheel',e=>{if(e.target.closest('.hb')&&AR.focus>=0)return;e.preventDefault();AR.A-=e.deltaY*.0016+e.deltaX*.0016;AR.tA=null;},{passive:false});}
-const step=()=>6.2832/ARCH.length;
-function arGo(i){i=(i%ARCH.length+ARCH.length)%ARCH.length;let t=-i*step();while(t-AR.A>Math.PI)t-=6.2832;while(AR.A-t>Math.PI)t+=6.2832;AR.tA=t;}
-function arFocus(i){AR.focus=i;AR.objs.forEach(o=>o.el.classList.toggle('focus',o.i===i));cssR.domElement.classList.toggle('hasfocus',i>=0);if(i>=0){arGo(i);if(AC&&MUS.ready){const w=SEA_WORLDS[MUS.w];bell(Math.min(MUS.T*4*w.mel[i%w.mel.length],880),.6,AC.currentTime+.01,2.8,0);}}}
-function openArchivo(){if(LUNA.mode!=='archivo')return;buildArchivo();AR.open=true;cssR.domElement.classList.add('open');$('archHud').classList.add('open');arFocus(-1);AR.A=.35;arGo(0);}
-function closeArchivo(){AR.open=false;arFocus(-1);if(cssR)cssR.domElement.classList.remove('open');$('archHud').classList.remove('open');}
-function updateArchivo(dt){AR.k=damp(AR.k,AR.open?1:0,2.4,dt);holoCore.material.uniforms.uOpen.value=AR.k;
-  holo.rotation.y+=dt*(.12+AR.k*.1);holoRings.forEach((r,i)=>{r.rotation.z+=dt*(.2+i*.13)*(i%2?-1:1);r.rotation.x+=dt*.05;});holoTiles.rotation.y-=dt*(.25+AR.k*.3);holoTiles.visible=AR.k<.95;holoTiles.children.forEach(t=>t.material.opacity=.55*(1-AR.k));
-  if(!cssR)return;if(AR.k<.01&&!AR.open){cssR.domElement.style.display='none';AR.lines.material.opacity=0;AR.flow.material.opacity=0;return;}cssR.domElement.style.display='block';
-  if(AR.tA!==null){AR.A=damp(AR.A,AR.tA,4,dt);if(Math.abs(AR.A-AR.tA)<.001)AR.tA=null;}else if(!AR.drag){AR.A+=AR.vA;AR.vA*=Math.exp(-dt*3);if(Math.abs(AR.vA)<.0004&&AR.focus<0){const s=step(),t=Math.round(AR.A/s)*s;AR.A=damp(AR.A,t,2,dt);}}
-  const c=holo.position,f=tv.copy(pCam.position).sub(c);f.y=0;f.normalize();const rt=tv2.set(f.z,0,-f.x),R=(innerWidth<innerHeight?5.4:7.4)*(.55+.45*AR.k);
-  const lp=AR.lines.geometry.attributes.position.array,fp=AR.flow.geometry.attributes.position.array,fa=AR.flow.geometry.attributes.aT.array,n=ARCH.length;
-  AR.objs.forEach(({o,el,i})=>{const th=AR.A+i*step(),cs=Math.cos(th),sn=Math.sin(th),foc=AR.focus===i,rr=R+(foc?1.4:0);
-    o.position.copy(c).addScaledVector(f,cs*rr).addScaledVector(rt,sn*rr);o.position.y=c.y+.5+(foc?.3:Math.sin(i*1.7)*.45);
-    AR.ov.copy(o.position).sub(c).setY(0).add(o.position);o.lookAt(AR.ov);o.scale.setScalar(.009*(foc?1.1:1)*(.4+.6*AR.k));
-    const vis=clamp((cs+.35)/1.1,0,1);el.style.opacity=(AR.k*(.12+.88*vis)*(AR.focus>=0&&!foc?.35:1)).toFixed(3);el.style.pointerEvents=vis>.55&&AR.k>.5?'auto':'none';
-    lp.set([c.x,c.y,c.z,o.position.x,o.position.y-.4*(foc?1.2:1),o.position.z],i*6);});
-  for(let k=0;k<fa.length;k++){const i=k%n;fa[k]=(fa[k]+dt*(.25+(k%7)*.04))%1;const t=fa[k];fp[k*3]=lerp(c.x,lp[i*6+3],t);fp[k*3+1]=lerp(c.y,lp[i*6+4],t)+Math.sin(t*9+k)*.05;fp[k*3+2]=lerp(c.z,lp[i*6+5],t);}
-  AR.lines.geometry.attributes.position.needsUpdate=true;AR.flow.geometry.attributes.position.needsUpdate=true;AR.lines.material.opacity=.32*AR.k;AR.flow.material.opacity=.85*AR.k;
-  AR.title.position.copy(c);AR.title.position.y+=3.5;AR.title.lookAt(pCam.position);AR.title.element.style.opacity=AR.k;}
-/* --- toque, arrastre y hover sobre las lunas --- */
-$('pX').onclick=e=>{e.stopPropagation();lunaEnd();};$('pGo').onclick=e=>{e.stopPropagation();enterYemanya();};$('aX').onclick=()=>lunaEnd();
-$('aPrev').onclick=()=>{arFocus(-1);arGo(Math.round(-AR.A/step())-1);};$('aNext').onclick=()=>{arFocus(-1);arGo(Math.round(-AR.A/step())+1);};
-addEventListener('keydown',e=>{if(S.phase!=='space'||!LUNA.mode)return;if(e.key==='Escape'){if(AR.focus>=0)arFocus(-1);else lunaEnd();}
-  if(LUNA.mode==='archivo'){if(e.key==='ArrowLeft')$('aPrev').onclick();if(e.key==='ArrowRight')$('aNext').onclick();if(e.key==='Enter')arFocus(AR.focus>=0?-1:(Math.round(-AR.A/step())%ARCH.length+ARCH.length)%ARCH.length);}});
-let hovT=0;$('intro').addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||SPD.id!==null||S.phase!=='space')return;const n=performance.now();if(n-hovT<60)return;hovT=n;const l=pickLuna(e.clientX,e.clientY);
-  LUNA.hover=l;$('intro').style.cursor=l?'pointer':'';const tip=$('moonTip');if(l&&(!LUNA.mode||(LUNA.mode==='portal'&&l==='portal'))){tip.textContent=LUNA.mode==='portal'?ttx('mEnter'):ttx(l==='portal'?'mPortal':'mArch');tip.style.left=e.clientX+'px';tip.style.top=(e.clientY-18)+'px';tip.classList.add('show');}else tip.classList.remove('show');});
-function lunaTap(x,y){const l=pickLuna(x,y);if(!l)return false;$('moonTip').classList.remove('show');if(!LUNA.mode){lunaStart(l);return true;}if(LUNA.mode==='portal'&&l==='portal'){enterYemanya();return true;}return false;}
+  L.addEventListener('wheel',e=>{if(AR.zoom>=0&&e.target.closest('.hb'))return;e.preventDefault();AR.fovZ=clamp((AR.fovZ||0)+e.deltaY*.03,-22,14);},{passive:false});}
+function arSel(r,i,silent){AR.row=r;const row=AR.rows[r];if(!row){AR.col=i;return;}AR.col=(i%row.length+row.length)%row.length;const idx=row[AR.col];AR.sel=idx;
+  AR.cards.forEach((c,k)=>c.el.classList.toggle('sel',k===idx));const c=AR.cards[idx];let t=c.th;while(t-AR.yaw>Math.PI)t-=6.2832;while(AR.yaw-t>Math.PI)t+=6.2832;AR.yaw=t;AR.vy=0;AR.vp=0;
+  AR.pitch=Math.atan2(ROWS[r].y,ROWS[r].R)*.92;if(!silent&&AC&&MUS.ready){const w=SEA_WORLDS[MUS.w];bell(Math.min(MUS.T*4*w.mel[(r*3+AR.col)%w.mel.length],880),.45,AC.currentTime+.01,2.4,0);}}
+function arStep(dr,dc){if(AR.zoom>=0)arZoom(-1);if(dr){const th=AR.cards[AR.sel].th,r=clamp(AR.row+dr,0,2),row=AR.rows[r];let best=0,bd=9;row.forEach((idx,k)=>{let d=Math.abs(Math.atan2(Math.sin(AR.cards[idx].th-th),Math.cos(AR.cards[idx].th-th)));if(d<bd){bd=d;best=k;}});arSel(r,best);}else arSel(AR.row,AR.col+dc);}
+function arZoom(idx){AR.zoom=idx;AR.cards.forEach((c,k)=>c.el.classList.toggle('zoom',k===idx));cssR&&cssR.domElement.classList.toggle('haszoom',idx>=0);if(idx>=0){const c=AR.cards[idx];if(AR.sel!==idx)arSel(c.r,c.i,true);lunaChime(true);}}
+function openArchivo(){if(LUNA.mode!=='archivo')return;buildArchivo();AR.open=true;cssR.domElement.classList.add('open');$('archHud').classList.add('open');arZoom(-1);arSel(1,0,true);}
+function closeArchivo(){AR.open=false;AR.fovZ=0;arZoom(-1);if(cssR)cssR.domElement.classList.remove('open');$('archHud').classList.remove('open');}
+function updateArchivo(dt){AR.k=damp(AR.k,AR.open?1:0,2.2,dt);holoCore.material.uniforms.uOpen.value=AR.k;
+  holo.rotation.y+=dt*.12;holoRings.forEach((r,i)=>{r.rotation.z+=dt*(.2+i*.13)*(i%2?-1:1);r.rotation.x+=dt*.05;});holoTiles.rotation.y-=dt*.25;
+  const inside=LUNA.mode==='archivo'&&pCam.position.distanceTo(holo.position)<3.5;holoCore.visible=holo.userData.core.visible=holoTiles.visible=!inside;holoRings.forEach(r=>{r.visible=!inside;});
+  const fovT=(AR.open?(innerWidth<innerHeight?66:58):42)+(AR.open?(AR.fovZ||0):0);if(Math.abs(pCam.fov-fovT)>.01){pCam.fov=damp(pCam.fov,fovT,3,dt);pCam.updateProjectionMatrix();}
+  if(!cssR)return;if(AR.k<.01&&!AR.open){cssR.domElement.style.display='none';return;}cssR.domElement.style.display='block';
+  if(!AR.drag&&LUNA.arrived){AR.yaw+=AR.vy;AR.pitch=clamp(AR.pitch+AR.vp,-.85,.85);AR.vy*=Math.exp(-dt*4);AR.vp*=Math.exp(-dt*4);}
+  const c=holo.position;
+  pCam.getWorldDirection(tv2);tv2.setY(0).normalize();const cf=tv2.clone();
+  AR.cards.forEach((cd,k)=>{const R=ROWS[cd.r],sel=k===AR.sel,zm=k===AR.zoom,rr=R.R*(.5+.5*AR.k)-(sel?.6:0)+Math.sin(S.T*.6+k)*.05;
+    cd.o.position.set(c.x-Math.sin(cd.th)*rr,c.y+R.y+Math.sin(S.T*.5+k*1.3)*.08,c.z-Math.cos(cd.th)*rr);_e.set(0,cd.th,0);cd.o.quaternion.setFromEuler(_e);
+    cd.o.scale.setScalar(.0095*(zm?1.08:sel?1.06:1));
+    tv.set(-Math.sin(cd.th),0,-Math.cos(cd.th));const facing=tv.dot(cf);
+    const vis=AR.k*clamp((facing-.2)/.45,0,1)*(AR.zoom>=0&&!zm?.18:1);cd.el.style.opacity=vis.toFixed(3);cd.el.style.pointerEvents=vis>.4&&AR.k>.6?'auto':'none';});
+  AR.floor.forEach((g,i)=>{g.position.set(c.x,c.y+(i?7.4:-7.4),c.z);g.rotation.y+=dt*(i?-.03:.03);g.children.forEach(m=>m.material.opacity=AR.k*(i?.12:.32));});
+  const rp=AR.rain.geometry.attributes.position.array;for(let j=1;j<rp.length;j+=3){rp[j]+=dt*(.25+(j%7)*.05);if(rp[j]>7.5)rp[j]=-7.5;}AR.rain.geometry.attributes.position.needsUpdate=true;AR.rain.position.copy(c);AR.rain.material.opacity=.75*AR.k;}
+/* --- botones, teclas, toque y hover --- */
+$('pX').onclick=e=>{e.stopPropagation();lunaEnd();};$('pGo').onclick=e=>{e.stopPropagation();enterYemanya();};$('aX').onclick=()=>{if(AR.zoom>=0)arZoom(-1);else lunaEnd();};
+$('aL').onclick=()=>arStep(0,-1);$('aR').onclick=()=>arStep(0,1);$('aU').onclick=()=>arStep(-1,0);$('aD').onclick=()=>arStep(1,0);$('aZ').onclick=()=>arZoom(AR.zoom>=0?-1:AR.sel);
+addEventListener('keydown',e=>{if(S.phase!=='space'||!LUNA.mode)return;const k=e.key;
+  if(k==='Escape'){if(AR.zoom>=0)arZoom(-1);else if(LUNA.active)portalActive(false);else lunaEnd();return;}
+  if(LUNA.mode==='archivo'&&LUNA.arrived){const kk=k.toLowerCase();if(k==='ArrowLeft'||kk==='a'||kk==='q')arStep(0,-1);else if(k==='ArrowRight'||kk==='d'||kk==='e')arStep(0,1);else if(k==='ArrowUp'||kk==='w')arStep(-1,0);else if(k==='ArrowDown'||kk==='s')arStep(1,0);
+    else if(k==='Enter'||k===' '){e.preventDefault();arZoom(AR.zoom>=0?-1:AR.sel);}}
+  if(LUNA.mode==='portal'&&k==='Enter')enterYemanya();});
+let hovT=0;$('intro').addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||SPD.id!==null||S.phase!=='space'||LUNA.mode)return;const n=performance.now();if(n-hovT<60)return;hovT=n;const l=pickLuna(e.clientX,e.clientY);
+  $('intro').style.cursor=l?'pointer':'';const tip=$('moonTip');if(l){tip.textContent=ttx(l==='portal'?'mPortal':'mArch');tip.style.left=e.clientX+'px';tip.style.top=(e.clientY-18)+'px';tip.classList.add('show');}else tip.classList.remove('show');});
+function lunaTap(x,y){if(LUNA.mode==='portal'){if(LUNA.active)portalActive(false);else lunaEnd();return true;}const l=pickLuna(x,y);if(!l||LUNA.mode)return false;lunaStart(l);return true;}
 
 /* ====== Interfaz ====== */
 const fadeEl=$('fade');let fadeTw=null;
@@ -1572,13 +1631,13 @@ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,text
   if(k==='escape'){$('panel').classList.remove('open');$('help').classList.remove('open');}});
 addEventListener('keyup',e=>{S.keys.shift=e.shiftKey;if(e.code==='Space'){S.praying=false;return;}const k=e.key.toLowerCase();S.keys[k]=false;
   if(e.code&&e.code.startsWith('Key'))S.keys[e.code.slice(3).toLowerCase()]=false;});
-addEventListener('visibilitychange',()=>{if(document.hidden){S.keys={};S.boost=false;$('boost').classList.remove('held');}});
-addEventListener('blur',()=>{S.keys={};S.praying=false;S.swim=false;S.boost=false;});
+addEventListener('visibilitychange',()=>{if(document.hidden){S.keys={};}});
+addEventListener('blur',()=>{S.keys={};S.praying=false;S.swim=false;});
 function hold(el,on,off){el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();el.setPointerCapture(e.pointerId);on();});['pointerup','pointercancel','lostpointercapture'].forEach(n=>el.addEventListener(n,off));}
 hold($('pray'),()=>{initAudio();if(S.form!=='buzo'){callKin();return;}S.praying=true;},()=>{S.praying=false;});
 hold($('swim'),()=>{S.swim=true;$('swim').classList.add('held');S.dest=null;},()=>{S.swim=false;$('swim').classList.remove('held');});
-hold($('boost'),()=>{S.boost=true;S.kick=true;$('boost').classList.add('held');initAudio();},()=>{S.boost=false;$('boost').classList.remove('held');});
-['pointerleave','touchend','touchcancel'].forEach(n=>$('boost').addEventListener(n,()=>{S.boost=false;$('boost').classList.remove('held');}));
+function setBoost(on){S.boost=on;$('boost').classList.toggle('held',on);if(on){S.kick=true;initAudio();}}
+$('boost').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();setBoost(!S.boost);}); // un toque enciende, otro apaga
 let drag=null;S.jx=0;S.jy=0;S.rx=0;S.ry=0;
 addEventListener('pointerdown',e=>{if(S.phase!=='ocean'||e.target.closest('button,#panel,#intro,#hud,.stick,#help,#dock'))return;
   if(!drag)drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now()};});
