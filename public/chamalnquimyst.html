@@ -2887,6 +2887,257 @@ function vueloFrame(dt) {
 }
 vueloUI();
 
+/* ════ BUHITO · EL ÁRBOL QUE CORONA EL UNIVERSO ════
+   Isla flotante sobre el Cenit (y≈760): tronco-colmena con glifos ancestrales, raíces colgantes y
+   una copa geodésica. Dentro duerme el buhito; desde abajo se le ve por el óculo del nido.
+   Respira solo (4 · 6): al inhalar sube la luz ultravioleta, al exhalar vuelve el bosque profundo.
+   B o el botón ⬆ BUHITO: primero lo miras desde abajo, luego entras a acompañarlo.
+   Panel embebido con el Buhito 1.0 que solo carga cuando estás cerca. */
+const buhitoFrame = (() => {
+  const P = new THREE.Vector3(0, 760, 0), S = 6;
+  const G = new THREE.Group(); G.position.copy(P); G.scale.setScalar(S); scene.add(G);
+  const U = { uB: { value: 0 }, uT: { value: 0 }, uFogC: { value: new THREE.Color(0x020006) }, uFogD: { value: 0 }, uG: { value: .5 } };
+  const GL = `
+uniform float uB,uT,uFogD,uG;uniform vec3 uFogC;
+varying vec3 vP,vView,vN;varying vec2 vUv;
+float hexD(vec2 p){p=abs(p);return max(dot(p,normalize(vec2(1.,1.7320508))),p.x);}
+vec4 hexC(vec2 uv){vec2 r=vec2(1.,1.7320508),h=r*.5;vec2 a=mod(uv,r)-h,b=mod(uv-h,r)-h;vec2 g=dot(a,a)<dot(b,b)?a:b;return vec4(.5-hexD(g),0.,uv-g);}
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+vec3 uvPal(float r){return r<.25?vec3(.77,.36,1.):r<.5?vec3(.24,.95,1.):r<.75?vec3(1.,.31,.85):vec3(.5,.42,1.);}
+vec3 fPal(float r){return mix(vec3(.10,.30,.20),vec3(.18,.34,.14),r);}
+vec3 fogit(vec3 c){float d=length(vView);return mix(c,uFogC,1.-exp(-uFogD*uFogD*d*d));}
+`;
+  const VS = `varying vec3 vP,vView,vN;varying vec2 vUv;
+void main(){vUv=uv;vP=position;vec4 mv=modelViewMatrix*vec4(position,1.);vView=mv.xyz;vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*mv;}`;
+  const mat = (fs, extra = {}, opt = {}) => new THREE.ShaderMaterial({ uniforms: { ...U, ...extra }, vertexShader: VS, fragmentShader: GL + fs, ...opt });
+  const FS_BARK = `uniform float uFill,uDoor,uOcu;
+void main(){
+ if(uDoor>.5&&vP.z>0.&&pow(vP.x/1.5,2.)+pow((vP.y-3.)/2.,2.)<1.)discard;
+ if(uOcu>.5&&length(vP.xz)<1.4)discard;
+ float a=atan(vP.x,vP.z),y=vP.y;
+ float fib=.5+.5*sin(a*70.+sin(y*.8+a*3.)*2.5);
+ vec3 col=vec3(.012,.024,.017)*(.6+.7*fib);
+ vec4 hc=hexC(vec2(a/6.2831853*44.,y*1.25));float r=h21(hc.zw);
+ float hl=smoothstep(.06,0.,hc.x);
+ float rv=1.-smoothstep(uFill-2.,uFill+2.,y);
+ vec3 uc=uvPal(r),fc=fPal(r);
+ float band=fract(y/3.2),u=fract(a/6.2831853*24.)-.5,vv=band/.3-.5,row=floor(y/3.2);
+ float dia=smoothstep(.05,0.,abs(abs(u)+abs(vv)*.9-.32)),circ=smoothstep(.05,0.,abs(length(vec2(u,vv))-.28));
+ float gl=step(band,.3)*(mod(row,2.)<1.?dia:circ);
+ float pulse=.75+.25*sin(uT*1.2+r*6.28);
+ vec3 lc=mix(fc*.35,uc*.9,rv);
+ col+=lc*(hl*.3*(.4+rv)+gl*(.6+.7*rv)*pulse)+uc*rv*.03*(.5+hc.x);
+ gl_FragColor=vec4(fogit(col)*uG,1.);}`;
+  const bark = (fill, door, ocu, opt) => mat(FS_BARK, { uFill: fill, uDoor: { value: door }, uOcu: { value: ocu } }, opt);
+  const trunkFill = { value: 0 }, islaFill = { value: 0 }, chamberFill = { value: 0 }, groundFill = { value: 0 };
+
+  // tronco
+  const tg = new THREE.CylinderGeometry(6, 6, 36, 96, 36, true); tg.translate(0, 16, 0);
+  { const p = tg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(x, z);
+    const s = (1 + .9 * Math.exp(-(y + 2) / 1.2)) * (1 + .03 * Math.sin(a * 5 + y * .3)) * (1 - .25 * Math.max(0, (y - 22) / 12)); p.setXYZ(i, x * s, y, z * s); } tg.computeVertexNormals(); }
+  G.add(new THREE.Mesh(tg, bark(trunkFill, 1, 0, { side: THREE.DoubleSide })));
+  const tun = new THREE.CylinderGeometry(1, 1, 2.1, 48, 1, true); tun.rotateX(Math.PI / 2);
+  const tunnel = new THREE.Mesh(tun, bark(trunkFill, 0, 0, { side: THREE.DoubleSide })); tunnel.scale.set(1.5, 2, 1); tunnel.position.set(0, 3, 5.95); G.add(tunnel);
+  const rimM = new THREE.MeshBasicMaterial({ color: 0x2f6b4f, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(1, .05, 8, 72), rimM); rim.scale.set(1.5, 2, 1); rim.position.set(0, 3, 7); G.add(rim);
+
+  // isla flotante (cono invertido) con óculo bajo el nido, y su suelo micelial
+  const ig = new THREE.ConeGeometry(14, 20, 72, 14, true); ig.rotateX(Math.PI); ig.translate(0, -12, 0);
+  { const p = ig.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(x, z);
+    const s = 1 + .12 * Math.sin(a * 7 + y * .5) + .06 * Math.sin(a * 13 - y * .9); p.setXYZ(i, x * s, y + .8 * Math.sin(a * 5) * Math.max(0, (y + 18) / 16), z * s); } ig.computeVertexNormals(); }
+  G.add(new THREE.Mesh(ig, bark(islaFill, 0, 1, { side: THREE.DoubleSide })));
+  const gg = new THREE.CircleGeometry(15, 72); gg.rotateX(-Math.PI / 2); gg.translate(0, -2, 0);
+  G.add(new THREE.Mesh(gg, mat(`uniform float uFill;
+void main(){float d=length(vP.xz);if(d<5.7)discard;float ang=atan(vP.z,vP.x);
+ vec2 g=vP.xz*1.2,id=floor(g),f=fract(g)-.5;float r=h21(id);vec2 off=(vec2(h21(id+3.),h21(id+7.))-.5)*.6;
+ float dv=smoothstep(.09,0.,length(f-off))*step(.72,r);
+ float q=fract(ang*18./6.2831853+sin(d*.35)*.3);float th=smoothstep(.04,0.,abs(q-.5))*step(6.,d);
+ float rv=1.-smoothstep(uFill-3.,uFill+3.,d);
+ vec3 col=vec3(.008,.016,.012)+mix(fPal(r)*.35,uvPal(r)*.9,rv)*dv*(.5+rv)+mix(vec3(.04,.1,.07),vec3(.45,.22,.75),rv)*th*(.3+.7*rv);
+ gl_FragColor=vec4(col,1.);}`, { uFill: groundFill })));
+  // pozo del óculo: anillos de luz que miran hacia abajo, hacia el universo
+  const shaftM = mat(`void main(){float r=fract(vP.y*.9-uT*.25);float l=smoothstep(.08,0.,abs(r-.5));vec3 c=mix(vec3(.1,.3,.22),vec3(.6,.35,1.),uB);gl_FragColor=vec4(c*(.08+l*(.5+.8*uB)),1.);}`, {}, { side: THREE.DoubleSide });
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 17, 32, 1, true), shaftM); shaft.position.y = -11.6; G.add(shaft);
+  const ocuM = new THREE.MeshBasicMaterial({ color: 0x2f6b4f, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const ocu = new THREE.Mesh(new THREE.TorusGeometry(1.5, .08, 8, 48), ocuM); ocu.rotation.x = Math.PI / 2; ocu.position.y = -20.1; G.add(ocu);
+  // raíces colgantes
+  for (let i = 0; i < 9; i++) {
+    const a = i / 9 * 6.283 + .2, r0 = 8 + (i % 3) * 2, L = 14 + (i * 7) % 12;
+    const c = new THREE.CatmullRomCurve3([new THREE.Vector3(Math.sin(a) * r0, -6, Math.cos(a) * r0), new THREE.Vector3(Math.sin(a + .2) * (r0 + 3), -10 - L * .4, Math.cos(a + .2) * (r0 + 3)),
+      new THREE.Vector3(Math.sin(a + .45) * (r0 + 1), -12 - L * .8, Math.cos(a + .45) * (r0 + 1)), new THREE.Vector3(Math.sin(a + .7) * (r0 - 2), -12 - L, Math.cos(a + .7) * (r0 - 2))]);
+    G.add(new THREE.Mesh(new THREE.TubeGeometry(c, 40, .45 - (i % 3) * .08, 8), bark(islaFill, 0, 0)));
+  }
+  // copa geodésica
+  const copaM = new THREE.LineBasicMaterial({ color: 0x2f6b4f, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .55, toneMapped: false });
+  const copa = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(14, 2)), copaM); copa.position.y = 38; G.add(copa);
+  const copa2 = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(9, 1)), copaM); copa2.position.y = 38; G.add(copa2);
+
+  // la cámara-colmena
+  G.add(new THREE.Mesh((() => { const g = new THREE.SphereGeometry(5.4, 96, 64); g.translate(0, 2, 0); return g; })(), mat(`uniform float uFill;
+void main(){
+ if(vP.z>3.&&pow(vP.x/1.5,2.)+pow((vP.y-3.)/2.,2.)<1.)discard;
+ if(vP.y<-2.8&&length(vP.xz)<1.4)discard;
+ vec4 hc=hexC(vUv*vec2(36.,16.));float r=h21(hc.zw);
+ float rv=1.-smoothstep(uFill-1.,uFill+1.,vP.y);
+ vec3 uc=uvPal(r),fc=fPal(r);
+ float edge=smoothstep(.07,0.,hc.x),ring=smoothstep(.035,0.,abs(hc.x-.27))*step(.45,r),core=smoothstep(.36,.5,hc.x)*step(.78,r);
+ float pulse=.6+.4*sin(uT*(.8+r)+r*12.);
+ vec3 col=vec3(.004,.015,.011)+fc*.1*hc.x;
+ col+=mix(fc*.5,uc*1.,rv)*(edge*(.4+.8*rv)+ring*(.3+.8*rv)*pulse+core*(.5+1.3*rv)*pulse)+uc*rv*.08*hc.x*pulse;
+ gl_FragColor=vec4(col*uG,1.);}`, { uFill: chamberFill }, { side: THREE.BackSide })));
+
+  // el buhito
+  const VSO = `varying vec3 vL,vView,vN;void main(){vL=position;vec4 mv=modelViewMatrix*vec4(position,1.);vView=mv.xyz;vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*mv;}`;
+  const FSO = `uniform float uB,uT,uPat,uG;uniform vec3 uBase;varying vec3 vL,vView,vN;
+void main(){vec3 N=normalize(vN),V=normalize(-vView);
+ float fr=pow(1.-max(dot(N,V),0.),2.2),dif=.55+.45*max(dot(N,normalize(vec3(.2,1.,.6))),0.);
+ float s=fract(vL.y*7.-abs(vL.x)*4.),ch=1.-smoothstep(0.,.08,abs(s-.5));
+ vec3 uvA=mix(vec3(1.,.42,.9),vec3(.35,.95,1.),.5+.5*sin(vL.y*5.+uT*.5));
+ vec3 pc=mix(vec3(.22,.42,.34),uvA,uB);
+ vec3 col=uBase*dif*.6+pc*ch*uPat*(.3+.7*uB)+mix(vec3(.15,.35,.3),vec3(.7,.45,1.),uB)*fr*(.4+.7*uB);
+ gl_FragColor=vec4(col*uG,1.);}`;
+  const om = (c, p) => new THREE.ShaderMaterial({ uniforms: { uB: U.uB, uT: U.uT, uG: U.uG, uBase: { value: new THREE.Color(c) }, uPat: { value: p } }, vertexShader: VSO, fragmentShader: FSO });
+  const basic = (c, o) => new THREE.MeshBasicMaterial(o ? { color: c, transparent: true, opacity: o, depthWrite: false } : { color: c });
+  const SG = new THREE.SphereGeometry(1, 40, 28);
+  const part = (par, m, r, p, s = [1, 1, 1], rz = 0) => { const x = new THREE.Mesh(SG, m); x.position.set(...p); x.scale.set(s[0] * r, s[1] * r, s[2] * r); x.rotation.z = rz; par.add(x); return x; };
+  const owl = new THREE.Group(); owl.position.set(0, -2.72, .25); G.add(owl);
+  const ob = new THREE.Group(); ob.position.y = .68; owl.add(ob);
+  part(ob, om('#2a4068', 1), .62, [0, 0, 0], [1, 1.1, .95]);
+  part(ob, om('#1f3050', .8), .45, [-.56, -.05, -.04], [.36, 1, .75], .18);
+  part(ob, om('#1f3050', .8), .45, [.56, -.05, -.04], [.36, 1, .75], -.18);
+  const head = new THREE.Group(); head.position.set(0, .86, .02); ob.add(head);
+  part(head, om('#2e4570', .6), .56, [0, 0, 0], [1, .92, .95]);
+  const tM = om('#2e4570', .4);
+  [-1, 1].forEach(sx => {
+    const t = new THREE.Mesh(new THREE.ConeGeometry(.11, .32, 12), tM); t.position.set(sx * .32, .5, 0); t.rotation.z = -sx * .4; head.add(t);
+    part(head, om('#4a6aa6', .25), .25, [sx * .2, -.02, .42], [1, 1, .4]);
+    const e = new THREE.QuadraticBezierCurve3(new THREE.Vector3(sx * .31, 0, .53), new THREE.Vector3(sx * .2, -.07, .565), new THREE.Vector3(sx * .09, 0, .53));
+    head.add(new THREE.Mesh(new THREE.TubeGeometry(e, 16, .018, 6), basic('#f3eaff')));
+    const bl = new THREE.Mesh(new THREE.CircleGeometry(.07, 20), basic('#ff7ad9', .35)); bl.position.set(sx * .3, -.13, .5); bl.rotation.y = sx * .5; head.add(bl);
+    for (let k = -1; k <= 1; k++) { const f = new THREE.Mesh(new THREE.ConeGeometry(.025, .12, 6), basic('#c99a55')); f.position.set(sx * .17 + k * .04, -.7, .35); f.rotation.x = Math.PI * .6; ob.add(f); }
+  });
+  const bk = new THREE.Mesh(new THREE.ConeGeometry(.06, .16, 12), basic('#e3ab5c')); bk.position.set(0, -.13, .55); bk.rotation.x = Math.PI * .75; head.add(bk);
+  head.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.06, -.26, .5), new THREE.Vector3(0, -.3, .53), new THREE.Vector3(.06, -.26, .5)), 12, .012, 6), basic('#efe3ff')));
+  const nest = new THREE.Mesh(new THREE.TorusGeometry(.85, .2, 14, 60), om('#0f2a1f', 1.3)); nest.rotation.x = Math.PI / 2; nest.position.set(0, -2.85, .25); G.add(nest);
+  const haloM = new THREE.MeshBasicMaterial({ color: 0x2f6b4f, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+  const halo = new THREE.Group(); halo.position.set(0, -.4, .25); G.add(halo);
+  for (let i = 0; i < 7; i++) { const h = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .03, 6), haloM), a = i / 7 * 6.283;
+    h.position.set(Math.cos(a) * 1.15, Math.sin(a * 2) * .08, Math.sin(a) * 1.15); h.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(Math.cos(a), 0, Math.sin(a))); halo.add(h); }
+  const filM = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .2, toneMapped: false });
+  { const pos = [], col = [], pal = [[.77, .36, 1], [.24, .95, 1], [1, .31, .85], [.5, .42, 1]]; let n = 0;
+    while (n < 24) { const d = new THREE.Vector3(Math.random() - .5, Math.random() * .9 + .1, Math.random() - .5).normalize(); const s = new THREE.Vector3(0, 2, 0).addScaledVector(d, 5.3);
+      if (s.z > 2.5 && Math.abs(s.x) < 2.2) continue; n++; const a = Math.random() * 6.283, e = new THREE.Vector3(Math.cos(a) * .85, -2.8, Math.sin(a) * .85 + .25);
+      const c = new THREE.QuadraticBezierCurve3(s, new THREE.Vector3(s.x * .3, 1.5, s.z * .3), e).getPoints(24), p = pal[n % 4];
+      for (let i = 0; i < 24; i++) { pos.push(c[i].x, c[i].y, c[i].z, c[i + 1].x, c[i + 1].y, c[i + 1].z); col.push(...p, ...p); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); G.add(new THREE.LineSegments(g, filM)); }
+  // esporas alrededor de la isla
+  { const n = 700, p = new Float32Array(n * 3), s = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const d = new THREE.Vector3().randomDirection().multiplyScalar(9 + Math.random() * 26); p.set([d.x, d.y * .8 + 8, d.z], i * 3); s[i] = Math.random(); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aS', new THREE.BufferAttribute(s, 1));
+    G.add(new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: { uB: U.uB, uT: U.uT, uPR: { value: renderer.getPixelRatio() } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: `uniform float uT,uB,uPR;attribute float aS;varying float vS;
+      void main(){vec3 p=position+vec3(sin(uT*.2+aS*30.),sin(uT*.15+aS*11.),cos(uT*.22+aS*17.))*.8;vec4 mv=modelViewMatrix*vec4(p,1.);vS=aS;
+      gl_PointSize=min((2.+aS*3.)*(1.+uB*.8)*uPR*(160./max(-mv.z,.1)),40.);gl_Position=projectionMatrix*mv;}`,
+      fragmentShader: `uniform float uB,uT;varying float vS;void main(){float a=smoothstep(.5,0.,length(gl_PointCoord-.5));
+      vec3 c=vS<.5?mix(vec3(.18,.42,.31),vec3(.77,.36,1.),uB):mix(vec3(.12,.29,.24),vec3(.24,.95,1.),uB);gl_FragColor=vec4(c,a*(.2+.55*uB*(.5+.5*sin(uT*2.+vS*40.))));}` }))); }
+
+  // panel embebido (carga el Buhito 1.0 solo cuando estás cerca)
+  const BUHITO_URL = 'buhito/';
+  const el = document.createElement('div');
+  el.className = 'space-swf-panel buhito-panel';
+  el.style.cssText = 'width:640px;height:540px;pointer-events:auto;border-color:rgba(196,91,255,.55)';
+  el.innerHTML = `<div class="swf-space-bar"><div class="swf-space-title-wrap"><span class="swf-space-dot" style="background:#c45bff;box-shadow:0 0 10px #c45bff"></span>
+    <span class="swf-space-title">Buhito</span><span class="swf-space-tag">Corona · respira conmigo</span></div>
+    <div class="swf-space-actions"><button class="swf-mini-btn" data-b="dentro">⬆ Entrar con él</button><a class="swf-mini-btn" href="${BUHITO_URL}v2/" target="_blank" rel="noopener">2.0</a>
+    <a class="swf-mini-btn" href="${BUHITO_URL}v3/" target="_blank" rel="noopener">3.0 · ser el búho</a><button class="swf-mini-btn" data-b="sol">↩ Sol</button></div></div>
+    <div style="flex:1;min-height:0;background:#030a07;position:relative"><iframe title="Buhito 1.0" style="width:100%;height:100%;border:0;display:block" loading="lazy"></iframe></div>`;
+  const ifr = el.querySelector('iframe');
+  ['pointerdown', 'mousedown', 'wheel', 'touchstart', 'click', 'dblclick'].forEach(ev => el.addEventListener(ev, e => e.stopPropagation(), { passive: ev === 'wheel' || ev === 'touchstart' }));
+  el.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; if (b.dataset.b === 'sol') { BH.anim = null; returnToCenter(); } else ir(b.dataset.b); });
+  const panel = new CSS3DObject(el); panel.scale.setScalar(.1); cssScene.add(panel);
+  const PANEL_POS = new THREE.Vector3(62, 650, 30), panelV = new THREE.Vector3();
+  panel.scale.setScalar(.08); panel.position.copy(PANEL_POS);
+
+  // botón y tecla B
+  const btn = document.createElement('button');
+  btn.id = 'btn-buhito'; btn.type = 'button'; btn.textContent = '⬆ BUHITO · B';
+  btn.style.cssText = "position:fixed;right:20px;bottom:180px;z-index:100;padding:12px 20px;background:rgba(196,91,255,.04);border:1px solid rgba(196,91,255,.35);border-radius:30px;color:rgba(230,210,255,.85);font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.15em;cursor:pointer;backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px)";
+  if (document.body.classList.contains('touch')) { btn.style.bottom = 'auto'; btn.style.top = '210px'; btn.style.padding = '9px 14px'; btn.style.fontSize = '.45rem'; }
+  document.body.appendChild(btn);
+
+  const BH = { anim: null, stage: 0, b: 0, ph: 0 };
+  const owlW = new THREE.Vector3(), tmpPos = new THREE.Vector3();
+  const VISTAS = {
+    abajo: () => ({ tgt: P.clone().add(new THREE.Vector3(0, -60, 0)), r: 300, pitch: 1.2, yaw: .35 }),
+    dentro: () => ({ tgt: owlW.clone().add(new THREE.Vector3(0, 8, 0)), r: 20, pitch: -.32, yaw: 0 })
+  };
+  function ir(v) {
+    if (_dockedSwfEntry) releaseSwfDock();
+    if (_isOrbiting) exitOrbit();
+    vueloDetener(); VUELO.idle = 0;
+    _isFlyingTo = false; _flyTarget = null; _isTransitioning = false;
+    owl.getWorldPosition(owlW);
+    BH.anim = { ...VISTAS[v](), k: 0 };
+    BH.stage = v === 'dentro' ? 2 : 1;
+    btn.textContent = BH.stage === 1 ? '⬆ ENTRAR · B' : '↩ SOL · B';
+  }
+  function siguiente() { if (BH.stage === 0) ir('abajo'); else if (BH.stage === 1) ir('dentro'); else { BH.anim = null; BH.stage = 0; btn.textContent = '⬆ BUHITO · B'; returnToCenter(); } }
+  btn.addEventListener('pointerdown', e => e.stopPropagation(), true);
+  btn.addEventListener('click', e => { e.stopPropagation(); btn.blur(); siguiente(); });
+  addEventListener('keydown', e => {
+    if (e.key !== 'b' && e.key !== 'B') return;
+    const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+    if (window._swfPlanoAbierto && window._swfPlanoAbierto()) return;
+    siguiente();
+  });
+  canvas.addEventListener('pointerdown', () => { if (BH.anim && BH.anim.k > .5) BH.anim = null; });
+  const angDiff = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
+
+  return function (dt, t) {
+    // respiración propia del árbol (4 · 6)
+    BH.ph = (BH.ph + dt / 10) % 1; const tt = BH.ph * 10, inh = tt < 4, k = inh ? tt / 4 : (tt - 4) / 6;
+    const b = inh ? .5 - .5 * Math.cos(Math.PI * k) : .5 + .5 * Math.cos(Math.PI * k); BH.b = b;
+    const dist = camera.position.distanceTo(P);
+    G.visible = dist < 2600;
+    const adentro = camera.position.distanceTo(tmpPos.set(P.x, P.y + 12, P.z)) < 34;
+    BH.in = (BH.in || 0) + ((adentro ? 1 : 0) - (BH.in || 0)) * damp(2, dt);
+    U.uG.value = .5 - .28 * BH.in;
+    if (BH.bloom0 === undefined) BH.bloom0 = bloom.strength;
+    bloom.strength = BH.bloom0 * (1 - .65 * BH.in);
+    if (G.visible) {
+      U.uB.value = b; U.uT.value = t;
+      trunkFill.value = -3 + 41 * b; islaFill.value = -26 + 26 * b; chamberFill.value = -3.6 + 11.2 * b; groundFill.value = 16 * b;
+      owl.scale.set(1 + .03 * b, 1 + .05 * b, 1 + .03 * b); head.rotation.z = Math.sin(t * .3) * .05; head.rotation.x = -.04 * b;
+      halo.rotation.y = t * .12; copa.rotation.y = t * .015; copa2.rotation.y = -t * .02;
+      const c = rimM.color.setRGB(.18 + .59 * b, .42 - .06 * b, .31 + .69 * b); haloM.color.copy(c).multiplyScalar(.45); ocuM.color.copy(c); copaM.color.setRGB(.18 + .06 * b, .42 + .53 * b, .31 + .69 * b);
+      copaM.opacity = .25 + .45 * b; filM.opacity = .08 + .5 * b;
+    }
+    // panel embebido: aparece al acercarse, el iframe solo vive mientras está a la vista
+    panelV.copy(PANEL_POS).sub(camera.position); const dp = panelV.length();
+    const cerca = dp < 320 && BH.stage !== 2;
+    BH.pv = (BH.pv || 0) + ((cerca ? 1 : 0) - (BH.pv || 0)) * damp(3, dt);
+    camera.getWorldDirection(tmpPos); const delante = panelV.dot(tmpPos) > 2;
+    el.style.opacity = BH.pv.toFixed(3); el.style.visibility = (BH.pv > .02 && delante) ? 'visible' : 'hidden';
+    if (BH.pv > .02) panel.lookAt(camera.position);
+    if (BH.pv > .5 && !ifr.src) ifr.src = BUHITO_URL + 'v1/';
+    else if (BH.pv < .03 && ifr.src) ifr.removeAttribute('src');
+    // vuelo de ascenso hacia el buhito
+    const A = BH.anim; if (!A) return;
+    if (KEYS.w || KEYS.a || KEYS.s || KEYS.d || KEYS.z || KEYS.x || KEYS.q || KEYS.e) { BH.anim = null; return; }
+    A.k = Math.min(1, A.k + dt / 7);
+    const kk = damp(.35 + 2.2 * A.k, dt);
+    if (window._CEGG) {
+      tmpPos.set(A.tgt.x + A.r * Math.sin(A.yaw) * Math.cos(A.pitch), A.tgt.y - A.r * Math.sin(A.pitch), A.tgt.z + A.r * Math.cos(A.yaw) * Math.cos(A.pitch));
+      camera.position.lerp(tmpPos, kk); camera.lookAt(A.tgt);
+      const eu = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ'); camYaw = eu.y; camPitch = eu.x;
+      _lastCamPos.copy(camera.position); _lastCamQuat.copy(camera.quaternion);
+    } else {
+      camTarget.lerp(A.tgt, kk); camRadius += (A.r - camRadius) * kk; camPitch += (A.pitch - camPitch) * kk; camYaw += angDiff(camYaw, A.yaw) * kk;
+    }
+    if (A.k >= 1) BH.anim = null;
+  };
+})();
+
 (function animate() {
   requestAnimationFrame(animate); const dt = Math.min(clock.getDelta(), 0.05); const t = clock.getElapsedTime();
 
@@ -2894,6 +3145,7 @@ vueloUI();
   vueloFrame(dt);
   updateCamera(dt);
   etiquetasFrame();
+  buhitoFrame(dt, t);
   if (!_isOrbiting && !_dockedSwfEntry && !_diveAnim) {
     camera.position.x += Math.sin(t * 0.04) * 0.008;
     camera.position.y += Math.sin(t * 0.05) * 0.006;

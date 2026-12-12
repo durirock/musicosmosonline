@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buhito 3.0 — ser el búho</title>
+<meta name="claude:search" content="Experiencia 3D en primera persona: eres un búho bebé que duerme en su nido dentro de un árbol-colmena cósmico. Al tocar abres los párpados y ves las celdas hexagonales fluir en colores; puedes girar la cabeza casi tres cuartos de vuelta como un búho. Al cerrar los ojos aparece un flujo psicodélico líquido del espíritu. Todo respira en ciclos lentos y hay sonido opcional.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#e6eee9;--dim:#9ab2a6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#020504;color:var(--ink);overflow:hidden;font:16px/1.5 "Cormorant Garamond",Georgia,serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+#top{position:fixed;top:14px;left:18px;right:18px;display:flex;justify-content:space-between;gap:12px;pointer-events:none;font-style:italic;text-shadow:0 1px 8px #000}
+#top b{font-weight:500;font-size:20px}#top span{display:block;font-size:15px;color:var(--dim)}
+#top a{pointer-events:auto;color:var(--dim);font-size:16px;text-decoration:none;border-bottom:1px solid rgba(154,178,166,.4);align-self:flex-start}
+#guide{position:fixed;left:0;right:0;bottom:88px;text-align:center;font-style:italic;font-size:28px;pointer-events:none;text-shadow:0 0 18px rgba(0,0,0,.9),0 0 26px rgba(196,91,255,.5);transition:opacity .8s}
+#ctl{position:fixed;left:0;right:0;bottom:18px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 12px}
+button{font:inherit;font-size:16px;font-style:italic;color:var(--ink);background:rgba(6,20,15,.62);border:1px solid rgba(154,178,166,.35);border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer;backdrop-filter:blur(4px)}
+button:hover{border-color:rgba(196,91,255,.65)}button:focus-visible{outline:2px solid #3df2ff;outline-offset:2px}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-style:italic;font-size:22px;color:var(--dim);background:#020504;transition:opacity 1.6s;pointer-events:none}
+</style>
+<canvas id="c" aria-label="Vista en primera persona del búho: el interior de un árbol cósmico; con los ojos cerrados, un flujo de colores"></canvas>
+<div id="top"><div><b>Buhito · 3.0</b><span>ser el búho</span></div><a href="../">micelio</a></div>
+<div id="guide">duermes… toca para abrir los ojos</div>
+<div id="ctl">
+  <button id="bOjos" type="button">abrir los ojos</button>
+  <button id="bModo" type="button">párpados: tú</button>
+  <button id="bRitmo" type="button">ritmo 4 · 6</button>
+  <button id="bSon" type="button">sonido</button>
+</div>
+<div id="load">entrando en el sueño…</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+{
+const cv=document.getElementById('c');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio||1,1.25));R.autoClear=false;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#020806');
+const cam=new THREE.PerspectiveCamera(78,1,.03,300);cam.rotation.order='YXZ';
+
+const U={uB:{value:0},uT:{value:0},uOpen:{value:0},uRes:{value:new THREE.Vector2(1,1)}};
+const NZ=`
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n2(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
+vec3 neon(float x){x=fract(x);vec3 a=vec3(.77,.36,1.),b=vec3(.24,.95,1.),c=vec3(1.,.31,.85),d=vec3(.45,1.,.62);
+ return x<.25?mix(a,b,x*4.):x<.5?mix(b,c,(x-.25)*4.):x<.75?mix(c,d,(x-.5)*4.):mix(d,a,(x-.75)*4.);}
+vec3 bosque(float x){x=fract(x);return mix(mix(vec3(.04,.16,.11),vec3(.10,.30,.20),smoothstep(0.,.5,x)),vec3(.16,.26,.12),smoothstep(.5,1.,x));}
+float hexD(vec2 p){p=abs(p);return max(dot(p,normalize(vec2(1.,1.7320508))),p.x);}
+vec4 hexC(vec2 uv){vec2 r=vec2(1.,1.7320508),h=r*.5;vec2 a=mod(uv,r)-h,b=mod(uv-h,r)-h;vec2 g=dot(a,a)<dot(b,b)?a:b;return vec4(.5-hexD(g),0.,uv-g);}
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+`;
+const VS=`varying vec3 vP,vView,vN;varying vec2 vUv;
+void main(){vUv=uv;vP=position;vec4 mv=modelViewMatrix*vec4(position,1.);vView=mv.xyz;vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*mv;}`;
+
+/* la cámara-colmena que fluye */
+const cg=new THREE.SphereGeometry(5.4,96,64);cg.translate(0,2,0);
+scene.add(new THREE.Mesh(cg,new THREE.ShaderMaterial({uniforms:U,side:THREE.BackSide,vertexShader:VS,fragmentShader:`uniform float uB,uT;varying vec3 vP,vView,vN;varying vec2 vUv;`+NZ+`
+void main(){
+ if(vP.z>3.&&pow(vP.x/1.5,2.)+pow((vP.y-3.)/2.,2.)<1.)discard;
+ vec2 g=vUv*vec2(36.,16.);
+ vec2 w=vec2(fbm(g*.12+vec2(uT*.03,0.)),fbm(g*.12+vec2(4.2,uT*.025)));
+ vec4 hc=hexC(g+w*1.6*(.4+uB));float r=h21(hc.zw);
+ float fl=fbm(g*.18+w*3.+vec2(uT*.06,-uT*.04));
+ float x=fl*1.4+r*.25+uT*.02+vP.y*.04;
+ vec3 c=mix(bosque(x)*.9,neon(x)*1.15,.25+.75*uB);
+ float edge=smoothstep(.08,0.,hc.x),ring=smoothstep(.04,0.,abs(hc.x-.26-.05*sin(uT+r*6.)));
+ float core=smoothstep(.3,.5,hc.x)*step(.7,r);
+ float pulse=.55+.45*sin(uT*(.7+r)+r*12.);
+ vec3 col=c*(.06+.22*hc.x*(.4+uB))+c*edge*(.45+.8*uB)+neon(x+.3)*ring*(.25+.7*uB)*pulse+neon(x+.6)*core*(.4+1.1*uB)*pulse;
+ gl_FragColor=vec4(col,1.);}`})));
+
+/* cielo de la noche, visto por el hueco del árbol */
+{const n=900,p=new Float32Array(n*3);for(let i=0;i<n;i++){const d=new THREE.Vector3().randomDirection();if(d.z<.1)d.z=Math.abs(d.z)+.1;d.normalize().multiplyScalar(40+Math.random()*60);p.set([d.x,Math.abs(d.y)+2,d.z],i*3)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
+ scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:'#dbe8ff',size:1.6,sizeAttenuation:false,transparent:true,opacity:.85})));
+ const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.shadowColor='rgba(210,230,255,.9)';x.shadowBlur=40;x.fillStyle='#eef3ff';x.beginPath();x.arc(128,128,64,0,6.283);x.fill();
+ x.shadowBlur=0;x.globalCompositeOperation='destination-out';x.beginPath();x.arc(156,118,58,0,6.283);x.fill();
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));s.position.set(3,42,52);s.scale.setScalar(12);scene.add(s);}
+
+/* tu propio cuerpo de búho (no gira con la cabeza) */
+const FSO=`uniform float uB,uT,uPat;uniform vec3 uBase;varying vec3 vP,vView,vN;varying vec2 vUv;`+NZ+`
+void main(){vec3 N=normalize(vN),V=normalize(-vView);
+ float fr=pow(1.-max(dot(N,V),0.),2.),dif=.55+.45*max(dot(N,normalize(vec3(.2,1.,.6))),0.);
+ vec2 q=vP.xy*3.+vec2(fbm(vP.xy*2.+uT*.1),fbm(vP.yz*2.-uT*.08))*1.2;
+ float s=fract(q.y*2.2-abs(q.x)*1.3-uT*.25),ch=1.-smoothstep(0.,.1,abs(s-.5));
+ float x=fbm(q*.6+uT*.05)+uT*.03;
+ vec3 pc=mix(bosque(x)*1.4,neon(x),.3+.7*uB);
+ vec3 col=uBase*dif+pc*ch*uPat*(.35+.8*uB)+neon(x+.5)*fr*(.3+.7*uB);
+ gl_FragColor=vec4(col,1.);}`;
+const om=(c,p)=>new THREE.ShaderMaterial({uniforms:{uB:U.uB,uT:U.uT,uBase:{value:new THREE.Color(c)},uPat:{value:p}},vertexShader:VS,fragmentShader:FSO});
+const SG=new THREE.SphereGeometry(1,48,32);
+const part=(m,r,p,s=[1,1,1],rz=0)=>{const x=new THREE.Mesh(SG,m);x.position.set(...p);x.scale.set(s[0]*r,s[1]*r,s[2]*r);x.rotation.z=rz;body.add(x);return x};
+const body=new THREE.Group();body.position.set(0,-2.04,.25);scene.add(body);
+part(om('#24385c',1),.62,[0,0,0],[1,1.1,.95]);
+part(om('#1c2c4a',.9),.45,[-.56,-.05,-.04],[.36,1,.75],.18);
+part(om('#1c2c4a',.9),.45,[.56,-.05,-.04],[.36,1,.75],-.18);
+[-1,1].forEach(sx=>{for(let k=-1;k<=1;k++){const f=new THREE.Mesh(new THREE.ConeGeometry(.025,.12,6),new THREE.MeshBasicMaterial({color:'#c99a55'}));f.position.set(sx*.17+k*.04,-.7,.35);f.rotation.x=Math.PI*.6;body.add(f)}});
+const nest=new THREE.Mesh(new THREE.TorusGeometry(.85,.2,16,64),om('#0f2a1f',1.4));nest.rotation.x=Math.PI/2;nest.position.set(0,-2.85,.25);scene.add(nest);
+const disc=new THREE.Mesh(new THREE.CircleGeometry(.9,40),om('#06140e',.8));disc.rotation.x=-Math.PI/2;disc.position.set(0,-2.9,.25);scene.add(disc);
+
+/* guardianes, filamentos y esporas */
+const haloM=new THREE.MeshBasicMaterial({color:'#2f6b4f',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+const halo=new THREE.Group();halo.position.set(0,.7,.25);scene.add(halo);
+for(let i=0;i<7;i++){const h=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.03,6),haloM),a=i/7*6.283;h.position.set(Math.cos(a)*2,Math.sin(a*2)*.12,Math.sin(a)*2);h.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(Math.cos(a),0,Math.sin(a)));halo.add(h)}
+const filM=new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.2});
+{const pos=[],col=[],pal=[[.77,.36,1],[.24,.95,1],[1,.31,.85],[.45,1,.62]];let n=0;
+ while(n<28){const d=new THREE.Vector3(Math.random()-.5,Math.random()*.9+.1,Math.random()-.5).normalize();const s=new THREE.Vector3(0,2,0).addScaledVector(d,5.3);
+  if(s.z>2.5&&Math.abs(s.x)<2.2)continue;n++;const a=Math.random()*6.283,e=new THREE.Vector3(Math.cos(a)*.85,-2.8,Math.sin(a)*.85+.25);
+  const c=new THREE.QuadraticBezierCurve3(s,new THREE.Vector3(s.x*.3,1.5,s.z*.3),e).getPoints(24),p=pal[n%4];
+  for(let i=0;i<24;i++){pos.push(c[i].x,c[i].y,c[i].z,c[i+1].x,c[i+1].y,c[i+1].z);col.push(...p,...p)}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));scene.add(new THREE.LineSegments(g,filM));}
+{const n=320,p=new Float32Array(n*3),s=new Float32Array(n);for(let i=0;i<n;i++){const d=new THREE.Vector3().randomDirection().multiplyScalar(Math.cbrt(Math.random())*4.4+.6);p.set([d.x,d.y+2,d.z],i*3);s[i]=Math.random()}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('aS',new THREE.BufferAttribute(s,1));
+ scene.add(new THREE.Points(g,new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:`uniform float uT,uB;attribute float aS;varying float vS;void main(){vec3 p=position+vec3(sin(uT*.2+aS*30.),sin(uT*.17+aS*11.)*.6,cos(uT*.23+aS*17.))*.45;vec4 mv=modelViewMatrix*vec4(p,1.);vS=aS;gl_PointSize=min((1.5+aS*3.)*(1.+uB*.8)*(10./max(-mv.z,.1)),40.);gl_Position=projectionMatrix*mv;}`,
+  fragmentShader:`uniform float uB,uT;varying float vS;void main(){float a=smoothstep(.5,0.,length(gl_PointCoord-.5));vec3 c=.5+.5*cos(6.283*(vS+uT*.05+vec3(0.,.33,.67)));gl_FragColor=vec4(mix(vec3(.2,.45,.33),c,uB),a*(.25+.6*uB));}`})));}
+
+/* párpados y el flujo del espíritu (pantalla completa) */
+const ortho=new THREE.OrthographicCamera(-1,1,1,-1,0,1),over=new THREE.Scene();
+over.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:U,transparent:true,depthTest:false,depthWrite:false,
+ vertexShader:`void main(){gl_Position=vec4(position.xy,0.,1.);}`,
+ fragmentShader:`uniform float uB,uT,uOpen;uniform vec2 uRes;`+NZ+`
+void main(){
+ vec2 uv=(gl_FragCoord.xy-.5*uRes)/uRes.y;
+ float asp=uRes.x/uRes.y;
+ // forma del ojo
+ float xn=uv.x/(.5*asp);
+ float h=uOpen*.78;
+ float yu=h*(1.-.55*xn*xn),yl=-h*.72*(1.-.55*xn*xn);
+ float soft=.012+.03*(1.-uOpen);
+ float inside=smoothstep(yl,yl+soft,uv.y)*(1.-smoothstep(yu-soft,yu,uv.y))*smoothstep(0.,.05,h);
+ float lid=1.-inside;
+ float d=uv.y-yu;
+ float lash=(1.-smoothstep(0.,.06+.03*abs(xn),d))*step(0.,d)*smoothstep(.25,.0,abs(fract(xn*28.+d*9.*sign(xn))-.5)-.0)*uOpen*.9;
+ if(lid<.002&&lash<.002)discard;
+ // el espíritu: dominio torcido, simetría hexagonal suave, color que no se repite
+ vec2 p=uv*(1.25-.12*uB);
+ float an=atan(p.y,p.x),rr=length(p);float k=6.2831853/6.;float af=mod(an,k)-k*.5;vec2 ps=vec2(cos(af),sin(abs(af)))*rr;
+ p=mix(p,ps,.35);
+ vec2 q=vec2(fbm(p*1.6+vec2(0.,uT*.06)),fbm(p*1.6+vec2(5.2,1.3)-uT*.05));
+ vec2 r=vec2(fbm(p*1.6+3.5*q+vec2(1.7,9.2)+uT*.09),fbm(p*1.6+3.5*q+vec2(8.3,2.8)-uT*.08));
+ float f=fbm(p*1.6+3.8*r);
+ vec3 sp=neon(f*1.6+length(q)*.7+uT*.025)*(.25+1.2*f*f)+neon(f+.5)*.18*r.x;
+ sp=mix(sp,bosque(f*2.+uT*.02)*1.6,.35*(1.-uB));
+ sp*=.75+.35*uB;
+ // con el ojo a medio cerrar: luz a través del párpado, más tenue y cálida
+ float cerrado=1.-uOpen;
+ vec3 piel=mix(vec3(.05,.02,.06),sp*.25,.5);
+ vec3 col=mix(piel,sp,smoothstep(.2,1.,cerrado));
+ col=mix(col,vec3(.01,.008,.02),lash);
+ gl_FragColor=vec4(col,max(lid,lash));}`})));
+
+/* la cabeza del búho: gira hasta ~135° a cada lado */
+const HEAD=new THREE.Vector3(0,-1.02,.27);
+let yaw=0,pitch=-.12,vy=0,vp=0,drag=null,roll=0;
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,t:performance.now(),mx:0};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.mx+=Math.abs(dx)+Math.abs(dy);vy=-dx*.0045;vp=-dy*.0035;yaw+=vy;pitch+=vp;drag.x=e.clientX;drag.y=e.clientY});
+const up=e=>{if(drag&&drag.mx<6&&performance.now()-drag.t<400)toggleEyes();drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>drag=null);
+const keys={};addEventListener('keydown',e=>{keys[e.key]=1;if(e.key===' '){e.preventDefault();toggleEyes()}});addEventListener('keyup',e=>keys[e.key]=0);
+
+/* ojos, respiración, sonido */
+let eyeT=0,eyeV=0,mode='tu',nextBlink=8,blink=0,started=false;
+const guide=document.getElementById('guide'),bOjos=document.getElementById('bOjos'),bModo=document.getElementById('bModo');
+function toggleEyes(){if(mode!=='tu'){mode='tu';bModo.textContent='párpados: tú'}eyeT=eyeT>.5?0:1;started=true;bOjos.textContent=eyeT?'cerrar los ojos':'abrir los ojos';
+ guide.textContent=eyeT?'mira tu casa… gira la cabeza':'fluye…';setTimeout(()=>guide.style.opacity=.0,4500);guide.style.opacity=1}
+bOjos.addEventListener('click',toggleEyes);
+bModo.addEventListener('click',()=>{mode=mode==='tu'?'resp':'tu';bModo.textContent=mode==='tu'?'párpados: tú':'párpados: respiración';started=true;
+ guide.textContent=mode==='resp'?'inhala para ver, exhala para fluir':'';guide.style.opacity=1;setTimeout(()=>guide.style.opacity=0,5000)});
+const rhythms=[[4,6],[5,7],[3.5,5]];let ri=0,ph=0;
+document.getElementById('bRitmo').addEventListener('click',e=>{ri=(ri+1)%3;e.target.textContent=`ritmo ${rhythms[ri][0]} · ${rhythms[ri][1]}`.replace('.',',')});
+let ac=null,flt=null,shim=null;
+document.getElementById('bSon').addEventListener('click',e=>{try{
+ if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();flt=ac.createBiquadFilter();flt.type='lowpass';flt.frequency.value=300;const m=ac.createGain();m.gain.value=0;flt.connect(m);m.connect(ac.destination);
+  [[98,'sine',.5],[146.8,'sine',.35],[196,'triangle',.12],[293.7,'sine',.06]].forEach(([f,t,g])=>{const o=ac.createOscillator(),q=ac.createGain();o.type=t;o.frequency.value=f;o.detune.value=(Math.random()-.5)*8;q.gain.value=g;o.connect(q);q.connect(flt);o.start()});
+  shim=ac.createGain();shim.gain.value=0;shim.connect(m);[587.3,880,1174.7].forEach((f,i)=>{const o=ac.createOscillator(),q=ac.createGain();o.frequency.value=f;o.detune.value=(i-1)*7;q.gain.value=.03;o.connect(q);q.connect(shim);o.start()});
+  m.gain.setTargetAtTime(.12,ac.currentTime,1.5);e.target.textContent='silencio'}
+ else if(ac.state==='running'){ac.suspend();e.target.textContent='sonido'}else{ac.resume();e.target.textContent='silencio'}}catch(err){e.target.textContent='sin sonido'}});
+
+const resize=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?92:78;cam.updateProjectionMatrix();R.getDrawingBufferSize(U.uRes.value)};
+addEventListener('resize',resize);resize();
+const off=new THREE.Vector3(),cF=new THREE.Color('#2f6b4f'),cU=new THREE.Color('#3df2ff');
+let last=performance.now(),first=true;
+R.setAnimationLoop(now=>{
+ const dt=Math.min(.1,(now-last)/1000);last=now;const t=now/1000;U.uT.value=t;
+ const [I,E]=rhythms[ri];ph=(ph+dt/(I+E))%1;const tt=ph*(I+E),inh=tt<I,k=inh?tt/I:(tt-I)/E;
+ const b=inh?.5-.5*Math.cos(Math.PI*k):.5+.5*Math.cos(Math.PI*k);U.uB.value=b;
+ // párpados: abren lento, con temblor de pestañas; cierran más rápido
+ if(mode==='resp')eyeT=inh?1:0;
+ if(mode==='tu'&&eyeT>.5){nextBlink-=dt;if(nextBlink<0){blink=.28;nextBlink=6+Math.random()*7}}
+ if(blink>0)blink-=dt;
+ const tgt=blink>0?.08:eyeT;
+ const sp=tgt>U.uOpen.value?.55:1.3;U.uOpen.value+=(tgt-U.uOpen.value)*Math.min(1,dt*sp*(blink>0?8:2.2));
+ const flutter=Math.sin(t*23)*.035*U.uOpen.value*(1-U.uOpen.value)*4;U.uOpen.value=Math.max(0,Math.min(1,U.uOpen.value+flutter*dt*6));
+ // cabeza: inercia, flechas, límite de búho y ladeo curioso al girar
+ if(!drag){yaw+=vy;pitch+=vp;vy*=Math.exp(-dt*4);vp*=Math.exp(-dt*4)}
+ yaw+=((keys.ArrowLeft||keys.a?1:0)-(keys.ArrowRight||keys.d?1:0))*dt*1.4;pitch+=((keys.ArrowUp||keys.w?1:0)-(keys.ArrowDown||keys.s?1:0))*dt*1;
+ yaw=Math.max(-2.36,Math.min(2.36,yaw));pitch=Math.max(-1.15,Math.min(1.05,pitch));
+ roll+=((-vy*6+Math.sin(t*.4)*.06)-roll)*Math.min(1,dt*2);
+ cam.rotation.set(pitch+Math.sin(t*.9)*.006+b*.02,Math.PI+yaw,roll);
+ off.set(0,.05,.42).applyEuler(new THREE.Euler(-pitch*.45,yaw,0,'YXZ'));cam.position.copy(HEAD).add(off);cam.position.y+=b*.025;
+ body.scale.set(1+.03*b,1+.05*b,1+.03*b);
+ halo.rotation.y=t*.1;haloM.color.copy(cF).lerp(cU,b);filM.opacity=.08+.5*b;
+ if(flt){flt.frequency.setTargetAtTime(240+900*b+600*(1-U.uOpen.value),ac.currentTime,.2);shim.gain.setTargetAtTime((1-U.uOpen.value)*(.4+.6*b),ac.currentTime,.4)}
+ R.clear();
+ if(U.uOpen.value>.01)R.render(scene,cam);
+ R.render(over,ortho);
+ if(first){first=false;const l=document.getElementById('load');l.style.opacity=0;setTimeout(()=>l.remove(),1700)}
+});
+}
+</script>
+</body>
+</html>
