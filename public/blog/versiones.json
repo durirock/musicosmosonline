@@ -1,0 +1,29 @@
+{
+  "_nota": "Registro de versiones de Chamalnquimyst. Una versión nueva NO reemplaza a la anterior: se agrega aquí con su archivo (relativo a musicosmosonline/public) y su entrada en la bitácora. La línea completa de cada universo vive en killerpendiente/evolucion.json; aquí van las que se pueden abrir tal como quedaron.",
+  "versiones": [
+    {
+      "universo": "kairos",
+      "v": "1",
+      "nombre": "Kairós · el pulsar que te escribe desde el futuro",
+      "fecha": "2026-08",
+      "archivo": "tiempo.html",
+      "post": null
+    },
+    {
+      "universo": "kairos",
+      "v": "2.0",
+      "nombre": "Kairós 2.0 · el huracán de los recuerdos",
+      "fecha": "2026-12-12",
+      "archivo": "kairos2.html",
+      "post": "kairos-2-0"
+    },
+    {
+      "universo": "mundointerior",
+      "v": "siembra",
+      "nombre": "Mundo Interior · sembrar con voluntad",
+      "fecha": "2026-12-12",
+      "archivo": "mundointerior_completo.html",
+      "post": "sembrar-con-voluntad"
+    }
+  ]
+}

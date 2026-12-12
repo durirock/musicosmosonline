@@ -1,0 +1,168 @@
+{
+  "secciones": [
+    {
+      "id": "wild-medicine",
+      "nombre": "Wild Medicine",
+      "lema": "Psique, cuerpo y naturaleza: textos para acompañar la consulta.",
+      "color": "#8fc0a4"
+    },
+    {
+      "id": "chamalnquimyst-labs",
+      "nombre": "Chamalnquimyst Labs",
+      "lema": "Sagas, universos y experimentos del laboratorio.",
+      "color": "#b9a2ec"
+    },
+    {
+      "id": "durakinesis",
+      "nombre": "Durakinesis",
+      "lema": "La hebra Durakinesis.",
+      "color": "#e98a5a"
+    },
+    {
+      "id": "pulmon-verde",
+      "nombre": "Pulmón Verde",
+      "lema": "Bosques, conservación y convivencia con lo vivo.",
+      "color": "#b5cf6e"
+    },
+    {
+      "id": "miscelaneos",
+      "nombre": "Misceláneos",
+      "lema": "Lo que no cabe en ninguna otra hebra.",
+      "color": "#d9c48f"
+    }
+  ],
+  "series": [
+    {
+      "id": "aportes-chilenos",
+      "nombre": "Aportes de nuestros chilenos al mundo mundial",
+      "lema": "Ideas nacidas en Chile que hoy se estudian en todo el planeta, contadas en palabras simples y leídas desde la consulta."
+    }
+  ],
+  "posts": [
+    {
+      "slug": "lo-que-el-perro-olvido",
+      "title": "Lo que el perro olvidó",
+      "hook": "¿Y si eso que llamas deber no fuera tuyo?",
+      "deck": "Sobre el collar invisible que casi todos llevamos puesto: la domesticación, la tiranía de los «debería» de Karen Horney, el niño que estaba antes del collar y lo que la manada enseña sobre convivir sin destrozarse.",
+      "date": "2026-11-28",
+      "mins": 14,
+      "tags": [
+        "Psique",
+        "Naturaleza",
+        "Individuación"
+      ],
+      "seccion": "wild-medicine",
+      "anclada": true
+    },
+    {
+      "slug": "el-collar-del-terapeuta",
+      "title": "El collar del terapeuta",
+      "hook": "¿Qué «debería» llevas tú a cada sesión?",
+      "deck": "La tiranía de los «debería» de Karen Horney leída desde las dos sillas: para psicólogos que también son pacientes, con herramientas para practicar primero en uno mismo.",
+      "date": "2026-12-01",
+      "mins": 12,
+      "tags": [
+        "Para terapeutas",
+        "Psique",
+        "Horney"
+      ],
+      "seccion": "wild-medicine"
+    },
+    {
+      "slug": "bitacora-del-capitan",
+      "title": "Bitácora del Capitán Black",
+      "hook": "Alguien tiene que anotar lo que hacen esos dos.",
+      "deck": "El Capitán Black registra lo que Ralok y Jyörg hicieron mientras navegaban, cuadra las cuentas y opina sobre lo que escriben «los niños».",
+      "date": "2026-12-12",
+      "mins": 5,
+      "tags": [
+        "Saga",
+        "Capitán Black"
+      ],
+      "seccion": "chamalnquimyst-labs"
+    },
+    {
+      "slug": "el-arbol-del-conocimiento",
+      "title": "El árbol del conocimiento",
+      "hook": "¿Y si tu cerebro fuera un submarino?",
+      "deck": "Humberto Maturana y Francisco Varela explicaron qué es estar vivo y qué es conocer. Sus ideas, contadas para alguien de 12 años, y por qué importan en terapia.",
+      "date": "2026-12-11",
+      "mins": 9,
+      "tags": [
+        "Biología del conocer",
+        "Para curiosos de 12 años"
+      ],
+      "seccion": "wild-medicine",
+      "serie": "aportes-chilenos"
+    },
+    {
+      "slug": "el-sueno-inconcluso",
+      "title": "El sueño inconcluso",
+      "hook": "Lo que soñaron y el mundo todavía no actualiza.",
+      "deck": "Maturana y Varela para sapientes: autopoiesis, el observador, el emocionar, la neurofenomenología y seis sueños que siguen abiertos.",
+      "date": "2026-12-11",
+      "mins": 22,
+      "tags": [
+        "Biología del conocer",
+        "Para sapientes"
+      ],
+      "seccion": "wild-medicine",
+      "serie": "aportes-chilenos",
+      "cruces": [
+        "pulmon-verde",
+        "chamalnquimyst-labs"
+      ]
+    },
+    {
+      "slug": "kairos-2-0",
+      "title": "Kairós 2.0 · El huracán de los recuerdos",
+      "hook": "¿Y si tu vida fuera un huracán con calma en el centro?",
+      "deck": "Todos los Kairós giran ahora en un solo torbellino que crece hacia arriba. Los colores tienen sentido, la duración también, y en el ojo del huracán Isa abre la puerta de su casa.",
+      "date": "2026-12-12",
+      "mins": 7,
+      "tags": [
+        "Kairós",
+        "Versión 2.0",
+        "Universos"
+      ],
+      "seccion": "chamalnquimyst-labs",
+      "anclada": true,
+      "version": {
+        "universo": "kairos",
+        "v": "2.0"
+      }
+    },
+    {
+      "slug": "sembrar-con-voluntad",
+      "title": "Sembrar con voluntad",
+      "hook": "Lo que cuesta algo se siembra mirando.",
+      "deck": "En el huerto infinito de Mundo Interior, sembrar un Kairós ahora cuesta los Puntos de Voluntad que cada persona decide.",
+      "date": "2026-12-12",
+      "mins": 2,
+      "tags": [
+        "Mundo Interior",
+        "Versión"
+      ],
+      "seccion": "chamalnquimyst-labs",
+      "version": {
+        "universo": "mundointerior",
+        "v": "siembra"
+      }
+    },
+    {
+      "slug": "bitacora-de-jyorg-y-ralok",
+      "title": "Bitácora de Jyörg y Ralok",
+      "hook": "Ninguna versión avanza sin pasar por este cuaderno.",
+      "deck": "Lo que Ralok y Jyörg anotan cada vez que el laboratorio cambia de versión. Black lo lee después.",
+      "date": "2026-12-12",
+      "mins": 4,
+      "tags": [
+        "Saga",
+        "Jyörg",
+        "Ralok"
+      ],
+      "seccion": "chamalnquimyst-labs"
+    }
+  ],
+  "_regla": "Orden de Chamalnquimyst: ninguna versión avanza sin entrada en esta bitácora. La versión anterior no se reemplaza: queda en su archivo. Cada versión registra también su hito en versiones.json y en killerpendiente/evolucion.json, una anotación en la bitácora de Jyörg y Ralok y la opinión del Capitán Black."
+}

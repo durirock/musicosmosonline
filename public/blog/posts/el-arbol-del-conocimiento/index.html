@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El árbol del conocimiento · Aportes de nuestros chilenos al mundo mundial</title>
+<meta name="description" content="Maturana y Varela, dos científicos chilenos, explicaron qué es estar vivo y qué es conocer. Sus ideas, contadas para que las entienda alguien de 12 años, y por qué importan en terapia.">
+<meta property="og:title" content="El árbol del conocimiento">
+<meta property="og:description" content="Dos chilenos cambiaron la forma en que el mundo entiende la vida y el conocer. Sus ideas, en palabras simples.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion, warm and plain: a night lesson for a curious twelve-year-old and the adult beside them
+   IDEA   a tree whose branches end in stars: knowing grows from living, and every leaf is a world brought forth
+   PICTURE a lone Patagonian tree drawn as a constellation over a dark field; two figures at its foot
+   COLOUR night #0c1216 ground, bone ink, moss lines, ember only for what the reader does
+   TYPE   Cormorant Garamond titles, Newsreader text
+   LAYOUT scene with title; one reading column; two small experiments the reader can try; stacks on phones */
+:root{color-scheme:dark;--bg:#0c1216;--deep:#081014;--ink:#e8e2d6;--mute:#a7aea9;--line:#2e3d37;--ember:#e2673a;--moon:#dcdfd5}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:32px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.72 "Newsreader",Georgia,serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;letter-spacing:-.01em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(44px,6.4vw,76px)}
+h2{font-size:clamp(30px,3.6vw,42px);margin:0 0 .5em}
+h3{font-size:26px;margin:1.4em 0 .3em}
+p{margin:0 0 1.1em}
+a{color:var(--moon)}
+.hero{position:relative;height:clamp(420px,70vh,640px);background:var(--deep);overflow:hidden}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.htxt{position:absolute;left:max(5vw,16px);top:clamp(28px,7vh,72px);max-width:min(560px,56vw)}
+.kicker{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--ember);margin:0 0 .6em}
+.deck{font-size:clamp(17px,1.6vw,20px);color:#cfd3cc;margin:.7em 0 0;max-width:30em}
+.by{font-size:14px;color:var(--mute);margin-top:1.2em}
+main{max-width:680px;margin:0 auto;padding:0 18px 80px}
+section{padding-top:clamp(40px,6vw,72px)}
+.small{font-size:14px;color:var(--mute)}
+.pull{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:clamp(25px,2.8vw,32px);line-height:1.25;margin:1.3em 0;padding-left:20px;border-left:2px solid var(--ember)}
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin:1.2em 0}
+.person{border:1px solid var(--line);border-radius:8px;padding:18px 20px;background:#0f181c}
+.person b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:25px;font-weight:600}
+.person span{display:block;font-size:15px;color:var(--mute);line-height:1.5}
+.panel{background:#111a1e;border:1px solid var(--line);border-radius:8px;padding:clamp(18px,3vw,28px);margin:1.4em 0}
+.panel h3{margin-top:0;color:var(--ember)}
+.bs{display:flex;justify-content:space-between;align-items:center;background:#e8e2d6;border-radius:6px;padding:28px 9%;margin:1em 0;color:#0c1216;font:600 34px/1 Georgia,serif;user-select:none}
+.bs i{display:block;width:26px;height:26px;border-radius:50%;background:#0c1216}
+.floors{list-style:none;padding:0;margin:1.2em 0;display:flex;flex-direction:column-reverse;gap:10px}
+.floors li{border:1px solid var(--line);border-radius:8px;padding:12px 18px;background:#0f181c}
+.floors li:last-child{border-color:var(--ember)}
+.floors b{font-weight:500}
+.floors span{display:block;font-size:15px;color:var(--mute)}
+.sub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:1em 0}
+.sub div{border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:16px;line-height:1.55}
+.sub div:first-child{border-color:var(--ember)}
+.sub b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:22px}
+button.flip{min-height:48px;padding:10px 22px;border-radius:24px;border:0;background:var(--ember);color:#160b06;font:500 16px "Newsreader",Georgia,serif;cursor:pointer}
+button.flip:hover{background:#ee7a4e}
+button.flip:focus-visible{outline:2px solid var(--moon);outline-offset:3px}
+.out{min-height:3.2em;margin-top:1em;font-style:italic;color:#d9d3c6}
+.qs{padding-left:1.2em}
+.qs li{margin:.5em 0}
+.note{font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding-top:1.2em;margin-top:2.4em}
+@media(max-width:620px){.htxt{max-width:none;right:16px}.sub{grid-template-columns:minmax(0,1fr)}.bs{font-size:26px;padding:22px 7%}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <svg viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Un árbol solitario dibujado como constelación sobre la noche patagónica, con dos personas mirando al pie.">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060b10"/><stop offset="1" stop-color="#14242a"/></linearGradient>
+    </defs>
+    <rect width="1200" height="560" fill="url(#sky)"/>
+    <g id="stars"></g>
+    <g stroke="#7f938a" stroke-width="1.4" stroke-opacity=".75" fill="none" stroke-linecap="round">
+      <path d="M880 470 L880 380 L870 320 L885 260"/>
+      <path d="M870 320 L800 280 L760 220"/><path d="M800 280 L780 300"/>
+      <path d="M885 260 L840 200 L830 140"/><path d="M840 200 L790 170"/>
+      <path d="M885 260 L930 210 L990 180"/><path d="M930 210 L940 140"/>
+      <path d="M878 350 L960 310 L1020 300"/><path d="M960 310 L990 260"/>
+      <path d="M885 260 L890 170 L880 100"/>
+    </g>
+    <g fill="#f1efe6">
+      <circle cx="760" cy="220" r="3.4"/><circle cx="780" cy="300" r="2.6"/><circle cx="830" cy="140" r="3.6"/><circle cx="790" cy="170" r="2.6"/>
+      <circle cx="990" cy="180" r="3.4"/><circle cx="940" cy="140" r="2.8"/><circle cx="1020" cy="300" r="3"/><circle cx="990" cy="260" r="2.6"/>
+      <circle cx="880" cy="100" r="4"/><circle cx="885" cy="260" r="2.8"/><circle cx="870" cy="320" r="2.4"/>
+    </g>
+    <path d="M0,470 C160,452 320,462 480,468 C640,474 800,456 960,462 C1080,466 1140,460 1200,458 L1200,560 L0,560 Z" fill="#081014"/>
+    <g fill="#081014" stroke="#2e3d37" stroke-width="1">
+      <circle cx="812" cy="436" r="9"/><path d="M800 470 L804 448 Q812 442 820 448 L824 470 Z"/>
+      <circle cx="840" cy="446" r="7"/><path d="M831 470 L834 455 Q840 450 846 455 L849 470 Z"/>
+    </g>
+  </svg>
+  <div class="htxt">
+    <p class="kicker">Aportes de nuestros chilenos al mundo mundial</p>
+    <h1>El árbol del conocimiento</h1>
+    <p class="deck">Dos científicos chilenos explicaron qué es estar vivo y qué es conocer. Aquí van sus ideas, contadas para alguien de 12 años y para quien conserva la curiosidad de los 12.</p>
+    <p class="by">Andrés Prado Ceroni · Wild Medicine · <a href="../../">Bitácora</a></p>
+  </div>
+</header>
+
+<main>
+  <section id="quienes">
+    <h2>Quiénes eran</h2>
+    <div class="people">
+      <div class="person"><b>Humberto Maturana</b><span>Biólogo, 1928–2021. Profesor de la Universidad de Chile y Premio Nacional de Ciencias 1994.</span></div>
+      <div class="person"><b>Francisco Varela</b><span>Biólogo y neurocientífico, 1946–2001. Alumno de Maturana; trabajó sus últimos años en París.</span></div>
+    </div>
+    <p>En los años setenta inventaron una palabra que hoy se usa en todo el mundo: <em>autopoiesis</em>. En 1984 escribieron juntos <em>El árbol del conocimiento</em>, un libro que todavía se estudia en universidades de muchos países. Es uno de los grandes regalos de Chile a la ciencia.</p>
+  </section>
+
+  <section id="vivo">
+    <h2>Tu cuerpo se fabrica a sí mismo</h2>
+    <p>Una célula es como una fábrica que construye sus propias piezas, y esas piezas a su vez arreglan la fábrica. Nadie de afuera la arma. Eso es <em>autopoiesis</em>: "hacerse a sí mismo". Para Maturana y Varela, eso es lo que distingue a un ser vivo de una piedra o de un auto.</p>
+    <p>La vida se construye en tres pisos:</p>
+    <ol class="floors">
+      <li><b>Piso 1: una célula sola</b><span>Como una bacteria.</span></li>
+      <li><b>Piso 2: muchas células forman un cuerpo</b><span>Tú, un perro, un árbol.</span></li>
+      <li><b>Piso 3: muchos cuerpos que se coordinan</b><span>Un hormiguero, una manada, una familia. Aquí nace lo social.</span></li>
+    </ol>
+  </section>
+
+  <section id="faros">
+    <h2>Dos frases para no olvidar</h2>
+    <p class="pull">Todo hacer es conocer y todo conocer es hacer.</p>
+    <p>Aprender a andar en bici no es leer sobre bicis: es pedalear, caerte y volver a subir. Una lagartija no sabe física y salta de roca en roca sin caerse. Eso ya es conocer. Conocer no es tener un mapa del mundo en la cabeza: es actuar bien en el lugar donde vives.</p>
+    <p class="pull">Todo lo dicho es dicho por alguien.</p>
+    <p>Cuando alguien dice "esta comida es rica", lo dice esa persona, con su lengua y sus gustos. Nadie habla desde ningún lugar. Ni siquiera los científicos. Ni siquiera tú cuando estás seguro de tener la razón.</p>
+  </section>
+
+  <section id="ciego">
+    <h2>No vemos que no vemos</h2>
+    <p>En cada ojo tienes un agujero donde no ves nada: ahí sale el cable que va al cerebro. Pero nunca ves un hoyo negro, porque tu cerebro lo rellena solo. Pruébalo tú mismo.</p>
+    <div class="panel">
+      <h3>Experimento del punto ciego</h3>
+      <div class="bs" aria-hidden="true"><span>+</span><i></i></div>
+      <ol class="qs">
+        <li>Tápate el ojo izquierdo con la mano.</li>
+        <li>Con el ojo derecho mira fijo la cruz. No mires el punto.</li>
+        <li>Acércate o aléjate de la pantalla despacio, entre 20 y 50 centímetros.</li>
+      </ol>
+      <p class="small">En algún momento el punto negro desaparece, y en su lugar ves fondo claro. Ese fondo lo inventó tu cerebro.</p>
+    </div>
+    <p>El libro cuenta otro experimento: unos científicos giraron el ojo de un renacuajo en 180 grados. Cuando creció, el sapo lanzaba la lengua justo al lado contrario de la mosca, y nunca aprendió a corregirlo. Su cerebro no mira una foto del mundo: sigue sus propias conexiones.</p>
+  </section>
+
+  <section id="submarino">
+    <h2>El piloto del submarino</h2>
+    <p>Imagina a alguien que nació dentro de un submarino y nunca ha salido. Sabe mover palancas y mirar pantallas a la perfección. Desde la playa tú ves que el submarino esquiva rocas y sube a la superficie con elegancia.</p>
+    <div class="sub">
+      <div><b>Adentro</b>Mueve palancas, mira números en pantallas. Nunca ha visto el mar.</div>
+      <div><b>Afuera</b>Ves el submarino esquivar rocas y salir a la superficie.</div>
+    </div>
+    <button class="flip" type="button" id="radio">Felicítalo por radio</button>
+    <p class="out" id="resp" aria-live="polite"></p>
+    <p>Así funciona tu cerebro: encerrado, solo ve sus propias señales. Y sin embargo te lleva por el mundo sin chocar. Lo que tú llamas "la realidad" es lo que tu submarino aprendió a hacer con sus pantallas, junto a los otros submarinos con que conversa.</p>
+  </section>
+
+  <section id="amor">
+    <h2>El amor como base de lo social</h2>
+    <p>El libro termina con una idea muy simple y muy fuerte: sin aceptar al otro a tu lado no hay grupo, ni familia, ni humanidad. A eso le llaman amor. Y aclaran que no es un sermón de "hay que ser bueno": es biología. Así como sin agua no hay planta, sin aceptación del otro no hay sociedad.</p>
+    <p class="pull">Sólo tenemos el mundo que creamos con el otro.</p>
+    <p>Por eso, cuando alguien cree que solo él tiene la verdad, rompe algo que nos hace humanos. Y cuando dos personas pelean, lo que ayuda no es ganar, sino buscar un lugar más amplio donde quepan las dos miradas.</p>
+  </section>
+
+  <section id="consulta">
+    <h2>Por qué esto importa en consulta</h2>
+    <p>Mucho de lo que hacemos en terapia está en este libro, aunque no lo nombremos.</p>
+    <ul class="qs">
+      <li><b>Tus certezas no son pruebas.</b> Sentirte muy seguro de algo no lo vuelve verdadero. Es solo cómo se ve desde tu submarino.</li>
+      <li><b>Tu historia te construyó por dentro,</b> como al cordero que nunca aprendió a jugar. Pero un ser vivo sigue cambiando mientras vive: nada está cerrado.</li>
+      <li><b>Hay puntos ciegos que no ves.</b> Por eso sirve conversar: otra persona puede ver lo que tu cerebro rellena.</li>
+      <li><b>Las emociones abren y cierran puertas.</b> Con rabia no puedes abrazar; con miedo no puedes jugar. Cambiar la emoción cambia lo que es posible hacer.</li>
+    </ul>
+  </section>
+
+  <section id="conversar">
+    <h2>Para conversar en casa</h2>
+    <ul class="qs">
+      <li>¿Qué cosa sabes hacer sin poder explicarla con palabras?</li>
+      <li>Piensa en una pelea reciente. ¿Qué veía la otra persona desde su lugar?</li>
+      <li>¿Recuerdas un momento en que te diste cuenta de que estabas pensando?</li>
+      <li>Si fueras el piloto del submarino, ¿cómo sabrías que afuera hay mar?</li>
+    </ul>
+    <p>¿Quieres ir más hondo? Hay una versión larga para lectores adultos: <a href="../el-sueno-inconcluso/">El sueño inconcluso</a>, sobre lo que Maturana y Varela soñaron y todavía no ocurre.</p>
+    <p class="note">Basado en Humberto Maturana y Francisco Varela, <em>El árbol del conocimiento. Las bases biológicas del entendimiento humano</em> (1984), Editorial Universitaria / Lumen. Las frases destacadas son citas textuales del libro. Este texto acompaña una consulta; no la reemplaza.</p>
+  </section>
+</main>
+
+<script>
+{
+  let s = 4217; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  document.getElementById("stars").innerHTML = Array.from({length: 150}, () => `<circle cx="${(r() * 1200).toFixed(1)}" cy="${(r() * 440).toFixed(1)}" r="${(r() * .9 + .25).toFixed(2)}" fill="#e8e2d6" opacity="${(r() * .5 + .2).toFixed(2)}"/>`).join("");
+  document.getElementById("radio").addEventListener("click", () => {
+    document.getElementById("resp").textContent = "«¿Rocas? ¿Superficie? Yo solo moví palancas y miré pantallas, como siempre. ¿De qué submarino me hablas?»";
+  });
+}
+</script>
+<script src="../../assets/bitacora.js" data-slug="el-arbol-del-conocimiento"></script>
+</body>
+</html>

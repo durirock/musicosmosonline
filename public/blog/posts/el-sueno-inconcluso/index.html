@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El sueño inconcluso · Maturana y Varela para sapientes</title>
+<meta name="description" content="Lo que Humberto Maturana y Francisco Varela dijeron, lo que soñaron que ocurriría y lo que, décadas después, todavía no se actualiza. Una lectura larga para sapientes.">
+<meta property="og:title" content="El sueño inconcluso · Maturana y Varela para sapientes">
+<meta property="og:description" content="Seis sueños de dos científicos chilenos que el mundo todavía no termina de cumplir.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE  essay, grave and warm: a long night reading for those who already suspect the world is brought forth
+   IDEA   the book is a circle; the serpent that feeds on its own tail; knowledge of knowledge obliges
+   PICTURE an ouroboros drawn in stars around a small tree, over the night; the ring is unfinished — a gap where the dream is still open
+   COLOUR night ground, bone ink, moss lines, ember only for the open gap and for what the reader acts on
+   TYPE   Cormorant Garamond titles, Newsreader text; small caps for numerals of the dreams
+   LAYOUT hero; contents; dense reading column with wide plates for the two paths, the three times and the six dreams; sources */
+:root{color-scheme:dark;--bg:#0a1013;--deep:#060b0e;--ink:#e8e2d6;--mute:#a7aea9;--line:#2a3833;--plate:#0f171b;--ember:#e2673a;--moon:#dcdfd5;--moss:#7f938a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.74 "Newsreader",Georgia,serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;letter-spacing:-.01em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(46px,7vw,92px)}
+h2{font-size:clamp(32px,3.8vw,46px);margin:0 0 .55em}
+h3{font-size:27px;margin:1.3em 0 .35em}
+p{margin:0 0 1.1em}
+a{color:var(--moon)}
+em{color:#f0ebe0}
+.hero{position:relative;min-height:clamp(520px,86vh,760px);background:var(--deep);overflow:hidden;display:flex;align-items:flex-end}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.htxt{position:relative;padding:0 max(5vw,16px) clamp(36px,7vh,72px);max-width:760px}
+.kicker{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--ember);margin:0 0 .7em}
+.deck{font-size:clamp(18px,1.7vw,22px);color:#d3d6cf;margin:.8em 0 0;max-width:32em}
+.by{font-size:14px;color:var(--mute);margin-top:1.3em}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(5vw,16px)}
+.col{max-width:700px;margin:0 auto}
+section{padding-top:clamp(52px,7vw,92px)}
+.num{display:block;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:.6em}
+.toc{list-style:none;margin:clamp(40px,5vw,64px) auto 0;padding:0;max-width:700px;border-top:1px solid var(--line)}
+.toc a{display:flex;gap:18px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.toc a:hover{color:var(--moon)}
+.toc a span{font-family:"Cormorant Garamond",Georgia,serif;font-size:20px;color:var(--mute);width:2.2em;flex:none}
+.toc a:focus-visible,button:focus-visible{outline:2px solid var(--moon);outline-offset:3px}
+.pull{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:clamp(26px,3vw,36px);line-height:1.22;margin:1.4em 0;padding-left:22px;border-left:2px solid var(--ember)}
+.pull cite{display:block;font:normal 14px "Newsreader",Georgia,serif;color:var(--mute);margin-top:.6em}
+q{quotes:"«" "»"}
+.en{color:var(--mute);font-size:.92em}
+.plate{background:var(--plate);border:1px solid var(--line);border-radius:8px;padding:clamp(20px,3vw,36px);margin:1.6em 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(14px,2.4vw,28px)}
+.path{border:1px solid var(--line);border-radius:8px;padding:18px 20px}
+.path h3{margin:0 0 .4em;font-size:25px}
+.path.on{border-color:var(--ember)}
+.path p{font-size:16.5px;line-height:1.6;margin:0 0 .7em}
+.toggle{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.toggle button{min-height:46px;padding:8px 20px;border-radius:23px;border:1px solid #3c4d46;background:transparent;color:#d0d4cd;font:16px "Newsreader",Georgia,serif;cursor:pointer}
+.toggle button[aria-pressed=true]{background:var(--moon);color:#0a1013;border-color:var(--moon)}
+.scene{font-size:17px;min-height:7.5em}
+.scene b{font-weight:500;color:var(--ember)}
+.times svg{width:100%;height:auto;display:block}
+.dreams{display:grid;gap:22px;margin-top:1.6em}
+.dream{background:var(--plate);border:1px solid var(--line);border-radius:8px;padding:clamp(20px,3vw,34px);display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:clamp(16px,3vw,36px)}
+.dream .dn{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(56px,6vw,80px);line-height:.9;color:var(--moss)}
+.dream h3{margin:0 0 .5em;font-size:clamp(27px,2.6vw,33px)}
+.dream dl{margin:0;display:grid;gap:12px}
+.dream dt{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+.dream dt.open{color:var(--ember)}
+.dream dd{margin:0;font-size:17px;line-height:1.62}
+.crit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:1.2em}
+.crit div{border-top:1px solid var(--line);padding-top:12px;font-size:16.5px;line-height:1.6}
+.crit b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:23px;font-weight:600}
+.hyp{border:1px dashed #5b6c64;border-radius:8px;padding:clamp(18px,3vw,30px);margin:1.6em 0}
+.hyp .tag{display:inline-block;font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--ember);margin-bottom:.6em}
+.hyp ol{padding-left:1.2em;margin:0}
+.hyp li{margin:.6em 0}
+.src{font-size:15px;color:var(--mute);line-height:1.6;padding-left:1.1em}
+.src li{margin:.35em 0}
+.note{font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding-top:1.2em;margin-top:2.6em}
+footer{padding:56px 0 72px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.dream{grid-template-columns:minmax(0,1fr)}.dream .dn{font-size:52px}}
+@media(prefers-reduced-motion:no-preference){.gap{animation:pulse 4.5s ease-in-out infinite}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <svg viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Una serpiente hecha de estrellas forma un anillo casi cerrado alrededor de un árbol pequeño. Falta un tramo del anillo, que brilla en naranja.">
+    <defs><radialGradient id="g" cx=".72" cy=".34" r=".7"><stop offset="0" stop-color="#162a30"/><stop offset="1" stop-color="#060b0e"/></radialGradient></defs>
+    <rect width="1200" height="760" fill="url(#g)"/>
+    <g id="stars"></g>
+    <g id="ring"></g>
+    <g stroke="#7f938a" stroke-width="1.3" stroke-opacity=".8" fill="none" stroke-linecap="round">
+      <path d="M860 372 L860 318 L846 286"/><path d="M860 318 L878 280 L872 246"/><path d="M846 286 L820 262"/><path d="M878 280 L904 262"/><path d="M860 372 L838 384"/><path d="M860 372 L884 386"/>
+    </g>
+    <g fill="#f1efe6"><circle cx="872" cy="246" r="3.4"/><circle cx="820" cy="262" r="2.6"/><circle cx="904" cy="262" r="2.8"/><circle cx="846" cy="286" r="2.2"/><circle cx="838" cy="384" r="2"/><circle cx="884" cy="386" r="2"/></g>
+  </svg>
+  <div class="htxt">
+    <p class="kicker">Aportes de nuestros chilenos al mundo mundial · para sapientes</p>
+    <h1>El sueño inconcluso</h1>
+    <p class="deck">Lo que Humberto Maturana y Francisco Varela dijeron, lo que soñaron que ocurriría y lo que, décadas después, el mundo todavía no actualiza.</p>
+    <p class="by">Andrés Prado Ceroni · Wild Medicine · <a href="../../">Bitácora</a> · Versión para curiosos de 12 años: <a href="../el-arbol-del-conocimiento/">El árbol del conocimiento</a></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <ol class="toc" aria-label="Contenido">
+    <li><a href="#circulo"><span>0</span>Un libro que es un círculo</a></li>
+    <li><a href="#vivo"><span>I</span>Lo vivo se produce a sí mismo</a></li>
+    <li><a href="#observador"><span>II</span>Todo lo dicho es dicho por alguien</a></li>
+    <li><a href="#emocionar"><span>III</span>Emocionar, lenguajear, conversar</a></li>
+    <li><a href="#varela"><span>IV</span>Varela: el mundo como excedente de sentido</a></li>
+    <li><a href="#suenos"><span>V</span>Seis sueños inconclusos</a></li>
+    <li><a href="#criticas"><span>VI</span>Lo que les dijeron sus críticos</a></li>
+    <li><a href="#actualizar"><span>VII</span>Cómo se actualiza un sueño</a></li>
+  </ol>
+
+  <div class="col">
+    <section id="circulo">
+      <span class="num">0</span>
+      <h2>Un libro que es un círculo</h2>
+      <p>En 1984 un maestro y su antiguo alumno escribieron juntos <em>El árbol del conocimiento</em>. Maturana tenía la pregunta de toda su vida: qué tiene que estar pasando dentro de un ente para que uno, mirándolo desde afuera, diga que está vivo. Varela venía de la neurociencia y la matemática, y iba camino a la meditación. El libro fusiona las dos miradas.</p>
+      <p>Su arquitectura es la tesis. Parte de la experiencia (conocer el conocer), baja a la célula, sube por los organismos, la conducta, el sistema nervioso, lo social y el lenguaje, y vuelve a la experiencia. La teoría explica cómo surge el ser que hace la teoría. Ellos lo dijeron en cuatro palabras: <q>El comienzo es el final.</q></p>
+      <p>Por eso en el libro aparece la imagen de la serpiente que se alimenta de su propia cola. Explicar el conocer con el conocer no es un error lógico que haya que evitar: es la condición de cualquier ser vivo que se pregunte por sí mismo.</p>
+    </section>
+
+    <section id="vivo">
+      <span class="num">I</span>
+      <h2>Lo vivo se produce a sí mismo</h2>
+      <p><b>Autopoiesis.</b> Un ser vivo es una red de procesos que produce los componentes que, interactuando, vuelven a producir esa misma red y la realizan como una unidad con borde. Todo lo que ocurre en él se subordina a esa autoproducción; si no, se desintegra. La vida no se define por una sustancia, un gen o una función, sino por una organización circular.</p>
+      <p><b>Organización y estructura.</b> La organización son las relaciones que hacen que algo sea lo que es; la estructura, los componentes concretos que la realizan aquí y ahora. <span class="en">"Organization and structure, therefore, are not synonyms"</span> (Maturana, 1975). Mientras vivimos, la estructura cambia sin parar y la organización se conserva. Cuando la organización se pierde, morimos.</p>
+      <p><b>Determinismo estructural.</b> Lo que le pasa a un ser vivo lo determina su estructura. El medio gatilla, no instruye. Una palabra, un fármaco o una caricia no "entran" con su significado ya puesto: cada sistema responde según quien es en ese momento.</p>
+      <p><b>Clausura operacional.</b> El sistema nervioso es una red cerrada de actividades que generan otras actividades. Para él no hay "adentro" y "afuera": hay relaciones internas. Es el piloto del submarino que nunca salió y, sin embargo, navega con elegancia. El que ve rocas, mar y maniobras es el observador en la playa.</p>
+      <p class="pull">Conocer es acción efectiva.<cite>El árbol del conocimiento</cite></p>
+      <p>De aquí sale la definición más subversiva del libro: conocer no es representar el mundo, sino mantenerse en acoplamiento con él. La bacteria que nada hacia el azúcar ya conoce. El conocimiento es una manera de vivir, no un archivo.</p>
+    </section>
+
+    <section id="observador">
+      <span class="num">II</span>
+      <h2>Todo lo dicho es dicho por alguien</h2>
+      <p>Si el sistema nervioso no puede distinguir en la experiencia entre percepción e ilusión, entonces la objetividad no puede ser un acceso privilegiado a una realidad independiente. Maturana propone dos caminos explicativos y nos pide elegir sabiendo lo que elegimos.</p>
+    </section>
+    </div>
+
+    <div class="plate">
+      <div class="toggle" role="group" aria-label="Elegir camino explicativo">
+        <button type="button" aria-pressed="true" data-p="sin">Objetividad sin paréntesis</button>
+        <button type="button" aria-pressed="false" data-p="entre">Objetividad entre paréntesis</button>
+      </div>
+      <div class="two">
+        <div class="path on" id="p-sin"><h3>Sin paréntesis</h3><p>Hay una realidad independiente y yo tengo acceso a ella. Si no estás de acuerdo conmigo, estás equivocado o mientes.</p><p class="en">Un universo. Una verdad. El otro como error a corregir.</p></div>
+        <div class="path" id="p-entre"><h3>Entre paréntesis</h3><p>Lo que distingo surge de mis operaciones de observador. Mi certeza no prueba nada. Tu mundo es tan legítimo como el mío, y podemos ver cuál queremos vivir juntos.</p><p class="en">Un multiverso. Muchas realidades. El otro como legítimo otro.</p></div>
+      </div>
+      <p class="scene" id="scene" aria-live="polite"></p>
+    </div>
+
+    <div class="col">
+      <p>Entre paréntesis no significa "todo vale". El libro navega entre dos monstruos: Escila, el representacionismo (el mundo instruye al cerebro), y Caribdis, el solipsismo (todo lo invento yo). La salida es una contabilidad lógica rigurosa: no confundir lo que ocurre dentro del sistema con lo que el observador ve desde afuera.</p>
+      <p class="pull">La tradición es, al mismo tiempo que una manera de ver y actuar, una manera de ocultar.<cite>El árbol del conocimiento, cap. X</cite></p>
+    </div>
+
+    <div class="col">
+    <section id="emocionar">
+      <span class="num">III</span>
+      <h2>Emocionar, lenguajear, conversar</h2>
+      <p>Para Maturana las emociones son <q>disposiciones corporales dinámicas que especifican el dominio en que nos movemos</q>. No son ruido sobre la razón: son el suelo de toda razón. Con miedo, ciertas acciones son imposibles; con confianza, se vuelven obvias. Todo argumento racional se funda en premisas aceptadas desde una emoción.</p>
+      <p>El lenguaje no transmite información de una cabeza a otra. Es coordinación de coordinaciones de conducta. Cuando el lenguajear se entrelaza con el emocionar, aparece el conversar, y ahí vivimos los humanos. <q>Somos en el lenguaje</q>, dice el libro: el yo no es el origen de la palabra, sino un nudo que se transforma continuamente en las conversaciones con otros.</p>
+      <p>Y en la base de lo social, una emoción precisa:</p>
+      <p class="pull">El amor es la emoción que funda lo social.<cite>Maturana, Emociones y lenguaje en educación y política</cite></p>
+      <p>No es sentimentalismo: es una definición biológica. El amor es la aceptación del otro como legítimo otro en la convivencia. Sin ella puede haber trabajo, obediencia o mercado, pero no fenómeno social. Los autores insisten en que no están predicando, sino describiendo.</p>
+    </section>
+
+    <section id="varela">
+      <span class="num">IV</span>
+      <h2>Varela: el mundo como excedente de sentido</h2>
+      <p>Varela llevó la autopoiesis hacia la pregunta por el sentido. El entorno físico-químico se vuelve <em>mundo</em> para un ser vivo porque este trata cada perturbación desde su propia identidad. La diferencia entre entorno y mundo es lo que llamó <span class="en">"the surplus of signification"</span>: el excedente de significación. Una molécula de sacarosa no significa nada hasta que una bacteria la convierte en alimento.</p>
+      <p>Con Evan Thompson y Eleanor Rosch lo llamó <em>enacción</em>: el organismo hace emerger su mundo con su acción sensoriomotora. Y luego dio el paso más audaz: propuso que la experiencia en primera persona, disciplinada y entrenada, entrara a la ciencia como dato. Lo llamó neurofenomenología y la presentó como un remedio metodológico para el "problema difícil" de la conciencia.</p>
+      <p>Su prueba de fuego fue el tiempo. ¿Cómo es que el presente vivido tiene espesor, que contiene lo que se acaba de ir y lo que está por llegar? Varela lo ancló en tres escalas:</p>
+    </section>
+    </div>
+
+    <div class="plate times">
+      <svg viewBox="0 0 900 240" role="img" aria-label="Tres escalas temporales de Varela: eventos elementales de una décima de segundo, actos cognitivos de alrededor de un segundo y la escala narrativa de unos diez segundos.">
+        <line x1="40" y1="160" x2="860" y2="160" stroke="#2a3833" stroke-width="2"/>
+        <g fill="#7f938a">
+          <rect x="60" y="138" width="14" height="44" rx="3"/><rect x="80" y="138" width="14" height="44" rx="3"/><rect x="100" y="138" width="14" height="44" rx="3"/><rect x="120" y="138" width="14" height="44" rx="3"/><rect x="140" y="138" width="14" height="44" rx="3"/>
+        </g>
+        <rect x="260" y="118" width="210" height="84" rx="10" fill="none" stroke="#dcdfd5" stroke-width="2"/>
+        <rect x="560" y="96" width="290" height="128" rx="14" fill="none" stroke="#e2673a" stroke-width="2"/>
+        <g font-family="Newsreader, Georgia, serif" fill="#e8e2d6">
+          <text x="60" y="66" font-size="30" font-family="Cormorant Garamond, Georgia, serif" font-weight="600">~1/10 s</text>
+          <text x="60" y="94" font-size="17" fill="#a7aea9">eventos elementales</text>
+          <text x="260" y="66" font-size="30" font-family="Cormorant Garamond, Georgia, serif" font-weight="600">~1 s</text>
+          <text x="260" y="94" font-size="17" fill="#a7aea9">un acto cognitivo integrado</text>
+          <text x="560" y="58" font-size="30" font-family="Cormorant Garamond, Georgia, serif" font-weight="600">~10 s</text>
+          <text x="560" y="84" font-size="17" fill="#a7aea9">la escala narrativa: un "yo" que dura</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="col">
+      <p>El método: reportes en primera persona entrenados, más sincronía neuronal medida, más restricción mutua entre ambas descripciones. Ninguna se reduce a la otra; cada una limita y afina a la otra. Para Varela, la meditación era un método centenario de entrenar la mente que podía volver confiables esos reportes. Por eso cofundó el Mind and Life Institute, el diálogo entre ciencia y budismo que lo acompañó hasta su muerte en París, en 2001.</p>
+
+    <section id="suenos">
+      <span class="num">V</span>
+      <h2>Seis sueños inconclusos</h2>
+      <p>Ninguno de los dos escribió una lista de sueños. Pero en sus textos hay apuestas explícitas: cosas que, si se entendiera lo que ellos entendieron, tendrían que cambiar. Leídas décadas después, la mayoría siguen abiertas. Separo lo que ellos dijeron, con sus palabras, de mi lectura de lo que falta.</p>
+    </section>
+    </div>
+
+    <div class="dreams">
+      <article class="dream">
+        <div class="dn">1</div>
+        <div>
+          <h3>Una ciencia que incluya al observador</h3>
+          <dl>
+            <dt>Lo que soñaron</dt>
+            <dd>Que la experiencia vivida, entrenada y descrita con rigor, fuera dato científico y no anécdota. Varela llamó a su neurofenomenología la prueba de fuego de ese programa, y propuso la meditación como método para volver confiables los reportes en primera persona.</dd>
+            <dt>Lo que ocurrió</dt>
+            <dd>Nacieron la neurociencia contemplativa y la microfenomenología, y hoy hay laboratorios serios que las practican. Pero la corriente principal sigue tratando el reporte subjetivo como un dato blando, que se descarta o se corrige con lo "objetivo".</dd>
+            <dt class="open">Lo que falta</dt>
+            <dd>Que el paciente, el meditador o el músico sean coinvestigadores entrenados de su propia experiencia, con métodos tan exigentes como los del EEG.</dd>
+          </dl>
+        </div>
+      </article>
+
+      <article class="dream">
+        <div class="dn">2</div>
+        <div>
+          <h3>Una educación para la convivencia</h3>
+          <dl>
+            <dt>Lo que soñaron</dt>
+            <dd>Maturana: <q>La competencia no es ni puede ser sana porque se constituye en la negación del otro.</q> Y su criterio para juzgar una escuela: <q>Si la educación chilena no lleva a que los niños y niñas chilenos se acepten y respeten aceptando y respetando a los demás al ser aceptados y respetados, está mal y no sirve a Chile.</q></dd>
+            <dt>Lo que ocurrió</dt>
+            <dd>Sus ideas entraron a la formación docente y a muchas salas de clase. Pero el eje del sistema sigue siendo el ranking, la prueba y la selección: preparar para competir.</dd>
+            <dt class="open">Lo que falta</dt>
+            <dd>Medir una escuela también por cómo se tratan los niños entre sí, y no solo por cuánto saben.</dd>
+          </dl>
+        </div>
+      </article>
+
+      <article class="dream">
+        <div class="dn">3</div>
+        <div>
+          <h3>La democracia como obra de arte cotidiano</h3>
+          <dl>
+            <dt>Lo que soñaron</dt>
+            <dd><q>La democracia es una obra de arte político cotidiano que exige actuar en el saber que no se es dueño de la verdad y que el otro es tan legítimo como uno.</q> Su tarea sería <q>crear un dominio de convivencia en el cual la pretensión de tener un acceso privilegiado a una verdad absoluta se desvanece.</q></dd>
+            <dt>Lo que ocurrió</dt>
+            <dd>Estas frases se citan desde todos los sectores. Pero la conversación pública, en Chile y en el mundo, se organiza cada vez más por algoritmos que premian la certeza, la indignación y la negación del que piensa distinto.</dd>
+            <dt class="open">Lo que falta</dt>
+            <dd>Espacios de conversación diseñados con la biología del conocer como regla, y no solo como cita.</dd>
+          </dl>
+        </div>
+      </article>
+
+      <article class="dream">
+        <div class="dn">4</div>
+        <div>
+          <h3>Vigilia contra la certeza, también en la clínica</h3>
+          <dl>
+            <dt>Lo que soñaron</dt>
+            <dd>El conocimiento del conocimiento <q>obliga</q>, dice <em>El árbol</em>: a una <q>permanente vigilia contra la tentación de la certeza</q> y a reconocer que <q>nuestras certidumbres no son pruebas de verdad</q>. Y, por determinismo estructural, a reconocer que ninguna intervención instruye: cada organismo responde según su estructura.</dd>
+            <dt>Lo que ocurrió</dt>
+            <dd>La medicina avanzó enormemente, pero suele tratar los diagnósticos como cosas que el paciente "tiene", y la adherencia como obediencia a una instrucción.</dd>
+            <dt class="open">Lo que falta</dt>
+            <dd>Una clínica que use el diagnóstico como herramienta de conversación y no como sentencia, y que diseñe tratamientos que gatillen, sabiendo que no pueden instruir.</dd>
+          </dl>
+        </div>
+      </article>
+
+      <article class="dream">
+        <div class="dn">5</div>
+        <div>
+          <h3>Responsabilidad ante las máquinas que nos imitan</h3>
+          <dl>
+            <dt>Lo que soñaron</dt>
+            <dd>En 2004, Maturana escribió que <span class="en">"we human beings can become more aware of our responsibility in the design of robots that imitate us"</span>. Y sobre los mundos virtuales: nunca son triviales, porque <span class="en">"we always become transformed as we live them"</span>, nos guste o no.</dd>
+            <dt>Lo que ocurrió</dt>
+            <dd>Hoy conversamos a diario con máquinas que imitan nuestro lenguajear, y vivimos horas en realidades de pantalla. La pregunta por el emocionar que esos espacios generan llegó tarde y casi siempre después del diseño.</dd>
+            <dt class="open">Lo que falta</dt>
+            <dd>Diseñar cada pantalla y cada inteligencia artificial preguntando primero qué emocionar abre y qué convivencia vuelve posible.</dd>
+          </dl>
+        </div>
+      </article>
+
+      <article class="dream">
+        <div class="dn">6</div>
+        <div>
+          <h3>Volver a ser parte del mundo vivo</h3>
+          <dl>
+            <dt>Lo que soñaron</dt>
+            <dd><q>Los seres de carne y hueso no somos ajenos al mundo en que existimos y que traemos a la mano con nuestro existir cotidiano.</q> Maturana describió cómo nuestra cultura patriarcal relegó lo matrístico (la confianza, el cuidado, la colaboración) a la infancia y a la relación con la madre, y valoró sobre todo <q>la apropiación, la lucha, la negación del otro, la competencia, la dominación</q>.</dd>
+            <dt>Lo que ocurrió</dt>
+            <dd>La ecología se volvió urgente y la crisis climática, evidente. Pero seguimos tratando bosques, mares y especies como entorno: recursos afuera de nosotros, y no mundo que traemos a la mano con ellos.</dd>
+            <dt class="open">Lo que falta</dt>
+            <dd>Pasar de "proteger la naturaleza" a convivir con ella como un legítimo otro.</dd>
+          </dl>
+        </div>
+      </article>
+    </div>
+
+    <div class="col">
+    <section id="criticas">
+      <span class="num">VI</span>
+      <h2>Lo que les dijeron sus críticos</h2>
+      <p>Una lectura para sapientes no puede ser una hagiografía. La obra de Maturana y Varela tiene objeciones serias, y algunas siguen sin respuesta completa.</p>
+      <div class="crit">
+        <div><b>Serani-Merlo</b>Desde el realismo aristotélico: Maturana asume sin fundamentar un mecanicismo que niega la finalidad. Maturana respondió que eran posturas metafísicas distintas.</div>
+        <div><b>Collier</b>Si los sistemas autopoiéticos están cerrados a la información, cuesta explicar cómo se transmite algo entre humanos. Propone grados de autonomía en lugar de todo o nada.</div>
+        <div><b>Luisi</b>Defensor crítico: la literatura original es confusa. Formalizó los criterios y aclaró que la autopoiesis describe la célula, no cualquier sistema.</div>
+        <div><b>Luhmann</b>Llevó la autopoiesis a la sociedad como red de comunicaciones. Maturana se opuso: lo social no produce sus propios componentes.</div>
+      </div>
+      <p style="margin-top:1.2em">Y un límite general: la autopoiesis se tradujo poco a experimentos. La gran excepción es la neurofenomenología de Varela. Es justamente por ahí por donde el sueño puede seguir.</p>
+    </section>
+
+    <section id="actualizar">
+      <span class="num">VII</span>
+      <h2>Cómo se actualiza un sueño</h2>
+      <p>Un sueño científico no se actualiza citándolo. Se actualiza siguiendo los cuatro pasos que <em>El árbol</em> exige a toda explicación: describir el fenómeno en términos aceptables para una comunidad de observadores, proponer un mecanismo que lo genere, deducir de él fenómenos nuevos no buscados, y observarlos. Sin el tercer paso no hay ciencia, solo descripción.</p>
+      <div class="hyp">
+        <span class="tag">Hipótesis de trabajo · no son afirmaciones de Maturana ni de Varela</span>
+        <ol>
+          <li><b>En consulta.</b> Tratar cada certeza del paciente, y del terapeuta, como un indicador de su submarino, no como el mar. La pregunta clínica pasa de "¿es verdad?" a "¿qué emocionar hace posible esta certeza, y qué otro mundo se abriría desde otra emoción?".</li>
+          <li><b>En la experiencia de observarse.</b> Si la autoconciencia es, como escribió Maturana, una manera de vivir que surge cuando el lenguajear se vuelve sobre la propia conducta, se puede estudiar como una dimensión: el observador que se distingue a sí mismo distinguiendo. En Chamalnquimyst Labs la llamamos eje Z.</li>
+          <li><b>En los mundos virtuales.</b> Si toda realidad virtual nos transforma, un universo musical inmersivo como Musicosmos debe tratarse como intervención: reportes en primera persona entrenados, medidas fisiológicas antes y después, y restricción mutua, como Varela lo hizo con el tiempo.</li>
+          <li><b>En el bosque.</b> Comprar y cuidar bosque nativo, como se propone la Fundación Pulmón Verde, como acto de convivencia y no solo de conservación.</li>
+        </ol>
+      </div>
+      <p class="pull">El conocimiento del conocimiento obliga.<cite>El árbol del conocimiento</cite></p>
+      <p>Esa es, quizás, la frase que Chile le dio al mundo y que el mundo todavía no termina de escuchar. No obliga como una ley que viene de afuera. Obliga como obliga ver: una vez que viste que tu certeza es tuya, ya no puedes usarla para negar al otro sin saber que lo estás haciendo.</p>
+      <p>Maturana murió en 2021, a los 92 años. Varela, en 2001, a los 54. El anillo de la serpiente sigue abierto en el tramo que nos toca.</p>
+    </section>
+
+    <footer>
+      <h3>Fuentes</h3>
+      <ul class="src">
+        <li>Maturana, H. y Varela, F. (1984). <em>El árbol del conocimiento. Las bases biológicas del entendimiento humano</em>. Editorial Universitaria / Lumen.</li>
+        <li>Varela, F. y Maturana, H. (1972). Mechanism and biological explanation. <em>Philosophy of Science</em>, 39.</li>
+        <li>Maturana, H. (1975/1999). The organization of the living. <em>International Journal of Human-Computer Studies</em>, 51.</li>
+        <li>Maturana, H. (1988). Ontology of observing.</li>
+        <li>Maturana, H. <em>El sentido de lo humano</em>; <em>Emociones y lenguaje en educación y política</em>.</li>
+        <li>Maturana, H. (2004). The origin and conservation of self-consciousness. <em>Kybernetes</em>, 34.</li>
+        <li>Maturana, H. The biological foundations of virtual realities and their implications for human existence.</li>
+        <li>Varela, F. Autopoiesis and a biology of intentionality.</li>
+        <li>Varela, F. (1996). Neurophenomenology: a methodological remedy for the hard problem. <em>Journal of Consciousness Studies</em>, 3.</li>
+        <li>Varela, F. (1999). The specious present: a neurophenomenology of time consciousness.</li>
+        <li>Varela, F., Thompson, E. y Rosch, E. (1991). <em>The Embodied Mind</em>. MIT Press.</li>
+        <li>Críticas: Serani-Merlo (Biological Research, 2001–2002); Collier, <em>What is autonomy?</em>; Luisi (2003), Autopoiesis: a review and a reappraisal.</li>
+      </ul>
+      <p class="note">Las citas son textuales y se verificaron contra los textos originales. Las secciones "Lo que ocurrió", "Lo que falta" y "Cómo se actualiza un sueño" son lectura del autor. Este texto acompaña una consulta; no la reemplaza.</p>
+    </footer>
+  </div>
+</main>
+
+<script>
+{
+  let s = 90321; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  document.getElementById("stars").innerHTML = Array.from({length: 220}, () => `<circle cx="${(r() * 1200).toFixed(1)}" cy="${(r() * 760).toFixed(1)}" r="${(r() * .9 + .25).toFixed(2)}" fill="#e8e2d6" opacity="${(r() * .5 + .15).toFixed(2)}"/>`).join("");
+
+  /* ouroboros: stars on a ring around the tree, with an open arc near the head */
+  const cx = 860, cy = 318, R = 170, N = 46, gapFrom = 0.80, gapTo = 0.90;
+  let dots = "", lines = "", prev = null, gap = "";
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, a = -Math.PI / 2 + t * Math.PI * 2;
+    const w = 1 + 0.12 * Math.sin(t * Math.PI * 6);
+    const x = cx + Math.cos(a) * R * w, y = cy + Math.sin(a) * R * .78 * w;
+    if (t > gapFrom && t < gapTo) { gap += `${gap ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)} `; prev = null; continue; }
+    const big = i === 0 || i % 9 === 0;
+    dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${big ? 3.4 : 1.9}" fill="#f1efe6"/>`;
+    if (prev) lines += `<line x1="${prev[0]}" y1="${prev[1]}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+    prev = [x.toFixed(1), y.toFixed(1)];
+  }
+  document.getElementById("ring").innerHTML = `<g stroke="#7f938a" stroke-width="1.2" stroke-opacity=".7">${lines}</g>${dots}<path class="gap" d="${gap}" fill="none" stroke="#e2673a" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/>`;
+
+  const SC = {
+    sin: "Un paciente dice: <b>«Mi pareja nunca me escucha.»</b> El terapeuta sin paréntesis investiga si es cierto, y toma partido. La conversación se vuelve un juicio.",
+    entre: "Un paciente dice: <b>«Mi pareja nunca me escucha.»</b> El terapeuta entre paréntesis pregunta desde qué emoción aparece ese «nunca», y qué podría ver su pareja desde su propio submarino. La conversación se vuelve un mundo nuevo para los dos."
+  };
+  const btns = document.querySelectorAll(".toggle button"), sc = document.getElementById("scene");
+  const set = k => {
+    btns.forEach(b => b.setAttribute("aria-pressed", b.dataset.p === k));
+    document.getElementById("p-sin").classList.toggle("on", k === "sin");
+    document.getElementById("p-entre").classList.toggle("on", k === "entre");
+    sc.innerHTML = SC[k];
+  };
+  btns.forEach(b => b.addEventListener("click", () => set(b.dataset.p)));
+  set("sin");
+}
+</script>
+<script src="../../assets/bitacora.js" data-slug="el-sueno-inconcluso"></script>
+</body>
+</html>

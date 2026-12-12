@@ -1,0 +1,73 @@
+# Construye los instaladores de Killer Pendiente para Windows y Mac (chip Apple).
+# Se dispara al publicar una Release, o a mano: Actions → «Construir instaladores» → Run workflow.
+# El programa principal se elige aquí:
+name: Construir instaladores
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+env:
+  KP: kp840.py
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Librerías
+        run: python -m pip install -r requirements.txt
+      - name: PyInstaller
+        run: >
+          pyinstaller --noconfirm --clean --windowed --name KillerPendiente --icon kp.ico
+          --hidden-import kp_nube --hidden-import kp_cuenta --hidden-import kp_sinapsis
+          --hidden-import pystray._win32 --hidden-import PIL._tkinter_finder
+          --collect-submodules firebase_admin ${{ env.KP }}
+      - name: Recursos
+        shell: bash
+        run: |
+          for f in logo.png epico.png gong.mp3 gong1.mp3 kp.ico CONDICIONES.txt google_escritorio.json; do [ -f "$f" ] && cp "$f" dist/KillerPendiente/ || true; done
+          [ -d semillas ] && cp -r semillas/. dist/KillerPendiente/ || true
+          if ls dist/KillerPendiente | grep -E '(firebase_clave|users|xp|sinapsis|nube_estado)\.json|_tasks\.json|\.cegg$'; then echo "PRIVADO en el paquete"; exit 1; fi
+      - name: Instalador (Inno Setup)
+        run: |
+          choco install innosetup -y --no-progress
+          $v = if ("${{ github.event.release.tag_name }}") { "${{ github.event.release.tag_name }}".TrimStart("v") } else { "prueba" }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVERSION=$v" instalador.iss
+      - uses: actions/upload-artifact@v4
+        with: { name: KillerPendiente-Windows, path: salida/KillerPendiente-Setup.exe }
+      - if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with: { files: salida/KillerPendiente-Setup.exe }
+
+  mac:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Librerías
+        run: python -m pip install -r requirements.txt
+      - name: PyInstaller (.app)
+        run: >
+          pyinstaller --noconfirm --clean --windowed --name "Killer Pendiente" --icon kp_icono.png
+          --osx-bundle-identifier com.chamalnquimyst.killerpendiente
+          --hidden-import kp_nube --hidden-import kp_cuenta --hidden-import kp_sinapsis
+          --hidden-import PIL._tkinter_finder --collect-submodules firebase_admin
+          --add-data "kp_icono.png:." ${{ env.KP }}
+      - name: Recursos
+        run: |
+          R="dist/Killer Pendiente.app/Contents/MacOS"
+          for f in logo.png epico.png gong.mp3 gong1.mp3 CONDICIONES.txt google_escritorio.json; do [ -f "$f" ] && cp "$f" "$R/" || true; done
+          [ -d semillas ] && cp -R semillas/. "$R/" || true
+      - name: Imagen de disco (.dmg)
+        run: |
+          mkdir -p dmg && cp -R "dist/Killer Pendiente.app" dmg/ && ln -s /Applications dmg/Aplicaciones
+          hdiutil create -volname "Killer Pendiente" -srcfolder dmg -ov -format UDZO KillerPendiente-Mac.dmg
+      - uses: actions/upload-artifact@v4
+        with: { name: KillerPendiente-Mac, path: KillerPendiente-Mac.dmg }
+      - if: github.event_name == 'release'
+        uses: softprops/action-gh-release@v2
+        with: { files: KillerPendiente-Mac.dmg }

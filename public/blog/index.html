@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitácora · Wild Medicine · Chamalnquimyst</title>
+<meta name="description" content="La Bitácora de Andrés Prado Ceroni: textos para pacientes y para quien esté buscando. Cinco hebras de un mismo micelio: Wild Medicine, Chamalnquimyst Labs, Durakinesis, Pulmón Verde y Misceláneos.">
+<meta property="og:title" content="Bitácora · un micelio de textos">
+<meta property="og:description" content="Psique, naturaleza, sagas y bosques. Una bitácora que recuerda lo que lees y te guarda el lugar.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#091013">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion, intimate: a living notebook that knows you came back
+   IDEA   the blog is a mycelium: you are the spore at the centre, five hyphae reach out to five sections, every text is a spore along a hypha that lights when you read it
+   PICTURE a network of glowing hyphae on night ground, growing once when you arrive, brightening near your cursor; read texts glow full, unread ones hollow
+   COLOUR night ground; each section owns one muted hue (moss, lilac, ember, leaf, straw); bone ink; ember is the call to act
+   TYPE   Cormorant Garamond titles, Newsreader text
+   LAYOUT top strip; hero = greeting + mood question beside the living network; "para ti hoy"; featured series; five hyphae as bands; who writes; footer */
+:root{color-scheme:dark;--bg:#091013;--deep:#060b0d;--plate:#0e171b;--ink:#e8e2d6;--mute:#a7aea9;--line:#24322d;--ember:#e2673a;--moon:#dcdfd5}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Newsreader",Georgia,serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.06;letter-spacing:-.01em;text-wrap:balance;margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--moon);outline-offset:3px}
+.in{max-width:1220px;margin:0 auto;padding-inline:max(4.5vw,16px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
+.marca{font-family:"Cormorant Garamond",Georgia,serif;font-size:26px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:10px;min-height:44px}
+.marca svg{width:22px;height:22px}
+.cuenta{display:flex;align-items:center;gap:10px;font-size:15px}
+.cuenta .yo{color:var(--mute)}
+.bt{min-height:44px;padding:8px 18px;border-radius:22px;border:1px solid #3a4b44;background:transparent;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.bt:hover{border-color:var(--moon)}
+.bt.fuego{background:var(--ember);border-color:var(--ember);color:#160b06}
+.bt.fuego:hover{background:#ee7a4e}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(12px,3vw,40px);align-items:center;min-height:min(86vh,760px);padding-bottom:clamp(20px,4vw,48px)}
+.saludo{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--ember);margin:0 0 14px}
+.hero h1{font-size:clamp(46px,6.2vw,86px)}
+.hero h1 em{font-style:italic;font-weight:500;color:#cfd8cf}
+.lead{font-size:clamp(18px,1.6vw,21px);color:#cfd3cc;max-width:31em;margin:18px 0 26px}
+.animo p{margin:0 0 10px;font-size:15px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 16px;border-radius:22px;border:1px solid #3a4b44;background:transparent;cursor:pointer;font-size:15.5px}
+.chip[aria-pressed=true]{background:var(--moon);color:#091013;border-color:var(--moon)}
+.respuesta{min-height:1.7em;margin:14px 0 0;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:23px;color:#e9e3d6}
+.red{position:relative;height:clamp(360px,64vh,620px)}
+.red canvas{position:absolute;inset:0;width:100%;height:100%}
+.nodo{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;min-width:44px;min-height:44px;padding:6px 10px;border:0;background:transparent;cursor:pointer;text-align:center}
+.nodo{max-width:130px}
+.nodo b{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(17px,1.7vw,21px);font-weight:600;line-height:1.05;color:var(--c);text-shadow:0 0 14px #091013,0 0 4px #091013}
+.nodo span{font-size:12.5px;color:var(--mute);text-shadow:0 0 6px #091013}
+.tu{position:absolute;transform:translate(-50%,-50%);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--moon);pointer-events:none;margin-top:26px}
+
+/* para ti */
+section{padding-block:clamp(36px,5vw,68px)}
+.sh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 20px;margin-bottom:22px}
+.sh h2{font-size:clamp(32px,3.6vw,46px)}
+.sh p{margin:0;color:var(--mute);max-width:38em}
+.paraTi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.don{position:relative;display:flex;flex-direction:column;gap:8px;padding:22px 22px 20px;border-radius:10px;background:var(--plate);border:1px solid var(--line);text-decoration:none;overflow:hidden}
+.don:hover{border-color:var(--c)}
+.don .por{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--c)}
+.don h3{font-size:30px}
+.don .hook{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:20px;color:#d9d3c6;margin:0}
+.don .meta{font-size:14px;color:var(--mute);margin:auto 0 0}
+.don::after{content:"";position:absolute;inset:auto -30% -60% auto;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,var(--c) 0%,transparent 70%);opacity:.12;pointer-events:none}
+.ring{position:absolute;top:18px;right:18px;width:40px;height:40px}
+
+/* serie */
+.serie{border:1px solid var(--line);border-radius:12px;padding:clamp(20px,3vw,36px);background:linear-gradient(110deg,#101b1f 0%,#0b1316 60%)}
+.serie .k{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ember);margin:0 0 8px}
+.serie h2{font-size:clamp(30px,3.4vw,44px);max-width:20em}
+.serie p.l{color:#cfd3cc;max-width:40em;margin:10px 0 22px}
+
+/* hebras */
+.hebra{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(18px,3vw,44px);padding-block:clamp(28px,4vw,48px);border-top:1px solid var(--line)}
+.hcab{position:relative;padding-left:20px}
+.hcab::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:2px;border-radius:2px;background:linear-gradient(var(--c),transparent)}
+.hcab h3{font-size:clamp(30px,3vw,40px);color:var(--c)}
+.hcab p{margin:8px 0 14px;color:#cfd3cc;font-size:16px}
+.hcab .cuantos{font-size:14px;color:var(--mute);margin:0 0 12px}
+.seguir[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#091013}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px;align-content:start}
+.card{position:relative;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--plate);text-decoration:none}
+.card:hover{border-color:var(--c)}
+.card .art{height:110px;background:#071013}
+.card .art svg{width:100%;height:100%;display:block}
+.card .cb{padding:14px 18px 18px;display:flex;flex-direction:column;gap:6px}
+.card small{font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.card h4{margin:0;font:600 26px/1.1 "Cormorant Garamond",Georgia,serif}
+.card .hook{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:18px;color:#d9d3c6;margin:0}
+.card .meta{font-size:13.5px;color:var(--mute);margin:4px 0 0}
+.card .ring{top:12px;right:12px;width:34px;height:34px}
+.estado{color:var(--c)}
+.germina{display:flex;gap:16px;align-items:center;border:1px dashed #33443d;border-radius:10px;padding:18px 20px;color:var(--mute);font-size:16px}
+.germina svg{flex:none;width:44px;height:44px}
+.who{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(18px,4vw,56px);border-top:1px solid var(--line)}
+.who h2{font-size:clamp(30px,3.4vw,42px)}
+.who p{margin:0 0 1em;color:#d5d8d0}
+footer{border-top:1px solid var(--line);padding-block:28px 48px;font-size:15px;color:var(--mute)}
+footer .fila{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;justify-content:space-between}
+footer nav{display:flex;flex-wrap:wrap;gap:4px 20px}
+footer nav a{min-height:44px;display:inline-flex;align-items:center}
+.sync{font-size:14px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);min-height:0}.red{order:-1;height:380px;margin-inline:-16px}.hebra{grid-template-columns:minmax(0,1fr)}.who{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.tu::before{content:"";position:absolute;left:50%;top:-26px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:1px solid var(--moon);animation:latido 2.6s ease-out 4}
+@keyframes latido{from{transform:scale(1);opacity:.9}to{transform:scale(3.4);opacity:0}}}
+</style>
+</head>
+<body>
+
+<header class="in top">
+  <a class="marca" href="./" aria-label="Bitácora, inicio">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#dcdfd5" stroke-width="1.3" stroke-linecap="round"><path d="M12 12 C9 9 8 5 6 3"/><path d="M12 12 C15 10 18 9 21 5"/><path d="M12 12 C13 15 12 18 14 22"/><path d="M12 12 C9 13 6 14 3 17"/></g><circle cx="12" cy="12" r="2.4" fill="#e2673a"/></svg>
+    Bitácora
+  </a>
+  <div style="display:flex;align-items:center;gap:10px"><a class="bt" href="llama/" title="Todos los textos y versiones en profundidad">◐ La llama</a>
+  <div class="cuenta" id="cuenta"></div></div>
+</header>
+
+<main>
+  <div class="in hero">
+    <div>
+      <p class="saludo" id="saludo">Bienvenida, bienvenido</p>
+      <h1 id="titulo">Un micelio de textos <em>que te guarda el lugar.</em></h1>
+      <p class="lead" id="lead">Psique, naturaleza, sagas y bosques. Cinco hebras de un mismo organismo. Cada texto que lees se enciende en la red, y la Bitácora recuerda dónde quedaste.</p>
+      <div class="animo">
+        <p>¿Cómo llegas hoy?</p>
+        <div class="chips" role="group" aria-label="Cómo llegas hoy" id="animo">
+          <button class="chip" type="button" data-a="calma" aria-pressed="false">Con calma</button>
+          <button class="chip" type="button" data-a="preguntas" aria-pressed="false">Con preguntas</button>
+          <button class="chip" type="button" data-a="cansancio" aria-pressed="false">Con cansancio</button>
+          <button class="chip" type="button" data-a="juego" aria-pressed="false">Con ganas de jugar</button>
+        </div>
+        <p class="respuesta" id="respuesta" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="red" id="red" aria-label="Red de las cinco hebras de la Bitácora">
+      <canvas id="lienzo" aria-hidden="true"></canvas>
+      <span class="tu" id="tu">tú</span>
+    </div>
+  </div>
+
+  <section class="in" id="para-ti" aria-labelledby="h-para-ti">
+    <div class="sh"><h2 id="h-para-ti">Para ti, hoy</h2><p id="para-ti-l">Elegido según lo que has leído y cómo llegas.</p></div>
+    <div class="paraTi" id="dones"></div>
+  </section>
+
+  <section class="in" id="serie-dest" hidden></section>
+
+  <section class="in" id="hebras" aria-labelledby="h-hebras">
+    <div class="sh"><h2 id="h-hebras">Las cinco hebras</h2><p>Sigue las que te llamen: la portada las pondrá primero y te sugerirá desde ahí.</p></div>
+    <div id="lista-hebras"></div>
+  </section>
+
+  <section class="in who" id="quien">
+    <h2>Quién escribe</h2>
+    <div>
+      <p>Andrés Prado Ceroni es médico y psicoterapeuta en Puerto Varas y Puerto Montt, en la Patagonia chilena. Trabaja desde la psicología profunda de orientación junguiana, la terapia cognitivo-conductual y la medicina integrativa, bajo el nombre de Wild Medicine. También compone, construye instrumentos y programa universos en Chamalnquimyst Labs.</p>
+      <p>Estos textos no reemplazan una consulta. Están escritos para acompañarla: para leerlos entre sesiones, subrayarlos y traer lo que se mueva.</p>
+    </div>
+  </section>
+</main>
+
+<section class="in"><div id="suscribir"></div></section>
+<footer>
+  <div class="in fila">
+    <nav aria-label="Ecosistema">
+      <a href="https://durirock.github.io/musicosmosonline/public/chamalnquimyst.html">Universo Chamalnquimyst</a>
+      <a href="llama/">La llama eterna · versiones</a>
+      <a href="crear/">Escribir una entrada</a>
+    </nav>
+    <span class="sync" id="sync">Tus lecturas viven en este navegador.</span>
+  </div>
+</footer>
+
+<script src="assets/bitacora.js"></script>
+<script src="assets/suscribir.js" data-origen="bitacora" defer></script>
+<script>
+{
+  const B = window.Bitacora;
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const fecha = (d) => new Date(d + "T12:00:00").toLocaleDateString("es-CL", {day: "numeric", month: "long", year: "numeric"});
+  const seedOf = (str) => [...str].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 2147483646, 7) + 1;
+  const rnd = (seed) => { let s = seed; return () => (s = s * 16807 % 2147483647) / 2147483647; };
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let D = null, SEC = {}, animo = null;
+  const ultimaVisita = B.visita();
+
+  /* ── saludo ───────────────────────────────────────────────────── */
+  function saludar() {
+    const h = new Date().getHours();
+    const momento = h < 6 ? "Buenas madrugadas" : h < 13 ? "Buenos días" : h < 20 ? "Buenas tardes" : "Buenas noches";
+    const u = B.usuario();
+    const nombre = u && u.displayName ? ", " + u.displayName.split(" ")[0] : "";
+    $("#saludo").textContent = momento + nombre;
+    const E = B.estado();
+    const leidos = Object.values(E.lecturas).filter((l) => l.fin).length;
+    const dias = ultimaVisita ? (Date.now() - ultimaVisita) / 864e5 : null;
+    if (dias !== null && dias > 3) {
+      $("#titulo").innerHTML = "Volviste. <em>El micelio te guardó el lugar.</em>";
+    } else if (leidos >= 3) {
+      $("#titulo").innerHTML = `Ya encendiste ${leidos} esporas. <em>La red te reconoce.</em>`;
+    }
+  }
+
+  /* ── ánimo ────────────────────────────────────────────────────── */
+  const ANIMO = {
+    calma: "Qué bueno. Aquí nadie te apura.",
+    preguntas: "Las preguntas son la mejor brújula. Te dejo algo hondo.",
+    cansancio: "Entonces algo breve y amable. Sin deberías.",
+    juego: "Vamos al laboratorio, entonces."
+  };
+  function ponerAnimo(a, guardar) {
+    animo = a;
+    document.querySelectorAll("#animo .chip").forEach((b) => b.setAttribute("aria-pressed", b.dataset.a === a));
+    $("#respuesta").textContent = a ? ANIMO[a] : "";
+    if (guardar) B.setPref("animo", a);
+    if (D) pintarDones();
+  }
+  $("#animo").addEventListener("click", (e) => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    ponerAnimo(animo === b.dataset.a ? null : b.dataset.a, true);
+  });
+
+  /* ── lectura y afinidad ───────────────────────────────────────── */
+  const lect = (p) => B.estado().lecturas[p.slug];
+  const estadoTxt = (p) => { const l = lect(p); return !l ? "Nuevo para ti" : l.fin ? "Leído" : l.p > 2 ? `Vas en ${l.p}%` : "Lo abriste"; };
+  const ring = (p, c) => {
+    const l = lect(p), f = !l ? 0 : l.fin ? 1 : Math.min(.95, (l.p || 0) / 100);
+    const C = 2 * Math.PI * 15;
+    return `<svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="#2a3833" stroke-width="2.5"/>
+      <circle cx="20" cy="20" r="15" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 20 20)"/>
+      ${l && l.fin ? `<circle cx="20" cy="20" r="5" fill="${c}"/>` : ""}</svg>`;
+  };
+  function afinidad(p) {
+    const E = B.estado();
+    let n = 0;
+    const seguidas = E.prefs.secciones || [];
+    if (seguidas.includes(p.seccion)) n += 4;
+    const leidosSec = Object.entries(E.lecturas).filter(([s, l]) => l.fin && (D.posts.find((q) => q.slug === s) || {}).seccion === p.seccion).length;
+    n += Math.min(3, leidosSec);
+    if (animo === "calma" && (p.seccion === "wild-medicine" || p.seccion === "pulmon-verde")) n += 3;
+    if (animo === "preguntas" && p.mins >= 12) n += 4;
+    if (animo === "cansancio") n += p.mins <= 9 ? 5 : -3;
+    if (animo === "juego" && ["chamalnquimyst-labs", "durakinesis", "miscelaneos"].includes(p.seccion)) n += 5;
+    if (animo === "juego" && (p.tags || []).some((t) => /12 años/.test(t))) n += 3;
+    n += (Date.parse(p.date) - Date.parse("2026-01-01")) / 864e5 / 400;   // lo reciente pesa un poco
+    return n;
+  }
+
+  /* ── arte de tarjeta: constelación sembrada con el color de su hebra ── */
+  function cielo(slug, color, W, H) {
+    const r = rnd(seedOf(slug));
+    const P = Array.from({length: 6}, () => [W * .1 + r() * W * .8, H * .2 + r() * H * .6]).sort((a, b) => a[0] - b[0]);
+    let st = "";
+    for (let i = 0; i < 46; i++) st += `<circle cx="${(r() * W).toFixed(1)}" cy="${(r() * H).toFixed(1)}" r="${(r() * .8 + .2).toFixed(2)}" fill="#e8e2d6" opacity="${(r() * .45 + .15).toFixed(2)}"/>`;
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${st}<path d="${P.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ")}" fill="none" stroke="${color}" stroke-width="1.2" stroke-opacity=".75"/>${P.map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.4" fill="#f1efe6"/>`).join("")}</svg>`;
+  }
+  const url = (p) => `posts/${encodeURIComponent(p.slug)}/`;
+  const tarjeta = (p) => {
+    const s = SEC[p.seccion] || {}, serie = p.serie && D.series.find((x) => x.id === p.serie);
+    return `<a class="card" href="${url(p)}" style="--c:${esc(s.color)}" data-sec="${esc(p.seccion)}">
+      <div class="art">${cielo(p.slug, s.color, 400, 110)}</div>${ring(p, s.color)}
+      <div class="cb"><small>${esc(serie ? serie.nombre : (p.tags || [])[0] || s.nombre)}</small><h4>${esc(p.title)}</h4><p class="hook">${esc(p.hook)}</p>
+      <p class="meta">${esc(fecha(p.date))} · ${esc(p.mins)} min · <span class="estado">${esc(estadoTxt(p))}</span></p></div></a>`;
+  };
+  const don = (p, por) => {
+    const s = SEC[p.seccion] || {};
+    return `<a class="don" href="${url(p)}" style="--c:${esc(s.color)}" data-sec="${esc(p.seccion)}">${ring(p, s.color)}
+      <span class="por">${esc(por)}</span><h3>${esc(p.title)}</h3><p class="hook">${esc(p.hook)}</p>
+      <p class="meta">${esc(s.nombre)} · ${esc(p.mins)} min · ${esc(estadoTxt(p))}</p></a>`;
+  };
+
+  /* ── para ti, hoy ─────────────────────────────────────────────── */
+  function pintarDones() {
+    const E = B.estado(), ps = D.posts;
+    const elegidos = [], usado = new Set();
+    const tomar = (p, por) => { if (p && !usado.has(p.slug)) { usado.add(p.slug); elegidos.push(don(p, por)); } };
+    const enCurso = ps.filter((p) => { const l = E.lecturas[p.slug]; return l && !l.fin && l.p >= 5; })
+      .sort((a, b) => E.lecturas[b.slug].t - E.lecturas[a.slug].t);
+    tomar(enCurso[0], "Retoma donde quedaste");
+    const noLeidos = ps.filter((p) => !(E.lecturas[p.slug] && E.lecturas[p.slug].fin) && !usado.has(p.slug));
+    const sug = [...noLeidos].sort((a, b) => afinidad(b) - afinidad(a));
+    const nada = !Object.keys(E.lecturas).length;
+    if (nada) tomar(ps.find((p) => p.anclada), "Empieza aquí");
+    tomar(sug.find((p) => !usado.has(p.slug)), animo ? "Para cómo llegas hoy" : "Te sugerimos");
+    const nuevo = [...noLeidos].filter((p) => !usado.has(p.slug)).sort((a, b) => b.date.localeCompare(a.date))[0];
+    tomar(nuevo, "Lo más reciente");
+    if (elegidos.length < 3) tomar(sug.find((p) => !usado.has(p.slug)), "Otra hebra para ti");
+    $("#dones").innerHTML = elegidos.length ? elegidos.join("") : `<p class="germina">Leíste todo lo que hay por ahora. Gracias por la compañía: pronto brota algo nuevo.</p>`;
+  }
+
+  /* ── serie destacada ──────────────────────────────────────────── */
+  function pintarSerie() {
+    const s = D.series[0]; if (!s) return;
+    const ps = D.posts.filter((p) => p.serie === s.id); if (!ps.length) return;
+    const el = $("#serie-dest"); el.hidden = false;
+    el.innerHTML = `<div class="serie"><p class="k">Serie</p><h2>${esc(s.nombre)}</h2><p class="l">${esc(s.lema)}</p><div class="cards">${ps.map(tarjeta).join("")}</div></div>`;
+  }
+
+  /* ── las cinco hebras ─────────────────────────────────────────── */
+  function pintarHebras() {
+    const seg = B.estado().prefs.secciones || [];
+    const orden = [...D.secciones].sort((a, b) => (seg.includes(b.id) - seg.includes(a.id)));
+    $("#lista-hebras").innerHTML = orden.map((s) => {
+      const ps = D.posts.filter((p) => p.seccion === s.id).sort((a, b) => b.date.localeCompare(a.date));
+      const cruzan = D.posts.filter((p) => p.seccion !== s.id && (p.cruces || []).includes(s.id));
+      const sigo = seg.includes(s.id);
+      return `<div class="hebra" id="h-${esc(s.id)}" style="--c:${esc(s.color)}">
+        <div class="hcab"><h3>${esc(s.nombre)}</h3><p>${esc(s.lema)}</p>
+          <p class="cuantos">${ps.length ? ps.length + (ps.length === 1 ? " texto" : " textos") : "Aún germina"}${cruzan.length ? ` · ${cruzan.length} ${cruzan.length === 1 ? "cruza" : "cruzan"} desde otra hebra` : ""}</p>
+          <button class="bt seguir" type="button" data-s="${esc(s.id)}" aria-pressed="${sigo}">${sigo ? "Sigues esta hebra" : "Seguir esta hebra"}</button></div>
+        <div class="cards">${ps.length || cruzan.length ? [...ps, ...cruzan].map(tarjeta).join("") :
+          `<div class="germina"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 40 V22" stroke="${esc(s.color)}" stroke-width="1.5"/><path d="M22 26 C16 24 13 19 14 13 C20 14 23 19 22 26Z" fill="none" stroke="${esc(s.color)}" stroke-width="1.4"/><path d="M22 22 C27 20 30 15 30 10 C25 11 22 15 22 22Z" fill="none" stroke="${esc(s.color)}" stroke-width="1.4"/><circle cx="22" cy="40" r="2.5" fill="${esc(s.color)}"/></svg>Esta hebra aún germina. Lo primero que brote aquí aparecerá en tu portada.</div>`}</div>
+      </div>`;
+    }).join("");
+  }
+  $("#lista-hebras").addEventListener("click", (e) => {
+    const b = e.target.closest(".seguir"); if (!b) return;
+    const seg = new Set(B.estado().prefs.secciones || []);
+    seg.has(b.dataset.s) ? seg.delete(b.dataset.s) : seg.add(b.dataset.s);
+    B.setPref("secciones", [...seg]);
+  });
+
+  /* ── cuenta ───────────────────────────────────────────────────── */
+  function pintarCuenta() {
+    const u = B.usuario();
+    $("#cuenta").innerHTML = u
+      ? `<span class="yo">${esc((u.displayName || u.email || "").split(" ")[0])}</span><button class="bt" type="button" id="b-salir">Salir</button>`
+      : `<button class="bt" type="button" id="b-entrar">Entrar con Google</button>`;
+    const b1 = $("#b-entrar"), b2 = $("#b-salir");
+    if (b1) b1.onclick = () => B.entrar().catch((e) => { $("#sync").textContent = "No se pudo entrar: " + (e.code || e.message); });
+    if (b2) b2.onclick = () => B.salir();
+    const n = B.nube();
+    $("#sync").textContent = u
+      ? (n === "sincronizada" ? "Tus lecturas viajan contigo en tu cuenta del ecosistema Chamalnquimyst." : "Tus lecturas quedan en este navegador; la sincronización aún no responde.")
+      : "Tus lecturas viven en este navegador. Entra con Google para llevarlas contigo.";
+  }
+
+  /* ════ la red: micelio en canvas, dibujado solo cuando hace falta ════ */
+  const red = $("#red"), cv = $("#lienzo"), cx = cv.getContext("2d");
+  let W = 0, H = 0, dpr = 1, HIFAS = [], FONDO = [], NODOS = [], crece = reduce ? 1 : 0, foco = null, raf = 0;
+
+  function camino(a, b, seed, n) {
+    const r = rnd(seed), pts = [];
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+    let des = 0;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      des = des * .6 + (r() - .5) * L * .09;
+      const env = Math.sin(Math.PI * t);
+      pts.push([a[0] + dx * t + nx * des * env, a[1] + dy * t + ny * des * env]);
+    }
+    return pts;
+  }
+  function geometria() {
+    const R = red.getBoundingClientRect();
+    W = R.width; H = R.height; dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const C = [W * .5, H * .54];
+    const rx = Math.min(W * (W < 520 ? .3 : .36), 320), ry = Math.min(H * .34, 240);
+    NODOS = D.secciones.map((s, i) => {
+      const ang = -Math.PI / 2 + i * (Math.PI * 2 / D.secciones.length) + .2;
+      const x = C[0] + Math.cos(ang) * rx, y = C[1] + Math.sin(ang) * ry;
+      const m = 64;   // la etiqueta va afuera del nodo y nunca se sale del lienzo
+      const lx = Math.max(m, Math.min(W - m, x + Math.cos(ang) * 30)), ly = Math.max(26, Math.min(H - 26, y + Math.sin(ang) * 30));
+      return { s, x, y, lx, ly };
+    });
+    HIFAS = NODOS.map((nd, i) => {
+      const main = camino(C, [nd.x, nd.y], seedOf(nd.s.id), 22);
+      const r = rnd(seedOf(nd.s.id) + 9), ramas = [];
+      for (let k = 4; k < 21; k += 3 + Math.floor(r() * 3)) {
+        const o = main[k], ang = Math.atan2(nd.y - C[1], nd.x - C[0]) + (r() > .5 ? 1 : -1) * (.6 + r() * .9);
+        const len = 18 + r() * 46;
+        ramas.push({ k, pts: camino(o, [o[0] + Math.cos(ang) * len, o[1] + Math.sin(ang) * len], seedOf(nd.s.id) + k, 6) });
+      }
+      const ps = D.posts.filter((p) => p.seccion === nd.s.id).sort((a, b) => a.date.localeCompare(b.date));
+      const esporas = ps.map((p, j) => ({ p, t: Math.min(.9, .38 + j * .14) }));
+      return { nd, main, ramas, esporas };
+    });
+    const r = rnd(4242); FONDO = [];
+    for (let i = 0; i < 22; i++) {
+      const a = [r() * W, r() * H], ang = r() * Math.PI * 2, len = 40 + r() * 120;
+      FONDO.push(camino(a, [a[0] + Math.cos(ang) * len, a[1] + Math.sin(ang) * len], 77 + i, 8));
+    }
+    // etiquetas accesibles
+    red.querySelectorAll(".nodo").forEach((e) => e.remove());
+    NODOS.forEach((nd) => {
+      const n = D.posts.filter((p) => p.seccion === nd.s.id).length;
+      const b = document.createElement("button");
+      b.className = "nodo"; b.type = "button"; b.style.left = nd.lx + "px"; b.style.top = nd.ly + "px"; b.style.setProperty("--c", nd.s.color);
+      b.dataset.s = nd.s.id;
+      b.innerHTML = `<b>${esc(nd.s.nombre)}</b><span>${n ? n + (n === 1 ? " texto" : " textos") : "germinando"}</span>`;
+      b.setAttribute("aria-label", `${nd.s.nombre}: ${n} textos. Ir a la hebra`);
+      b.onclick = () => document.getElementById("h-" + nd.s.id).scrollIntoView({behavior: reduce ? "auto" : "smooth"});
+      b.onmouseenter = b.onfocus = () => { foco = nd.s.id; pedir(); };
+      b.onmouseleave = b.onblur = () => { foco = null; pedir(); };
+      red.appendChild(b);
+    });
+    const tu = $("#tu"); tu.style.left = C[0] + "px"; tu.style.top = C[1] + "px";
+  }
+  function trazo(pts, hasta) {
+    const n = Math.max(1, Math.floor((pts.length - 1) * hasta));
+    cx.beginPath(); cx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i <= n; i++) {
+      const p = pts[i], q = pts[i - 1];
+      cx.quadraticCurveTo(q[0], q[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2);
+    }
+    cx.stroke();
+  }
+  function dibujar() {
+    raf = 0;
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cx.clearRect(0, 0, W, H);
+    cx.lineCap = "round";
+    cx.strokeStyle = "rgba(127,147,138,.16)"; cx.lineWidth = 1;
+    FONDO.forEach((f) => trazo(f, crece));
+    const E = B.estado();
+    HIFAS.forEach((h) => {
+      const c = h.nd.s.color, on = foco === h.nd.s.id;
+      cx.strokeStyle = c;
+      if (on) { cx.globalAlpha = .18; cx.lineWidth = 7; trazo(h.main, crece); }
+      cx.globalAlpha = on ? 1 : .5; cx.lineWidth = on ? 2 : 1.3; trazo(h.main, crece);
+      cx.lineWidth = on ? 1.3 : .9; cx.globalAlpha = on ? .8 : .32;
+      h.ramas.forEach((r) => { const f = (crece * (h.main.length - 1) - r.k) / 5; if (f > 0) trazo(r.pts, Math.min(1, f)); });
+      cx.globalAlpha = 1;
+      // esporas: textos de la hebra
+      h.esporas.forEach((e) => {
+        if (crece < e.t) return;
+        const i = Math.round(e.t * (h.main.length - 1)), p = h.main[i], l = E.lecturas[e.p.slug];
+        cx.beginPath(); cx.arc(p[0], p[1], on ? 5 : 4, 0, Math.PI * 2);
+        if (l && l.fin) { cx.fillStyle = c; cx.fill(); }
+        else { cx.fillStyle = "#091013"; cx.fill(); cx.lineWidth = 1.4; cx.strokeStyle = c; cx.stroke();
+          if (l && l.p > 2) { cx.beginPath(); cx.arc(p[0], p[1], on ? 5 : 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * l.p / 100); cx.fillStyle = c; cx.lineTo(p[0], p[1]); cx.fill(); } }
+      });
+      // nodo de la hebra
+      if (crece > .95) { cx.beginPath(); cx.arc(h.nd.x, h.nd.y, on ? 7 : 5, 0, Math.PI * 2); cx.fillStyle = c; cx.fill(); }
+    });
+    const C = HIFAS[0] && HIFAS[0].main[0];
+    if (C) { cx.beginPath(); cx.arc(C[0], C[1], 6, 0, Math.PI * 2); cx.fillStyle = "#e2673a"; cx.fill(); }
+  }
+  const pedir = () => { if (!raf) raf = requestAnimationFrame(dibujar); };
+  function crecer() {
+    if (reduce) { crece = 1; return pedir(); }
+    const t0 = performance.now();
+    const paso = (t) => { crece = Math.min(1, (t - t0) / 2400); crece = 1 - Math.pow(1 - crece, 3); dibujar(); if (crece < 1 && !document.hidden) requestAnimationFrame(paso); else { crece = 1; dibujar(); } };
+    requestAnimationFrame(paso);
+  }
+  // la hebra más cercana al puntero se ilumina (solo redibuja si cambia)
+  red.addEventListener("pointermove", (e) => {
+    const R = red.getBoundingClientRect(), x = e.clientX - R.left, y = e.clientY - R.top;
+    let mejor = null, d0 = 1e9;
+    HIFAS.forEach((h) => h.main.forEach((p) => { const d = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (d < d0) { d0 = d; mejor = h.nd.s.id; } }));
+    const nuevo = d0 < 60 * 60 ? mejor : null;
+    if (nuevo !== foco) { foco = nuevo; pedir(); }
+  });
+  red.addEventListener("pointerleave", () => { if (foco) { foco = null; pedir(); } });
+  // tarjetas encienden su hebra en la red
+  document.addEventListener("pointerover", (e) => { const a = e.target.closest("[data-sec]"); if (a && a.dataset.sec !== foco) { foco = a.dataset.sec; pedir(); } });
+  let rz = 0; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { geometria(); pedir(); }, 150); });
+
+  /* ── todo junto ───────────────────────────────────────────────── */
+  function pintarTodo() { saludar(); pintarCuenta(); pintarDones(); pintarSerie(); pintarHebras(); pedir(); }
+  B.datos().then((d) => {
+    D = d; SEC = Object.fromEntries(D.secciones.map((s) => [s.id, s]));
+    ponerAnimo(B.estado().prefs.animo || null, false);
+    pintarTodo(); geometria(); crecer();
+    B.onCambio(() => { clearTimeout(pintarTodo.t); pintarTodo.t = setTimeout(pintarTodo, 60); });
+  }).catch((e) => { $("#dones").innerHTML = `<p class="germina">No se pudo cargar el índice de textos (${esc(e.message)}).</p>`; });
+}
+</script>
+</body>
+</html>

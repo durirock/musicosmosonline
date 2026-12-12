@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KAIRÓS 2.0 · El huracán de los recuerdos · Chamalnquimyst Labs</title>
+<meta name="description" content="Kairós 2.0: un huracán de recuerdos que crece hacia arriba. En su ojo, la casa de Isa, la dragona blanca.">
+<meta name="theme-color" content="#050b18">
+<script src="portal.js" data-mundo="kairos" data-audio="no"></script>
+<style>
+:root{--cel:#7fd8ff;--ink:#e6f4ff;--mute:#8fb0c8;--glass:rgba(6,16,34,.62);--line:rgba(127,216,255,.28)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#030713;color:var(--ink);font-family:Georgia,"Times New Roman",serif;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit}
+.vidrio{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#marca{position:fixed;left:16px;top:calc(12px + env(safe-area-inset-top));display:flex;align-items:baseline;gap:10px;z-index:5;pointer-events:auto}
+#marca b{font-size:22px;letter-spacing:.32em;font-weight:400;color:#cfeeff;text-shadow:0 0 18px rgba(127,216,255,.55)}
+#marca sup{font-size:13px;color:var(--cel);letter-spacing:.1em}
+#marca a{font-size:13px;color:var(--mute);text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:2px 9px}
+#marca a:hover{color:#fff;border-color:var(--cel)}
+#pv{position:fixed;right:16px;top:calc(12px + env(safe-area-inset-top));z-index:5;border-radius:16px;padding:6px 14px;font-size:14px;cursor:pointer;display:none}
+#cuenta{position:fixed;left:16px;top:calc(48px + env(safe-area-inset-top));z-index:5;font-size:12.5px;color:var(--mute);letter-spacing:.06em}
+#dock{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:26px;z-index:6;max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}
+#dock::-webkit-scrollbar{display:none}
+#dock button{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:0;background:transparent;font-size:19px;cursor:pointer;color:#cfeaff;position:relative;transition:background .2s,color .2s}
+#dock button:hover{background:rgba(127,216,255,.14)}
+#dock button.on{background:rgba(127,216,255,.24);color:#fff;box-shadow:0 0 14px rgba(127,216,255,.35) inset}
+#dock button.rec{background:#ff4d5e;color:#fff;animation:lat 1s infinite}
+#dock .sep{width:1px;background:var(--line);margin:8px 2px}
+@keyframes lat{50%{box-shadow:0 0 0 8px rgba(255,77,94,.18)}}
+#dock button[data-tip]:hover::after{content:attr(data-tip);position:absolute;bottom:52px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;padding:3px 9px;border-radius:10px;background:rgba(3,8,20,.9);border:1px solid var(--line);color:var(--ink);pointer-events:none}
+#panel{position:fixed;right:14px;top:calc(56px + env(safe-area-inset-top));width:min(340px,calc(100vw - 28px));max-height:calc(100vh - 150px);overflow:auto;border-radius:18px;padding:16px 18px;z-index:7;display:none}
+#panel.ver{display:block}
+#panel h3{margin:0 0 4px;font-weight:400;font-size:21px;letter-spacing:.04em}
+#panel .meta{font-size:13px;color:var(--mute);margin-bottom:10px}
+#panel .fila{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+#panel .fila button{min-width:44px;height:40px;border-radius:20px;border:1px solid var(--line);background:transparent;cursor:pointer;padding:0 12px;font-size:16px}
+#panel .fila button:hover{border-color:var(--cel)}
+#panel .x{position:absolute;right:10px;top:8px;width:34px;height:34px;border:0;background:transparent;font-size:18px;cursor:pointer;color:var(--mute)}
+#panel .texto{white-space:pre-wrap;font-size:16px;line-height:1.6;margin:8px 0}
+#panel img,#panel video{width:100%;border-radius:10px;margin-top:6px}
+#panel audio{width:100%;margin-top:8px}
+#panel .nota{border-left:2px solid var(--cel);padding:4px 10px;margin:8px 0;font-size:14.5px;color:#d6ecff}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:1px;box-shadow:0 0 8px currentColor}
+#velo{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(2,6,14,.5);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#velo.ver{display:flex}
+#caja{width:min(420px,calc(100vw - 28px));border-radius:20px;padding:20px 22px;text-align:center}
+#caja .sim{font-size:30px;color:var(--cel);text-shadow:0 0 16px #49b8ff}
+#caja .tit{margin:6px 0 14px;font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:#a9d8f5}
+#caja textarea,#caja input[type=text]{width:100%;border-radius:12px;border:1px solid var(--line);background:rgba(0,8,20,.7);color:#fff;font:17px/1.5 Georgia,serif;padding:10px 12px;resize:vertical;user-select:text;-webkit-user-select:text}
+#caja textarea{min-height:120px}
+#caja .acc{display:flex;justify-content:center;gap:14px;margin-top:16px}
+#caja .acc button{min-width:58px;height:46px;border-radius:23px;border:1px solid var(--line);background:transparent;font-size:20px;cursor:pointer}
+#caja .acc button.si{background:var(--cel);color:#021020;border-color:var(--cel)}
+.muestras{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:4px 0 12px}
+.muestras button{width:40px;height:40px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.muestras button.on{border-color:#fff;box-shadow:0 0 14px currentColor}
+.rotulo{font-size:13px;color:var(--mute);margin:-4px 0 10px;min-height:1.3em}
+.rotulo input{width:60%;text-align:center;font-size:14px;border-radius:10px;border:1px solid var(--line);background:rgba(0,8,20,.6);color:#fff;padding:3px 8px}
+#mapa{position:fixed;inset:0;z-index:15;display:none;background:rgba(2,6,14,.82)}
+#mapa.ver{display:block}
+#mapa canvas{position:absolute;inset:0;width:100%;height:100%}
+#mapa .x{position:absolute;right:16px;top:calc(14px + env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(4,12,26,.8);font-size:18px;cursor:pointer;z-index:2}
+#mapa .ley{position:absolute;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));font-size:12.5px;color:var(--mute);line-height:1.8;z-index:2}
+#lazo{position:fixed;border:1px dashed var(--cel);background:rgba(127,216,255,.08);z-index:16;display:none;pointer-events:none}
+#etiquetas{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+#etiquetas span{position:absolute;transform:translate(-50%,-150%);font-size:12.5px;letter-spacing:.05em;white-space:nowrap;text-shadow:0 0 8px #000,0 0 3px #000;opacity:.9}
+#etiquetas span.sel{outline:1px solid currentColor;outline-offset:4px;border-radius:6px}
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:8px 16px;border-radius:16px;font-size:14px;z-index:30;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#toast.ver{opacity:1}
+#escena{position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:8px;z-index:6}
+#escena button{height:42px;min-width:42px;border-radius:21px;padding:0 16px;font-size:16px;cursor:pointer;display:none;animation:aparece .8s}
+#escena button.ver{display:inline-flex;align-items:center;gap:8px}
+@keyframes aparece{from{opacity:0;transform:translateY(-6px)}}
+#intro{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(60% 60% at 50% 50%,#0a1a34 0,#02050d 75%);cursor:pointer;transition:opacity 1.6s}
+#intro.fuera{opacity:0;pointer-events:none}
+#intro h1{margin:0;font-weight:400;font-size:clamp(38px,8vw,72px);letter-spacing:.42em;padding-left:.42em;color:#d8f2ff;text-shadow:0 0 30px rgba(127,216,255,.6)}
+#intro h1 sup{font-size:.32em;letter-spacing:.1em;color:var(--cel)}
+#intro p{margin:14px 0 0;color:var(--mute);letter-spacing:.2em;font-size:13px;text-transform:uppercase}
+#intro .ojo{margin-top:40px;width:64px;height:64px;border-radius:50%;border:1px solid var(--cel);box-shadow:0 0 30px rgba(127,216,255,.4);animation:respira 3.2s ease-in-out infinite;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--cel)}
+#intro .cuenta{margin-top:22px;font-size:13px;color:#6f93ad;letter-spacing:.1em}
+@keyframes respira{50%{transform:scale(1.12);box-shadow:0 0 50px rgba(127,216,255,.7)}}
+#vr{display:none}
+#cam{position:fixed;inset:0;z-index:50;background:#000;display:flex;align-items:center;justify-content:center}
+#cam video{width:100%;height:100%;object-fit:cover}
+#cam .cam-acc{position:absolute;bottom:calc(26px + env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;align-items:center;gap:34px}
+#cam button{width:54px;height:54px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.35);color:#fff;font-size:20px;cursor:pointer}
+#cam button.grande{width:78px;height:78px;font-size:30px;color:#ff4d5e;border:3px solid #fff}
+#cam button.vivo{animation:lat 1s infinite;color:#fff;background:#ff4d5e}
+#cam .cam-t{position:absolute;top:calc(20px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:16px;letter-spacing:.1em;color:#fff;text-shadow:0 0 6px #000}
+#panel .compartir .red{display:inline-flex;align-items:center;height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);text-decoration:none;color:inherit;background:transparent;cursor:pointer;font-size:15px}
+#panel .compartir .red:hover{border-color:var(--cel)}
+#panel .vision{font-size:14.5px;line-height:1.65;color:#d8ecff;max-height:44vh;overflow:auto;border-left:2px solid var(--cel);padding-left:12px}
+.bandas{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.bandas button{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:16px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:13px;opacity:.45}
+.bandas button.on{opacity:1;border-color:var(--c)}
+.bandas i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.bandas small{color:var(--mute)}
+.voces{display:flex;flex-direction:column;gap:8px}
+.voz{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 16%,transparent),rgba(255,255,255,.02));border:1px solid color-mix(in srgb,var(--c) 35%,transparent);cursor:pointer}
+.voz .play{flex:0 0 40px;height:40px;border-radius:50%;border:1px solid var(--c);background:transparent;color:var(--c);cursor:pointer;font-size:14px}
+.voz.suena .play{background:var(--c);color:#021020}
+.voz .vz{flex:1;min-width:0}
+.voz b{display:block;font-weight:400;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.voz span{font-size:12.5px;color:var(--mute)}
+.voz .barra{height:3px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden}
+.voz .barra i{display:block;height:100%;width:0;background:var(--c);box-shadow:0 0 6px var(--c)}
+@media (max-width:620px){#marca b{font-size:18px;letter-spacing:.22em}#panel{top:auto;bottom:calc(76px + env(safe-area-inset-bottom));max-height:46vh}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="etiquetas"></div>
+
+<div id="marca"><b>KAIRÓS</b><sup>2.0</sup><a href="tiempo.html" title="Kairós 1 · queda tal como fue">◁ 1</a><a href="blog/posts/kairos-2-0/" title="Bitácora de esta versión">☷</a></div>
+<div id="cuenta"></div>
+<div id="pv" class="vidrio" title="Precio de siembra"></div>
+<div id="escena">
+  <button id="b-isa" class="vidrio" title="Seguir a Isa">⟿ <span>Isa</span></button>
+  <button id="b-zapatos" class="vidrio" title="Dejar los zapatos y entrar">◡◡</button>
+  <button id="b-salir" class="vidrio" title="Volver al valle">◁</button>
+  <button id="b-recibir" class="vidrio" title="Recibir la energía del pasado">⤒</button>
+</div>
+
+<nav id="dock" class="vidrio" aria-label="Kairós">
+  <button data-a="valle" data-tip="el ojo del huracán">◎</button>
+  <button data-a="cosmos" data-tip="el huracán completo">✧</button>
+  <span class="sep"></span>
+  <button data-a="sembrar" data-tip="sembrar un Kairós">✦</button>
+  <button data-a="escribir" data-tip="escribir">✎</button>
+  <button data-a="voz" data-tip="grabar la voz">◉</button>
+  <button data-a="media" data-tip="foto o video">▣</button>
+  <span class="sep"></span>
+  <button data-a="mapa" data-tip="mapa">◫</button>
+  <button data-a="lazo" data-tip="seleccionar">⬚</button>
+  <button data-a="deriva" data-tip="navegar solo">↻</button>
+  <button data-a="voces" data-tip="las voces">≋</button>
+  <button data-a="vision" data-tip="la visión de esta versión">☷</button>
+  <button data-a="sonido" data-tip="sonido">♪</button>
+  <button data-a="vr" id="vr" data-tip="realidad virtual">VR</button>
+</nav>
+
+<aside id="panel" class="vidrio" aria-live="polite"></aside>
+<div id="velo"><div id="caja" class="vidrio"></div></div>
+<div id="mapa"><canvas id="mapa-c"></canvas><button class="x" aria-label="cerrar">✕</button><div class="ley">◎ ojo · ○ tótem · ✦ kairós · · recuerdo<br>arrastrar: seleccionar · tocar: viajar</div></div>
+<div id="lazo"></div>
+<div id="toast" class="vidrio"></div>
+<input type="file" id="archivo" accept="image/*,video/*" multiple hidden>
+
+<div id="intro"><h1>KAIRÓS<sup>2.0</sup></h1><p>el huracán de los recuerdos</p><div class="ojo">◌</div><div class="cuenta" id="intro-cuenta"></div></div>
+
+<script type="text/plain" id="vision">
+3) kairos 2.0:
+incliuye: al centro un kairos global que se va alimentando con el tiempo a medida que se gregan y agregan videos textos etc en el tiempo audios fotos etc va creciendo el nucleo como un remolino y se van viendo girar centripetamente y hacia arriba (las mas nuevas arriba las mas viejas abajo y van bajando por gravedad mientras crece hacia arriba ese kairos gigante donde ahora se pueden crear nuevos kairos (funcion que adelantó mundo interior, se adelanto a mi, por ejemplo kairos, este es de color azul, el solo implemento elegir colores y claro ahora intuitivamente cada color asigno y veo kairos de distinto tipo, como intensa-,mente, ejemplo, el azul celeste siempre y por siempre sera el kairos original, al esencia, su función, hablar al yo del futuro que se me eta leyendo o escuchando ahora y sorei al saber que le saco una sonrisa, levanta sus brazos y recibe toda la energía del pasado de mi mismo de este momento que me conecto a todos los totems que he sembrado ahora desde sur a norte (las cujas, maitencillo, frutillar (ahi en la playita bajo el gran eucalipto en cancagua( la bahia de llanquihue alado de bahia santita, mi casa en llanqiuhue arriba desde el cetro de piello en la pampa, falta ir al caneloa  rezar. pendiente aventura puelo ir a hacer un totem de esa energía azul hacer esa tecnologia
+
+vuelvo a kairos 2 antes de irme: se peuden sembrar hartos kjaris se navega por un espacio 3d, se ven en un ampa 2d y 3d se escriben textos al respecto se puede seleccionar como cuando unos elecciona en el escritorio dejando apretad el click o touch ung rupo grande de onstelaciones kairos etc. cada kairos se puede navegar manual u organicamente, todas alimentan a la gran colmena de recuerdos, al grn enjambre, gran torbellino cosmico. en el centro del huracan, un lugar hermoso con tu mejor calidad three pensado para realidad virtual.
+Isa (el dragon que evoluciona de pikitipu, abre la peurtas de su hogar, en el centro del huracan, uno ve el huracan en 360 hacendiendo, y en el centro paz y calma lagunas y motnes tipo chino-japones, y ahi su casa como la de un japon de la era meiji rural, hermosas flores alrededor una huerta, al pasar y sacarse los zapatos y seguir a isa la dragona blanca, mirar y ver enormes cascadas que forman sinfonias cosmicas y estelas auricas que se disuelven en el cosmos de la fuerza estrepitosa del huracan (formado porr ecuerdos historias vivencias un regalo para el adnres del futuro y de este.
+
+· · ·
+
+Más allá de eso, Kairos 2.0: puedes agregar muchos kairos, sumado a que todos esos kairos giran en torno a este gran tornado Kairos que está hacia arriba, que representa el torbellino de tu vida. Estos están orbitando en torno a él, se van sumando y va creciendo todo.
+
+También se puede visualizar como un solo gran Kairos que va creciendo y creciendo. Necesito que optimices al máximo cuando tú desees la optimización de recursos y mejor visualización; cuando tú lo consideres necesario, llega a lo más lejos del código y, para usar bien los recursos, genera los mejores prompts [transcrito originalmente como «prompsucionado»] que pueda pagar por 20 000 pesos mensuales, te haga esa devolución y sigas aportando al universo
+
+Mira qué buenas todas las órdenes que te doy. Bueno, Kairos 2.0: cuando detectas que lo ideal es que los kairos sean de 30 segundos a 1 minuto, si tú detectas 2 minutos, pásalo a otra categoría que se pueda clasificar en cada Kairos. En el Kairos global también lo ideal es que sean menores a un minuto, que sean mensajes precisos, cortitos y rápidos para Andrés, que lo hagan reír en el futuro.
+
+Él puede seleccionar cuáles incluye. Luego, de más de 1 minuto a 3 minutos, ese recuerdo no lo muestras como un satélite alrededor del núcleo de color celeste, sino que ya es rojo. Ahora, si es de 3 minutos a 5 minutos, lo muestras verde. De 5 a 7 minutos, lo muestras amarillo. De más de 7 minutos, lo muestras de color azul [transcrito originalmente como «a zoom»], y eso lo puedes también seleccionar en el nuevo panel. Mejora la estética para la lista donde están los MP3 que se van guardando. Eso es lo complejo que pedí que haga la casa de Isa, así que está bueno el proyecto. Cambio y fuera
+
+· · ·
+
+Crea una copia literal de lo que digo para Kairos 2.0 y que se muestre en esta versión. Te doy todo el poder y créalo, pero deja kairos.html conectado con la nueva versión 2.0 y permite acceder a la 1.0. De hecho, que siempre se acceda a la original (que es la actual) y arriba pon la opción de 2.0; en 2.0 rediriges a karios2.html, que incluye este nuevo universo del que hablamos.
+Cada Kairos se puede compartir y se puede invitar a una persona vía Telegram, WhatsApp, Instagram, Facebook o correo electrónico para acceder a ese Kairos específico o a un grupo de Kairos con mezcla de textos, audios, fotos y videos.
+Mejora en Kairos 2.0, por favor, la grabación de videos: no debe verse entrecortado mientras graba, siempre fluido. Al grabar, apaga al máximo en el backend y en segundo plano todo lo que consuma recursos y redirige toda la atención al procesamiento fluido mientras se embebe en ese universo y se registra en Firebase y en los sistemas de respaldo en el PC y el celular la posición del nuevo Kairos.
+Que se pueda orbitar también y navegar por los recuerdos.
+Que ya se pueda usar pronto y deja cimentado algo para Oculus (mi suegra tiene un Oculus, el de Facebook; hay un repositorio en la raíz que incluye el Musicosmos donde trabajamos eso y funcionó entrar, pero no pude usar los joypads).
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js" crossorigin="anonymous"></script>
+<script src="kairos-siembra.js"></script>
+<script>
+/* ═══════════════════════════════════════════════════════════════════════════
+   KAIRÓS 2.0 · el huracán de los recuerdos
+   Chamalnquimyst Labs · hemisferio derecho
+   ───────────────────────────────────────────────────────────────────────────
+   · Todos los recuerdos (Kairós 1 en tiempo.html, los Kairós de Mundo Interior
+     y los nuevos) giran en un solo torbellino: los nuevos arriba, los viejos
+     bajan por gravedad, y el huracán crece hacia arriba con cada recuerdo.
+   · Sembrar un Kairós cuesta los Pv que cada usuario decide (kairos-siembra.js).
+   · En el ojo: el valle, las lagunas, las cascadas y la casa de Isa.
+   · Datos: lee kairos_db (Kairós 1) y mundointerior_forja (solo lectura).
+     Los recuerdos nuevos se escriben en kairos_db con el mismo formato que
+     tiempo.html, así su Bóveda los respalda en la carpeta elegida.
+     Los Kairós sembrados aquí, constelaciones y notas viven en kairos2_db.
+   ═══════════════════════════════════════════════════════════════════════════ */
+'use strict';
+const $ = (s) => document.querySelector(s);
+const TAU = Math.PI * 2;
+const MOVIL = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 700;
+const LOW = MOVIL || (navigator.hardwareConcurrency || 8) <= 4;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const suave = (t) => t * t * (3 - 2 * t);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function hash(str) { let h = 2166136261; for (const c of String(str)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; }
+function rng(seed) { let s = Math.floor((seed % 1) * 2147483646) + 1; return () => (s = s * 16807 % 2147483647) / 2147483647; }
+function h2(i, j) { let n = (Math.imul(i, 374761393) + Math.imul(j, 668265263)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); n ^= n >>> 16; return (n >>> 0) / 4294967295; }
+function vnoise(x, y) { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = suave(xf), v = suave(yf);
+  return lerp(lerp(h2(xi, yi), h2(xi + 1, yi), u), lerp(h2(xi, yi + 1), h2(xi + 1, yi + 1), u), v) * 2 - 1; }
+function fbm(x, y, o) { let a = 0.5, s = 0; for (let i = 0; i < (o || 4); i++) { s += a * vnoise(x, y); x = x * 2.03 + 17.1; y = y * 2.03 + 9.7; a *= 0.5; } return s; }
+let toastT = 0;
+function toast(m, ms) { const t = $('#toast'); t.textContent = m; t.classList.add('ver'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('ver'), ms || 2800); }
+const fechaCorta = (ms) => new Date(ms).toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' });
+
+/* ───────────────────────── 1. TIPOS (colores con sentido) ───────────────────────── */
+const TIPOS = {
+  celeste: { hex: '#7fd8ff', nombre: 'Esencia · al yo del futuro', fijo: true },
+  calipso: { hex: '#2ff0d0', nombre: 'Calipso' },
+  violeta: { hex: '#a07bff', nombre: 'Trabajo' },
+  rojo:    { hex: '#ff5a4e', nombre: 'Urgente' },
+  ambar:   { hex: '#ffb347', nombre: 'Ámbar' },
+  rosa:    { hex: '#ff6fa8', nombre: 'Rosa' }
+};
+try { const n = JSON.parse(localStorage.getItem('kairos2-tipos') || '{}'); for (const k in n) if (TIPOS[k] && !TIPOS[k].fijo) TIPOS[k].nombre = n[k]; } catch (e) { }
+function guardarTipos() { const o = {}; for (const k in TIPOS) if (!TIPOS[k].fijo) o[k] = TIPOS[k].nombre; try { localStorage.setItem('kairos2-tipos', JSON.stringify(o)); } catch (e) { } }
+const HUE_MI = { calipso: 'calipso', violeta: 'violeta', ambar: 'ambar', rosa: 'rosa' };
+
+/* ───────────────────────── 2. DATOS ───────────────────────── */
+function abrirBD(nombre, version, alSubir) {
+  return new Promise((ok, mal) => {
+    const r = version ? indexedDB.open(nombre, version) : indexedDB.open(nombre);
+    r.onupgradeneeded = (e) => alSubir && alSubir(e);
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => mal(r.error);
+  });
+}
+const BD = {};
+async function bdCon(nombre, stores) {
+  if (BD[nombre]) return BD[nombre];
+  const crear = (e) => { const d = e.target.result; stores.forEach((s) => { if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath: 'id' }); }); };
+  let db = await abrirBD(nombre, 0, crear);
+  if (stores.some((s) => !db.objectStoreNames.contains(s))) { const v = db.version + 1; db.close(); db = await abrirBD(nombre, v, crear); }
+  db.onversionchange = () => { db.close(); BD[nombre] = null; };   // deja que tiempo.html suba su versión
+  return (BD[nombre] = db);
+}
+const bdT = () => bdCon('kairos_db', ['messages', 'audio', 'media']);    // Kairós 1 (tiempo.html)
+const bd2 = () => bdCon('kairos2_db', ['kairos', 'constelaciones', 'notas']);
+async function bdMI() {     // Mundo Interior: solo lectura, sin crear nada si no existe
+  if (BD.mi !== undefined) return BD.mi;
+  BD.mi = await new Promise((ok) => {
+    const r = indexedDB.open('mundointerior_forja');
+    r.onupgradeneeded = (e) => { e.target.transaction.abort(); };
+    r.onsuccess = () => ok(r.result); r.onerror = () => ok(null);
+  });
+  return BD.mi;
+}
+function tx(db, st, modo, fn) {
+  return new Promise((ok, mal) => {
+    if (!db || !db.objectStoreNames.contains(st)) return ok(modo === 'readonly' ? [] : null);
+    const t = db.transaction(st, modo); const r = fn(t.objectStore(st)); let out;
+    if (r) r.onsuccess = () => { out = r.result; };
+    t.oncomplete = () => ok(out); t.onerror = () => mal(t.error); t.onabort = () => mal(t.error);
+  });
+}
+const todos = (db, st) => tx(db, st, 'readonly', (s) => s.getAll()).then((r) => r || []);
+const uno = (db, st, id) => tx(db, st, 'readonly', (s) => s.get(id)).then((r) => r || null);
+const poner = (db, st, v) => tx(db, st, 'readwrite', (s) => s.put(v));
+const uidT = () => 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);   // mismo formato que tiempo.html
+const uid = (p) => (p || 'k') + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+const M = [];            // recuerdos: {id, src:'t'|'mi', kid, tipo, texto, fecha, hue, y, yT, a0, ro}
+const K = new Map();     // kairós: id → {id, nombre, tipo, pos:Vector3, src:'k2'|'mi'|'esencia', n}
+let CONST = [], NOTAS = [];
+
+function recuerdoDeTiempo(m) {
+  return { id: m.id, src: 't', kid: m.kairosId || 'esencia', tipo: m.mediaKind || m.type || 'text',
+    texto: (m.text || m.transcript || m.title || m.nombre || '').trim(), fecha: m.capturedAt || m.createdAt || Date.now(),
+    hue: m.hue || null, audio: !!m.hasAudio, media: !!m.hasMedia, dur: m.dur != null ? m.dur : (DUR[m.id] != null ? DUR[m.id] : null) };
+}
+async function cargarTodo() {
+  try { for (const m of await todos(await bdT(), 'messages')) M.push(recuerdoDeTiempo(m)); } catch (e) { console.warn('[Kairós 2] kairos_db', e); }
+  try {
+    const mi = await bdMI();
+    if (mi) {
+      for (const e of await todos(mi, 'entities')) if (e.kind === 'kairos') {
+        const r = rng(hash(e.id)), a = r() * TAU, rad = 300 + r() * 160;
+        K.set('mi:' + e.id, { id: 'mi:' + e.id, nombre: e.name || 'Kairós', tipo: HUE_MI[e.hue] || 'calipso', src: 'mi', fecha: e.createdAt || 0,
+          pos: new THREE.Vector3(Math.cos(a) * rad, 40 + r() * 140, Math.sin(a) * rad) });
+      }
+      for (const m of await todos(mi, 'messages')) M.push({ id: 'mi:' + m.id, raw: m.id, src: 'mi', kid: 'mi:' + m.kairosId, tipo: m.type || 'text',
+        texto: (m.text || m.name || '').trim(), fecha: m.createdAt || Date.now(), audio: m.type === 'voice', media: m.type === 'video' || m.type === 'photo', dur: DUR['mi:' + m.id] != null ? DUR['mi:' + m.id] : null });
+    }
+  } catch (e) { console.warn('[Kairós 2] Mundo Interior', e); }
+  try {
+    const d = await bd2();
+    for (const k of await todos(d, 'kairos')) K.set(k.id, Object.assign({}, k, { src: 'k2', pos: new THREE.Vector3().fromArray(k.pos) }));
+    CONST = await todos(d, 'constelaciones'); NOTAS = await todos(d, 'notas');
+  } catch (e) { console.warn('[Kairós 2] kairos2_db', e); }
+  M.sort((a, b) => a.fecha - b.fecha);
+}
+function tipoDeRecuerdo(m) { if (m.hue && TIPOS[m.hue]) return m.hue; const k = K.get(m.kid); return k ? k.tipo : 'celeste'; }
+
+/* la duración también es un color: lo ideal es menos de un minuto, preciso, que te haga reír en el futuro */
+const BANDAS = [
+  { id: 'b1', hasta: 60, hex: '#7fd8ff', n: '< 1 min' }, { id: 'b2', hasta: 180, hex: '#ff5a4e', n: '1–3 min' },
+  { id: 'b3', hasta: 300, hex: '#4fe07a', n: '3–5 min' }, { id: 'b4', hasta: 420, hex: '#ffe14a', n: '5–7 min' }, { id: 'b5', hasta: Infinity, hex: '#3b6bff', n: '> 7 min' }];
+const bandaDe = (seg) => BANDAS.find((b) => seg <= b.hasta);
+let BANDAS_ON = (() => { try { const v = JSON.parse(localStorage.getItem('kairos2-bandas') || 'null'); if (Array.isArray(v)) return new Set(v); } catch (e) { } return new Set(BANDAS.map((b) => b.id)); })();
+const guardarBandas = () => { try { localStorage.setItem('kairos2-bandas', JSON.stringify([...BANDAS_ON])); } catch (e) { } };
+let DUR = (() => { try { return JSON.parse(localStorage.getItem('kairos2-dur') || '{}'); } catch (e) { return {}; } })();
+function colorRecuerdo(m) { if (m.tipo === 'voice' && m.dur != null) return bandaDe(m.dur).hex; return TIPOS[tipoDeRecuerdo(m)].hex; }
+function visible(m) { if (m.tipo !== 'voice' || m.dur == null) return true; return BANDAS_ON.has(bandaDe(m.dur).id); }
+const fmtDur = (s) => s == null ? '·' : (s >= 60 ? Math.floor(s / 60) + ' min ' : '') + String(Math.round(s % 60)).padStart(s >= 60 ? 2 : 1, '0') + ' s';
+/* mide en silencio, de a uno, las voces que aún no tienen duración */
+let midiendo = false, ctxMedir = null;
+async function medirVoces() {
+  if (midiendo) return; midiendo = true;
+  try {
+    for (const m of M) {
+      if (m.tipo !== 'voice' || m.dur != null) continue;
+      if (DUR[m.id] != null) { m.dur = DUR[m.id]; continue; }
+      if (REC || GRAB) break;           // mientras se graba, nada compite
+      const b = await blobDe(m).catch(() => null); if (!b) continue;
+      ctxMedir = ctxMedir || new (window.AudioContext || window.webkitAudioContext)();
+      try { const buf = await ctxMedir.decodeAudioData(await b.arrayBuffer()); m.dur = DUR[m.id] = Math.round(buf.duration); } catch (e) { m.dur = DUR[m.id] = null; }
+      await new Promise((r) => setTimeout(r, 120));
+    }
+    try { localStorage.setItem('kairos2-dur', JSON.stringify(DUR)); } catch (e) { }
+  } finally { midiendo = false; }
+  reordenar();
+}
+
+/* ───────────────────────── 3. ESCENA ───────────────────────── */
+const W = () => innerWidth, H_ = () => innerHeight;
+const renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: !LOW, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, LOW ? 1.35 : 2));
+renderer.setSize(W(), H_());
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = !LOW;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.xr.enabled = true;
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x081329, 0.0019);
+const camera = new THREE.PerspectiveCamera(62, W() / H_(), 0.08, 9000);
+const dolly = new THREE.Group(); dolly.add(camera); scene.add(dolly);
+const composer = new THREE.EffectComposer(renderer);
+composer.addPass(new THREE.RenderPass(scene, camera));
+const bloom = new THREE.UnrealBloomPass(new THREE.Vector2(W() / 2, H_() / 2), LOW ? 0.6 : 0.72, 0.55, 0.78);
+composer.addPass(bloom);
+const PIX = renderer.getPixelRatio();
+const reloj = { t: 0 };
+
+/* luces: la luz fría que cae desde la corona del huracán, y el cielo */
+scene.add(new THREE.HemisphereLight(0x7c9cff, 0x14241c, 0.5));
+const luzCorona = new THREE.DirectionalLight(0xcfe6ff, 0.95);
+luzCorona.position.set(-30, 140, 40);
+if (!LOW) { luzCorona.castShadow = true; luzCorona.shadow.mapSize.set(2048, 2048); const sc = luzCorona.shadow.camera; sc.left = -70; sc.right = 70; sc.top = 70; sc.bottom = -70; sc.near = 20; sc.far = 320; luzCorona.shadow.bias = -0.0006; }
+scene.add(luzCorona);
+
+/* texturas pintadas a mano en canvas */
+function lienzo(w, h, pintar) { const c = document.createElement('canvas'); c.width = w; c.height = h; pintar(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); return t; }
+function texRadial(c1, c2, c3) {
+  return lienzo(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    r.addColorStop(0, c1); r.addColorStop(0.28, c2); r.addColorStop(1, c3 || 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
+}
+const TEX_BRILLO = texRadial('rgba(255,255,255,1)', 'rgba(255,255,255,.5)');
+function rgba(hex, a) { const c = new THREE.Color(hex); return `rgba(${c.r * 255 | 0},${c.g * 255 | 0},${c.b * 255 | 0},${a})`; }
+
+/* cielo: nebulosa lenta */
+const cielo = new THREE.Mesh(new THREE.SphereGeometry(4000, 40, 20), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uT: { value: 0 } },
+  vertexShader: 'varying vec3 vD;void main(){vD=normalize(position);vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}',
+  fragmentShader: `varying vec3 vD;uniform float uT;
+  float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+  float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+  float fb(vec3 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p*=2.02;a*=.5;}return s;}
+  void main(){vec3 d=normalize(vD);float y=d.y;
+    vec3 c=mix(vec3(.025,.05,.11),vec3(.004,.006,.02),smoothstep(-.2,.9,y));
+    float a=fb(d*2.2+vec3(0.,uT*.003,0.)),b=fb(d*4.4+vec3(7.,3.,uT*.002));
+    c+=vec3(.08,.16,.34)*pow(a,2.6)*1.5+vec3(.22,.10,.36)*pow(b,3.4)*1.6+vec3(.32,.22,.08)*pow(fb(d*9.+2.),6.)*.8;
+    gl_FragColor=vec4(c,1.);}`
+}));
+scene.add(cielo);
+{ // estrellas
+  const n = LOW ? 2600 : 6000, p = new Float32Array(n * 3), c = new Float32Array(n * 3), r = rng(0.37);
+  for (let i = 0; i < n; i++) { const u = r() * 2 - 1, a = r() * TAU, s = Math.sqrt(1 - u * u), R = 3600;
+    p.set([Math.cos(a) * s * R, u * R, Math.sin(a) * s * R], i * 3); const w = 0.6 + r() * 0.4, t = r(); c.set([w * (t < .2 ? 1 : .82), w * .9, w], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 2.2 * PIX, sizeAttenuation: false, vertexColors: true, fog: false, transparent: true, depthWrite: false })));
+}
+
+/* ───────────────────────── 4. EL HURACÁN ───────────────────────── */
+const RIN = 74, ESPESOR = 78;
+const HUR = { H: 300, Hobj: 300, flash: 0 };
+const omega = (r) => 0.045 / (0.3 + 0.012 * r);       // los de adentro giran más rápido (centrípeto)
+const radioPared = (y) => RIN * (1 + 0.55 * clamp(y / HUR.H, 0, 1.1));
+const alturaPara = (n) => clamp(300 + 42 * Math.log2(1 + n), 300, 720);
+
+const vortice = (() => {
+  const n = LOW ? 22000 : 70000, sd = new Float32Array(n * 4), r = rng(0.91);
+  for (let i = 0; i < n; i++) sd.set([Math.pow(r(), 1.6), r() * TAU, r(), r()], i * 4);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  g.setAttribute('aS', new THREE.BufferAttribute(sd, 4));
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 200, 0), 900);
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uT: { value: 0 }, uH: { value: HUR.H }, uRin: { value: RIN }, uEsp: { value: ESPESOR }, uPix: { value: PIX }, uFlash: { value: 0 } },
+    vertexShader: `attribute vec4 aS;uniform float uT,uH,uRin,uEsp,uPix,uFlash;varying vec3 vC;varying float vA;
+    void main(){
+      float h=fract(aS.z+uT*.0065*(.55+aS.w));
+      float y=h*uH-6.;
+      float rin=uRin*(1.+.55*h);
+      float r=rin+aS.x*uEsp*(.55+.9*h);
+      float ang=aS.y+uT*.045/(.3+.012*r);
+      r+=sin(ang*3.+y*.045+uT*.25)*3.5+sin(ang*7.-uT*.4+aS.w*6.)*1.5;
+      vec3 p=vec3(cos(ang)*r,y,sin(ang)*r);
+      vec4 mv=modelViewMatrix*vec4(p,1.);
+      gl_Position=projectionMatrix*mv;
+      float sz=mix(1.,2.6,fract(aS.w*7.3));
+      gl_PointSize=max(1.25*uPix,sz*uPix*(260./max(1.,-mv.z)));
+      vec3 cel=vec3(.50,.85,1.),az=vec3(.16,.32,1.),vi=vec3(.55,.36,1.),am=vec3(1.,.78,.45);
+      vec3 c=mix(cel,az,aS.x);c=mix(c,vi,smoothstep(.45,1.,h)*.6);
+      c=mix(c,am,step(.965,fract(aS.w*13.1)));c=mix(c,vec3(1.),step(.985,fract(aS.w*29.7)));
+      vC=c*(1.+uFlash*1.5);
+      vA=smoothstep(0.,.06,h)*(1.-smoothstep(.86,1.,h))*(.28+.72*(1.-aS.x));
+    }`,
+    fragmentShader: `varying vec3 vC;varying float vA;void main(){vec2 q=gl_PointCoord-.5;float d=dot(q,q);if(d>.25)discard;gl_FragColor=vec4(vC*.85,vA*smoothstep(.25,0.,d)*.42);}`
+  });
+  const pts = new THREE.Points(g, mat); pts.frustumCulled = false; scene.add(pts);
+  return { pts, mat };
+})();
+
+/* paredes de bruma: dos embudos con vetas que suben girando */
+function embudo(rad, alfa, vel) {
+  const perfil = []; for (let i = 0; i <= 24; i++) { const h = i / 24; perfil.push(new THREE.Vector2(rad * (1 + 0.55 * h), h)); }
+  const m = new THREE.Mesh(new THREE.LatheGeometry(perfil, 96), new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    uniforms: { uT: { value: 0 }, uA: { value: alfa }, uV: { value: vel } },
+    vertexShader: 'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `varying vec2 vU;uniform float uT,uA,uV;
+    float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+    float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+    float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p*=2.1;a*=.5;}return s;}
+    void main(){float u=vU.x+uT*uV,y=vU.y;
+      float v=fb(vec2(u*18.+y*6.,y*5.-uT*.05));float s=pow(fb(vec2(u*40.-y*14.,y*2.+uT*.03)),3.);
+      float a=(v*.6+s*1.4)*smoothstep(0.,.08,y)*(1.-smoothstep(.8,1.,y))*uA;
+      vec3 c=mix(vec3(.25,.55,1.),vec3(.62,.45,1.),y)+vec3(.3,.25,.1)*s;
+      gl_FragColor=vec4(c,a);}`
+  }));
+  m.position.y = -6; scene.add(m); return m;
+}
+const paredIn = embudo(RIN - 2, 0.2, 0.0058), paredOut = embudo(RIN + ESPESOR * 0.9, 0.07, 0.0032);
+
+/* ───────────────────────── 5. LOS RECUERDOS EN EL TORBELLINO ───────────────────────── */
+const MAXM = 6000;
+const memGeo = new THREE.BufferGeometry();
+memGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAXM * 3), 3).setUsage(THREE.DynamicDrawUsage));
+memGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(MAXM * 3), 3));
+memGeo.setAttribute('aN', new THREE.BufferAttribute(new Float32Array(MAXM), 1));
+memGeo.setDrawRange(0, 0);
+const memPts = new THREE.Points(memGeo, new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true,
+  uniforms: { uPix: { value: PIX }, uT: { value: 0 } },
+  vertexShader: `attribute float aN;uniform float uPix,uT;varying vec3 vC;varying float vN;
+    void main(){vC=color;vN=aN;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;
+    gl_PointSize=(5.+aN*6.+sin(uT*2.+position.y)*.8)*uPix*(220./max(1.,-mv.z));}`,
+  fragmentShader: `varying vec3 vC;varying float vN;void main(){vec2 q=gl_PointCoord-.5;float d=length(q);if(d>.5)discard;
+    float rayo=max(0.,1.-abs(q.x)*14.)*max(0.,1.-abs(q.y)*2.)+max(0.,1.-abs(q.y)*14.)*max(0.,1.-abs(q.x)*2.);
+    float a=smoothstep(.5,0.,d);gl_FragColor=vec4(vC*(1.2+vN)+rayo*.6,a*.9+rayo*.5);}`
+}));
+memPts.frustumCulled = false; scene.add(memPts);
+
+function prepararRecuerdo(m) { const r = rng(hash(m.id)); m.a0 = r() * TAU; m.ro = 4 + r() * 22; m.y = m.y == null ? HUR.H + 40 : m.y; return m; }
+let VIS = [];             // los recuerdos que el usuario eligió incluir en el gran Kairós
+function reordenar() {      // los nuevos arriba; los viejos bajan
+  VIS = M.filter(visible).slice(-MAXM);
+  const n = VIS.length;
+  HUR.Hobj = alturaPara(n);
+  VIS.forEach((m, i) => { m.yT = (0.06 + 0.86 * (n > 1 ? i / (n - 1) : 1)) * HUR.Hobj; if (m.y == null) m.y = m.yT; });
+  const col = memGeo.attributes.color.array, an = memGeo.attributes.aN.array, c = new THREE.Color();
+  VIS.forEach((m, i) => { c.set(colorRecuerdo(m)); col.set([c.r, c.g, c.b], i * 3); an[i] = m.tipo === 'voice' ? 0.5 : (m.media ? 0.35 : 0.1); });
+  memGeo.attributes.color.needsUpdate = true; memGeo.attributes.aN.needsUpdate = true;
+  memGeo.setDrawRange(0, n);
+  $('#cuenta').textContent = n ? `${n} ${n === 1 ? 'recuerdo' : 'recuerdos'} · ${K.size} kairós` : '';
+}
+const posRecuerdo = (m, out) => { const r = radioPared(m.y) + m.ro, a = m.a0 + reloj.t * omega(r); return out.set(Math.cos(a) * r, m.y - 6, Math.sin(a) * r); };
+const _v = new THREE.Vector3();
+function moverRecuerdos(dt) {
+  const p = memGeo.attributes.position.array;
+  for (let i = 0; i < VIS.length; i++) {
+    const m = VIS[i];
+    // gravedad: cae con aceleración suave hacia su lugar; sube despacio si lo empujan arriba
+    const d = m.yT - m.y; m.y += d * Math.min(1, dt * (d < 0 ? 0.35 : 0.9));
+    posRecuerdo(m, _v); p[i * 3] = _v.x; p[i * 3 + 1] = _v.y; p[i * 3 + 2] = _v.z;
+  }
+  memGeo.attributes.position.needsUpdate = true;
+}
+
+/* tarjetas: los recuerdos cercanos a la mirada se vuelven legibles */
+const GLIFO = { text: '✎', voice: '◉', photo: '▣', image: '▣', video: '▶' };
+const cacheTarj = new Map();
+function texTarjeta(m) {
+  if (cacheTarj.has(m.id)) { const t = cacheTarj.get(m.id); cacheTarj.delete(m.id); cacheTarj.set(m.id, t); return t; }
+  const hex = colorRecuerdo(m), c = document.createElement('canvas'); c.width = 320; c.height = 200;
+  const g = c.getContext('2d');
+  const pintarBase = () => {
+    g.clearRect(0, 0, 320, 200); g.fillStyle = 'rgba(6,16,34,.8)'; g.strokeStyle = rgba(hex, .75); g.lineWidth = 2;
+    g.beginPath(); g.moveTo(14, 2); g.arcTo(318, 2, 318, 198, 14); g.arcTo(318, 198, 2, 198, 14); g.arcTo(2, 198, 2, 2, 14); g.arcTo(2, 2, 318, 2, 14); g.fill(); g.stroke();
+    g.fillStyle = hex; g.font = '26px Georgia'; g.fillText(GLIFO[m.tipo] || '✦', 16, 38);
+    g.fillStyle = '#9fc2dc'; g.font = '16px Georgia'; g.fillText(fechaCorta(m.fecha), 52, 34);
+  };
+  pintarBase();
+  const palabras = (m.texto || (m.tipo === 'voice' ? '· voz ·' : m.media ? '' : '…')).split(/\s+/);
+  g.fillStyle = '#e8f6ff'; g.font = '20px Georgia'; let l = '', y = 74, lin = 0;
+  for (const w of palabras) { const t = l ? l + ' ' + w : w; if (g.measureText(t).width > 286) { g.fillText(l, 16, y); y += 28; l = w; if (++lin >= 4) { l = '…'; break; } } else l = t; }
+  if (l && lin < 5) g.fillText(l, 16, y);
+  const tex = new THREE.CanvasTexture(c);
+  if (m.media && (m.tipo === 'photo' || m.tipo === 'image')) blobDe(m).then((b) => {
+    if (!b || !/^image\//.test(b.type || 'image/')) return; const u = URL.createObjectURL(b), im = new Image();
+    im.onload = () => { pintarBase(); const s = Math.max(288 / im.width, 140 / im.height), w = im.width * s, h = im.height * s;
+      g.save(); g.beginPath(); g.rect(16, 48, 288, 140); g.clip(); g.drawImage(im, 16 + (288 - w) / 2, 48 + (140 - h) / 2, w, h); g.restore(); tex.needsUpdate = true; URL.revokeObjectURL(u); };
+    im.src = u; }).catch(() => { });
+  cacheTarj.set(m.id, tex);
+  if (cacheTarj.size > 90) { const [k, t] = cacheTarj.entries().next().value; t.dispose(); cacheTarj.delete(k); }
+  return tex;
+}
+const NTARJ = LOW ? 14 : 28, tarjetas = [];
+for (let i = 0; i < NTARJ; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false, opacity: 0 })); s.scale.set(9.6, 6, 1); s.visible = false; scene.add(s); tarjetas.push({ s, m: null }); }
+let cuadroTarj = 0;
+function actualizarTarjetas() {
+  const cp = camera.getWorldPosition(new THREE.Vector3());
+  if (++cuadroTarj % 10 === 0) {
+    const cand = [];
+    for (const m of VIS) { posRecuerdo(m, _v); const d = _v.distanceToSquared(cp); if (d < 200 * 200) cand.push([d, m]); }
+    cand.sort((a, b) => a[0] - b[0]);
+    const elegidos = new Set(cand.slice(0, NTARJ).map((x) => x[1]));
+    tarjetas.forEach((t) => { if (t.m && !elegidos.has(t.m)) t.m = null; });
+    for (const m of elegidos) { if (tarjetas.some((t) => t.m === m)) continue; const libre = tarjetas.find((t) => !t.m); if (!libre) break; libre.m = m; libre.s.material.map = texTarjeta(m); libre.s.material.needsUpdate = true; libre.s.material.opacity = 0; }
+  }
+  for (const t of tarjetas) {
+    if (!t.m) { t.s.material.opacity *= 0.9; if (t.s.material.opacity < 0.02) t.s.visible = false; continue; }
+    posRecuerdo(t.m, _v); t.s.position.copy(_v).add(new THREE.Vector3(_v.x, 0, _v.z).normalize().multiplyScalar(-2)).setY(_v.y + 4.2);
+    t.s.visible = true; const d = t.s.position.distanceTo(cp); t.s.material.opacity = lerp(t.s.material.opacity, clamp(1.4 - d / 160, 0, 0.95), 0.12);
+  }
+}
+
+/* ───────────────────────── 6. LOS KAIRÓS SEMBRADOS ───────────────────────── */
+const estrellas = new Map();     // id → {grupo, nucleo, halo, anillo}
+function crearEstrella(k) {
+  const hex = TIPOS[k.tipo].hex, esencia = k.id === 'esencia';
+  const grupo = new THREE.Group(); grupo.position.copy(k.pos);
+  const tx1 = texRadial('rgba(255,255,255,1)', rgba(hex, .9)), tx2 = texRadial(rgba(hex, .8), rgba(hex, .25));
+  const nucleo = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx1, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx2, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.45 }));
+  const s = esencia ? 2.6 : 1.5; nucleo.scale.setScalar(7 * s); halo.scale.setScalar(30 * s);
+  const anillo = new THREE.Mesh(new THREE.TorusGeometry(9 * s, 0.18 * s, 6, 80), new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
+  anillo.rotation.x = Math.PI / 2 + (hash(k.id) - 0.5) * 0.8;
+  grupo.add(halo, nucleo, anillo); scene.add(grupo);
+  const e = { grupo, nucleo, halo, anillo, nace: 0, s };
+  estrellas.set(k.id, e); return e;
+}
+function quitarEstrella(id) { const e = estrellas.get(id); if (!e) return; scene.remove(e.grupo); estrellas.delete(id); }
+/* satélites: los recuerdos de cada kairós lo orbitan como polvo de su color */
+const satGeo = new THREE.BufferGeometry();
+satGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(4000 * 3), 3).setUsage(THREE.DynamicDrawUsage));
+satGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(4000 * 3), 3));
+const satPts = new THREE.Points(satGeo, new THREE.PointsMaterial({ size: 1.6, map: TEX_BRILLO, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+satPts.frustumCulled = false; scene.add(satPts);
+let SAT = [];
+function rehacerSatelites() {
+  SAT = []; const col = satGeo.attributes.color.array, c = new THREE.Color();
+  const cuenta = {}; M.forEach((m) => { cuenta[m.kid] = (cuenta[m.kid] || 0) + 1; });
+  for (const k of K.values()) { k.n = cuenta[k.id] || 0; if (k.id === 'esencia') continue; const n = Math.min(k.n, 40); for (let j = 0; j < n; j++) { const r = rng(hash(k.id + j)); SAT.push({ k, r: 10 + r() * 9, a: r() * TAU, i: (r() - 0.5) * 1.4, w: 0.2 + r() * 0.5 }); } }
+  SAT.slice(0, 4000).forEach((s, i) => { c.set(TIPOS[s.k.tipo].hex); col.set([c.r, c.g, c.b], i * 3); });
+  satGeo.attributes.color.needsUpdate = true; satGeo.setDrawRange(0, Math.min(SAT.length, 4000));
+}
+function moverSatelites() {
+  const p = satGeo.attributes.position.array;
+  SAT.forEach((s, i) => { if (i >= 4000) return; const a = s.a + reloj.t * s.w, P = s.k.pos;
+    p[i * 3] = P.x + Math.cos(a) * s.r; p[i * 3 + 1] = P.y + Math.sin(a) * s.r * Math.sin(s.i); p[i * 3 + 2] = P.z + Math.sin(a) * s.r * Math.cos(s.i); });
+  satGeo.attributes.position.needsUpdate = true;
+}
+/* constelaciones */
+const lineas = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
+scene.add(lineas);
+function cadena(ids) {     // une por vecino más cercano: una constelación, no una telaraña
+  const pts = ids.map((id) => K.get(id)).filter(Boolean); if (pts.length < 2) return [];
+  const usados = [pts[0]], resto = pts.slice(1), pares = [];
+  while (resto.length) { let best = null, bd = 1e18, from = null;
+    for (const a of usados) for (const b of resto) { const d = a.pos.distanceToSquared(b.pos); if (d < bd) { bd = d; best = b; from = a; } }
+    pares.push([from, best]); usados.push(best); resto.splice(resto.indexOf(best), 1); }
+  return pares;
+}
+function rehacerLineas() {
+  const pos = [], col = [], c = new THREE.Color();
+  for (const C of CONST) for (const [a, b] of cadena(C.ids)) { pos.push(...a.pos.toArray(), ...b.pos.toArray()); c.set(TIPOS[a.tipo].hex); col.push(c.r, c.g, c.b); c.set(TIPOS[b.tipo].hex); col.push(c.r, c.g, c.b); }
+  lineas.geometry.dispose(); lineas.geometry = new THREE.BufferGeometry();
+  lineas.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); lineas.geometry.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+}
+/* rótulos */
+const rotulos = new Map();
+function rotuloDe(k) { let s = rotulos.get(k.id); if (!s) { s = document.createElement('span'); $('#etiquetas').appendChild(s); rotulos.set(k.id, s); } s.textContent = (k.id === 'esencia' ? '✦ ' : '') + k.nombre; s.style.color = TIPOS[k.tipo].hex; return s; }
+
+/* ───────────────────────── 7. EL OJO DEL HURACÁN: EL VALLE ───────────────────────── */
+const CASA = { x: 0, z: -14, w: 12, d: 8, piso: 0.72 };
+const LAGUNAS = [{ x: -24, z: 22, r: 9 }, { x: 23, z: 26, r: 8 }, { x: 1, z: 33, r: 6.5 }, { x: 9, z: -3, r: 3.2 }];
+const PICOS_CASCADA = [{ x: -36, z: 36, h: 46 }, { x: 34, z: 41, h: 52 }, { x: 0, z: 52, h: 40 }];
+function suelo(x, z) {
+  const r = Math.hypot(x, z);
+  let h = fbm(x * 0.03, z * 0.03, 4) * 3.4 + fbm(x * 0.09 + 5, z * 0.09, 3) * 0.8 + 1.2;
+  for (const L of LAGUNAS) { const d = Math.hypot(x - L.x, z - L.z); h -= 4.6 * Math.exp(-(d * d) / (L.r * L.r * 0.8)); }
+  const dc = Math.hypot((x - CASA.x) * 0.8, z - CASA.z); h = lerp(1.25, h, suave(clamp((dc - 9) / 9, 0, 1)));
+  h += Math.pow(clamp((r - 44) / 20, 0, 1), 2) * 22;
+  return h;
+}
+const NIVEL_AGUA = 0.15;
+const valle = new THREE.Group(); scene.add(valle);
+{ // suelo con colores de musgo, arena y roca
+  const g = new THREE.RingGeometry(0.001, 72, LOW ? 120 : 200, LOW ? 60 : 100); g.rotateX(-Math.PI / 2);
+  const p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color(), c2 = new THREE.Color();
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z); let y = suelo(x, z);
+    if (r > 64) y -= (r - 64) * 1.6;
+    p.setY(i, y);
+    const n = fbm(x * 0.15, z * 0.15, 2);
+    c.set('#2c4a30').lerp(c2.set('#58733d'), clamp(0.5 + n * 0.8, 0, 1));
+    if (y < NIVEL_AGUA + 0.5) c.lerp(c2.set('#3b3a2a'), clamp((NIVEL_AGUA + 0.5 - y) * 0.8, 0, 1));
+    if (y > 7) c.lerp(c2.set('#4b525c'), clamp((y - 7) / 10, 0, 0.85));
+    const dc = Math.hypot(x - CASA.x, z - CASA.z); if (dc < 9) c.lerp(c2.set('#6d6a52'), 0.35 * (1 - dc / 9));
+    col.set([c.r, c.g, c.b], i * 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0 }));
+  m.receiveShadow = true; valle.add(m);
+}
+/* agua de las lagunas */
+const matAgua = new THREE.ShaderMaterial({
+  transparent: true, uniforms: { uT: { value: 0 }, uCam: { value: new THREE.Vector3() } }, fog: false,
+  vertexShader: 'varying vec3 vW;varying vec2 vU;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader: `uniform float uT;uniform vec3 uCam;varying vec3 vW;varying vec2 vU;
+  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+  void main(){vec3 v=normalize(uCam-vW);
+    float r=n(vW.xz*.9+uT*.3)+n(vW.xz*2.3-uT*.4)*.5;
+    vec3 nrm=normalize(vec3((r-.75)*.25,1.,(n(vW.zx*1.3+uT*.2)-.5)*.25));
+    float fr=pow(1.-max(dot(nrm,v),0.),3.);
+    vec3 hondo=vec3(.02,.09,.14),cielo=vec3(.30,.55,.95);
+    vec3 c=mix(hondo,cielo,fr*.85+.1);
+    vec3 L=normalize(vec3(-.3,1.,.35));float sp=pow(max(dot(reflect(-L,nrm),v),0.),60.);
+    c+=vec3(.75,.9,1.)*sp*.9;
+    float borde=smoothstep(.5,.42,length(vU-.5));
+    gl_FragColor=vec4(c,.86*borde);}`
+});
+const aguas = LAGUNAS.map((L) => { const m = new THREE.Mesh(new THREE.CircleGeometry(L.r * 1.55, 48), matAgua); m.rotation.x = -Math.PI / 2; m.position.set(L.x, NIVEL_AGUA, L.z); m.geometry.setAttribute('uv', m.geometry.attributes.uv); valle.add(m); return m; });
+
+/* montes de piedra al estilo chino-japonés, con pinos y bruma */
+const pinos = [], BRUMA = [];
+function monte(x, z, h, base, semilla) {
+  const r = rng(semilla), perfil = [], N = 16;
+  for (let i = 0; i <= N; i++) { const t = i / N; let rad = base * (1 - 0.78 * Math.pow(t, 1.25)) * (1 + 0.1 * Math.sin(t * 11 + semilla * 40)); if (i === N) rad = 0.01; if (t > 0.86) rad *= 1 - (t - 0.86) * 4.5; perfil.push(new THREE.Vector2(Math.max(0.01, rad), t * h)); }
+  const g = new THREE.LatheGeometry(perfil, 14); const p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color(), c2 = new THREE.Color();
+  for (let i = 0; i < p.count; i++) { const px = p.getX(i), py = p.getY(i), pz = p.getZ(i), a = Math.atan2(pz, px), k = 1 + 0.16 * vnoise(a * 2.2 + semilla * 9, py * 0.12);
+    p.setX(i, px * k); p.setZ(i, pz * k); const t = py / h; c.set('#2f343c').lerp(c2.set('#53606a'), clamp(vnoise(a * 4, py * .3) * .5 + .5, 0, 1)); if (t > 0.72) c.lerp(c2.set('#2f5a36'), (t - 0.72) * 2.2); col.set([c.r, c.g, c.b], i * 3); }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, flatShading: false }));
+  m.position.set(x, suelo(x, z) - 3, z); m.castShadow = !LOW; m.receiveShadow = true; valle.add(m);
+  for (let j = 0; j < 7; j++) { const t = 0.55 + r() * 0.42, a = r() * TAU, rad = base * (1 - 0.78 * Math.pow(t, 1.25)) * 0.95;
+    pinos.push([x + Math.cos(a) * rad, m.position.y + t * h, z + Math.sin(a) * rad, 0.7 + r() * 0.9]); }
+  return m;
+}
+{
+  const r = rng(0.123);
+  PICOS_CASCADA.forEach((P, i) => { P.mesh = monte(P.x, P.z, P.h, 9 + r() * 3, 0.1 + i * 0.17); });
+  for (let i = 0; i < (LOW ? 12 : 20); i++) { const a = r() * TAU, rad = 46 + r() * 16, x = Math.cos(a) * rad, z = Math.sin(a) * rad;
+    if (PICOS_CASCADA.some((P) => Math.hypot(P.x - x, P.z - z) < 14)) continue; monte(x, z, 20 + r() * 38, 5 + r() * 6, 0.5 + i * 0.031); }
+  // pinos
+  const tr = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 2.6, 7), new THREE.MeshStandardMaterial({ color: 0x1f3b26, roughness: 0.9 }), pinos.length * 2);
+  const o = new THREE.Object3D(); let n = 0;
+  for (const [x, y, z, s] of pinos) { o.position.set(x, y + 1.2 * s, z); o.scale.setScalar(s); o.updateMatrix(); tr.setMatrixAt(n++, o.matrix); o.position.y += 1.1 * s; o.scale.setScalar(s * 0.72); o.updateMatrix(); tr.setMatrixAt(n++, o.matrix); }
+  tr.count = n; tr.castShadow = !LOW; valle.add(tr);
+  // bruma baja que camina entre los montes
+  const tb = texRadial('rgba(220,235,255,.55)', 'rgba(200,220,255,.18)');
+  for (let i = 0; i < (LOW ? 10 : 22); i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tb, transparent: true, depthWrite: false, opacity: 0.11 }));
+    const a = r() * TAU, rad = 30 + r() * 26; s.position.set(Math.cos(a) * rad, 4 + r() * 6, Math.sin(a) * rad); s.scale.set(34 + r() * 20, 10 + r() * 6, 1); s.userData = { a, rad, v: (r() - 0.5) * 0.01 }; valle.add(s); BRUMA.push(s); }
+}
+
+/* cascadas: sinfonías que caen, y estelas áuricas que suben a disolverse en el huracán */
+const matCascada = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uT: { value: 0 } },
+  vertexShader: 'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: `uniform float uT;varying vec2 vU;
+  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+  void main(){float y=vU.y;float s=n(vec2(vU.x*14.,y*7.+uT*3.2))*.7+n(vec2(vU.x*38.,y*18.+uT*5.))*.5;
+    float borde=smoothstep(0.,.25,vU.x)*smoothstep(1.,.75,vU.x);
+    float a=pow(s,1.6)*borde*(.55+.45*smoothstep(1.,.6,y))*smoothstep(0.,.04,1.-y);
+    vec3 c=mix(vec3(.65,.85,1.),vec3(1.),s);gl_FragColor=vec4(c,a*.55);}`
+});
+const CASCADAS = [];
+for (const P of PICOS_CASCADA) {
+  const L = LAGUNAS.reduce((a, b) => (Math.hypot(b.x - P.x, b.z - P.z) < Math.hypot(a.x - P.x, a.z - P.z) ? b : a));
+  const dir = new THREE.Vector3(L.x - P.x, 0, L.z - P.z).normalize();
+  const top = new THREE.Vector3(P.x, P.mesh.position.y + P.h * 0.62, P.z).addScaledVector(dir, 5.2);
+  const fin = new THREE.Vector3(L.x, NIVEL_AGUA, L.z).addScaledVector(dir, -L.r * 0.55);
+  const lado = new THREE.Vector3(-dir.z, 0, dir.x), N = 30, pos = [], uv = [], idx = [], ancho = 2.6;
+  for (let j = 0; j <= N; j++) { const t = j / N, p = new THREE.Vector3().lerpVectors(top, fin, t); p.y = lerp(top.y, fin.y, t * t); p.addScaledVector(dir, Math.sin(t * Math.PI) * 1.5 - t * 0.5);
+    const w = ancho * (1 + t * 0.9); pos.push(...p.clone().addScaledVector(lado, -w / 2).toArray(), ...p.clone().addScaledVector(lado, w / 2).toArray()); uv.push(0, t, 1, t); if (j < N) { const a = j * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+  valle.add(new THREE.Mesh(g, matCascada));
+  const ondas = []; for (let i = 0; i < 3; i++) { const o = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 48), new THREE.MeshBasicMaterial({ color: 0xcfeaff, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+    o.rotation.x = -Math.PI / 2; o.position.copy(fin).setY(NIVEL_AGUA + 0.05); o.userData.f = i / 3; valle.add(o); ondas.push(o); }
+  CASCADAS.push({ top, fin, ondas, nota: [293.66, 369.99, 440.0][CASCADAS.length] });
+}
+const auras = (() => {
+  const n = LOW ? 900 : 2600, sd = new Float32Array(n * 4), src = new Float32Array(n * 3), r = rng(0.555);
+  for (let i = 0; i < n; i++) { const C = CASCADAS[i % CASCADAS.length]; src.set(C.fin.toArray(), i * 3); sd.set([r(), r(), r(), r()], i * 4); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(src, 3)); g.setAttribute('aS', new THREE.BufferAttribute(sd, 4));
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uT: { value: 0 }, uPix: { value: PIX }, uRin: { value: RIN }, uH: { value: HUR.H } },
+    vertexShader: `attribute vec4 aS;uniform float uT,uPix,uRin,uH;varying vec3 vC;varying float vA;
+    void main(){float p=fract(aS.x+uT*(.018+.02*aS.y));
+      vec3 s=position;float a0=atan(s.z,s.x);float r0=length(s.xz);
+      float ang=a0+p*(3.+aS.z*3.)+uT*.02;float rad=mix(r0,uRin*(1.05+.4*aS.w),pow(p,.75));
+      float y=s.y+p*(uH*(.35+.6*aS.w))+sin(p*12.+aS.z*6.)*2.*(1.-p);
+      vec3 q=vec3(cos(ang)*rad,y,sin(ang)*rad);
+      vec4 mv=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*mv;
+      gl_PointSize=(1.4+2.6*(1.-p))*uPix*(200./max(1.,-mv.z));
+      vC=mix(vec3(.6,.9,1.),mix(vec3(.7,.5,1.),vec3(1.,.82,.5),step(.8,aS.y)),p);
+      vA=sin(3.1416*p)*(1.-p*.6)*.8;}`,
+    fragmentShader: 'varying vec3 vC;varying float vA;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(vC,vA*smoothstep(.5,0.,d));}' });
+  const pts = new THREE.Points(g, m); pts.frustumCulled = false; scene.add(pts); return m;
+})();
+/* niebla de las caídas */
+const rocio = (() => {
+  const n = LOW ? 240 : 600, p = new Float32Array(n * 3), sd = new Float32Array(n * 2), r = rng(0.77);
+  for (let i = 0; i < n; i++) { const C = CASCADAS[i % CASCADAS.length]; p.set(C.fin.toArray(), i * 3); sd.set([r(), r()], i * 2); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aS', new THREE.BufferAttribute(sd, 2));
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uT: { value: 0 }, uPix: { value: PIX } },
+    vertexShader: `attribute vec2 aS;uniform float uT,uPix;varying float vA;void main(){float p=fract(aS.x+uT*.25);float a=aS.y*6.2832;
+      vec3 q=position+vec3(cos(a)*p*4.,p*5.,sin(a)*p*4.);vec4 mv=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*mv;gl_PointSize=(6.+p*14.)*uPix*(60./max(1.,-mv.z));vA=(1.-p)*.22;}`,
+    fragmentShader: 'varying float vA;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(.85,.93,1.,vA*smoothstep(.5,0.,d));}' });
+  const pts = new THREE.Points(g, m); pts.frustumCulled = false; valle.add(pts); return m;
+})();
+
+/* ── la casa de Isa: una casa rural de la era Meiji ── */
+const texShoji = lienzo(256, 512, (g, w, h) => { const r = g.createLinearGradient(0, 0, 0, h); r.addColorStop(0, '#fff3dc'); r.addColorStop(1, '#f2dfb8'); g.fillStyle = r; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#3a2516'; for (let i = 0; i <= 4; i++) g.fillRect(i * (w - 10) / 4, 0, 10, h * 0.82); for (let j = 0; j <= 8; j++) g.fillRect(0, j * h * 0.82 / 8, w, 7); g.fillRect(0, h * 0.82, w, h * 0.18); g.fillStyle = '#5a3a22'; g.fillRect(10, h * 0.84, w - 20, h * 0.14); });
+const texPaja = lienzo(512, 256, (g, w, h) => { g.fillStyle = '#6f5733'; g.fillRect(0, 0, w, h); const r = rng(0.2);
+  for (let i = 0; i < 2600; i++) { const x = r() * w, y = r() * h, l = 10 + r() * 30, c = 60 + r() * 70; g.strokeStyle = `rgba(${c + 50},${c + 25},${c - 10},${0.25 + r() * 0.4})`; g.lineWidth = 1 + r() * 1.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 3, y + l); g.stroke(); } });
+texPaja.wrapS = texPaja.wrapT = THREE.RepeatWrapping; texPaja.repeat.set(3, 2);
+const texTatami = lienzo(256, 512, (g, w, h) => { g.fillStyle = '#b5ab74'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 3) { g.fillStyle = `rgba(80,70,30,${0.08 + Math.random() * 0.08})`; g.fillRect(0, y, w, 1); } g.fillStyle = '#1d2a24'; g.fillRect(0, 0, 14, h); g.fillRect(w - 14, 0, 14, h); });
+texTatami.wrapS = texTatami.wrapT = THREE.RepeatWrapping; texTatami.repeat.set(4, 1.4);
+const texMadera = lienzo(256, 256, (g, w, h) => { g.fillStyle = '#4a3220'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 32) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x, 0, 2, h); for (let y = 0; y < h; y += 2) { g.fillStyle = `rgba(120,80,45,${Math.random() * 0.12})`; g.fillRect(x + 2, y, 30, 1); } } });
+const texRollo = lienzo(128, 320, (g, w, h) => { g.fillStyle = '#2c3a34'; g.fillRect(0, 0, w, h); g.fillStyle = '#ece4cf'; g.fillRect(12, 20, w - 24, h - 40);
+  g.strokeStyle = '#141414'; g.lineCap = 'round'; for (let k = 0; k < 3; k++) { g.lineWidth = 9 - k * 2.4; g.globalAlpha = 0.85 - k * 0.2; g.beginPath(); g.arc(64, 140, 34 + k, 0.35, Math.PI * 1.88); g.stroke(); }
+  g.globalAlpha = 1; g.fillStyle = '#b8322a'; g.fillRect(84, 250, 14, 14); });
+const mMadera = new THREE.MeshStandardMaterial({ map: texMadera, roughness: 0.8 });
+const mMaderaClara = new THREE.MeshStandardMaterial({ color: 0x8b6a47, roughness: 0.7 });
+const mOscura = new THREE.MeshStandardMaterial({ color: 0x241811, roughness: 0.85 });
+const mPiedra = new THREE.MeshStandardMaterial({ color: 0x6d716c, roughness: 0.95 });
+const mShoji = new THREE.MeshStandardMaterial({ map: texShoji, emissive: 0xffc98a, emissiveMap: texShoji, emissiveIntensity: 0.32, roughness: 0.9, side: THREE.DoubleSide });
+const mPaja = new THREE.MeshStandardMaterial({ map: texPaja, color: 0xc8b08a, roughness: 1, side: THREE.DoubleSide });
+const casa = new THREE.Group(); casa.position.set(CASA.x, 0, CASA.z); valle.add(casa);
+function caja(w, h, d, mat, x, y, z, padre) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = !LOW; m.receiveShadow = true; (padre || casa).add(m); return m; }
+function techoAlero(w, d, h) {     // techo de cuatro aguas (irimoya bajo), con paja
+  const A = [-w / 2, 0, -d / 2], B = [w / 2, 0, -d / 2], C = [w / 2, 0, d / 2], D = [-w / 2, 0, d / 2], R1 = [-(w - d) / 2, h, 0], R2 = [(w - d) / 2, h, 0];
+  const pos = [...D, ...C, ...R2, ...D, ...R2, ...R1, ...B, ...A, ...R1, ...B, ...R1, ...R2, ...A, ...D, ...R1, ...C, ...B, ...R2];
+  const uv = [0, 0, 1, 0, .8, 1, 0, 0, .8, 1, .2, 1, 0, 0, 1, 0, .8, 1, 0, 0, .8, 1, .2, 1, 0, 0, 1, 0, .5, 1, 0, 0, 1, 0, .5, 1];
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return g;
+}
+const PUERTAS = [];
+{
+  const { w, d, piso } = CASA, alto = 2.7, top = piso + alto;
+  for (let x = -w / 2 + 0.6; x <= w / 2 - 0.5; x += 2.2) for (const z of [-d / 2 + 0.4, d / 2 - 0.4]) caja(0.7, 0.5, 0.7, mPiedra, x, 0.2, z);
+  caja(w, 0.26, d, mMaderaClara, 0, piso - 0.13, 0);
+  caja(w + 0.4, 0.16, 1.5, mMaderaClara, 0, piso - 0.2, d / 2 + 0.75);      // engawa
+  const tatami = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.6, d - 0.6), new THREE.MeshStandardMaterial({ map: texTatami, roughness: 0.9 }));
+  tatami.rotation.x = -Math.PI / 2; tatami.position.y = piso + 0.005; tatami.receiveShadow = true; casa.add(tatami);
+  for (const [x, z] of [[-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2], [-w / 6, d / 2], [w / 6, d / 2], [-w / 6, -d / 2], [w / 6, -d / 2], [-w / 2, 0], [w / 2, 0]]) caja(0.24, alto, 0.24, mOscura, x, piso + alto / 2, z);
+  caja(w, 0.28, 0.3, mOscura, 0, top, d / 2); caja(w, 0.28, 0.3, mOscura, 0, top, -d / 2); caja(0.3, 0.28, d, mOscura, -w / 2, top, 0); caja(0.3, 0.28, d, mOscura, w / 2, top, 0);
+  const pared = new THREE.MeshStandardMaterial({ map: texMadera, roughness: 0.85 });
+  caja(w, alto, 0.12, pared, 0, piso + alto / 2, -d / 2 + 0.02);
+  for (const sx of [-1, 1]) { caja(0.12, alto, d / 2, pared, sx * (w / 2 - 0.02), piso + alto / 2, -d / 4); const s = caja(0.06, alto - 0.1, d / 2 - 0.1, mShoji, sx * (w / 2 - 0.04), piso + alto / 2, d / 4); s.castShadow = false; }
+  // frente: cuatro shoji; los dos del centro se abren cuando llega Isa
+  const pw = w / 4;
+  for (let i = 0; i < 4; i++) { const s = caja(pw - 0.04, alto - 0.12, 0.06, mShoji, -w / 2 + pw / 2 + i * pw, piso + alto / 2, d / 2 - 0.05); s.castShadow = false;
+    if (i === 1 || i === 2) PUERTAS.push({ m: s, x0: s.position.x, x1: s.position.x + (i === 1 ? -pw * 0.96 : pw * 0.96), z: d / 2 + 0.05 }); }
+  // techo de paja con cumbrera oscura y frontones en la cima
+  const techo = new THREE.Mesh(techoAlero(w + 3.2, d + 3.2, 4.6), mPaja); techo.position.y = top + 0.1; techo.castShadow = !LOW; casa.add(techo);
+  const alero = new THREE.MeshStandardMaterial({ color: 0x5a4628, roughness: 1 });
+  caja(w + 3.3, 0.38, 0.4, alero, 0, top + 0.1, (d + 3.2) / 2); caja(w + 3.3, 0.38, 0.4, alero, 0, top + 0.1, -(d + 3.2) / 2);
+  caja(0.4, 0.38, d + 3.3, alero, (w + 3.2) / 2, top + 0.1, 0); caja(0.4, 0.38, d + 3.3, alero, -(w + 3.2) / 2, top + 0.1, 0);
+  caja(w - d + 0.8, 0.5, 1.0, mOscura, 0, top + 4.75, 0);
+  for (const sx of [-1, 1]) { const tri = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.2, 3), mOscura); tri.rotation.z = Math.PI / 2 * -sx; tri.rotation.x = Math.PI / 2; tri.scale.set(1, 1, 0.3); tri.position.set(sx * ((w - d) / 2 + 0.3), top + 4.4, 0); casa.add(tri); }
+  // tokonoma: el altar de la invocación
+  caja(2.6, 0.18, 1.0, mMaderaClara, 0, piso + 0.09, -d / 2 + 0.6);
+  const rollo = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 2.2), new THREE.MeshStandardMaterial({ map: texRollo, roughness: 0.9 })); rollo.position.set(0, piso + 1.65, -d / 2 + 0.1); casa.add(rollo);
+  // irori: el fuego al centro
+  caja(1.4, 0.06, 1.4, new THREE.MeshStandardMaterial({ color: 0x1a120c }), 0, piso + 0.02, 0.4);
+  const brasa = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshBasicMaterial({ color: 0xff7a2a })); brasa.rotation.x = -Math.PI / 2; brasa.position.set(0, piso + 0.06, 0.4); casa.add(brasa);
+  const fuego = new THREE.PointLight(0xff9a4a, 1.6, 15, 2); fuego.position.set(0, piso + 0.8, 0.4); casa.add(fuego); CASA.fuego = fuego;
+  if (!LOW) for (const sx of [-1, 1]) { const an = caja(0.4, 0.8, 0.4, new THREE.MeshStandardMaterial({ color: 0xfff0d0, emissive: 0xffb56a, emissiveIntensity: 1.1 }), sx * 4.6, piso + 0.4, -d / 2 + 1); an.castShadow = false;
+    const l = new THREE.PointLight(0xffc27a, 0.7, 7, 2); l.position.set(sx * 4.6, piso + 1.2, -d / 2 + 1); casa.add(l); }
+  // la piedra para descalzarse y los zapatos (aparecen cuando uno se los saca)
+  caja(1.5, 0.42, 0.8, mPiedra, 0, 0.21, d / 2 + 2.0);
+  CASA.zapatos = new THREE.Group(); for (const sx of [-1, 1]) { const z = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 6), new THREE.MeshStandardMaterial({ color: 0x2a2320, roughness: 0.7 })); z.scale.set(0.75, 0.42, 1.6); z.position.set(sx * 0.2, 0.47, d / 2 + 2.05); z.rotation.y = sx * 0.12; CASA.zapatos.add(z); }
+  CASA.zapatos.visible = false; casa.add(CASA.zapatos);
+  CASA.orbe = new THREE.Vector3(CASA.x, piso + 1.05, CASA.z - d / 2 + 0.62);
+}
+/* el orbe celeste del altar */
+const orbe = (() => { const g = new THREE.Group(); g.position.copy(CASA.orbe);
+  const s1 = new THREE.Sprite(new THREE.SpriteMaterial({ map: texRadial('rgba(255,255,255,1)', 'rgba(127,216,255,.9)'), blending: THREE.AdditiveBlending, depthWrite: false })); s1.scale.setScalar(0.55);
+  const s2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: texRadial('rgba(127,216,255,.7)', 'rgba(60,150,255,.2)'), blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.6 })); s2.scale.setScalar(2.4);
+  const luz = new THREE.PointLight(0x7fd8ff, 0.9, 6, 2); g.add(s1, s2, luz); scene.add(g); return { g, s1, s2, luz, brillo: 0 }; })();
+/* faroles de piedra, senda, huerta, hortensias del sur, arce y bambú */
+{
+  const r = rng(0.444), o = new THREE.Object3D();
+  const piedras = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.55, 0.62, 0.22, 9), mPiedra, 40); let n = 0;
+  for (let t = 0; t < 1; t += 0.045) { const z = CASA.z + CASA.d / 2 + 3 + t * 30, x = Math.sin(t * 5) * 3 + (r() - 0.5) * 0.6; o.position.set(x, suelo(x, z) + 0.05, z); o.rotation.y = r() * 3; o.scale.set(0.8 + r() * 0.5, 1, 0.7 + r() * 0.4); o.updateMatrix(); piedras.setMatrixAt(n++, o.matrix); }
+  piedras.count = n; piedras.receiveShadow = true; valle.add(piedras);
+  const mLuz = new THREE.MeshStandardMaterial({ color: 0xffe0b0, emissive: 0xffb060, emissiveIntensity: 1.4 });
+  for (const [x, z] of [[-3.2, CASA.z + 9], [3.6, CASA.z + 14], [-4, CASA.z + 21], [3.8, CASA.z + 28]]) { const y = suelo(x, z);
+    caja(0.5, 1.1, 0.5, mPiedra, x, y + 0.55, z, valle); caja(0.62, 0.45, 0.62, mLuz, x, y + 1.32, z, valle).castShadow = false; const tp = new THREE.Mesh(new THREE.ConeGeometry(0.75, 0.5, 4), mPiedra); tp.position.set(x, y + 1.8, z); tp.rotation.y = Math.PI / 4; valle.add(tp);
+    if (!LOW) { const l = new THREE.PointLight(0xffb060, 0.55, 8, 2); l.position.set(x, y + 1.4, z); valle.add(l); } }
+  // huerta al oriente de la casa
+  const hx = CASA.x + 13, hz = CASA.z + 1, tierra = new THREE.MeshStandardMaterial({ color: 0x3b2a1c, roughness: 1 });
+  const matas = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.32, 1), new THREE.MeshStandardMaterial({ roughness: 0.8 }), 60); let k = 0; const c = new THREE.Color();
+  for (let f = 0; f < 5; f++) { const z = hz - 4 + f * 1.8; caja(6, 0.35, 0.8, tierra, hx, suelo(hx, z) + 0.1, z, valle);
+    for (let j = 0; j < 12; j++) { const x = hx - 2.7 + j * 0.5; o.position.set(x, suelo(hx, z) + 0.45, z); o.scale.setScalar(0.7 + r() * 0.6); o.rotation.set(0, r() * 3, 0); o.updateMatrix(); matas.setMatrixAt(k, o.matrix); matas.setColorAt(k++, c.set(f % 2 ? '#4f8a3a' : '#6ea345')); } }
+  matas.count = k; valle.add(matas);
+  // hortensias y flores
+  const flores = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.2, 1), new THREE.MeshStandardMaterial({ roughness: 0.6, emissive: 0x111122 }), LOW ? 500 : 1400); k = 0;
+  const colores = ['#7fa8ff', '#a58cff', '#c3d3ff', '#e7a6d6', '#ffffff', '#6fc4ff', '#ffd6e8', '#f6e27a'];
+  const matas2 = [[-7.5, CASA.z + 5], [7.5, CASA.z + 5], [-8, CASA.z - 2], [-5, CASA.z + 9.5], [5, CASA.z + 10], [-10, CASA.z + 13], [11, CASA.z + 9], [-2, CASA.z + 17], [6, CASA.z + 19], [-14, CASA.z + 4], [16, CASA.z + 12], [-18, 8], [14, 14]];
+  for (const [mx, mz] of matas2) { const col = colores[(r() * colores.length) | 0]; for (let j = 0; j < (LOW ? 38 : 105) && k < flores.count; j++) { const a = r() * TAU, rr = Math.sqrt(r()) * 1.6, x = mx + Math.cos(a) * rr, z = mz + Math.sin(a) * rr;
+    o.position.set(x, suelo(x, z) + 0.3 + r() * 0.9 * (1 - rr / 1.8), z); o.scale.setScalar(0.6 + r() * 0.7); o.updateMatrix(); flores.setMatrixAt(k, o.matrix); flores.setColorAt(k++, c.set(r() < 0.75 ? col : colores[(r() * colores.length) | 0])); } }
+  flores.count = k; valle.add(flores);
+  // pasto
+  const pasto = new THREE.InstancedMesh(new THREE.ConeGeometry(0.07, 0.55, 3), new THREE.MeshStandardMaterial({ roughness: 0.9 }), LOW ? 1200 : 4000); k = 0;
+  while (k < pasto.count) { const x = (r() - 0.5) * 100, z = (r() - 0.5) * 100, rr = Math.hypot(x, z), y = suelo(x, z);
+    if (rr > 46 || y < NIVEL_AGUA + 0.3 || Math.hypot(x - CASA.x, z - CASA.z) < 9) continue;
+    o.position.set(x, y + 0.25, z); o.rotation.set((r() - 0.5) * 0.4, r() * 3, (r() - 0.5) * 0.4); o.scale.setScalar(0.6 + r() * 0.9); o.updateMatrix(); pasto.setMatrixAt(k, o.matrix); pasto.setColorAt(k++, c.set('#3f6a33').offsetHSL((r() - 0.5) * 0.05, 0, (r() - 0.5) * 0.12)); }
+  valle.add(pasto);
+  // arce rojo al poniente
+  const ax = CASA.x - 11, az = CASA.z + 3, ay = suelo(ax, az); caja(0.5, 4, 0.5, mOscura, ax, ay + 2, az, valle);
+  const hojas = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ roughness: 0.7, emissive: 0x220500 }), 26);
+  for (let j = 0; j < 26; j++) { const a = r() * TAU, rr = r() * 3; o.position.set(ax + Math.cos(a) * rr, ay + 4 + r() * 2.6, az + Math.sin(a) * rr); o.scale.setScalar(0.8 + r() * 0.9); o.updateMatrix(); hojas.setMatrixAt(j, o.matrix); hojas.setColorAt(j, c.set(r() < 0.6 ? '#c2361e' : '#e8771f')); }
+  hojas.castShadow = !LOW; valle.add(hojas);
+  // bambú detrás de la casa
+  const nb = LOW ? 40 : 90, cana = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.09, 1, 6), new THREE.MeshStandardMaterial({ color: 0x6f8f45, roughness: 0.6 }), nb);
+  const copa = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: 0x4f7a35, roughness: 0.8 }), nb);
+  for (let j = 0; j < nb; j++) { const x = CASA.x + (r() - 0.5) * 26, z = CASA.z - 7 - r() * 8, y = suelo(x, z), h = 7 + r() * 5;
+    o.position.set(x, y + h / 2, z); o.rotation.set((r() - 0.5) * 0.08, 0, (r() - 0.5) * 0.08); o.scale.set(1, h, 1); o.updateMatrix(); cana.setMatrixAt(j, o.matrix);
+    o.position.set(x, y + h, z); o.scale.set(1 + r(), 1.6 + r(), 1 + r()); o.rotation.set(0, r() * 3, 0); o.updateMatrix(); copa.setMatrixAt(j, o.matrix); }
+  cana.castShadow = copa.castShadow = !LOW; valle.add(cana, copa);
+}
+
+/* ── tótems de energía azul, de sur a norte ── */
+const TOTEMS_BASE = [
+  { id: 'puelo', nombre: 'Puelo', nota: 'aventura pendiente', vivo: false },
+  { id: 'canelo', nombre: 'El Canelo', nota: 'ir a rezar', vivo: false },
+  { id: 'casa-llanquihue', nombre: 'Mi casa en Llanquihue', vivo: true },
+  { id: 'bahia-llanquihue', nombre: 'Bahía de Llanquihue', nota: 'junto a bahía Santita', vivo: true },
+  { id: 'frutillar', nombre: 'Frutillar', nota: 'la playita bajo el gran eucalipto, en Cancagua', vivo: true },
+  { id: 'maitencillo', nombre: 'Maitencillo', vivo: true },
+  { id: 'las-cujas', nombre: 'Las Cujas', vivo: true }
+];
+let TOTEMS = (() => { try { const g = JSON.parse(localStorage.getItem('kairos2-totems') || 'null'); if (Array.isArray(g) && g.length) return g; } catch (e) { } return TOTEMS_BASE.map((t) => Object.assign({}, t)); })();
+const guardarTotems = () => { try { localStorage.setItem('kairos2-totems', JSON.stringify(TOTEMS)); } catch (e) { } };
+const totemObj = [];
+function construirTotems() {
+  totemObj.forEach((t) => valle.remove(t.g)); totemObj.length = 0;
+  const n = TOTEMS.length;
+  TOTEMS.forEach((T, i) => {
+    const t = n > 1 ? i / (n - 1) : 0.5, a = lerp(Math.PI * 0.62, Math.PI * 1.38, t);   // arco del sur (z+) al norte (z−) por el poniente
+    const x = Math.cos(a) * 33, z = -Math.sin(a - Math.PI) * 0 + Math.sin(a) * -1 * 0 + lerp(26, -30, t), xx = lerp(-30, -38, Math.sin(t * Math.PI)) + (x * 0), y = suelo(xx, z);
+    const g = new THREE.Group(); g.position.set(xx, y, z);
+    const piedra = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.85, 3.2, 6), new THREE.MeshStandardMaterial({ color: 0x3e4752, roughness: 0.8, emissive: 0x0b2a44, emissiveIntensity: T.vivo ? 1 : 0.2 }));
+    piedra.position.y = 1.5; piedra.castShadow = !LOW; g.add(piedra);
+    const anillos = []; for (let j = 0; j < 3; j++) { const an = new THREE.Mesh(new THREE.TorusGeometry(1.1 + j * 0.25, 0.05, 6, 40), new THREE.MeshBasicMaterial({ color: 0x7fd8ff, transparent: true, opacity: T.vivo ? 0.8 : 0.18, blending: THREE.AdditiveBlending, depthWrite: false }));
+      an.rotation.x = Math.PI / 2; an.position.y = 1 + j * 0.9; g.add(an); anillos.push(an); }
+    const haz = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.4, 1, 10, 1, true), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uT: reloj.u || (reloj.u = { value: 0 }) },
+      vertexShader: 'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: 'uniform float uT;varying vec2 vU;void main(){float a=pow(1.-vU.y,2.)*(.45+.35*sin(vU.y*30.-uT*3.));gl_FragColor=vec4(.5,.85,1.,a*.22);}' }));
+    haz.scale.set(0.6, 120, 0.6); haz.position.y = 3 + 60; haz.visible = !!T.vivo; g.add(haz);
+    valle.add(g); totemObj.push({ g, T, piedra, anillos, haz });
+  });
+}
+construirTotems();
+
+/* ───────────────────────── 8. ISA, LA DRAGONA BLANCA ───────────────────────── */
+const ISA = (() => {
+  const n = LOW ? 70 : 110, seg = 0.4;
+  const mBlanco = new THREE.MeshStandardMaterial({ color: 0xf3f7ff, roughness: 0.32, metalness: 0.08, emissive: 0x1b2c40, emissiveIntensity: 0.3 });
+  const cuerpo = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 16, 12), mBlanco, n); cuerpo.castShadow = !LOW; cuerpo.frustumCulled = false; scene.add(cuerpo);
+  const mAura = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: 'varying float vF;void main(){vec4 mv=modelViewMatrix*instanceMatrix*vec4(position,1.);vec3 nn=normalize(normalMatrix*mat3(instanceMatrix)*normal);vF=pow(1.-abs(dot(nn,normalize(-mv.xyz))),2.2);gl_Position=projectionMatrix*mv;}',
+    fragmentShader: 'varying float vF;void main(){gl_FragColor=vec4(.55,.85,1.,vF*.26);}' });
+  const aura = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), mAura, n); aura.frustumCulled = false; scene.add(aura);
+  const nesp = Math.floor(n / 2), espinas = new THREE.InstancedMesh(new THREE.ConeGeometry(0.12, 0.7, 5), new THREE.MeshStandardMaterial({ color: 0xd8ecff, emissive: 0x4fa8ff, emissiveIntensity: 0.8, roughness: 0.4 }), nesp);
+  espinas.frustumCulled = false; scene.add(espinas);
+  const radio = (i) => { const t = i / n; return (i < 5 ? lerp(0.55, 0.85, i / 5) : 0.85 * (1 - Math.pow(t, 1.3) * 0.86) + 0.06); };
+  // cabeza
+  const cab = new THREE.Group(); scene.add(cab);
+  const hocico = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), mBlanco); hocico.scale.set(0.62, 0.5, 1.35); hocico.position.z = 0.65; cab.add(hocico);
+  const quij = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), mBlanco); quij.scale.set(0.5, 0.25, 1.1); quij.position.set(0, -0.32, 0.7); cab.add(quij);
+  const ceja = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), mBlanco); ceja.scale.set(0.7, 0.35, 0.6); ceja.position.set(0, 0.32, 0.15); cab.add(ceja);
+  const mOjo = new THREE.MeshBasicMaterial({ color: 0xffd56a });
+  for (const sx of [-1, 1]) {
+    const o = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), mOjo); o.position.set(sx * 0.42, 0.26, 0.55); cab.add(o);
+    const cuerno = new THREE.Mesh(new THREE.ConeGeometry(0.09, 1.7, 7), new THREE.MeshStandardMaterial({ color: 0xe8e0c8, roughness: 0.5 })); cuerno.position.set(sx * 0.3, 0.75, -0.45); cuerno.rotation.set(-1.05, 0, sx * 0.28); cab.add(cuerno);
+    const rama = cuerno.clone(); rama.scale.setScalar(0.5); rama.position.set(sx * 0.42, 0.62, -0.2); rama.rotation.set(-0.5, 0, sx * 0.9); cab.add(rama);
+  }
+  const bigotes = [0, 1].map(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12 * 3), 3)); const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0xcfeaff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending })); l.frustumCulled = false; scene.add(l); return l; });
+  // melena y cola: polvo de luz
+  const nm = 360, melG = new THREE.BufferGeometry(); melG.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nm * 3), 3));
+  const melena = new THREE.Points(melG, new THREE.PointsMaterial({ size: 0.35, map: TEX_BRILLO, color: 0xbfe6ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.85 })); melena.frustumCulled = false; scene.add(melena);
+  const melS = Array.from({ length: nm }, (_, i) => { const r = rng(hash('m' + i)); return [r() < 0.78 ? Math.floor(r() * 12) : n - 1 - Math.floor(r() * 3), r() * TAU, 0.6 + r() * 1.3, r()]; });
+  const huella = []; const cabeza = new THREE.Vector3(0, 22, 20), vel = new THREE.Vector3(3, 0, 0);
+  for (let i = 0; i < 400; i++) huella.push(new THREE.Vector3(cabeza.x - i * 0.2, cabeza.y, cabeza.z));
+  const st = { n, seg, cuerpo, aura, espinas, cab, bigotes, melena, melG, melS, huella, cabeza, vel, modo: 'vuelo', u: 0, objetivo: new THREE.Vector3(), quieta: 0, radio, pos: [] };
+  return st;
+})();
+const _o = new THREE.Object3D(), _q = new THREE.Quaternion(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), ARR = new THREE.Vector3(0, 1, 0);
+function destinoIsa(dt) {
+  const I = ISA, t = reloj.t;
+  if (I.modo === 'vuelo') { I.u += dt * 0.07; const u = I.u;
+    I.objetivo.set(Math.cos(u) * 30 + Math.sin(u * 2.3) * 9, 15 + Math.sin(u * 1.7) * 6 + 46 * Math.pow(Math.max(0, Math.sin(u * 0.21)), 4), Math.sin(u) * 24 + Math.cos(u * 1.9) * 9); }
+  else if (I.modo === 'guia') I.objetivo.set(CASA.x + 1.8 * Math.sin(t * 0.7), 3.6 + Math.sin(t * 1.3) * 0.4, CASA.z + CASA.d / 2 + 6.5);
+  else if (I.modo === 'enrosca') { const a = t * 0.32; I.objetivo.set(CASA.x + Math.cos(a) * 10.5, 7.4 + Math.sin(a * 2) * 0.8, CASA.z + Math.sin(a) * 8.5); }
+}
+function moverIsa(dt) {
+  const I = ISA; destinoIsa(dt);
+  _a.subVectors(I.objetivo, I.cabeza); const lejos = _a.length();
+  const vmax = I.modo === 'vuelo' ? 13 : clamp(lejos * 1.3, 1.2, 16);
+  _a.setLength(Math.min(vmax, lejos * 2)); I.vel.lerp(_a, Math.min(1, dt * 1.6)); I.cabeza.addScaledVector(I.vel, dt);
+  const ult = I.huella[0]; if (I.cabeza.distanceTo(ult) > 0.16) { I.huella.unshift(I.cabeza.clone()); if (I.huella.length > 420) I.huella.pop(); }
+  // cada segmento a su distancia a lo largo de la huella
+  let acc = 0, k = 0; const pos = I.pos; pos.length = 0; pos.push(I.cabeza.clone());
+  for (let i = 1; i < I.n; i++) { const meta = i * I.seg;
+    while (k < I.huella.length - 1) { const d = I.huella[k].distanceTo(I.huella[k + 1]); if (acc + d >= meta) { const f = (meta - acc) / d; pos.push(new THREE.Vector3().lerpVectors(I.huella[k], I.huella[k + 1], f)); break; } acc += d; k++; }
+    if (pos.length <= i) pos.push(pos[pos.length - 1].clone()); }
+  const t = reloj.t;
+  for (let i = 0; i < I.n; i++) { const p = pos[i]; p.y += Math.sin(t * 2.2 - i * 0.32) * 0.18 * Math.min(1, i / 6);
+    const r = I.radio(i), q0 = pos[Math.max(0, i - 1)], q1 = pos[Math.min(I.n - 1, i + 1)]; _a.subVectors(q0, q1); if (_a.lengthSq() > 1e-8) _o.quaternion.setFromUnitVectors(_b.set(0, 0, 1), _a.normalize());
+    _o.position.copy(p); _o.scale.set(r, r * 0.92, r * 1.7); _o.updateMatrix(); I.cuerpo.setMatrixAt(i, _o.matrix); _o.scale.set(r * 1.4, r * 1.35, r * 2); _o.updateMatrix(); I.aura.setMatrixAt(i, _o.matrix); }
+  _o.quaternion.identity();
+  I.cuerpo.instanceMatrix.needsUpdate = true; I.aura.instanceMatrix.needsUpdate = true;
+  for (let j = 0; j < I.espinas.count; j++) { const i = 3 + j * 2; if (i >= I.n - 1) { _o.scale.setScalar(0); _o.updateMatrix(); I.espinas.setMatrixAt(j, _o.matrix); continue; }
+    _a.subVectors(pos[i - 1], pos[i + 1]).normalize(); _b.crossVectors(_a, ARR).normalize(); const up = new THREE.Vector3().crossVectors(_b, _a).normalize();
+    _o.position.copy(pos[i]).addScaledVector(up, I.radio(i) * 0.95); _q.setFromUnitVectors(ARR, up.clone().addScaledVector(_a, -0.6).normalize()); _o.quaternion.copy(_q); _o.scale.setScalar(clamp(I.radio(i) * 1.4, 0.3, 1.1)); _o.updateMatrix(); I.espinas.setMatrixAt(j, _o.matrix); }
+  I.espinas.instanceMatrix.needsUpdate = true;
+  // cabeza mirando hacia donde va
+  const dir = _a.subVectors(pos[0], pos[2]); if (dir.lengthSq() < 1e-6) dir.set(0, 0, 1); dir.normalize();
+  I.cab.position.copy(pos[0]).addScaledVector(dir, 0.3); I.cab.lookAt(_b.copy(I.cab.position).add(dir)); I.cab.scale.setScalar(1.05);
+  // bigotes ondulando hacia atrás
+  I.bigotes.forEach((l, s) => { const p = l.geometry.attributes.position.array, sx = s ? 1 : -1; const base = new THREE.Vector3(sx * 0.42, -0.08, 1.4).applyMatrix4(I.cab.matrixWorld);
+    for (let j = 0; j < 12; j++) { const f = j / 11; const q = base.clone().addScaledVector(dir, -f * 3.2); q.y += Math.sin(t * 3 + f * 6 + s) * 0.35 * f - f * 0.6; q.x += sx * f * 0.8 * Math.cos(t * 2 + f * 4); p.set(q.toArray(), j * 3); }
+    l.geometry.attributes.position.needsUpdate = true; });
+  // melena
+  const mp = I.melG.attributes.position.array;
+  I.melS.forEach(([i, a, r, f], j) => { const p = pos[Math.min(i, pos.length - 1)], aa = a + t * (0.6 + f); mp[j * 3] = p.x + Math.cos(aa) * r * 0.8; mp[j * 3 + 1] = p.y + Math.sin(aa) * r * 0.6 + 0.4; mp[j * 3 + 2] = p.z + Math.sin(aa * 1.3) * r * 0.8; });
+  I.melG.attributes.position.needsUpdate = true;
+}
+
+/* ───────────────────────── 9. CÁMARA Y NAVEGACIÓN ───────────────────────── */
+const CAM = { modo: 'orbita', obj: new THREE.Vector3(0, 60, 0), th: 0.4, ph: 1.25, d: 900, zona: 'cosmos', tw: null, libre: true };
+function aplicarCam() {
+  if (CAM.modo === 'fp') { const s = Math.sin(CAM.ph); camera.position.copy(CAM.obj); camera.lookAt(CAM.obj.x + s * Math.sin(CAM.th), CAM.obj.y + Math.cos(CAM.ph), CAM.obj.z + s * Math.cos(CAM.th)); }
+  else { const s = Math.sin(CAM.ph); camera.position.set(CAM.obj.x + CAM.d * s * Math.sin(CAM.th), CAM.obj.y + CAM.d * Math.cos(CAM.ph), CAM.obj.z + CAM.d * s * Math.cos(CAM.th)); camera.lookAt(CAM.obj); }
+}
+function fijarDesde(pos, mira, modo) {
+  CAM.modo = modo || 'orbita';
+  if (CAM.modo === 'fp') { CAM.obj.copy(pos); const d = _a.subVectors(mira, pos).normalize(); CAM.ph = Math.acos(clamp(d.y, -1, 1)); CAM.th = Math.atan2(d.x, d.z); }
+  else { CAM.obj.copy(mira); const o = _a.subVectors(pos, mira); CAM.d = Math.max(0.5, o.length()); CAM.ph = Math.acos(clamp(o.y / CAM.d, -1, 1)); CAM.th = Math.atan2(o.x, o.z); }
+}
+function volar(pos, mira, ms, modo, alFin) {
+  const p0 = camera.position.clone(), m0 = camera.position.clone().add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(Math.max(10, CAM.modo === 'fp' ? 10 : CAM.d)));
+  CAM.tw = { p0, m0, p1: pos.clone(), m1: mira.clone(), t: 0, dur: (ms || 3000) / 1000, modo, alFin, arco: p0.distanceTo(pos) * 0.18 };
+}
+function pasoVuelo(dt) {
+  const w = CAM.tw; if (!w) return false;
+  w.t += dt; const f = suave(suave(clamp(w.t / w.dur, 0, 1)));
+  camera.position.lerpVectors(w.p0, w.p1, f); camera.position.y += Math.sin(f * Math.PI) * w.arco;
+  camera.lookAt(_b.lerpVectors(w.m0, w.m1, f));
+  if (f >= 1) { CAM.tw = null; fijarDesde(w.p1, w.m1, w.modo); if (w.alFin) w.alFin(); }
+  return true;
+}
+const VISTAS = {
+  valle: () => volar(new THREE.Vector3(6, 13, 46), new THREE.Vector3(0, 6, -6), 5200, 'orbita', () => zona('valle')),
+  cosmos: () => volar(new THREE.Vector3(0, HUR.H * 0.5, 760), new THREE.Vector3(0, HUR.H * 0.48, 0), 5200, 'orbita', () => zona('cosmos'))
+};
+function zona(z) { CAM.zona = z; document.querySelectorAll('#dock [data-a=valle],#dock [data-a=cosmos]').forEach((b) => b.classList.toggle('on', b.dataset.a === z)); escenaBotones(); }
+const teclas = {};
+addEventListener('keydown', (e) => { if (e.target.closest && e.target.closest('textarea,input')) return; teclas[e.code] = true; if (e.code === 'Escape') cerrarTodo(); if (e.code === 'KeyM') abrirMapa(); });
+addEventListener('keyup', (e) => { teclas[e.code] = false; });
+function moverTeclas(dt) {
+  if (CAM.tw) return;
+  const v = (teclas.KeyW || teclas.ArrowUp ? 1 : 0) - (teclas.KeyS || teclas.ArrowDown ? 1 : 0), h = (teclas.KeyD || teclas.ArrowRight ? 1 : 0) - (teclas.KeyA || teclas.ArrowLeft ? 1 : 0), y = (teclas.KeyE ? 1 : 0) - (teclas.KeyQ ? 1 : 0);
+  if (!v && !h && !y) return; parar();
+  const sp = (CAM.modo === 'fp' ? 2.2 : Math.max(4, CAM.d * 0.6)) * dt;
+  const fx = CAM.modo === 'fp' ? Math.sin(CAM.th) : -Math.sin(CAM.th), fz = CAM.modo === 'fp' ? Math.cos(CAM.th) : -Math.cos(CAM.th);
+  CAM.obj.x += (fx * v - fz * h * (CAM.modo === 'fp' ? -1 : 1)) * sp; CAM.obj.z += (fz * v + fx * h * (CAM.modo === 'fp' ? -1 : 1)) * sp; CAM.obj.y += y * sp;
+  limitar();
+}
+function limitar() {
+  if (CAM.zona === 'valle' && CAM.modo === 'orbita') { const r = Math.hypot(CAM.obj.x, CAM.obj.z); if (r > 50) { CAM.obj.x *= 50 / r; CAM.obj.z *= 50 / r; } CAM.obj.y = clamp(CAM.obj.y, 0.5, HUR.H); CAM.d = clamp(CAM.d, 3, 160); }
+  if (CAM.zona === 'casa' && CAM.modo === 'fp') { CAM.obj.y = CASA.piso + 1.55; }
+  if (CAM.modo === 'orbita') { CAM.d = clamp(CAM.d, 2, 2600); CAM.ph = clamp(CAM.ph, 0.05, 3.05); }
+}
+
+/* puntero: girar, acercar, tocar, seleccionar con lazo */
+const PTR = new Map(); let arrastre = null, lazo = false, pinch0 = 0;
+const lienzoGL = $('#gl');
+lienzoGL.addEventListener('pointerdown', (e) => { lienzoGL.setPointerCapture(e.pointerId); PTR.set(e.pointerId, { x: e.clientX, y: e.clientY }); parar();
+  if (PTR.size === 1) arrastre = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, mov: 0, t: performance.now() };
+  if (PTR.size === 2) { const [a, b] = [...PTR.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); arrastre = null; } });
+lienzoGL.addEventListener('pointermove', (e) => { if (!PTR.has(e.pointerId)) return; const prev = PTR.get(e.pointerId); PTR.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (PTR.size === 2) { const [a, b] = [...PTR.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch0) { zoom(pinch0 / d); } pinch0 = d; return; }
+  if (!arrastre) return; const dx = e.clientX - prev.x, dy = e.clientY - prev.y; arrastre.mov += Math.abs(dx) + Math.abs(dy); arrastre.x = e.clientX; arrastre.y = e.clientY;
+  if (lazo) { dibujarLazo(arrastre); return; }
+  if (CAM.tw) return;
+  if (CAM.modo === 'fp') { CAM.th += dx * 0.0042; CAM.ph = clamp(CAM.ph - dy * 0.0042, 0.25, 2.9); }
+  else { CAM.th -= dx * 0.0052; CAM.ph = clamp(CAM.ph - dy * 0.0052, 0.05, 3.05); } });
+function soltar(e) { if (!PTR.has(e.pointerId)) return; PTR.delete(e.pointerId); if (PTR.size < 2) pinch0 = 0;
+  if (arrastre && PTR.size === 0) { const a = arrastre; arrastre = null;
+    if (lazo && a.mov > 8) { $('#lazo').style.display = 'none'; seleccionarRect(Math.min(a.x0, a.x), Math.min(a.y0, a.y), Math.max(a.x0, a.x), Math.max(a.y0, a.y)); }
+    else if (a.mov < 8) tocar(e.clientX, e.clientY, performance.now() - a.t); } }
+lienzoGL.addEventListener('pointerup', soltar); lienzoGL.addEventListener('pointercancel', soltar);
+lienzoGL.addEventListener('wheel', (e) => { e.preventDefault(); parar(); zoom(1 + clamp(e.deltaY, -120, 120) * 0.0012); }, { passive: false });
+lienzoGL.addEventListener('dblclick', (e) => { const h = elegirEn(e.clientX, e.clientY); if (h) irA(h); });
+function zoom(f) { if (CAM.modo === 'fp') { camera.fov = clamp(camera.fov * f, 30, 85); camera.updateProjectionMatrix(); return; } CAM.d *= f; limitar(); }
+function dibujarLazo(a) { const l = $('#lazo'); l.style.display = 'block'; l.style.left = Math.min(a.x0, a.x) + 'px'; l.style.top = Math.min(a.y0, a.y) + 'px'; l.style.width = Math.abs(a.x - a.x0) + 'px'; l.style.height = Math.abs(a.y - a.y0) + 'px'; }
+
+/* proyección a pantalla para tocar cosas */
+const _p = new THREE.Vector3();
+function aPantalla(v) { _p.copy(v).project(camera); if (_p.z > 1 || _p.z < -1) return null; return { x: (_p.x + 1) / 2 * W(), y: (1 - _p.y) / 2 * H_(), z: _p.z }; }
+function elegirEn(x, y) {
+  const lim = MOVIL ? 34 : 22, cands = [];
+  const prueba = (v, tipo, ref, extra) => { const s = aPantalla(v); if (!s) return; const d = Math.hypot(s.x - x, s.y - y); if (d < lim * (extra || 1)) cands.push({ d: d / (extra || 1), tipo, ref, z: s.z }); };
+  if (CAM.zona === 'casa') prueba(CASA.orbe, 'orbe', null, 2.2);
+  for (const k of K.values()) prueba(k.pos, 'kairos', k, k.id === 'esencia' ? 2.2 : 1.4);
+  for (const t of totemObj) prueba(_a.copy(t.g.position).setY(t.g.position.y + 2), 'totem', t, 1.4);
+  prueba(ISA.cabeza, 'isa', null, 1.8);
+  for (const m of VIS) prueba(posRecuerdo(m, new THREE.Vector3()), 'recuerdo', m);
+  cands.sort((a, b) => a.d - b.d); return cands[0] || null;
+}
+function tocar(x, y) {
+  const h = elegirEn(x, y); if (!h) { if ($('#panel').classList.contains('ver') && !SEL.size) cerrarPanel(); return; }
+  if (h.tipo === 'kairos') panelKairos(h.ref);
+  else if (h.tipo === 'recuerdo') verRecuerdo(h.ref);
+  else if (h.tipo === 'totem') panelTotem(h.ref);
+  else if (h.tipo === 'isa') seguirIsa();
+  else if (h.tipo === 'orbe') invocar();
+}
+function irA(h) {
+  if (h.tipo === 'kairos') { const p = h.ref.pos; volar(p.clone().add(new THREE.Vector3(p.x, 0, p.z).normalize().multiplyScalar(h.ref.id === 'esencia' ? 120 : 46)).setY(p.y + 12), p, 3600, 'orbita', () => zona('cosmos')); }
+  else if (h.tipo === 'recuerdo') { const p = posRecuerdo(h.ref, new THREE.Vector3()); volar(p.clone().multiplyScalar(0.78).setY(p.y + 3), p, 3200, 'orbita'); }
+  else if (h.tipo === 'totem') { const p = h.ref.g.position; volar(new THREE.Vector3(p.x + 8, p.y + 4, p.z + 3), new THREE.Vector3(p.x, p.y + 2.5, p.z), 3000, 'orbita', () => zona('valle')); }
+}
+
+/* deriva: navegación orgánica, sola, hasta que la tocas */
+let DERIVA = null;
+function parar() { if (DERIVA) { DERIVA = null; $('#dock [data-a=deriva]').classList.remove('on'); } }
+function deriva(lista) {
+  const pasos = [];
+  if (lista && lista.length) lista.forEach((k) => pasos.push(() => irA({ tipo: 'kairos', ref: k })));
+  else {
+    const ks = [...K.values()]; const r = Math.random;
+    for (let i = 0; i < 4 && ks.length; i++) { const k = ks[(r() * ks.length) | 0]; pasos.push(() => irA({ tipo: 'kairos', ref: k })); }
+    for (let i = 0; i < 4 && M.length; i++) { const m = M[Math.max(0, M.length - 1 - ((r() * Math.min(60, M.length)) | 0))]; pasos.push(() => irA({ tipo: 'recuerdo', ref: m })); }
+    pasos.push(() => VISTAS.valle());
+    pasos.push(() => volar(new THREE.Vector3(ISA.cabeza.x + 14, ISA.cabeza.y + 5, ISA.cabeza.z + 14), ISA.cabeza.clone(), 4200, 'orbita', () => zona('valle')));
+    pasos.push(() => volar(new THREE.Vector3(-20, 6, 30), new THREE.Vector3(0, HUR.H * 0.9, 0), 6000, 'orbita', () => zona('valle')));
+    pasos.push(() => VISTAS.cosmos());
+  }
+  DERIVA = { pasos, i: 0, espera: 0 }; $('#dock [data-a=deriva]').classList.add('on');
+}
+function pasoDeriva(dt) {
+  if (!DERIVA || CAM.tw) return; DERIVA.espera -= dt; if (DERIVA.espera > 0) { CAM.th += dt * 0.04; return; }
+  const p = DERIVA.pasos[DERIVA.i % DERIVA.pasos.length]; DERIVA.i++; p(); DERIVA.espera = 4.5;
+  if (CAM.tw) CAM.tw.dur *= 1.8;
+}
+
+/* ───────────────────────── 10. SONIDO: viento, cascadas y sinfonía ───────────────────────── */
+const SON = { ctx: null, on: true };
+function iniciarSonido() {
+  if (SON.ctx) return; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  const c = SON.ctx = new AC(), m = SON.master = c.createGain(); m.gain.value = 0; m.connect(c.destination); m.gain.linearRampToValueAtTime(0.85, c.currentTime + 4);
+  const ir = c.createBuffer(2, c.sampleRate * 3.2, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.6); }
+  const rev = SON.rev = c.createConvolver(); rev.buffer = ir; const wet = c.createGain(); wet.gain.value = 0.5; rev.connect(wet); wet.connect(m);
+  const nb = c.createBuffer(1, c.sampleRate * 3, c.sampleRate), nd = nb.getChannelData(0); let last = 0; for (let i = 0; i < nd.length; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; nd[i] = last * 3.5; }
+  const ruido = () => { const s = c.createBufferSource(); s.buffer = nb; s.loop = true; s.start(); return s; };
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380; const gv = SON.viento = c.createGain(); gv.gain.value = 0.3; ruido().connect(lp); lp.connect(gv); gv.connect(m); gv.connect(rev);
+  const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 0.07; lg.gain.value = 220; lfo.connect(lg); lg.connect(lp.frequency); lfo.start();
+  const wb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), wd = wb.getChannelData(0); for (let i = 0; i < wd.length; i++) wd[i] = Math.random() * 2 - 1;
+  const ws = c.createBufferSource(); ws.buffer = wb; ws.loop = true; ws.start(); const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 0.5;
+  const gc = SON.cascada = c.createGain(); gc.gain.value = 0; ws.connect(bp); bp.connect(gc); gc.connect(m);
+  sinfonia();
+}
+const PENTA = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 9 / 4, 5 / 2];
+function nota(f, vol, dur, t0) {
+  const c = SON.ctx; if (!c) return; const t = t0 || c.currentTime;
+  const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.9); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  [1, 2.005].forEach((k, i) => { const o = c.createOscillator(); o.type = i ? 'triangle' : 'sine'; o.frequency.value = f * k; const gg = c.createGain(); gg.gain.value = i ? 0.25 : 1; o.connect(gg); gg.connect(g); o.start(t); o.stop(t + dur + 0.1); });
+  g.connect(SON.rev); g.connect(SON.master);
+}
+function sinfonia() {
+  if (!SON.ctx) return;
+  const cerca = CASCADAS.reduce((a, C) => Math.min(a, camera.getWorldPosition(_b).distanceTo(C.fin)), 1e9);
+  const k = clamp(1 - cerca / 90, 0, 1), base = CASCADAS[(Math.random() * 3) | 0].nota / 2;
+  const f = base * PENTA[(Math.random() * PENTA.length) | 0] * (CAM.zona === 'cosmos' ? 2 : 1);
+  nota(f, 0.025 + 0.06 * k, 4 + Math.random() * 4);
+  if (Math.random() < 0.3 * k) nota(f * 1.5, 0.03 * k, 6);
+  setTimeout(sinfonia, 1200 + Math.random() * (2600 - 1400 * k));
+}
+function campanita() { if (!SON.ctx) return; const t = SON.ctx.currentTime; [0, 0.12, 0.24, 0.42].forEach((d, i) => nota(587.33 * PENTA[[0, 2, 4, 5][i]], 0.06, 3, t + d)); }
+function sonidoCercania() {
+  if (!SON.ctx) return; const cp = camera.getWorldPosition(_b);
+  const cerca = CASCADAS.reduce((a, C) => Math.min(a, cp.distanceTo(C.fin)), 1e9), r = Math.hypot(cp.x, cp.z);
+  SON.cascada.gain.setTargetAtTime(clamp(1 - cerca / 60, 0, 1) * 0.22, SON.ctx.currentTime, 0.4);
+  SON.viento.gain.setTargetAtTime(0.12 + 0.4 * clamp(1 - Math.abs(r - RIN - 30) / 160, 0, 1), SON.ctx.currentTime, 0.6);
+}
+
+/* ───────────────────────── 11. PANELES Y CREACIÓN ───────────────────────── */
+const panel = $('#panel');
+function abrirPanel(html) { panel.innerHTML = '<button class="x" aria-label="cerrar">✕</button>' + html; panel.classList.add('ver'); panel.querySelector('.x').onclick = cerrarPanel; }
+function cerrarPanel() { panel.classList.remove('ver'); panel.innerHTML = ''; SEL.clear(); marcarSel(); }
+let KSEL = null;
+function panelKairos(k) {
+  KSEL = k; SEL.clear(); SEL.add(k.id); marcarSel();
+  const t = TIPOS[k.tipo], notas = NOTAS.filter((n) => n.ids.includes(k.id)), cons = CONST.filter((c) => c.ids.includes(k.id));
+  const recientes = M.filter((m) => m.kid === k.id).slice(-4).reverse();
+  abrirPanel(`<h3><span class="dot" style="color:${t.hex};background:${t.hex}"></span>${esc(k.nombre)}</h3>
+    <div class="meta">${esc(t.nombre)} · ${k.n || 0} recuerdos${k.src === 'mi' ? ' · Mundo Interior' : k.id === 'esencia' ? ' · Kairós 1' : ''}${cons.length ? ' · ⟡ ' + cons.map((c) => esc(c.nombre)).join(', ') : ''}</div>
+    <div class="fila"><button data-p="escribir" title="escribir">✎</button><button data-p="voz" title="voz">◉</button><button data-p="media" title="foto o video">▣</button><button data-p="ir" title="viajar">➶</button><button data-p="recorrer" title="recorrer sus recuerdos">↻</button><button data-p="compartir" title="compartir o invitar">⇪</button></div>
+    ${recientes.map((m) => `<div class="nota" data-m="${esc(m.id)}" style="cursor:pointer;border-color:${t.hex}">${GLIFO[m.tipo] || '✦'} ${esc((m.texto || '').slice(0, 90)) || '·'} <span class="meta">${fechaCorta(m.fecha)}</span></div>`).join('')}
+    ${notas.map((n) => `<div class="nota">☷ ${esc(n.texto)}</div>`).join('')}`);
+  panel.querySelectorAll('[data-m]').forEach((d) => { d.onclick = () => { const m = M.find((x) => x.id === d.dataset.m); if (m) verRecuerdo(m); }; });
+  panel.querySelector('.fila').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const p = b.dataset.p;
+    if (p === 'escribir') componer(k); else if (p === 'voz') grabar(k); else if (p === 'media') subir(k); else if (p === 'ir') irA({ tipo: 'kairos', ref: k });
+    else if (p === 'compartir') compartir([k]);
+    else if (p === 'recorrer') { const ms = M.filter((m) => m.kid === k.id).slice(-8); deriva(); DERIVA.pasos = ms.map((m) => () => irA({ tipo: 'recuerdo', ref: m })); if (!ms.length) parar(); } };
+}
+async function blobDe(m) {
+  if (m.src === 'semilla') { const r = await fetch(m.url); return r.ok ? r.blob() : null; }
+  if (m.src === 'invitado') return null;
+  if (m.src === 'mi') { const r = await uno(await bdMI(), 'blobs', m.raw); return r && r.blob; }
+  const T = await bdT(); const r = (await uno(T, 'audio', m.id)) || (await uno(T, 'media', m.id)); return r && r.blob;
+}
+async function verRecuerdo(m) {
+  const t = { hex: colorRecuerdo(m) }, k = K.get(m.kid);
+  abrirPanel(`<h3><span class="dot" style="color:${t.hex};background:${t.hex}"></span>${GLIFO[m.tipo] || '✦'} ${fechaCorta(m.fecha)}</h3><div class="meta">${esc(k ? k.nombre : 'Kairós')}</div><div class="texto">${esc(m.texto)}</div><div id="medio"></div>
+    <div class="fila"><button data-p="ir" title="acercarse">➶</button>${k ? '<button data-p="k" title="su kairós">✦</button>' : ''}</div>`);
+  panel.querySelector('.fila').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.p === 'ir') irA({ tipo: 'recuerdo', ref: m }); else if (k) panelKairos(k); };
+  if (m.audio || m.media) { try { const b = await blobDe(m); if (!b) return; const u = URL.createObjectURL(b), box = $('#medio'); if (!box) return;
+    const ty = b.type || ''; if (/^audio\//.test(ty) || m.tipo === 'voice') box.innerHTML = `<audio controls autoplay src="${u}"></audio>`;
+    else if (/^video\//.test(ty) || m.tipo === 'video') box.innerHTML = `<video controls playsinline src="${u}"></video>`; else box.innerHTML = `<img alt="" src="${u}">`; } catch (e) { } }
+}
+function panelTotem(o) {
+  const T = o.T;
+  abrirPanel(`<h3><span class="dot" style="color:#7fd8ff;background:${T.vivo ? '#7fd8ff' : 'transparent'};border:1px solid #7fd8ff"></span>${esc(T.nombre)}</h3>
+    <div class="meta">${T.vivo ? '◉ tótem encendido' + (T.fecha ? ' · ' + fechaCorta(T.fecha) : '') : '◌ pendiente'}${T.nota ? ' · ' + esc(T.nota) : ''}</div>
+    <div class="fila">${T.vivo ? '' : '<button data-p="encender" title="estoy aquí: encender">◉</button>'}<button data-p="ir" title="acercarse">➶</button><button data-p="nuevo" title="sembrar otro tótem">＋</button></div>`);
+  panel.querySelector('.fila').onclick = (e) => { const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.p === 'ir') irA({ tipo: 'totem', ref: o });
+    else if (b.dataset.p === 'encender') { T.vivo = true; T.fecha = Date.now(); guardarTotems(); construirTotems(); campanita(); toast('◉ ' + T.nombre + ' encendido'); panelTotem(totemObj.find((x) => x.T.id === T.id)); }
+    else if (b.dataset.p === 'nuevo') pedirTexto('○', 'nuevo tótem', '', (n) => { if (!n) return; TOTEMS.push({ id: uid('t'), nombre: n, vivo: false }); guardarTotems(); construirTotems(); }); };
+}
+/* velo: ventanas pequeñas, casi sin palabras */
+const velo = $('#velo'), cajaV = $('#caja');
+function cerrarVelo() { velo.classList.remove('ver'); cajaV.innerHTML = ''; }
+velo.addEventListener('pointerdown', (e) => { if (e.target === velo) cerrarVelo(); });
+function pedirTexto(sim, tit, val, fin, area) {
+  cajaV.innerHTML = `<div class="sim">${sim}</div><div class="tit">${esc(tit)}</div>${area ? `<textarea id="v-t">${esc(val)}</textarea>` : `<input type="text" id="v-t" value="${esc(val)}">`}<div class="acc"><button data-r="no">✕</button><button class="si" data-r="si">✓</button></div>`;
+  velo.classList.add('ver'); const inp = $('#v-t'); setTimeout(() => inp.focus(), 40);
+  cajaV.querySelector('.acc').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const v = inp.value.trim(); cerrarVelo(); if (b.dataset.r === 'si') fin(v); };
+  if (!area) inp.onkeydown = (e) => { if (e.key === 'Enter') { const v = inp.value.trim(); cerrarVelo(); fin(v); } };
+}
+function destino(k) { return k || KSEL || K.get('esencia'); }
+function componer(k) { const d = destino(k); pedirTexto('✎', d.nombre, '', (txt) => { if (txt) guardarRecuerdo({ type: 'text', text: txt }, d); }, true); }
+
+/* guardar en kairos_db con el formato de tiempo.html (su Bóveda lo respalda) */
+async function guardarRecuerdo({ type, text, blob, kind, transcript, tags, dur }, k) {
+  k = destino(k); const T = await bdT(), id = uidT(), ahora = Date.now();
+  const msg = { id, type, text: text || '', hasAudio: type === 'voice', createdAt: ahora, bounces: [], tags: tags || [], title: (text || '').slice(0, 42), transcript: transcript || '' };
+  if (dur != null) msg.dur = dur;
+  if (POS_GRAB) { msg.pos = POS_GRAB; POS_GRAB = null; }
+  if (k.id !== 'esencia') { msg.kairosId = k.id; msg.hue = k.tipo; }
+  if (kind) { Object.assign(msg, { type: kind, hasMedia: true, mediaKind: kind, capturedAt: blob.lastModified || ahora, nombre: blob.name || '' }); await poner(T, 'media', { id, blob, kind }); }
+  if (type === 'voice' && blob) await poner(T, 'audio', { id, blob });
+  await poner(T, 'messages', msg);
+  try { localStorage.setItem('kairos_resonancia', String(parseInt(localStorage.getItem('kairos_resonancia') || '0', 10) + 1)); } catch (e) { }
+  const m = prepararRecuerdo(recuerdoDeTiempo(msg)); m.y = (k.pos ? k.pos.y : HUR.H); nubeRecuerdo(msg, k); M.push(m); reordenar(); rehacerSatelites();
+  estela(k.pos || CASA.orbe, posRecuerdo(Object.assign({}, m, { y: m.yT }), new THREE.Vector3()), TIPOS[k.tipo].hex);
+  HUR.flash = 1; campanita(); toast(type === 'voice' ? '◉ tu voz ya gira en el torbellino' : kind ? '▣ ya gira en el torbellino' : '✎ ya gira en el torbellino');
+  if (KSEL && panel.classList.contains('ver')) panelKairos(KSEL);
+  return m;
+}
+/* voz */
+let REC = null;
+async function grabar(k) {
+  const btn = $('#dock [data-a=voz]');
+  if (REC) { REC.mr.stop(); return; }
+  if (!navigator.mediaDevices || !window.MediaRecorder) { toast('◌ este navegador no graba voz'); return; }
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ audio: true }); const tipos = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
+    const mime = tipos.find((t) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)); const mr = mime ? new MediaRecorder(s, { mimeType: mime }) : new MediaRecorder(s), partes = [];
+    const dest = destino(k); REC = { mr, dest, t0: performance.now() }; btn.classList.add('rec'); toast('◉ grabando · toca para terminar', 60000);
+    mr.ondataavailable = (e) => { if (e.data && e.data.size) partes.push(e.data); };
+    mr.onstop = () => { s.getTracks().forEach((t) => t.stop()); btn.classList.remove('rec'); const b = new Blob(partes, { type: mime || 'audio/webm' }); const d = REC.dest, inv = REC.invocacion, dur = Math.round((performance.now() - REC.t0) / 1000); REC = null;
+      if (b.size) guardarRecuerdo({ type: 'voice', blob: b, dur, tags: inv ? ['invocacion'] : [], text: inv ? 'Invocación' : '' }, d).then(() => { if (inv) { orbe.brillo = 2.5; estela(CASA.orbe, new THREE.Vector3(0, HUR.H, 0), '#7fd8ff'); } }); else toast('◌ no se grabó nada'); };
+    mr.start(); if (dest.id === 'esencia') toast('◉ ideal: menos de un minuto, para que te haga reír en el futuro', 4000); return REC;
+  } catch (e) { toast('◌ sin micrófono: ' + (e.name || '')); }
+}
+/* fotos y videos */
+let destinoArchivo = null;
+function subir(k) {
+  destinoArchivo = destino(k);
+  cajaV.innerHTML = `<div class="sim">▣</div><div class="tit">${esc(destinoArchivo.nombre)}</div><div class="acc"><button data-r="cam" title="grabar video aquí">◉ ▶</button><button data-r="foto" title="sacar foto">◉ ▣</button><button data-r="arch" title="elegir archivos">⇧</button></div>`;
+  velo.classList.add('ver');
+  cajaV.querySelector('.acc').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; cerrarVelo(); if (b.dataset.r === 'arch') $('#archivo').click(); else camara(b.dataset.r === 'foto'); };
+}
+$('#archivo').onchange = async (e) => { const fs = [...e.target.files]; e.target.value = ''; for (const f of fs) { const kind = /^video\//.test(f.type) ? 'video' : 'photo'; await guardarRecuerdo({ type: kind, blob: f, kind }, destinoArchivo); } };
+
+/* sembrar un Kairós: elegir color (sentido), nombre y pagar los Pv que uno mismo fijó */
+function sembrar() {
+  let tipo = 'celeste';
+  const pintar = () => {
+    cajaV.innerHTML = `<div class="sim" style="color:${TIPOS[tipo].hex}">✦</div><div class="tit">sembrar un kairós</div>
+      <div class="muestras">${Object.keys(TIPOS).map((k) => `<button data-t="${k}" class="${k === tipo ? 'on' : ''}" style="background:${TIPOS[k].hex};color:${TIPOS[k].hex}" aria-label="${esc(TIPOS[k].nombre)}"></button>`).join('')}</div>
+      <div class="rotulo">${TIPOS[tipo].fijo ? esc(TIPOS[tipo].nombre) : `<input id="v-rot" value="${esc(TIPOS[tipo].nombre)}" aria-label="sentido de este color">`}</div>
+      <input type="text" id="v-t" placeholder="Kairós ${[...K.values()].filter((k) => k.src === 'k2').length + 1}">
+      <div class="acc"><button data-r="no">✕</button><button class="si" data-r="si">✓</button></div>`;
+    cajaV.querySelector('.muestras').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const nm = $('#v-t').value; guardarRotulo(); tipo = b.dataset.t; pintar(); $('#v-t').value = nm; };
+    cajaV.querySelector('.acc').onclick = async (e) => { const b = e.target.closest('button'); if (!b) return; guardarRotulo(); const nombre = $('#v-t').value.trim() || $('#v-t').placeholder; cerrarVelo(); if (b.dataset.r === 'si') await plantar(nombre, tipo); };
+  };
+  const guardarRotulo = () => { const r = $('#v-rot'); if (r && r.value.trim()) { TIPOS[tipo].nombre = r.value.trim(); guardarTipos(); } };
+  pintar(); velo.classList.add('ver');
+}
+async function plantar(nombre, tipo) {
+  const pago = window.KairosSiembra ? await KairosSiembra.cobrar(nombre, 'kairos') : { ok: true, libre: true };
+  if (!pago.ok) { if (pago.falta) toast('◈ faltan ' + pago.falta + ' Pv para sembrar'); return; }
+  // donde mira la cámara, fuera de la pared del huracán
+  // del lado que uno mira, fuera de la pared del huracán, sin pisar a otro kairós
+  const cp = camera.getWorldPosition(new THREE.Vector3()), minR = RIN + ESPESOR * 1.7;
+  const aCam = Math.hypot(cp.x, cp.z) > 1 ? Math.atan2(cp.z, cp.x) : Math.random() * TAU;
+  let p = new THREE.Vector3();
+  for (let i = 0; i < 24; i++) { const a = aCam + (Math.random() - 0.5) * 1.6, r = minR + 30 + Math.random() * 220;
+    p.set(Math.cos(a) * r, 30 + Math.random() * (HUR.H * 0.9), Math.sin(a) * r);
+    if ([...K.values()].every((k) => k.pos.distanceTo(p) > 45)) break; }
+  const k = { id: uid('k2'), nombre, tipo, pos: p, createdAt: Date.now(), pv: pago.precio || 0, src: 'k2', n: 0 };
+  await poner(await bd2(), 'kairos', Object.assign({}, k, { pos: p.toArray() }));
+  K.set(k.id, k); const e = crearEstrella(k); e.nace = 1; rehacerSatelites(); reordenar(); nubeKairos(k);
+  estela(new THREE.Vector3(0, HUR.H + 30, 0), p, TIPOS[tipo].hex); campanita();
+  toast('✦ ' + nombre + (pago.libre ? ' · siembra libre' : pago.precio ? ' · −' + pago.precio + ' Pv' : ''));
+  mostrarPv(); panelKairos(k);
+}
+/* estela: un hilo de luz que viaja de un punto a otro */
+const ESTELAS = [];
+function estela(a, b, hex) {
+  const n = 40, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  const pts = new THREE.Points(g, new THREE.PointsMaterial({ size: 3, map: TEX_BRILLO, color: hex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); pts.frustumCulled = false; scene.add(pts);
+  const c = a.clone().add(b).multiplyScalar(0.5); c.y += a.distanceTo(b) * 0.35;
+  ESTELAS.push({ pts, a: a.clone(), b: b.clone(), c, t: 0 });
+}
+function moverEstelas(dt) {
+  for (let i = ESTELAS.length - 1; i >= 0; i--) { const e = ESTELAS[i]; e.t += dt * 0.55; const p = e.pts.geometry.attributes.position.array;
+    for (let j = 0; j < 40; j++) { const t = clamp(e.t - j * 0.012, 0, 1), u = 1 - t; p[j * 3] = u * u * e.a.x + 2 * u * t * e.c.x + t * t * e.b.x; p[j * 3 + 1] = u * u * e.a.y + 2 * u * t * e.c.y + t * t * e.b.y; p[j * 3 + 2] = u * u * e.a.z + 2 * u * t * e.c.z + t * t * e.b.z; }
+    e.pts.geometry.attributes.position.needsUpdate = true; e.pts.material.opacity = clamp(1.6 - e.t, 0, 1);
+    if (e.t > 1.6) { scene.remove(e.pts); e.pts.geometry.dispose(); ESTELAS.splice(i, 1); } }
+}
+
+/* selección con lazo y constelaciones */
+const SEL = new Set();
+function marcarSel() { for (const [id, s] of rotulos) s.classList.toggle('sel', SEL.has(id)); }
+function seleccionarRect(x0, y0, x1, y1) {
+  SEL.clear(); let nm = 0;
+  for (const k of K.values()) { const s = aPantalla(k.pos); if (s && s.x >= x0 && s.x <= x1 && s.y >= y0 && s.y <= y1) SEL.add(k.id); }
+  for (const m of VIS) { const s = aPantalla(posRecuerdo(m, _v)); if (s && s.x >= x0 && s.x <= x1 && s.y >= y0 && s.y <= y1) nm++; }
+  panelSeleccion(nm);
+}
+function panelSeleccion(nm) {
+  marcarSel(); if (!SEL.size && !nm) { cerrarPanel(); return; }
+  const ks = [...SEL].map((id) => K.get(id)).filter(Boolean);
+  abrirPanel(`<h3>⬚ ${ks.length} kairós</h3><div class="meta">${nm ? nm + ' recuerdos en el lazo' : ''}</div>
+    <div>${ks.map((k) => `<div><span class="dot" style="color:${TIPOS[k.tipo].hex};background:${TIPOS[k.tipo].hex}"></span>${esc(k.nombre)}</div>`).join('')}</div>
+    <div class="fila">${ks.length > 1 ? '<button data-p="unir" title="unir en constelación">⟡</button>' : ''}<button data-p="nota" title="escribir sobre esto">☷</button><button data-p="recorrer" title="recorrer">↻</button>${ks.length ? '<button data-p="compartir" title="compartir o invitar">⇪</button>' : ''}</div>`);
+  panel.querySelector('.fila').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const p = b.dataset.p;
+    if (p === 'unir') pedirTexto('⟡', 'nueva constelación', 'Constelación ' + (CONST.length + 1), async (n) => { const c = { id: uid('c'), nombre: n || 'Constelación', ids: ks.map((k) => k.id), createdAt: Date.now() }; CONST.push(c); await poner(await bd2(), 'constelaciones', c); rehacerLineas(); campanita(); toast('⟡ ' + c.nombre); });
+    else if (p === 'nota') pedirTexto('☷', ks.map((k) => k.nombre).join(' · ').slice(0, 60), '', async (txt) => { if (!txt) return; const n = { id: uid('n'), ids: ks.map((k) => k.id), texto: txt, createdAt: Date.now() }; NOTAS.push(n); await poner(await bd2(), 'notas', n); toast('☷ escrito'); }, true);
+    else if (p === 'recorrer') deriva(ks);
+    else if (p === 'compartir') compartir(ks); };
+}
+
+/* ───────────────────────── 12. MAPA 2D ───────────────────────── */
+const mapa = $('#mapa'), mc = $('#mapa-c'), mg = mc.getContext('2d'); let MAPA = null;
+function abrirMapa() { if (mapa.classList.contains('ver')) return cerrarMapa(); mapa.classList.add('ver'); $('#dock [data-a=mapa]').classList.add('on'); dibujarMapa(); }
+function cerrarMapa() { mapa.classList.remove('ver'); $('#dock [data-a=mapa]').classList.remove('on'); }
+mapa.querySelector('.x').onclick = cerrarMapa;
+function dibujarMapa() {
+  if (!mapa.classList.contains('ver')) return;
+  const dpr = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight; if (mc.width !== w * dpr) { mc.width = w * dpr; mc.height = h * dpr; }
+  mg.setTransform(dpr, 0, 0, dpr, 0, 0); mg.clearRect(0, 0, w, h);
+  let R = RIN + ESPESOR * 2; for (const k of K.values()) R = Math.max(R, Math.hypot(k.pos.x, k.pos.z) + 30);
+  const s = Math.min(w, h) * 0.46 / R, cx = w / 2, cy = h / 2, P = (x, z) => [cx + x * s, cy + z * s];
+  MAPA = { s, cx, cy };
+  const g = mg.createRadialGradient(cx, cy, RIN * s * 0.9, cx, cy, (RIN + ESPESOR * 1.5) * s); g.addColorStop(0, 'rgba(127,216,255,.25)'); g.addColorStop(1, 'rgba(90,60,200,0)');
+  mg.fillStyle = g; mg.beginPath(); mg.arc(cx, cy, (RIN + ESPESOR * 1.5) * s, 0, TAU); mg.fill();
+  mg.strokeStyle = 'rgba(127,216,255,.35)'; mg.lineWidth = 1; for (const rr of [RIN, RIN + ESPESOR * 0.5, RIN + ESPESOR * 1.2]) { mg.beginPath(); mg.arc(cx, cy, rr * s, 0, TAU); mg.stroke(); }
+  mg.fillStyle = 'rgba(70,110,70,.35)'; mg.beginPath(); mg.arc(cx, cy, 60 * s, 0, TAU); mg.fill();
+  mg.fillStyle = 'rgba(80,160,220,.55)'; for (const L of LAGUNAS) { mg.beginPath(); mg.arc(...P(L.x, L.z), L.r * s, 0, TAU); mg.fill(); }
+  mg.fillStyle = '#c8a46a'; mg.fillRect(...P(CASA.x - CASA.w / 2, CASA.z - CASA.d / 2), CASA.w * s, CASA.d * s);
+  for (const t of totemObj) { const [x, y] = P(t.g.position.x, t.g.position.z); mg.strokeStyle = '#7fd8ff'; mg.fillStyle = t.T.vivo ? '#7fd8ff' : 'transparent'; mg.beginPath(); mg.arc(x, y, 4, 0, TAU); mg.fill(); mg.stroke(); }
+  const n = VIS.length; VIS.forEach((m, i) => { posRecuerdo(m, _v); const [x, y] = P(_v.x, _v.z); mg.fillStyle = rgba(colorRecuerdo(m), 0.25 + 0.7 * (n > 1 ? i / (n - 1) : 1)); mg.fillRect(x - 1.2, y - 1.2, 2.4, 2.4); });
+  mg.lineWidth = 1; for (const C of CONST) for (const [a, b] of cadena(C.ids)) { mg.strokeStyle = rgba(TIPOS[a.tipo].hex, 0.6); mg.beginPath(); mg.moveTo(...P(a.pos.x, a.pos.z)); mg.lineTo(...P(b.pos.x, b.pos.z)); mg.stroke(); }
+  mg.font = '12px Georgia'; mg.textAlign = 'center';
+  for (const k of K.values()) { const [x, y] = P(k.pos.x, k.pos.z), hex = TIPOS[k.tipo].hex; mg.fillStyle = hex; mg.shadowColor = hex; mg.shadowBlur = 12; mg.beginPath(); mg.arc(x, y, k.id === 'esencia' ? 7 : 4.5, 0, TAU); mg.fill(); mg.shadowBlur = 0;
+    if (SEL.has(k.id)) { mg.strokeStyle = '#fff'; mg.beginPath(); mg.arc(x, y, 9, 0, TAU); mg.stroke(); } mg.fillStyle = 'rgba(230,244,255,.85)'; mg.fillText(k.nombre, x, y - 10); }
+  // Isa y la mirada
+  mg.strokeStyle = 'rgba(255,255,255,.7)'; mg.beginPath(); ISA.pos.forEach((p, i) => { const [x, y] = P(p.x, p.z); i ? mg.lineTo(x, y) : mg.moveTo(x, y); }); mg.stroke();
+  const cp = camera.getWorldPosition(_b), [x, y] = P(cp.x, cp.z), f = camera.getWorldDirection(_a); const ang = Math.atan2(f.z, f.x);
+  mg.fillStyle = 'rgba(255,255,255,.18)'; mg.beginPath(); mg.moveTo(x, y); mg.arc(x, y, 40, ang - 0.5, ang + 0.5); mg.fill(); mg.fillStyle = '#fff'; mg.beginPath(); mg.arc(x, y, 3, 0, TAU); mg.fill();
+  if (MAPA.rect) { const r = MAPA.rect; mg.strokeStyle = '#7fd8ff'; mg.setLineDash([4, 4]); mg.strokeRect(r[0], r[1], r[2] - r[0], r[3] - r[1]); mg.setLineDash([]); }
+}
+{ let a = null;
+  mc.addEventListener('pointerdown', (e) => { a = { x0: e.clientX, y0: e.clientY, mov: 0 }; mc.setPointerCapture(e.pointerId); });
+  mc.addEventListener('pointermove', (e) => { if (!a) return; a.mov = Math.hypot(e.clientX - a.x0, e.clientY - a.y0); if (a.mov > 8) MAPA.rect = [Math.min(a.x0, e.clientX), Math.min(a.y0, e.clientY), Math.max(a.x0, e.clientX), Math.max(a.y0, e.clientY)]; });
+  mc.addEventListener('pointerup', (e) => { if (!a) return; const { s, cx, cy } = MAPA, W2 = (px, py) => [(px - cx) / s, (py - cy) / s];
+    if (a.mov > 8 && MAPA.rect) { const [x0, y0, x1, y1] = MAPA.rect, [wx0, wz0] = W2(x0, y0), [wx1, wz1] = W2(x1, y1); SEL.clear();
+      for (const k of K.values()) if (k.pos.x >= wx0 && k.pos.x <= wx1 && k.pos.z >= wz0 && k.pos.z <= wz1) SEL.add(k.id);
+      MAPA.rect = null; panelSeleccion(0); }
+    else { const [wx, wz] = W2(e.clientX, e.clientY); let best = null, bd = (MOVIL ? 30 : 18) / s; for (const k of K.values()) { const d = Math.hypot(k.pos.x - wx, k.pos.z - wz); if (d < bd) { bd = d; best = k; } }
+      if (best) { cerrarMapa(); irA({ tipo: 'kairos', ref: best }); panelKairos(best); }
+      else if (Math.hypot(wx, wz) < 60) { cerrarMapa(); volar(new THREE.Vector3(wx + 10, suelo(wx, wz) + 10, wz + 16), new THREE.Vector3(wx, suelo(wx, wz) + 1, wz), 3000, 'orbita', () => zona('valle')); } }
+    a = null; });
+}
+
+/* ───────────────────────── 13. LA CASA: seguir a Isa, descalzarse, invocar, recibir ───────────────────────── */
+let PUERTA = 0, PUERTA_OBJ = 0;
+function escenaBotones() {
+  const z = CAM.zona; $('#b-isa').classList.toggle('ver', z === 'valle' && ISA.modo === 'vuelo');
+  $('#b-zapatos').classList.toggle('ver', z === 'umbral'); $('#b-salir').classList.toggle('ver', z === 'casa' || z === 'umbral'); $('#b-recibir').classList.toggle('ver', z === 'casa' || z === 'valle');
+}
+function seguirIsa() {
+  parar(); cerrarPanel(); ISA.modo = 'guia'; CAM.zona = 'siguiendo'; escenaBotones();
+  volar(new THREE.Vector3(CASA.x + 3, 4.2, CASA.z + CASA.d / 2 + 15), new THREE.Vector3(CASA.x, 2.2, CASA.z + CASA.d / 2), 6500, 'orbita', () => { PUERTA_OBJ = 1; CAM.zona = 'umbral'; escenaBotones(); toast('◡◡'); });
+}
+$('#b-isa').onclick = seguirIsa;
+$('#b-zapatos').onclick = () => {
+  CASA.zapatos.visible = true; ISA.modo = 'enrosca'; CAM.zona = 'entrando'; escenaBotones();
+  const dentro = new THREE.Vector3(CASA.x, CASA.piso + 1.55, CASA.z - 0.6);
+  volar(dentro, new THREE.Vector3(CASA.x, CASA.piso + 2.4, CASA.z + 30), 5200, 'fp', () => { CAM.zona = 'casa'; escenaBotones(); toast('◌ el orbe del altar está detrás de ti'); });
+};
+$('#b-salir').onclick = () => { CASA.zapatos.visible = false; PUERTA_OBJ = 0; ISA.modo = 'vuelo'; camera.fov = 62; camera.updateProjectionMatrix(); VISTAS.valle(); };
+$('#b-recibir').onclick = recibir;
+function invocar() {
+  cajaV.innerHTML = `<div class="sim">✦</div><div class="tit">al yo del futuro que me escucha</div>
+    <div class="acc"><button data-r="voz" title="dejar la voz">◉</button><button data-r="txt" title="escribir">✎</button><button data-r="isa" title="para Isa">♫</button><button data-r="rec" title="recibir">⤒</button></div>`;
+  velo.classList.add('ver');
+  cajaV.querySelector('.acc').onclick = async (e) => { const b = e.target.closest('button'); if (!b) return; cerrarVelo(); const ese = K.get('esencia');
+    if (b.dataset.r === 'voz') { const r = await grabar(ese); if (r) r.invocacion = true; }
+    else if (b.dataset.r === 'txt') pedirTexto('✎', 'al yo del futuro', '', async (t) => { if (t) { await guardarRecuerdo({ type: 'text', text: t, tags: ['invocacion'] }, ese); orbe.brillo = 2.5; estela(CASA.orbe, new THREE.Vector3(0, HUR.H, 0), '#7fd8ff'); } }, true);
+    else if (b.dataset.r === 'isa') { const sm = M.find((m) => m.id === 'semilla-paraisa'); if (sm) verRecuerdo(sm); }
+    else recibir(); };
+}
+/* recibir: levantar los brazos y que baje toda la energía del pasado; los tótems se conectan */
+let LLUVIA = null;
+function recibir() {
+  const n = LOW ? 700 : 1800, g = new THREE.BufferGeometry(), sd = new Float32Array(n * 4), r = rng(Math.random());
+  for (let i = 0; i < n; i++) sd.set([r(), r(), r(), r()], i * 4);
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('aS', new THREE.BufferAttribute(sd, 4));
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uT: { value: 0 }, uA: { value: new THREE.Vector3(0, HUR.H + 30, 0) }, uB: { value: camera.getWorldPosition(new THREE.Vector3()) }, uPix: { value: PIX } },
+    vertexShader: `attribute vec4 aS;uniform float uT,uPix;uniform vec3 uA,uB;varying float vA;varying vec3 vC;
+      void main(){float p=clamp(uT*.22-aS.x*.9,0.,1.);float e=p*p*(3.-2.*p);
+      vec3 a=uA+vec3(cos(aS.y*6.28)*aS.z*60.,0.,sin(aS.y*6.28)*aS.z*60.);vec3 b=uB+vec3(0.,-.4,0.)+vec3(cos(aS.w*6.28),0.,sin(aS.w*6.28))*.6;
+      vec3 q=mix(a,b,e);float ang=e*6.+aS.y*6.28;q.xz+=vec2(cos(ang),sin(ang))*(1.-e)*18.*aS.w;
+      vec4 mv=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*mv;gl_PointSize=(2.+3.*aS.z)*uPix*(140./max(1.,-mv.z));
+      vA=step(.001,p)*(1.-step(.999,p))*.9;vC=mix(vec3(.5,.85,1.),vec3(1.,.9,.6),step(.85,aS.w));}`,
+    fragmentShader: 'varying float vA;varying vec3 vC;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(vC,vA*smoothstep(.5,0.,d));}' });
+  const pts = new THREE.Points(g, m); pts.frustumCulled = false; scene.add(pts);
+  if (LLUVIA) scene.remove(LLUVIA.pts); LLUVIA = { pts, m, t: 0 };
+  // los tótems encendidos tienden un hilo hacia quien recibe
+  const cp = camera.getWorldPosition(new THREE.Vector3()); totemObj.filter((t) => t.T.vivo).forEach((t) => estela(_a.copy(t.g.position).setY(t.g.position.y + 3), cp.clone().setY(cp.y - 0.5), '#7fd8ff'));
+  if (CAM.modo === 'fp') CAM.ph = 0.55;
+  const voces = M.filter((m) => m.src === 't' && m.audio && tipoDeRecuerdo(m) === 'celeste'); if (voces.length) { const v = voces[(Math.random() * voces.length) | 0]; blobDe(v).then((b) => { if (b) { const au = new Audio(URL.createObjectURL(b)); au.volume = 0.9; au.play().catch(() => { }); } }); }
+  for (let i = 0; i < 6; i++) setTimeout(() => nota(293.66 * PENTA[[0, 2, 4, 5, 6, 7][i]], 0.05, 6), i * 420);
+  toast('⤒', 2000);
+}
+
+/* ───────────────────────── 13b. VIDEO SIN CORTES, NUBE, COMPARTIR, VOCES, VISIÓN ───────────────────────── */
+/* grabar video: el universo se detiene por completo para que la cámara tenga toda la atención */
+let GRAB = null, POS_GRAB = null;
+function pausarUniverso(si) {
+  if (si) { renderer.setAnimationLoop(null); if (SON.ctx && SON.ctx.state === 'running') SON.ctx.suspend(); }
+  else { ultimo = performance.now(); renderer.setAnimationLoop(ciclo); if (SON.ctx && SON.on) SON.ctx.resume(); }
+}
+async function camara(soloFoto) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('◌ este navegador no abre la cámara'); return; }
+  const dest = destinoArchivo || destino();
+  const cp = camera.getWorldPosition(new THREE.Vector3());
+  const ov = document.createElement('div'); ov.id = 'cam';
+  ov.innerHTML = `<video autoplay muted playsinline></video><div class="cam-acc"><button data-c="x" aria-label="cerrar">✕</button><button data-c="rec" class="grande" aria-label="${soloFoto ? 'foto' : 'grabar'}">${soloFoto ? '◉' : '●'}</button><button data-c="giro" aria-label="cambiar cámara">⟲</button></div><div class="cam-t"></div>`;
+  document.body.appendChild(ov);
+  const vid = ov.querySelector('video'), tt = ov.querySelector('.cam-t'); let cara = 'user', stream = null, mr = null, partes = [], t0 = 0, tick = 0;
+  const abrir = async () => { if (stream) stream.getTracks().forEach((t) => t.stop());
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: cara, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, audio: !soloFoto }); vid.srcObject = stream; };
+  const cerrar = () => { clearInterval(tick); if (mr && mr.state !== 'inactive') mr.stop(); if (stream) stream.getTracks().forEach((t) => t.stop()); ov.remove(); GRAB = null; pausarUniverso(false); };
+  try { pausarUniverso(true); GRAB = true; await abrir(); } catch (e) { toast('◌ sin cámara: ' + (e.name || '')); cerrar(); return; }
+  ov.addEventListener('click', async (e) => { const b = e.target.closest('button'); if (!b) return; const c = b.dataset.c;
+    if (c === 'x') return cerrar();
+    if (c === 'giro') { cara = cara === 'user' ? 'environment' : 'user'; try { await abrir(); } catch (er) { } return; }
+    if (soloFoto) { const cv = document.createElement('canvas'); cv.width = vid.videoWidth; cv.height = vid.videoHeight; cv.getContext('2d').drawImage(vid, 0, 0);
+      cv.toBlob(async (bl) => { POS_GRAB = cp.toArray(); cerrar(); if (bl) await guardarRecuerdo({ type: 'photo', blob: bl, kind: 'photo' }, dest); }, 'image/jpeg', 0.92); return; }
+    if (!mr) { const tipos = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
+      const mime = tipos.find((t) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
+      mr = new MediaRecorder(stream, Object.assign({ videoBitsPerSecond: 5000000 }, mime ? { mimeType: mime } : {}));
+      mr.ondataavailable = (ev) => { if (ev.data && ev.data.size) partes.push(ev.data); };
+      mr.onstop = async () => { const bl = new Blob(partes, { type: mime || 'video/webm' }), dur = Math.round((performance.now() - t0) / 1000); POS_GRAB = cp.toArray(); cerrar(); if (bl.size) await guardarRecuerdo({ type: 'video', blob: bl, kind: 'video', dur }, dest); };
+      mr.start(1000); t0 = performance.now(); b.classList.add('vivo'); b.textContent = '■';
+      tick = setInterval(() => { tt.textContent = fmtDur((performance.now() - t0) / 1000); }, 500);
+    } else if (mr.state === 'recording') mr.stop(); });
+}
+
+/* nube: la posición de cada Kairós viaja a Firebase (misma sesión que kpweb); los archivos se quedan en el dispositivo */
+let nubeP2 = null;
+function nubeCtx() {
+  if (!nubeP2) nubeP2 = (async () => { try {
+    if (!window.KPNube) await new Promise((ok) => { const s = document.createElement('script'); s.src = 'kp-nube.js'; s.onload = ok; s.onerror = ok; document.head.appendChild(s); });
+    return window.KPNube && KPNube.contexto ? await KPNube.contexto() : null; } catch (e) { return null; } })();
+  return nubeP2;
+}
+async function nubeKairos(k) { const c = await nubeCtx(); if (!c) return;
+  try { await c.db.collection('kairos').doc(k.id).set({ id: k.id, nombre: k.nombre, tipo: k.tipo, pos: k.pos.toArray(), createdAt: k.createdAt || Date.now(), pv: k.pv || 0, aspecto: c.aspecto, _mod: Date.now() }, { merge: true }); }
+  catch (e) { console.warn('[Kairós 2] nube kairos', e.message); } }
+async function nubeRecuerdo(msg, k) { const c = await nubeCtx(); if (!c) return;
+  try { await c.db.collection('kairos_recuerdos').doc(msg.id).set({ id: msg.id, kairosId: k.id, type: msg.type, text: String(msg.text || '').slice(0, 4000), createdAt: msg.createdAt,
+    dur: msg.dur != null ? msg.dur : null, pos: msg.pos || null, aspecto: c.aspecto, dispositivo: navigator.userAgent.slice(0, 60), _mod: Date.now() }); }
+  catch (e) { console.warn('[Kairós 2] nube recuerdo', e.message); } }
+async function traerNube() {
+  const c = await nubeCtx(); if (!c) return 0; let n = 0;
+  try {
+    const d = await bd2();
+    for (const doc of (await c.db.collection('kairos').get()).docs) { const k = doc.data(); if (!k || K.has(k.id) || !TIPOS[k.tipo]) continue;
+      const kk = { id: k.id, nombre: k.nombre, tipo: k.tipo, pos: new THREE.Vector3().fromArray(k.pos), createdAt: k.createdAt, pv: k.pv, src: 'k2', n: 0 }; K.set(kk.id, kk); await poner(d, 'kairos', Object.assign({}, kk, { pos: k.pos })); n++; }
+    const ids = new Set(M.map((m) => m.id));
+    for (const doc of (await c.db.collection('kairos_recuerdos').get()).docs) { const r = doc.data(); if (!r || ids.has(r.id)) continue;
+      M.push(prepararRecuerdo({ id: r.id, src: 'nube', kid: r.kairosId || 'esencia', tipo: r.type, texto: r.text || (r.type === 'text' ? '' : '· vive en otro dispositivo ·'), fecha: r.createdAt, dur: r.dur, audio: false, media: false })); n++; }
+  } catch (e) { console.warn('[Kairós 2] traer nube', e.message); }
+  if (n) { M.sort((a, b) => a.fecha - b.fecha); reordenar(); rehacerSatelites(); }
+  return n;
+}
+
+/* compartir un Kairós o un grupo: el enlace lleva nombres y textos (los archivos viajarán cuando suban a la nube) */
+function enlaceDe(ks) {
+  const data = { v: 1, de: 'Kairós 2.0', k: ks.slice(0, 12).map((k) => ({ n: k.nombre, t: k.tipo, x: M.filter((m) => m.kid === k.id && m.texto).slice(-8).map((m) => [m.texto.slice(0, 280), m.fecha, m.tipo]) })) };
+  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(data)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '') + 'kairos2.html#ver=' + b64;
+}
+function compartir(ks) {
+  const url = enlaceDe(ks), nombre = ks.map((k) => k.nombre).join(' · '), msj = '✦ Te invito a mi Kairós: ' + nombre, e = encodeURIComponent;
+  const conMedia = ks.some((k) => M.some((m) => m.kid === k.id && (m.audio || m.media)));
+  abrirPanel(`<h3>⇪ ${esc(nombre)}</h3><div class="meta">${ks.length} kairós${conMedia ? ' · las voces, fotos y videos viajarán cuando suban a la nube' : ''}</div>
+    <div class="fila compartir">
+      <a class="red" href="https://wa.me/?text=${e(msj + ' ' + url)}" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="red" href="https://t.me/share/url?url=${e(url)}&text=${e(msj)}" target="_blank" rel="noopener">Telegram</a>
+      <a class="red" href="https://www.facebook.com/sharer/sharer.php?u=${e(url)}" target="_blank" rel="noopener">Facebook</a>
+      <a class="red" href="mailto:?subject=${e(msj)}&body=${e(msj + '\n\n' + url)}">Correo</a>
+      <button class="red" data-c="ig">Instagram</button><button class="red" data-c="copiar">⧉</button>${navigator.share ? '<button class="red" data-c="nativo">⇪</button>' : ''}
+    </div>`);
+  panel.querySelector('.compartir').onclick = async (ev) => { const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.c === 'nativo') { try { await navigator.share({ title: msj, text: msj, url }); } catch (er) { } return; }
+    try { await navigator.clipboard.writeText(url); toast(b.dataset.c === 'ig' ? '⧉ enlace copiado · pégalo en tu historia o mensaje de Instagram' : '⧉ enlace copiado'); } catch (er) { toast('◌ no se pudo copiar'); }
+    if (b.dataset.c === 'ig') window.open('https://www.instagram.com/direct/inbox/', '_blank', 'noopener'); };
+}
+let INVITACION = null;
+function leerInvitacion() {
+  const h = location.hash; if (!h.startsWith('#ver=')) return;
+  try { const s = h.slice(5).replace(/-/g, '+').replace(/_/g, '/'); const d = JSON.parse(decodeURIComponent(escape(atob(s + '==='.slice((s.length + 3) % 4)))));
+    INVITACION = [];
+    d.k.forEach((k, i) => { const tipo = TIPOS[k.t] ? k.t : 'celeste', a = i / Math.max(1, d.k.length) * TAU + 0.4, rad = RIN + ESPESOR * 2;
+      const kk = { id: 'inv:' + i, nombre: k.n, tipo: tipo === 'celeste' ? 'calipso' : tipo, src: 'invitado', pos: new THREE.Vector3(Math.cos(a) * rad, 90 + i * 14, Math.sin(a) * rad), n: 0 };
+      K.set(kk.id, kk); INVITACION.push(kk);
+      (k.x || []).forEach(([t, f, ty], j) => M.push({ id: 'inv:' + i + ':' + j, src: 'invitado', kid: kk.id, tipo: ty || 'text', texto: t, fecha: f || Date.now(), audio: false, media: false })); });
+  } catch (e) { console.warn('[Kairós 2] invitación ilegible', e); }
+}
+
+/* las voces: una lista bella, con el color de su duración */
+const AUDIO1 = new Audio(); let vozSonando = null;
+AUDIO1.ontimeupdate = () => { const b = vozSonando && panel.querySelector(`[data-v="${CSS.escape(vozSonando)}"] .barra i`); if (b && AUDIO1.duration && isFinite(AUDIO1.duration)) b.style.width = (AUDIO1.currentTime / AUDIO1.duration * 100) + '%'; };
+AUDIO1.onended = () => { const r = vozSonando && panel.querySelector(`[data-v="${CSS.escape(vozSonando)}"]`); if (r) r.classList.remove('suena'); vozSonando = null; };
+function panelVoces() {
+  const voces = M.filter((m) => m.tipo === 'voice').slice().reverse();
+  const cuenta = {}; voces.forEach((m) => { if (m.dur != null) { const b = bandaDe(m.dur).id; cuenta[b] = (cuenta[b] || 0) + 1; } });
+  abrirPanel(`<h3>≋ las voces</h3><div class="meta">${voces.length} · lo ideal: menos de un minuto</div>
+    <div class="bandas">${BANDAS.map((b) => `<button data-b="${b.id}" class="${BANDAS_ON.has(b.id) ? 'on' : ''}" style="--c:${b.hex}"><i></i>${b.n}<small>${cuenta[b.id] || 0}</small></button>`).join('')}</div>
+    <div class="voces">${voces.map((m) => { const hex = colorRecuerdo(m), k = K.get(m.kid); return `<div class="voz" data-v="${esc(m.id)}" style="--c:${hex}">
+      <button class="play" aria-label="escuchar">▶</button><div class="vz"><b>${esc(m.texto || (k && k.id !== 'esencia' ? k.nombre : 'voz'))}</b><span>${fechaCorta(m.fecha)} · ${fmtDur(m.dur)}${k && k.id !== 'esencia' ? ' · ' + esc(k.nombre) : ''}</span><div class="barra"><i></i></div></div></div>`; }).join('') || '<div class="meta">aún no hay voces</div>'}</div>`);
+  panel.querySelector('.bandas').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; BANDAS_ON.has(b.dataset.b) ? BANDAS_ON.delete(b.dataset.b) : BANDAS_ON.add(b.dataset.b); guardarBandas(); reordenar(); panelVoces(); };
+  panel.querySelector('.voces').onclick = async (e) => { const r = e.target.closest('.voz'); if (!r) return; const m = M.find((x) => x.id === r.dataset.v); if (!m) return;
+    if (!e.target.closest('.play')) { irA({ tipo: 'recuerdo', ref: m }); return; }
+    if (vozSonando === m.id && !AUDIO1.paused) { AUDIO1.pause(); r.classList.remove('suena'); return; }
+    panel.querySelectorAll('.voz.suena').forEach((x) => x.classList.remove('suena'));
+    const b = await blobDe(m); if (!b) { toast('◌ esa voz vive en otro dispositivo'); return; }
+    if (AUDIO1.src.startsWith('blob:')) URL.revokeObjectURL(AUDIO1.src);
+    AUDIO1.src = URL.createObjectURL(b); vozSonando = m.id; r.classList.add('suena'); AUDIO1.play().catch(() => { });
+    AUDIO1.onloadedmetadata = () => { if (m.dur == null && isFinite(AUDIO1.duration)) { m.dur = DUR[m.id] = Math.round(AUDIO1.duration); try { localStorage.setItem('kairos2-dur', JSON.stringify(DUR)); } catch (er) { } reordenar(); } }; };
+}
+
+/* la visión de esta versión, copiada tal como fue dicha, y el respaldo */
+function panelVision() {
+  abrirPanel(`<h3>☷ Kairós 2.0</h3><div class="meta">la visión, tal como fue dicha · 12 dic 2026 · <a href="blog/posts/kairos-2-0/" style="color:inherit">bitácora</a></div>
+    <div class="texto vision">${esc($('#vision').textContent.trim())}</div>
+    <div class="fila"><button data-p="bajar" title="descargar respaldo de mis kairós">⇩</button><button data-p="subir" title="restaurar respaldo">⇧</button><button data-p="precio" title="precio de siembra">✦ Pv</button></div>`);
+  panel.querySelector('.fila').onclick = async (e) => { const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.p === 'precio') { if (window.KairosSiembra) { await KairosSiembra.configurar(); mostrarPv(); } return; }
+    if (b.dataset.p === 'bajar') { const d = await bd2(); const r = { formato: 'kairos2-respaldo', version: 1, fecha: new Date().toISOString(), kairos: await todos(d, 'kairos'), constelaciones: await todos(d, 'constelaciones'), notas: await todos(d, 'notas'), totems: TOTEMS, tipos: Object.fromEntries(Object.entries(TIPOS).map(([k, v]) => [k, v.nombre])), bandas: [...BANDAS_ON] };
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(r, null, 1)], { type: 'application/json' })); a.download = 'kairos2-respaldo-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); toast('⇩ respaldo descargado'); return; }
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/json,.json';
+    inp.onchange = async () => { try { const r = JSON.parse(await inp.files[0].text()); if (r.formato !== 'kairos2-respaldo') throw new Error('formato');
+      const d = await bd2(); for (const k of r.kairos || []) await poner(d, 'kairos', k); for (const c of r.constelaciones || []) await poner(d, 'constelaciones', c); for (const n of r.notas || []) await poner(d, 'notas', n);
+      if (r.totems) { TOTEMS = r.totems; guardarTotems(); } toast('⇧ restaurado · recargando'); setTimeout(() => location.reload(), 900); } catch (er) { toast('◌ ese archivo no es un respaldo de Kairós 2.0'); } };
+    inp.click(); };
+}
+
+/* mandos de Oculus / Quest: palanca izquierda camina, derecha gira, gatillo cambia de lugar, grip recibe, B/Y abre la casa */
+const XRG = {};
+function mandosXR(dt) {
+  const s = renderer.xr.getSession && renderer.xr.getSession(); if (!s) return;
+  for (const src of s.inputSources) { const g = src.gamepad; if (!g) continue; const ax = g.axes, x = ax[2] || ax[0] || 0, y = ax[3] || ax[1] || 0, lado = src.handedness || 'none', bt = g.buttons || [];
+    if (lado === 'left') { if (Math.abs(x) > 0.15 || Math.abs(y) > 0.15) { const f = new THREE.Vector3(); renderer.xr.getCamera(camera).getWorldDirection(f); f.y = 0; f.normalize(); dolly.position.addScaledVector(f, -y * dt * 4).addScaledVector(new THREE.Vector3(-f.z, 0, f.x), x * dt * 4); } }
+    else { if (Math.abs(x) > 0.7) { if (!XRG.giro) { dolly.rotation.y -= Math.sign(x) * Math.PI / 6; XRG.giro = true; } } else XRG.giro = false; if (Math.abs(y) > 0.7) dolly.position.y = Math.max(0, dolly.position.y - Math.sign(y) * dt * 3); }
+    const pres = (i) => !!(bt[i] && bt[i].pressed), una = (i, fn) => { const k = lado + i, p = pres(i); if (p && !XRG[k]) fn(); XRG[k] = p; };
+    una(1, recibir);
+    una(4, () => { vrI = (vrI + 1) % PUNTOS_VR.length; dolly.position.copy(PUNTOS_VR[vrI]()); });
+    una(5, () => { PUERTA_OBJ = PUERTA_OBJ ? 0 : 1; ISA.modo = PUERTA_OBJ ? 'enrosca' : 'vuelo'; CASA.zapatos.visible = !!PUERTA_OBJ; }); }
+}
+
+/* ───────────────────────── 14. DOCK ───────────────────────── */
+$('#dock').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a;
+  if (a === 'valle') { parar(); VISTAS.valle(); } else if (a === 'cosmos') { parar(); VISTAS.cosmos(); }
+  else if (a === 'sembrar') sembrar(); else if (a === 'escribir') componer(); else if (a === 'voz') grabar(); else if (a === 'media') subir();
+  else if (a === 'mapa') abrirMapa(); else if (a === 'lazo') { lazo = !lazo; b.classList.toggle('on', lazo); toast(lazo ? '⬚ arrastra para seleccionar' : '⬚'); }
+  else if (a === 'deriva') { DERIVA ? parar() : deriva(); }
+  else if (a === 'voces') panelVoces(); else if (a === 'vision') panelVision();
+  else if (a === 'sonido') { iniciarSonido(); SON.on = !SON.on; if (SON.master) SON.master.gain.setTargetAtTime(SON.on ? 0.85 : 0, SON.ctx.currentTime, 0.3); b.classList.toggle('on', SON.on); }
+});
+function cerrarTodo() { if (velo.classList.contains('ver')) return cerrarVelo(); if (mapa.classList.contains('ver')) return cerrarMapa(); if (panel.classList.contains('ver')) return cerrarPanel(); if (lazo) { lazo = false; $('#dock [data-a=lazo]').classList.remove('on'); } parar(); }
+async function mostrarPv() {
+  if (!window.KairosSiembra) return; const s = await KairosSiembra.sesion(), p = await KairosSiembra.precio(), el = $('#pv');
+  el.style.display = 'block'; el.textContent = (s ? `◈ ${s.aspecto} · ${s.saldo ?? '·'} Pv` : '◌ sin sesión') + `  ✦ ${p ?? '·'}`;
+  el.onclick = async () => { await KairosSiembra.configurar(); mostrarPv(); };
+}
+
+/* ───────────────────────── 15. REALIDAD VIRTUAL ───────────────────────── */
+const PUNTOS_VR = [
+  () => new THREE.Vector3(CASA.x, CASA.piso, CASA.z + CASA.d / 2 + 0.6),      // engawa, mirando las cascadas
+  () => new THREE.Vector3(-14, suelo(-14, 30) + 0.2, 30),                        // orilla de la laguna
+  () => new THREE.Vector3(0, 3, 0),                                              // el centro del ojo
+  () => new THREE.Vector3(0, HUR.H * 0.5, RIN + ESPESOR * 2.2)                   // afuera, frente al huracán
+];
+let vrI = 0;
+if (navigator.xr) navigator.xr.isSessionSupported('immersive-vr').then((ok) => {
+  if (!ok) return;
+  const b = $('#vr'); b.style.display = '';
+  b.onclick = async () => {     // Oculus / Quest: entrar a la casa de Isa con el visor
+    const actual = renderer.xr.getSession(); if (actual) { actual.end(); return; }
+    try { const ses = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] });
+      renderer.xr.setReferenceSpaceType('local-floor'); await renderer.xr.setSession(ses); } catch (e) { toast('◌ no se pudo entrar a VR: ' + (e.message || e.name)); } };
+  renderer.xr.addEventListener('sessionstart', () => { dolly.position.copy(PUNTOS_VR[0]()); dolly.rotation.set(0, 0, 0); camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0); document.body.classList.add('xr'); });
+  renderer.xr.addEventListener('sessionend', () => { dolly.position.set(0, 0, 0); document.body.classList.remove('xr'); VISTAS.valle(); });
+  for (let i = 0; i < 2; i++) { const c = renderer.xr.getController(i); c.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, -4)]), new THREE.LineBasicMaterial({ color: 0x7fd8ff, transparent: true, opacity: 0.6 }))); c.addEventListener('select', () => { vrI = (vrI + 1) % PUNTOS_VR.length; dolly.position.copy(PUNTOS_VR[vrI]()); }); dolly.add(c); }
+}).catch(() => { });
+
+/* ───────────────────────── 16. CICLO ───────────────────────── */
+let ultimo = performance.now();
+function ciclo() {
+  const ahora = performance.now(), dt = Math.min(0.05, (ahora - ultimo) / 1000); ultimo = ahora; reloj.t += dt; const t = reloj.t;
+  HUR.H = lerp(HUR.H, HUR.Hobj, Math.min(1, dt * 0.4)); HUR.flash *= Math.pow(0.2, dt);
+  vortice.mat.uniforms.uT.value = t; vortice.mat.uniforms.uH.value = HUR.H; vortice.mat.uniforms.uFlash.value = HUR.flash;
+  for (const p of [paredIn, paredOut]) { p.material.uniforms.uT.value = t; p.scale.y = HUR.H; }
+  auras.uniforms.uT.value = t; auras.uniforms.uH.value = HUR.H; rocio.uniforms.uT.value = t; matCascada.uniforms.uT.value = t; matAgua.uniforms.uT.value = t; cielo.material.uniforms.uT.value = t; memPts.material.uniforms.uT.value = t;
+  if (reloj.u) reloj.u.value = t;
+  matAgua.uniforms.uCam.value.copy(camera.getWorldPosition(_b));
+  for (const C of CASCADAS) for (const o of C.ondas) { const f = (t * 0.45 + o.userData.f) % 1; o.scale.setScalar(1 + f * 6); o.material.opacity = 0.45 * (1 - f); }
+  for (const s of BRUMA) { s.userData.a += s.userData.v * dt * 6; s.position.x = Math.cos(s.userData.a) * s.userData.rad; s.position.z = Math.sin(s.userData.a) * s.userData.rad; }
+  for (const o of totemObj) { o.anillos.forEach((a, j) => { a.rotation.z = t * (0.3 + j * 0.2) * (j % 2 ? -1 : 1); a.position.y = 1 + j * 0.9 + Math.sin(t * 1.2 + j) * 0.12; }); }
+  // estrellas de los kairós
+  let ke = 0; const cp = camera.getWorldPosition(new THREE.Vector3());
+  for (const k of K.values()) { let e = estrellas.get(k.id); if (!e) e = crearEstrella(k);
+    if (k.id === 'esencia') { k.pos.set(0, HUR.H + 34, 0); e.grupo.position.copy(k.pos); }
+    const pulso = 1 + Math.sin(t * 1.6 + hash(k.id) * 9) * 0.08 + Math.min(0.6, (k.n || 0) * 0.01); e.nace = Math.max(0, e.nace - dt * 0.5);
+    e.nucleo.scale.setScalar(7 * e.s * pulso * (1 + e.nace * 2)); e.halo.scale.setScalar(30 * e.s * pulso * (1 + e.nace)); e.anillo.rotation.z = t * 0.2;
+    const s = rotuloDe(k), sp = aPantalla(_a.copy(k.pos).setY(k.pos.y + 6 * e.s)), d = cp.distanceTo(k.pos);
+    if (sp && d < (k.id === 'esencia' ? 3000 : 700) && ke++ < 60 && !mapa.classList.contains('ver')) { s.style.display = ''; s.style.left = sp.x + 'px'; s.style.top = sp.y + 'px'; s.style.opacity = clamp(1.3 - d / 700, 0.25, 1); } else s.style.display = 'none'; }
+  moverRecuerdos(dt); moverSatelites(); actualizarTarjetas(); moverEstelas(dt); moverIsa(dt);
+  // puertas de shoji
+  PUERTA = lerp(PUERTA, PUERTA_OBJ, Math.min(1, dt * 1.2)); PUERTAS.forEach((p) => { p.m.position.x = lerp(p.x0, p.x1, suave(PUERTA)); p.m.position.z = CASA.d / 2 - 0.05 + 0.1 * Math.sin(PUERTA * Math.PI); });
+  orbe.brillo = Math.max(0, orbe.brillo - dt * 0.6); const ob = 1 + Math.sin(t * 2) * 0.12 + orbe.brillo; orbe.s1.scale.setScalar(0.55 * ob); orbe.s2.scale.setScalar(2.4 * ob); orbe.luz.intensity = 0.9 * ob;
+  if (CASA.fuego) CASA.fuego.intensity = 1.4 + Math.sin(t * 13) * 0.12 + Math.sin(t * 7.3) * 0.18;
+  if (LLUVIA) { LLUVIA.t += dt; LLUVIA.m.uniforms.uT.value = LLUVIA.t; if (LLUVIA.t > 9) { scene.remove(LLUVIA.pts); LLUVIA.pts.geometry.dispose(); LLUVIA = null; } }
+  if (renderer.xr.isPresenting) mandosXR(dt);
+  if (!renderer.xr.isPresenting) { if (!pasoVuelo(dt)) { moverTeclas(dt); pasoDeriva(dt); aplicarCam(); } }
+  if (cuadroTarj % 6 === 0) { sonidoCercania(); dibujarMapa(); }
+  if (renderer.xr.isPresenting) renderer.render(scene, camera); else composer.render();
+}
+
+addEventListener('resize', () => { renderer.setSize(W(), H_()); composer.setSize(W(), H_()); bloom.setSize(W() / 2, H_() / 2); camera.aspect = W() / H_(); camera.updateProjectionMatrix(); });
+
+/* ───────────────────────── 17. ARRANQUE ───────────────────────── */
+(async function () {
+  K.set('esencia', { id: 'esencia', nombre: 'Kairós', tipo: 'celeste', src: 'esencia', pos: new THREE.Vector3(0, HUR.H + 34, 0), n: 0 });
+  aplicarCam(); renderer.setAnimationLoop(ciclo);
+  leerInvitacion();
+  await cargarTodo();
+  M.push({ id: 'semilla-paraisa', src: 'semilla', url: 'audio/paraisa.m4a', kid: 'esencia', tipo: 'voice', texto: 'Para Isa', fecha: Date.parse('2026-12-12T00:29:00-03:00'), audio: true, media: false, dur: 403 });
+  M.sort((a, b) => a.fecha - b.fecha); M.forEach(prepararRecuerdo); reordenar(); M.forEach((m) => { m.y = m.yT; }); HUR.H = HUR.Hobj; rehacerSatelites(); rehacerLineas();
+  $('#intro-cuenta').textContent = M.length > 1 ? `${M.length} recuerdos esperan` : '';
+  mostrarPv(); zona('cosmos');
+  if (INVITACION && INVITACION.length) { $('#intro-cuenta').textContent = '✦ te compartieron ' + INVITACION.map((k) => k.nombre).join(' · '); }
+  setTimeout(() => { medirVoces(); traerNube(); }, 2500);
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
+})();
+$('#intro').addEventListener('click', () => { $('#intro').classList.add('fuera'); iniciarSonido(); $('#dock [data-a=sonido]').classList.add('on'); setTimeout(() => { if (INVITACION && INVITACION.length) { irA({ tipo: 'kairos', ref: INVITACION[0] }); panelKairos(INVITACION[0]); } else VISTAS.valle(); }, 400); }, { once: true });
+</script>
+<script src="pulso-vivo.js" data-mundo="kairos" defer></script>
+</body>
+</html>
