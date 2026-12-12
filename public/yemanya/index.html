@@ -315,6 +315,7 @@ body.luna #intro h1,body.luna #intro .go,body.luna #langI{opacity:0!important;po
 #archHud.open{opacity:1}
 #archHud .tl{position:absolute;left:calc(18px + env(safe-area-inset-left,0px));top:calc(16px + var(--st));color:#c9fff6;font:600 12px var(--sans);letter-spacing:.24em}
 #archHud .tl span{display:block;font-weight:400;letter-spacing:.12em;opacity:.7;margin-top:4px}
+#archHud #aV{position:absolute;right:calc(64px + env(safe-area-inset-right,0px));top:calc(14px + var(--st));pointer-events:auto}#archHud #aV.on{background:rgba(60,200,190,.55);box-shadow:0 0 18px rgba(90,250,230,.6)}
 #archHud #aX{position:absolute;right:calc(16px + env(safe-area-inset-right,0px));top:calc(14px + var(--st));pointer-events:auto}
 #archHud .pad{position:absolute;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + var(--sb));display:grid;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(3,40px);gap:4px;pointer-events:auto}
 #archHud .pad #aU{grid-column:2;grid-row:1}#archHud .pad #aL{grid-column:1;grid-row:2}#archHud .pad #aZ{grid-column:2;grid-row:2}#archHud .pad #aR{grid-column:3;grid-row:2}#archHud .pad #aD{grid-column:2;grid-row:3}
@@ -330,7 +331,7 @@ body.luna #intro h1,body.luna #intro .go,body.luna #langI{opacity:0!important;po
 <div id="moonTip"></div>
 <div id="portal" aria-label="yemanya.org"><iframe id="portalF" title="yemanya.org" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" allow="autoplay; fullscreen; clipboard-write" referrerpolicy="no-referrer"></iframe><div id="pGlass"></div><em data-t="eco"></em></div>
 <div id="pBar"><button id="pGo" class="pb" data-l="mEnter"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button><button id="pX" class="pb" data-l="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-<div id="archHud"><div class="tl"><b data-t="archT"></b><span>yemanya.org · 12·2026</span></div><button id="aX" class="pb" data-l="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<div id="archHud"><div class="tl"><b data-t="archT"></b><span>yemanya.org · 12·2026</span></div><button id="aX" class="pb" data-l="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button id="aV" class="pb" data-l="aView"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg></button>
   <div class="hint" data-t="archH"></div>
   <div class="pad"><button id="aU" class="pb" aria-label="↑"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button><button id="aL" class="pb" aria-label="←"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="aZ" class="pb z" aria-label="zoom"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v6M8 11h6"/></svg></button><button id="aR" class="pb" aria-label="→"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button id="aD" class="pb" aria-label="↓"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button></div><i class="sc"></i></div>
 <div id="fade"></div>
@@ -379,7 +380,7 @@ const L=o=>o==null?'':(typeof o==='object'&&!Array.isArray(o)&&('es' in o||'en' 
 const TX={
  es:{call:'Llamar a los tuyos',zoomIn:'Acercar radar',zoomOut:'Alejar radar',life:'Vida del arrecife',bag:'Esencias cosechadas',mode:'Cambiar 3D / 2D',view:'Primera o tercera persona',book:'Esenciario',settings:'Ajustes',
   voice:'Voz del animal',radar:'Radar',music:'Música',sound:'Sonido',lang:'Idioma',help:'Controles',back:'Volver a tu cuerpo',fold:'Plegar',resize:'Cambiar tamaño',pray:'Rezar (mantener)',take:'Tomar las gotas',
-  boost:'Acelerar',swim:'Nadar',stickL:'Nadar',stickR:'Subir, bajar y girar',close:'Cerrar',mPortal:'Portal · yemanya.org',mArch:'Archivo holográfico',mEnter:'Entrar a yemanya.org',eco:'modo liviano',archT:'ARCHIVO HOLOGRÁFICO',archH:'arrastra para mirar · toca una tarjeta · doble toque para acercar · flechas para navegar',enter3:'Entrar en 3D',enter2:'Entrar en 2D',
+  boost:'Acelerar',swim:'Nadar',stickL:'Nadar',stickR:'Subir, bajar y girar',close:'Cerrar',mPortal:'Portal · yemanya.org',mArch:'Archivo holográfico',mEnter:'Entrar a yemanya.org',eco:'modo liviano',archT:'ARCHIVO HOLOGRÁFICO',archH:'arrastra para girar · rueda o pellizco para acercar · toca una tarjeta · doble toque para zoom · flechas para navegar · V vista interior',aView:'Vista interior o exterior',enter3:'Entrar en 3D',enter2:'Entrar en 2D',
   zones:{arrecife:'arrecife',orilla:'orilla',azul:'azul abierto',abismo:'abismo',superficie:'superficie',aire:'en el aire'},
   light:'luz',current:'corriente',knots:'nudos',
   start:['Vienes de fuera. Una conciencia que cae al agua de Yemanya.','El agua te da un cuerpo.','Nada despacio. Los seres se acercan cuando bajas el ritmo.','Cuando uno te rodee, mantén el espiral dorado y pide permiso a su estela.'],
@@ -400,7 +401,7 @@ const TX={
   help:[['W · S','adelante · atrás'],['A · D','desplazarse a los lados'],['Q · E','girar a la izquierda · derecha'],['Z · X','subir · bajar'],['Shift · ⚡','Shift acelera mientras se mantiene · ⚡ se enciende y apaga con un toque; hacia arriba en la superficie, saltar'],['R','volver a tu cuerpo'],['ratón','mirar'],['espacio','rezar (mantener)'],['T','tomar las gotas'],['V','primera o tercera persona'],['M','3D / 2D'],['mando','stick izq. nada · stick der. sube, baja y gira · A reza · B toma / vuelve']]},
  en:{call:'Call your kin',zoomIn:'Zoom radar in',zoomOut:'Zoom radar out',life:'Reef life',bag:'Harvested essences',mode:'Switch 3D / 2D',view:'First or third person',book:'Essence book',settings:'Settings',
   voice:'Animal voice',radar:'Radar',music:'Music',sound:'Sound',lang:'Language',help:'Controls',back:'Return to your body',fold:'Fold',resize:'Resize',pray:'Pray (hold)',take:'Take the drops',
-  boost:'Boost',swim:'Swim',stickL:'Swim',stickR:'Up, down and turn',close:'Close',mPortal:'Portal · yemanya.org',mArch:'Holographic archive',mEnter:'Go to yemanya.org',eco:'light mode',archT:'HOLOGRAPHIC ARCHIVE',archH:'drag to look · tap a card · double tap to zoom · arrows to move',enter3:'Enter in 3D',enter2:'Enter in 2D',
+  boost:'Boost',swim:'Swim',stickL:'Swim',stickR:'Up, down and turn',close:'Close',mPortal:'Portal · yemanya.org',mArch:'Holographic archive',mEnter:'Go to yemanya.org',eco:'light mode',archT:'HOLOGRAPHIC ARCHIVE',archH:'drag to orbit · wheel or pinch to zoom · tap a card · double tap to zoom in · arrows to move · V inside view',aView:'Inside or outside view',enter3:'Enter in 3D',enter2:'Enter in 2D',
   zones:{arrecife:'reef',orilla:'shore',azul:'open blue',abismo:'abyss',superficie:'surface',aire:'in the air'},
   light:'light',current:'current',knots:'knots',
   start:['You come from outside. A consciousness falling into the water of Yemanya.','The water gives you a body.','Swim slowly. Beings come closer when you slow down.','When one circles you, hold the golden spiral and ask its trail for permission.'],
@@ -1442,8 +1443,13 @@ function lunaCam(dt){LUNA.t=Math.min(1,LUNA.t+dt/1.8);const e=ease(LUNA.t);
       if(LUNA.t>=1){LUNA.arrived=true;openPortal();}}
     else{pCam.position.lerp(LUNA.camT,1-Math.exp(-dt*7.7));pCam.lookAt(c);}
     updatePortal(dt);}
-  else if(LUNA.mode==='archivo'){const c=holo.position;LUNA.camT.copy(c);if(AR.zoom>=0){const o=AR.cards[AR.zoom];tv.copy(o.o.position).sub(c).setY(0).normalize();const th_=Math.tan(pCam.fov*Math.PI/360),sc_=.0095*1.08*1.16,dz=Math.max(2.5,o.el.offsetHeight*sc_/(2*th_),o.el.offsetWidth*sc_/(2*th_*innerWidth/innerHeight));LUNA.camT.copy(o.o.position).addScaledVector(tv,-dz).setY(o.o.position.y);}
-    _e.set(AR.zoom>=0?0:AR.pitch,AR.yaw,0);LUNA.qT.setFromEuler(_e);
+  else if(LUNA.mode==='archivo'){const c=holo.position,th_=Math.tan(pCam.fov*Math.PI/360),asp=innerWidth/innerHeight;
+    const fit=(el)=>{const sc_=.0095*1.08*1.16;return Math.max(2.5,el.offsetHeight*sc_/(2*th_),el.offsetWidth*sc_/(2*th_*asp));};
+    if(AR.zoom>=0){const o=AR.cards[AR.zoom];tv.set(-Math.sin(o.th),0,-Math.cos(o.th));const out=AR.view==='out'?1:-1;LUNA.camT.copy(o.o.position).addScaledVector(tv,out*fit(o.el));LUNA.lookT.copy(o.o.position);}
+    else if(AR.view==='in'){LUNA.camT.copy(c);}
+    else{if(!AR.od)AR.od=asp<1?12.5:9.6;LUNA.lookT.set(c.x,c.y+AR.ly*.9,c.z);const d=ROWS[1].R+AR.od,cp=Math.cos(AR.op);
+      LUNA.camT.set(LUNA.lookT.x-Math.sin(AR.oy)*cp*d,LUNA.lookT.y+Math.sin(AR.op)*d,LUNA.lookT.z-Math.cos(AR.oy)*cp*d);}
+    if(AR.view==='in'&&AR.zoom<0){_e.set(AR.pitch,AR.yaw,0);LUNA.qT.setFromEuler(_e);}else{_m4.lookAt(LUNA.camT,LUNA.lookT,pCam.up);LUNA.qT.setFromRotationMatrix(_m4);}
     if(!LUNA.arrived){pCam.position.lerpVectors(LUNA.from,LUNA.camT,e);pCam.quaternion.copy(LUNA.q0).slerp(LUNA.qT,e);if(LUNA.t>=1){LUNA.arrived=true;openArchivo();}}
     else{pCam.position.lerp(LUNA.camT,1-Math.exp(-dt*4));pCam.quaternion.slerp(LUNA.qT,1-Math.exp(-dt*6));}}
   else{orbitCamPos(LUNA.camT);LUNA.lookT.set(0,innerWidth<innerHeight?2.5:1.5,0);pCam.position.lerpVectors(LUNA.from,LUNA.camT,e);LUNA.look.lerpVectors(LUNA.lookFrom,LUNA.lookT,e);pCam.lookAt(LUNA.look);
@@ -1465,7 +1471,7 @@ let pClickT=null;$('pGlass').addEventListener('click',()=>{if(pClickT){clearTime
 function enterYemanya(){lunaChime(true);const w=window.open(YURL,'_blank','noopener');if(!w)location.href=YURL;}
 /* --- Archivo: entras al holograma y yemanya.org te rodea en tres pisos --- */
 let cssR=null,cssScene=null;
-const AR={cards:[],rows:[],row:1,col:0,sel:-1,zoom:-1,yaw:0,pitch:0,vy:0,vp:0,drag:null,open:false,k:0,fov:42,floor:null,rain:null,lastTap:0};
+const AR={view:'out',oy:0,op:.06,od:0,ly:0,cards:[],rows:[],row:1,col:0,sel:-1,zoom:-1,yaw:0,pitch:0,vy:0,vp:0,drag:null,open:false,k:0,fov:42,floor:null,rain:null,lastTap:0};
 const ROWS=[{y:4.7,w:230,R:9.4},{y:0,w:360,R:9.4},{y:-4.9,w:300,R:9.4}];
 function cardHTML(r,item,i){if(r===0)return `<div class="ph" style="background-image:url('${wx(item[2],442,326)}')"></div><header><h3>${item[0]}</h3><small>${item[1]}</small></header><footer><a href="${YURL}/esenciasmarinas" target="_blank" rel="noopener">esencia marina ↗</a></footer>`;
   if(r===1)return `<div class="ph" style="background-image:url('${WX+item.img}')"><span class="n">${String(i+1).padStart(2,'0')}</span></div><header><h3>${item.t}</h3><small>${item.s}</small></header><div class="hb">${item.h}</div><footer><a href="${YURL}${item.u}" target="_blank" rel="noopener">yemanya.org${item.u==='/'?'':item.u} ↗</a></footer>`;
@@ -1487,38 +1493,41 @@ function buildArchivo(){if(cssR)return;cssR=new CSS3DRenderer();cssR.setSize(inn
   L.addEventListener('pointerdown',e=>{if(AR.zoom>=0&&e.target.closest('.hb'))return;AR.drag={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY};AR.moved=false;});
   addEventListener('pointermove',e=>{if(!AR.drag||e.pointerId!==AR.drag.id)return;const dx=e.clientX-AR.drag.x,dy=e.clientY-AR.drag.y;AR.drag.x=e.clientX;AR.drag.y=e.clientY;
     if(Math.hypot(e.clientX-AR.drag.x0,e.clientY-AR.drag.y0)>8){if(!AR.moved&&AR.zoom>=0)arZoom(-1);AR.moved=true;}
-    if(AR.moved){const k=(pCam.fov/58)*.0042*(innerWidth<700?1.5:1);AR.yaw+=dx*k;AR.pitch=clamp(AR.pitch+dy*k,-.85,.85);AR.vy=dx*k;AR.vp=dy*k;}});
+    if(AR.moved){const k=(pCam.fov/58)*.0042*(innerWidth<700?1.5:1);if(AR.view==='in'){AR.yaw+=dx*k;AR.pitch=clamp(AR.pitch+dy*k,-.85,.85);}else{AR.oy-=dx*k*.9;AR.op=clamp(AR.op+dy*k*.8,-.55,.75);}AR.vy=dx*k;AR.vp=dy*k;}});
   addEventListener('pointerup',e=>{if(AR.drag&&e.pointerId===AR.drag.id){AR.drag=null;setTimeout(()=>AR.moved=false,30);}});
-  L.addEventListener('wheel',e=>{if(AR.zoom>=0&&e.target.closest('.hb'))return;e.preventDefault();AR.fovZ=clamp((AR.fovZ||0)+e.deltaY*.03,-22,14);},{passive:false});}
+  L.addEventListener('wheel',e=>{if(AR.zoom>=0&&e.target.closest('.hb'))return;e.preventDefault();if(AR.view==='in')AR.fovZ=clamp((AR.fovZ||0)+e.deltaY*.03,-22,14);else AR.od=clamp((AR.od||8)+e.deltaY*.012,2.5,26);},{passive:false});
+  let pin=null;L.addEventListener('touchmove',e=>{if(e.touches.length!==2||AR.view!=='out')return;const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pin)AR.od=clamp(AR.od*(pin/d),2.5,26);pin=d;},{passive:true});L.addEventListener('touchend',()=>pin=null);}
 function arSel(r,i,silent){AR.row=r;const row=AR.rows[r];if(!row){AR.col=i;return;}AR.col=(i%row.length+row.length)%row.length;const idx=row[AR.col];AR.sel=idx;
-  AR.cards.forEach((c,k)=>c.el.classList.toggle('sel',k===idx));const c=AR.cards[idx];let t=c.th;while(t-AR.yaw>Math.PI)t-=6.2832;while(AR.yaw-t>Math.PI)t+=6.2832;AR.yaw=t;AR.vy=0;AR.vp=0;
+  AR.cards.forEach((c,k)=>c.el.classList.toggle('sel',k===idx));const c=AR.cards[idx];let t=c.th;while(t-AR.yaw>Math.PI)t-=6.2832;while(AR.yaw-t>Math.PI)t+=6.2832;AR.yaw=t;AR.vy=0;AR.vp=0;let t2=c.th;while(t2-AR.oy>Math.PI)t2-=6.2832;while(AR.oy-t2>Math.PI)t2+=6.2832;AR.oy=t2;AR.ly=ROWS[r].y;AR.op=.06;
   AR.pitch=Math.atan2(ROWS[r].y,ROWS[r].R)*.92;if(!silent&&AC&&MUS.ready){const w=SEA_WORLDS[MUS.w];bell(Math.min(MUS.T*4*w.mel[(r*3+AR.col)%w.mel.length],880),.45,AC.currentTime+.01,2.4,0);}}
 function arStep(dr,dc){if(AR.zoom>=0)arZoom(-1);if(dr){const th=AR.cards[AR.sel].th,r=clamp(AR.row+dr,0,2),row=AR.rows[r];let best=0,bd=9;row.forEach((idx,k)=>{let d=Math.abs(Math.atan2(Math.sin(AR.cards[idx].th-th),Math.cos(AR.cards[idx].th-th)));if(d<bd){bd=d;best=k;}});arSel(r,best);}else arSel(AR.row,AR.col+dc);}
 function arZoom(idx){AR.zoom=idx;AR.cards.forEach((c,k)=>c.el.classList.toggle('zoom',k===idx));cssR&&cssR.domElement.classList.toggle('haszoom',idx>=0);if(idx>=0){const c=AR.cards[idx];if(AR.sel!==idx)arSel(c.r,c.i,true);lunaChime(true);}}
 function openArchivo(){if(LUNA.mode!=='archivo')return;buildArchivo();AR.open=true;cssR.domElement.classList.add('open');$('archHud').classList.add('open');arZoom(-1);arSel(1,0,true);}
-function closeArchivo(){AR.open=false;AR.fovZ=0;arZoom(-1);if(cssR)cssR.domElement.classList.remove('open');$('archHud').classList.remove('open');}
+function closeArchivo(){AR.open=false;AR.fovZ=0;AR.view='out';$('aV').classList.remove('on');arZoom(-1);if(cssR)cssR.domElement.classList.remove('open');$('archHud').classList.remove('open');}
 function updateArchivo(dt){AR.k=damp(AR.k,AR.open?1:0,2.2,dt);holoCore.material.uniforms.uOpen.value=AR.k;
-  holo.rotation.y+=dt*.12;holoRings.forEach((r,i)=>{r.rotation.z+=dt*(.2+i*.13)*(i%2?-1:1);r.rotation.x+=dt*.05;});holoTiles.rotation.y-=dt*.25;
-  const inside=LUNA.mode==='archivo'&&pCam.position.distanceTo(holo.position)<3.5;holoCore.visible=holo.userData.core.visible=holoTiles.visible=!inside;holoRings.forEach(r=>{r.visible=!inside;});
-  const fovT=(AR.open?(innerWidth<innerHeight?66:58):42)+(AR.open?(AR.fovZ||0):0);if(Math.abs(pCam.fov-fovT)>.01){pCam.fov=damp(pCam.fov,fovT,3,dt);pCam.updateProjectionMatrix();}
+  holo.rotation.y+=dt*.12;holo.userData.core.material.opacity=1-.65*AR.k;holoRings.forEach((r,i)=>{r.rotation.z+=dt*(.2+i*.13)*(i%2?-1:1);r.rotation.x+=dt*.05;});holoTiles.rotation.y-=dt*.25;
+  const inside=LUNA.mode==='archivo'&&AR.view==='in'&&pCam.position.distanceTo(holo.position)<3.5;holoCore.visible=holo.userData.core.visible=holoTiles.visible=!inside;holoRings.forEach(r=>{r.visible=!inside;});
+  const fovT=(AR.open&&AR.view==='in'?(innerWidth<innerHeight?66:58)+(AR.fovZ||0):42);if(Math.abs(pCam.fov-fovT)>.01){pCam.fov=damp(pCam.fov,fovT,3,dt);pCam.updateProjectionMatrix();}
   if(!cssR)return;if(AR.k<.01&&!AR.open){cssR.domElement.style.display='none';return;}cssR.domElement.style.display='block';
-  if(!AR.drag&&LUNA.arrived){AR.yaw+=AR.vy;AR.pitch=clamp(AR.pitch+AR.vp,-.85,.85);AR.vy*=Math.exp(-dt*4);AR.vp*=Math.exp(-dt*4);}
+  if(!AR.drag&&LUNA.arrived){if(AR.view==='in'){AR.yaw+=AR.vy;AR.pitch=clamp(AR.pitch+AR.vp,-.85,.85);}else{AR.oy-=AR.vy*.9;AR.op=clamp(AR.op+AR.vp*.8,-.55,.75);}AR.vy*=Math.exp(-dt*4);AR.vp*=Math.exp(-dt*4);}
   const c=holo.position;
   pCam.getWorldDirection(tv2);tv2.setY(0).normalize();const cf=tv2.clone();
-  AR.cards.forEach((cd,k)=>{const R=ROWS[cd.r],sel=k===AR.sel,zm=k===AR.zoom,rr=R.R*(.5+.5*AR.k)-(sel?.6:0)+Math.sin(S.T*.6+k)*.05;
-    cd.o.position.set(c.x-Math.sin(cd.th)*rr,c.y+R.y+Math.sin(S.T*.5+k*1.3)*.08,c.z-Math.cos(cd.th)*rr);_e.set(0,cd.th,0);cd.o.quaternion.setFromEuler(_e);
+  AR.cards.forEach((cd,k)=>{const R=ROWS[cd.r],sel=k===AR.sel,zm=k===AR.zoom,out=AR.view==='out',rr=R.R*(.35+.65*AR.k)+(sel?(out?.7:-.6):0)+Math.sin(S.T*.6+k)*.05;
+    cd.o.position.set(c.x-Math.sin(cd.th)*rr,c.y+R.y+Math.sin(S.T*.5+k*1.3)*.08,c.z-Math.cos(cd.th)*rr);_e.set(0,cd.th+(out?Math.PI:0),0);cd.o.quaternion.setFromEuler(_e);
     cd.o.scale.setScalar(.0095*(zm?1.08:sel?1.06:1));
-    tv.set(-Math.sin(cd.th),0,-Math.cos(cd.th));const facing=tv.dot(cf);
-    const vis=AR.k*clamp((facing-.2)/.45,0,1)*(AR.zoom>=0&&!zm?.18:1);cd.el.style.opacity=vis.toFixed(3);cd.el.style.pointerEvents=vis>.4&&AR.k>.6?'auto':'none';});
-  AR.floor.forEach((g,i)=>{g.position.set(c.x,c.y+(i?7.4:-7.4),c.z);g.rotation.y+=dt*(i?-.03:.03);g.children.forEach(m=>m.material.opacity=AR.k*(i?.12:.32));});
+    tv.set(-Math.sin(cd.th),0,-Math.cos(cd.th));const facing=out?-tv.dot(cf):tv.dot(cf);
+    const vis=AR.k*clamp(out?(facing-.05)/.5:(facing-.2)/.45,0,1)*(AR.zoom>=0&&!zm?.18:1);cd.el.style.opacity=vis.toFixed(3);cd.el.style.pointerEvents=vis>.4&&AR.k>.6?'auto':'none';});
+  AR.floor.forEach((g,i)=>{g.position.set(c.x,c.y+(i?7.4:-7.4),c.z);g.rotation.y+=dt*(i?-.03:.03);g.children.forEach(m=>m.material.opacity=AR.k*(AR.view==='in'?(i?.12:.32):(i?.04:.12)));});
   const rp=AR.rain.geometry.attributes.position.array;for(let j=1;j<rp.length;j+=3){rp[j]+=dt*(.25+(j%7)*.05);if(rp[j]>7.5)rp[j]=-7.5;}AR.rain.geometry.attributes.position.needsUpdate=true;AR.rain.position.copy(c);AR.rain.material.opacity=.75*AR.k;}
 /* --- botones, teclas, toque y hover --- */
 $('pX').onclick=e=>{e.stopPropagation();lunaEnd();};$('pGo').onclick=e=>{e.stopPropagation();enterYemanya();};$('aX').onclick=()=>{if(AR.zoom>=0)arZoom(-1);else lunaEnd();};
 $('aL').onclick=()=>arStep(0,-1);$('aR').onclick=()=>arStep(0,1);$('aU').onclick=()=>arStep(-1,0);$('aD').onclick=()=>arStep(1,0);$('aZ').onclick=()=>arZoom(AR.zoom>=0?-1:AR.sel);
+function arView(v){AR.view=v||(AR.view==='out'?'in':'out');$('aV').classList.toggle('on',AR.view==='in');if(AR.zoom>=0)arZoom(-1);const c=AR.cards[AR.sel];if(c)arSel(c.r,c.i,true);lunaChime(AR.view==='in');}
+$('aV').onclick=()=>arView();
 addEventListener('keydown',e=>{if(S.phase!=='space'||!LUNA.mode)return;const k=e.key;
   if(k==='Escape'){if(AR.zoom>=0)arZoom(-1);else if(LUNA.active)portalActive(false);else lunaEnd();return;}
   if(LUNA.mode==='archivo'&&LUNA.arrived){const kk=k.toLowerCase();if(k==='ArrowLeft'||kk==='a'||kk==='q')arStep(0,-1);else if(k==='ArrowRight'||kk==='d'||kk==='e')arStep(0,1);else if(k==='ArrowUp'||kk==='w')arStep(-1,0);else if(k==='ArrowDown'||kk==='s')arStep(1,0);
-    else if(k==='Enter'||k===' '){e.preventDefault();arZoom(AR.zoom>=0?-1:AR.sel);}}
+    else if(k==='Enter'||k===' '){e.preventDefault();arZoom(AR.zoom>=0?-1:AR.sel);}else if(kk==='v')arView();}
   if(LUNA.mode==='portal'&&k==='Enter')enterYemanya();});
 let hovT=0;$('intro').addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||SPD.id!==null||S.phase!=='space'||LUNA.mode)return;const n=performance.now();if(n-hovT<60)return;hovT=n;const l=pickLuna(e.clientX,e.clientY);
   $('intro').style.cursor=l?'pointer':'';const tip=$('moonTip');if(l){tip.textContent=ttx(l==='portal'?'mPortal':'mArch');tip.style.left=e.clientX+'px';tip.style.top=(e.clientY-18)+'px';tip.classList.add('show');}else tip.classList.remove('show');});
