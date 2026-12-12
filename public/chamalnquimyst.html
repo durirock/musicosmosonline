@@ -1822,6 +1822,10 @@ document.body.appendChild(orbitOverlay);
 let overlayClickTimeout = null;
 orbitGlass.addEventListener('wheel', (e) => { if (PLANO.on && e.deltaY > 0) planoCerrar(); else planoReset(); }, { passive: true });
 orbitGlass.addEventListener('click', () => {
+  if (PLANO.on && _flyTarget && _flyTarget.userData.isBlackHole) {   // Sagitario abierto: un clic entra de lleno
+    clearTimeout(overlayClickTimeout); overlayClickTimeout = null;
+    navigateToUniverse(_flyTarget.userData); return;
+  }
   if (overlayClickTimeout) {
     clearTimeout(overlayClickTimeout);
     overlayClickTimeout = null;
@@ -1857,7 +1861,7 @@ function planoAhorro(si) {                // apaga/enciende lo que no se ve detr
 function planoFrame(dt) {
   const viendo = _isOrbiting && _flyTarget && _flyTarget.userData.type === 'planet' && orbitOverlay.style.display !== 'none' && !document.hidden;
   if (!viendo) { PLANO.on = false; PLANO.obs = Math.min(PLANO.obs, 0); }
-  else if (!PLANO.on) { PLANO.obs += dt; if (PLANO.obs >= PLANO.DELAY) PLANO.on = true; }
+  else if (!PLANO.on) { PLANO.obs += dt; if (PLANO.obs >= (_flyTarget.userData.isBlackHole ? 5 : PLANO.DELAY)) PLANO.on = true; }
   const obj = PLANO.on ? 1 : 0;
   PLANO.k += (obj - PLANO.k) * damp(PLANO.on ? 2.4 : 6, dt);
   if (Math.abs(obj - PLANO.k) < 0.004) PLANO.k = obj;
@@ -1886,7 +1890,7 @@ function updateOrbitOverlayPosition() {
   const cx = ( v.x * 0.5 + 0.5) * innerWidth; const cy = (-v.y * 0.5 + 0.5) * innerHeight;
   const dist = camera.position.distanceTo(planetPos); const fov = camera.fov * Math.PI / 180; const screenH = innerHeight;
   const projRadius = (pd.sz / dist) * (screenH / (2 * Math.tan(fov / 2)));
-  const finalSz = projRadius * 2 * (pd.isBlackHole ? 0.92 : 1.85);
+  const finalSz = projRadius * 2 * (pd.isBlackHole ? 2.9 : 1.85);   // Sagitario: la cámara queda 1,6× más lejos, el círculo compensa
 
   // Primer plano: del círculo del planeta a casi toda la pantalla
   const k = PLANO.k, e = k * k * (3 - 2 * k);
@@ -3134,7 +3138,7 @@ vueloUI();
   introFrame(dt);
   vueloFrame(dt);
   planoFrame(dt);
-  if (PLANO.k >= 1) { updateOrbitOverlayPosition(); return; }   // primer plano: el Sol se aquieta, todo el poder al universo
+  if (PLANO.on || PLANO.k >= 1) { updateOrbitOverlayPosition(); return; }   // desde que empieza a crecer: el Sol se aquieta, todo el poder al universo
   if (VUELO.on) { /* el vuelo ya puso la cámara */ }
   else if (SOLORB.on) solOrbitaFrame(dt);
   else updateCamera(dt);
@@ -3501,7 +3505,7 @@ if (IS_TOUCH) {
   function dibujar(now) {
     if (!R.open) return;
     R.raf = requestAnimationFrame(dibujar);
-    if (document.hidden || (window._PLANO && window._PLANO.k > 0.98)) return;   // en primer plano el radar descansa
+    if (document.hidden || (window._PLANO && (window._PLANO.on || window._PLANO.k > 0.98))) return;   // en primer plano (y mientras crece) el radar descansa
     const cv = $('radar-lienzo'), dpr = Math.min(2, devicePixelRatio || 1), S = cv.clientWidth;
     if (!S) return;
     if (cv.width !== Math.round(S * dpr)) { cv.width = cv.height = Math.round(S * dpr); }
