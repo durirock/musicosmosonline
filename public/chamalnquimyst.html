@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script src="/clara/salto.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Chamalnquimyst Universe</title>
@@ -890,7 +891,6 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
 ════════════════════════════════════════════════ -->
 <!-- ── PORTAL ── el Sol es el mapa: velos al entrar a cada mundo, sin astrolabio propio -->
 <script src="portal.js" data-mundo="sol" data-astrolabio="no"></script>
-<script src="clara/salto.js"></script>
 <script src="kp-nube.js"></script>
 <script type="importmap">
 {
@@ -2034,7 +2034,6 @@ window.addEventListener('mousemove', e => {
   const targets = [coreMesh, ...planetMeshes, ...swfHitMeshes.filter(m => m.userData.cerca), ...aspectInner.map(a=>a.mesh)];
   if (sateliteKP) targets.push(sateliteKP.toque);
   if(muMesh) targets.push(muMesh);
-  if(window._yemas) targets.push(...window._yemas);
   const hits = preferirCercano(ray.intersectObjects(targets, false), e);
 
   if (hits.length) {
@@ -2109,7 +2108,6 @@ window.addEventListener('click', e => {
   const targets = [coreMesh, ...planetMeshes, ...swfHitMeshes.filter(m => m.userData.cerca), ...aspectInner.map(a=>a.mesh)];
   if (sateliteKP) targets.push(sateliteKP.toque);
   if(muMesh) targets.push(muMesh);
-  if(window._yemas) targets.push(...window._yemas);
   const hits = preferirCercano(ray.intersectObjects(targets, false), e);
   const now  = Date.now();
 
@@ -3631,83 +3629,159 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
 
 /* ══════════════════════════════════════════════════════════════════
    LA CLARA · las yemas lejanas (universos de otros, en este mismo espacio)
-   Registro en clara/clara.json. Cada yema es un planeta en su coordenada:
-   se descubre al acercarse (radar · contactos), se visita en órbita y se
-   entra con el salto hiperespacial (clara/salto.js).
+   Registro en clara/clara.json. Cada yema es un AGUJERO DE GUSANO en su
+   coordenada: por su garganta corre el mismo túnel del salto (Salto.GLSL)
+   y al fondo se ve la otra orilla. Se descubre al acercarse (radar),
+   doble clic cruza; quien llega desde la yema sale de ese túnel.
    ══════════════════════════════════════════════════════════════════ */
 window._yemas = [];
 (function () {
-  const Q = new URLSearchParams(location.search), DESDE = Q.get('desde');
+  const Q = new URLSearchParams((window.Salto && Salto.llegada && Salto.llegada.q) || location.search), DESDE = Q.get('desde'), POR_SALTO = Q.has('salto') || !!(window.Salto && Salto.llegada && Salto.llegada.activa);
   // la dirección es la coordenada: chamalnquimyst.com/<yema> (servidor) o ?en=<yema> (en cualquier lugar)
   const RUTA = (location.pathname.replace(/^\/+|\/+$/g, '').split('/').pop() || '').replace(/\.html$/, '');
   let EN = Q.get('en') || null;
-  // quien llega desde una yema ya la conoce: queda descubierta en el radar
-  if (DESDE && DESDE !== 'sol') { try { const v = JSON.parse(localStorage.getItem('cml_contactos_vistos') || '[]'); if (!v.includes('yema_' + DESDE)) { v.push('yema_' + DESDE); localStorage.setItem('cml_contactos_vistos', JSON.stringify(v)); } } catch (_) {} }
-  const OCEANO_FS = `uniform float uTime; uniform vec3 uCol; uniform vec3 uCol2; uniform vec3 uSun; uniform float uHover; varying vec3 vN; varying vec3 vP; varying vec3 vW;
-    float h(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
-    float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
-    float fb(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n3(p);p*=2.03;a*=.5;}return s;}
-    void main(){ vec3 n=normalize(vN), d=normalize(vP), v=normalize(cameraPosition-vW), L=normalize(uSun-vW);
-      float w=fb(d*2.4+vec3(uTime*.02,0.,0.)), reef=smoothstep(.62,.7,fb(d*5.+3.)), cl=smoothstep(.58,.78,fb(d*3.2+vec3(0.,uTime*.03,0.)));
-      vec3 deep=vec3(.02,.16,.38), sea=mix(deep,uCol,smoothstep(.35,.7,w)); sea=mix(sea,vec3(.55,1.,.92),reef*.6);
-      float dif=max(dot(n,L),0.)*.85+.18, spec=pow(max(dot(reflect(-L,n),v),0.),48.)*(1.-cl);
-      vec3 c=sea*dif+vec3(1.)*spec*.9; c=mix(c,vec3(.95)*(dif+.1),cl*.85);
-      float fr=pow(1.-max(dot(n,v),0.),2.5); c+=mix(uCol,uCol2,.4)*fr*(1.1+uHover);
-      gl_FragColor=vec4(c,1.);}`;
-  const OCEANO_VS = `varying vec3 vN; varying vec3 vP; varying vec3 vW; void main(){ vP=position; vN=normalize(mat3(modelMatrix)*normal); vec4 wp=modelMatrix*vec4(position,1.); vW=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp; }`;
+  const vistos = (id) => { try { const v = JSON.parse(localStorage.getItem('cml_contactos_vistos') || '[]'); if (!v.includes('yema_' + id)) { v.push('yema_' + id); localStorage.setItem('cml_contactos_vistos', JSON.stringify(v)); } } catch (_) {} };
+  if (DESDE && DESDE !== 'sol') vistos(DESDE);                       // quien llega desde una yema ya la conoce
+  const GLSL = (window.Salto && Salto.GLSL) || 'vec3 kalpa(float t){return .5+.5*cos(6.28318*(t+vec3(0.,.33,.67)));}float sfb(vec3 p){return .5;}vec4 tunel(vec2 p,float Z,float T,float V,vec3 A,vec3 B){return vec4(A*.2,1.);}';
+  const GUSANO_VS = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
+  const GUSANO_FS = `uniform float uZ,uT,uV,uHover,uTime,uFade,uRim; uniform vec3 uC1,uC2; varying vec2 vUv;` + GLSL + `
+    vec3 orilla(vec2 sp,float t){                     // la otra orilla: un planeta de solo mar, al fondo del túnel
+      float z=sqrt(max(0.,1.-dot(sp,sp))); vec3 n=vec3(sp,z); float ca=cos(t*.05),sa=sin(t*.05); vec3 q=vec3(n.x*ca-n.z*sa,n.y,n.x*sa+n.z*ca);
+      float w=sfb(q*2.4+3.),reef=smoothstep(.6,.7,sfb(q*5.+1.)),cl=smoothstep(.56,.76,sfb(q*3.+vec3(0.,t*.02,0.)));
+      vec3 sea=mix(vec3(.02,.16,.38),vec3(.12,.86,.82),smoothstep(.3,.7,w)); sea=mix(sea,vec3(.55,1.,.92),reef*.55);
+      vec3 L=normalize(vec3(-.5,.6,.65)); float dif=max(dot(n,L),0.)*.9+.12;
+      vec3 c=mix(sea*dif,vec3(.95)*(dif+.05),cl*.8)+vec3(1.)*pow(max(dot(reflect(-L,n),vec3(0.,0.,1.)),0.),40.)*.5*(1.-cl);
+      return c+vec3(.3,1.,.9)*pow(1.-z,2.5)*.9; }
+    void main(){ vec2 p=(vUv-.5)*2.; float r=length(p),boca=.74,a=atan(p.y,p.x);
+      vec3 c=tunel(p/boca*1.15,uZ,uT,uV,uC1,uC2).rgb*.72;
+      float pr=.2*(1.+uHover*.08),rp=r/pr;                                  // la otra orilla, al fondo
+      c=mix(c,orilla(p/max(pr,1e-3),uTime),(1.-smoothstep(.93,1.,rp))*(1.-uV*.75));
+      c+=vec3(.3,1.,.9)*exp(-pow(max(rp-1.,0.)*2.2,2.))*.28*step(1.,rp)*(1.-uV*.6);
+      float sw=sfb(vec3(cos(a)*2.,sin(a)*2.,r*5.-uTime*.5)+vec3(0.,0.,uZ*.3));   // garganta: fluido de Kalpa que gira hacia adentro
+      float lab=exp(-pow((r-boca)*13.,2.))*(.5+.85*sw);
+      vec3 rim=mix(kalpa(sw*.7+uTime*.03+.5),mix(uC1,uC2,sw),.45)*lab*(.9+uHover*.8);
+      float halo=exp(-pow(max(r-boca,0.)*4.5,1.4))*step(boca,r)*.3;             // el espacio se curva hacia la boca
+      float dentro=1.-smoothstep(boca-.015,boca+.01,r);
+      vec3 col=c*dentro+(rim+mix(uC1,uC2,.5)*halo*.35)*uRim;
+      float al=max(dentro,min(1.,max(lab,halo)))*(1.-smoothstep(.95,1.,r))*uFade;
+      gl_FragColor=vec4(max(col,vec3(0.))*uFade,clamp(al,0.,1.)); }`;
+  const destinoDe = (y) => {
+    const h = location.hostname;
+    if (h.endsWith('chamalnquimyst.com') || h.endsWith('musicosmosonline.com') || h === 'localhost' || h === '127.0.0.1') return location.origin + '/' + y.id + '/';
+    return y.url;
+  };
+  const _q = new THREE.Quaternion(), _p = new THREE.Vector3();
   function crearYema(y) {
-    const sz = y.radio || 6, col = new THREE.Color(y.color), col2 = new THREE.Color(y.color2 || y.color);
-    const u = { uTime: { value: 0 }, uCol: { value: col }, uCol2: { value: col2 }, uSun: sunWorld, uHover: { value: 0 }, uPulse: { value: 0 } };
-    const m = new THREE.Mesh(new THREE.SphereGeometry(sz, 64, 40), new THREE.ShaderMaterial({ uniforms: u, vertexShader: OCEANO_VS, fragmentShader: OCEANO_FS }));
-    const halo = new THREE.Mesh(new THREE.SphereGeometry(sz * 1.5, 48, 32), new THREE.ShaderMaterial({ uniforms: { uCol: { value: col } },
-      vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vN=normalize(mat3(modelMatrix)*normal); vec4 wp=modelMatrix*vec4(position,1.); vV=normalize(cameraPosition-wp.xyz); gl_Position=projectionMatrix*viewMatrix*wp; }`,
-      fragmentShader: `uniform vec3 uCol; varying vec3 vN; varying vec3 vV; void main(){ float k=pow(max(dot(-normalize(vN),normalize(vV)),0.),3.); gl_FragColor=vec4(uCol*k*.9,1.); }`,
-      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide }));
-    halo.raycast = () => {}; m.add(halo);
-    m.position.set(y.coord[0], y.coord[1], y.coord[2]);
-    const url = (location.hostname.endsWith('musicosmosonline.com') || location.hostname === 'localhost' || location.protocol === 'file:') ? new URL('yemanya/?desde=sol', location.origin + '/').href : y.url;
-    m.userData = { id: y.id, name: y.nombre, desc: y.descripcion || '', col: col.getHex(), sz, type: 'planet', clara: y, url: y.id === 'yemanya' ? url : y.url, uTime: u.uTime, uHover: u.uHover, uPulse: u.uPulse, angle: 0 };
+    const R = (y.radio || 7) * 2.6, c1 = new THREE.Color(y.color), c2 = new THREE.Color(y.color2 || y.color);
+    const u = { uZ: { value: 0 }, uT: { value: 0 }, uV: { value: .14 }, uTime: { value: 0 }, uHover: { value: 0 }, uFade: { value: 1 }, uRim: { value: 1 }, uC1: { value: c1 }, uC2: { value: c2 } };
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(R * 2, R * 2), new THREE.ShaderMaterial({ uniforms: u, vertexShader: GUSANO_VS, fragmentShader: GUSANO_FS, transparent: true, depthWrite: false }));
+    m.position.set(y.coord[0], y.coord[1], y.coord[2]); m.renderOrder = 5;
+    m.userData = { id: y.id, name: y.nombre, desc: y.descripcion || '', col: c1.getHex(), sz: R, type: 'yema', clara: y, url: destinoDe(y), u, W: { V: .14, Vobj: .14 } };
     universeGroup.add(m); window._yemas.push(m);
-    const wp = new THREE.Vector3(); m.updateMatrixWorld(true); m.getWorldPosition(wp);
-    setTimeout(() => window.registrarContacto && window.registrarContacto({ id: 'yema_' + y.id, name: y.nombre, desc: y.descripcion || '', col: col.getHex(), pos: { x: wp.x, y: wp.y, z: wp.z },
-      ir: () => teletransportar(m), entrar: () => navigateToUniverse(m.userData) }), 0);
+    m.updateMatrixWorld(true); m.getWorldPosition(_p);
+    setTimeout(() => window.registrarContacto && window.registrarContacto({ id: 'yema_' + y.id, name: y.nombre, desc: (y.descripcion || '') + ' · doble clic para cruzar', col: c1.getHex(), pos: { x: _p.x, y: _p.y, z: _p.z },
+      ir: () => teletransportar(m), entrar: () => (camera.position.distanceTo(m.getWorldPosition(new THREE.Vector3())) > R * 14 ? teletransportar(m) : cruzar(m)) }), 0);
     if (!EN && RUTA === y.id) EN = y.id;
-    if (DESDE === y.id || EN === y.id) { llegarDesde(m); EN = null; try { const v = JSON.parse(localStorage.getItem('cml_contactos_vistos') || '[]'); if (!v.includes('yema_' + y.id)) { v.push('yema_' + y.id); localStorage.setItem('cml_contactos_vistos', JSON.stringify(v)); } } catch (_) {} }
+    if (POR_SALTO && DESDE === y.id) { emerger(m); vistos(y.id); }
+    else if (DESDE === y.id || EN === y.id) { llegarDesde(m); vistos(y.id); }
+    EN = null;
     return m;
+  }
+  // vista de la boca desde el lado del Sol: el cosmos queda a la espalda, el abismo detrás de la boca
+  function encuadrar(m, radio) {
+    INTRO.on = false; try { sessionStorage.removeItem('cml_anchor'); } catch (_) {}
+    if (_isOrbiting) exitOrbit();
+    if (VUELO.on) vueloDetener(); VUELO.idle = 0;                       // quedarse frente a la boca: el vuelo automático espera
+    const p = m.getWorldPosition(new THREE.Vector3());
+    camTarget.copy(p); camRadius = radio; camYaw = Math.atan2(-p.x, -p.z); camPitch = -0.06;
+    camera.position.set(p.x + camRadius * Math.sin(camYaw) * Math.cos(camPitch), p.y - camRadius * Math.sin(camPitch), p.z + camRadius * Math.cos(camYaw) * Math.cos(camPitch));
+    camera.lookAt(p); return p;
+  }
+  function llegarDesde(m) { encuadrar(m, m.userData.sz * 4.6); }
+  // salir del túnel: la cámara nace en la garganta y retrocede; el túnel del salto se funde con el del agujero
+  function emerger(m) {
+    const R = m.userData.sz, W = m.userData.W, u = m.userData.u; encuadrar(m, R * 1.32); u.uRim.value = .2;        // a esta distancia el túnel del disco calza con el de la pantalla
+    if (!window.Salto) return;
+    Salto.retener(); W.V = W.Vobj = 1; W.emerge = true;
+    Salto.alFrenar((e, s) => { u.uZ.value = s.Z; u.uT.value = s.T; W.V = W.Vobj = Math.max(.14, s.V); camRadius = R * (1.32 + 3.4 * e * e); u.uRim.value = .2 + .8 * e; VUELO.idle = 0; if (e >= .999) { W.emerge = false; pista(m, 4200); } });
+    let n = 0; const esperar = () => { if (++n > 3) Salto.listo(); else requestAnimationFrame(esperar); };
+    const go = () => requestAnimationFrame(esperar);
+    if (document.readyState === 'complete') setTimeout(go, 300); else addEventListener('load', () => setTimeout(go, 300), { once: true });
+  }
+  // cruzar: la cámara se acerca a la boca mientras el túnel se cierra; el otro lado ya está cargando
+  let cruzando = false;
+  function cruzar(m) {
+    if (cruzando || !window.Salto) { if (!window.Salto) location.href = m.userData.url; return; }
+    cruzando = true; INTRO.on = false; if (_isOrbiting) exitOrbit(); if (VUELO.on) { VUELO.auto = false; vueloDetener(); }
+    const R = m.userData.sz, W = m.userData.W, u = m.userData.u, y = m.userData.clara, p = m.getWorldPosition(new THREE.Vector3());
+    const d = camera.position.clone().sub(p), r0 = Math.max(R * 1.4, d.length());
+    camTarget.copy(p); camRadius = r0; camYaw = Math.atan2(d.x, d.z); camPitch = Math.asin(THREE.MathUtils.clamp(-d.y / r0, -.95, .95));
+    Salto.partir(m.userData.url, { color: y.color, color2: y.color2, desde: 'sol', Z: u.uZ.value, T: u.uT.value, dur: 2000,
+      preparar: (e) => { camRadius = r0 + (R * 1.05 - r0) * e; W.Vobj = .14 + .86 * e; } });
   }
   // teletransporte por el hiperespacio dentro del mismo cosmos (radar ➜): de lejos, salto de luz; de cerca, vuelo
   function teletransportar(m) {
-    const p = new THREE.Vector3(); m.getWorldPosition(p);
-    if (!window.Salto || camera.position.distanceTo(p) < 260) { enterOrbit(m); return; }
-    if (_isOrbiting) exitOrbit();
+    if (!window.Salto) { llegarDesde(m); return; }
     const c = m.userData.clara || {};
-    Salto.local({ color: c.color || '#3FE0D0', color2: c.color2 || '#B48CFF', dur: 1250 }, () => { llegarDesde(m); setTimeout(() => enterOrbit(m), 700); });
+    Salto.precargar(m.userData.url, { desde: 'sol' });
+    Salto.local({ color: c.color || '#3FE0D0', color2: c.color2 || '#B48CFF', dur: 1250 }, () => { llegarDesde(m); setTimeout(() => pista(m, 4200), 1400); });
   }
   window.teletransportarYema = (id) => { const m = window._yemas.find((q) => q.userData.id === id); if (m) teletransportar(m); };
-  // llegar a una yema: aparecer frente a ella, con el Sol a lo lejos detrás
-  function llegarDesde(m) {
-    INTRO.on = false;
-    const p = new THREE.Vector3(); m.getWorldPosition(p);
-    camTarget.copy(p); camRadius = (m.userData.sz || 6) * 7;
-    camYaw = Math.atan2(p.x, p.z); camPitch = -0.12;
-    camera.position.set(p.x + camRadius * Math.sin(camYaw) * Math.cos(camPitch), p.y - camRadius * Math.sin(camPitch), p.z + camRadius * Math.cos(camYaw) * Math.cos(camPitch));
-    camera.lookAt(p);
+  window.cruzarYema = (id) => { const m = window._yemas.find((q) => q.userData.id === id); if (m) cruzar(m); };
+  // una pista breve bajo la boca
+  const etq = document.createElement('div');
+  etq.style.cssText = 'position:fixed;left:50%;bottom:12vh;transform:translateX(-50%);z-index:60;padding:8px 18px;border-radius:999px;border:1px solid rgba(120,240,230,.45);background:rgba(2,14,22,.62);color:#dffcf8;font:italic 15px "Cormorant Garamond",Georgia,serif;letter-spacing:.04em;pointer-events:none;opacity:0;transition:opacity .9s;white-space:nowrap';
+  document.body.appendChild(etq); let etqT = 0;
+  function pista(m, ms) { etq.textContent = '◈ ' + m.userData.name.split('·')[0].trim() + ', al otro lado · ' + (matchMedia('(pointer:coarse)').matches ? 'doble toque' : 'doble clic') + ' para cruzar'; etq.style.opacity = 1; clearTimeout(etqT); etqT = setTimeout(() => { etq.style.opacity = 0; }, ms || 3600); }
+  // tocar, señalar, cruzar
+  const ray = new THREE.Raycaster(), nd = new THREE.Vector2();
+  function golpe(ev) {
+    const cv = renderer.domElement, rc = cv.getBoundingClientRect(); nd.set((ev.clientX - rc.left) / rc.width * 2 - 1, -((ev.clientY - rc.top) / rc.height) * 2 + 1);
+    ray.setFromCamera(nd, camera); const h = ray.intersectObjects(window._yemas, false)[0]; if (!h) return null;
+    const m = h.object, c = m.getWorldPosition(new THREE.Vector3()); return h.point.distanceTo(c) < m.userData.sz * .82 ? m : null;
   }
+  let abajo = null, ultimo = { m: null, t: 0 }, sobre = null, hovT = 0;
+  addEventListener('pointerdown', (e) => { if (e.target === renderer.domElement) abajo = { x: e.clientX, y: e.clientY }; }, true);
+  addEventListener('pointerup', (e) => {
+    if (!abajo || e.target !== renderer.domElement) { abajo = null; return; }
+    const lejos = Math.hypot(e.clientX - abajo.x, e.clientY - abajo.y) > 9; abajo = null; if (lejos) return;
+    const m = golpe(e); if (!m) return;
+    Salto && Salto.precargar && Salto.precargar(m.userData.url, { desde: 'sol' });
+    const ahora = performance.now();
+    if (ultimo.m === m && ahora - ultimo.t < 380) { ultimo.m = null; cruzar(m); } else { ultimo = { m, t: ahora }; pista(m); }
+  }, true);
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || e.target !== renderer.domElement) return; const n = performance.now(); if (n - hovT < 90) return; hovT = n;
+    const m = golpe(e); if (m !== sobre) { sobre = m; renderer.domElement.style.cursor = m ? 'pointer' : ''; if (m && window.Salto) Salto.precargar(m.userData.url, { desde: 'sol' }); }
+  }, true);
+
   let reg = null;
-  try { const x = new XMLHttpRequest(); x.open('GET', 'clara/clara.json', false); x.send(); if (x.status === 200 || (x.status === 0 && x.responseText)) reg = JSON.parse(x.responseText); } catch (_) {}
-  if (!reg) reg = { yemas: [{ id: 'yemanya', nombre: 'Yemanya · planeta mar', url: 'https://musicosmosonline.com/yemanya/', coord: [640, 70, -720], radio: 7, color: '#3FE0D0', color2: '#B48CFF', descripcion: 'Un planeta de solo mar.' }] };
+  try { const x = new XMLHttpRequest(); x.open('GET', '/clara/clara.json', false); x.send(); if (x.status === 200 || (x.status === 0 && x.responseText)) reg = JSON.parse(x.responseText); } catch (_) {}
+  if (!reg) try { const x = new XMLHttpRequest(); x.open('GET', 'clara/clara.json', false); x.send(); if (x.status === 200 || (x.status === 0 && x.responseText)) reg = JSON.parse(x.responseText); } catch (_) {}
+  if (!reg) reg = { yemas: [{ id: 'yemanya', nombre: 'Yemanya · planeta mar', url: 'https://chamalnquimyst.com/yemanya/', coord: [640, 70, -720], radio: 7, color: '#3FE0D0', color2: '#B48CFF', descripcion: 'Un planeta de solo mar.' }] };
   window._CLARA = reg;
   reg.yemas.filter((y) => y.id !== 'sol').forEach(crearYema);
-  const t0 = performance.now();
   // la barra de direcciones acompaña al viajero: cerca de una yema dice ?en=<yema>; lejos, vuelve a limpiarse
   let enAhora = null;
   setInterval(() => {
     if (document.hidden) return;
-    let cerca = null; for (const m of window._yemas) { const p = m.getWorldPosition(new THREE.Vector3()); if (camera.position.distanceTo(p) < (m.userData.sz || 6) * 26) { cerca = m.userData.id; break; } }
+    let cerca = null; for (const m of window._yemas) { if (camera.position.distanceTo(m.getWorldPosition(_p)) < m.userData.sz * 12) { cerca = m.userData.id; break; } }
     if (cerca === enAhora) return; enAhora = cerca;
     try { const u = new URL(location.href); if (cerca) u.searchParams.set('en', cerca); else u.searchParams.delete('en'); u.searchParams.delete('desde'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (_) {}
   }, 1000);
-  (function girar() { const t = (performance.now() - t0) / 1000; window._yemas.forEach((m) => { m.rotation.y = t * .05; m.userData.uTime.value = t; if (m.userData.uHover) m.userData.uHover.value += ((m === hoveredPlanet ? 1 : 0) - m.userData.uHover.value) * .08; }); requestAnimationFrame(girar); })();
+  // la boca mira siempre al viajero; su fluido corre con la velocidad del viaje
+  let tPrev = performance.now(); const tIni = tPrev;
+  (function vivir(ahora) {
+    const dt = Math.min(.05, (ahora - tPrev) / 1000); tPrev = ahora;
+    window._yemas.forEach((m) => {
+      const u = m.userData.u, W = m.userData.W;
+      m.parent.getWorldQuaternion(_q); m.quaternion.copy(_q.invert().multiply(camera.quaternion));
+      if (!W.emerge) { W.V += (W.Vobj - W.V) * Math.min(1, dt * 2.2); u.uZ.value += W.V * dt * 1.1; u.uT.value += dt; }
+      u.uV.value = W.V; u.uTime.value = (ahora - tIni) / 1000;
+      u.uHover.value += ((m === sobre ? 1 : 0) - u.uHover.value) * Math.min(1, dt * 5);
+    });
+    requestAnimationFrame(vivir);
+  })(tPrev);
 })();
 
 restoreAnchorIfNeeded();

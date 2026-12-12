@@ -98,7 +98,8 @@ const server = http.createServer((req, res) => {
 function yemaDeRuta(req) {
     const host = String(req.headers.host || '').toLowerCase().split(':')[0].replace(/^www\./, '');
     if (PUERTAS[host] !== 'chamalnquimyst.html') return null;              // solo donde la puerta es el Sol
-    const m = /^\/([a-z0-9-]+)\/?$/i.exec(req.url.split('?')[0]); if (!m) return null;
+    // /yemanya = la coordenada en el cosmos; /yemanya/ = la app misma
+    const m = /^\/([a-z0-9-]+)$/i.exec(req.url.split('?')[0]); if (!m) return null;
     try {
         const reg = JSON.parse(fs.readFileSync(path.join(__dirname, 'public', 'clara', 'clara.json'), 'utf8'));
         const y = (reg.yemas || []).find((q) => q.id === m[1].toLowerCase() && q.id !== 'sol');

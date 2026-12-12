@@ -2,6 +2,243 @@
 <html lang="es" data-salto-color="#3FE0D0" data-salto-color2="#B48CFF">
 <head>
 <meta charset="utf-8">
+<script>
+/* ══════════════════════════════════════════════════════════════════════════
+   salto.js · La Clara — el túnel entre yemas (universos)   v3
+   ──────────────────────────────────────────────────────────────────────────
+   Un solo túnel, el mismo en la salida y en la llegada: un fluido espectral
+   como el de Kalpa, oscuro, con estrellas que se estiran con la velocidad.
+   El estado del túnel (profundidad Z, tiempo T, velocidad) viaja de una
+   página a la otra, así que el mundo de llegada continúa el mismo cuadro.
+
+   En el <head>, antes que todo (se dibuja en el primer cuadro):
+       script src = /clara/salto.js
+
+   Salto.precargar(url, {desde})        prepara el destino en segundo plano
+   Salto.partir(url, {color, color2, desde, preparar(p), dur})
+   Salto.local(op, alCentro)            salto dentro del mismo universo
+   Llegada (?salto=1): el túnel sigue en crucero hasta que el mundo esté
+   listo; Salto.retener() lo sostiene y Salto.listo() lo abre.
+   Salto.alFrenar(fn(p))                se llama mientras el túnel se abre
+   Salto.GLSL                           la función tunel() para otros shaders
+   ══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  if (window.Salto && window.Salto.version >= 3) return;
+  const Z_INDEX = 2147483600, CLAVE = 'clara_salto';
+
+  // ── el túnel, compartido con cualquier shader que lo quiera (el agujero de gusano lo usa) ──
+  const GLSL = `
+float sh3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float sn3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+  return mix(mix(mix(sh3(i),sh3(i+vec3(1,0,0)),f.x),mix(sh3(i+vec3(0,1,0)),sh3(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(sh3(i+vec3(0,0,1)),sh3(i+vec3(1,0,1)),f.x),mix(sh3(i+vec3(0,1,1)),sh3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float sfb(vec3 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*sn3(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}
+float sh2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+vec3 kalpa(float t){return .5+.5*cos(6.28318*(t+vec3(0.,.33,.67)));}
+// p: coordenadas centradas (radio 1 ≈ media altura de pantalla). Devuelve color (rgb) y cuánto tapa (a).
+vec4 tunel(vec2 p,float Z,float T,float V,vec3 C1,vec3 C2){
+  float r=length(p)+1e-4,a=atan(p.y,p.x),d=.32/r,u=a/6.28318;
+  vec3 q=vec3(cos(a)*1.4,sin(a)*1.4,d*.9+Z);                    // la pared del tubo, que corre hacia el viajero
+  float tw=d*.35+T*.05;                                          // el tubo gira despacio, como el de Kalpa
+  vec3 qt=vec3(cos(a+tw)*1.4,sin(a+tw)*1.4,q.z);
+  float n=sfb(qt+vec3(0.,0.,T*.05)),m=sfb(qt*vec3(1.6,1.6,.8)+vec3(5.,2.,Z*.25));
+  float fil=pow(1.-abs(n*2.-1.),9.),fil2=pow(1.-abs(m*2.-1.),14.); // membranas: filamentos de luz entre el oscuro
+  vec3 esp=kalpa(n*.9+d*.06+Z*.02+.5);                             // paleta espectral de Kalpa, teñida del mundo
+  vec3 col=mix(esp,mix(C1,C2,smoothstep(.35,.7,m)),.74)*1.15;
+  float cerca=smoothstep(.04,.6,r)*(1.-smoothstep(1.,2.4,r)*.35);
+  vec3 c=col*(fil*.6+fil2*.5)*cerca*(.5+.5*V);
+  c+=col*smoothstep(.5,.95,n)*.04*cerca;                          // velo translúcido
+  float lu=sh2(vec2(floor(u*44.),floor((d+Z*1.3)*1.6)));            // pocas estrellas, que se estiran con la velocidad
+  float du=fract(u*44.)-.5,dz=fract((d+Z*1.3)*1.6)-.5,lg=.03+V*V*.35;
+  c+=vec3(.8,.93,1.)*exp(-du*du*500.)*exp(-dz*dz/(lg*lg))*step(.9,lu)*smoothstep(.08,.5,r)*.8;
+  c*=smoothstep(.0,.22,r);                                         // al fondo: el negro del espacio
+  c+=mix(C2,vec3(1.),.25)*exp(-r*r*70.)*.16*(1.-V*.5);             // una luz lejana: el destino
+  return vec4(max(c,vec3(0.)),1.);
+}`;
+
+  // ── capa de pantalla completa ──
+  function capa() {
+    const c = document.createElement('canvas');
+    c.setAttribute('aria-hidden', 'true');
+    c.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:' + Z_INDEX + ';pointer-events:none;display:block;background:transparent';
+    (document.body || document.documentElement).appendChild(c);
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    const gl = c.getContext('webgl', { premultipliedAlpha: false, alpha: true, antialias: false });
+    const ajustar = () => { c.width = Math.round(innerWidth * dpr); c.height = Math.round(innerHeight * dpr); if (gl) gl.viewport(0, 0, c.width, c.height); };
+    ajustar(); addEventListener('resize', ajustar);
+    const L = { c, gl, quitar: () => { removeEventListener('resize', ajustar); c.remove(); } };
+    if (!gl) return L;
+    const vs = 'attribute vec2 P;void main(){gl_Position=vec4(P,0.,1.);}';
+    const fs = 'precision highp float;uniform vec2 R;uniform float Z,T,V,AP,AL;uniform vec3 C1,C2;' + GLSL +
+      'void main(){vec2 p=(gl_FragCoord.xy-.5*R)/(.5*R.y);vec4 t=tunel(p,Z,T,V,C1,C2);float r=length(p);' +
+      'float hueco=AP>0.?smoothstep(AP,AP+.22,r):1.;float a=AL*hueco;' +
+      'vec3 c=t.rgb+vec3(.004,.006,.014)*(1.-smoothstep(0.,1.6,r));' +       // casi negro, con un respiro índigo
+      'gl_FragColor=vec4(c*a,a);}';
+    const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(o)); return o; };
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.warn('salto: sin túnel GL'); L.gl = null; return L; }
+    gl.useProgram(pr);
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const ap = gl.getAttribLocation(pr, 'P'); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    const U = {}; ['R', 'Z', 'T', 'V', 'AP', 'AL', 'C1', 'C2'].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
+    L.dibujar = (s) => {
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform2f(U.R, c.width, c.height); gl.uniform1f(U.Z, s.Z); gl.uniform1f(U.T, s.T); gl.uniform1f(U.V, s.V);
+      gl.uniform1f(U.AP, s.AP); gl.uniform1f(U.AL, s.AL); gl.uniform3fv(U.C1, s.c1); gl.uniform3fv(U.C2, s.c2);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    };
+    return L;
+  }
+  const rgb = (h) => { h = String(h || '#ffffff').replace('#', ''); if (h.length === 3) h = h.split('').map((x) => x + x).join(''); const n = parseInt(h, 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
+  const hex = (a) => '#' + a.map((v) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0')).join('');
+  const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  // ── sonido: un viento de luz que sube (salida) o se posa (llegada) ──
+  let ctx = null;
+  function sonido(subir, dur) {
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      if (ctx.state !== 'running' && !subir) return;
+      const t = ctx.currentTime, out = ctx.createGain(); out.gain.value = .0001; out.connect(ctx.destination);
+      if (subir) { out.gain.exponentialRampToValueAtTime(.28, t + dur * .9); out.gain.setTargetAtTime(.18, t + dur, .4); out.gain.setTargetAtTime(.0001, t + dur + 1.2, .4); }
+      else { out.gain.setValueAtTime(.2, t); out.gain.exponentialRampToValueAtTime(.0001, t + dur + 1.2); }
+      const len = ctx.sampleRate * 2, b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      const n = ctx.createBufferSource(); n.buffer = b; n.loop = true; const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.6;
+      bp.frequency.setValueAtTime(subir ? 140 : 1800, t); bp.frequency.exponentialRampToValueAtTime(subir ? 1900 : 120, t + dur);
+      const ng = ctx.createGain(); ng.gain.value = .45; n.connect(bp); bp.connect(ng); ng.connect(out); n.start(t); n.stop(t + dur + 3);
+      [1, 1.5, 2, 3].forEach((r, i) => { const o = ctx.createOscillator(), og = ctx.createGain(); o.type = i % 2 ? 'triangle' : 'sine';
+        const f0 = 87.3 * r * (subir ? 1 : 2), f1 = 87.3 * r * (subir ? 2 : 1); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+        og.gain.value = .1 / (i + 1); o.connect(og); og.connect(out); o.start(t); o.stop(t + dur + 3); });
+    } catch (_) {}
+  }
+
+  // ── precargar: el destino se prepara mientras la cámara se dispone ──
+  const precargados = new Set();
+  function urlDestino(url, op) {
+    try { const u = new URL(url, location.href); u.searchParams.set('salto', '1'); if (op && op.desde) u.searchParams.set('desde', op.desde); return u.href; } catch (_) { return url; }
+  }
+  function precargar(url, op) {
+    const dest = urlDestino(url, op); if (precargados.has(dest)) return dest; precargados.add(dest);
+    try {
+      const mismo = new URL(dest).origin === location.origin;
+      if (mismo && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+        const s = document.createElement('script'); s.type = 'speculationrules';
+        s.textContent = JSON.stringify({ prerender: [{ source: 'list', urls: [dest] }] }); document.head.appendChild(s);
+      } else {
+        const l = document.createElement('link'); l.rel = 'prefetch'; l.href = dest; document.head.appendChild(l);
+      }
+    } catch (_) {}
+    return dest;
+  }
+
+  // ── partir: la cámara se dispone, el túnel se cierra desde el borde y se acelera hasta la luz ──
+  let yendo = false;
+  function partir(url, op) {
+    if (yendo) return; yendo = true; op = op || {};
+    const dest = precargar(url, op), mismo = (() => { try { return new URL(dest).origin === location.origin; } catch (_) { return false; } })();
+    const s = { Z: op.Z || 0, T: op.T || 0, V: .05, AP: 2.4, AL: 0, c1: rgb(op.color || '#3FE0D0'), c2: rgb(op.color2 || '#B48CFF') };
+    const dur = op.dur || 2100, L = capa(); if (L.gl) L.c.style.pointerEvents = 'auto';
+    sonido(true, dur / 1000);
+    const t0 = performance.now(); let ultimo = t0, fuera = false;
+    function guardar() {
+      const st = { Z: s.Z, T: s.T, V: 1, c1: hex(s.c1), c2: hex(s.c2), ts: Date.now() };
+      try { localStorage.setItem(CLAVE, JSON.stringify(st)); } catch (_) {}
+      return st;
+    }
+    (function paso(ahora) {
+      const dt = Math.min(.05, (ahora - ultimo) / 1000); ultimo = ahora;
+      const p = Math.max(0, Math.min(1, (ahora - t0) / dur)), e = ease(p);
+      s.V = .05 + .95 * Math.pow(p, 1.7); s.Z += s.V * dt * 1.1; s.T += dt;
+      s.AL = Math.min(1, p * 2.2); s.AP = 2.4 * Math.pow(1 - e, 1.6);   // la escena se encoge al fondo del túnel
+      if (op.preparar) try { op.preparar(e); } catch (_) {}
+      if (L.dibujar) L.dibujar(s);
+      if (p < 1 || !fuera) {
+        if (p >= 1 && !fuera) {
+          fuera = true; const st = guardar();
+          let destino = dest;
+          if (!mismo) { try { const u = new URL(dest); u.searchParams.set('ss', [st.Z.toFixed(3), st.T.toFixed(2), st.ts, st.c1.slice(1), st.c2.slice(1)].join('_')); destino = u.href; } catch (_) {} }
+          let enMarco = false; try { enMarco = window.top !== window.self; } catch (_) { enMarco = true; }
+          if (enMarco && !op.mismoMarco) { const w = window.open(destino, '_blank', 'noopener'); if (w) { setTimeout(() => { L.quitar(); yendo = false; }, 600); return; } }
+          location.href = destino;
+        }
+        requestAnimationFrame(paso);                                  // el túnel sigue corriendo hasta que la página se va
+      }
+    })(t0);
+  }
+
+  // ── salto dentro del mismo universo ──
+  function local(op, alCentro) {
+    if (yendo) return; yendo = true; op = op || {};
+    const s = { Z: 0, T: 0, V: .05, AP: 2.4, AL: 0, c1: rgb(op.color || '#3FE0D0'), c2: rgb(op.color2 || '#B48CFF') };
+    const L = capa(), dur = op.dur || 1300; sonido(true, dur / 1000);
+    let t0 = performance.now(), ultimo = t0, fase = 0;
+    (function paso(ahora) {
+      const dt = Math.min(.05, (ahora - ultimo) / 1000); ultimo = ahora; s.T += dt;
+      if (fase === 0) { const p = Math.min(1, (ahora - t0) / dur), e = ease(p); s.V = .05 + .95 * Math.pow(p, 1.7); s.AL = Math.min(1, p * 2.2); s.AP = 2.4 * Math.pow(1 - e, 1.6);
+        if (p >= 1) { fase = 1; t0 = ahora; try { alCentro && alCentro(); } catch (e) { console.warn(e); } } }
+      else { const p = Math.min(1, (ahora - t0) / 2200), e = ease(p); s.V = Math.max(.08, 1 - e); s.AP = 2.4 * Math.pow(e, 1.3); s.AL = 1 - Math.max(0, (p - .7) / .3);
+        if (p >= 1) { L.quitar(); yendo = false; return; } }
+      s.Z += s.V * dt * 1.1; if (L.dibujar) L.dibujar(s); requestAnimationFrame(paso);
+    })(t0);
+  }
+
+  // ── llegada: el túnel continúa el mismo cuadro, cruza hasta que el mundo está listo y se abre ──
+  const llegada = { activa: false, retenida: false, lista: false, frenar: [], estado: null };
+  function leerEstado() {
+    const q = new URLSearchParams(location.search); let st = null;
+    const ss = q.get('ss');
+    if (ss) { const a = ss.split('_'); if (a.length >= 5) st = { Z: +a[0], T: +a[1], ts: +a[2], c1: '#' + a[3], c2: '#' + a[4], V: 1 }; }
+    if (!st) { try { st = JSON.parse(localStorage.getItem(CLAVE) || 'null'); } catch (_) {} }
+    if (!st || !(Date.now() - st.ts < 20000)) st = { Z: 3, T: 0, ts: Date.now(), c1: document.documentElement.dataset.saltoColor || '#3FE0D0', c2: document.documentElement.dataset.saltoColor2 || '#B48CFF', V: 1 };
+    try { localStorage.removeItem(CLAVE); } catch (_) {}
+    return st;
+  }
+  function llegar() {
+    const q = new URLSearchParams(location.search); if (!q.has('salto')) return;
+    llegada.activa = true; llegada.q = location.search;               // la dirección original, para quien la necesite después
+    const L = capa(); if (L.gl) L.c.style.pointerEvents = 'auto';
+    let s = { Z: 0, T: 0, V: 1, AP: 0, AL: 1, c1: rgb('#3FE0D0'), c2: rgb('#B48CFF') };
+    let corriendo = false, t0 = 0, ultimo = 0, abriendo = false, tAbre = 0;
+    if (L.dibujar) L.dibujar(s);
+    function empezar() {
+      if (corriendo) return; corriendo = true;
+      const st = leerEstado(); llegada.estado = st;
+      const lejos = Math.min(4, Math.max(0, (Date.now() - st.ts) / 1000));   // el viaje siguió mientras cargaba
+      s = { Z: st.Z + lejos * 1.1, T: st.T + lejos, V: 1, AP: 0, AL: 1, c1: rgb(st.c1), c2: rgb(st.c2) };
+      try { const u = new URL(location.href); ['salto', 'ss', 'desde'].forEach((k) => u.searchParams.delete(k)); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (_) {}
+      t0 = ultimo = performance.now();
+      const auto = () => setTimeout(() => { if (!llegada.retenida) listo(); }, 500);
+      if (document.readyState === 'complete') auto(); else addEventListener('load', auto, { once: true });
+      setTimeout(listo, 7000);                                        // respaldo: nunca quedar en el túnel
+      requestAnimationFrame(paso);
+    }
+    function paso(ahora) {
+      const dt = Math.min(.05, (ahora - ultimo) / 1000); ultimo = ahora; s.T += dt;
+      if (llegada.lista && !abriendo && ahora - t0 > 420) { abriendo = true; tAbre = ahora; sonido(false, 2.2); }
+      if (abriendo) {
+        const p = Math.min(1, (ahora - tAbre) / 2600), e = ease(p);
+        s.V = Math.max(.06, 1 - Math.pow(e, .8)); s.AP = 2.6 * Math.pow(e, 1.25); s.AL = 1 - Math.max(0, (p - .72) / .28);
+        llegada.frenar.forEach((f) => { try { f(e, s); } catch (_) {} });
+        if (p >= 1) { L.quitar(); llegada.activa = false; return; }
+        if (p > .35) L.c.style.pointerEvents = 'none';
+      }
+      s.Z += s.V * dt * 1.1; if (L.dibujar) L.dibujar(s);
+      requestAnimationFrame(paso);
+    }
+    if (document.prerendering) document.addEventListener('prerenderingchange', empezar, { once: true });
+    else empezar();
+  }
+  function listo() { llegada.lista = true; }
+  function retener() { llegada.retenida = true; }
+  function alFrenar(fn) { llegada.frenar.push(fn); }
+
+  window.Salto = { partir, local, precargar, llegar, listo, retener, alFrenar, llegada, GLSL, version: 3 };
+  llegar();                                                          // ya en el <head>: el túnel está en el primer cuadro
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Yemanya, planeta mar</title>
 <meta name="claude:search" content="Planeta oceánico interactivo en 3D y 2D: se llega desde el espacio y se bucea en un mar procedural con arrecifes, islas, bosques de algas y un abismo bioluminiscente. Se reza a ballenas, delfines, lobos de mar, tortugas, mantas, tiburones martillo y fragatas portuguesas para cosechar su esencia y habitarlos; anillos de luz para jugar y devolver vida al arrecife. Experiencia contemplativa tipo juego de exploración submarina, en español e inglés.">
@@ -343,136 +580,7 @@ body.luna #intro h1,body.luna #intro .go,body.luna #langI{opacity:0!important;po
 <div id="archHud"><div class="tl"><b data-t="archT"></b><span>yemanya.org · 12·2026</span></div><button id="aX" class="pb" data-l="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button id="aV" class="pb" data-l="aView"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg></button>
   <div class="hint" data-t="archH"></div>
   <div class="pad"><button id="aU" class="pb" aria-label="↑"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button><button id="aL" class="pb" aria-label="←"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="aZ" class="pb z" aria-label="zoom"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v6M8 11h6"/></svg></button><button id="aR" class="pb" aria-label="→"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button id="aD" class="pb" aria-label="↓"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button></div><i class="sc"></i></div>
-<script>
-/* ══════════════════════════════════════════════════════════════════════════
-   salto.js · La Clara — salto hiperespacial entre yemas (universos)
-   ──────────────────────────────────────────────────────────────────────────
-   Una sola pieza, sin dependencias. La usa cualquier yema, esté donde esté:
-
-       script src = https://musicosmosonline.com/clara/salto.js
-
-   Salto.partir(url, {color, color2, desde})  acelera hasta la luz y viaja
-   Al llegar con ?salto=1 en la dirección, el mundo nace frenando desde la luz.
-   ══════════════════════════════════════════════════════════════════════════ */
-(function () {
-  'use strict';
-  if (window.Salto) return;
-  const Z = 2147483600;
-  function lienzo() {
-    const c = document.createElement('canvas');
-    c.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:' + Z + ';pointer-events:auto;display:block';
-    document.documentElement.appendChild(c);
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const ajustar = () => { c.width = Math.round(innerWidth * dpr); c.height = Math.round(innerHeight * dpr); };
-    ajustar(); addEventListener('resize', ajustar);
-    return { c, g: c.getContext('2d'), dpr, quitar: () => { removeEventListener('resize', ajustar); c.remove(); } };
-  }
-  const hex = (h) => { h = String(h || '#ffffff').replace('#', ''); if (h.length === 3) h = h.split('').map((x) => x + x).join(''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
-  const mezcla = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
-  function estrellas(n) { const s = []; for (let i = 0; i < n; i++) s.push({ a: Math.random() * 6.2832, r: Math.pow(Math.random(), .7), w: .4 + Math.random() * 1.4, k: Math.random() }); return s; }
-  // dibuja un cuadro: v = velocidad (0 quieto … 1 luz), fondo y destello
-  function cuadro(L, S, v, c1, c2, flash, fondo) {
-    const { g, c } = L, W = c.width, H = c.height, cx = W / 2, cy = H / 2, R = Math.hypot(cx, cy);
-    g.globalCompositeOperation = 'source-over';
-    const bg = g.createRadialGradient(cx, cy, 0, cx, cy, R);
-    const m = mezcla([4, 8, 28], c1, .25 * v);
-    bg.addColorStop(0, `rgba(${mezcla(m, c2, .4).join(',')},${fondo})`); bg.addColorStop(1, `rgba(2,4,14,${fondo})`);
-    g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-    const len = .006 + v * v * .55;
-    for (const s of S) {
-      s.r += (.0015 + v * v * .05) * (.4 + s.k);
-      if (s.r > 1.25) { s.r = Math.random() * .08; s.a = Math.random() * 6.2832; }
-      const r0 = s.r * R, r1 = Math.min(s.r + len * (.5 + s.k), 1.4) * R, ca = Math.cos(s.a), sa = Math.sin(s.a);
-      const col = mezcla(s.k < .5 ? c1 : c2, [255, 255, 255], .35 + .4 * (1 - v));
-      g.strokeStyle = `rgba(${col.join(',')},${Math.min(1, .25 + s.r * .9)})`; g.lineWidth = s.w * L.dpr * (1 + v * 1.6);
-      g.beginPath(); g.moveTo(cx + ca * r0, cy + sa * r0); g.lineTo(cx + ca * r1, cy + sa * r1); g.stroke();
-    }
-    if (flash > 0) {
-      const fg = g.createRadialGradient(cx, cy, 0, cx, cy, R * (.3 + flash));
-      fg.addColorStop(0, `rgba(255,255,255,${flash})`); fg.addColorStop(.35, `rgba(${c1.join(',')},${flash * .8})`); fg.addColorStop(1, `rgba(${c2.join(',')},0)`);
-      g.globalCompositeOperation = 'source-over'; g.fillStyle = fg; g.fillRect(0, 0, W, H);
-    }
-  }
-  let ctx = null;
-  function sonido(subir, dur) {
-    try {
-      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-      if (ctx.state === 'suspended') ctx.resume();
-      const t = ctx.currentTime, out = ctx.createGain(); out.gain.value = .0001; out.connect(ctx.destination);
-      out.gain.exponentialRampToValueAtTime(.32, t + (subir ? dur * .85 : .05)); out.gain.exponentialRampToValueAtTime(.0001, t + dur + (subir ? .35 : 1.4));
-      // viento de luz: ruido que se afina
-      const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      const n = ctx.createBufferSource(); n.buffer = b; n.loop = true; const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.2;
-      bp.frequency.setValueAtTime(subir ? 160 : 2600, t); bp.frequency.exponentialRampToValueAtTime(subir ? 3200 : 140, t + dur);
-      const ng = ctx.createGain(); ng.gain.value = .5; n.connect(bp); bp.connect(ng); ng.connect(out); n.start(t); n.stop(t + dur + 1.6);
-      // acorde que asciende (o desciende) una octava: fundamental, quinta, octava
-      [1, 1.5, 2, 3].forEach((r, i) => { const o = ctx.createOscillator(), og = ctx.createGain(); o.type = i % 2 ? 'triangle' : 'sine';
-        const f0 = 98 * r * (subir ? 1 : 2), f1 = 98 * r * (subir ? 2 : 1); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-        og.gain.value = .12 / (i + 1); o.connect(og); og.connect(out); o.start(t); o.stop(t + dur + 1.6); });
-    } catch (_) {}
-  }
-  let yendo = false;
-  function partir(url, op) {
-    if (yendo) return; yendo = true; op = op || {};
-    const c1 = hex(op.color || '#3FE0D0'), c2 = hex(op.color2 || '#B48CFF'), dur = op.dur || 1900;
-    let destino = url;
-    try { const u = new URL(url, location.href); u.searchParams.set('salto', '1'); if (op.desde) u.searchParams.set('desde', op.desde); destino = u.href; } catch (_) {}
-    try { document.querySelectorAll('audio,video').forEach((m) => { try { m.pause(); } catch (_) {} }); } catch (_) {}
-    if (op.alPartir) try { op.alPartir(); } catch (_) {}
-    sonido(true, dur / 1000);
-    const L = lienzo(), S = estrellas(innerWidth < 700 ? 520 : 900), t0 = performance.now();
-    (function paso(ahora) {
-      const p = Math.max(0, Math.min(1, (ahora - t0) / dur)), v = Math.pow(p, 2.2), flash = Math.max(0, (p - .78) / .22);
-      cuadro(L, S, v, c1, c2, flash * flash, .25 + .75 * Math.min(1, p * 2.4));
-      if (p < 1) requestAnimationFrame(paso);
-      else {
-        let enMarco = false; try { enMarco = window.top !== window.self; } catch (_) { enMarco = true; }
-        if (enMarco && !op.mismoMarco) { const w = window.open(destino, '_blank', 'noopener'); if (w) { setTimeout(() => { L.quitar(); yendo = false; }, 400); return; } }
-        location.href = destino;
-      }
-    })(t0);
-  }
-  function llegar() {
-    const q = new URLSearchParams(location.search); if (!q.has('salto')) return;
-    try { q.delete('salto'); const s = q.toString(); history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash); } catch (_) {}
-    const c1 = hex(document.documentElement.dataset.saltoColor || '#3FE0D0'), c2 = hex(document.documentElement.dataset.saltoColor2 || '#B48CFF'), dur = 2300;
-    const L = lienzo(); L.c.style.pointerEvents = 'none'; const S = estrellas(innerWidth < 700 ? 520 : 900), t0 = performance.now();
-    S.forEach((s) => { s.r = Math.random(); });
-    (function paso(ahora) {
-      const p = Math.max(0, Math.min(1, (ahora - t0) / dur)), e = 1 - Math.pow(1 - p, 3), v = 1 - e;
-      cuadro(L, S, v, c1, c2, Math.max(0, 1 - p * 3.2) ** 2, 1 - e);
-      L.c.style.opacity = String(1 - Math.max(0, (p - .55) / .45));
-      if (p < 1) requestAnimationFrame(paso); else L.quitar();
-    })(t0);
-    // el sonido de llegada solo suena si el navegador ya lo permite
-    try { const AC = window.AudioContext || window.webkitAudioContext; const a = new AC(); if (a.state === 'running') { ctx = a; sonido(false, 1.6); } else a.close(); } catch (_) {}
-  }
-  // salto dentro del mismo universo: acelerar, cambiar de lugar en el destello (alCentro) y frenar
-  function local(op, alCentro) {
-    if (yendo) return; yendo = true; op = op || {};
-    const c1 = hex(op.color || '#3FE0D0'), c2 = hex(op.color2 || '#B48CFF'), dur = op.dur || 1300;
-    sonido(true, dur / 1000);
-    const L = lienzo(), S = estrellas(innerWidth < 700 ? 480 : 820), t0 = performance.now();
-    (function ida(ahora) {
-      const p = Math.max(0, Math.min(1, (ahora - t0) / dur)), v = Math.pow(p, 2.2), fl = Math.max(0, (p - .78) / .22);
-      cuadro(L, S, v, c1, c2, fl * fl, .25 + .75 * Math.min(1, p * 2.4));
-      if (p < 1) { requestAnimationFrame(ida); return; }
-      try { alCentro && alCentro(); } catch (e) { console.warn(e); }
-      const t1 = performance.now(); L.c.style.pointerEvents = 'none';
-      (function vuelta(a2) {
-        const q = Math.max(0, Math.min(1, (a2 - t1) / 1700)), e = 1 - Math.pow(1 - q, 3);
-        cuadro(L, S, 1 - e, c1, c2, Math.max(0, 1 - q * 3.2) ** 2, 1 - e); L.c.style.opacity = String(1 - Math.max(0, (q - .55) / .45));
-        if (q < 1) requestAnimationFrame(vuelta); else { L.quitar(); yendo = false; }
-      })(t1);
-    })(t0);
-  }
-  window.Salto = { partir, llegar, local, version: 2 };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', llegar); else llegar();
-})();
-
-</script>
-<a id="byChml" href="https://chamalnquimyst.com/?en=yemanya&amp;desde=yemanya" title="Chamalnquimyst · viajar por el hiperespacio"><small>by</small><span>Chamalnquimyst Labs</span></a>
+<a id="byChml" href="https://chamalnquimyst.com/yemanya" title="Chamalnquimyst · viajar por el hiperespacio"><small>by</small><span>Chamalnquimyst Labs</span></a>
 <div id="fade"></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -1501,6 +1609,8 @@ const holoHit=new THREE.Mesh(new THREE.SphereGeometry(3.6,12,8),new THREE.MeshBa
  st.frustumCulled=false;pScene.add(st);}
 let enterFrom=new THREE.Vector3(),enterLook=new THREE.Vector3();
 const SPD={yaw:0,pit:.18,vy:0,vp:0,id:null,x:0,y:0};
+/* llegar por el túnel: la cámara viene de muy lejos y se posa mientras el túnel se abre */
+let CAMK=1;if(window.Salto&&Salto.llegada&&Salto.llegada.activa){CAMK=7;Salto.alFrenar(e=>{CAMK=1+6*Math.pow(1-e,2.2);});}
 $('intro').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;SPD.down={x:e.clientX,y:e.clientY};if(LUNA.mode&&LUNA.mode!=='portal')return;SPD.id=e.pointerId;SPD.x=e.clientX;SPD.y=e.clientY;$('intro').setPointerCapture(e.pointerId);$('intro').style.cursor='grabbing';});
 $('intro').addEventListener('pointerup',e=>{const d=SPD.down;SPD.down=null;if(!d||e.target.closest('button')||S.phase!=='space')return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<8)lunaTap(e.clientX,e.clientY);});
 $('intro').addEventListener('pointermove',e=>{if(e.pointerId!==SPD.id)return;const dx=e.clientX-SPD.x,dy=e.clientY-SPD.y;SPD.x=e.clientX;SPD.y=e.clientY;if(LUNA.mode==='portal'){LUNA.spin-=dx*.006;if(LUNA.active)portalActive(false);return;}
@@ -1510,7 +1620,7 @@ function spaceUpdate(dt){if(SPD.id===null){SPD.yaw+=SPD.vy;SPD.pit=clamp(SPD.pit
   if(!LUNA.freeze){LUNA.ma+=dt*.05;LUNA.ha+=dt*.03;}const ma=LUNA.ma,ha=LUNA.ha;moon.position.set(Math.cos(ma)*26,Math.sin(ma*.7)*5,Math.sin(ma)*26);moon.rotation.y+=dt*.05;moonCl.rotation.y+=dt*.02;
   holo.position.set(Math.cos(ha)*34,8+Math.sin(ha*.9)*3,Math.sin(ha)*34);updateArchivo(dt);
   if(S.phase==='space'&&(LUNA.mode||LUNA.back))lunaCam(dt);
-  else if(S.phase==='space'){const a=S.T*.025+SPD.yaw,dist=10/(.5*Math.tan(21*Math.PI/180)*Math.min(1,asp)),cp=Math.cos(Math.atan(SPD.pit)),sp_=Math.sin(Math.atan(SPD.pit));
+  else if(S.phase==='space'){const a=S.T*.025+SPD.yaw,dist=CAMK*10/(.5*Math.tan(21*Math.PI/180)*Math.min(1,asp)),cp=Math.cos(Math.atan(SPD.pit)),sp_=Math.sin(Math.atan(SPD.pit));
     pCam.position.set(Math.sin(a)*dist*cp,dist*sp_+Math.sin(S.T*.2)*.6,Math.cos(a)*dist*cp);enterLook.set(0,asp<1?2.5:1.5,0);pCam.lookAt(enterLook);}
   else{S.enterT+=dt/3.6;const e=S.enterT<.5?4*S.enterT**3:1-Math.pow(-2*S.enterT+2,3)/2;
     const dest=tv.copy(enterFrom).normalize().multiplyScalar(10.25);pCam.position.lerpVectors(enterFrom,dest,e);
@@ -1674,12 +1784,15 @@ function updateArchivo(dt){AR.k=damp(AR.k,AR.open?1:0,2.2,dt);holoCore.material.
   AR.floor.forEach((g,i)=>{g.position.set(c.x,c.y+(i?7.4:-7.4),c.z);g.rotation.y+=dt*(i?-.03:.03);g.children.forEach(m=>m.material.opacity=AR.k*(AR.view==='in'?(i?.12:.32):(i?.04:.12)));});
   const rp=AR.rain.geometry.attributes.position.array;for(let j=1;j<rp.length;j+=3){rp[j]+=dt*(.25+(j%7)*.05);if(rp[j]>7.5)rp[j]=-7.5;}AR.rain.geometry.attributes.position.needsUpdate=true;AR.rain.position.copy(c);AR.rain.material.opacity=.75*AR.k;}
 /* --- firma: se desvanece a los 5 s, vuelve al pasar el mouse o tocar cerca --- */
-{const B=$('byChml');let t=setTimeout(()=>B.classList.add('faded'),5000);const wake=()=>{B.classList.remove('faded');clearTimeout(t);t=setTimeout(()=>B.classList.add('faded'),5000);};
+{const B=$('byChml'),CHML=/(^|\.)chamalnquimyst\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)?location.origin+'/yemanya':'https://chamalnquimyst.com/yemanya';B.href=CHML;let t=setTimeout(()=>B.classList.add('faded'),5000);const wake=()=>{B.classList.remove('faded');clearTimeout(t);t=setTimeout(()=>B.classList.add('faded'),5000);};
   B.addEventListener('pointerenter',wake);addEventListener('pointerdown',e=>{const r=B.getBoundingClientRect();if(e.clientX<r.right+40&&e.clientY>r.top-40&&e.clientY<r.bottom+40)wake();},true);
   B.addEventListener('click',e=>{e.preventDefault();if(B.classList.contains('faded')){wake();return;}
     // salto hiperespacial a la clara de Chamalnquimyst: se llega frente a Yemanya, con el Sol a lo lejos
     try{if(AC&&master)master.gain.setTargetAtTime(0,AC.currentTime,.5);}catch(_){}
-    window.Salto?Salto.partir('https://chamalnquimyst.com/?en=yemanya',{color:'#FFCC55',color2:'#3FE0D0',desde:'yemanya'}):location.href=B.href;});}
+    // la cámara se aleja del planeta y el túnel se cierra; se llega a la boca del agujero de gusano, en el cosmos del Sol
+    if(!window.Salto){location.href=B.href;return;}const k0=CAMK,p0=SPD.pit;
+    Salto.partir(CHML,{color:'#3FE0D0',color2:'#B48CFF',desde:'yemanya',dur:2100,preparar:e=>{CAMK=k0+1.6*e*e;SPD.pit=p0+(.55-p0)*e;}});});
+  B.addEventListener('pointerenter',()=>window.Salto&&Salto.precargar(CHML,{desde:'yemanya'}));B.addEventListener('pointerdown',()=>window.Salto&&Salto.precargar(CHML,{desde:'yemanya'}));}
 /* --- botones, teclas, toque y hover --- */
 $('pX').onclick=e=>{e.stopPropagation();lunaEnd();};$('pGo').onclick=e=>{e.stopPropagation();enterYemanya();};$('aX').onclick=()=>{if(AR.zoom>=0)arZoom(-1);else lunaEnd();};
 $('aL').onclick=()=>arStep(0,-1);$('aR').onclick=()=>arStep(0,1);$('aU').onclick=()=>arStep(-1,0);$('aD').onclick=()=>arStep(1,0);$('aZ').onclick=()=>arZoom(AR.zoom>=0?-1:AR.sel);

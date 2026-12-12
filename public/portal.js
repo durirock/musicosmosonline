@@ -375,7 +375,7 @@
 
     // ── Llegada ──
     let estaListo = false, revelado = false;
-    const llegaPorPortal = !!maleta.desde && !enMarco;
+    const llegaPorPortal = !!maleta.desde && !enMarco && !maleta.salto && !(window.Salto && window.Salto.llegada && window.Salto.llegada.activa);   // con ?salto=1 la llegada la hace el túnel de La Clara
     const viaLlegada = maleta.via || '';
     const colLlegada = viaLlegada === 'grieta' ? GRIETA : (MUNDOS[AQUI] || { color: '#ffffff', c2: '#ffffff' });
     if (llegaPorPortal) {
