@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La llama eterna · Chamalnquimyst</title>
+<meta name="description" content="Todos los textos y todas las versiones de Chamalnquimyst, superpuestos en profundidad. Al fondo, la materia oscura: lo que no vemos y el cerebro rellena.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE  la llama eterna: Chamalnquimyst como materia oscura, lo que no se ve pero sostiene
+   IDEA   los textos y las versiones superpuestos en el eje Z; al fondo un punto ciego que el cerebro rellena
+   LAYOUT escena 3D a pantalla completa; vista 2D de constelaciones (esqueleto de cada universo) como segunda capa */
+:root{color-scheme:dark;--bg:#03050b;--ink:#e8e6ee;--mute:#9aa3b5;--line:#232a3d;--cel:#7fd8ff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.6 "Newsreader",Georgia,serif;overflow:hidden}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+a{color:inherit}
+.arriba{position:fixed;left:18px;right:18px;top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:5;pointer-events:none}
+.arriba>*{pointer-events:auto}
+.marca{font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;text-decoration:none}
+.bts{display:flex;gap:8px}
+.bt{min-height:42px;padding:6px 16px;border-radius:21px;border:1px solid #34405c;background:rgba(5,8,18,.6);cursor:pointer;color:var(--ink);font:15px "Newsreader",Georgia,serif;text-decoration:none;display:inline-flex;align-items:center}
+.bt.on{border-color:var(--cel);color:#fff}
+#intro{position:fixed;left:max(5vw,18px);bottom:max(7vh,30px);max-width:min(540px,88vw);z-index:4;transition:opacity 1.2s}
+#intro h1{font-size:clamp(40px,6vw,72px)}
+#intro p{color:#c8ccd8;margin:.6em 0 0;font-size:clamp(16px,1.5vw,19px)}
+#intro .guia{font-size:14px;color:var(--mute);margin-top:1em;letter-spacing:.04em}
+#ciego{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;max-width:min(560px,88vw);z-index:6;opacity:0;pointer-events:none;transition:opacity 1.6s}
+#ciego.ver{opacity:1;pointer-events:auto}
+#ciego h2{font-size:clamp(32px,4.6vw,54px)}
+#ciego p{color:#d2d6e2;margin:.7em 0}
+#ciego .bt{margin-top:10px;background:var(--cel);color:#021020;border-color:var(--cel);font-size:17px;padding:10px 24px}
+#ciego .mas{font-size:14.5px;color:var(--mute)}
+#hover{position:fixed;z-index:6;pointer-events:none;padding:8px 12px;border-radius:10px;background:rgba(5,8,18,.88);border:1px solid var(--line);font-size:14px;max-width:300px;display:none}
+#constelaciones{position:fixed;inset:0;z-index:8;background:rgba(3,5,11,.94);overflow:auto;display:none;padding:76px max(4vw,16px) 40px}
+#constelaciones.ver{display:block}
+#constelaciones h2{font-size:clamp(30px,4vw,46px)}
+#constelaciones .sub{color:var(--mute);margin:.3em 0 1.4em;max-width:46em}
+.uni{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);gap:12px;align-items:center;border-top:1px solid var(--line);padding:6px 0}
+.uni .nom{font-family:"Cormorant Garamond",Georgia,serif;font-size:21px;line-height:1.1}
+.uni .nom small{display:block;font:12.5px "Newsreader",Georgia,serif;color:var(--mute)}
+.uni svg{width:100%;height:64px;overflow:visible}
+.uni svg a circle{cursor:pointer}
+.ley{font-size:13.5px;color:var(--mute);margin-top:18px}
+@media (max-width:620px){.uni{grid-template-columns:1fr}.uni svg{height:56px}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="arriba"><a class="marca" href="../">◁ Bitácora</a><div class="bts"><button class="bt" id="b-const">◫ constelaciones</button></div></div>
+<div id="intro">
+  <h1>La llama eterna</h1>
+  <p>Cada universo nuevo se suma a Chamalnquimyst. Chamalnquimyst es como la materia oscura: no la vemos, pero sabemos que existe porque todo lo que sí vemos gira alrededor de ella.</p>
+  <p>Aquí están todos los textos y todas las versiones, uno detrás de otro. Avanza hacia el fondo.</p>
+  <p class="guia">rueda, arrastre o flechas para avanzar · toca un texto para leerlo</p>
+</div>
+<div id="ciego">
+  <h2>No vemos que no vemos</h2>
+  <p>Ese hueco negro del centro ya no lo ves negro: tu cerebro lo rellenó con estrellas que no están. Lo mismo le pasa a tu ojo todos los días, en un punto donde no ve nada.</p>
+  <a class="bt" href="../posts/el-arbol-del-conocimiento/#ciego">Prueba el experimento del punto ciego →</a>
+  <p class="mas">Y después siguen el piloto del submarino, el renacuajo que no aprendió a corregirse y el amor como biología. Maturana y Varela, para curiosos de 12 años.</p>
+</div>
+<div id="hover"></div>
+<section id="constelaciones" aria-label="Constelaciones de versiones">
+  <h2>Constelaciones de versiones</h2>
+  <p class="sub">Cada universo es una constelación: cada estrella es una versión, de la más antigua a la más nueva. Las estrellas llenas se pueden abrir tal como quedaron. Las huecas son el esqueleto de lo que existió y todavía no se recupera.</p>
+  <div id="lista"></div>
+  <p class="ley">● se puede abrir · ○ esqueleto · ✦ la versión de hoy · toca una estrella</p>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" crossorigin="anonymous"></script>
+<script>
+'use strict';
+(async function () {
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // dentro del universo (musicosmosonline/public/blog) todo es relativo; desde el blog de la raíz, absoluto
+  let PUB = '../../';
+  const deEvo = (u) => !u ? null : /^https?:/.test(u) ? u : u.startsWith('../') ? PUB + u.slice(3) : PUB + 'killerpendiente/' + u.replace(/^\.\//, '');
+  const leer = async (rutas) => { for (const r of rutas) { try { const x = await fetch(r, { cache: 'no-cache' }); if (x.ok) return await x.json(); } catch (e) { } } return null; };
+  const POSTS = (await leer(['../posts.json'])) || { posts: [], secciones: [] };
+  let EVO = await leer(['../../killerpendiente/evolucion.json']);
+  if (!EVO) { PUB = 'https://durirock.github.io/musicosmosonline/public/'; EVO = (await leer([PUB + 'killerpendiente/evolucion.json'])) || { universos: [] }; }
+  const SEC = {}; (POSTS.secciones || []).forEach((s) => { SEC[s.id] = s; });
+
+  /* ── escena ── */
+  const LOW = matchMedia('(pointer:coarse)').matches;
+  const renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: !LOW });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, LOW ? 1.5 : 2)); renderer.setSize(innerWidth, innerHeight);
+  const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x03050b, 0.0042);
+  const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 4000);
+  const SEP = 70, posts = POSTS.posts.slice().sort((a, b) => b.date.localeCompare(a.date));
+  const FONDO = -(posts.length + 2) * SEP;
+  // estrellas de fondo (lo que el cerebro usa para rellenar)
+  { const n = LOW ? 3000 : 7000, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const r = 200 + Math.random() * 900, a = Math.random() * 6.283, z = 200 - Math.random() * (Math.abs(FONDO) + 900);
+      p.set([Math.cos(a) * r * (0.3 + Math.random()), Math.sin(a) * r * (0.3 + Math.random()), z], i * 3); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+    scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xcfd8ff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0.85, fog: false }))); }
+  // los textos, superpuestos en el eje z
+  function tarjeta(p) {
+    const s = SEC[p.seccion] || { color: '#d9c48f', nombre: '' }, c = document.createElement('canvas'); c.width = 1024; c.height = 600; const g = c.getContext('2d');
+    g.fillStyle = 'rgba(8,12,24,.86)'; g.strokeStyle = s.color; g.lineWidth = 3; g.beginPath(); g.roundRect ? g.roundRect(4, 4, 1016, 592, 28) : g.rect(4, 4, 1016, 592); g.fill(); g.stroke();
+    g.fillStyle = s.color; g.font = '30px Georgia'; g.fillText((s.nombre || '').toUpperCase() + '  ·  ' + p.date, 52, 86);
+    g.fillStyle = '#f1eee6'; g.font = '600 74px Georgia'; let y = 190, l = '';
+    for (const w of p.title.split(' ')) { const t = l ? l + ' ' + w : w; if (g.measureText(t).width > 920) { g.fillText(l, 52, y); y += 84; l = w; } else l = t; } g.fillText(l, 52, y);
+    g.fillStyle = '#c9c4b8'; g.font = 'italic 40px Georgia'; y += 76; l = '';
+    for (const w of (p.hook || '').split(' ')) { const t = l ? l + ' ' + w : w; if (g.measureText(t).width > 920) { g.fillText(l, 52, y); y += 50; l = w; } else l = t; } g.fillText(l, 52, y);
+    const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4;
+    return new THREE.Mesh(new THREE.PlaneGeometry(34, 20), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+  }
+  const cartas = posts.map((p, i) => { const m = tarjeta(p), a = i * 2.39; m.position.set(Math.cos(a) * 15, Math.sin(a) * 9, -i * SEP - 40); m.rotation.y = -Math.cos(a) * 0.25; m.userData.p = p; scene.add(m); return m; });
+  // los universos como constelaciones alrededor del túnel
+  const uniGrupo = new THREE.Group(); scene.add(uniGrupo);
+  EVO.universos.forEach((u, i) => {
+    const a = (i / Math.max(1, EVO.universos.length)) * 6.283, R = 70 + (i % 3) * 18, z0 = -(i / EVO.universos.length) * Math.abs(FONDO) * 0.9 - 20;
+    const hs = (u.hitos || []).slice().reverse(), pts = [];
+    hs.forEach((h, j) => pts.push(new THREE.Vector3(Math.cos(a + j * 0.09) * (R + Math.sin(j * 1.7) * 6), Math.sin(a + j * 0.09) * (R + Math.sin(j * 1.7) * 6), z0 - j * 14)));
+    if (pts.length > 1) uniGrupo.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: u.color || '#7fd8ff', transparent: true, opacity: 0.45 })));
+    pts.forEach((p, j) => { const lleno = !!(hs[j].archivo) || j === pts.length - 1; const s = new THREE.Mesh(new THREE.SphereGeometry(lleno ? 1.2 : 0.7, 10, 8), new THREE.MeshBasicMaterial({ color: u.color || '#7fd8ff', wireframe: !lleno }));
+      s.position.copy(p); s.userData.h = hs[j]; s.userData.u = u; uniGrupo.add(s); });
+  });
+  // la materia oscura, al fondo: un punto ciego que el cerebro termina rellenando
+  const ojoMat = new THREE.ShaderMaterial({ transparent: true, uniforms: { uF: { value: 0 }, uT: { value: 0 } },
+    vertexShader: 'varying vec3 vN;varying vec3 vP;void main(){vN=normalize(normalMatrix*normal);vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `uniform float uF,uT;varying vec3 vN;varying vec3 vP;
+      float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+      void main(){float r=pow(1.-abs(vN.z),3.);vec3 negro=vec3(0.)+vec3(.35,.25,.6)*r*.6;
+        vec3 g=floor(vP*1.6+uT*.02);float st=step(.985,h(g));vec3 relleno=vec3(.012,.016,.035)+vec3(.8,.85,1.)*st;
+        gl_FragColor=vec4(mix(negro,relleno,uF),1.);}` });
+  const ojo = new THREE.Mesh(new THREE.SphereGeometry(16, 48, 32), ojoMat); ojo.position.set(0, 0, FONDO); scene.add(ojo);
+  const anillo = new THREE.Mesh(new THREE.RingGeometry(17, 18.2, 96), new THREE.MeshBasicMaterial({ color: 0x8a6cff, transparent: true, opacity: 0.35, side: THREE.DoubleSide, fog: false }));
+  anillo.position.copy(ojo.position); scene.add(anillo);
+
+  /* ── navegar en profundidad ── */
+  let z = 60, zObj = 60, mx = 0, my = 0, mirando = 0, relleno = 0;
+  const avanzar = (d) => { zObj = Math.max(FONDO + 46, Math.min(60, zObj - d)); $('#intro').style.opacity = zObj < 0 ? 0 : 1; };
+  addEventListener('wheel', (e) => { e.preventDefault(); avanzar(e.deltaY * 0.08); }, { passive: false });
+  addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === ' ') { e.preventDefault(); avanzar(e.key === 'ArrowUp' ? -SEP / 2 : SEP / 2); } if (e.key === 'Escape') $('#constelaciones').classList.remove('ver'); });
+  let ty = null, t0 = 0, x0 = 0, y0 = 0;
+  addEventListener('pointerdown', (e) => { ty = e.clientY; t0 = performance.now(); x0 = e.clientX; y0 = e.clientY; });
+  addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; if (ty != null && e.buttons) { avanzar((ty - e.clientY) * 0.25); ty = e.clientY; } hover(e); });
+  addEventListener('pointerup', (e) => { const fue = Math.hypot(e.clientX - x0, e.clientY - y0) < 8 && performance.now() - t0 < 500; ty = null; if (fue && e.target.id === 'gl') tocar(e); });
+  const ray = new THREE.Raycaster(), pt = new THREE.Vector2();
+  function golpe(e) { pt.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(pt, camera); return ray.intersectObjects(cartas.concat(uniGrupo.children.filter((c) => c.userData.h), [ojo]))[0]; }
+  function destinoDe(o) { if (o.userData.p) return '../posts/' + encodeURIComponent(o.userData.p.slug) + '/';
+    if (o.userData.h) { const h = o.userData.h; return deEvo(h.archivo) || deEvo(h.post) || deEvo(o.userData.u.url); } if (o === ojo) return '../posts/el-arbol-del-conocimiento/#ciego'; return null; }
+  function tocar(e) { const g = golpe(e); if (!g) return; const d = destinoDe(g.object); if (d) location.href = d; }
+  function hover(e) { const el = $('#hover'), g = e.target.id === 'gl' ? golpe(e) : null;
+    if (!g || g.object === ojo) { el.style.display = 'none'; document.body.style.cursor = g ? 'pointer' : ''; return; } document.body.style.cursor = 'pointer';
+    const o = g.object; el.innerHTML = o.userData.p ? `<b>${esc(o.userData.p.title)}</b><br>${esc(o.userData.p.deck || '')}` : `<b>${esc(o.userData.u.nombre)} · ${esc(o.userData.h.v)}</b> ${esc(o.userData.h.nombre || '')}<br><span style="color:#9aa3b5">${esc(o.userData.h.f || '')}</span>`;
+    el.style.display = 'block'; el.style.left = Math.min(innerWidth - 310, e.clientX + 14) + 'px'; el.style.top = (e.clientY + 14) + 'px'; }
+  addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+
+  let ultimo = performance.now();
+  renderer.setAnimationLoop(() => {
+    const ahora = performance.now(), dt = Math.min(0.05, (ahora - ultimo) / 1000); ultimo = ahora;
+    z += (zObj - z) * Math.min(1, dt * 2.4);
+    camera.position.set(mx * 10, -my * 6, z); camera.lookAt(mx * 4, -my * 2, z - 60);
+    cartas.forEach((c) => { const d = c.position.z - z; c.material.opacity = d > 0 ? Math.max(0, 1 - d / 20) : Math.max(0.08, Math.min(1, 1 + (d + 60) / 400)); });
+    uniGrupo.rotation.z += dt * 0.01;
+    // el punto ciego: si te quedas mirándolo cerca, el cerebro lo rellena
+    const cerca = Math.abs(z - FONDO) < 120; mirando = cerca ? mirando + dt : Math.max(0, mirando - dt * 2);
+    relleno += ((mirando > 2.2 ? 1 : 0) - relleno) * Math.min(1, dt * 0.8); ojoMat.uniforms.uF.value = relleno; ojoMat.uniforms.uT.value += dt;
+    anillo.material.opacity = 0.35 * (1 - relleno); $('#ciego').classList.toggle('ver', relleno > 0.6);
+    renderer.render(scene, camera);
+  });
+
+  /* ── constelaciones en 2D: el esqueleto navegable de cada universo ── */
+  function constelaciones() {
+    const html = EVO.universos.map((u) => {
+      const hs = (u.hitos || []).slice().reverse(), n = hs.length, c = u.color || '#7fd8ff', W = 1000;
+      const xs = hs.map((_, j) => n > 1 ? 30 + (j / (n - 1)) * (W - 60) : W / 2), ys = hs.map((_, j) => 32 + Math.sin(j * 1.9 + u.nombre.length) * 16);
+      let svg = `<svg viewBox="0 0 ${W} 64" preserveAspectRatio="none" role="img" aria-label="${esc(u.nombre)}">`;
+      for (let j = 1; j < n; j++) svg += `<line x1="${xs[j - 1]}" y1="${ys[j - 1]}" x2="${xs[j]}" y2="${ys[j]}" stroke="${c}" stroke-opacity=".4" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`;
+      hs.forEach((h, j) => { const hoy = j === n - 1, dest = deEvo(h.archivo) || (hoy ? deEvo(u.url) : null) || deEvo(h.post), lleno = !!(h.archivo || hoy);
+        const punto = `<circle cx="${xs[j]}" cy="${ys[j]}" r="${hoy ? 6 : 4.5}" fill="${lleno ? c : 'transparent'}" stroke="${c}" stroke-width="1.4" vector-effect="non-scaling-stroke"><title>${esc(h.v)} · ${esc(h.nombre || '')} · ${esc(h.f || '')}</title></circle>`;
+        svg += dest ? `<a href="${esc(dest)}">${punto}</a>` : punto; });
+      svg += '</svg>';
+      const href = deEvo(u.url);
+      return `<div class="uni"><div class="nom" style="color:${c}">${href ? `<a href="${esc(href)}" style="text-decoration:none">${esc(u.nombre)}</a>` : esc(u.nombre)}<small>${n} versiones · ${esc((hs[n - 1] || {}).v || '')}</small></div>${svg}</div>`;
+    }).join('');
+    $('#lista').innerHTML = html || '<p class="sub">No se pudo leer la línea de versiones.</p>';
+  }
+  $('#b-const').onclick = () => { const s = $('#constelaciones'); s.classList.toggle('ver'); $('#b-const').classList.toggle('on', s.classList.contains('ver')); if (s.classList.contains('ver')) constelaciones(); };
+})();
+</script>
+</body>
+</html>

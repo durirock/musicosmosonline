@@ -447,11 +447,31 @@
    "color2": "#C8A2FF",
    "tipo": "mundo",
    "conectado": false,
-   "url": "../tiempo.html",
+   "url": "../kairos.html",
    "arquetipo": "El yo futuro",
    "que_es": "Cápsula de tiempo. Grabas tu voz, un texto, una foto o un video para tu yo del futuro y eliges cuándo te llega («rebotes»). Cada mensaje es un pequeño astro alrededor de un púlsar central.",
    "psique": "Kairós es el tiempo oportuno, no el del reloj. Te grabas sabiendo que te escuchará tu yo del futuro: un hilo que sostiene quién eres a través del tiempo. La creación más querida de su autor.",
    "hitos": [
+    {
+     "v": "2.0",
+     "nombre": "El huracán de los recuerdos",
+     "f": "diciembre 2026",
+     "color": "#7fd8ff",
+     "plataformas": [
+      "web",
+      "celular",
+      "VR"
+     ],
+     "puntos": [
+      "Todos los recuerdos giran en un solo torbellino que crece hacia arriba: los nuevos arriba, los viejos bajan por gravedad",
+      "Sembrar muchos Kairós, cada color con su sentido (el celeste es la esencia) y cada siembra cuesta los Pv que uno decide",
+      "La duración es un color: menos de 1 min celeste, 1–3 rojo, 3–5 verde, 5–7 amarillo, más de 7 azul",
+      "En el ojo del huracán, la casa de Isa: valle, cascadas que suenan, tótems de sur a norte y el altar de la invocación",
+      "Mapa 2D, selección con lazo, constelaciones, compartir por WhatsApp, Telegram, Facebook, Instagram o correo, y Oculus"
+     ],
+     "archivo": "../kairos2.html",
+     "post": "../blog/posts/kairos-2-0/"
+    },
     {
      "v": "coordenadas",
      "nombre": "Recuerdos con lugar",
@@ -461,7 +481,8 @@
       "Hasta 3 fotos o videos de una vez",
       "Viene: sembrar Kairós en coordenadas de Mundo Interior"
      ],
-     "camino": true
+     "camino": true,
+     "archivo": "../tiempo.html"
     },
     {
      "v": "Bóveda",
@@ -497,6 +518,20 @@
    "que_es": "Universo 3D de paneles flotantes (texto, imagen, video, audio) que se recorren como habitaciones. Tiene una Forja para crear soles de audio y estrellas Kairós, una Bóveda, radar y Radio Tagua Tagua.",
    "psique": "Paneles que flotan como habitaciones de la memoria. Los días se vuelven constelaciones navegables: un calendario que se recorre por dentro, con intimidad y calma.",
    "hitos": [
+    {
+     "v": "siembra",
+     "nombre": "Sembrar con voluntad",
+     "f": "diciembre 2026",
+     "color": "#00e5cc",
+     "plataformas": [
+      "web"
+     ],
+     "puntos": [
+      "Sembrar un Kairós en el huerto infinito cuesta los Puntos de Voluntad que cada persona fija",
+      "Se descuenta de los Pv canjeables y queda en la libreta del Banco; sin sesión, siembra libre"
+     ],
+     "post": "../blog/posts/sembrar-con-voluntad/"
+    },
     {
      "v": "coordenadas",
      "nombre": "Viaje nostálgico",

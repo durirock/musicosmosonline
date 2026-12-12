@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lo que el perro olvidó</title>
+<meta name="description" content="Sobre el collar invisible que casi todos llevamos puesto: la domesticación, la tiranía de los “debería” de Karen Horney y lo que la manada enseña sobre convivir.">
+<meta property="og:title" content="Lo que el perro olvidó">
+<meta property="og:description" content="Sobre el collar invisible que casi todos llevamos puesto, y sobre la parte de ti que todavía lo nota.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion, hushed: a night essay read slowly, clinical precision under literary calm
+   IDEA   the edge of a camp at night: the fire behind, the forest ahead; the reader walks from one to the other
+   PICTURE a layered Patagonian night: camp fire, conifers, a wolf on a rock at the border of the light; a reading moon that waxes as you read
+   COLOUR night forest #0c1216 ground, bone ink, moss support, ember only for the fire and the collar
+   TYPE   Cormorant Garamond for titles, Newsreader for reading
+   LAYOUT scene full-bleed with title in the sky; one reading column with field notes in the margin; stacks below 760px */
+:root{color-scheme:dark;--bg:#0c1216;--deep:#081014;--ink:#e8e2d6;--mute:#a7aea9;--moss:#22322c;--line:#2e3d37;--ember:#e2673a;--moon:#dcdfd5}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:40px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.72 "Newsreader",Georgia,serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;letter-spacing:-.01em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(44px,6.4vw,76px)}
+h2{font-size:clamp(30px,3.6vw,42px);margin:0 0 .6em}
+p{margin:0 0 1.15em}
+em{font-style:italic}
+a{color:var(--moon)}
+.hero{position:relative;height:clamp(440px,74vh,680px);background:var(--deep);overflow:hidden}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.htxt{position:absolute;left:max(5vw,16px);top:clamp(28px,7vh,72px);max-width:min(560px,52vw)}
+.deck{font-size:clamp(17px,1.6vw,20px);color:#cfd3cc;margin:.7em 0 0;max-width:30em}
+.by{font-size:14px;color:var(--mute);margin-top:1.2em}
+.wrap{padding:0 max(5vw,16px)}
+.row{display:grid;grid-template-columns:minmax(0,660px) minmax(0,250px);gap:56px;justify-content:center}
+.sec{padding:clamp(36px,6vw,72px) 0 0}
+.note{font-size:14px;line-height:1.55;color:var(--mute);border-left:1px solid var(--line);padding:.2em 0 .2em 16px;align-self:start;margin-top:.4em}
+.note b{color:var(--ink);font-weight:500}
+.gate{font-size:19px;color:#d5d8d0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:1.3em 0;margin:0}
+.big{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(26px,3vw,34px);line-height:1.2;font-weight:500}
+.shoulds{list-style:none;padding:0;margin:0 0 1.3em;font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(22px,2.4vw,27px);line-height:1.35;color:#d9d3c6}
+.shoulds li{padding:.15em 0}
+.shoulds li:nth-child(even){padding-left:1.6em;color:var(--mute)}
+.pull{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:clamp(24px,2.8vw,31px);line-height:1.25;margin:1.4em 0;padding-left:20px;border-left:2px solid var(--ember)}
+.panel{background:#111a1e;border:1px solid var(--line);border-radius:6px;padding:clamp(18px,3vw,30px);margin:1.4em 0}
+.panel label.q{display:block;font-weight:500;margin:1.2em 0 .5em}
+.panel label.q:first-child{margin-top:0}
+textarea,input[type=text]{width:100%;font:16px/1.5 "Newsreader",Georgia,serif;color:var(--ink);background:var(--deep);border:1px solid #3c4d46;border-radius:4px;padding:12px 14px;resize:vertical}
+textarea:focus,input:focus,button:focus-visible,.opt input:focus-visible+span{outline:2px solid var(--moon);outline-offset:2px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt span{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid #3c4d46;border-radius:22px;font-size:15px;line-height:1.3;cursor:pointer;color:#d0d4cd}
+.opt input:checked+span{background:var(--moon);color:#0c1216;border-color:var(--moon)}
+.opt span:hover{border-color:var(--moon)}
+.res{margin-top:1.4em;padding-top:1.2em;border-top:1px solid var(--line);min-height:3em}
+.res h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;font-weight:600;margin:0 0 .3em}
+.res .k-collar{color:var(--ember)}
+.res .k-trato{color:#c9c0a4}
+.res .k-valor{color:#9fc7b2}
+.small{font-size:14px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;margin:1.2em 0 1.6em;font-size:16px}
+th{font-family:"Cormorant Garamond",Georgia,serif;font-size:24px;font-weight:600;text-align:left;padding:0 12px 10px 0;border-bottom:1px solid #4a5a53}
+th.c{color:var(--ember)}
+td{padding:11px 12px 11px 0;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5}
+.end{padding:clamp(44px,7vw,90px) 0 clamp(40px,6vw,80px)}
+.howl{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:10px 22px;background:transparent;color:var(--ink);border:1px solid var(--moon);border-radius:26px;font:16px "Newsreader",Georgia,serif;cursor:pointer}
+.howl:hover{background:#18242a}
+.howl svg{width:22px;height:22px}
+.echo{font-style:italic;color:var(--mute);min-height:1.7em;margin:.8em 0 0}
+.stitle{font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;font-weight:600;margin:0 0 .3em}
+.play{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 18px 6px 12px;border:1px solid var(--moon);border-radius:22px;background:transparent;color:var(--ink);font:15px "Newsreader",Georgia,serif;cursor:pointer}
+.play svg{width:20px;height:20px}
+.play .ic-pause{display:none}
+.play.on{background:var(--moon);color:#0c1216}
+.play.on .ic-play{display:none}
+.play.on .ic-pause{display:inline}
+.play:focus-visible{outline:2px solid var(--moon);outline-offset:2px}
+.prog{height:3px;background:var(--line);border-radius:2px;margin-top:12px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--moon)}
+.prog.solo{max-width:420px}
+.err{font-size:13px;color:var(--mute);margin:.6em 0 0}
+.field{margin:1.6em 0 0}
+.recs{list-style:none;padding:0;margin:1em 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.recs li{border:1px solid var(--line);border-radius:6px;padding:16px 18px;background:#0f171b;display:flex;flex-direction:column}
+.recs p{margin:0 0 .5em;font-size:15.5px;line-height:1.55}
+.recs .rt{font-family:"Cormorant Garamond",Georgia,serif;font-size:23px;font-weight:600;line-height:1.15;margin-bottom:.2em}
+.recs .rm{font-size:13px;color:var(--mute)}
+.recs .rl{margin:auto 0 0;padding-top:.6em;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.recs .rl a{display:inline-flex;align-items:center;min-height:40px;font-size:15px}
+.recs .rl a:first-child{padding:4px 16px;border:1px solid var(--moon);border-radius:20px;text-decoration:none;color:var(--ink)}
+.recs .rl span{font-size:13px;color:var(--mute)}
+.refs{font-size:14px;line-height:1.6;color:var(--mute);border-top:1px solid var(--line);padding-top:1.4em;margin-top:2.4em}
+.refs p{margin:0 0 .6em}
+.back{color:var(--mute)}
+.moon{position:fixed;right:max(2vw,12px);top:14px;width:34px;height:34px;z-index:5;opacity:.92}
+@media(max-width:1060px){.row{grid-template-columns:minmax(0,680px);gap:0}.note{margin:.2em 0 1.4em}}
+@media(max-width:760px){.hero{height:auto;display:flex;flex-direction:column}.htxt{position:static;max-width:none;padding:28px 16px 8px}.hero svg{position:relative;height:340px}}
+@media(max-width:600px){body{font-size:16.5px}table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:4px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute)}.stack td:first-child::before{color:var(--ember)}}
+@media(prefers-reduced-motion:reduce){.moon{display:none}}
+</style>
+</head>
+<body>
+
+<svg class="moon" viewBox="0 0 34 34" aria-hidden="true"><defs><clipPath id="mc"><circle cx="17" cy="17" r="15"/></clipPath></defs><circle cx="17" cy="17" r="15" fill="#dcdfd5"/><circle id="sombra" cx="17" cy="17" r="15.5" fill="#0c1216" clip-path="url(#mc)"/><circle cx="17" cy="17" r="15" fill="none" stroke="#5c6862" stroke-width="1"/></svg>
+
+<header class="hero">
+  <div class="htxt">
+    <h1>Lo que el perro olvidó</h1>
+    <p class="deck">Sobre el collar invisible que casi todos llevamos puesto, y sobre la parte de ti que todavía lo nota.</p>
+    <p class="by">Andrés Prado Ceroni · Wild Medicine · <a class="back" href="../../">Bitácora</a></p>
+  </div>
+  <svg id="scene" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Noche en el bosque: un fuego de campamento a la izquierda y un lobo sentado sobre una roca, al borde de la luz, mirando la luna.">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060b10"/><stop offset="1" stop-color="#14242a"/></linearGradient>
+      <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e2673a" stop-opacity=".55"/><stop offset=".45" stop-color="#a8432a" stop-opacity=".16"/><stop offset="1" stop-color="#a8432a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#dcdfd5" stop-opacity=".22"/><stop offset="1" stop-color="#dcdfd5" stop-opacity="0"/></radialGradient>
+      <linearGradient id="moonfill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f1ea"/><stop offset="1" stop-color="#c3c8bd"/></linearGradient>
+      <path id="tree" d="M0,0 L-15,22 L-8,22 L-21,46 L-11,46 L-26,74 L26,74 L11,46 L21,46 L8,22 L15,22 Z"/>
+    <g id="wolfshape">
+          <path d="M-38,165 C-30,178 -15,182 5,178 L8,190 C-25,195 -42,182 -38,165 Z"/>
+          <ellipse cx="38" cy="160" rx="44" ry="36"/>
+          <path d="M6,170 C2,122 38,86 74,70 L98,96 C84,120 86,156 90,194 L18,194 Z"/>
+          <path d="M74,70 C96,76 106,102 101,132 L104,194 L89,194 L86,140 Z"/>
+          <path d="M68,80 C70,54 84,34 98,24 L114,38 C102,50 96,70 96,98 Z"/>
+          <ellipse cx="104" cy="31" rx="13" ry="10.5" transform="rotate(-35 104 31)"/>
+          <path d="M100,26 L121,5 L129,10 L114,35 Z"/>
+          <path d="M95,24 L90,3 L106,17 Z"/>
+          <path d="M30,194 L60,194 L62,188 L34,186 Z"/>
+        </g>
+    </defs>
+    <rect width="1200" height="520" fill="url(#sky)"/>
+    <g id="stars"></g>
+    <circle cx="800" cy="112" r="120" fill="url(#halo)"/>
+    <circle cx="800" cy="112" r="38" fill="url(#moonfill)"/>
+    <circle cx="788" cy="102" r="7" fill="#c3c8bd" opacity=".5"/><circle cx="812" cy="124" r="5" fill="#c3c8bd" opacity=".45"/><circle cx="806" cy="96" r="3" fill="#c3c8bd" opacity=".5"/>
+    <path d="M0,330 L90,300 L170,318 L260,282 L360,306 L470,268 L560,296 L660,262 L760,290 L860,258 L980,292 L1080,270 L1200,296 L1200,520 L0,520 Z" fill="#1b2b31"/>
+    <g id="far" fill="#16242a"></g>
+    <g id="mid" fill="#0f1b1f"></g>
+    <circle cx="452" cy="470" r="230" fill="url(#glow)"/>
+    <path d="M0,452 C180,438 300,446 440,456 C560,464 640,446 760,440 C900,432 1040,446 1200,440 L1200,520 L0,520 Z" fill="#0a1316"/>
+    <path d="M330,470 C390,458 520,458 580,472 L580,520 L330,520 Z" fill="#2a1a14" opacity=".55"/>
+    <g transform="translate(452,470)">
+      <path d="M-40,8 L36,-4 L40,4 L-36,16 Z" fill="#3a2418"/><path d="M-36,-4 L40,10 L36,18 L-40,4 Z" fill="#2e1c13"/>
+      <path d="M-22,2 C-30,-24 -12,-40 -4,-66 C4,-44 26,-28 20,2 Z" fill="#c4502c"/>
+      <path d="M-12,2 C-16,-18 -2,-30 2,-48 C8,-30 18,-18 12,2 Z" fill="#e2673a"/>
+      <path d="M-5,2 C-7,-10 0,-18 2,-28 C6,-16 9,-8 6,2 Z" fill="#f3b07a"/>
+    </g>
+    <path d="M610,452 C628,404 700,392 760,400 C800,404 826,428 834,452 Z" fill="#141f23"/>
+    <path d="M630,430 C660,410 720,402 770,410" stroke="#2b3a3d" stroke-width="2" fill="none"/>
+    <g transform="translate(676,262)">
+      <use href="#wolfshape" transform="translate(1.6,-1.6)" fill="#6f7a74"/>
+      <use href="#wolfshape" fill="#070c0e"/>
+    </g>
+  </svg>
+</header>
+
+<main class="wrap">
+
+  <div class="row sec">
+    <div>
+      <p class="gate">Este texto no es para todos. Si tu vida te calza bien, si las reglas que sigues te parecen tuyas, puedes cerrarlo sin culpa: aquí no hay nada que te haga falta. Pero si alguna vez, en un día cualquiera, sentiste un roce en el cuello que no supiste nombrar, sigue.</p>
+    </div>
+    <aside class="note"></aside>
+  </div>
+
+  <div class="row sec">
+    <div>
+      <h2 id="trato">Al principio hubo un trato</h2>
+      <p class="big">Hace más de quince mil años, un lobo se acercó a un fuego.</p>
+      <p>Nadie lo capturó. Eso es lo primero que hay que corregir de la historia que nos contaron. Una de las hipótesis más aceptadas sobre el origen del perro sostiene que fueron los propios lobos, los menos temerosos, quienes se arrimaron a los campamentos humanos. Ahí había restos de carne, había calor, había menos riesgo que en la intemperie.</p>
+      <p>A cambio, el lobo traía algo que el humano no tenía: un oído y un olfato capaces de percibir al depredador antes de que llegara. Avisaba.</p>
+      <p>Fue un trato. Y en un trato las dos partes saben lo que entregan y lo que reciben.</p>
+      <p>El problema vino después, y vino despacio.</p>
+    </div>
+    <aside class="note"><b>Nota de campo.</b> La idea de que los lobos se “autodomesticaron” acercándose a los humanos es hoy una de las explicaciones más discutidas en biología evolutiva. La fecha exacta sigue en debate; los rangos van de unos quince mil a más de treinta mil años.</aside>
+  </div>
+
+  <div class="row sec">
+    <div>
+      <h2 id="cachorro">Lo que se pierde no se pierde de golpe</h2>
+      <p>Ningún lobo se volvió perro en una noche. Hicieron falta miles de generaciones junto al fuego, en las que sobrevivían mejor los que menos necesitaban ser lobos. Los biólogos tienen un nombre para lo que quedó al final: <em>neotenia</em>, la conservación de rasgos infantiles en el adulto. El perro es, en más de un sentido, un lobo que nunca terminó de crecer.</p>
+      <p>El psicólogo Giorgio Tamburini lo dice sin anestesia en <em>La última batalla de los Lobos</em>: para la manada ancestral, el perro sigue siendo un cachorro, por grande y fuerte que parezca. Y luego hace la pregunta que importa: cuánto hemos perdido de humanos al hacernos ciudadanos.</p>
+      <p>No es una pregunta retórica. Piensa en el alumno perpetuo, que no se autoriza a pensar sin un método que lo respalde. En el que persigue cosas con un hambre que nunca se calma. En el que está seguro de que ya es tarde, de que esto es lo que le tocó.</p>
+      <p>Son formas distintas del mismo cachorro. Tienen algo en común: en todas, decide otro.</p>
+    </div>
+    <aside class="note"><b>Neotenia.</b> Orejas caídas, hocico corto, juego persistente en la adultez, dependencia de la mirada humana: muchos rasgos del perro son rasgos juveniles del lobo que nunca se fueron.</aside>
+  </div>
+
+  <div class="row sec">
+    <div>
+      <h2 id="colmena">La colmena no necesita cadenas</h2>
+      <p>Tamburini propone una imagen más inquietante. Los hormigueros, las colmenas y los termiteros son <em>superorganismos</em>: sistemas que actúan como si tuvieran un propósito propio, por encima del de cada uno de sus miembros. La hormiga no sabe que el hormiguero existe. Trabaja para él toda su vida sin ver nunca a quien la emplea.</p>
+      <p>A la versión humana de esto él la llama la Bestia. No es un gobierno, ni una empresa, ni una conspiración. Es algo más difuso y mucho más íntimo: la suma de lo que <em>se</em> hace, lo que <em>se</em> dice, lo que <em>se</em> espera.</p>
+      <p>Heidegger le había puesto un nombre seco casi un siglo antes: <em>das Man</em>, el “uno”, el “se”. Se estudia esto. Se trabaja así. A cierta edad uno se instala, se compra, se asienta. Nadie en particular lo decidió, y por eso nadie responde por ello.</p>
+      <p class="pull">La Bestia no te encadena. Le basta con que confundas su voz con la tuya.</p>
+    </div>
+    <aside class="note"><b>Das Man.</b> En <em>Ser y tiempo</em> (1927), Heidegger describe ese “uno” impersonal que nos descarga de decidir: vivimos como “se” vive, y así nos ahorramos la angustia de elegir.</aside>
+  </div>
+
+  <div class="row sec">
+    <div>
+      <h2 id="collar">El collar está hecho de “debería”</h2>
+      <p>En 1950, la psicoanalista Karen Horney describió con una precisión que todavía incomoda cómo ocurre esto por dentro. Lo llamó <em>la tiranía de los “debería”</em>.</p>
+      <p>Funciona así. Un niño que siente que el amor no es seguro, que hay que ganárselo y que se retira cuando falla, hace algo muy inteligente para sobrevivir: se construye una imagen ideal de sí mismo. La versión que no se equivoca, que no molesta, que puede con todo. Desde ese momento su energía deja de ir hacia <em>ser</em> y empieza a ir hacia <em>demostrar</em>.</p>
+      <p>Y esa imagen empieza a dar órdenes:</p>
+      <ul class="shoulds">
+        <li>Debería poder con todo.</li>
+        <li>Debería estar más avanzado a mi edad.</li>
+        <li>Debería ser más productivo, más tranquilo, más exitoso.</li>
+        <li>No debería necesitar a nadie.</li>
+        <li>No debería sentir esto.</li>
+      </ul>
+      <p>Horney notó algo decisivo: un “debería” se parece a un valor, pero no lo es. Un valor acepta que estés cansado; un “debería”, jamás. Un valor te orienta; un “debería” te vigila. Si fallas a un valor, te entristeces. Si fallas a un “debería”, te desprecias. Ese desprecio, que ella llamó odio a sí mismo, es lo que mantiene el collar en su lugar.</p>
+      <p>Tamburini describe el mismo proceso desde afuera. La Bestia toma nuestra necesidad de ser amados y la convierte en necesidad de ser admirados; después, en necesidad de ser envidiados. Cada paso aleja un poco más del amor que debía ser gratis y acerca un poco más a la mirada ajena, hasta que pesa más lo que piensan de nosotros que lo que pensamos nosotros.</p>
+      <p class="pull">Es el collar perfecto: no se ve, no aprieta siempre, y lo ajusta uno mismo.</p>
+    </div>
+    <aside class="note"><b>Karen Horney</b> (1885–1952) desarrolló estas ideas en <em>La neurosis y el desarrollo humano</em>. Albert Ellis, uno de los fundadores de la terapia cognitiva, reconoció en ella el origen de su trabajo sobre los “tengo que”.</aside>
+  </div>
+
+  <div class="row sec">
+    <div>
+      <h2 id="nino">El niño que estaba antes del collar</h2>
+      <p>Horney sostenía que bajo la imagen ideal sobrevive algo que llamó el <em>yo real</em>: la fuente de crecimiento espontáneo, lo que eras antes de aprender a ganarte el amor. El collar no lo destruye. Lo deja sin aire.</p>
+      <p>Jung tenía otra imagen para lo mismo: el <em>niño divino</em>. En los mitos de casi todas las culturas aparece un niño abandonado, expuesto, en peligro, que sin embargo trae consigo lo nuevo, lo que todavía no ha sido. Para Jung ese niño no es un recuerdo de la infancia. Es una posibilidad del futuro: la parte de ti que aún no ha nacido.</p>
+      <p>Por eso lo que la tiranía de los “debería” sacrifica no es tu pasado. Es ese niño. Cada “debería” que obedeces sin mirarlo es una decisión que él no alcanzó a tomar.</p>
+    </div>
+    <aside class="note"><b>Dos lenguajes, una intuición.</b> El “yo real” de Horney mira hacia el origen; el “niño divino” de Jung, hacia lo que viene. Los dos señalan algo propio que precede a la adaptación.</aside>
+  </div>
+
+  <div class="row sec" id="espejo">
+    <div>
+      <h2 id="espejo-h">No me creas: mira</h2>
+      <p>Escribe un “debería” que hayas pensado esta semana. El primero que aparezca, no el más importante. Luego responde tres preguntas con honestidad.</p>
+      <form class="panel" id="test" autocomplete="off">
+        <label class="q" for="frase">Tu “debería”</label>
+        <input type="text" id="frase" value="Debería estar más avanzado a mi edad." maxlength="160">
+        <label class="q">Si no lo cumples, ¿qué sientes?</label>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="q1" value="a"><span>Que pierdo algo que me importa</span></label>
+          <label class="opt"><input type="radio" name="q1" value="b" checked><span>Que valgo menos, que me mirarán mal</span></label>
+        </div>
+        <label class="q">¿Este “debería” acepta que hoy estés cansado o que no se pueda?</label>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="q2" value="si"><span>Sí, lo acepta</span></label>
+          <label class="opt"><input type="radio" name="q2" value="no" checked><span>No, no admite excusas</span></label>
+        </div>
+        <label class="q">¿De quién es la voz que lo dice?</label>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="q3" value="mia"><span>Mía</span></label>
+          <label class="opt"><input type="radio" name="q3" value="familia" checked><span>De mi familia</span></label>
+          <label class="opt"><input type="radio" name="q3" value="se"><span>De lo que “se” espera</span></label>
+          <label class="opt"><input type="radio" name="q3" value="nose"><span>No lo sé</span></label>
+        </div>
+        <div class="res" id="res" aria-live="polite"></div>
+      </form>
+      <p class="small">Esto no es un test diagnóstico. Es un espejo pequeño.</p>
+    </div>
+    <aside class="note"><b>La prueba de la traducción.</b> Un valor sobrevive cuando cambias “debo” por “elijo”. Un collar, al traducirlo, suena hueco o falso.</aside>
+  </div>
+
+  <div class="row sec">
+    <div>
+      <h2 id="del-collar-al-trato">Del collar al trato</h2>
+      <p>Lo que propongo no es arrancarse todos los collares. Eso produce otra figura, igual de triste que el perro: el lobo solitario, que rechaza todo lo humano, desprecia a quienes viven junto al fuego y termina muriéndose de hambre en su orgullo.</p>
+      <p>Hay una tercera figura. El lobo que entra al campamento sabiendo a qué va. Toma lo que necesita, paga con lo que sabe hacer y vuelve al bosque. Vive dentro de la colmena sin confundirse con ella. Trabaja, paga cuentas, cumple horarios, pero lo hace como quien firma un contrato, no como quien lleva un collar.</p>
+      <div class="scroll">
+      <table class="stack">
+        <thead><tr><th class="c">Collar</th><th>Trato</th></tr></thead>
+        <tbody>
+          <tr><td>Lo heredaste sin darte cuenta</td><td>Lo aceptaste sabiendo qué das y qué recibes</td></tr>
+          <tr><td>Define quién eres</td><td>Define solo qué intercambias</td></tr>
+          <tr><td>No tiene fecha de término</td><td>Se puede revisar y renegociar</td></tr>
+          <tr><td>Si fallas, eres indigno</td><td>Si fallas, asumes una consecuencia</td></tr>
+          <tr><td>Lo dicta “lo que se espera”</td><td>Lo firmas tú</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Y hay algo más en el trato original que conviene no olvidar. Lo que el lobo ofrecía era su percepción: oía lo que el campamento no oía. Si eres de los que nunca encajaron del todo, de los que notan lo que otros pasan por alto, quizás eso que llevas años intentando corregir sea justamente lo que tienes para ofrecer. Tu manera de no volverte igual al resto.</p>
+    </div>
+    <aside class="note"><b>Cazar, no pastar.</b> El campamento acumula excedente; la intemperie, no. Entrar a buscar lo que necesitas no es rendirse: es la parte del trato que le toca al lobo.</aside>
+  </div>
+
+  <div class="row sec">
+    <div>
+      <h2 id="manada">La manada no es una jerarquía</h2>
+      <p>Un dato que la biología tardó en corregir. La imagen del lobo “alfa” que somete a la manada a mordiscos nació de observar lobos en cautiverio, extraños entre sí y obligados a convivir. El biólogo David Mech, que popularizó el término, pasó años pidiendo que se dejara de usar. En libertad, una manada es casi siempre una familia: una pareja y sus hijos de distintos años.</p>
+    </div>
+    <aside class="note"><b>Alfa.</b> Mech revisó públicamente su propio uso del término en 1999. Hoy se habla de “padres reproductores”, no de dominantes.</aside>
+  </div>
+
+  <div class="row sec">
+    <div>
+      <h2 id="no-pelear">Todo lo que hacen para no tener que pelear</h2>
+      <p>Es cierto que entre manadas vecinas los lobos pueden ser feroces: en Yellowstone, las peleas entre lobos explican dos tercios de sus muertes naturales. Pero quedarse con ese dato es como juzgar una ciudad solo por sus accidentes. Lo notable no es cuánto pelean, sino todo lo que hacen para no llegar a eso.</p>
+      <p><b>Marcan.</b> Dejan señales de olor dentro y en los bordes de su territorio, y otros lobos pueden leerlas durante dos o tres semanas. Cerca de las fronteras marcan más. Es una manera de decir “aquí estoy” sin necesidad de encontrarse.</p>
+      <p><b>Aúllan, y eligen cuándo.</b> David Mech y Fred Harrington pasaron dos años en los bosques de Minnesota aullándoles a manadas con radiocollar y anotando qué hacían. El aullido resultó ser un mecanismo de espaciamiento: les dice a los vecinos dónde está la manada para que puedan no cruzarse. Las respuestas no son automáticas. Una manada que custodia una presa contesta más, y cuanto más alimento queda, más contesta. Una manada pequeña tiende a callar. Y ante un aullido extraño, muchos adultos simplemente se alejan.</p>
+      <p><b>Dejan bordes.</b> Entre territorio y territorio quedan franjas que ninguna manada usa demasiado: en un estudio, una manada pasaba bastante menos tiempo en los dos kilómetros exteriores de su territorio que en su centro. Y ahí ocurre algo notable. Mech observó que, en un invierno de escasez, los ciervos que sobrevivían vivían justamente en esos bordes, donde los lobos casi no cazaban para evitar encuentros mortales con sus vecinos. Desde ahí, los ciervos volvían después a poblar el resto. El espacio que nadie reclama se vuelve refugio para la vida.</p>
+      <p><b>Sueltan el territorio cuando hay para todos.</b> En la tundra, donde siguen las migraciones del caribú, sus áreas se superponen y conviven, sobre todo durante la migración y en invierno.</p>
+      <p><b>Y a veces se alían.</b> En Yellowstone se han formado manadas nuevas con lobos que venían de cuatro manadas distintas, y se ha visto a una hembra que, en vez de enfrentar a los machos de una manada rival, se alió con ellos.</p>
+      <p>La pelea, entonces, no es la regla del lobo. Es lo que ocurre cuando fallan todas las señales, o cuando el hambre aprieta tanto que el acuerdo se rompe: en aquellos bordes, decía Mech, los lobos no cazaban hasta estar desesperados.</p>
+      <p>La escasez nos vuelve territoriales a nosotros también: el estatus, la clientela, el “esto es mío”.</p>
+      <p class="pull">Lo que permite que lobos distintos convivan es decir con claridad dónde están, escuchar antes de entrar, dejar bordes y seguir algo que alcance para todos.</p>
+    </div>
+    <aside class="note"><b>Fuentes de campo.</b> Marcas de olor: Peters y Mech (1975). Aullido y espaciamiento: Harrington y Mech (1979, 1983). Bordes como refugio: Mech (1977, <em>Science</em>) y Mech y Harper (2002). Tundra: Musiani y otros (2007).</aside>
+  </div>
+
+  <div class="row sec" id="aullido">
+    <div>
+      <h2 id="aullido-h">Lo que dice un aullido</h2>
+      <p>El aullido es la principal señal de largo alcance del lobo, y no es un grito genérico. Cada lobo tiene una voz propia: combinando el tono y la intensidad de sus aullidos, un programa de análisis logró distinguir a cada individuo de un grupo de lobos en cautiverio con total precisión.</p>
+      <p>Tampoco aúllan todos igual. Al analizar más de dos mil aullidos de trece especies y subespecies de cánidos, un equipo de Cambridge distinguió 21 tipos de aullido y encontró que cada población los usa en proporciones propias, como dialectos. El lobo gris de los bosques, por ejemplo, prefiere aullidos graves y planos.</p>
+      <p>Un aullido tiene una frecuencia fundamental, el tono más grave del sonido, que en lobos suele moverse más o menos entre 270 y 900 Hz, y una serie de armónicos que corren paralelos por encima. Puede durar medio segundo o más de quince.</p>
+      <p>Cuando aúllan juntos hacen algo curioso: el coro parece de más lobos de los que hay. Harrington notó que una sola pareja suele sonar como un grupo grande con cachorros, y propuso que el coro evolucionó para exagerar el tamaño de la manada, sobre todo en las recién formadas. Se llama efecto Beau Geste, por la novela en que un puñado de defensores hace creer que el fuerte está lleno.</p>
+      <p>Y lo más revelador. En el Wolf Science Center de Austria, cuando un lobo salía a caminar con sus cuidadores, los que quedaban aullaban. El equipo de Friederike Range midió sus hormonas: el estrés subía siempre, pero el aullido no seguía al estrés. Seguía al vínculo. Aullaban más cuando se iba un compañero cercano. El aullido no es un reflejo de angustia: es una forma de mantener el contacto con quien importa.</p>
+
+      <div class="field">
+        <p class="stitle">Grabaciones de campo</p>
+        <p class="small">Aullidos reales, grabados en el Parque Nacional Yellowstone. Se escuchan aquí mismo; con audífonos se oye mucho más.</p>
+        <ul class="recs">
+          <li><p class="rt">Un lobo, y un auto que pasa</p><p class="rm">Lamar Valley, enero de 2016 · 24 s</p><p>Un solo lobo aúlla hasta que el ruido de un auto lo tapa por completo. El lobo y el campamento, todavía hoy.</p><p class="rl"><button type="button" class="play" data-src="https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-YELLWolfvCar20160111T22ms2.mp3"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-play" d="M8 5.5 L19 12 L8 18.5 Z" fill="currentColor"/><g class="ic-pause" fill="currentColor"><rect x="7" y="5.5" width="3.6" height="13" rx="1"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1"/></g></svg><span>Escuchar</span></button><a href="https://www.nps.gov/yell/learn/photosmultimedia/sounds-wolves.htm" target="_blank" rel="noopener">Ficha</a><span>Yellowstone, dominio público</span></p><div class="prog"><i></i></div><p class="err" hidden></p></li>
+          <li><p class="rt">Coro junto a una presa</p><p class="rm">Soda Butte, enero de 2016</p><p>Una manada aúlla al atardecer cerca de un alce recién cazado. Es exactamente la situación en que, según Harrington y Mech, las manadas más responden: tienen algo que custodiar. Hacia el minuto 1 pasa volando una urraca.</p><p class="rl"><button type="button" class="play" data-src="https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-YELLWolves20160111T20ms2.mp3"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-play" d="M8 5.5 L19 12 L8 18.5 Z" fill="currentColor"/><g class="ic-pause" fill="currentColor"><rect x="7" y="5.5" width="3.6" height="13" rx="1"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1"/></g></svg><span>Escuchar</span></button><a href="https://www.nps.gov/yell/learn/photosmultimedia/sounds-wolves.htm" target="_blank" rel="noopener">Ficha</a><span>Yellowstone, dominio público</span></p><div class="prog"><i></i></div><p class="err" hidden></p></li>
+          <li><p class="rt">Lobos frente a las casas</p><p class="rm">Mammoth, 25 de diciembre de 2013</p><p>Los vecinos de Officer’s Row despertaron con lobos aullando junto a su puerta. El borde entre el bosque y lo humano, grabado.</p><p class="rl"><button type="button" class="play" data-src="https://www.nps.gov/nps-audiovideo/legacy/mp3/imr/avElement/yell-YELLWolvesDec252013.mp3"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-play" d="M8 5.5 L19 12 L8 18.5 Z" fill="currentColor"/><g class="ic-pause" fill="currentColor"><rect x="7" y="5.5" width="3.6" height="13" rx="1"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1"/></g></svg><span>Escuchar</span></button><a href="https://www.nps.gov/yell/learn/photosmultimedia/sounds-wolves.htm" target="_blank" rel="noopener">Ficha</a><span>Yellowstone, dominio público</span></p><div class="prog"><i></i></div><p class="err" hidden></p></li>
+          <li><p class="rt">La manada 8-Mile, a lo lejos</p><p class="rm">Mammoth Hot Springs, febrero de 2015 · 1 min 6 s</p><p>Una manada aúlla en la distancia, de madrugada y con frío. Así suena un aullido de espaciamiento para quien está afuera: un “aquí estamos” que llega de lejos.</p><p class="rl"><button type="button" class="play" data-src="https://acousticatlas.org/acoustic-atlas/objects/aa0002494.mp3"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-play" d="M8 5.5 L19 12 L8 18.5 Z" fill="currentColor"/><g class="ic-pause" fill="currentColor"><rect x="7" y="5.5" width="3.6" height="13" rx="1"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1"/></g></svg><span>Escuchar</span></button><a href="https://acousticatlas.org/acoustic-atlas/item.php?id=2494" target="_blank" rel="noopener">Ficha</a><span>Acoustic Atlas, CC BY-NC 4.0</span></p><div class="prog"><i></i></div><p class="err" hidden></p></li>
+          <li><p class="rt">La manada 8-Mile, en coro</p><p class="rm">Upper Terrace Drive, febrero de 2015 · 2 min 36 s</p><p>Un aullido grupal completo. Intenta contar las voces: es más difícil de lo que parece, y esa dificultad es el efecto Beau Geste.</p><p class="rl"><button type="button" class="play" data-src="https://acousticatlas.org/acoustic-atlas/objects/aa0002241.mp3"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-play" d="M8 5.5 L19 12 L8 18.5 Z" fill="currentColor"/><g class="ic-pause" fill="currentColor"><rect x="7" y="5.5" width="3.6" height="13" rx="1"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1"/></g></svg><span>Escuchar</span></button><a href="https://acousticatlas.org/item/2241" target="_blank" rel="noopener">Ficha</a><span>Acoustic Atlas, CC BY-NC 4.0</span></p><div class="prog"><i></i></div><p class="err" hidden></p></li>
+          <li><p class="rt">Lobos de invierno</p><p class="rm">Yellowstone, febrero de 2014 · 2 min 12 s</p><p>Aullidos en plena temporada de apareamiento, cuando más aúllan. Incluye la narración, en inglés, del técnico biólogo Rick McIntyre.</p><p class="rl"><button type="button" class="play" data-src="https://acousticatlas.org/acoustic-atlas/objects/aa0002238.mp3"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-play" d="M8 5.5 L19 12 L8 18.5 Z" fill="currentColor"/><g class="ic-pause" fill="currentColor"><rect x="7" y="5.5" width="3.6" height="13" rx="1"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1"/></g></svg><span>Escuchar</span></button><a href="https://acousticatlas.org/item.php?id=2238" target="_blank" rel="noopener">Ficha</a><span>Acoustic Atlas, CC BY-NC 4.0</span></p><div class="prog"><i></i></div><p class="err" hidden></p></li>
+        </ul>
+      </div>
+    </div>
+    <aside class="note"><b>Voces y dialectos.</b> Identificación individual: Root-Gutteridge y otros (2014). Tipos de aullido: Kershenbaum y otros (2016). Rango de la fundamental en lobos libres: Passilongo y otros (2010). Coros: Harrington (1989). Vínculo: Mazzini y otros (2013, <em>Current Biology</em>).</aside>
+  </div>
+
+  <div class="row end">
+    <div>
+      <p class="big">No voy a decirte que seas un lobo. Eso sería otro “debería”.</p>
+      <p>Solo esto: si mientras leías algo se movió, si viste un collar que no habías visto, no lo apagues explicándotelo. Ese movimiento es tuyo. No vino de afuera.</p>
+      <p>Los lobos no aúllan por miedo. Aúllan por quienes les importan, y para saber dónde están los otros.</p>
+      <p><button class="howl play" id="howl" type="button" data-src="https://acousticatlas.org/acoustic-atlas/objects/aa0002494.mp3"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-play" d="M8 5.5 L19 12 L8 18.5 Z" fill="currentColor"/><g class="ic-pause" fill="currentColor"><rect x="7" y="5.5" width="3.6" height="13" rx="1"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1"/></g></svg><span>Escuchar</span></button></p>
+      <div class="prog solo"><i></i></div>
+      <p class="err" hidden></p>
+      <p class="echo" id="echo"></p>
+      <div class="refs">
+        <p>Si algo de esto te removió más de lo esperado, tráelo a la consulta. Para eso está.</p>
+        <p><a href="../../">Volver a la bitácora</a></p>
+        <p>Lecturas: Giorgio Tamburini, <em>La última batalla de los Lobos</em> (2018). Karen Horney, <em>La neurosis y el desarrollo humano</em> (1950). C. G. Jung y K. Kerényi, <em>Introducción a la esencia de la mitología</em> (1941). Martin Heidegger, <em>Ser y tiempo</em> (1927). Brian Hare y Vanessa Woods, <em>La supervivencia de los más amigables</em> (2020). Sobre lobos: Harrington y Mech, <em>Behaviour</em> (1979); Mech, <em>Science</em> (1977); Harrington, <em>Bioacoustics</em> (1989); Mazzini y otros, <em>Current Biology</em> (2013); Kershenbaum y otros, <em>Behavioural Processes</em> (2016).</p>
+        <p>Los aullidos de esta página son grabaciones de campo. Pertenecen a la <a href="https://www.nps.gov/yell/learn/photosmultimedia/soundlibrary.htm" target="_blank" rel="noopener">biblioteca de sonidos de Yellowstone</a> (dominio público) y al <a href="https://acousticatlas.org" target="_blank" rel="noopener">Acoustic Atlas</a> de la Montana State University Library (grabaciones de Jennifer Jerrett, CC BY-NC 4.0).</p>
+      </div>
+    </div>
+    <aside class="note"></aside>
+  </div>
+
+</main>
+
+<script>
+{
+  const NS = "http://www.w3.org/2000/svg";
+  let s = 20261128;
+  const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+
+  const stars = document.getElementById("stars");
+  stars.innerHTML = Array.from({length: 140}, () => {
+    const x = rnd() * 1200, y = rnd() * 300, r = rnd() * 1.1 + .3, o = (rnd() * .6 + .25).toFixed(2);
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#e8e2d6" opacity="${o}"/>`;
+  }).join("");
+
+  const forest = (id, n, y0, sMin, sMax) => {
+    const g = document.getElementById(id);
+    g.innerHTML = Array.from({length: n}, (_, i) => {
+      const x = i * (1240 / n) - 20 + rnd() * 18;
+      const k = sMin + rnd() * (sMax - sMin);
+      const y = y0 + rnd() * 16 - 74 * k;
+      return `<use href="#tree" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${k.toFixed(2)})"/>`;
+    }).join("");
+  };
+  forest("far", 64, 366, .9, 1.5);
+  forest("mid", 40, 452, 1.4, 2.3);
+
+  const sombra = document.getElementById("sombra");
+  let ticking = false;
+  const phase = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+    sombra.setAttribute("cx", (17 + p * 32).toFixed(2));
+    ticking = false;
+  };
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(phase); } }, {passive: true});
+  addEventListener("resize", phase);
+  phase();
+
+  const form = document.getElementById("test");
+  const res = document.getElementById("res");
+  const frase = document.getElementById("frase");
+  const val = n => (form.querySelector(`input[name=${n}]:checked`) || {}).value;
+  const traducir = t => {
+    let x = t.trim().replace(/[.¡!]+$/, "");
+    if (!x) return "";
+    x = x.replace(/^(no\s+)?(debería|debo|tengo que|hay que)\s+/i, (m, neg) => neg ? "elijo no " : "elijo ");
+    if (!/^elijo/i.test(x)) x = "elijo " + x.charAt(0).toLowerCase() + x.slice(1);
+    return x.charAt(0).toUpperCase() + x.slice(1) + ", porque…";
+  };
+  const render = () => {
+    const q1 = val("q1"), q2 = val("q2"), q3 = val("q3");
+    const score = (q1 === "b" ? 2 : 0) + (q2 === "no" ? 1 : 0) + (q3 && q3 !== "mia" ? 1 : 0);
+    let k, t, d;
+    if (q1 === "a" && q2 === "si" && q3 === "mia") {
+      k = "valor"; t = "Parece un valor";
+      d = "Es tuyo, tolera tus límites y fallarle te duele sin humillarte. No hay que soltarlo: hay que cuidarlo.";
+    } else if (score >= 3) {
+      k = "collar"; t = "Parece un collar";
+      d = "Castiga en vez de orientar, no acepta tus límites y habla con una voz que no es del todo tuya. No necesitas arrancártelo hoy. Basta con verlo cada vez que apriete.";
+    } else {
+      k = "trato"; t = "Parece un trato";
+      d = "Hay una obligación real, pero no te define. Puedes cumplirla como quien cumple un contrato, y revisarla cuando deje de servirte.";
+    }
+    const tr = traducir(frase.value);
+    res.innerHTML = `<h3 class="k-${k}"></h3><p></p>` + (tr ? `<p class="small">Prueba decirlo así, en voz baja: <em></em> Si la frase se sostiene, es tuya. Si suena hueca, no lo era.</p>` : "");
+    res.querySelector("h3").textContent = t;
+    res.querySelector("p").textContent = d;
+    if (tr) res.querySelector("em").textContent = "“" + tr + "”";
+  };
+  form.addEventListener("input", render);
+  form.addEventListener("change", render);
+  form.addEventListener("submit", e => e.preventDefault());
+  render();
+
+  /* field recordings, played inside the page */
+  const au = new Audio();
+  au.preload = "none";
+  let cur = null;
+  const box = b => b.closest("li") || b.closest("div");
+  const progOf = b => b.id === "howl" ? document.querySelector(".prog.solo i") : box(b).querySelector(".prog i");
+  const errOf = b => b.id === "howl" ? document.querySelector(".end .err") : box(b).querySelector(".err");
+  const label = (b, on) => { b.classList.toggle("on", on); b.querySelector("span").textContent = on ? "Pausar" : "Escuchar"; };
+  const fmt = s => isFinite(s) ? Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0") : "";
+  document.querySelectorAll(".play").forEach(b => b.addEventListener("click", () => {
+    if (cur === b) {
+      if (au.paused) au.play().catch(() => {}); else au.pause();
+      return;
+    }
+    if (cur) { au.pause(); label(cur, false); progOf(cur).style.width = "0"; }
+    cur = b;
+    au.src = b.dataset.src;
+    errOf(b).hidden = true;
+    au.play().then(() => {
+      if (b.id === "howl") document.getElementById("echo").textContent = "Viene de lejos: la manada 8-Mile, Yellowstone, una madrugada de febrero.";
+    }).catch(() => {
+      label(b, false);
+      const e = errOf(b);
+      e.hidden = false;
+      e.textContent = "";
+      e.append("No se pudo reproducir aquí. ");
+      const a = document.createElement("a");
+      a.href = b.dataset.src; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Ábrelo en otra pestaña";
+      e.append(a);
+    });
+  }));
+  au.addEventListener("play", () => cur && label(cur, true));
+  au.addEventListener("pause", () => cur && label(cur, false));
+  au.addEventListener("timeupdate", () => {
+    if (!cur || !au.duration) return;
+    progOf(cur).style.width = (au.currentTime / au.duration * 100).toFixed(2) + "%";
+    cur.querySelector("span").textContent = au.paused ? "Escuchar" : "Pausar · " + fmt(au.duration - au.currentTime);
+  });
+  au.addEventListener("ended", () => { if (cur) { label(cur, false); progOf(cur).style.width = "0"; cur = null; } });
+}
+</script>
+<script src="../../assets/bitacora.js" data-slug="lo-que-el-perro-olvido"></script>
+</body>
+</html>

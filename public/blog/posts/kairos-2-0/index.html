@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kairós 2.0 · El huracán de los recuerdos</title>
+<meta name="description" content="Kairós crece: un solo torbellino con todos tus recuerdos, que sube con cada uno. En el ojo del huracán, la casa de Isa, la dragona blanca.">
+<meta property="og:title" content="Kairós 2.0 · El huracán de los recuerdos">
+<meta property="og:description" content="Los recuerdos nuevos arriba, los viejos bajan por gravedad, y en el centro, la calma.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="img/foto-huracan.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE  anuncio íntimo: una versión nueva contada como quien abre la puerta de su casa
+   IDEA   el huracán es la vida; el ojo es la calma; lo pequeño (un minuto) es lo que más dura
+   COLOUR noche #050b18, celeste #7fd8ff para la esencia, los colores de duración como única paleta viva
+   TYPE   Cormorant Garamond títulos, Newsreader texto
+   LAYOUT portada con la foto del huracán; columna de lectura; galería; leyenda de símbolos; lo que viene */
+:root{color-scheme:dark;--bg:#050b18;--deep:#030713;--ink:#e6eef5;--mute:#9fb3c2;--line:#1f3346;--cel:#7fd8ff;--ember:#e2673a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.72 "Newsreader",Georgia,serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;letter-spacing:-.01em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(44px,6.6vw,82px)}
+h2{font-size:clamp(30px,3.6vw,42px);margin:0 0 .5em}
+h3{font-size:25px;margin:1.3em 0 .3em}
+p{margin:0 0 1.1em}
+a{color:var(--cel)}
+.hero{position:relative;min-height:clamp(460px,82vh,780px);display:flex;align-items:flex-end;background:#030713 center/cover no-repeat;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,7,19,.15) 0,rgba(3,7,19,.35) 45%,var(--bg) 100%)}
+.htxt{position:relative;z-index:1;max-width:980px;margin:0 auto;width:100%;padding:0 max(5vw,18px) clamp(28px,6vh,64px)}
+.kicker{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--cel);margin:0 0 .7em}
+.deck{font-size:clamp(18px,1.7vw,22px);color:#d4e2ec;margin:.8em 0 0;max-width:34em}
+.by{font-size:14px;color:var(--mute);margin-top:1.2em}
+.by a{color:inherit}
+main{max-width:700px;margin:0 auto;padding:0 18px 90px}
+section{padding-top:clamp(40px,6vw,70px)}
+.puertas{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 0}
+.bt{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 22px;border-radius:24px;border:1px solid #2e4a63;text-decoration:none;color:var(--ink);font-size:16px}
+.bt.luz{background:var(--cel);border-color:var(--cel);color:#021020}
+.bt:hover{border-color:var(--cel)}
+figure{margin:1.6em 0}
+figure img{width:100%;display:block;border-radius:10px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;color:var(--mute);margin-top:.6em;font-style:italic}
+.ancho{max-width:1060px;margin-inline:auto;padding-inline:18px}
+.galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin:1em 0}
+.galeria img{aspect-ratio:16/9;object-fit:cover}
+.pull{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:clamp(26px,2.9vw,34px);line-height:1.25;margin:1.3em 0;padding-left:20px;border-left:2px solid var(--cel)}
+.bandas{list-style:none;padding:0;margin:1.2em 0;display:grid;gap:8px}
+.bandas li{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:10px;padding:10px 16px;background:#08111f}
+.bandas i{flex:0 0 14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.bandas b{font-weight:500;min-width:6.5em}
+.bandas span{color:var(--mute);font-size:15.5px}
+.simbolos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px 18px;margin:1em 0;font-size:16px}
+.simbolos div{display:flex;gap:12px;align-items:baseline}
+.simbolos b{font-size:20px;color:var(--cel);min-width:1.4em;text-align:center;font-weight:400}
+.panel{background:#0a1524;border:1px solid var(--line);border-radius:10px;padding:clamp(18px,3vw,26px);margin:1.4em 0}
+.panel h3{margin-top:0;color:var(--cel)}
+.small{font-size:14.5px;color:var(--mute)}
+.lista{padding-left:1.2em}
+.lista li{margin:.45em 0}
+.firma{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:24px;text-align:right;color:#cfe4f2}
+.note{font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding-top:1.2em;margin-top:2.4em}
+</style>
+</head>
+<body>
+
+<header class="hero" style="background-image:url('img/foto-huracan.jpg')">
+  <div class="htxt">
+    <p class="kicker">Chamalnquimyst Labs · versión nueva</p>
+    <h1>Kairós 2.0<br><em style="font-weight:500">El huracán de los recuerdos</em></h1>
+    <p class="deck">Todos tus Kairós giran ahora en un solo torbellino, que crece hacia arriba con cada recuerdo. Y en el ojo del huracán, donde todo está en calma, Isa te abre la puerta de su casa.</p>
+    <p class="by">Andrés Prado Ceroni · 12 de diciembre de 2026 · <a href="../../">Bitácora</a></p>
+    <div class="puertas">
+      <a class="bt luz" data-u="kairos2.html">✦ Entrar a Kairós 2.0</a>
+      <a class="bt" data-u="kairos.html">◁ Kairós 1, tal como fue</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="que-es">
+    <h2>Un solo gran Kairós</h2>
+    <p>Kairós nació para hablarle al yo del futuro: dejar hoy una voz, un texto o una foto sabiendo que alguien, que también soy yo, lo va a escuchar más adelante. En la primera versión cada recuerdo orbitaba un pulsar. Ahora todos los recuerdos, los de Kairós 1, los que sembraste en Mundo Interior y los nuevos, forman un mismo torbellino.</p>
+    <p>Los recuerdos más nuevos giran arriba, en la corona. Los más viejos bajan despacio, como si pesaran, mientras el huracán sigue creciendo hacia el cielo. Giran hacia adentro: los de la pared interior van más rápido, como el agua cuando se va por el desagüe. Cuanto más vives, más alto llega.</p>
+    <p class="pull">El huracán es tu vida. En el centro, la calma.</p>
+    <p>A su alrededor puedes sembrar todos los Kairós que quieras. Cada uno es una estrella con su color, y sus recuerdos la orbitan como polvo de luz. Se navegan a mano o solos: el botón ↻ deja que la cámara viaje por ellos, hasta que la tocas.</p>
+  </section>
+
+  <section id="colores">
+    <h2>Cada color tiene un sentido</h2>
+    <p>El <b style="color:#7fd8ff">celeste</b> es y será siempre la esencia: el Kairós original, el que le habla al yo que te está leyendo o escuchando ahora. Ese color no se cambia. Los demás los nombras tú. Vienen con algunos puestos, como el violeta para el trabajo y el rojo para lo urgente, pero es tu cielo.</p>
+    <h3>La duración también es un color</h3>
+    <p>Lo ideal es que un Kairós dure menos de un minuto: preciso, cortito, para que te haga reír en el futuro. Por eso cada voz toma el color de lo que dura:</p>
+    <ul class="bandas">
+      <li style="--c:#7fd8ff"><i></i><b>menos de 1 min</b><span>celeste · la medida de un Kairós</span></li>
+      <li style="--c:#ff5a4e"><i></i><b>1 a 3 min</b><span>rojo</span></li>
+      <li style="--c:#4fe07a"><i></i><b>3 a 5 min</b><span>verde</span></li>
+      <li style="--c:#ffe14a"><i></i><b>5 a 7 min</b><span>amarillo</span></li>
+      <li style="--c:#3b6bff"><i></i><b>más de 7 min</b><span>azul</span></li>
+    </ul>
+    <p>En el panel de las voces (≋) eliges qué bandas entran al gran Kairós. Si hoy solo quieres las cortas, apagas las demás y el huracán se reordena. La lista de voces también es nueva: cada una con su color, su duración y una barra de luz que avanza mientras suena.</p>
+  </section>
+
+  <section id="sembrar">
+    <h2>Sembrar cuesta voluntad</h2>
+    <p>Hasta ayer sembrar un Kairós era gratis. Desde hoy cuesta Puntos de Voluntad, y el precio no lo pongo yo: lo pone cada persona. La primera vez que siembras te pregunta cuánto vale para ti; después lo cambias cuando quieras. Si entraste a Killer Pendiente, se descuenta de tus Pv canjeables y queda anotado en tu libreta del Banco. Si no, la siembra es libre: los universos nunca dependen de KP para funcionar.</p>
+    <p>Esto vale igual en el huerto infinito de <a data-u="mundointerior_completo.html">Mundo Interior</a>.</p>
+  </section>
+
+  <div class="ancho">
+    <figure><img src="img/foto-valle.jpg" alt="El valle en el ojo del huracán: montes de piedra, cascadas, lagunas y una casa rural japonesa con techo de paja" loading="lazy"><figcaption>El ojo del huracán: montes de piedra con pinos, lagunas, tres cascadas y la casa de Isa.</figcaption></figure>
+  </div>
+
+  <section id="isa">
+    <h2>La casa de Isa</h2>
+    <p>Isa es la dragona blanca que nació de Pikitipu. Vuela entre los montes del valle, a veces sube por la pared del huracán y vuelve. Cuando tocas ⟿ la sigues: baja hasta la casa, una casa rural de la era Meiji con techo de paja, faroles de piedra, hortensias como las del sur, una huerta y un arce rojo. Las puertas de papel se abren solas.</p>
+    <p>En la piedra de la entrada te sacas los zapatos (◡◡), y quedan ahí esperándote. Adentro está el fuego del irori, y desde el tatami ves las cascadas caer. Cada una suena: el agua forma una sinfonía tranquila, y de su espuma suben estelas de luz que se disuelven en el huracán.</p>
+    <p>Detrás de ti, en el altar, hay un orbe celeste. Es el lugar de la invocación: ahí le dejas la voz o un texto al yo del futuro, y con ⤒ recibes. Levantas la mirada y baja toda la energía del pasado, mientras los tótems que has encendido tienden un hilo de luz hacia ti.</p>
+    <p>En ese altar también vive una grabación que dejé esta noche, «Para Isa». Dura seis minutos y cuarenta y tres segundos, así que gira en amarillo. Ahí queda, para siempre.</p>
+  </section>
+
+  <div class="ancho galeria">
+    <figure><img src="img/foto-dentro.jpg" alt="Interior de la casa: tatami, puertas de papel abiertas y las cascadas al fondo" loading="lazy"><figcaption>Desde adentro, con los zapatos en la piedra.</figcaption></figure>
+    <figure><img src="img/foto-isa.jpg" alt="Isa, la dragona blanca, frente a la casa" loading="lazy"><figcaption>Isa abre la casa.</figcaption></figure>
+    <figure><img src="img/foto-ojo.jpg" alt="Vista hacia arriba desde el valle: el huracán subiendo y la estrella celeste en la corona" loading="lazy"><figcaption>Mirar hacia arriba: el huracán sube en 360 grados y la esencia brilla en la corona.</figcaption></figure>
+  </div>
+
+  <section id="totems">
+    <h2>Tótems de energía azul</h2>
+    <p>En el poniente del valle hay una fila de tótems, de sur a norte: Puelo, El Canelo, mi casa en Llanquihue, la bahía de Llanquihue junto a bahía Santita, Frutillar en la playita bajo el gran eucalipto de Cancagua, Maitencillo y Las Cujas. Los que ya sembré en la vida real están encendidos y lanzan un haz al cielo. Puelo y El Canelo siguen apagados: son la aventura pendiente. Cuando vaya, los enciendo con ◉, y el valle se entera.</p>
+    <p>Cada persona puede sembrar los suyos (＋).</p>
+  </section>
+
+  <section id="como">
+    <h2>Cómo se usa</h2>
+    <p>Casi sin palabras, para que se entienda en cualquier idioma:</p>
+    <div class="simbolos">
+      <div><b>◎</b>el ojo del huracán</div><div><b>✧</b>el huracán completo</div>
+      <div><b>✦</b>sembrar un Kairós</div><div><b>✎</b>escribir</div>
+      <div><b>◉</b>grabar la voz</div><div><b>▣</b>foto o video</div>
+      <div><b>◫</b>mapa en 2D</div><div><b>⬚</b>seleccionar un grupo</div>
+      <div><b>↻</b>navegar solo</div><div><b>≋</b>las voces</div>
+      <div><b>⇪</b>compartir o invitar</div><div><b>☷</b>la visión de la versión</div>
+    </div>
+    <p>Con ⬚ arrastras sobre el cielo, como en el escritorio del computador, y seleccionas un grupo grande de Kairós. Al grupo le puedes escribir encima (☷), unirlo en una constelación (⟡) o recorrerlo. El mapa 2D (◫) muestra lo mismo desde arriba, y también ahí puedes seleccionar arrastrando.</p>
+    <h3>El video ya no se corta</h3>
+    <p>Cuando grabas video desde Kairós, el universo entero se detiene para que la cámara tenga toda la atención del equipo. Al terminar, el universo vuelve y el video entra al torbellino con la posición desde donde lo grabaste.</p>
+    <h3>Compartir</h3>
+    <p>Cada Kairós, o un grupo, se comparte con ⇪: WhatsApp, Telegram, Facebook, correo o Instagram. Quien abre el enlace ve esos Kairós flotando en su propio cielo, con sus textos. Las voces, fotos y videos todavía viven en el dispositivo donde se grabaron. Viajarán cuando suban a la nube, y ese es el próximo paso.</p>
+    <h3>Con el visor puesto</h3>
+    <p>En un Oculus o un Quest aparece el botón VR, y entras directo al engawa de la casa, mirando las cascadas. La palanca izquierda camina, la derecha gira, el gatillo te lleva a otro lugar (la orilla de la laguna, el centro del ojo, afuera frente al huracán), el grip recibe, y B o Y abren la casa.</p>
+  </section>
+
+  <section id="lo-que-espero">
+    <h2>Lo que espero de esto</h2>
+    <p>Que vuelvas en un año, abras el ojo del huracán y te encuentres con tu voz de hoy diciéndote algo corto que te haga reír. Que el torbellino sea alto porque viviste mucho, no porque grabaste mucho. Que los recuerdos largos encuentren su color sin quitarle lugar a los cortos. Y que la casa de Isa sea un lugar donde uno se saca los zapatos.</p>
+    <div class="panel">
+      <h3>Lo que todavía no hace</h3>
+      <ul class="lista">
+        <li>Las voces, fotos y videos no viajan entre dispositivos: se quedan donde se grabaron. Lo que sí viaja es dónde está cada Kairós y sus textos, si entraste con tu cuenta de KP.</li>
+        <li>Al compartir, solo llegan los textos.</li>
+        <li>Los recuerdos que grabes aquí se respaldan en la carpeta de la Bóveda cuando abres Kairós 1, que es el que la administra.</li>
+        <li>En VR, la casa se recorre caminando con la palanca. Todavía no se graba voz desde el visor.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="orden">
+    <h2>Una orden nueva para todo el laboratorio</h2>
+    <p>Desde hoy, ninguna versión avanza sin dejar registro en esta bitácora. La versión anterior no se reemplaza: queda tal como fue. Kairós 1 sigue vivo en su lugar, y su entrada (<a data-u="kairos.html">kairos.html</a>) siempre abre la original, con el paso a la 2.0 arriba. Cada versión deja también su anotación en la <a href="../bitacora-de-jyorg-y-ralok/">bitácora de Jyörg y Ralok</a>, y el Capitán Black, que lo lee todo, deja <a href="../bitacora-del-capitan/">su opinión</a>.</p>
+    <p>Todas las versiones del universo se pueden recorrer como constelaciones en <a href="../../llama/">la llama eterna</a>.</p>
+    <p class="firma">Andrés</p>
+  </section>
+
+  <p class="note">Kairós 2.0 corre en el navegador del celular y del computador, y en visores de realidad virtual. Tus recuerdos viven en tu dispositivo. Si entras con Killer Pendiente, la posición de cada Kairós se guarda también en la nube.</p>
+</main>
+<script>
+  // las puertas sirven desde el blog del universo (musicosmosonline/public/blog) y desde el blog de la raíz
+  (function () { const base = location.pathname.indexOf('/public/blog/') >= 0 ? '../../../' : 'https://durirock.github.io/musicosmosonline/public/';
+    document.querySelectorAll('a[data-u]').forEach((a) => { a.href = base + a.dataset.u; }); })();
+</script>
+<script src="../../assets/bitacora.js" data-slug="kairos-2-0"></script>
+</body>
+</html>
