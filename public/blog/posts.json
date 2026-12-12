@@ -167,6 +167,23 @@
       }
     },
     {
+      "slug": "primer-plano",
+      "title": "Primer plano",
+      "hook": "Cuando miras algo de verdad, lo demás se aquieta.",
+      "deck": "En el Sol de Voluntad, el universo que observas crece hasta llenar la pantalla y el Sol se aquieta para dejarle toda su energía. Sagitario A* recupera su tamaño.",
+      "date": "2026-12-12",
+      "mins": 2,
+      "tags": [
+        "Sol de Voluntad",
+        "Versión"
+      ],
+      "seccion": "chamalnquimyst-labs",
+      "version": {
+        "universo": "sol",
+        "v": "primer plano"
+      }
+    },
+    {
       "slug": "bitacora-de-jyorg-y-ralok",
       "title": "Bitácora de Jyörg y Ralok",
       "hook": "Ninguna versión avanza sin pasar por este cuaderno.",
