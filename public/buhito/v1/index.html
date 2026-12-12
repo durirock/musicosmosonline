@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buhito que respira</title>
+<meta name="claude:search" content="Una escena nocturna interactiva: un pequeño búho duerme feliz dentro del hueco de un árbol antiguo. Al inhalar, el tronco y las plumas se llenan de patrones bioluminiscentes ultravioleta de abajo hacia arriba; al exhalar vuelven a tonos de bosque profundo. Sirve como guía de respiración lenta, con sonido opcional y ritmos ajustables. Parecido a una meditación visual o a un bosque bioluminiscente de fantasía.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#030a07;--ink:#d9e8df;--dim:#7f9c8c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font:16px/1.5 "Cormorant Garamond",Georgia,serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#bg{position:fixed;inset:0;width:100%;height:100%;display:block}
+#tree{position:fixed;left:50%;top:0;height:100%;max-width:100%;transform:translateX(-50%);display:block}
+#title{position:fixed;top:16px;left:20px;font-style:italic;font-size:19px;color:var(--dim);letter-spacing:.02em;pointer-events:none}
+#guide{position:fixed;left:0;right:0;bottom:84px;text-align:center;font-style:italic;font-size:30px;pointer-events:none;transition:opacity .6s;text-shadow:0 0 18px rgba(196,91,255,.5)}
+#ctl{position:fixed;left:0;right:0;bottom:18px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 12px}
+button{font:inherit;font-size:16px;font-style:italic;color:var(--ink);background:rgba(10,30,22,.6);border:1px solid rgba(127,156,140,.35);border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer;backdrop-filter:blur(4px)}
+button:hover{border-color:rgba(196,91,255,.6)}
+button:focus-visible{outline:2px solid #3df2ff;outline-offset:2px}
+</style>
+<canvas id="bg"></canvas>
+<svg id="tree" viewBox="0 0 600 900" preserveAspectRatio="xMidYMid meet" aria-label="Un búho pequeño duerme dentro del hueco de un árbol que respira con luz">
+  <defs>
+    <linearGradient id="bark" x1="0" x2="1">
+      <stop offset="0" stop-color="#040b08"/><stop offset=".5" stop-color="#0e2119"/><stop offset="1" stop-color="#040b08"/>
+    </linearGradient>
+    <radialGradient id="hollowG" cx=".5" cy=".55" r=".6">
+      <stop offset="0" stop-color="#05140f"/><stop offset="1" stop-color="#010403"/>
+    </radialGradient>
+    <radialGradient id="innerG" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#b75cff" stop-opacity=".55"/><stop offset=".6" stop-color="#3df2ff" stop-opacity=".12"/><stop offset="1" stop-color="#3df2ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bmg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000"/><stop offset=".46" stop-color="#000"/><stop offset=".54" stop-color="#fff"/><stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <mask id="bm" maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="900">
+      <rect id="bmr" x="0" y="170" width="600" height="1600" fill="url(#bmg)"/>
+    </mask>
+    <filter id="glow" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="5"/></filter>
+    <g id="pat" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+    <g id="owlpat" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+  </defs>
+
+  <path fill="url(#bark)" d="M40 900C110 875 158 830 165 720C170 600 152 420 160 250C167 140 176 60 170 0L430 0C424 60 433 140 440 250C448 420 430 600 435 720C442 830 490 875 560 900Z"/>
+  <use href="#pat" style="--k0:#2f6b4f;--k1:#3d5a2a;--k2:#1f4a3e;--k3:#1d3a2b"/>
+  <g mask="url(#bm)">
+    <use href="#pat" style="--k0:#c45bff;--k1:#3df2ff;--k2:#ff4fd8;--k3:#7a5cff"/>
+    <g filter="url(#glow)"><use href="#pat" style="--k0:#c45bff;--k1:#3df2ff;--k2:#ff4fd8;--k3:#7a5cff"/></g>
+  </g>
+
+  <ellipse cx="300" cy="430" rx="100" ry="150" fill="url(#hollowG)" stroke="#071a12" stroke-width="6"/>
+  <ellipse id="inner" cx="300" cy="475" rx="92" ry="125" fill="url(#innerG)" opacity=".2"/>
+  <ellipse cx="300" cy="580" rx="82" ry="9" fill="#0b1d15"/>
+
+  <g id="owl">
+    <path fill="#101b2c" d="M245 452Q222 505 252 562Q264 520 262 462Z"/>
+    <path fill="#101b2c" d="M355 452Q378 505 348 562Q336 520 338 462Z"/>
+    <ellipse cx="300" cy="492" rx="60" ry="76" fill="#17243a"/>
+    <path fill="#1a2942" d="M253 386L247 350L278 374Z"/>
+    <path fill="#1a2942" d="M347 386L353 350L322 374Z"/>
+    <ellipse cx="300" cy="416" rx="58" ry="48" fill="#1a2942"/>
+    <circle cx="278" cy="420" r="24" fill="#22355a"/>
+    <circle cx="322" cy="420" r="24" fill="#22355a"/>
+    <use href="#owlpat" style="--o0:#3a6b5a;--o1:#4d6b3a;--o2:#2c5a63"/>
+    <g mask="url(#bm)">
+      <use href="#owlpat" style="--o0:#ff6be6;--o1:#59f3ff;--o2:#b97bff"/>
+      <g filter="url(#glow)"><use href="#owlpat" style="--o0:#ff6be6;--o1:#59f3ff;--o2:#b97bff"/></g>
+    </g>
+    <g fill="none" stroke="#efe3ff" stroke-width="3.2" stroke-linecap="round">
+      <path d="M264 420Q278 431 292 420"/>
+      <path d="M308 420Q322 431 336 420"/>
+      <path d="M293 451Q300 456 307 451" stroke-width="2" opacity=".8"/>
+    </g>
+    <path d="M294 430Q300 448 306 430Q300 426 294 430Z" fill="#e3ab5c"/>
+    <circle cx="266" cy="438" r="7" fill="#ff7ad9" opacity=".32"/>
+    <circle cx="334" cy="438" r="7" fill="#ff7ad9" opacity=".32"/>
+    <g stroke="#c99a55" stroke-width="2.4" stroke-linecap="round" fill="none">
+      <path d="M284 566l-5 9M284 566v10M284 566l5 9"/>
+      <path d="M316 566l-5 9M316 566v10M316 566l5 9"/>
+    </g>
+  </g>
+</svg>
+
+<div id="title">una noche muy oscura…</div>
+<div id="guide">inhala</div>
+<div id="ctl">
+  <button id="bRitmo" type="button">ritmo 4 · 6</button>
+  <button id="bSon" type="button">sonido</button>
+  <button id="bGuia" type="button">ocultar guía</button>
+</div>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const mk=(tag,a,p)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const f=n=>n.toFixed(1);
+const spiral=(cx,cy,R,turns)=>{let d='';for(let i=0;i<=40;i++){const t=i/40,a=t*turns*6.283,r=R*t;d+=(i?'L':'M')+f(cx+r*Math.cos(a))+' '+f(cy+r*Math.sin(a))}return d};
+const rhomb=(x,y,w,h)=>`M${x} ${y-h}L${x+w} ${y}L${x} ${y+h}L${x-w} ${y}Z`;
+
+/* patrones del tronco */
+const pat=document.getElementById('pat');
+const g=[0,1,2,3].map(i=>mk('g',{style:`stroke:var(--k${i})`},pat));
+const inHollow=(x,y)=>((x-300)/118)**2+((y-430)/168)**2<1;
+// venas de corteza
+[[176,0,900],[190,0,900],[410,0,900],[424,0,900],[248,0,262],[272,0,262],[328,0,262],[352,0,262],[248,598,900],[272,598,900],[328,598,900],[352,598,900]].forEach(([x,y0,y1],i)=>{
+  let d='';for(let y=y0;y<=y1;y+=10)d+=(y===y0?'M':'L')+f(x+4*Math.sin(y/38+i))+' '+y;
+  mk('path',{d,'stroke-width':1.4,opacity:.8},g[3]);
+});
+// anillos del hueco
+mk('ellipse',{cx:300,cy:430,rx:107,ry:157,'stroke-width':2},g[3]);
+mk('ellipse',{cx:300,cy:430,rx:115,ry:165,'stroke-width':1.5,'stroke-dasharray':'3 7'},g[0]);
+// espirales y rombos alrededor del hueco
+for(let i=0;i<14;i++){const a=i/14*6.283-1.57,x=300+136*Math.cos(a),y=430+184*Math.sin(a);
+  if(i%2)mk('path',{d:rhomb(x,y,7,11),'stroke-width':1.8},g[1]);
+  else mk('path',{d:spiral(x,y,12,2.4),'stroke-width':1.8},g[0]);}
+// cadenas de rombos al centro
+for(let y=30;y<=232;y+=26)mk('path',{d:rhomb(300,y,8,12),'stroke-width':1.6},g[1]);
+for(let y=632;y<=886;y+=26)mk('path',{d:rhomb(300,y,8,12),'stroke-width':1.6},g[1]);
+// zigzags
+[150,700,792,860].forEach((y,j)=>{const x0=j>1?150:180,x1=j>1?450:420;let d='',k=0;for(let x=x0;x<=x1;x+=13,k++)d+=(k?'L':'M')+x+' '+(y+(k%2?7:-7));mk('path',{d,'stroke-width':1.6},g[2])});
+// espirales grandes en la base y arriba
+[[215,640],[385,640],[215,215],[385,215]].forEach(([x,y])=>mk('path',{d:spiral(x,y,20,3),'stroke-width':1.6},g[0]));
+// semillas de luz
+for(let i=0;i<70;i++){const y=rnd()*900,x=185+rnd()*230;if(inHollow(x,y))continue;mk('circle',{cx:f(x),cy:f(y),r:f(1.4+rnd()*1.8),fill:'var(--k2)',stroke:'none'},g[2])}
+
+/* plumas del buhito */
+const op=document.getElementById('owlpat');
+const o=[0,1,2].map(i=>mk('g',{style:`stroke:var(--o${i})`},op));
+for(let r=0;r<6;r++){const y=462+r*16,hw=60*Math.sqrt(Math.max(0,1-((y-492)/76)**2))-14;
+  for(let x=300-hw+(r%2?7:0);x<=300+hw;x+=14)mk('path',{d:`M${f(x-6)} ${y}L${f(x)} ${y+5}L${f(x+6)} ${y}`,'stroke-width':1.6},o[r%2])}
+mk('path',{d:spiral(252,505,10,2.2),'stroke-width':1.5},o[0]);
+mk('path',{d:spiral(348,505,10,2.2),'stroke-width':1.5},o[0]);
+mk('path',{d:'M249 470Q240 505 254 548','stroke-width':1.4},o[1]);
+mk('path',{d:'M351 470Q360 505 346 548','stroke-width':1.4},o[1]);
+mk('circle',{cx:278,cy:420,r:20,'stroke-width':1.2,'stroke-dasharray':'2 4'},o[2]);
+mk('circle',{cx:322,cy:420,r:20,'stroke-width':1.2,'stroke-dasharray':'2 4'},o[2]);
+for(let i=0;i<5;i++){const a=3.6+i*0.55;mk('circle',{cx:f(300+34*Math.cos(a)),cy:f(410+34*Math.sin(a)),r:2,fill:'var(--o1)',stroke:'none'},o[1])}
+mk('path',{d:rhomb(300,383,5,7),'stroke-width':1.5},o[0]);
+
+/* fondo: esporas y luna */
+const cv=document.getElementById('bg'),cx=cv.getContext('2d');
+let W=0,H=0,D=1;
+const moon=document.createElement('canvas');
+const resize=()=>{D=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;cx.setTransform(D,0,0,D,0,0);
+  const r=Math.max(14,Math.min(W,H)*0.035);moon.width=moon.height=r*4;const m=moon.getContext('2d');m.clearRect(0,0,r*4,r*4);
+  m.shadowColor='rgba(210,230,255,.7)';m.shadowBlur=r;m.fillStyle='#e7eefc';m.beginPath();m.arc(r*2,r*2,r,0,6.283);m.fill();
+  m.shadowBlur=0;m.globalCompositeOperation='destination-out';m.beginPath();m.arc(r*2.45,r*1.85,r*0.92,0,6.283);m.fill();m.globalCompositeOperation='source-over'};
+const ro=new ResizeObserver(resize);ro.observe(document.body);resize();
+const spores=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:.6+Math.random()*1.8,v:.004+Math.random()*.012,p:Math.random()*6.28,c:Math.random()<.5}));
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+
+/* respiración */
+const rhythms=[[4,6],[5,7],[3.5,5]];let ri=0;let ph=0;let last=performance.now();let b=0;
+const bmr=document.getElementById('bmr'),owl=document.getElementById('owl'),inner=document.getElementById('inner'),guide=document.getElementById('guide');
+let showGuide=true;
+const breath=(p,I,E)=>{const T=I+E,t=p*T;return t<I?{v:.5-.5*Math.cos(Math.PI*t/I),inh:true,k:t/I}:{v:.5+.5*Math.cos(Math.PI*(t-I)/E),inh:false,k:(t-I)/E}};
+
+/* sonido opcional */
+let ac=null,flt=null,mst=null;
+const startSound=()=>{ac=new (window.AudioContext||window.webkitAudioContext)();flt=ac.createBiquadFilter();flt.type='lowpass';flt.frequency.value=300;mst=ac.createGain();mst.gain.value=0;
+  flt.connect(mst);mst.connect(ac.destination);
+  [[98,'sine',.5],[146.8,'sine',.35],[196,'triangle',.12],[293.7,'sine',.06]].forEach(([fr,ty,gn])=>{const os=ac.createOscillator(),gg=ac.createGain();os.type=ty;os.frequency.value=fr;os.detune.value=(Math.random()-.5)*8;gg.gain.value=gn;os.connect(gg);gg.connect(flt);os.start()});
+  mst.gain.setTargetAtTime(.12,ac.currentTime,1.5)};
+document.getElementById('bSon').addEventListener('click',e=>{
+  try{if(!ac){startSound();e.target.textContent='silencio'}
+  else if(ac.state==='running'){ac.suspend();e.target.textContent='sonido'}
+  else{ac.resume();e.target.textContent='silencio'}}catch(err){e.target.textContent='sin sonido'}});
+document.getElementById('bRitmo').addEventListener('click',e=>{ri=(ri+1)%rhythms.length;e.target.textContent=`ritmo ${rhythms[ri][0]} · ${rhythms[ri][1]}`.replace('.',',')});
+document.getElementById('bGuia').addEventListener('click',e=>{showGuide=!showGuide;e.target.textContent=showGuide?'ocultar guía':'mostrar guía';guide.style.opacity=showGuide?1:0});
+
+const frame=now=>{
+  const dt=Math.min(.1,(now-last)/1000);last=now;
+  const [I,E]=rhythms[ri];ph=(ph+dt/(I+E))%1;
+  const s=breath(ph,I,E);b=s.v;
+  bmr.setAttribute('y',f(170-1040*b));
+  owl.setAttribute('transform',`translate(300 575) scale(${(1+.03*b).toFixed(4)} ${(1+.045*b).toFixed(4)}) translate(-300 -575)`);
+  inner.setAttribute('opacity',(.15+.7*b).toFixed(3));
+  if(showGuide){guide.textContent=s.inh?'inhala':'exhala';guide.style.opacity=(Math.sin(Math.PI*s.k)*.85+.1).toFixed(2)}
+  if(flt)flt.frequency.setTargetAtTime(260+1100*b,ac.currentTime,.2);
+
+  const gr=cx.createRadialGradient(W/2,H*.55,0,W/2,H*.55,Math.max(W,H)*.75);
+  gr.addColorStop(0,`rgb(${mix([7,22,16],[18,12,34],b*.6)})`);gr.addColorStop(1,'#020605');
+  cx.fillStyle=gr;cx.fillRect(0,0,W,H);
+  const r=moon.width/4;cx.globalAlpha=.85;cx.drawImage(moon,W-r*5.5,r*1.2);cx.globalAlpha=1;
+  cx.globalCompositeOperation='lighter';
+  for(const p of spores){p.y-=p.v*dt*(.6+b);p.p+=dt*.8;if(p.y<-.02){p.y=1.02;p.x=Math.random()}
+    const x=(p.x+.01*Math.sin(p.p))*W,y=p.y*H;
+    const c=p.c?mix([46,107,79],[196,91,255],b):mix([31,74,62],[61,242,255],b);
+    cx.fillStyle=`rgba(${c},${(.18+.6*b*(.5+.5*Math.sin(p.p*1.7))).toFixed(3)})`;
+    cx.beginPath();cx.arc(x,y,p.r*(1+b*.6),0,6.283);cx.fill()}
+  cx.globalCompositeOperation='source-over';
+  requestAnimationFrame(frame)};
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

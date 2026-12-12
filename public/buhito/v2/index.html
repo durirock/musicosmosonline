@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buhito 2.0 — dentro del árbol</title>
+<meta name="claude:search" content="Un mundo 3D nocturno: un árbol gigante de patrones ancestrales y celdas hexagonales como una colmena viva. Con cada inhalación la luz ultravioleta sube por el tronco y el bosque, y la cámara avanza hasta entrar por el hueco del árbol, donde un búho bebé duerme sonriente en un nido luminoso. Se puede mirar arrastrando, acercarse con la rueda, cambiar el ritmo de respiración y activar sonido. Parecido a un bosque bioluminiscente de fantasía y a una meditación guiada en 3D.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#dcebe2;--dim:#86a395}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#04100c;color:var(--ink);overflow:hidden;font:16px/1.5 "Cormorant Garamond",Georgia,serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+#top{position:fixed;top:14px;left:18px;right:18px;display:flex;justify-content:space-between;gap:12px;pointer-events:none;font-style:italic}
+#top b{font-weight:500;font-size:20px;color:var(--ink)}#top span{display:block;font-size:15px;color:var(--dim)}
+#top a{pointer-events:auto;color:var(--dim);font-size:16px;text-decoration:none;border-bottom:1px solid rgba(134,163,149,.4);align-self:flex-start}
+#guide{position:fixed;left:0;right:0;bottom:86px;text-align:center;font-style:italic;font-size:30px;pointer-events:none;text-shadow:0 0 18px rgba(196,91,255,.55)}
+#hint{position:fixed;left:0;right:0;bottom:128px;text-align:center;font-style:italic;font-size:16px;color:var(--dim);pointer-events:none;transition:opacity 2s}
+#ctl{position:fixed;left:0;right:0;bottom:18px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 12px}
+button{font:inherit;font-size:16px;font-style:italic;color:var(--ink);background:rgba(8,26,20,.62);border:1px solid rgba(134,163,149,.35);border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer;backdrop-filter:blur(4px)}
+button:hover{border-color:rgba(196,91,255,.65)}button:focus-visible{outline:2px solid #3df2ff;outline-offset:2px}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-style:italic;font-size:22px;color:var(--dim);background:#04100c;transition:opacity 1.6s}
+</style>
+<canvas id="c" aria-label="Árbol ancestral en 3D con un búho bebé durmiendo dentro"></canvas>
+<div id="top"><div><b>Buhito · 2.0</b><span>una noche muy oscura, un búho…</span></div><a href="../v1/">versión 1.0</a></div>
+<div id="hint">tres respiraciones para entrar · arrastra para mirar · rueda para acercarte</div>
+<div id="guide">inhala</div>
+<div id="ctl">
+  <button id="bIn" type="button">salir</button>
+  <button id="bRitmo" type="button">ritmo 4 · 6</button>
+  <button id="bSon" type="button">sonido</button>
+  <button id="bGuia" type="button">ocultar guía</button>
+</div>
+<div id="load">despertando el bosque…</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+{
+const cv=document.getElementById('c');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+const scene=new THREE.Scene();
+const FOG=new THREE.Color('#04100c');scene.background=FOG;scene.fog=new THREE.FogExp2(FOG,.028);
+const cam=new THREE.PerspectiveCamera(60,1,.05,400);
+
+/* uniformes compartidos */
+const U={uB:{value:0},uT:{value:0},uFogC:{value:FOG},uFogD:{value:.028},uPR:{value:R.getPixelRatio()}};
+const GL=`
+uniform float uB,uT,uFogD;uniform vec3 uFogC;
+varying vec3 vP,vView,vN;varying vec2 vUv;
+float hexD(vec2 p){p=abs(p);return max(dot(p,normalize(vec2(1.,1.7320508))),p.x);}
+vec4 hexC(vec2 uv){vec2 r=vec2(1.,1.7320508),h=r*.5;vec2 a=mod(uv,r)-h,b=mod(uv-h,r)-h;vec2 g=dot(a,a)<dot(b,b)?a:b;return vec4(.5-hexD(g),0.,uv-g);}
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+vec3 uvPal(float r){return r<.25?vec3(.77,.36,1.):r<.5?vec3(.24,.95,1.):r<.75?vec3(1.,.31,.85):vec3(.5,.42,1.);}
+vec3 fPal(float r){return mix(vec3(.10,.30,.20),vec3(.18,.34,.14),r);}
+vec3 fogit(vec3 c){float d=length(vView);return mix(c,uFogC,1.-exp(-uFogD*uFogD*d*d));}
+`;
+const VS=`varying vec3 vP,vView,vN;varying vec2 vUv;
+void main(){vUv=uv;vP=position;vec4 mv=modelViewMatrix*vec4(position,1.);vView=mv.xyz;vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*mv;}`;
+const mat=(fs,extra={},opt={})=>new THREE.ShaderMaterial({uniforms:{...U,...extra},vertexShader:VS,fragmentShader:GL+fs,...opt});
+
+/* corteza con glifos y colmena */
+const FS_BARK=`uniform float uFill,uDoor;
+void main(){
+ if(uDoor>.5&&vP.z>0.&&pow(vP.x/1.5,2.)+pow((vP.y-3.)/2.,2.)<1.)discard;
+ float a=atan(vP.x,vP.z),y=vP.y;
+ float fib=.5+.5*sin(a*70.+sin(y*.8+a*3.)*2.5);
+ vec3 col=vec3(.025,.045,.032)*(.6+.7*fib);
+ vec4 hc=hexC(vec2(a/6.2831853*44.,y*1.25));float r=h21(hc.zw);
+ float hl=smoothstep(.06,0.,hc.x);
+ float rv=1.-smoothstep(uFill-2.,uFill+2.,y);
+ vec3 uc=uvPal(r),fc=fPal(r);
+ float band=fract(y/3.2),u=fract(a/6.2831853*24.)-.5,vv=band/.3-.5,row=floor(y/3.2);
+ float dia=smoothstep(.05,0.,abs(abs(u)+abs(vv)*.9-.32)),circ=smoothstep(.05,0.,abs(length(vec2(u,vv))-.28));
+ float gl=step(band,.3)*(mod(row,2.)<1.?dia:circ);
+ float pulse=.75+.25*sin(uT*1.2+r*6.28);
+ vec3 lc=mix(fc*.55,uc*1.4,rv);
+ col+=lc*(hl*.35*(.4+rv)+gl*(.7+.9*rv)*pulse)+uc*rv*.05*(.5+hc.x);
+ gl_FragColor=vec4(fogit(col),1.);}`;
+const trunkFill={value:0};
+const tg=new THREE.CylinderGeometry(6,6,66,96,66,true);tg.translate(0,31,0);
+{const p=tg.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(x,z);
+ const s=(1+.9*Math.exp(-(y+2)/1.2))*(1+.03*Math.sin(a*5+y*.3));p.setXYZ(i,x*s,y,z*s)}tg.computeVertexNormals();}
+const trunk=new THREE.Mesh(tg,mat(FS_BARK,{uFill:trunkFill,uDoor:{value:1}},{side:THREE.DoubleSide}));scene.add(trunk);
+const tun=new THREE.CylinderGeometry(1,1,2.1,48,1,true);tun.rotateX(Math.PI/2);
+const tunnel=new THREE.Mesh(tun,mat(FS_BARK,{uFill:trunkFill,uDoor:{value:0}},{side:THREE.DoubleSide}));
+tunnel.scale.set(1.5,2,1);tunnel.position.set(0,3,5.95);scene.add(tunnel);
+const rimM=new THREE.MeshBasicMaterial({color:'#2f6b4f',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
+const rim=new THREE.Mesh(new THREE.TorusGeometry(1,.05,8,72),rimM);rim.scale.set(1.5,2,1);rim.position.set(0,3,7);scene.add(rim);
+// raíces
+for(let i=0;i<7;i++){const a=i/7*6.283+.3,c=new THREE.CatmullRomCurve3([new THREE.Vector3(Math.sin(a)*6.5,1,Math.cos(a)*6.5),new THREE.Vector3(Math.sin(a+.1)*10,-1.2,Math.cos(a+.1)*10),new THREE.Vector3(Math.sin(a+.25)*17,-2.1,Math.cos(a+.25)*17)]);
+ scene.add(new THREE.Mesh(new THREE.TubeGeometry(c,40,.7,10),mat(FS_BARK,{uFill:trunkFill,uDoor:{value:0}})));}
+
+/* suelo micelial */
+const groundFill={value:0};
+const gg=new THREE.PlaneGeometry(240,240);gg.rotateX(-Math.PI/2);gg.translate(0,-2,0);
+scene.add(new THREE.Mesh(gg,mat(`uniform float uFill;
+void main(){float d=length(vP.xz),ang=atan(vP.z,vP.x);if(d<5.7)discard;
+ vec2 g=vP.xz*1.2,id=floor(g),f=fract(g)-.5;float r=h21(id);vec2 off=(vec2(h21(id+3.),h21(id+7.))-.5)*.6;
+ float dv=smoothstep(.09,0.,length(f-off))*step(.72,r);
+ float q=fract(ang*18./6.2831853+sin(d*.35)*.3);float th=smoothstep(.04,0.,abs(q-.5))*exp(-d*.06)*step(6.,d);
+ float rv=1.-smoothstep(uFill-3.,uFill+3.,d);
+ vec3 col=vec3(.012,.025,.018)+mix(fPal(r)*.5,uvPal(r)*1.3,rv)*dv*(.5+rv)+mix(vec3(.05,.14,.1),vec3(.6,.3,1.),rv)*th*(.3+.8*rv);
+ gl_FragColor=vec4(fogit(col),1.);}`,{uFill:groundFill})));
+
+/* bosque lejano */
+{const n=70,m=new THREE.InstancedMesh(new THREE.CylinderGeometry(.6,1.1,44,7),new THREE.MeshBasicMaterial({color:'#071712'}),n),o=new THREE.Object3D();let k=0;
+ for(let i=0;i<n;i++){const a=Math.random()*6.283,r=24+Math.random()*60,x=Math.sin(a)*r,z=Math.cos(a)*r;if(Math.abs(x)<9&&z>0)continue;
+  o.position.set(x,18,z);o.scale.setScalar(.7+Math.random()*1.4);o.updateMatrix();m.setMatrixAt(k++,o.matrix)}m.count=k;scene.add(m);}
+
+/* luna */
+{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.shadowColor='rgba(210,230,255,.8)';x.shadowBlur=40;x.fillStyle='#e8effc';x.beginPath();x.arc(128,128,64,0,6.283);x.fill();
+ x.shadowBlur=0;x.globalCompositeOperation='destination-out';x.beginPath();x.arc(156,118,58,0,6.283);x.fill();
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),fog:false,transparent:true,depthWrite:false}));s.position.set(-60,55,-120);s.scale.setScalar(26);scene.add(s);}
+
+/* cámara interior: la colmena */
+const chamberFill={value:0};
+const cg=new THREE.SphereGeometry(5.4,96,64);cg.translate(0,2,0);
+scene.add(new THREE.Mesh(cg,mat(`uniform float uFill;
+void main(){
+ if(vP.z>3.&&pow(vP.x/1.5,2.)+pow((vP.y-3.)/2.,2.)<1.)discard;
+ vec4 hc=hexC(vUv*vec2(36.,16.));float r=h21(hc.zw);
+ float rv=1.-smoothstep(uFill-1.,uFill+1.,vP.y);
+ vec3 uc=uvPal(r),fc=fPal(r);
+ float edge=smoothstep(.07,0.,hc.x),ring=smoothstep(.035,0.,abs(hc.x-.27))*step(.45,r),core=smoothstep(.36,.5,hc.x)*step(.78,r);
+ float pulse=.6+.4*sin(uT*(.8+r)+r*12.);
+ vec3 col=vec3(.008,.03,.022)+fc*.16*hc.x;
+ col+=mix(fc*.7,uc*1.5,rv)*(edge*(.45+.9*rv)+ring*(.35+.9*rv)*pulse+core*(.5+1.6*rv)*pulse)+uc*rv*.12*hc.x*pulse;
+ gl_FragColor=vec4(col,1.);}`,{uFill:chamberFill},{side:THREE.BackSide})));
+
+/* el buhito */
+const VSO=`varying vec3 vL,vView,vN;void main(){vL=position;vec4 mv=modelViewMatrix*vec4(position,1.);vView=mv.xyz;vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*mv;}`;
+const FSO=`uniform float uB,uT,uPat;uniform vec3 uBase;varying vec3 vL,vView,vN;
+void main(){vec3 N=normalize(vN),V=normalize(-vView);
+ float fr=pow(1.-max(dot(N,V),0.),2.2),dif=.55+.45*max(dot(N,normalize(vec3(.2,1.,.6))),0.);
+ float s=fract(vL.y*7.-abs(vL.x)*4.),ch=1.-smoothstep(0.,.08,abs(s-.5));
+ vec3 uvA=mix(vec3(1.,.42,.9),vec3(.35,.95,1.),.5+.5*sin(vL.y*5.+uT*.5));
+ vec3 pc=mix(vec3(.22,.42,.34),uvA,uB);
+ vec3 col=uBase*dif+pc*ch*uPat*(.35+.9*uB)+mix(vec3(.15,.35,.3),vec3(.7,.45,1.),uB)*fr*(.5+.9*uB);
+ gl_FragColor=vec4(col,1.);}`;
+const om=(c,p)=>new THREE.ShaderMaterial({uniforms:{uB:U.uB,uT:U.uT,uBase:{value:new THREE.Color(c)},uPat:{value:p}},vertexShader:VSO,fragmentShader:FSO});
+const SG=new THREE.SphereGeometry(1,40,28);
+const part=(par,m,r,p,s=[1,1,1],rz=0)=>{const x=new THREE.Mesh(SG,m);x.position.set(...p);x.scale.set(s[0]*r,s[1]*r,s[2]*r);x.rotation.z=rz;par.add(x);return x};
+const owl=new THREE.Group();owl.position.set(0,-2.72,.25);scene.add(owl);
+const ob=new THREE.Group();ob.position.y=.68;owl.add(ob);
+part(ob,om('#2a4068',1),.62,[0,0,0],[1,1.1,.95]);
+part(ob,om('#1f3050',.8),.45,[-.56,-.05,-.04],[.36,1,.75],.18);
+part(ob,om('#1f3050',.8),.45,[.56,-.05,-.04],[.36,1,.75],-.18);
+const head=new THREE.Group();head.position.set(0,.86,.02);ob.add(head);
+part(head,om('#2e4570',.6),.56,[0,0,0],[1,.92,.95]);
+const tM=om('#2e4570',.4);
+[-1,1].forEach(sx=>{const t=new THREE.Mesh(new THREE.ConeGeometry(.11,.32,12),tM);t.position.set(sx*.32,.5,0);t.rotation.z=-sx*.4;head.add(t);
+ part(head,om('#4a6aa6',.25),.25,[sx*.2,-.02,.42],[1,1,.4]);
+ const e=new THREE.QuadraticBezierCurve3(new THREE.Vector3(sx*.31,0,.53),new THREE.Vector3(sx*.2,-.07,.565),new THREE.Vector3(sx*.09,0,.53));
+ head.add(new THREE.Mesh(new THREE.TubeGeometry(e,16,.018,6),new THREE.MeshBasicMaterial({color:'#f3eaff'})));
+ const bl=new THREE.Mesh(new THREE.CircleGeometry(.07,20),new THREE.MeshBasicMaterial({color:'#ff7ad9',transparent:true,opacity:.35,depthWrite:false}));
+ bl.position.set(sx*.3,-.13,.5);bl.rotation.y=sx*.5;head.add(bl);
+ for(let k=-1;k<=1;k++){const f=new THREE.Mesh(new THREE.ConeGeometry(.025,.12,6),new THREE.MeshBasicMaterial({color:'#c99a55'}));f.position.set(sx*.17+k*.04,-.7,.35);f.rotation.x=Math.PI*.6;ob.add(f)}});
+const bk=new THREE.Mesh(new THREE.ConeGeometry(.06,.16,12),new THREE.MeshBasicMaterial({color:'#e3ab5c'}));bk.position.set(0,-.13,.55);bk.rotation.x=Math.PI*.75;head.add(bk);
+head.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.06,-.26,.5),new THREE.Vector3(0,-.3,.53),new THREE.Vector3(.06,-.26,.5)),12,.012,6),new THREE.MeshBasicMaterial({color:'#efe3ff'})));
+// nido
+const nest=new THREE.Mesh(new THREE.TorusGeometry(.85,.2,14,60),om('#0f2a1f',1.3));nest.rotation.x=Math.PI/2;nest.position.set(0,-2.85,.25);scene.add(nest);
+const disc=new THREE.Mesh(new THREE.CircleGeometry(.9,40),new THREE.MeshBasicMaterial({color:'#06140e'}));disc.rotation.x=-Math.PI/2;disc.position.set(0,-2.9,.25);scene.add(disc);
+// halo de hexágonos que lo cuidan
+const haloM=new THREE.MeshBasicMaterial({color:'#2f6b4f',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+const halo=new THREE.Group();halo.position.set(0,-.4,.25);scene.add(halo);
+for(let i=0;i<7;i++){const h=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.03,6),haloM),a=i/7*6.283;h.position.set(Math.cos(a)*1.15,Math.sin(a*2)*.08,Math.sin(a)*1.15);h.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(Math.cos(a),0,Math.sin(a)));halo.add(h)}
+// filamentos que sostienen
+const filM=new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.2});
+{const pos=[],col=[],pal=[[.77,.36,1],[.24,.95,1],[1,.31,.85],[.5,.42,1]];let n=0;
+ while(n<24){const d=new THREE.Vector3(Math.random()-.5,Math.random()*.9+.1,Math.random()-.5).normalize();const s=new THREE.Vector3(0,2,0).addScaledVector(d,5.3);
+  if(s.z>2.5&&Math.abs(s.x)<2.2)continue;n++;const a=Math.random()*6.283,e=new THREE.Vector3(Math.cos(a)*.85,-2.8,Math.sin(a)*.85+.25);
+  const c=new THREE.QuadraticBezierCurve3(s,new THREE.Vector3(s.x*.3,1.5,s.z*.3),e).getPoints(24),p=pal[n%4];
+  for(let i=0;i<24;i++){pos.push(c[i].x,c[i].y,c[i].z,c[i+1].x,c[i+1].y,c[i+1].z);col.push(...p,...p)}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));scene.add(new THREE.LineSegments(g,filM));}
+
+/* esporas */
+const pts=(n,inside)=>{const p=new Float32Array(n*3),s=new Float32Array(n);
+ for(let i=0;i<n;i++){let x,y,z;if(inside){const d=new THREE.Vector3().randomDirection().multiplyScalar(Math.cbrt(Math.random())*4.2);x=d.x;y=d.y+2;z=d.z}
+  else{do{x=(Math.random()-.5)*90;z=(Math.random()-.5)*90}while(x*x+z*z<64);y=Math.random()*26-1}p.set([x,y,z],i*3);s[i]=Math.random()}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('aS',new THREE.BufferAttribute(s,1));
+ return new THREE.Points(g,new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:`uniform float uT,uB,uPR;attribute float aS;varying float vS,vD;
+  void main(){vec3 p=position;${inside?'p+=vec3(sin(uT*.2+aS*30.),sin(uT*.17+aS*11.)*.6,cos(uT*.23+aS*17.))*.4;':'p.y=mod(p.y+uT*(.15+aS*.35)+1.,26.)-1.;p.x+=sin(uT*.3+aS*20.)*.6;'}
+  vec4 mv=modelViewMatrix*vec4(p,1.);vS=aS;vD=-mv.z;gl_PointSize=min((1.5+aS*3.)*(1.+uB*.8)*uPR*(${inside?'10.':'30.'}/max(vD,.1)),48.);gl_Position=projectionMatrix*mv;}`,
+  fragmentShader:`uniform float uB,uT,uFogD;varying float vS,vD;
+  void main(){float a=smoothstep(.5,0.,length(gl_PointCoord-.5));vec3 c=vS<.5?mix(vec3(.18,.42,.31),vec3(.77,.36,1.),uB):mix(vec3(.12,.29,.24),vec3(.24,.95,1.),uB);
+  gl_FragColor=vec4(c,a*(.25+.6*uB*(.5+.5*sin(uT*2.+vS*40.)))*exp(-uFogD*uFogD*vD*vD));}`}))};
+scene.add(pts(1800,false),pts(260,true));
+
+/* recorrido de la cámara */
+const path=new THREE.CatmullRomCurve3([[0,3.2,24],[0,3,13],[0,2.95,8],[0,2.6,5],[0,.6,4.2],[0,-.8,3.7]].map(v=>new THREE.Vector3(...v)));
+const tA=new THREE.Vector3(0,3,0),tB=new THREE.Vector3(0,-1.5,.25),tgt=new THREE.Vector3(),cp=new THREE.Vector3();
+let d=0,mode=1,yaw=0,pitch=0,drag=null;
+const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;yaw=Math.max(-1.2,Math.min(1.2,yaw-(e.clientX-drag.x)*.004));pitch=Math.max(-.6,Math.min(.6,pitch-(e.clientY-drag.y)*.004));drag={x:e.clientX,y:e.clientY}});
+const up=()=>drag=null;cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();d=Math.max(0,Math.min(1,d-e.deltaY*.0007))},{passive:false});
+const bIn=document.getElementById('bIn');
+bIn.addEventListener('click',()=>{mode=-mode;bIn.textContent=mode>0?'salir':'entrar'});
+
+/* respiración */
+const rhythms=[[4,6],[5,7],[3.5,5]];let ri=0,ph=0,showGuide=true;
+const guide=document.getElementById('guide'),hint=document.getElementById('hint');
+document.getElementById('bRitmo').addEventListener('click',e=>{ri=(ri+1)%3;e.target.textContent=`ritmo ${rhythms[ri][0]} · ${rhythms[ri][1]}`.replace('.',',')});
+document.getElementById('bGuia').addEventListener('click',e=>{showGuide=!showGuide;e.target.textContent=showGuide?'ocultar guía':'mostrar guía';guide.style.opacity=showGuide?1:0});
+setTimeout(()=>hint.style.opacity=0,9000);
+
+/* sonido */
+let ac=null,flt=null;
+document.getElementById('bSon').addEventListener('click',e=>{try{
+ if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();flt=ac.createBiquadFilter();flt.type='lowpass';flt.frequency.value=300;const m=ac.createGain();m.gain.value=0;flt.connect(m);m.connect(ac.destination);
+  [[98,'sine',.5],[146.8,'sine',.35],[196,'triangle',.12],[293.7,'sine',.06],[440,'sine',.02]].forEach(([f,t,g])=>{const o=ac.createOscillator(),q=ac.createGain();o.type=t;o.frequency.value=f;o.detune.value=(Math.random()-.5)*8;q.gain.value=g;o.connect(q);q.connect(flt);o.start()});
+  m.gain.setTargetAtTime(.12,ac.currentTime,1.5);e.target.textContent='silencio'}
+ else if(ac.state==='running'){ac.suspend();e.target.textContent='sonido'}else{ac.resume();e.target.textContent='silencio'}}catch(err){e.target.textContent='sin sonido'}});
+
+const resize=()=>{const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?72:60;cam.updateProjectionMatrix()};
+addEventListener('resize',resize);resize();
+const uvC=new THREE.Color('#c45bff'),uvC2=new THREE.Color('#3df2ff'),fC=new THREE.Color('#2f6b4f');
+let last=performance.now(),first=true;
+R.setAnimationLoop(now=>{
+ const dt=Math.min(.1,(now-last)/1000);last=now;const t=now/1000;U.uT.value=t;
+ const [I,E]=rhythms[ri];ph=(ph+dt/(I+E))%1;const tt=ph*(I+E),inh=tt<I,k=inh?tt/I:(tt-I)/E;
+ const b=inh?.5-.5*Math.cos(Math.PI*k):.5+.5*Math.cos(Math.PI*k);U.uB.value=b;
+ trunkFill.value=-3+45*b;groundFill.value=38*b;chamberFill.value=-3.6+11.2*b;
+ if(mode>0&&inh)d=Math.min(1,d+dt*.11*Math.sin(Math.PI*k)*1.6);
+ if(mode<0&&!inh)d=Math.max(0,d-dt*.12*Math.sin(Math.PI*k)*1.6);
+ path.getPointAt(d,cp);cp.x+=Math.sin(t*.2)*.15*(1-d);cp.y+=b*.12*(1-d);
+ tgt.lerpVectors(tA,tB,ss(.45,1,d));
+ cam.position.copy(cp);cam.lookAt(tgt);if(!drag){yaw*=Math.exp(-dt*.35);pitch*=Math.exp(-dt*.35)}cam.rotateY(yaw);cam.rotateX(pitch);
+ owl.scale.set(1+.03*b,1+.05*b,1+.03*b);head.rotation.z=Math.sin(t*.3)*.05;head.rotation.x=-.04*b;
+ halo.rotation.y=t*.12;haloM.color.copy(fC).lerp(uvC2,b);rimM.color.copy(fC).lerp(uvC,b);filM.opacity=.08+.5*b;
+ if(showGuide){guide.textContent=inh?'inhala':'exhala';guide.style.opacity=(Math.sin(Math.PI*k)*.85+.1).toFixed(2)}
+ if(flt)flt.frequency.setTargetAtTime(240+900*b+500*d,ac.currentTime,.2);
+ R.render(scene,cam);
+ if(first){first=false;const l=document.getElementById('load');l.style.opacity=0;setTimeout(()=>l.remove(),1700)}
+});
+}
+</script>
+</body>
+</html>
