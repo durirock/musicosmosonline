@@ -74,6 +74,15 @@ const server = http.createServer((req, res) => {
             res.end(data);
         });
 
+    // 3b. LA CLARA · la dirección es la coordenada: en los dominios cuya puerta es el Sol,
+    //     dominio.com/<yema> abre el cosmos de Chamalnquimyst en la coordenada de esa yema
+    } else if (yemaDeRuta(req)) {
+        fs.readFile(path.join(__dirname, 'public', 'chamalnquimyst.html'), 'utf8', (err, html) => {
+            if (err) { res.writeHead(404); res.end('Sin cosmos.'); return; }
+            res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+            res.end(html.replace(/<head>/i, '<head><base href="/">'));
+        });
+
     // 4. NUEVO: atajo a Mundo Interior
     } else if (req.url === '/mundointerior' || req.url === '/mundointerior/') {
         res.writeHead(302, { 'Location': '/mundointerior_completo.html' });
@@ -84,6 +93,18 @@ const server = http.createServer((req, res) => {
         servirPublico(req, res);
     }
 });
+
+// --- LA CLARA: yemas registradas en public/clara/clara.json ---
+function yemaDeRuta(req) {
+    const host = String(req.headers.host || '').toLowerCase().split(':')[0].replace(/^www\./, '');
+    if (PUERTAS[host] !== 'chamalnquimyst.html') return null;              // solo donde la puerta es el Sol
+    const m = /^\/([a-z0-9-]+)\/?$/i.exec(req.url.split('?')[0]); if (!m) return null;
+    try {
+        const reg = JSON.parse(fs.readFileSync(path.join(__dirname, 'public', 'clara', 'clara.json'), 'utf8'));
+        const y = (reg.yemas || []).find((q) => q.id === m[1].toLowerCase() && q.id !== 'sol');
+        return y ? y.id : null;
+    } catch (e) { return null; }
+}
 
 // --- ARCHIVOS ESTÁTICOS DE 'public' ---
 const PUBLIC_DIR = path.join(__dirname, 'public');

@@ -3638,6 +3638,9 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
 window._yemas = [];
 (function () {
   const Q = new URLSearchParams(location.search), DESDE = Q.get('desde');
+  // la dirección es la coordenada: chamalnquimyst.com/<yema> (servidor) o ?en=<yema> (en cualquier lugar)
+  const RUTA = (location.pathname.replace(/^\/+|\/+$/g, '').split('/').pop() || '').replace(/\.html$/, '');
+  let EN = Q.get('en') || null;
   // quien llega desde una yema ya la conoce: queda descubierta en el radar
   if (DESDE && DESDE !== 'sol') { try { const v = JSON.parse(localStorage.getItem('cml_contactos_vistos') || '[]'); if (!v.includes('yema_' + DESDE)) { v.push('yema_' + DESDE); localStorage.setItem('cml_contactos_vistos', JSON.stringify(v)); } } catch (_) {} }
   const OCEANO_FS = `uniform float uTime; uniform vec3 uCol; uniform vec3 uCol2; uniform vec3 uSun; uniform float uHover; varying vec3 vN; varying vec3 vP; varying vec3 vW;
@@ -3662,16 +3665,26 @@ window._yemas = [];
       transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide }));
     halo.raycast = () => {}; m.add(halo);
     m.position.set(y.coord[0], y.coord[1], y.coord[2]);
-    const url = (location.hostname.endsWith('chamalnquimyst.com') || location.hostname.endsWith('musicosmosonline.com') || location.protocol === 'file:') ? 'yemanya/?desde=sol' : y.url;
+    const url = (location.hostname.endsWith('musicosmosonline.com') || location.hostname === 'localhost' || location.protocol === 'file:') ? new URL('yemanya/?desde=sol', location.origin + '/').href : y.url;
     m.userData = { id: y.id, name: y.nombre, desc: y.descripcion || '', col: col.getHex(), sz, type: 'planet', clara: y, url: y.id === 'yemanya' ? url : y.url, uTime: u.uTime, uHover: u.uHover, uPulse: u.uPulse, angle: 0 };
     universeGroup.add(m); window._yemas.push(m);
     const wp = new THREE.Vector3(); m.updateMatrixWorld(true); m.getWorldPosition(wp);
     setTimeout(() => window.registrarContacto && window.registrarContacto({ id: 'yema_' + y.id, name: y.nombre, desc: y.descripcion || '', col: col.getHex(), pos: { x: wp.x, y: wp.y, z: wp.z },
-      ir: () => enterOrbit(m), entrar: () => navigateToUniverse(m.userData) }), 0);
-    if (DESDE === y.id) llegarDesde(m);
+      ir: () => teletransportar(m), entrar: () => navigateToUniverse(m.userData) }), 0);
+    if (!EN && RUTA === y.id) EN = y.id;
+    if (DESDE === y.id || EN === y.id) { llegarDesde(m); EN = null; try { const v = JSON.parse(localStorage.getItem('cml_contactos_vistos') || '[]'); if (!v.includes('yema_' + y.id)) { v.push('yema_' + y.id); localStorage.setItem('cml_contactos_vistos', JSON.stringify(v)); } } catch (_) {} }
     return m;
   }
-  // llegar desde una yema: aparecer frente a ella, con el Sol a lo lejos detrás
+  // teletransporte por el hiperespacio dentro del mismo cosmos (radar ➜): de lejos, salto de luz; de cerca, vuelo
+  function teletransportar(m) {
+    const p = new THREE.Vector3(); m.getWorldPosition(p);
+    if (!window.Salto || camera.position.distanceTo(p) < 260) { enterOrbit(m); return; }
+    if (_isOrbiting) exitOrbit();
+    const c = m.userData.clara || {};
+    Salto.local({ color: c.color || '#3FE0D0', color2: c.color2 || '#B48CFF', dur: 1250 }, () => { llegarDesde(m); setTimeout(() => enterOrbit(m), 700); });
+  }
+  window.teletransportarYema = (id) => { const m = window._yemas.find((q) => q.userData.id === id); if (m) teletransportar(m); };
+  // llegar a una yema: aparecer frente a ella, con el Sol a lo lejos detrás
   function llegarDesde(m) {
     INTRO.on = false;
     const p = new THREE.Vector3(); m.getWorldPosition(p);
@@ -3686,6 +3699,14 @@ window._yemas = [];
   window._CLARA = reg;
   reg.yemas.filter((y) => y.id !== 'sol').forEach(crearYema);
   const t0 = performance.now();
+  // la barra de direcciones acompaña al viajero: cerca de una yema dice ?en=<yema>; lejos, vuelve a limpiarse
+  let enAhora = null;
+  setInterval(() => {
+    if (document.hidden) return;
+    let cerca = null; for (const m of window._yemas) { const p = m.getWorldPosition(new THREE.Vector3()); if (camera.position.distanceTo(p) < (m.userData.sz || 6) * 26) { cerca = m.userData.id; break; } }
+    if (cerca === enAhora) return; enAhora = cerca;
+    try { const u = new URL(location.href); if (cerca) u.searchParams.set('en', cerca); else u.searchParams.delete('en'); u.searchParams.delete('desde'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (_) {}
+  }, 1000);
   (function girar() { const t = (performance.now() - t0) / 1000; window._yemas.forEach((m) => { m.rotation.y = t * .05; m.userData.uTime.value = t; if (m.userData.uHover) m.userData.uHover.value += ((m === hoveredPlanet ? 1 : 0) - m.userData.uHover.value) * .08; }); requestAnimationFrame(girar); })();
 })();
 

@@ -102,6 +102,25 @@
     // el sonido de llegada solo suena si el navegador ya lo permite
     try { const AC = window.AudioContext || window.webkitAudioContext; const a = new AC(); if (a.state === 'running') { ctx = a; sonido(false, 1.6); } else a.close(); } catch (_) {}
   }
-  window.Salto = { partir, llegar, version: 1 };
+  // salto dentro del mismo universo: acelerar, cambiar de lugar en el destello (alCentro) y frenar
+  function local(op, alCentro) {
+    if (yendo) return; yendo = true; op = op || {};
+    const c1 = hex(op.color || '#3FE0D0'), c2 = hex(op.color2 || '#B48CFF'), dur = op.dur || 1300;
+    sonido(true, dur / 1000);
+    const L = lienzo(), S = estrellas(innerWidth < 700 ? 480 : 820), t0 = performance.now();
+    (function ida(ahora) {
+      const p = Math.max(0, Math.min(1, (ahora - t0) / dur)), v = Math.pow(p, 2.2), fl = Math.max(0, (p - .78) / .22);
+      cuadro(L, S, v, c1, c2, fl * fl, .25 + .75 * Math.min(1, p * 2.4));
+      if (p < 1) { requestAnimationFrame(ida); return; }
+      try { alCentro && alCentro(); } catch (e) { console.warn(e); }
+      const t1 = performance.now(); L.c.style.pointerEvents = 'none';
+      (function vuelta(a2) {
+        const q = Math.max(0, Math.min(1, (a2 - t1) / 1700)), e = 1 - Math.pow(1 - q, 3);
+        cuadro(L, S, 1 - e, c1, c2, Math.max(0, 1 - q * 3.2) ** 2, 1 - e); L.c.style.opacity = String(1 - Math.max(0, (q - .55) / .45));
+        if (q < 1) requestAnimationFrame(vuelta); else { L.quitar(); yendo = false; }
+      })(t1);
+    })(t0);
+  }
+  window.Salto = { partir, llegar, local, version: 2 };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', llegar); else llegar();
 })();
