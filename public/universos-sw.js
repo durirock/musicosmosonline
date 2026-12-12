@@ -6,7 +6,7 @@
 //   · Lo que no esté en las listas se guarda la primera vez que se usa (fuentes, samples, nuevos archivos).
 //   · Páginas: red primero (máx. 3,5 s) → si no hay señal o es lenta, la copia guardada.
 //   · Nada de Firebase, streams en vivo ni WebSockets pasa por aquí: eso lo maneja cada app con su cola offline.
-const VERSION = 'v13-2026-12-12';
+const VERSION = 'v14-2026-12-12';
 const NUCLEO = 'universo-nucleo-' + VERSION;
 const PESADO = 'universo-pesado-v1';      // no cambia con cada versión: no se re-descargan 35 MB por un arreglo
 const VIVO = 'universo-vivo-v1';          // lo que se va guardando al usar
@@ -26,6 +26,7 @@ const CDN = [
   "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/CopyShader.js",
   "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/LuminosityHighPassShader.js",
   "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/shaders/OutputShader.js",
+  "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/renderers/CSS3DRenderer.js",
   "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js",
   "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js",
   "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/geometries/BoxLineGeometry.js",
