@@ -274,6 +274,21 @@
    "psique": "El centro que ordena sin dominar. Cada tarea cumplida lo alimenta: crece y cambia de color por etapas, como una estrella. Los aspectos orbitan a su alrededor y todos los universos giran en torno a él.",
    "hitos": [
     {
+     "v": "primer plano",
+     "nombre": "Primer plano",
+     "f": "diciembre 2026",
+     "color": "#ffcc55",
+     "plataformas": [
+      "web"
+     ],
+     "puntos": [
+      "El universo que miras crece hasta llenar la pantalla (4 s en los planetas, 5 s en Sagitario A*) y el Sol deja de dibujar para cederle toda la energía",
+      "Sagitario A* con el mismo tamaño que los demás mundos; un clic entra de lleno",
+      "Vuelo continuo por escenas, órbita libre del Sol, radar que se duerme y se arrastra, huevo guardado para despertar sin KP"
+     ],
+     "post": "../blog/posts/primer-plano/"
+    },
+    {
      "v": "etapas",
      "nombre": "El Sol que crece",
      "f": "noviembre 2026",
