@@ -1,0 +1,28 @@
+{
+  "nombre": "La Clara",
+  "descripcion": "Registro del espacio compartido. Cada yema es un universo soberano con su coordenada en la clara.",
+  "version": 1,
+  "unidad": "unidades del Sol de Voluntad (chamalnquimyst.html)",
+  "yemas": [
+    {
+      "id": "sol",
+      "nombre": "Chamalnquimyst · Sol de Voluntad",
+      "url": "https://chamalnquimyst.com/",
+      "coord": [0, 0, 0],
+      "color": "#FFCC55",
+      "color2": "#FF7A2A"
+    },
+    {
+      "id": "yemanya",
+      "nombre": "Yemanya · planeta mar",
+      "autora": "Nicole Moretic · yemanya.org",
+      "creado": "2026-12",
+      "url": "https://musicosmosonline.com/yemanya/",
+      "coord": [640, 70, -720],
+      "radio": 7,
+      "color": "#3FE0D0",
+      "color2": "#B48CFF",
+      "descripcion": "Un planeta de solo mar. Esencias marinas, rezo y animales que guardan su vibración."
+    }
+  ]
+}
