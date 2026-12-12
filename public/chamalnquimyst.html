@@ -509,7 +509,8 @@ canvas#c { position: fixed; inset: 0; z-index: 1; touch-action: none; }
 }
 #cegg-micro:hover { border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 20px rgba(0,240,255,.3); transform: scale(1.1); }
 #cegg-file, #swf-file-picker { display: none; }
-#cegg-dot { position: fixed; bottom: 28px; right: 80px; z-index: 61; font-size: .45rem; letter-spacing: .15em; color: rgba(255,255,255,.4); text-transform: uppercase; pointer-events: none; white-space: nowrap; }
+#cegg-dot { position: fixed; bottom: 28px; right: 80px; z-index: 61; font-size: .7rem; letter-spacing: .15em; color: rgba(255,255,255,.45); white-space: nowrap; cursor: default; }
+body.ayuda #cegg-dot { font-size: .45rem; text-transform: uppercase; }
 
 #flash { position: fixed; inset: 0; z-index: 500; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at 50% 50%, rgba(0,255,136,.15), transparent 70%); transition: opacity .15s; }
 #dive-veil {
@@ -529,7 +530,17 @@ canvas#c { position: fixed; inset: 0; z-index: 1; touch-action: none; }
 
 
 /* ════ RADAR ════ */
-#radar { position: fixed; left: 18px; bottom: 18px; z-index: 95; font-family: 'Space Mono', monospace; color: rgba(255,255,255,.82); user-select: none; -webkit-user-select: none; --rs: 212px; }
+#radar { position: fixed; left: 18px; top: 114px; z-index: 95; font-family: 'Space Mono', monospace; color: rgba(255,255,255,.82); user-select: none; -webkit-user-select: none; --rs: 160px; }
+#radar-cuerpo { position: relative; }
+#radar-asa { position: absolute; left: calc(var(--rs) - 20px); top: calc(var(--rs) - 20px); width: 22px; height: 22px; border-radius: 50%; cursor: nwse-resize; touch-action: none;
+  display: flex; align-items: center; justify-content: center; font-size: 10px; color: rgba(0,240,255,.75); background: rgba(0,14,20,.85); border: 1px solid rgba(0,240,255,.35); }
+#radar-asa:hover { color: #fff; border-color: rgba(0,240,255,.8); }
+body.en-plano #radar, body.en-plano #vuelo-cap, body.en-plano #ctrl-hint, body.en-plano #mision, body.en-plano #btn-vuelo, body.en-plano .pt-btn.radio { visibility: hidden; }
+/* con el radar arriba, el botón ♪ de la radio baja a la esquina que quedó libre */
+body.radar-arriba .pt-btn.radio { top: auto !important; bottom: 22px; }
+body.radar-arriba .pt-radio-txt { top: auto !important; bottom: 22px; }
+body.touch.radar-arriba .pt-btn.radio, body.touch.radar-arriba .pt-radio-txt { bottom: 118px; }
+body.radar-arriba #mision { left: calc(var(--radar-w, 0px) + 46px); }
 #radar-ico { display: flex; width: 46px; height: 46px; border-radius: 50%; align-items: center; justify-content: center; cursor: pointer; font-size: 20px; color: #00f0ff;
   background: rgba(2,10,14,.6); border: 1px solid rgba(0,240,255,.35); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 0 22px rgba(0,240,255,.15); position: relative; }
 #radar-ico::after { content: ''; position: absolute; inset: -1px; border-radius: 50%; border: 1px solid rgba(0,240,255,.5); animation: radarPing 2.6s ease-out infinite; pointer-events: none; }
@@ -539,9 +550,24 @@ canvas#c { position: fixed; inset: 0; z-index: 1; touch-action: none; }
 #radar-cuerpo { display: none; width: var(--rs); }
 #radar.abierto #radar-cuerpo { display: block; }
 #radar.abierto #radar-ico { display: none; }
-#radar-lienzo { display: block; width: var(--rs); height: var(--rs); border-radius: 50%; cursor: crosshair; touch-action: manipulation;
+#radar-lienzo { display: block; width: var(--rs); height: var(--rs); border-radius: 50%; cursor: grab; touch-action: none;
   box-shadow: 0 0 0 1px rgba(0,240,255,.3), 0 0 28px rgba(0,240,255,.14); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 #radar-lienzo.sobre { cursor: pointer; }
+#radar-lienzo.arrastra { cursor: grabbing; }
+#radar-zl { display: inline-flex; gap: 4px; align-items: center; justify-content: center; }
+#radar-zl i { width: 5px; height: 5px; border-radius: 50%; background: rgba(0,240,255,.22); }
+#radar-zl i.on { background: #00f0ff; box-shadow: 0 0 6px #00f0ff; }
+/* ── sueño del HUD: a los 5 s sin uso se vuelve casi transparente; al pasar por encima despierta ── */
+.hud-sueno { transition: opacity 1.4s ease; }
+.hud-sueno.dormido { opacity: .1; }
+.hud-sueno.dormido:hover { opacity: 1; transition-duration: .25s; }
+/* ── ayuda: los textos y guías solo aparecen si se activan en ⚙ (español · English) ── */
+body:not(.ayuda) #ctrl-hint, body:not(.ayuda) #vuelo-cap, body:not(.ayuda) #mapa2d-tit span, body:not(.ayuda) #radar-ficha .f-tx { display: none; }
+body:not(.ayuda) #radar-ficha .f-in.solo-tx { display: none; }
+#aviso-huevo { position: fixed; right: 80px; bottom: 30px; z-index: 62; font: 10px 'Space Mono', monospace; letter-spacing: .12em; color: #ffcc55; opacity: 0; transition: opacity .8s; pointer-events: none; }
+#aviso-huevo.on { opacity: 1; }
+body.touch #aviso-huevo { bottom: auto; top: 84px; right: 70px; }
+#cegg-micro.pide { border-color: #ffcc55; animation: radarInvita 1.4s ease-in-out infinite; }
 #radar-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; margin-top: 8px; width: var(--rs); }
 #radar-barra button { min-width: 27px; height: 28px; padding: 0 5px; border-radius: 14px; cursor: pointer; font: 600 12px 'Space Mono', monospace; color: rgba(255,255,255,.8);
   background: rgba(2,10,14,.62); border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: all .25s ease; }
@@ -557,20 +583,24 @@ canvas#c { position: fixed; inset: 0; z-index: 1; touch-action: none; }
 #radar-ficha .f-bt { display: flex; gap: 6px; margin-top: 8px; }
 #radar-ficha .f-bt button { flex: 1; padding: 7px 4px; border-radius: 9px; border: 0; cursor: pointer; font: 700 10px 'Space Mono', monospace; background: var(--c, #00f0ff); color: #06100f; }
 #radar-ficha .f-bt button.sec { background: transparent; color: var(--c, #00f0ff); border: 1px solid var(--c, #00f0ff); }
-body.touch #radar { left: 12px; bottom: 118px; --rs: 156px; }
+body.touch #radar { left: 12px; top: 102px; --rs: 124px; }
 body.touch #radar-ico { width: 42px; height: 42px; }
 @media (max-width: 900px) { #ctrl-hint { display: none; } }
 
 /* ════ MODO VUELO ════ */
 #btn-vuelo {
-  position: fixed; bottom: 130px; right: 20px; z-index: 100; padding: 12px 20px;
-  background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.1); border-radius: 30px; color: rgba(255,255,255,0.7);
-  font-family: 'Space Mono', monospace; font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase;
-  cursor: pointer; backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); transition: all 0.4s ease;
+  position: fixed; left: 18px; top: 64px; z-index: 100; width: 42px; height: 42px; padding: 0; display: grid; place-items: center;
+  background: rgba(4,8,12,.55); border: 1px solid rgba(255,255,255,0.16); border-radius: 50%; color: rgba(255,255,255,0.8);
+  cursor: pointer; backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); transition: border-color .4s, color .4s, box-shadow .4s, opacity 1.4s ease;
 }
-#btn-vuelo:hover { border-color: rgba(255,255,255,0.3); color: #fff; }
-#btn-vuelo.active { border-color: #ffcc55; color: #ffcc55; background: rgba(255,204,85,0.05); box-shadow: 0 0 25px rgba(255,204,85,0.18); }
-body.touch #btn-vuelo { bottom: auto; top: 165px; right: 20px; padding: 9px 14px; font-size: .45rem; }
+#btn-vuelo svg { width: 20px; height: 20px; }
+#btn-vuelo .ico-pausa { display: none; }
+#btn-vuelo.active .ico-vuelo { display: none; }
+#btn-vuelo.active .ico-pausa { display: block; }
+#btn-vuelo:hover { border-color: rgba(255,255,255,0.4); color: #fff; }
+#btn-vuelo.active { border-color: #ffcc55; color: #ffcc55; box-shadow: 0 0 22px rgba(255,204,85,0.2); }
+body.touch #btn-vuelo { left: 12px; top: 54px; width: 40px; height: 40px; }
+#btn-sol-orbita { display: none; }
 #vuelo-cap {
   position: fixed; left: 50%; bottom: 58px; transform: translateX(-50%); z-index: 90; text-align: center;
   pointer-events: none; opacity: 0; transition: opacity 1.8s ease; max-width: min(560px, 86vw);
@@ -739,6 +769,10 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
     <button class="cfg-btn" onclick="closeCfg(); document.getElementById('cegg-file').click()">⬆ Cargar .cegg</button>
   </div>
   <div class="cfg-s">
+    <div class="cfg-lbl">? Ayuda · Help</div>
+    <div class="cfg-row"><span>Textos y guías · Texts &amp; guides</span><div class="tog" id="tog-ayuda" onclick="setAyuda(!document.body.classList.contains('ayuda'))"></div></div>
+  </div>
+  <div class="cfg-s">
     <div class="cfg-lbl">Sol de Voluntad</div>
     <div class="cfg-row"><span>Brillo base</span><span class="cfg-val" id="v-bright">0.10</span></div>
     <input type="range" class="cfg-slider" id="sl-bright" min="2" max="80" value="10" oninput="setSolBright(this.value)">
@@ -817,25 +851,26 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
 </div>
 
 <div id="ctrl-hint">
-  <div class="key-h"><span class="key-b">W A S D</span> mover nave</div>
-  <div class="key-h"><span class="key-b">Q E</span> rotar visión</div>
-  <div class="key-h"><span class="key-b">Z X</span> altitud</div>
-  <div class="key-h"><span class="key-b">SPACE</span> propulsor</div>
-  <div class="key-h"><span class="key-b">C</span> anclar órbita</div>
-  <div class="key-h"><span class="key-b">Shift+C / ESC</span> liberar</div>
-  <div class="key-h"><span class="key-b">dblclick</span> salto cuántico</div>
-  <div class="key-h"><span class="key-b">V</span> vuelo automático</div>
+  <div class="key-h"><span class="key-b">W A S D</span> mover · move</div>
+  <div class="key-h"><span class="key-b">Q E</span> girar · turn</div>
+  <div class="key-h"><span class="key-b">Z X</span> altura · height</div>
+  <div class="key-h"><span class="key-b">SPACE</span> propulsor · boost</div>
+  <div class="key-h"><span class="key-b">C</span> órbita · orbit</div>
+  <div class="key-h"><span class="key-b">ESC</span> soltar · release</div>
+  <div class="key-h"><span class="key-b">2× clic · click</span> entrar · enter</div>
+  <div class="key-h"><span class="key-b">V</span> vuelo · flight</div>
   <div class="key-h"><span class="key-b">R</span> radar</div>
 </div>
 <button id="btn-universe-mode" onclick="toggleUniverseMode()">MODO: CÁMARA LIBRE</button>
-<button id="btn-vuelo" onclick="toggleVuelo()">VUELO · V</button>
+<button id="btn-vuelo" class="hud-sueno" onclick="toggleVuelo()" aria-label="Vuelo · Flight (V)" title="V"><svg class="ico-vuelo" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13c4-1 7-4 10-8 1 4 3 6 6 7l4 1-4 1c-3 1-5 3-6 7-3-4-6-7-10-8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 5v15" stroke="currentColor" stroke-width="1" opacity=".5"/></svg><svg class="ico-pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
 <div id="vuelo-cap"><b></b><i></i></div>
-<div id="radar" aria-label="Radar del universo">
+<div id="radar" class="hud-sueno" aria-label="Radar">
   <button id="radar-ico" onclick="radarAbrir(true)" title="Abrir radar (R)" aria-label="Abrir radar">◉</button>
   <div id="radar-cuerpo">
     <canvas id="radar-lienzo"></canvas>
+    <div id="radar-asa" title="Arrastra para agrandar · doble clic: chico ⇄ completo">◢</div>
     <div id="radar-barra">
-      <button id="radar-menos" title="Alejar">−</button><span id="radar-zl">SISTEMA</span><button id="radar-mas" title="Acercar">+</button>
+      <button id="radar-menos" title="Alejar">−</button><span id="radar-zl"><i class="on"></i><i></i><i></i><i></i></span><button id="radar-mas" title="Acercar">+</button>
       <button id="radar-centro" title="Centrar en el Sol o en tu mirada">⌖</button>
       <button id="radar-grande" title="Agrandar: abrir el mapa grande (M)">⤢</button>
       <button id="radar-plegar" title="Plegar radar (R)">⌄</button>
@@ -847,7 +882,8 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
 <div id="cegg-micro" onclick="document.getElementById('cegg-file').click()" title="Cargar psique .cegg">🥚</div>
 <input type="file" id="cegg-file" accept=".cegg" onchange="loadCeggFile(this)">
 <input type="file" id="swf-file-picker" accept=".swf" onchange="loadLocalSwfFile(this)">
-<div id="cegg-dot">buscando señal cegg...</div>
+<div id="cegg-dot" title="buscando Killer Pendiente">◌</div>
+<div id="aviso-huevo"></div>
 
 <!-- ════════════════════════════════════════════════
     THREE.JS r165 + CSS3DRenderer
@@ -1784,7 +1820,12 @@ orbitOverlay.appendChild(orbitGlass);
 document.body.appendChild(orbitOverlay);
 
 let overlayClickTimeout = null;
+orbitGlass.addEventListener('wheel', (e) => { if (PLANO.on && e.deltaY > 0) planoCerrar(); else planoReset(); }, { passive: true });
 orbitGlass.addEventListener('click', () => {
+  if (PLANO.on && _flyTarget && _flyTarget.userData.isBlackHole) {   // Sagitario abierto: un clic entra de lleno
+    clearTimeout(overlayClickTimeout); overlayClickTimeout = null;
+    navigateToUniverse(_flyTarget.userData); return;
+  }
   if (overlayClickTimeout) {
     clearTimeout(overlayClickTimeout);
     overlayClickTimeout = null;
@@ -1797,13 +1838,48 @@ orbitGlass.addEventListener('click', () => {
   }
 });
 
+/* ════ PRIMER PLANO ════
+   En órbita, tras ~4 s observando sin tocar nada, el círculo del universo crece hasta ocupar casi toda
+   la pantalla. Un clic lo usa ahí mismo; doble clic entra de lleno a su web. ✕, Esc, rueda hacia atrás
+   o un clic en el borde lo devuelven al planeta. Mientras crece y está en primer plano, el Sol cede sus
+   recursos: deja de dibujar el 3D, la capa CSS3D y el radar, para que el universo embebido corra fluido. */
+const PLANO = { obs: 0, on: false, k: 0, DELAY: 4, cargado: false, _ahorro: false, _mask: -1 };
+window._PLANO = PLANO;
+const planoX = document.createElement('button');
+planoX.id = 'plano-x'; planoX.textContent = '✕'; planoX.title = 'Volver al planeta (Esc)';
+planoX.style.cssText = 'position:fixed; z-index:97; display:none; width:38px; height:38px; border-radius:50%; cursor:pointer; font:16px "Space Mono", monospace; color:#fff; background:rgba(4,8,12,.7); border:1px solid rgba(255,255,255,.3);';
+document.body.appendChild(planoX);
+function planoReset() { if (!PLANO.on) PLANO.obs = 0; }           // cualquier gesto reinicia la cuenta
+function planoCerrar() { PLANO.on = false; PLANO.obs = -8; deactivateOrbitIframe(); }   // vuelve al planeta; espera más antes de volver a crecer
+window.planoCerrar = planoCerrar;
+planoX.addEventListener('click', (e) => { e.stopPropagation(); planoCerrar(); });
+function planoAhorro(si) {                // apaga/enciende lo que no se ve detrás del universo
+  if (PLANO._ahorro === si) return; PLANO._ahorro = si;
+  const css = document.getElementById('css3d-layer'); if (css) css.style.visibility = si ? 'hidden' : '';
+  document.body.classList.toggle('en-plano', si);
+}
+function planoFrame(dt) {
+  const viendo = _isOrbiting && _flyTarget && _flyTarget.userData.type === 'planet' && orbitOverlay.style.display !== 'none' && !document.hidden;
+  if (!viendo) { PLANO.on = false; PLANO.obs = Math.min(PLANO.obs, 0); }
+  else if (!PLANO.on) { PLANO.obs += dt; if (PLANO.obs >= (_flyTarget.userData.isBlackHole ? 5 : PLANO.DELAY)) PLANO.on = true; }
+  const obj = PLANO.on ? 1 : 0;
+  PLANO.k += (obj - PLANO.k) * damp(PLANO.on ? 2.4 : 6, dt);
+  if (Math.abs(obj - PLANO.k) < 0.004) PLANO.k = obj;
+  planoAhorro(PLANO.k > 0.985);
+}
+
 function showOrbitOverlay(pd) {
+  PLANO.obs = 0; PLANO.on = false; PLANO.cargado = false;
+  orbitIframe.onload = () => { if (orbitIframe.src !== 'about:blank') PLANO.cargado = true; };
   orbitIframe.src = pd.url; orbitOverlay.style.display = 'block';
   deactivateOrbitIframe();
   const cr = new THREE.Color(pd.col);
   orbitOverlay.style.border = `2px solid rgba(${cr.r*255|0},${cr.g*255|0},${cr.b*255|0}, 0.4)`;
 }
-function hideOrbitOverlay() { orbitOverlay.style.display = 'none'; orbitIframe.src = 'about:blank'; }
+function hideOrbitOverlay() {
+  orbitOverlay.style.display = 'none'; orbitIframe.src = 'about:blank';
+  PLANO.on = false; PLANO.k = 0; PLANO.obs = 0; planoX.style.display = 'none'; planoAhorro(false);
+}
 function activateOrbitIframe() { orbitIframe.style.pointerEvents = 'auto'; orbitGlass.style.display = 'none'; orbitOverlay.style.boxShadow = '0 0 80px rgba(0, 240, 255, 0.4)'; }
 function deactivateOrbitIframe() { orbitIframe.style.pointerEvents = 'none'; orbitGlass.style.display = 'block'; orbitOverlay.style.boxShadow = '0 0 60px rgba(0, 0, 0, 0.8)'; }
 
@@ -1814,10 +1890,25 @@ function updateOrbitOverlayPosition() {
   const cx = ( v.x * 0.5 + 0.5) * innerWidth; const cy = (-v.y * 0.5 + 0.5) * innerHeight;
   const dist = camera.position.distanceTo(planetPos); const fov = camera.fov * Math.PI / 180; const screenH = innerHeight;
   const projRadius = (pd.sz / dist) * (screenH / (2 * Math.tan(fov / 2)));
-  const finalSz = projRadius * 2 * (pd.isBlackHole ? 0.92 : 1.85);
+  const finalSz = projRadius * 2 * (pd.isBlackHole ? 2.9 : 1.85);   // Sagitario: la cámara queda 1,6× más lejos, el círculo compensa
 
-  orbitOverlay.style.width = finalSz + 'px'; orbitOverlay.style.height = finalSz + 'px';
-  orbitOverlay.style.left = (cx - finalSz / 2) + 'px'; orbitOverlay.style.top = (cy - finalSz / 2) + 'px';
+  // Primer plano: del círculo del planeta a casi toda la pantalla
+  const k = PLANO.k, e = k * k * (3 - 2 * k);
+  const W = innerWidth * (IS_TOUCH ? 0.98 : 0.95), H = innerHeight * (IS_TOUCH ? 0.9 : 0.92);
+  const w = finalSz + (W - finalSz) * e, h = finalSz + (H - finalSz) * e;
+  const x = cx + (innerWidth / 2 - cx) * e, y = cy + (innerHeight / 2 - cy) * e;
+  orbitOverlay.style.width = w + 'px'; orbitOverlay.style.height = h + 'px';
+  orbitOverlay.style.left = (x - w / 2) + 'px'; orbitOverlay.style.top = (y - h / 2) + 'px';
+  orbitOverlay.style.borderRadius = k > 0 ? (Math.min(w, h) / 2 + (18 - Math.min(w, h) / 2) * e) + 'px' : '50%';
+  orbitOverlay.style.zIndex = e > 0.4 ? '96' : '10';
+  const mq = Math.round(e * 50) / 50;                       // la máscara solo se reescribe al cambiar
+  if (mq !== PLANO._mask) {
+    PLANO._mask = mq;
+    const m = mq >= 1 ? 'none' : `radial-gradient(ellipse, rgba(0,0,0,1) 0%, rgba(0,0,0,0.9) ${55 + 45 * mq}%, transparent ${95 + 60 * mq}%)`;
+    orbitOverlay.style.webkitMaskImage = m; orbitOverlay.style.maskImage = m;
+  }
+  if (e > 0.9) { planoX.style.display = 'block'; planoX.style.left = (x + w / 2 - 48) + 'px'; planoX.style.top = (y - h / 2 + 10) + 'px'; }
+  else planoX.style.display = 'none';
 }
 
 /* ════════════════════════════════════
@@ -1894,7 +1985,7 @@ function activateUniverse(data, opts = {}) {
 
     if (f < D) { requestAnimationFrame(step); }
     else if (!refresh) {
-      if (!window._kpLive) document.getElementById('cegg-dot').textContent = '● cegg activo';
+      if (!window._kpLive && window._setDot) window._setDot('● cegg activo');
       const ch = document.getElementById('ctrl-hint'); ch.classList.add('vis');
       setTimeout(() => ch.classList.add('fade'), 8000);
     }
@@ -2028,6 +2119,7 @@ window.addEventListener('click', e => {
 
   if (_isOrbiting) {
     const orbitGlass = document.getElementById('orbit-glass');
+    if (PLANO.on || PLANO.k > 0.3) { planoCerrar(); _lastClickTime = now; return; }
     if (orbitGlass && orbitGlass.style.display === 'none') {
         deactivateOrbitIframe();
     } else {
@@ -2069,10 +2161,8 @@ window.addEventListener('click', e => {
     if (isDbl) {
       if (obj.userData.type === 'planet' || obj.userData.type === 'aspect' || obj.userData.type === 'mu_star') {
          window.closePP(); document.getElementById('data-panel').classList.remove('visible'); enterOrbit(obj);
-      } else if (obj === coreMesh && !window._CEGG) {
-        document.getElementById('cegg-file').click();
-      } else if (obj === coreMesh && window._CEGG) {
-        enterOrbit(obj);
+      } else if (obj === coreMesh) {
+        solOrbita();
       }
     } else {
       setTimeout(() => {
@@ -2087,8 +2177,14 @@ window.addEventListener('click', e => {
       }, DBLCLICK_THRESHOLD + 20);
     }
   } else {
-    _lastClickTime = now; _lastClickObj = null;
+    const dblVacio = (now - _lastClickTime < DBLCLICK_THRESHOLD) && _lastClickObj === 'vacio';
+    _lastClickTime = now; _lastClickObj = 'vacio';
     soltarSeleccion();
+    if (dblVacio) {   // "área del Sol": un doble clic a pocos píxeles de él cuenta como doble clic en el Sol
+      const v = solCentro(new THREE.Vector3()).project(camera);
+      const sx = (v.x * 0.5 + 0.5) * innerWidth, sy = (-v.y * 0.5 + 0.5) * innerHeight;
+      if (v.z < 1 && Math.hypot(sx - e.clientX, sy - e.clientY) < (IS_TOUCH ? 90 : 70)) solOrbita();
+    }
   }
 });
 
@@ -2277,6 +2373,8 @@ function returnToCenter() {
 window.returnToCenter = returnToCenter;
 
 function enterOrbit(objMesh) {
+  if (objMesh === coreMesh) { solOrbita(); return; }   // el Sol tiene su propia órbita libre
+  if (SOLORB.on) { SOLORB.on = false; SOLORB._m.lookAt(camera.position, solCentro(SOLORB._o), _ejeY); camera.quaternion.setFromRotationMatrix(SOLORB._m); solOrbitaEntregar(); }
   if (_dockedSwfEntry) releaseSwfDock();
   if (!_isOrbiting) { _lastCamPos.copy(camera.position); _lastCamQuat.copy(camera.quaternion); }
   _flyTarget = objMesh; _isFlyingTo = true; _isTransitioning = true; _isOrbiting = false;
@@ -2353,16 +2451,20 @@ document.addEventListener('keydown', ke => {
     returnToCenter();
   }
   if (k === 'c') {
-    if (KEYS.shift || _isOrbiting) { exitOrbit(); }
+    if (SOLORB.on) { solOrbitaFin(); }
+    else if (KEYS.shift || _isOrbiting) { exitOrbit(); }
     else if (hoveredPlanet && hoveredPlanet.userData.type === 'swf_panel') {
       const wp = new THREE.Vector3();
       hoveredPlanet.getWorldPosition(wp);
       if (camera.position.distanceTo(wp) < 210) dockSwfPanel(hoveredPlanet.userData.id);
     }
     else if (hoveredPlanet) { enterOrbit(hoveredPlanet); }
-    else if (muMesh && camera.position.distanceTo(muMesh.position) < 250) { enterOrbit(muMesh); }
+    else if (muMesh && camera.position.distanceTo(muMesh.position) < 250 && camera.position.distanceTo(muMesh.position) < camera.position.distanceTo(solCentro(new THREE.Vector3()))) { enterOrbit(muMesh); }
+    else solOrbita();   // sin nada a la vista: órbita libre alrededor del Sol
   }
   if (ke.key === 'Escape' || ke.key === 'Backspace') {
+    if (PLANO.on) { planoCerrar(); ke.preventDefault(); return; }
+    if (SOLORB.on) { solOrbitaFin(); ke.preventDefault(); return; }
     if (_dockedSwfEntry || _diveAnim) { returnToCenter(); ke.preventDefault(); return; }
     if (_isOrbiting) { exitOrbit(); ke.preventDefault(); }
     window.closePP(); document.getElementById('data-panel').classList.remove('visible'); document.getElementById('stat-popup').classList.remove('visible');
@@ -2388,13 +2490,16 @@ window.addEventListener('mouseup', () => { isDrag = false; });
 window.addEventListener('mousemove', e => {
   if (!isDrag) return;
   if (Math.hypot(e.clientX - dragStart.x, e.clientY - dragStart.y) > 5) wasDragged = true;
-  if (_isOrbiting) { deactivateOrbitIframe(); window._orbitSpin = (window._orbitSpin || 0) - (e.clientX - prevMouse.x) * 0.005; }
+  if (SOLORB.on) { solOrbitaEmpujar(e.clientX - prevMouse.x, e.clientY - prevMouse.y); prevMouse = { x: e.clientX, y: e.clientY }; return; }
+  if (_isOrbiting) { planoReset(); deactivateOrbitIframe(); window._orbitSpin = (window._orbitSpin || 0) - (e.clientX - prevMouse.x) * 0.005; }
   camYaw -= (e.clientX - prevMouse.x) * 0.003; camPitch -= (e.clientY - prevMouse.y) * 0.003;
   camPitch = Math.max(-Math.PI / 2.1, Math.min(Math.PI / 2.1, camPitch)); prevMouse = { x: e.clientX, y: e.clientY };
 });
 renderer.domElement.addEventListener('wheel', e => {
   if (_dockedSwfEntry && !_diveAnim) releaseSwfDock();
+  if (SOLORB.on) { solOrbitaZoom(e.deltaY * 0.08); return; }
   if (_isOrbiting) {
+    planoReset();
     const len = _orbitOffset.length();
     const newLen = Math.max(_flyTarget ? (_flyTarget.userData.sz || 3) * 2 : 5, Math.min(120, len + e.deltaY * 0.05));
     _orbitOffset.normalize().multiplyScalar(newLen);
@@ -2787,60 +2892,205 @@ function introFrame(dt) {
 }
 
 /* ════════════════════════════════════
-   MODO VUELO · paseo cinematográfico
-   Deriva lenta y fluida: panorámica del sistema → visita a cada planeta → vuelta a empezar.
-   Arranca solo al entrar, se detiene al tomar el mando (clic, rueda, toque o tecla) y se
-   reanuda si uno se queda quieto un rato. V lo activa o lo pausa a mano.
+   ÓRBITA DEL SOL · C o doble clic en el Sol (o cerca de él)
+   Como en Musicosmos: la nave queda en órbita y sigue girando sola alrededor del Sol de Voluntad.
+   Arrastrar (o A-D / W-S, o el joystick) la empuja hacia cualquier lado: a los costados y también
+   por arriba y por abajo, pasando sobre los polos. La rueda o el pellizco acercan y alejan.
+   Al soltar, la órbita conserva el impulso y vuelve despacio a su giro tranquilo.
+   C, Esc o empezar a volar la sueltan.
+════════════════════════════════════ */
+const SOLORB = {
+  on: false, saliendo: 0, entrada: 0, r: 90, rv: 90, q: new THREE.Quaternion(), wy: 0.07, wx: 0, base: 0.07,
+  _o: new THREE.Vector3(), _p: new THREE.Vector3(), _q: new THREE.Quaternion(), _e: new THREE.Euler(), _m: new THREE.Matrix4()
+};
+window._SOLORB = SOLORB;
+const _ejeY = new THREE.Vector3(0, 1, 0), _ejeX = new THREE.Vector3(1, 0, 0), _ejeZ = new THREE.Vector3(0, 0, 1);
+function solCentro(out) { return coreMesh.getWorldPosition(out); }
+function solOrbita() {
+  if (SOLORB.on) return;
+  if (_isOrbiting || _isFlyingTo) { _isOrbiting = false; _isFlyingTo = false; _isTransitioning = false; hideOrbitOverlay(); _flyTarget = null; }
+  if (_dockedSwfEntry && !_diveAnim) releaseSwfDock();
+  if (VUELO.on) { VUELO.auto = false; vueloDetener(); }
+  solCentro(SOLORB._o);
+  SOLORB.r = Math.max(18, Math.min(320, camera.position.distanceTo(SOLORB._o)));
+  SOLORB._m.lookAt(camera.position, SOLORB._o, camera.up); SOLORB.q.setFromRotationMatrix(SOLORB._m);
+  SOLORB.rv = SOLORB.r; SOLORB.wy = SOLORB.base = 0.07; SOLORB.wx = 0; SOLORB.saliendo = 0; SOLORB.entrada = 0; SOLORB.on = true;
+}
+function solOrbitaFin(inmediato) {
+  if (!SOLORB.on) return;
+  if (inmediato) { SOLORB.on = false; solOrbitaEntregar(); return; }
+  if (!SOLORB.saliendo) SOLORB.saliendo = 0.0001;   // se nivela el horizonte y entrega la nave
+}
+function solOrbitaEntregar() {
+  // deja la cámara del modo normal exactamente donde quedó la órbita
+  camera.getWorldDirection(SOLORB._p);
+  camYaw = Math.atan2(-SOLORB._p.x, -SOLORB._p.z); camPitch = Math.max(-1.3, Math.min(1.3, Math.asin(Math.max(-1, Math.min(1, SOLORB._p.y)))));
+  if (!window._CEGG) {
+    solCentro(camTarget); const off = SOLORB._p.copy(camera.position).sub(camTarget), L = off.length() || 1;
+    camRadius = Math.max(15, Math.min(620, L)); camYaw = Math.atan2(off.x, off.z); camPitch = Math.max(-Math.PI / 2.1, Math.min(Math.PI / 2.1, -Math.asin(off.y / L)));
+  }
+  _lastCamPos.copy(camera.position); _lastCamQuat.copy(camera.quaternion);
+}
+function solOrbitaEmpujar(dx, dy) {   // arrastre en píxeles: gira la órbita y deja inercia
+  const ky = -dx * 0.0045, kx = -dy * 0.0045;
+  SOLORB.q.multiply(SOLORB._q.setFromAxisAngle(_ejeY, ky)).multiply(SOLORB._q.setFromAxisAngle(_ejeX, kx)).normalize();
+  const lim = 1.1; SOLORB.wy = Math.max(-lim, Math.min(lim, ky * 14)); SOLORB.wx = Math.max(-lim, Math.min(lim, kx * 14));
+  if (Math.abs(dx) > 1) SOLORB.base = 0.07 * Math.sign(-dx);   // sigue girando hacia donde se la empujó
+}
+function solOrbitaZoom(d) { SOLORB.r = Math.max(12, Math.min(340, SOLORB.r + d)); }
+window.solOrbita = solOrbita;
+function solOrbitaFrame(dt) {
+  if (_isOrbiting || _isTransitioning || _dockedSwfEntry || _diveAnim) { SOLORB.on = false; return; }
+  const kh = (KEYS.d - KEYS.a) + TA.strafe, kv = (KEYS.w - KEYS.s) + TA.fwd, kz = (KEYS.x - KEYS.z) - TA.vert;
+  if (Math.abs(kh) > 0.05) { SOLORB.wy += (-kh * 0.7 - SOLORB.wy) * damp(4, dt); SOLORB.base = 0.07 * Math.sign(-kh); }
+  else SOLORB.wy += (SOLORB.base - SOLORB.wy) * damp(0.7, dt);
+  if (Math.abs(kv) > 0.05) SOLORB.wx += (kv * 0.6 - SOLORB.wx) * damp(4, dt);
+  else SOLORB.wx += (0 - SOLORB.wx) * damp(0.9, dt);
+  if (Math.abs(kz) > 0.05) solOrbitaZoom(kz * 60 * dt);
+  SOLORB.q.multiply(SOLORB._q.setFromAxisAngle(_ejeY, SOLORB.wy * dt)).multiply(SOLORB._q.setFromAxisAngle(_ejeX, SOLORB.wx * dt)).normalize();
+  solCentro(SOLORB._o);
+  SOLORB.rv += (SOLORB.r - SOLORB.rv) * damp(5, dt);
+  SOLORB._p.copy(_ejeZ).applyQuaternion(SOLORB.q).multiplyScalar(SOLORB.rv).add(SOLORB._o);
+  // entrando, la nave se desliza a la órbita; ya en ella, la sigue exacta (el Sol siempre al centro)
+  SOLORB.entrada = Math.min(1, SOLORB.entrada + dt / 1.4);
+  const k = SOLORB.entrada < 1 ? damp(3.2, dt) + _vs5(SOLORB.entrada) * (1 - damp(3.2, dt)) : 1;
+  camera.position.lerp(SOLORB._p, k);
+  if (SOLORB.saliendo) {   // salida: el horizonte vuelve a nivelarse antes de entregar la nave
+    SOLORB.saliendo += dt;
+    SOLORB._m.lookAt(camera.position, SOLORB._o, _ejeY); SOLORB._q.setFromRotationMatrix(SOLORB._m);
+    camera.quaternion.slerp(SOLORB._q, damp(4, dt));
+    if (SOLORB.saliendo > 0.9) { camera.quaternion.copy(SOLORB._q); SOLORB.on = false; SOLORB.saliendo = 0; solOrbitaEntregar(); }
+  } else camera.quaternion.slerp(SOLORB.q, k);
+}
+
+/* ════════════════════════════════════
+   MODO VUELO · un paseo que no termina
+   Como el viaje de Sagitario A*: escenas que se encadenan con fundidos lentos, nunca un corte ni
+   una parada. Panorámica del sistema, planeo rasante entre las órbitas, visita a un planeta,
+   espiral al Sol, ascenso al cenit, paso bajo el plano y los confines. Cada visita varía el
+   radio, la altura y el sentido, así el camino no se repite. En los giros la nave se inclina.
+   Arranca solo tras un rato quieto; se detiene al tomar el mando y vuelve a despegar si uno se
+   queda quieto otra vez. El botón (arriba a la izquierda) o V lo activan o pausan.
 ════════════════════════════════════ */
 const VUELO = {
   on: false, auto: !matchMedia('(prefers-reduced-motion: reduce)').matches,
   IDLE_SECS: 25, idle: 25,           // idle arranca "cumplido": vuela apenas termina la intro
-  leg: 0, legT: 0, t: 0, route: null, _tmp: new THREE.Vector3()
+  t: 0, n: 0, cur: null, prev: null, blendT: 0, blendDur: 8, recientes: [],
+  pos: new THREE.Vector3(), look: new THREE.Vector3(), roll: 0, rumbo: null,
+  _tmp: new THREE.Vector3(), _a: new THREE.Vector3(), _o: new THREE.Vector3(), _pp: new THREE.Vector3(), _ll: new THREE.Vector3()
 };
 window._VUELO = VUELO;
 const _vsmooth = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+const _vs5 = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
+const _fr = (x) => x - Math.floor(x), _PHI = 0.6180339887;
+const ESCENAS = ['panorama', 'rasante', 'planeta', 'sol', 'cenit', 'bajo', 'confines'];
+const ESC_DUR = { panorama: 42, rasante: 48, planeta: 36, sol: 40, cenit: 32, bajo: 32, confines: 40 };
+const ESC_TXT = { panorama: 'Todo el sistema · The whole system', rasante: 'Entre las órbitas · Between the orbits', sol: 'Hacia el Sol · Toward the Sun',
+  cenit: 'El cenit · The zenith', bajo: 'Bajo el plano · Beneath the plane', confines: 'Los confines · The edge' };
 
-function vueloRuta() {
-  if (!VUELO.route) VUELO.route = [{ id: null }].concat(PLANETS.map((p) => ({ id: p.id })));
-  return VUELO.route;
+function vueloEscena(nombre) {
+  VUELO.n++;
+  const n = VUELO.n, sc = { nombre, u: 0, a0: _fr(n * _PHI) * Math.PI * 2, dir: _fr(n * 0.7548 + 0.31) < 0.35 ? -1 : 1, h: _fr(n * 0.5698 + 0.17) * 2 - 1,
+    p: new THREE.Vector3(), l: new THREE.Vector3(), mesh: null };
+  if (nombre === 'planeta') {
+    const lista = planetMeshes.filter((m) => m.userData && m.userData.type === 'planet');
+    sc.mesh = lista.length ? lista[Math.floor(_fr(n * _PHI * 3.17 + 0.11) * lista.length)] : null;
+    if (sc.mesh) { sc.mesh.getWorldPosition(VUELO._a); sc.a0 = Math.atan2(VUELO._a.z, VUELO._a.x) + Math.PI * 0.6 * sc.dir; }
+  }
+  return sc;
 }
+// Pose (posición p, mirada l) de una escena en su avance u. O = centro del Sol.
+function vueloEvaluar(sc) {
+  const u = sc.u, d = sc.dir, h = sc.h, a0 = sc.a0, O = VUELO._o, C = Math.cos, S = Math.sin;
+  switch (sc.nombre) {
+    case 'pose': sc.p.copy(sc.p0); sc.l.copy(sc.l0); return;
+    case 'panorama': { const a = a0 + d * u * 0.028, r = 178 + 24 * S(u * 0.05);
+      sc.p.set(r * C(a), 58 + 22 * h + 18 * S(u * 0.04), r * S(a)); sc.l.set(14 * C(a + 1.2), 0, 14 * S(a + 1.2)); break; }
+    case 'rasante': { const a = a0 + d * u * 0.045, r = 88 + 46 * S(u * 0.033 + h * 2), y = 5 + 3 * h + 2.5 * S(u * 0.11);
+      sc.p.set(r * C(a), y, r * S(a)); const la = a + d * 0.5, lr = r * 0.78; sc.l.set(lr * C(la), y * 0.3, lr * S(la)); break; }
+    case 'planeta': {
+      if (!sc.mesh) { sc.nombre = 'panorama'; return vueloEvaluar(sc); }
+      sc.mesh.getWorldPosition(VUELO._a); const sz = sc.mesh.userData.sz || 3;
+      const lejos = 1 + 1.8 * (1 - _vs5(u / 12)) + 1.2 * _vs5((u - ESC_DUR.planeta + 9) / 9);   // llega, la rodea y se despide
+      const R = (sz * 5.2 + 9 + 3 * S(u * 0.09)) * lejos, a = a0 + d * u * 0.09, y = (sz * 1.3 + 4 * h + 3 * S(u * 0.07)) * lejos;
+      sc.p.set(VUELO._a.x + R * C(a), VUELO._a.y + y, VUELO._a.z + R * S(a)); sc.l.copy(VUELO._a); return; }
+    case 'sol': { const s = 0.5 - 0.5 * C(Math.min(1, u / ESC_DUR.sol) * Math.PI * 2);   // se acerca en espiral y vuelve a abrirse
+      const a = a0 + d * u * (0.05 + 0.12 * s), r = 72 - 50 * s; sc.p.set(r * C(a), 16 + 10 * h - 9 * s, r * S(a)); sc.l.set(0, 0, 0); break; }
+    case 'cenit': { const s = _vs5(u / 20), a = a0 + d * u * 0.02, r = 64 - 34 * s;
+      sc.p.set(r * C(a), 60 + 120 * s, r * S(a)); sc.l.set(0, 0, 0); break; }
+    case 'bajo': { const a = a0 + d * u * 0.03, r = 112 + 22 * S(u * 0.05);
+      sc.p.set(r * C(a), -42 - 10 * h + 6 * S(u * 0.07), r * S(a)); sc.l.set(0, 8, 0); break; }
+    case 'confines': { const a = a0 + d * u * 0.022, R = 205;
+      sc.p.set(R * C(a), 18 + 10 * h + 6 * S(u * 0.06), R * S(a)); const la = a + d * 0.7; sc.l.set(60 * C(la), 0, 60 * S(la)); break; }
+  }
+  sc.p.add(O); sc.l.add(O);
+}
+function vueloSiguiente() {
+  const pool = ESCENAS.filter((e) => !VUELO.recientes.includes(e));
+  const pick = pool[Math.floor(_fr(VUELO.n * 13.37 * _PHI + 0.29) * pool.length)] || 'panorama';
+  VUELO.recientes.push(pick); if (VUELO.recientes.length > 3) VUELO.recientes.shift();
+  vueloIrA(vueloEscena(pick));
+}
+function vueloIrA(sc) {
+  VUELO.prev = VUELO.cur; VUELO.cur = sc; VUELO.blendT = 0;
+  vueloEvaluar(sc);
+  VUELO.blendDur = Math.max(8, Math.min(18, VUELO.pos.distanceTo(sc.p) / 12));   // traslados largos, fundidos largos
+  vueloLeyenda();
+}
+
 function vueloPuedeVolar() {
-  if (INTRO.on || _isOrbiting || _isTransitioning || _dockedSwfEntry || _diveAnim || window._CEGG || document.hidden) return false;
+  if (INTRO.on || SOLORB.on || _isOrbiting || _isTransitioning || _dockedSwfEntry || _diveAnim || document.hidden) return false;
   const dp = document.getElementById('data-panel'), sp = document.getElementById('stat-popup');
   return !((dp && dp.classList.contains('visible')) || (sp && sp.classList.contains('visible')));
 }
 function vueloUI() {
   const b = document.getElementById('btn-vuelo'); if (!b) return;
   b.classList.toggle('active', VUELO.on);
-  b.textContent = VUELO.on ? 'VUELO ACTIVO · V pausa' : 'INICIAR VUELO · V';
+  b.setAttribute('aria-pressed', VUELO.on ? 'true' : 'false');
   if (!VUELO.on) document.getElementById('vuelo-cap').classList.remove('on');
 }
 function vueloLeyenda() {
-  const stop = vueloRuta()[VUELO.leg % vueloRuta().length], cap = document.getElementById('vuelo-cap');
-  const pd = stop.id ? PLANETS.find((p) => p.id === stop.id) : null;
+  const sc = VUELO.cur, cap = document.getElementById('vuelo-cap'); if (!sc || !cap) return;
+  const pd = sc.mesh ? sc.mesh.userData : null;
   cap.querySelector('b').textContent = pd ? pd.name : 'Chamalnquimyst Universe';
-  cap.querySelector('i').textContent = pd ? pd.desc : 'Todo el sistema a la vista';
+  cap.querySelector('i').textContent = pd ? (pd.desc || '') : (ESC_TXT[sc.nombre] || '');
   cap.classList.add('on');
 }
 function vueloIniciar() {
   if (VUELO.on) return;
-  VUELO.on = true; VUELO.leg = 0; VUELO.legT = 0;
-  vueloUI(); vueloLeyenda();
+  VUELO.on = true; VUELO.rumbo = null; VUELO.roll = 0;
+  coreMesh.getWorldPosition(VUELO._o);
+  VUELO.pos.copy(camera.position);
+  camera.getWorldDirection(VUELO._tmp); VUELO.look.copy(camera.position).addScaledVector(VUELO._tmp, 60);
+  VUELO.cur = { nombre: 'pose', u: 0, p0: VUELO.pos.clone(), l0: VUELO.look.clone(), p: new THREE.Vector3(), l: new THREE.Vector3() };
+  vueloIrA(vueloEscena(VUELO.n === 0 ? 'panorama' : ESCENAS[Math.floor(_fr(VUELO.n * _PHI) * ESCENAS.length)]));
+  vueloUI();
 }
 function vueloDetener() {
   if (!VUELO.on) return;
   VUELO.on = false; VUELO.idle = 0;
+  // entrega la cámara al modo normal en la misma pose, sin salto
+  const off = VUELO._tmp.copy(camera.position).sub(VUELO.look), L = off.length() || 1;
+  camera.getWorldDirection(VUELO._a);
+  if (window._CEGG) { camYaw = Math.atan2(-VUELO._a.x, -VUELO._a.z); camPitch = Math.max(-1.3, Math.min(1.3, Math.asin(Math.max(-1, Math.min(1, VUELO._a.y))))); }
+  else {
+    camTarget.copy(VUELO.look); camRadius = Math.max(15, Math.min(620, L));
+    camYaw = Math.atan2(off.x, off.z); camPitch = Math.max(-Math.PI / 2.1, Math.min(Math.PI / 2.1, -Math.asin(off.y / L)));
+  }
+  _lastCamPos.copy(camera.position); _lastCamQuat.copy(camera.quaternion);
   vueloUI();
 }
 window.toggleVuelo = function () {
   const b = document.getElementById('btn-vuelo'); if (b) b.blur();
   if (VUELO.on) { VUELO.auto = false; vueloDetener(); return; }
+  if (SOLORB.on) solOrbitaFin(true);
+  if (_isOrbiting || _isFlyingTo) { _isOrbiting = false; _isFlyingTo = false; _isTransitioning = false; hideOrbitOverlay(); _flyTarget = null; }
   VUELO.auto = true; VUELO.idle = VUELO.IDLE_SECS; INTRO.on = false;
   if (vueloPuedeVolar()) vueloIniciar();
 };
 // Tomar el mando detiene el vuelo; cualquier actividad reinicia la cuenta de quietud.
 ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach((ev) => addEventListener(ev, (e) => {
-  if (e.target && e.target.closest && e.target.closest('#btn-vuelo')) return;
+  if (e.target && e.target.closest && e.target.closest('#btn-vuelo, #radar')) { VUELO.idle = 0; return; }
   if (ev === 'keydown') {
     if (['Shift', 'Control', 'Alt', 'Meta', 'CapsLock'].includes(e.key)) return;
     if (e.key === 'v' || e.key === 'V') {
@@ -2860,30 +3110,25 @@ function vueloFrame(dt) {
     return;
   }
   if (!vueloPuedeVolar()) { vueloDetener(); return; }
-  const ruta = vueloRuta(); VUELO.t += dt; VUELO.legT += dt;
-  const stop = ruta[VUELO.leg % ruta.length];
-  const dur = stop.id ? 16 : 24;
-  let R, pitch, mesh = null;
-  if (stop.id) {
-    mesh = planetMeshes.find((m) => m.userData && m.userData.id === stop.id);
-    if (!mesh) { VUELO.leg++; VUELO.legT = 0; return; }
-    mesh.getWorldPosition(VUELO._tmp);
-    R = Math.max(14, (mesh.userData.sz || 3) * 4.8);
-    pitch = -0.28 + 0.1 * Math.sin(VUELO.t * 0.17);
-  } else {
-    VUELO._tmp.set(0, CAM0.ty, 0);
-    R = CAM0.radius * 0.82;
-    pitch = CAM0.pitch + 0.08 * Math.sin(VUELO.t * 0.13);
+  VUELO.t += dt; coreMesh.getWorldPosition(VUELO._o);
+  const cur = VUELO.cur, prev = VUELO.prev;
+  cur.u += dt; vueloEvaluar(cur);
+  if (prev && VUELO.blendT < VUELO.blendDur) {   // fundido: las dos escenas siguen moviéndose mientras se mezclan
+    VUELO.blendT += dt; prev.u += dt; vueloEvaluar(prev);
+    const k = _vs5(VUELO.blendT / VUELO.blendDur);
+    VUELO._pp.copy(prev.p).lerp(cur.p, k); VUELO._ll.copy(prev.l).lerp(cur.l, k);
+  } else { VUELO._pp.copy(cur.p); VUELO._ll.copy(cur.l); VUELO.prev = null; }
+  VUELO.pos.lerp(VUELO._pp, damp(1.4, dt)); VUELO.look.lerp(VUELO._ll, damp(1.1, dt));
+  camera.position.copy(VUELO.pos); camera.lookAt(VUELO.look);
+  // en los giros la nave se inclina como un planeador
+  const rumbo = Math.atan2(VUELO.look.x - VUELO.pos.x, VUELO.look.z - VUELO.pos.z);
+  if (VUELO.rumbo !== null && dt > 0) {
+    let dr = rumbo - VUELO.rumbo; dr = Math.atan2(Math.sin(dr), Math.cos(dr));
+    const meta = Math.max(-0.14, Math.min(0.14, (dr / dt) * 0.9));
+    VUELO.roll += (meta - VUELO.roll) * damp(1.2, dt);
   }
-  // Arranque suave (sin tirón) y, ya cerca, seguimiento firme del planeta que se mueve en su órbita.
-  const ease = _vsmooth(VUELO.legT / 4.5);
-  const kViaje = 0.05 + 0.32 * ease;
-  const kSeguir = stop.id ? 2.6 * _vsmooth((VUELO.legT - 5) / 5) : 0;
-  camTarget.lerp(VUELO._tmp, damp(kViaje + kSeguir, dt));
-  camRadius += (R - camRadius) * damp(0.04 + 0.28 * ease, dt);
-  camPitch += (pitch - camPitch) * damp(0.04 + 0.28 * ease, dt);
-  camYaw += dt * (stop.id ? 0.07 : 0.04);
-  if (VUELO.legT >= dur) { VUELO.leg++; VUELO.legT = 0; vueloLeyenda(); }
+  VUELO.rumbo = rumbo; camera.rotateZ(VUELO.roll);
+  if (cur.u >= (ESC_DUR[cur.nombre] || 30)) vueloSiguiente();
 }
 vueloUI();
 
@@ -3143,7 +3388,11 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
 
   introFrame(dt);
   vueloFrame(dt);
-  updateCamera(dt);
+  planoFrame(dt);
+  if (PLANO.on || PLANO.k >= 1) { updateOrbitOverlayPosition(); return; }   // desde que empieza a crecer: el Sol se aquieta, todo el poder al universo
+  if (VUELO.on) { /* el vuelo ya puso la cámara */ }
+  else if (SOLORB.on) solOrbitaFrame(dt);
+  else updateCamera(dt);
   etiquetasFrame();
   buhitoFrame(dt, t);
   if (!_isOrbiting && !_dockedSwfEntry && !_diveAnim) {
@@ -3366,7 +3615,9 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
 
   _frame++;
   const iframeActive = orbitOverlay.style.display !== 'none' && orbitGlass.style.display === 'none';
-  if (!iframeActive || _frame % 3 === 0) {
+  // mientras el universo embebido carga o crece hacia el primer plano, el 3D dibuja a medio ritmo
+  const cediendo = orbitOverlay.style.display !== 'none' && (!PLANO.cargado || PLANO.k > 0);
+  if (iframeActive ? _frame % 3 === 0 : (!cediendo || _frame % 2 === 0)) {
     composer.render();
     cssRenderer.render(cssScene, camera);
   }
@@ -3439,6 +3690,7 @@ if (IS_TOUCH) {
     if (e.touches.length === 2 && pinchD > 0) {
       const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
       const delta = (pinchD - d) * 0.35; pinchD = d;
+      if (SOLORB.on) { solOrbitaZoom(delta * 0.8); e.preventDefault(); return; }
       if (_isOrbiting && _flyTarget) {
         const len = _orbitOffset.length(); const minL = (_flyTarget.userData.sz || 3) * 2;
         _orbitOffset.normalize().multiplyScalar(Math.max(minL, Math.min(120, len + delta * 0.6)));
@@ -3448,6 +3700,7 @@ if (IS_TOUCH) {
     for (const t of e.changedTouches) {
       if (t.identifier !== lookId) continue;
       const dx = t.clientX - lx, dy = t.clientY - ly; lx = t.clientX; ly = t.clientY;
+      if (SOLORB.on) { solOrbitaEmpujar(dx * 1.2, dy * 1.2); e.preventDefault(); continue; }
       if (_isOrbiting) window._orbitSpin = (window._orbitSpin || 0) - dx * 0.006;
       camYaw   -= dx * 0.0042;
       camPitch -= dy * 0.0042;
@@ -3481,17 +3734,30 @@ if (IS_TOUCH) {
   const QUIETO = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hex = (n) => '#' + (n >>> 0).toString(16).padStart(6, '0');
   const $ = (id) => document.getElementById(id);
-  const R = { open: false, z: 0, centro: null, sel: null, hov: null, raf: 0, pos: [], fallos: [], vistos: new Set(), tZoom: 0, tInv: 0 };
+  const R = { open: false, z: 0, centro: null, sel: null, hov: null, raf: 0, pos: [], fallos: [], vistos: new Set(), tZoom: 0, tInv: 0, pan: { x: 0, z: 0 }, sc: 1, drag: null, trasArrastre: 0 };
   try { JSON.parse(localStorage.getItem('cml_contactos_vistos') || '[]').forEach((i) => R.vistos.add(i)); } catch (_) {}
   const _v = new THREE.Vector3(), _d = new THREE.Vector3(), _f = new THREE.Vector3();
   const contactos = () => (window._CONTACTOS || (window._CONTACTOS = DEEP_SWF_PANELS.map((c) => ({ id: c.id, name: c.name, desc: c.subtitle, col: c.col, pos: c.pos, ir: () => dockSwfPanel(c.id) }))));
   window.registrarContacto = (c) => { contactos().push(c); return c; };   // futuro: forjas, organismos, videos, webs…
   const foco = (out) => (_isOrbiting && _flyTarget ? _flyTarget.getWorldPosition(out) : out.copy(camTarget));
 
+  /* Tamaño: chico por defecto, arriba a la izquierda; el asa ◢ lo agranda hasta el radar completo. */
+  const RS_MIN = () => (IS_TOUCH ? 110 : 130), RS_CHICO = () => (IS_TOUCH ? 124 : 160);
+  const RS_MAX = () => Math.max(RS_CHICO(), Math.min(innerHeight - 190, innerWidth - 40, 560));
+  let rsUser = 0; try { rsUser = +localStorage.getItem('cml_radar_tam') || 0; } catch (_) {}
+  function tamRadar(px) {
+    if (px !== undefined) { rsUser = px; try { localStorage.setItem('cml_radar_tam', String(Math.round(px))); } catch (_) {} }
+    const v = Math.round(Math.max(RS_MIN(), Math.min(RS_MAX(), rsUser || RS_CHICO())));
+    $('radar').style.setProperty('--rs', v + 'px');
+    document.documentElement.style.setProperty('--radar-w', (R.open ? v : 46) + 'px');
+    return v;
+  }
+  addEventListener('resize', () => tamRadar());
+
   function dibujar(now) {
     if (!R.open) return;
     R.raf = requestAnimationFrame(dibujar);
-    if (document.hidden) return;
+    if (document.hidden || (window._PLANO && (window._PLANO.on || window._PLANO.k > 0.98))) return;   // en primer plano (y mientras crece) el radar descansa
     const cv = $('radar-lienzo'), dpr = Math.min(2, devicePixelRatio || 1), S = cv.clientWidth;
     if (!S) return;
     if (cv.width !== Math.round(S * dpr)) { cv.width = cv.height = Math.round(S * dpr); }
@@ -3499,7 +3765,8 @@ if (IS_TOUCH) {
     const cx = S / 2, cy = S / 2, Rd = S / 2 - 2, t = now / 1000, TAU = Math.PI * 2;
     const Z = ZOOMS[R.z], modo = R.centro || Z.c;
     foco(_f);
-    const fx = modo === 'sol' ? 0 : _f.x, fz = modo === 'sol' ? 0 : _f.z, sc = Rd / Z.r;
+    const fx = (modo === 'sol' ? 0 : _f.x) + R.pan.x, fz = (modo === 'sol' ? 0 : _f.z) + R.pan.z, sc = Rd / Z.r;   // + desplazamiento al arrastrar
+    R.sc = sc;
     const px = (x) => cx + (x - fx) * sc, py = (z) => cy + (z - fz) * sc;
     g.save(); g.beginPath(); g.arc(cx, cy, Rd, 0, TAU); g.clip();
     const bg = g.createRadialGradient(cx, cy, 0, cx, cy, Rd); bg.addColorStop(0, 'rgba(0,38,48,.55)'); bg.addColorStop(1, 'rgba(0,10,16,.8)');
@@ -3532,7 +3799,7 @@ if (IS_TOUCH) {
       if (forma === 'rombo') { g.beginPath(); g.moveTo(x, y - rad - 1); g.lineTo(x + rad + 1, y); g.lineTo(x, y + rad + 1); g.lineTo(x - rad - 1, y); g.closePath(); g.fill(); }
       else if (forma === 'arriba' || forma === 'abajo') { const k = forma === 'arriba' ? -1 : 1; g.beginPath(); g.moveTo(x, y + k * (rad + 2)); g.lineTo(x + rad + 1, y - k * (rad - 1)); g.lineTo(x - rad - 1, y - k * (rad - 1)); g.closePath(); g.fill(); }
       else { g.beginPath(); g.arc(x, y, rad, 0, TAU); g.fill(); }
-      if (sel || sob || (R.z >= 1 && forma === 'planeta')) {
+      if (sob || (sel && IS_TOUCH)) {   // el nombre aparece solo al pasar por encima (en celular, al elegirlo)
         g.font = (sel ? '700 ' : '') + '9px "Space Mono", monospace'; g.textAlign = 'center';
         g.fillStyle = sel ? hex(col) : sob ? '#fff' : 'rgba(255,255,255,.6)';
         const ty = y - rad - 5 < 10 ? y + rad + 11 : y - rad - 4;
@@ -3577,12 +3844,12 @@ if (IS_TOUCH) {
 
   function ficha(it, extra) {
     const f = $('radar-ficha');
-    if (!it) { f.innerHTML = extra ? '<div class="f-in"><div class="f-tx">' + extra + '</div></div>' : ''; return; }
+    if (!it) { f.innerHTML = extra ? '<div class="f-in solo-tx"><div class="f-tx">' + extra + '</div></div>' : ''; return; }
     const esP = it.tipo === 'planeta', d = esP ? it.d : it.c;
     const url = esP && d.url && d.url !== '#';
     const tx = String(d.desc || '').slice(0, 110);
     f.innerHTML = '<div class="f-in" style="--c:' + hex(d.col) + '"><b>' + d.name + '</b><div class="f-tx">' + tx + (extra ? '<br>' + extra : '') + '</div><div class="f-bt">' +
-      '<button id="radar-volar">✈ Volar</button>' + (url ? '<button id="radar-entrar" class="sec">◈ Entrar</button>' : '') + '</div></div>';
+      '<button id="radar-volar" title="Volar · Fly">➜</button>' + (url ? '<button id="radar-entrar" class="sec" title="Entrar · Enter">◈</button>' : '') + '</div></div>';
     $('radar-volar').onclick = () => { if (esP) { const m = planetMeshes.find((q) => q.userData.id === d.id); if (m) enterOrbit(m); } else d.ir(); };
     const e = $('radar-entrar'); if (e) e.onclick = () => window.navigateToUniverse(d);
   }
@@ -3594,10 +3861,11 @@ if (IS_TOUCH) {
   }
   function invitar() {
     const b = $('radar-grande'); b.classList.add('invita');
-    ficha(null, '¿Cuesta alcanzarlo? Toca <b style="display:inline;color:#ffcc55">⤢</b> para verlo en el mapa grande.');
+    ficha(null, '⤢ mapa grande · big map');
     clearTimeout(R.tInv); R.tInv = setTimeout(() => { b.classList.remove('invita'); if (!R.sel) ficha(null); }, 9000);
   }
   function toque(ev) {
+    if (performance.now() - R.trasArrastre < 280) return;   // fue un arrastre, no un toque
     const it = cual(ev), ahora = performance.now();
     if (!it) {
       R.sel = null; ficha(null);
@@ -3611,31 +3879,73 @@ if (IS_TOUCH) {
     if (ev.pointerType && ev.pointerType !== 'mouse') return;
     const it = cual(ev); R.hov = it ? it.id : null; ev.currentTarget.classList.toggle('sobre', !!it);
   }
-  function actualizarZoom() { $('radar-zl').textContent = ZOOMS[R.z].n; R.centro = null; }
+  function actualizarZoom() { [...$('radar-zl').children].forEach((el, i) => el.classList.toggle('on', i <= R.z)); $('radar-zl').title = ZOOMS[R.z].n; R.centro = null; }
   function zoom(dir) {
     const n = Math.max(0, Math.min(ZOOMS.length - 1, R.z + dir));
     if (n !== R.z) { R.z = n; actualizarZoom(); }
   }
   function abrir(si) {
     R.open = !!si; $('radar').classList.toggle('abierto', R.open); $('radar').classList.remove('ping');
+    document.body.classList.toggle('radar-arriba', R.open); tamRadar();
     try { sessionStorage.setItem('cml_radar', R.open ? '1' : '0'); } catch (_) {}
     cancelAnimationFrame(R.raf);
     if (R.open) {
       R.raf = requestAnimationFrame(dibujar);
-      try { if (!sessionStorage.getItem('cml_radar_hint')) { sessionStorage.setItem('cml_radar_hint', '1'); ficha(null, 'Toca un astro. + y − cambian el zoom. ⤢ abre el mapa grande.'); setTimeout(() => { if (!R.sel) ficha(null); }, 7000); } } catch (_) {}
     }
   }
   window.radarAbrir = abrir;
+
+  /* Sueño del HUD: el radar y el botón de vuelo se desvanecen a los 5 s sin uso y despiertan al pasar
+     por encima. En pantalla táctil, el primer toque sobre algo dormido solo lo despierta. */
+  const SUENO_MS = 5000;
+  function despertar(el) { if (!el) return; el._uso = performance.now(); el.classList.remove('dormido'); }
+  function dormilon(el) {
+    if (!el || el._sueno) return; el._sueno = 1; el._uso = performance.now();
+    ['pointerenter', 'pointermove', 'wheel', 'focusin'].forEach((ev) => el.addEventListener(ev, () => despertar(el), { passive: true }));
+    el.addEventListener('pointerdown', (e) => {
+      if (el.classList.contains('dormido') && e.pointerType !== 'mouse') { e.stopPropagation(); e.preventDefault(); el._tragar = performance.now(); }
+      despertar(el);
+    }, { capture: true });
+    el.addEventListener('click', (c) => { if (performance.now() - (el._tragar || 0) < 700) { c.stopPropagation(); c.preventDefault(); el._tragar = 0; } }, { capture: true });
+    setInterval(() => {
+      const foco = document.activeElement;
+      const ocupado = (IS_TOUCH ? false : el.matches(':hover')) || (el.id === 'radar' && R.drag) || (foco && foco !== document.body && el.contains(foco) && foco.matches(':focus-visible'));
+      if (ocupado) { el._uso = performance.now(); return; }
+      el.classList.toggle('dormido', performance.now() - el._uso > SUENO_MS);
+    }, 400);
+  }
+  window._hudDespertar = (id) => despertar($(id));
 
   function enlazar() {
     const cv = $('radar-lienzo'); if (!cv || cv._rd) return; cv._rd = 1;
     cv.addEventListener('click', toque); cv.addEventListener('pointermove', mover);
     cv.addEventListener('pointerleave', () => { R.hov = null; cv.classList.remove('sobre'); });
+    // Arrastrar recorre el mapa: con zoom se ve un trozo y uno se desliza hacia los otros planetas
+    cv.addEventListener('pointerdown', (e) => {
+      if (e.button) return;
+      R.drag = { x: e.clientX, y: e.clientY, px: R.pan.x, pz: R.pan.z, mov: false, id: e.pointerId };
+    });
+    cv.addEventListener('pointermove', (e) => {
+      const d = R.drag; if (!d || d.id !== e.pointerId) return;
+      const dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if (!d.mov && Math.hypot(dx, dy) < 5) return;
+      if (!d.mov) { d.mov = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {} cv.classList.add('arrastra'); }
+      const lim = ZOOMS[0].r * 1.1;
+      R.pan.x = Math.max(-lim, Math.min(lim, d.px - dx / R.sc)); R.pan.z = Math.max(-lim, Math.min(lim, d.pz - dy / R.sc));
+    });
+    const fin = (e) => { const d = R.drag; if (!d || d.id !== e.pointerId) return; if (d.mov) R.trasArrastre = performance.now(); R.drag = null; cv.classList.remove('arrastra'); };
+    cv.addEventListener('pointerup', fin); cv.addEventListener('pointercancel', fin);
     cv.addEventListener('wheel', (e) => { e.preventDefault(); const n = performance.now(); if (n - R.tZoom < 220) return; R.tZoom = n; zoom(e.deltaY > 0 ? -1 : 1); }, { passive: false });
     $('radar-mas').onclick = () => zoom(1); $('radar-menos').onclick = () => zoom(-1);
-    $('radar-centro').onclick = () => { R.centro = (R.centro || ZOOMS[R.z].c) === 'sol' ? 'foco' : 'sol'; };
+    $('radar-centro').onclick = () => { if (R.pan.x || R.pan.z) { R.pan.x = R.pan.z = 0; return; } R.centro = (R.centro || ZOOMS[R.z].c) === 'sol' ? 'foco' : 'sol'; };
     $('radar-grande').onclick = () => { $('radar-grande').classList.remove('invita'); window.abrirMapa2D && window.abrirMapa2D(); };
     $('radar-plegar').onclick = () => abrir(false);
+    const asa = $('radar-asa'); let arr = null;
+    asa.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); asa.setPointerCapture(e.pointerId); arr = { x: e.clientX, y: e.clientY, s: tamRadar() }; });
+    asa.addEventListener('pointermove', (e) => { if (!arr) return; tamRadar(arr.s + Math.max(e.clientX - arr.x, e.clientY - arr.y)); });
+    const soltar = () => { arr = null; }; asa.addEventListener('pointerup', soltar); asa.addEventListener('pointercancel', soltar);
+    asa.addEventListener('dblclick', (e) => { e.stopPropagation(); tamRadar(tamRadar() < RS_MAX() - 8 ? RS_MAX() : RS_CHICO()); });
+    dormilon($('radar')); dormilon($('btn-vuelo'));
     let guardado = null; try { guardado = sessionStorage.getItem('cml_radar'); } catch (_) {}
     abrir(guardado === null ? !IS_TOUCH : guardado === '1');
     setInterval(() => {   // los contactos aparecen al acercarte
@@ -3645,7 +3955,7 @@ if (IS_TOUCH) {
         if (camera.position.distanceTo(_v.set(c.pos.x, c.pos.y, c.pos.z)) > DET) return;
         R.vistos.add(c.id);
         try { localStorage.setItem('cml_contactos_vistos', JSON.stringify([...R.vistos])); } catch (_) {}
-        if (R.open) { R.sel = c.id; ficha({ tipo: 'contacto', c, id: c.id }, '◈ Nuevo contacto'); }
+        if (R.open) { R.sel = c.id; despertar($('radar')); if (document.body.classList.contains('ayuda')) ficha({ tipo: 'contacto', c, id: c.id }, '◈ Nuevo contacto · New contact'); }
         else { $('radar').classList.add('ping'); }
       });
     }, 1000);
@@ -4100,7 +4410,12 @@ const dot = document.getElementById('cegg-dot');
 window._kpLive = false;
 let _kpSeq = 0, _wsOk = false, _eggTimer = null, _eventPoll = null;
 
-function setDot(txt) { dot.textContent = txt; }
+function setDot(txt) {
+  dot.dataset.tx = txt; dot.title = txt;
+  const m = /^\s*([^\p{L}\p{N}\s]+)/u.exec(txt);
+  dot.textContent = document.body.classList.contains('ayuda') ? txt : (m ? m[1] : '◌');
+}
+window._setDot = setDot;
 setDot('buscando Killer Pendiente…');
 
 async function kpFetch(path, ms = 2500) {
@@ -4109,11 +4424,54 @@ async function kpFetch(path, ms = 2500) {
   finally { clearTimeout(to); }
 }
 
+/* ── Huevo local ── cada huevo que llega (KP del PC, nube o archivo) queda guardado en este navegador.
+   Si no hay KP, ni wifi, ni Firebase, el Sol despierta solo con ese huevo; si no hay ninguno, avisa. */
+const HUEVO_DB = { db: null, ultimo: 0 };
+function huevoDB() {
+  if (HUEVO_DB.db) return Promise.resolve(HUEVO_DB.db);
+  return new Promise((ok, mal) => {
+    try {
+      const r = indexedDB.open('cml_huevo', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('h');
+      r.onsuccess = () => ok(HUEVO_DB.db = r.result); r.onerror = () => mal(r.error);
+    } catch (e) { mal(e); }
+  });
+}
+function guardarHuevoLocal(egg) {
+  const ahora = Date.now(); if (!egg || ahora - HUEVO_DB.ultimo < 60000) return; HUEVO_DB.ultimo = ahora;
+  huevoDB().then((db) => { const tx = db.transaction('h', 'readwrite'); tx.objectStore('h').put({ egg, t: ahora }, 'ultimo'); }).catch(() => {});
+}
+window._guardarHuevoLocal = (egg) => { HUEVO_DB.ultimo = 0; guardarHuevoLocal(egg); };
+function leerHuevoLocal() {
+  return huevoDB().then((db) => new Promise((ok) => {
+    const q = db.transaction('h').objectStore('h').get('ultimo');
+    q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null);
+  })).catch(() => null);
+}
+function avisarSinHuevo() {
+  setDot('○ sin huevo · no egg');
+  if (avisarSinHuevo.hecho) return; avisarSinHuevo.hecho = true;
+  document.getElementById('cegg-micro').classList.add('pide');
+  const a = document.getElementById('aviso-huevo'); a.textContent = '○ sin huevo · no egg'; a.classList.add('on');
+  setTimeout(() => a.classList.remove('on'), 6000);
+}
+async function huevoDeRespaldo() {
+  if (window._CEGG) return true;
+  const g = await leerHuevoLocal();
+  if (g && g.egg) {
+    window._ACTIVATE?.(g.egg, {});
+    setDot('◐ huevo local · ' + new Date(g.t).toLocaleDateString());
+    return true;
+  }
+  avisarSinHuevo(); return false;
+}
+
 async function pullEgg(refresh) {
   try {
     const egg = await kpFetch('/api/egg');
     if (!egg || egg.error || !egg.perfiles_usuarios) throw new Error(egg?.error || 'huevo vacío');
     window._ACTIVATE?.(egg, { refresh });
+    guardarHuevoLocal(egg); document.getElementById('cegg-micro').classList.remove('pide');
     if (!window._kpLive) { window._kpLive = true; startEventPoll(); }
     setDot('● KP vivo');
     leerAspectoActivo();
@@ -4123,6 +4481,7 @@ async function pullEgg(refresh) {
     const egg = window.KPNube ? await KPNube.huevo().catch(() => null) : null;
     if (!egg || !egg.perfiles_usuarios) return false;
     window._ACTIVATE?.(egg, { refresh: refresh || !!window._CEGG });
+    guardarHuevoLocal(egg); document.getElementById('cegg-micro').classList.remove('pide');
     window._kpNube = true;
     setDot('☁ KP en la nube');
     leerAspectoActivo();
@@ -4222,7 +4581,7 @@ function startEventPoll() {
     if (document.hidden) return;
     if (!_wsOk) {
       try { const r = await kpFetch('/api/eventos?desde=' + _kpSeq); (r.eventos || []).forEach(onKpEvent); _kpSeq = Math.max(_kpSeq, r.ultimo || 0); }
-      catch (_) { if (!(await pullEgg(true))) { window._kpLive = false; setDot(window._CEGG ? '○ KP dormido · huevo en memoria' : '🥚 carga manual'); } }
+      catch (_) { if (!(await pullEgg(true))) { window._kpLive = false; if (window._CEGG) setDot('○ KP dormido · huevo en memoria'); else await huevoDeRespaldo(); } }
     }
   }, 5000);
   setInterval(() => { if (!document.hidden && window._kpLive) pullEgg(true); }, 60000);
@@ -4252,7 +4611,7 @@ async function loadPublic() {
   }
   const ok = await pullEgg(false);
   if (!ok) {
-    setDot('🥚 carga manual');
+    await huevoDeRespaldo();
     const retry = setInterval(async () => { if (window._kpLive) return clearInterval(retry); if (!document.hidden && await pullEgg(window._CEGG)) clearInterval(retry); }, 15000);
   }
   loadPublic();
@@ -4377,8 +4736,18 @@ async function loadPublic() {
 })();
 
 function parseCegg(txt) { try { const s  = txt.indexOf('<<<DATA-START>>>') + 16; const en = txt.indexOf('<<<DATA-END>>>'); if (s < 16 || en < 0) return null; return JSON.parse(txt.slice(s, en).trim()); } catch (_) { return null; } }
-function loadCeggFile(inp) { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { const d = parseCegg(e.target.result); if (d && window._ACTIVATE) window._ACTIVATE(d); }; r.readAsText(f, 'utf-8'); }
+function loadCeggFile(inp) { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { const d = parseCegg(e.target.result); if (d && window._ACTIVATE) { window._ACTIVATE(d); window._guardarHuevoLocal?.(d); document.getElementById('cegg-micro').classList.remove('pide'); } }; r.readAsText(f, 'utf-8'); }
 window.loadCeggFile = loadCeggFile;
+
+function setAyuda(si) {
+  document.body.classList.toggle('ayuda', !!si);
+  const t = document.getElementById('tog-ayuda'); if (t) t.classList.toggle('on', !!si);
+  try { localStorage.setItem('cml_ayuda', si ? '1' : '0'); } catch (_) {}
+  const ch = document.getElementById('ctrl-hint'); if (si) { ch.classList.remove('fade'); ch.classList.add('vis'); }
+  const d = document.getElementById('cegg-dot'); if (d && d.dataset.tx && window._setDot) window._setDot(d.dataset.tx);
+}
+window.setAyuda = setAyuda;
+try { if (localStorage.getItem('cml_ayuda') === '1') setAyuda(true); } catch (_) {}
 
 function toggleCfg() { document.getElementById('panel-cfg').classList.toggle('open'); }
 window.toggleCfg = toggleCfg;
