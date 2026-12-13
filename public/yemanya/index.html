@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-salto-color="#3FE0D0" data-salto-color2="#B48CFF">
+<html lang="es" data-salto-color="#3FE0D0" data-salto-color2="#2C7BE5">
 <head>
 <meta charset="utf-8">
 <script>
@@ -36,6 +36,7 @@ float sn3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
 float sfb(vec3 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*sn3(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}
 float sh2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec3 kalpa(float t){return .5+.5*cos(6.28318*(t+vec3(0.,.33,.67)));}
+vec3 mar(float t){return vec3(.04,.34,.5)+vec3(.06,.4,.44)*cos(6.28318*(t+vec3(0.,.09,.2)));}   // azules y verdes de agua profunda a agua clara
 // p: coordenadas centradas (radio 1 ≈ media altura de pantalla). Devuelve color (rgb) y cuánto tapa (a).
 vec4 tunel(vec2 p,float Z,float T,float V,vec3 C1,vec3 C2){
   float r=length(p)+1e-4,a=atan(p.y,p.x),d=.32/r,u=a/6.28318;
@@ -44,8 +45,8 @@ vec4 tunel(vec2 p,float Z,float T,float V,vec3 C1,vec3 C2){
   vec3 qt=vec3(cos(a+tw)*1.4,sin(a+tw)*1.4,q.z);
   float n=sfb(qt+vec3(0.,0.,T*.05)),m=sfb(qt*vec3(1.6,1.6,.8)+vec3(5.,2.,Z*.25));
   float fil=pow(1.-abs(n*2.-1.),9.),fil2=pow(1.-abs(m*2.-1.),14.); // membranas: filamentos de luz entre el oscuro
-  vec3 esp=kalpa(n*.9+d*.06+Z*.02+.5);                             // paleta espectral de Kalpa, teñida del mundo
-  vec3 col=mix(esp,mix(C1,C2,smoothstep(.35,.7,m)),.74)*1.15;
+  vec3 esp=mar(n*.9+d*.06+Z*.02+.5);                             // paleta espectral de Kalpa, teñida del mundo
+  vec3 col=mix(esp,mix(C1,C2,smoothstep(.35,.7,m)),.55)*1.15;
   float cerca=smoothstep(.04,.6,r)*(1.-smoothstep(1.,2.4,r)*.35);
   vec3 c=col*(fil*.6+fil2*.5)*cerca*(.5+.5*V);
   c+=col*smoothstep(.5,.95,n)*.04*cerca;                          // velo translúcido
@@ -1170,8 +1171,8 @@ const AUV=`attribute float aS;uniform float uTime,uOp,uL,uW,uSz,uF,uPulse;varyin
     float px=uSz*(.55+.9*hs(s*9.1))*(1.+uPulse*.6);gl_PointSize=clamp(px*230./max(-mv.z,.5),1.5,11.);
     float tw=.45+.55*pow(.5+.5*sin(uTime*(2.+4.*hs(s*6.6))+s*50.),3.);
     vA=uOp*tw*(emana>.5?1.-fract(hs(s*8.8)+uTime*(.15+.1*hs(s))):1.)*smoothstep(0.,.08,t)*smoothstep(1.,.85,t)*smoothstep(90.,4.,-mv.z)*(1.+uPulse*1.5);vT=hs(s*12.3);}`;
-const AUF=`uniform vec3 uCol;varying float vA;varying float vT;void main(){vec2 q=abs(gl_PointCoord-.5);float d=max(q.x,q.y);if(d>.5)discard;   // píxel cuadrado con halo suave
-  float core=smoothstep(.5,.18,d),glow=exp(-length(gl_PointCoord-.5)*6.);vec3 c=mix(uCol*1.5,mix(vec3(.55,1.,.95),vec3(1.),.4),vT*.6);
+const AUF=`uniform vec3 uCol;varying float vA;varying float vT;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;   // punto de luz redondo con halo suave
+  float core=1.-smoothstep(.18,.5,d),glow=exp(-length(gl_PointCoord-.5)*6.);vec3 c=mix(uCol*1.5,mix(vec3(.55,1.,.95),vec3(1.),.4),vT*.6);
   gl_FragColor=vec4(c*(.6+glow*1.2),min(1.,(core*.75+glow*.5)*vA));}`;
 function makeAura(hue,L,W){const n=Math.round(clamp(L*70,140,420)),a=new Float32Array(n),p=new Float32Array(n*3);for(let i=0;i<n;i++)a[i]=Math.random();
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('aS',new THREE.BufferAttribute(a,1));
@@ -1538,7 +1539,7 @@ pScene.add(new THREE.Mesh(new THREE.SphereGeometry(10.7,64,32),new THREE.ShaderM
 const auroras=(()=>{const G=new THREE.Group();
   [[10.24,0],[10.34,1],[10.46,2]].forEach(([r,k])=>{
    const m=new THREE.Mesh(new THREE.SphereGeometry(r,160,80),new THREE.ShaderMaterial({uniforms:{uTime:U.uTime,uL,uLay:{value:k}},vertexShader:PVx,
-    transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    transparent:true,depthWrite:false,blending:THREE.NormalBlending,   // tiñe en vez de sumar: el color queda puro aunque abajo sea de día
     fragmentShader:`uniform float uTime,uLay;uniform vec3 uL;varying vec3 vN;varying vec3 vP;varying vec3 vV;${PN}
     void main(){vec3 n=normalize(vP),ax=normalize(vec3(.14,1.,.05));
      float m=dot(n,ax),am=abs(m),po=sign(m);                                         // los dos polos magnéticos
@@ -1546,21 +1547,21 @@ const auroras=(()=>{const G=new THREE.Group();
      float lon=atan(dot(n,e2),dot(n,e1)),t=uTime*.06+uLay*.03;
      vec3 q=vec3(cos(lon),sin(lon),po*3.7)*1.3;
      // el óvalo: su radio se ondula y repta lentamente alrededor del polo
-     float r0=.925+.028*(fb(q*1.1+vec3(t*1.4,-t,t*.6))-.5)*2.+.012*sin(lon*5.+uTime*.11*po)+uLay*.004;
+     float r0=.925+.028*(fb(q*1.1+vec3(t*1.4,-t,t*.6))-.5)*2.+.012*sin(lon*5.+uTime*.11*po)-(uLay-1.)*.013;
      float d=am-r0;
      float arco=0.;                                                                 // arcos finos que se pliegan como serpientes
      for(int i=0;i<3;i++){float fi=float(i),o=(fi-1.)*.011+.006*sin(lon*(9.+fi*4.)-uTime*(.18+fi*.05)*po+fi*2.);
-       float w=.0035+.003*fi;arco+=exp(-pow((d-o)/w,2.))*(.55+.45*n3(q*4.+vec3(fi,t*3.,0.)))*(1.-fi*.22);}
-     float velo=exp(-pow(d/.03,2.))*.45;                                           // resplandor difuso del óvalo
+       float w=.005+.004*fi;arco+=exp(-pow((d-o)/w,2.))*(.55+.45*n3(q*4.+vec3(fi,t*3.,0.)))*(1.-fi*.22);}
+     float velo=exp(-pow(d/.035,2.))*.6;                                           // resplandor difuso del óvalo
      float sub=smoothstep(.35,.8,fb(q*.9+vec3(-t*2.,t,uLay*.2)));                  // zonas que se encienden y viajan (subtormentas)
      float dibujo=(arco+velo)*(.25+1.35*sub);
      float noche=.55+.45*(1.-smoothstep(-.35,.25,dot(normalize(vN),uL)));
      float limbo=.7+.6*pow(1.-max(dot(normalize(vN),vV),0.),2.);                   // en el borde del planeta se ve más denso
-     vec3 verde=vec3(.1,1.,.45),cal=vec3(0.,.92,.85),mor=vec3(.62,.12,1.);
+     vec3 verde=vec3(.15,1.,.2),cal=vec3(0.,.72,1.),mor=vec3(.62,0.,1.);
      vec3 col=uLay<.5?mix(verde,cal,.35+.35*sin(lon*2.+uTime*.05)):(uLay<1.5?cal:mor);
-     float a=clamp(dibujo*noche*limbo*(uLay<.5?1.:uLay<1.5?.7:1.1),0.,1.5);
-     gl_FragColor=vec4(col*col*a*1.9,1.);}`}));
-   m.renderOrder=3;G.add(m);});
+     float a=clamp(dibujo*noche*limbo*(uLay<.5?.9:uLay<1.5?.85:.9),0.,1.5);
+     gl_FragColor=vec4(col*.95,clamp(a*1.7,0.,.92));}`}));
+   m.renderOrder=[13,14,12][k];G.add(m);});   // después de la atmósfera: el color queda encima, sin blanquearse
   pScene.add(G);return G;})();
 /* estela de las esencias orbitando el planeta */
 const orbit=(()=>{const n=1800,p=new Float32Array(n*3),a=new Float32Array(n),c=new Float32Array(n*3),col=new THREE.Color();
@@ -1807,7 +1808,7 @@ function buildArchivo(){if(cssR)return;cssR=new CSS3DRenderer();cssR.setSize(inn
   for(let k=0;k<24;k++){const a=k/24*6.2832,ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(Math.cos(a)*1.5,0,Math.sin(a)*1.5),new THREE.Vector3(Math.cos(a)*10.5,0,Math.sin(a)*10.5)]),new THREE.LineBasicMaterial({color:0x5ff3e2,transparent:true,opacity:0,blending:THREE.AdditiveBlending}));g.add(ln);}
   const cl=g.clone();cl.children.forEach(o=>{o.material=o.material.clone();});AR.floor=[g,cl];pScene.add(g);pScene.add(cl);
   const n=MOB?260:520,p=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.random()*6.2832,r=rand(3,10.5);p.set([Math.cos(a)*r,rand(-7.5,7.5),Math.sin(a)*r],i*3);}
-  const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(p,3));AR.rain=new THREE.Points(rg,new THREE.PointsMaterial({color:0xaafcf0,size:.07,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));AR.rain.frustumCulled=false;pScene.add(AR.rain);
+  const rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(p,3));AR.rain=new THREE.Points(rg,new THREE.PointsMaterial({color:0xaafcf0,size:.07,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,map:HALO}));AR.rain.frustumCulled=false;pScene.add(AR.rain);
   const L=cssR.domElement;
   L.addEventListener('pointerdown',e=>{if(AR.zoom>=0&&e.target.closest('.hb'))return;AR.drag={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY};AR.moved=false;});
   addEventListener('pointermove',e=>{if(!AR.drag||e.pointerId!==AR.drag.id)return;const dx=e.clientX-AR.drag.x,dy=e.clientY-AR.drag.y;AR.drag.x=e.clientX;AR.drag.y=e.clientY;
@@ -1855,7 +1856,7 @@ function updateArchivo(dt){AR.k=damp(AR.k,AR.open?1:0,2.2,dt);holoCore.material.
     try{if(AC&&master)master.gain.setTargetAtTime(0,AC.currentTime,.5);}catch(_){}
     // la cámara se aleja del planeta y el túnel se cierra; se llega a la boca del agujero de gusano, en el cosmos del Sol
     if(!window.Salto){location.href=B.href;return;}const k0=CAMK,p0=SPD.pit;
-    Salto.partir(CHML,{color:'#3FE0D0',color2:'#B48CFF',desde:'yemanya',dur:1500,preparar:e=>{CAMK=k0+1.6*e*e;SPD.pit=p0+(.55-p0)*e;}});});
+    Salto.partir(CHML,{color:'#3FE0D0',color2:'#2C7BE5',desde:'yemanya',dur:1500,preparar:e=>{CAMK=k0+1.6*e*e;SPD.pit=p0+(.55-p0)*e;}});});
   B.addEventListener('pointerenter',()=>window.Salto&&Salto.precargar(CHML,{desde:'yemanya'}));B.addEventListener('pointerdown',()=>window.Salto&&Salto.precargar(CHML,{desde:'yemanya'}));}
 /* --- botones, teclas, toque y hover --- */
 $('pX').onclick=e=>{e.stopPropagation();lunaEnd();};$('pGo').onclick=e=>{e.stopPropagation();enterYemanya();};$('aX').onclick=()=>{if(AR.zoom>=0)arZoom(-1);else lunaEnd();};
@@ -1900,6 +1901,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-take]');if
 function setMode(m){S.mode=m;document.body.classList.toggle('m2',m==='2d');$('gl').style.display=m==='3d'?'block':'none';$('map').style.display=m==='2d'?'block':'none';$('veil').style.display=m==='3d'?'block':'none';
   $('icMode').innerHTML=m==='3d'?ICON.map:ICON.cube;S.dest=null;}
 function toggleView(){if(S.form==='buzo')return;S.view=S.view==='3p'?'1p':'3p';$('bV').setAttribute('aria-pressed',String(S.view==='3p'));}
+// acercar o alejar un poco la cámara del animal: rueda, pellizco o teclas + / −
+const ZOOM={k:1,pin:null};
+addEventListener('wheel',e=>{if(S.phase!=='ocean'||(e.target.closest&&e.target.closest('#etho,#shelf,[class*=panel],.hb')))return;ZOOM.k=clamp(ZOOM.k*Math.exp(e.deltaY*.0012),.55,1.7);},{passive:true});
+addEventListener('touchmove',e=>{if(S.phase!=='ocean'||e.touches.length!==2||e.touches[0].target!==renderer.domElement||e.touches[1].target!==renderer.domElement){ZOOM.pin=null;return;}
+  const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(ZOOM.pin)ZOOM.k=clamp(ZOOM.k*ZOOM.pin/d,.55,1.7);ZOOM.pin=d;},{passive:true});
+addEventListener('touchend',()=>{ZOOM.pin=null;});
+addEventListener('keydown',e=>{if(S.phase!=='ocean')return;if(e.key==='+'||e.key==='=')ZOOM.k=clamp(ZOOM.k*.88,.55,1.7);else if(e.key==='-'||e.key==='_')ZOOM.k=clamp(ZOOM.k/.88,.55,1.7);});
 function enter(mode){if(S.phase!=='space')return;initAudio();S.mode=mode;S.phase='entering';S.enterT=0;enterFrom.copy(pCam.position);$('intro').classList.add('gone');}
 $('go3').onclick=()=>enter('3d');$('go2').onclick=()=>enter('2d');
 $('bMode').onclick=()=>setMode(S.mode==='3d'?'2d':'3d');$('bV').onclick=toggleView;
@@ -2208,6 +2216,9 @@ function updateOcean(dt){const wdt=dt*S.ts;S.wt+=wdt;U.uTime.value=S.wt;pollPad(
   const vin=clamp(-ax(S.ry)+G.up+(K.z?1:0)-(K.x?1:0),-1,1);
   if(Math.abs(vin)>.1&&S.mode==='3d')S.pitchT=damp(S.pitchT,vin*(sprint?1.25:.45),sprint?2.6:1.5,dt); // con acelerar se toma la vertical para saltar
   if(S.dest){const dx=S.dest.x-S.pos.x,dz=S.dest.z-S.pos.z,d=Math.hypot(dx,dz);if(d<1.8)S.dest=null;else{const want=Math.atan2(-dx,-dz);let dy=want-S.yawT;dy=Math.atan2(Math.sin(dy),Math.cos(dy));S.yawT+=dy*Math.min(1,dt*3);fw=Math.abs(dy)<1.2?1:fw;}}
+  if(rioK>.25&&!S.fly){const want=Math.atan2(-RIOV.x,-RIOV.z);let dy=want-S.yawT;dy=Math.atan2(Math.sin(dy),Math.cos(dy));
+    const manda=Math.abs(fw)+Math.abs(st)>.15?.25:1;S.yawT+=dy*Math.min(1,dt*1.6*rioK*manda);              // la corriente gira al animal hacia donde va el agua
+    if(manda===1)S.pitchT=damp(S.pitchT,0,1.2*rioK,dt);}
   const pyPrev=S.yaw;S.yaw=damp(S.yaw,S.yawT,F.turn,dt);
   if(S.fly){const hv=Math.hypot(S.vel.x,S.vel.z);S.pitch=damp(S.pitch,Math.atan2(S.vel.y,Math.max(hv,.5))*.9,4,dt);S.pitchT=S.pitch;}
   else S.pitch=damp(S.pitch,S.mode==='2d'?0:S.pitchT,F.turn,dt);
@@ -2249,7 +2260,7 @@ function updateOcean(dt){const wdt=dt*S.ts;S.wt+=wdt;U.uTime.value=S.wt;pollPad(
   const tgtFov=F.fov+sn*7;if(Math.abs(camera.fov-tgtFov)>.05){camera.fov=damp(camera.fov,tgtFov,2,dt);camera.updateProjectionMatrix();}
   const bob=F.bob&&sn>.3&&!S.fly?Math.sin(S.T*2.2)*.5*sn:0,swell=S.pos.y>-.5&&!S.fly?Math.sin(S.T*1.2)*.08:0;
   if(S.view==='1p'||S.mode==='2d'){camera.position.copy(S.pos);camera.position.y+=bob+swell+Math.sin(S.T*.9)*.03;camera.rotation.set(S.pitch,S.yaw,S.roll*.35);}
-  else{const dist=F.dist;camT.copy(S.pos).addScaledVector(fwd,-dist).addScaledVector(UPV,dist*.22+bob);const cf=H(camT.x,camT.z)+.6;if(camT.y<cf)camT.y=cf;
+  else{const dist=F.dist*ZOOM.k;camT.copy(S.pos).addScaledVector(fwd,-dist).addScaledVector(UPV,dist*.22+bob);const cf=H(camT.x,camT.z)+.6;if(camT.y<cf)camT.y=cf;
     if(!S.fly&&camT.y>-.3&&S.pos.y<-1.5)camT.y=-.3;
     camera.position.lerp(camT,1-Math.exp(-dt*5));camera.lookAt(tv.copy(S.pos).addScaledVector(fwd,2).addScaledVector(UPV,.2));camera.rotateZ(S.roll*.15);}
   // avatar

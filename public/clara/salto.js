@@ -31,6 +31,7 @@ float sn3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
 float sfb(vec3 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*sn3(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}
 float sh2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec3 kalpa(float t){return .5+.5*cos(6.28318*(t+vec3(0.,.33,.67)));}
+vec3 mar(float t){return vec3(.04,.34,.5)+vec3(.06,.4,.44)*cos(6.28318*(t+vec3(0.,.09,.2)));}   // azules y verdes de agua profunda a agua clara
 // p: coordenadas centradas (radio 1 ≈ media altura de pantalla). Devuelve color (rgb) y cuánto tapa (a).
 vec4 tunel(vec2 p,float Z,float T,float V,vec3 C1,vec3 C2){
   float r=length(p)+1e-4,a=atan(p.y,p.x),d=.32/r,u=a/6.28318;
@@ -39,8 +40,8 @@ vec4 tunel(vec2 p,float Z,float T,float V,vec3 C1,vec3 C2){
   vec3 qt=vec3(cos(a+tw)*1.4,sin(a+tw)*1.4,q.z);
   float n=sfb(qt+vec3(0.,0.,T*.05)),m=sfb(qt*vec3(1.6,1.6,.8)+vec3(5.,2.,Z*.25));
   float fil=pow(1.-abs(n*2.-1.),9.),fil2=pow(1.-abs(m*2.-1.),14.); // membranas: filamentos de luz entre el oscuro
-  vec3 esp=kalpa(n*.9+d*.06+Z*.02+.5);                             // paleta espectral de Kalpa, teñida del mundo
-  vec3 col=mix(esp,mix(C1,C2,smoothstep(.35,.7,m)),.74)*1.15;
+  vec3 esp=mar(n*.9+d*.06+Z*.02+.5);                             // paleta espectral de Kalpa, teñida del mundo
+  vec3 col=mix(esp,mix(C1,C2,smoothstep(.35,.7,m)),.55)*1.15;
   float cerca=smoothstep(.04,.6,r)*(1.-smoothstep(1.,2.4,r)*.35);
   vec3 c=col*(fil*.6+fil2*.5)*cerca*(.5+.5*V);
   c+=col*smoothstep(.5,.95,n)*.04*cerca;                          // velo translúcido
