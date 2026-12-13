@@ -145,7 +145,7 @@ vec4 tunel(vec2 p,float Z,float T,float V,vec3 C1,vec3 C2){
           let destino = dest;
           if (!mismo) { try { const u = new URL(dest); u.searchParams.set('ss', [st.Z.toFixed(3), st.T.toFixed(2), st.ts, st.c1.slice(1), st.c2.slice(1)].join('_')); destino = u.href; } catch (_) {} }
           let enMarco = false; try { enMarco = window.top !== window.self; } catch (_) { enMarco = true; }
-          if (enMarco && !op.mismoMarco) { const w = window.open(destino, '_blank', 'noopener'); if (w) { setTimeout(() => { L.quitar(); yendo = false; }, 600); return; } }
+          if (enMarco && !op.mismoMarco) { const w = window.open(destino, '_blank'); if (w) { try { w.opener = null; } catch (_) {} setTimeout(() => { L.quitar(); yendo = false; }, 600); return; } }
           location.href = destino;
         }
         requestAnimationFrame(paso);                                  // el túnel sigue corriendo hasta que la página se va
@@ -353,6 +353,7 @@ body.idle.touch.on .stick,body.idle #boost,body.idle #swim{opacity:.28}
     <div id="bag"><button class="ib" id="bagB" aria-expanded="false" data-l="bag"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v5l-4.5 9.5A2.5 2.5 0 0 0 7.8 21h8.4a2.5 2.5 0 0 0 2.3-3.5L14 8V3M7.5 14h9"/></svg><b id="bagN">0</b></button><div id="bagL"></div></div>
   </div>
   <div id="rcol">
+    <button class="ib" id="bHome" data-l="home"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="6"/><path d="M4.5 16.5c2.5 1.6 12.5 1.6 15 0M12 2.5v5M9.5 5l2.5-2.5L14.5 5"/></svg></button>
     <button class="ib" id="bMode" data-l="mode"><svg viewBox="0 0 24 24" id="icMode"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></button>
     <button class="ib" id="bV" style="display:none" data-l="view"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
     <button class="ib" id="bE" data-l="book"><svg viewBox="0 0 24 24"><path d="M12 20.5c-4.7 0-8.5-3.8-8.5-8.5a8.5 8.5 0 0 1 17 0c0 2.9-2.2 5-4.8 5s-4.1-1.9-4.1-3.8 1.4-3 3-3 2.4 1 2.4 2.2"/></svg></button>
@@ -610,7 +611,7 @@ function H(x,z){
 let LANG='es';
 const L=o=>o==null?'':(typeof o==='object'&&!Array.isArray(o)&&('es' in o||'en' in o))?(o[LANG]??o.es):o;
 const TX={
- es:{call:'Llamar a los tuyos',zoomIn:'Acercar radar',zoomOut:'Alejar radar',life:'Vida del arrecife',bag:'Esencias cosechadas',mode:'Cambiar 3D / 2D',view:'Primera o tercera persona',book:'Esenciario',settings:'Ajustes',
+ es:{home:'Volver al planeta',call:'Llamar a los tuyos',zoomIn:'Acercar radar',zoomOut:'Alejar radar',life:'Vida del arrecife',bag:'Esencias cosechadas',mode:'Cambiar 3D / 2D',view:'Primera o tercera persona',book:'Esenciario',settings:'Ajustes',
   voice:'Voz del animal',radar:'Radar',music:'Música',sound:'Sonido',lang:'Idioma',help:'Controles',back:'Volver a tu cuerpo',fold:'Plegar',resize:'Cambiar tamaño',pray:'Rezar (mantener)',take:'Tomar las gotas',
   boost:'Acelerar',swim:'Nadar',stickL:'Nadar',stickR:'Subir, bajar y girar',close:'Cerrar',mPortal:'Portal · yemanya.org',mArch:'Archivo holográfico',mEnter:'Entrar a yemanya.org',eco:'modo liviano',archT:'ARCHIVO HOLOGRÁFICO',archH:'arrastra para girar · rueda o pellizco para acercar · toca una tarjeta para abrirla · flechas para navegar · V vista interior',aView:'Vista interior o exterior',enter3:'Entrar en 3D',enter2:'Entrar en 2D',
   zones:{arrecife:'arrecife',orilla:'orilla',azul:'azul abierto',abismo:'abismo',superficie:'superficie',aire:'en el aire'},
@@ -631,7 +632,7 @@ const TX={
   art:'Esto no es ciencia. Es arte.',foot:'Nombres y temas de cada esencia: Esencias Marinas Yemanya, yemanya.org. La voz de cada animal es una interpretación artística.',
   bagEmpty:'Reza a un animal para cosechar su esencia.',swimAs:n=>n,
   help:[['W · S','adelante · atrás'],['A · D','desplazarse a los lados'],['Q · E','girar a la izquierda · derecha'],['Z · X','subir · bajar'],['Shift · ⚡','Shift acelera mientras se mantiene · ⚡ se enciende y apaga con un toque; hacia arriba en la superficie, saltar'],['R','volver a tu cuerpo'],['ratón','mirar'],['espacio','rezar (mantener)'],['T','tomar las gotas'],['V','primera o tercera persona'],['M','3D / 2D'],['mando','stick izq. nada · stick der. sube, baja y gira · A reza · B toma / vuelve']]},
- en:{call:'Call your kin',zoomIn:'Zoom radar in',zoomOut:'Zoom radar out',life:'Reef life',bag:'Harvested essences',mode:'Switch 3D / 2D',view:'First or third person',book:'Essence book',settings:'Settings',
+ en:{home:'Back to the planet',call:'Call your kin',zoomIn:'Zoom radar in',zoomOut:'Zoom radar out',life:'Reef life',bag:'Harvested essences',mode:'Switch 3D / 2D',view:'First or third person',book:'Essence book',settings:'Settings',
   voice:'Animal voice',radar:'Radar',music:'Music',sound:'Sound',lang:'Language',help:'Controls',back:'Return to your body',fold:'Fold',resize:'Resize',pray:'Pray (hold)',take:'Take the drops',
   boost:'Boost',swim:'Swim',stickL:'Swim',stickR:'Up, down and turn',close:'Close',mPortal:'Portal · yemanya.org',mArch:'Holographic archive',mEnter:'Go to yemanya.org',eco:'light mode',archT:'HOLOGRAPHIC ARCHIVE',archH:'drag to orbit · wheel or pinch to zoom · tap a card to open it · arrows to move · V inside view',aView:'Inside or outside view',enter3:'Enter in 3D',enter2:'Enter in 2D',
   zones:{arrecife:'reef',orilla:'shore',azul:'open blue',abismo:'abyss',superficie:'surface',aire:'in the air'},
@@ -1372,10 +1373,15 @@ function updateDeep(dt){const pd=S.phase==='ocean'&&S.pos.y<-18&&H(S.pos.x,S.pos
 /* ====== Audio ====== */
 let AC=null,master,rev,nz;const amb={};
 function out(g){g.connect(master);g.connect(rev);}
+const MVOL=.62;
 function env(g,t,a,p,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(p,.0002),t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);}
-function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){AC=null;return;}
-  master=AC.createGain();master.gain.value=S.muted?0:.9;master.connect(AC.destination);
-  const len=AC.sampleRate*3.2|0,ir=AC.createBuffer(2,len,AC.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.8);}
+function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'});}catch(e){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(_){AC=null;return;}}
+  // cadena final: todo pasa por un compresor-limitador suave antes de los parlantes, para que la suma de voces nunca sature
+  // (latencyHint 'playback': búferes más grandes, sin chasquidos cuando la gráfica exige mucho al equipo)
+  master=AC.createGain();master.gain.value=S.muted?0:MVOL;
+  const lim=AC.createDynamicsCompressor();lim.threshold.value=-16;lim.knee.value=10;lim.ratio.value=8;lim.attack.value=.004;lim.release.value=.3;
+  const fin=AC.createGain();fin.gain.value=.85;master.connect(lim);lim.connect(fin);fin.connect(AC.destination);
+  const len=AC.sampleRate*2.4|0,ir=AC.createBuffer(2,len,AC.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.8);}
   rev=AC.createConvolver();rev.buffer=ir;const rg=AC.createGain();rg.gain.value=.5;rev.connect(rg);rg.connect(master);
   nz=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);{const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
   const bb=AC.createBuffer(1,AC.sampleRate*4,AC.sampleRate),bd=bb.getChannelData(0);let b=0;for(let i=0;i<bd.length;i++){b=(b+.02*(Math.random()*2-1))/1.02;bd[i]=b*3.4;}
@@ -1503,7 +1509,7 @@ function musCtrl(deepK,zone,speed){if(!MUS.ready)return;MUS.deep=deepK;MUS.zone=
   if(MUS.bin){const tt=AC.currentTime;MUS.bin[0].frequency.setTargetAtTime(MUS.T,tt,3);MUS.bin[1].frequency.setTargetAtTime(MUS.T+ZD[1],tt,3);MUS.base.forEach(b=>b.gg.gain.setTargetAtTime(b.g*(1+deepK*.7),tt,3));}
   mlp.frequency.setTargetAtTime(lerp(4800,900,deepK)*(S.form==='ballena'?.7:1),AC.currentTime,.6);mdelay.delayTime.setTargetAtTime(.62*PHI*MUS.tf,AC.currentTime,1);}
 function setMusic(on){MUS.on=on;$('bM').setAttribute('aria-pressed',String(on));if(mbus)mbus.gain.setTargetAtTime(on?1:0,AC.currentTime,.8);}
-function setMuted(m){S.muted=m;$('bS').setAttribute('aria-pressed',String(!m));if(master)master.gain.setTargetAtTime(m?0:.9,AC.currentTime,.1);}
+function setMuted(m){S.muted=m;$('bS').setAttribute('aria-pressed',String(!m));if(master)master.gain.setTargetAtTime(m?0:MVOL,AC.currentTime,.1);}
 
 /* ====== Planeta (espacio) ====== */
 const PN=`float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
@@ -1676,6 +1682,9 @@ function spaceUpdate(dt){if(SPD.id===null){SPD.yaw+=SPD.vy;SPD.pit=clamp(SPD.pit
       pCam.position.lerp(tv2,FOCO.k);FOCO.look.lerpVectors(enterLook,FOCO.t,FOCO.k);pCam.lookAt(FOCO.look);}else pCam.lookAt(enterLook);
     if(fb){const v=tv.copy(fb.position).project(pCam),tip=$('moonTip');tip.textContent=ttx(fb===moon?'mPortal':'mArch')+' · Enter';tip.style.left=((v.x*.5+.5)*innerWidth)+'px';tip.style.top=((-v.y*.5+.5)*innerHeight-innerHeight*.12)+'px';tip.classList.add('show');FOCO.tip=true;}
     else if(FOCO.tip){$('moonTip').classList.remove('show');FOCO.tip=false;}}
+  else if(S.phase==='leaving'){S.leaveT+=dt/3.4;const t=Math.min(1,S.leaveT),e=t<.5?4*t**3:1-Math.pow(-2*t+2,3)/2;     // la entrada, al revés: desde el agua hacia el espacio
+    const dest=tv.copy(enterFrom).normalize().multiplyScalar(10.25);pCam.position.lerpVectors(dest,enterFrom,e);pCam.lookAt(tv2.copy(enterLook).multiplyScalar(e));
+    if(t>.55)$('intro').classList.remove('gone');if(t>=1)S.phase='space';}
   else{S.enterT+=dt/3.6;const e=S.enterT<.5?4*S.enterT**3:1-Math.pow(-2*S.enterT+2,3)/2;
     const dest=tv.copy(enterFrom).normalize().multiplyScalar(10.25);pCam.position.lerpVectors(enterFrom,dest,e);
     pCam.lookAt(tv2.copy(enterLook).multiplyScalar(1-e));
@@ -1786,7 +1795,7 @@ function updatePortal(dt){const P=$('portal');if(!LUNA.pOpen){return;}P.style.di
   const B=$('pBar');B.style.left=cx+'px';B.style.top=Math.min(innerHeight-56,cy+sz*.5*.86)+'px';}
 function portalActive(on){LUNA.active=on;$('portalF').style.pointerEvents=on?'auto':'none';$('pGlass').style.display=on?'none':'block';$('portal').classList.toggle('active',on);}
 let pClickT=null;$('pGlass').addEventListener('click',()=>{if(pClickT){clearTimeout(pClickT);pClickT=null;enterYemanya();}else pClickT=setTimeout(()=>{pClickT=null;portalActive(true);},260);});
-function enterYemanya(){lunaChime(true);const w=window.open(YURL,'_blank','noopener');if(!w)location.href=YURL;}
+function enterYemanya(){lunaChime(true);const w=window.open(YURL,'_blank');if(w)try{w.opener=null;}catch(_){}}   // siempre en otra pestaña: la música de aquí sigue
 /* --- Archivo: entras al holograma y yemanya.org te rodea en tres pisos --- */
 let cssR=null,cssScene=null;
 const AR={view:'out',oy:0,op:.06,od:0,ly:0,cards:[],rows:[],row:1,col:0,sel:-1,zoom:-1,yaw:0,pitch:0,vy:0,vp:0,drag:null,open:false,k:0,fov:42,floor:null,rain:null,lastTap:0};
@@ -1798,7 +1807,7 @@ function cardHTML(r,item,i){if(r===0)return `<div class="ph" style="background-i
 function buildArchivo(){if(cssR)return;cssR=new CSS3DRenderer();cssR.setSize(innerWidth,innerHeight);cssR.domElement.id='arch3d';document.body.appendChild(cssR.domElement);cssScene=new THREE.Scene();
   [ESS,SECC,CURS].forEach((list,r)=>{const row=[];list.forEach((item,i)=>{const el=document.createElement('article');el.className='hp r'+r;el.innerHTML=cardHTML(r,item,i)+'<i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>';
       const o=new CSS3DObject(el);o.scale.setScalar(.0095);cssScene.add(o);const idx=AR.cards.length,card={o,el,r,i,th:0};AR.cards.push(card);row.push(idx);
-      el.addEventListener('click',ev=>{if(AR.moved)return;const a=ev.target.closest('a');if(a){ev.preventDefault();ev.stopPropagation();const w=window.open(a.href,'_blank','noopener');if(!w)location.href=a.href;return;}
+      el.addEventListener('click',ev=>{if(AR.moved)return;const a=ev.target.closest('a');if(a){ev.preventDefault();ev.stopPropagation();const w=window.open(a.href,'_blank');if(w)try{w.opener=null;}catch(_){}if(!w)location.href=a.href;return;}
         ev.stopPropagation();if(AR.zoom!==idx)arZoom(idx);});                      // un clic abre el panel
       el.addEventListener('pointerenter',()=>{AR.hov=idx;});el.addEventListener('pointerleave',()=>{if(AR.hov===idx)AR.hov=-1;});
       el.addEventListener('dblclick',ev=>{ev.preventDefault();});});AR.rows.push(row);});
@@ -1908,7 +1917,12 @@ addEventListener('touchmove',e=>{if(S.phase!=='ocean'||e.touches.length!==2||e.t
   const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(ZOOM.pin)ZOOM.k=clamp(ZOOM.k*ZOOM.pin/d,.55,1.7);ZOOM.pin=d;},{passive:true});
 addEventListener('touchend',()=>{ZOOM.pin=null;});
 addEventListener('keydown',e=>{if(S.phase!=='ocean')return;if(e.key==='+'||e.key==='=')ZOOM.k=clamp(ZOOM.k*.88,.55,1.7);else if(e.key==='-'||e.key==='_')ZOOM.k=clamp(ZOOM.k/.88,.55,1.7);});
-function enter(mode){if(S.phase!=='space')return;initAudio();S.mode=mode;S.phase='entering';S.enterT=0;enterFrom.copy(pCam.position);$('intro').classList.add('gone');}
+function enter(mode){if(S.phase!=='space'&&S.phase!=='leaving')return;FOCO.i=0;initAudio();S.mode=mode;S.phase='entering';S.enterT=0;enterFrom.copy(pCam.position);$('intro').classList.add('gone');}
+// volver al planeta: el mar se aclara, y se sale del agua hacia el espacio por el mismo camino de la entrada
+function volverAlEspacio(){if(S.phase!=='ocean'||S.saliendo)return;S.saliendo=true;S.keys={};S.praying=false;$('panel').classList.remove('open');wTok++;clearTimeout(toastT);$('toast').classList.remove('show');
+  fadeTo('#bff3ff',1,1.1,()=>{document.body.classList.remove('on');rp.scene=pScene;rp.camera=pCam;S.leaveT=0;S.phase='leaving';S.saliendo=false;
+    pCam.position.copy(tv.copy(enterFrom).normalize().multiplyScalar(10.25));fadeTo(null,0,1.6);});}
+$('bHome').onclick=volverAlEspacio;
 $('go3').onclick=()=>enter('3d');$('go2').onclick=()=>enter('2d');
 $('bMode').onclick=()=>setMode(S.mode==='3d'?'2d':'3d');$('bV').onclick=toggleView;
 $('bE').onclick=()=>{renderPanel();$('panel').classList.toggle('open');};$('px').onclick=()=>$('panel').classList.remove('open');
@@ -1994,7 +2008,8 @@ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,text
   if(k==='escape'){$('panel').classList.remove('open');$('help').classList.remove('open');}});
 addEventListener('keyup',e=>{S.keys.shift=e.shiftKey;if(e.code==='Space'){S.praying=false;return;}const k=e.key.toLowerCase();S.keys[k]=false;
   if(e.code&&e.code.startsWith('Key'))S.keys[e.code.slice(3).toLowerCase()]=false;});
-addEventListener('visibilitychange',()=>{if(document.hidden){S.keys={};}});
+addEventListener('visibilitychange',()=>{if(document.hidden){S.keys={};}else if(AC&&AC.state!=='running')AC.resume().catch(()=>{});});
+addEventListener('focus',()=>{if(AC&&AC.state!=='running')AC.resume().catch(()=>{});});
 addEventListener('blur',()=>{S.keys={};S.praying=false;S.swim=false;});
 function hold(el,on,off){el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();el.setPointerCapture(e.pointerId);on();});['pointerup','pointercancel','lostpointercapture'].forEach(n=>el.addEventListener(n,off));}
 hold($('pray'),()=>{initAudio();if(S.form!=='buzo'){callKin();return;}S.praying=true;},()=>{S.praying=false;});
@@ -2193,6 +2208,7 @@ const SKYF=C('#a3cfe0');
 /* ====== Mundo: arranque ====== */
 function findSpawn(){for(let r=0;r<900;r+=10)for(let a=0;a<6.28;a+=.4){const x=Math.cos(a)*r,z=Math.sin(a)*r,h=H(x,z);if(h>-16&&h<-9&&H(x,z-30)>-30&&[0,1,2,3,4,5,6,7].every(k=>H(x+Math.cos(k*.785)*40,z+Math.sin(k*.785)*40)<-6))return new THREE.Vector3(x,-3,z);}return new THREE.Vector3(0,-3,0);}
 function startOcean(){S.phase='ocean';rp.scene=scene;rp.camera=camera;
+  if(S.marHecho){setMode(S.mode);document.body.classList.add('on');camera.position.copy(S.pos);fadeTo(null,0,2.6);return;}S.marHecho=true;
   S.pos.copy(findSpawn());S.vel.set(0,-1,-1.2);S.yaw=S.yawT=0;S.pitch=S.pitchT=-.3;
   rebuildTerrain(S.pos.x,S.pos.z);updateCells(0,true);
   setForm('buzo');
@@ -2388,7 +2404,9 @@ function render2d(){const dpr=Math.min(devicePixelRatio,2),w=innerWidth,h=innerH
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);composer.setSize(w,h);if(cssR)cssR.setSize(w,h);camera.aspect=pCam.aspect=w/h;camera.updateProjectionMatrix();pCam.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();
 let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;S.T+=dt;fadeStep(dt);
+// en otra pestaña el universo no dibuja nada (la música sigue sonando)
+function frame(now){if(document.hidden){last=now;requestAnimationFrame(frame);return;}
+  const dt=Math.min(.05,(now-last)/1000);last=now;S.T+=dt;fadeStep(dt);
   if(S.phase!=='ocean'){U.uTime.value=S.T;spaceUpdate(dt);if(!LUNA.eco||(++LUNA.fc%8)===0)composer.render();if(cssR&&AR.k>.01)cssR.render(cssScene,pCam);}
   else{updateOcean(dt);if(S.mode==='2d')render2d();else composer.render();}
   requestAnimationFrame(frame);}

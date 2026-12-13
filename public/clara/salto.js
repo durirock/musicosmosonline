@@ -140,7 +140,7 @@ vec4 tunel(vec2 p,float Z,float T,float V,vec3 C1,vec3 C2){
           let destino = dest;
           if (!mismo) { try { const u = new URL(dest); u.searchParams.set('ss', [st.Z.toFixed(3), st.T.toFixed(2), st.ts, st.c1.slice(1), st.c2.slice(1)].join('_')); destino = u.href; } catch (_) {} }
           let enMarco = false; try { enMarco = window.top !== window.self; } catch (_) { enMarco = true; }
-          if (enMarco && !op.mismoMarco) { const w = window.open(destino, '_blank', 'noopener'); if (w) { setTimeout(() => { L.quitar(); yendo = false; }, 600); return; } }
+          if (enMarco && !op.mismoMarco) { const w = window.open(destino, '_blank'); if (w) { try { w.opener = null; } catch (_) {} setTimeout(() => { L.quitar(); yendo = false; }, 600); return; } }
           location.href = destino;
         }
         requestAnimationFrame(paso);                                  // el túnel sigue corriendo hasta que la página se va
