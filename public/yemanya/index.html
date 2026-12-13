@@ -580,7 +580,7 @@ body.luna #intro h1,body.luna #intro .go,body.luna #langI{opacity:0!important;po
 <div id="archHud"><div class="tl"><b data-t="archT"></b><span>yemanya.org · 12·2026</span></div><button id="aX" class="pb" data-l="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button id="aV" class="pb" data-l="aView"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg></button>
   <div class="hint" data-t="archH"></div>
   <div class="pad"><button id="aU" class="pb" aria-label="↑"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button><button id="aL" class="pb" aria-label="←"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="aZ" class="pb z" aria-label="zoom"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v6M8 11h6"/></svg></button><button id="aR" class="pb" aria-label="→"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button id="aD" class="pb" aria-label="↓"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button></div><i class="sc"></i></div>
-<a id="byChml" href="https://chamalnquimyst.com/yemanya" title="Chamalnquimyst · viajar por el hiperespacio"><small>by</small><span>Chamalnquimyst Labs</span></a>
+<a id="byChml" href="https://chamalnquimyst.com/?en=yemanya" title="Chamalnquimyst · viajar por el hiperespacio"><small>by</small><span>Chamalnquimyst Labs</span></a>
 <div id="fade"></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -1784,7 +1784,7 @@ function updateArchivo(dt){AR.k=damp(AR.k,AR.open?1:0,2.2,dt);holoCore.material.
   AR.floor.forEach((g,i)=>{g.position.set(c.x,c.y+(i?7.4:-7.4),c.z);g.rotation.y+=dt*(i?-.03:.03);g.children.forEach(m=>m.material.opacity=AR.k*(AR.view==='in'?(i?.12:.32):(i?.04:.12)));});
   const rp=AR.rain.geometry.attributes.position.array;for(let j=1;j<rp.length;j+=3){rp[j]+=dt*(.25+(j%7)*.05);if(rp[j]>7.5)rp[j]=-7.5;}AR.rain.geometry.attributes.position.needsUpdate=true;AR.rain.position.copy(c);AR.rain.material.opacity=.75*AR.k;}
 /* --- firma: se desvanece a los 5 s, vuelve al pasar el mouse o tocar cerca --- */
-{const B=$('byChml'),CHML=/(^|\.)chamalnquimyst\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)?location.origin+'/yemanya':'https://chamalnquimyst.com/yemanya';B.href=CHML;let t=setTimeout(()=>B.classList.add('faded'),5000);const wake=()=>{B.classList.remove('faded');clearTimeout(t);t=setTimeout(()=>B.classList.add('faded'),5000);};
+{const B=$('byChml'),CHML=/(^|\.)chamalnquimyst\.com$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)?location.origin+'/?en=yemanya':'https://chamalnquimyst.com/?en=yemanya';B.href=CHML;let t=setTimeout(()=>B.classList.add('faded'),5000);const wake=()=>{B.classList.remove('faded');clearTimeout(t);t=setTimeout(()=>B.classList.add('faded'),5000);};
   B.addEventListener('pointerenter',wake);addEventListener('pointerdown',e=>{const r=B.getBoundingClientRect();if(e.clientX<r.right+40&&e.clientY>r.top-40&&e.clientY<r.bottom+40)wake();},true);
   B.addEventListener('click',e=>{e.preventDefault();if(B.classList.contains('faded')){wake();return;}
     // salto hiperespacial a la clara de Chamalnquimyst: se llega frente a Yemanya, con el Sol a lo lejos
