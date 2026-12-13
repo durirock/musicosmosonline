@@ -1517,6 +1517,35 @@ pScene.add(new THREE.Mesh(new THREE.SphereGeometry(10.7,64,32),new THREE.ShaderM
   fragmentShader:`uniform vec3 uL;varying vec3 vN;varying vec3 vP;varying vec3 vV;void main(){vec3 n=normalize(vN);float f=1.-max(dot(n,normalize(vV)),0.);float l=.25+.75*max(dot(n,uL),0.);gl_FragColor=vec4(mix(vec3(.3,.8,1.),vec3(.6,.95,1.),f)*1.7,pow(f,2.6)*l);}`})));
 {const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:canvasTex((x,s)=>{const g=x.createRadialGradient(s/2,s/2,s*.2,s/2,s/2,s/2);g.addColorStop(0,'rgba(90,200,240,.55)');g.addColorStop(.35,'rgba(60,150,220,.18)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,s,s);}),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
   glow.scale.setScalar(44);glow.renderOrder=-1;pScene.add(glow);}
+/* auroras en los polos: cortinas de luz calipso que suben a morado eléctrico */
+const auroras=(()=>{const G=new THREE.Group(),
+  geo=new THREE.CylinderGeometry(5.2,3.3,4.2,160,24,true);geo.translate(0,10.75,0);   // anillo que sale del casquete polar, abriéndose hacia afuera
+  const mat=new THREE.ShaderMaterial({uniforms:{uTime:U.uTime,uL,uK:{value:1}},transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,side:THREE.DoubleSide,
+   vertexShader:`uniform float uTime;varying vec2 vU;varying vec3 vW;varying float vVista;
+    void main(){vU=uv;vec3 p=position;float a=uv.x*6.28318;
+     float o=sin(a*3.+uTime*.21)*.28+sin(a*7.-uTime*.33)*.12;                      // el óvalo se ondula
+     p.xz*=1.+o*.07*uv.y;p.y+=sin(a*5.+uTime*.4)*.12*uv.y;
+     vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;
+     vec3 ax=normalize((modelMatrix*vec4(0.,1.,0.,0.)).xyz);vVista=1.-.8*smoothstep(.5,.92,abs(dot(ax,normalize(cameraPosition-w.xyz))));  // vistas desde el polo: se desvanecen, se ven de perfil
+     gl_Position=projectionMatrix*viewMatrix*w;}`,
+   fragmentShader:`uniform float uTime,uK;uniform vec3 uL;varying vec2 vU;varying vec3 vW;varying float vVista;
+    float h1(float x){return fract(sin(x*127.1)*43758.5);}
+    float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}
+    void main(){float x=vU.x*60.,y=vU.y;
+     float fold=x+n1(x*.18+uTime*.15)*6.+sin(x*.07-uTime*.25)*4.;                 // pliegues de la cortina
+     float rays=pow(clamp(n1(fold*1.1+uTime*.5),0.,1.),4.)*1.1+pow(clamp(n1(fold*3.7-uTime*.8),0.,1.),8.)*.9; // rayos verticales
+     float band=smoothstep(.02,.28,y)*pow(clamp(1.-y,0.,1.),1.4);                                // base nítida, se desvanece arriba
+     float bright=smoothstep(.3,.85,n1(x*.07+uTime*.1))*.9+.1;                                    // zonas que se encienden y apagan
+     float pulse=.8+.2*sin(uTime*1.3+vU.x*20.);
+     vec3 cal=vec3(.1,.95,.95),mor=vec3(.62,.18,1.),ind=vec3(.25,.35,1.);
+     vec3 col=mix(cal,ind,smoothstep(.15,.55,y));col=mix(col,mor,smoothstep(.45,.95,y));
+     col+=vec3(.7,1.,1.)*(1.-smoothstep(0.,.1,abs(y-.2)))*.3;                        // borde inferior más blanco, como las reales
+     float noche=.5+.5*(1.-smoothstep(-.4,.3,dot(normalize(vW),uL)));               // más intensas en el lado de la noche
+     float a=rays*band*bright*pulse*noche*uK*vVista;
+     a=clamp(a,0.,1.);gl_FragColor=vec4(col*a*2.6,a);}`});
+  const N=new THREE.Mesh(geo,mat),S=new THREE.Mesh(geo,mat);S.rotation.x=Math.PI;N.renderOrder=S.renderOrder=20;
+  N.rotation.z=.12;S.rotation.z=Math.PI-.12;                                       // el eje magnético va algo inclinado
+  G.add(N,S);pScene.add(G);return G;})();
 /* estela de las esencias orbitando el planeta */
 const orbit=(()=>{const n=1800,p=new Float32Array(n*3),a=new Float32Array(n),c=new Float32Array(n*3),col=new THREE.Color();
   for(let i=0;i<n;i++){a[i]=Math.random();const e=ESP[i%ESP.length];col.set(e.hue);c.set([col.r,col.g,col.b],i*3);}
