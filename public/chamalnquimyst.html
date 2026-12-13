@@ -3707,6 +3707,8 @@ window._yemas = [];
   const destinoDe = (y) => {
     const h = location.hostname;
     if (h.endsWith('chamalnquimyst.com') || h.endsWith('musicosmosonline.com') || h === 'localhost' || h === '127.0.0.1') return location.origin + '/' + y.id + '/';
+    // en cualquier otro origen (GitHub Pages, copia local) la yema viaja en la carpeta vecina: así también se cruza sin señal
+    try { const u = new URL(y.url); if (u.pathname === '/' + y.id + '/') return new URL(y.id + '/', location.href).href; } catch (_) {}
     return y.url;
   };
   const _q = new THREE.Quaternion(), _p = new THREE.Vector3();
