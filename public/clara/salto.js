@@ -56,9 +56,9 @@ vec4 tunel(vec2 p,float Z,float T,float V,vec3 C1,vec3 C2){
   function capa() {
     const c = document.createElement('canvas');
     c.setAttribute('aria-hidden', 'true');
-    c.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:' + Z_INDEX + ';pointer-events:none;display:block;background:transparent';
+    c.style.cssText = 'image-rendering:auto;position:fixed;inset:0;width:100vw;height:100vh;z-index:' + Z_INDEX + ';pointer-events:none;display:block;background:transparent';
     (document.body || document.documentElement).appendChild(c);
-    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    const dpr = Math.min(1, window.devicePixelRatio || 1) * .6;   // el túnel es suave: a 60 % de resolución deja la GPU para el mundo que se carga
     const gl = c.getContext('webgl', { premultipliedAlpha: false, alpha: true, antialias: false });
     const ajustar = () => { c.width = Math.round(innerWidth * dpr); c.height = Math.round(innerHeight * dpr); if (gl) gl.viewport(0, 0, c.width, c.height); };
     ajustar(); addEventListener('resize', ajustar);
@@ -90,25 +90,8 @@ vec4 tunel(vec2 p,float Z,float T,float V,vec3 C1,vec3 C2){
   const hex = (a) => '#' + a.map((v) => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0')).join('');
   const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
-  // ── sonido: un viento de luz que sube (salida) o se posa (llegada) ──
-  let ctx = null;
-  function sonido(subir, dur) {
-    try {
-      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-      if (ctx.state === 'suspended') ctx.resume();
-      if (ctx.state !== 'running' && !subir) return;
-      const t = ctx.currentTime, out = ctx.createGain(); out.gain.value = .0001; out.connect(ctx.destination);
-      if (subir) { out.gain.exponentialRampToValueAtTime(.28, t + dur * .9); out.gain.setTargetAtTime(.18, t + dur, .4); out.gain.setTargetAtTime(.0001, t + dur + 1.2, .4); }
-      else { out.gain.setValueAtTime(.2, t); out.gain.exponentialRampToValueAtTime(.0001, t + dur + 1.2); }
-      const len = ctx.sampleRate * 2, b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-      const n = ctx.createBufferSource(); n.buffer = b; n.loop = true; const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.6;
-      bp.frequency.setValueAtTime(subir ? 140 : 1800, t); bp.frequency.exponentialRampToValueAtTime(subir ? 1900 : 120, t + dur);
-      const ng = ctx.createGain(); ng.gain.value = .45; n.connect(bp); bp.connect(ng); ng.connect(out); n.start(t); n.stop(t + dur + 3);
-      [1, 1.5, 2, 3].forEach((r, i) => { const o = ctx.createOscillator(), og = ctx.createGain(); o.type = i % 2 ? 'triangle' : 'sine';
-        const f0 = 87.3 * r * (subir ? 1 : 2), f1 = 87.3 * r * (subir ? 2 : 1); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-        og.gain.value = .1 / (i + 1); o.connect(og); og.connect(out); o.start(t); o.stop(t + dur + 3); });
-    } catch (_) {}
-  }
+  // ── el salto es silencioso: cada mundo pone su propia música ──
+  function sonido() {}
 
   // ── precargar: el destino se prepara mientras la cámara se dispone ──
   const precargados = new Set();
@@ -135,7 +118,7 @@ vec4 tunel(vec2 p,float Z,float T,float V,vec3 C1,vec3 C2){
     if (yendo) return; yendo = true; op = op || {};
     const dest = precargar(url, op), mismo = (() => { try { return new URL(dest).origin === location.origin; } catch (_) { return false; } })();
     const s = { Z: op.Z || 0, T: op.T || 0, V: .05, AP: 2.4, AL: 0, c1: rgb(op.color || '#3FE0D0'), c2: rgb(op.color2 || '#B48CFF') };
-    const dur = op.dur || 2100, L = capa(); if (L.gl) L.c.style.pointerEvents = 'auto';
+    const dur = op.dur || 1500, L = capa(); if (L.gl) L.c.style.pointerEvents = 'auto';
     sonido(true, dur / 1000);
     const t0 = performance.now(); let ultimo = t0, fuera = false;
     function guardar() {
@@ -205,16 +188,17 @@ vec4 tunel(vec2 p,float Z,float T,float V,vec3 C1,vec3 C2){
       s = { Z: st.Z + lejos * 1.1, T: st.T + lejos, V: 1, AP: 0, AL: 1, c1: rgb(st.c1), c2: rgb(st.c2) };
       try { const u = new URL(location.href); ['salto', 'ss', 'desde'].forEach((k) => u.searchParams.delete(k)); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (_) {}
       t0 = ultimo = performance.now();
-      const auto = () => setTimeout(() => { if (!llegada.retenida) listo(); }, 500);
-      if (document.readyState === 'complete') auto(); else addEventListener('load', auto, { once: true });
-      setTimeout(listo, 7000);                                        // respaldo: nunca quedar en el túnel
+      // listo apenas el mundo dibujó sus primeros cuadros (no se espera a que carguen todas las imágenes)
+      const auto = () => { let n = 0; const f = () => { if (++n > 4) { if (!llegada.retenida) listo(); } else requestAnimationFrame(f); }; requestAnimationFrame(f); };
+      if (document.readyState !== 'loading') setTimeout(auto, 60); else addEventListener('DOMContentLoaded', () => setTimeout(auto, 60), { once: true });
+      setTimeout(listo, 4500);                                        // respaldo: nunca quedar en el túnel
       requestAnimationFrame(paso);
     }
     function paso(ahora) {
       const dt = Math.min(.05, (ahora - ultimo) / 1000); ultimo = ahora; s.T += dt;
-      if (llegada.lista && !abriendo && ahora - t0 > 420) { abriendo = true; tAbre = ahora; sonido(false, 2.2); }
+      if (llegada.lista && !abriendo && ahora - t0 > 200) { abriendo = true; tAbre = ahora; sonido(false, 2.2); }
       if (abriendo) {
-        const p = Math.min(1, (ahora - tAbre) / 2600), e = ease(p);
+        const p = Math.min(1, (ahora - tAbre) / 1900), e = ease(p);
         s.V = Math.max(.06, 1 - Math.pow(e, .8)); s.AP = 2.6 * Math.pow(e, 1.25); s.AL = 1 - Math.max(0, (p - .72) / .28);
         llegada.frenar.forEach((f) => { try { f(e, s); } catch (_) {} });
         if (p >= 1) { L.quitar(); llegada.activa = false; return; }

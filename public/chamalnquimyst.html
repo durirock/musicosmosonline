@@ -3681,8 +3681,8 @@ window._yemas = [];
       vec3 c=mix(vista,tun,smoothstep(.12,.55,uV));
       c*=.55+.45*smoothstep(1.,.55,length(q));                                     // el borde de adentro, en sombra
       // horizonte: un anillo de fluido de Kalpa que gira y se traga la luz
-      float sw=sfb(vec3(cos(a)*2.2,sin(a)*2.2,r*6.-uTime*.6)+vec3(0.,0.,uZ*.3));
-      float sw2=sfb(vec3(cos(a-uTime*.35)*4.,sin(a-uTime*.35)*4.,r*9.));
+      float sw=sfb(vec3(cos(a)*2.2,sin(a)*2.2,r*6.-uTime*.35)+vec3(0.,0.,uZ*.3));
+      float sw2=sfb(vec3(cos(a-uTime*.18)*4.,sin(a-uTime*.18)*4.,r*9.));
       float lab=exp(-pow((r-boca)*16.,2.))*(.45+.9*sw);
       float hilos=pow(sw2,3.)*exp(-pow((r-boca-.05)*9.,2.))*1.4;                    // hebras que orbitan fuera del borde
       vec3 rimC=mix(kalpa(sw*.7+uTime*.04+.5),mix(uC1,uC2,sw),.5);
@@ -3696,8 +3696,8 @@ window._yemas = [];
   // acreción: polvo de luz que cae en espiral hacia la boca
   const ACR_VS = `attribute vec3 aS; uniform float uTime,uR,uV; varying float vA; varying vec3 vC; uniform vec3 uC1,uC2;
     vec3 kal(float t){return .5+.5*cos(6.28318*(t+vec3(0.,.33,.67)));}
-    void main(){ float f=fract(aS.y-uTime*(.035+aS.z*.03)*(1.+uV*6.));        // del borde exterior hacia adentro
-      float rad=uR*(1.02+.95*pow(f,1.4)); float ang=aS.x*6.28318+uTime*(.25+.5*aS.z)/(.35+f)*(1.+uV*3.);
+    void main(){ float f=fract(aS.y-uTime*(.018+aS.z*.016)*(1.+uV*6.));        // del borde exterior hacia adentro
+      float rad=uR*(1.02+.95*pow(f,1.4)); float ang=aS.x*6.28318+uTime*(.12+.24*aS.z)/(.35+f)*(1.+uV*3.);
       vec3 pos=vec3(cos(ang)*rad,sin(ang)*rad,(aS.z-.5)*uR*.12*f);
       vA=smoothstep(0.,.25,f)*(1.-smoothstep(.75,1.,f))*(.25+.45*aS.z)*(.55+.45*smoothstep(.6,1.,fract(aS.x*7.31+aS.y*3.7)));
       vC=mix(mix(uC1,uC2,aS.z),kal(aS.x+uTime*.03),.35)*(.7+(1.-f)*.8);
@@ -3751,9 +3751,8 @@ window._yemas = [];
     if (!window.Salto) return;
     Salto.retener(); W.V = W.Vobj = 1; W.emerge = true;
     Salto.alFrenar((e, s) => { u.uZ.value = s.Z; u.uT.value = s.T; W.V = W.Vobj = Math.max(0, s.V); camRadius = R * (1.1 + 2.3 * e * e); u.uRim.value = .2 + .8 * e; VUELO.idle = 0; if (e >= .999) { W.emerge = false; W.Vobj = 0; pista(m, 5200); } });
-    let n = 0; const esperar = () => { if (++n > 3) Salto.listo(); else requestAnimationFrame(esperar); };
-    const go = () => requestAnimationFrame(esperar);
-    if (document.readyState === 'complete') setTimeout(go, 300); else addEventListener('load', () => setTimeout(go, 300), { once: true });
+    let n = 0; const esperar = () => { if (++n > 4) Salto.listo(); else requestAnimationFrame(esperar); };   // el cosmos ya está armado: basta con que dibuje
+    requestAnimationFrame(esperar);
   }
   // cruzar: la cámara se acerca a la boca mientras el túnel se cierra; el otro lado ya está cargando
   let cruzando = false;
@@ -3763,7 +3762,7 @@ window._yemas = [];
     const R = m.userData.R, W = m.userData.W, u = m.userData.u, y = m.userData.clara, p = m.getWorldPosition(new THREE.Vector3());
     const d = camera.position.clone().sub(p), r0 = Math.max(R * 1.2, d.length());
     camTarget.copy(p); camRadius = r0; camYaw = Math.atan2(d.x, d.z); camPitch = Math.asin(THREE.MathUtils.clamp(-d.y / r0, -.95, .95));
-    Salto.partir(m.userData.url, { color: y.color, color2: y.color2, desde: 'sol', Z: u.uZ.value, T: u.uT.value, dur: 2000,
+    Salto.partir(m.userData.url, { color: y.color, color2: y.color2, desde: 'sol', Z: u.uZ.value, T: u.uT.value, dur: 1500,
       preparar: (e) => { camRadius = r0 + (R * .9 - r0) * e; W.Vobj = e; } });
   }
   // teletransporte por el hiperespacio dentro del mismo cosmos (radar ➜): de lejos, salto de luz; de cerca, vuelo
