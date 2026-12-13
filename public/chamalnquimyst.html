@@ -865,16 +865,15 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
 <button id="btn-universe-mode" onclick="toggleUniverseMode()">MODO: CÁMARA LIBRE</button>
 <button id="btn-vuelo" class="hud-sueno" onclick="toggleVuelo()" aria-label="Vuelo · Flight (V)" title="V"><svg class="ico-vuelo" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13c4-1 7-4 10-8 1 4 3 6 6 7l4 1-4 1c-3 1-5 3-6 7-3-4-6-7-10-8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 5v15" stroke="currentColor" stroke-width="1" opacity=".5"/></svg><svg class="ico-pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
 <div id="vuelo-cap"><b></b><i></i></div>
-<div id="radar" class="hud-sueno" aria-label="Radar">
+<div id="radar" aria-label="Radar">
   <button id="radar-ico" onclick="radarAbrir(true)" title="Abrir radar (R)" aria-label="Abrir radar">◉</button>
   <div id="radar-cuerpo">
     <canvas id="radar-lienzo"></canvas>
     <div id="radar-asa" title="Arrastra para agrandar · doble clic: chico ⇄ completo">◢</div>
     <div id="radar-barra">
-      <button id="radar-menos" title="Alejar">−</button><span id="radar-zl"><i class="on"></i><i></i><i></i><i></i></span><button id="radar-mas" title="Acercar">+</button>
+      <button id="radar-menos" title="Alejar">−</button><span id="radar-zl"><i class="on"></i><i></i><i></i><i></i></span><button id="radar-mas" title="Acercar">+</button><button id="radar-plegar" title="Minimizar · Minimize (R)">▁</button>
       <button id="radar-centro" title="Centrar en el Sol o en tu mirada">⌖</button>
       <button id="radar-grande" title="Agrandar: abrir el mapa grande (M)">⤢</button>
-      <button id="radar-plegar" title="Plegar radar (R)">⌄</button>
     </div>
     <div id="radar-ficha"></div>
   </div>
@@ -2979,6 +2978,7 @@ function solOrbitaFrame(dt) {
 const VUELO = {
   on: false, auto: !matchMedia('(prefers-reduced-motion: reduce)').matches,
   IDLE_SECS: 25, idle: 25,           // idle arranca "cumplido": vuela apenas termina la intro
+  ritmo: 0.55,                       // velocidad del paseo (1 = la anterior); más bajo, más lento y contemplativo
   t: 0, n: 0, cur: null, prev: null, blendT: 0, blendDur: 8, recientes: [],
   pos: new THREE.Vector3(), look: new THREE.Vector3(), roll: 0, rumbo: null,
   _tmp: new THREE.Vector3(), _a: new THREE.Vector3(), _o: new THREE.Vector3(), _pp: new THREE.Vector3(), _ll: new THREE.Vector3()
@@ -3116,13 +3116,14 @@ function vueloFrame(dt) {
   if (!vueloPuedeVolar()) { vueloDetener(); return; }
   VUELO.t += dt; coreMesh.getWorldPosition(VUELO._o);
   const cur = VUELO.cur, prev = VUELO.prev;
-  cur.u += dt; vueloEvaluar(cur);
+  const ts = dt * VUELO.ritmo;   // tiempo del paseo: todo (escenas, fundidos) avanza a este ritmo
+  cur.u += ts; vueloEvaluar(cur);
   if (prev && VUELO.blendT < VUELO.blendDur) {   // fundido: las dos escenas siguen moviéndose mientras se mezclan
-    VUELO.blendT += dt; prev.u += dt; vueloEvaluar(prev);
+    VUELO.blendT += ts; prev.u += ts; vueloEvaluar(prev);
     const k = _vs5(VUELO.blendT / VUELO.blendDur);
     VUELO._pp.copy(prev.p).lerp(cur.p, k); VUELO._ll.copy(prev.l).lerp(cur.l, k);
   } else { VUELO._pp.copy(cur.p); VUELO._ll.copy(cur.l); VUELO.prev = null; }
-  VUELO.pos.lerp(VUELO._pp, damp(1.4, dt)); VUELO.look.lerp(VUELO._ll, damp(1.1, dt));
+  VUELO.pos.lerp(VUELO._pp, damp(1.0, dt)); VUELO.look.lerp(VUELO._ll, damp(0.8, dt));
   camera.position.copy(VUELO.pos); camera.lookAt(VUELO.look);
   // en los giros la nave se inclina como un planeador
   const rumbo = Math.atan2(VUELO.look.x - VUELO.pos.x, VUELO.look.z - VUELO.pos.z);
@@ -4162,7 +4163,7 @@ if (IS_TOUCH) {
     asa.addEventListener('pointermove', (e) => { if (!arr) return; tamRadar(arr.s + Math.max(e.clientX - arr.x, e.clientY - arr.y)); });
     const soltar = () => { arr = null; }; asa.addEventListener('pointerup', soltar); asa.addEventListener('pointercancel', soltar);
     asa.addEventListener('dblclick', (e) => { e.stopPropagation(); tamRadar(tamRadar() < RS_MAX() - 8 ? RS_MAX() : RS_CHICO()); });
-    dormilon($('radar')); dormilon($('btn-vuelo'));
+    dormilon($('btn-vuelo'));   // el radar queda siempre visible; solo se oculta si el usuario lo minimiza
     let guardado = null; try { guardado = sessionStorage.getItem('cml_radar'); } catch (_) {}
     abrir(guardado === null ? !IS_TOUCH : guardado === '1');
     setInterval(() => {   // los contactos aparecen al acercarte
