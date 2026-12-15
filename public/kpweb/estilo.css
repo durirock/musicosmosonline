@@ -502,7 +502,11 @@ form.recordado { text-align: left; }
 .enea-cuerpo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 860px) { .enea-cuerpo { grid-template-columns: 1fr; } }
 .enea-lienzo { position: sticky; top: 8px; border: 1px solid var(--borde); border-radius: 22px; overflow: hidden;
-  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, #00F0FF 7%, var(--capa)) 0%, var(--fondo) 75%); }
+  background: radial-gradient(circle at 50% 50%, #1f2937 0%, #000 75%); border-color: rgba(0,240,255,.25); }
+.enea-luces { position: absolute; top: 12px; left: 12px; z-index: 2; min-height: 0; width: 34px; height: 34px; padding: 0; border-radius: 50%;
+  background: #1f2937; border: 1px solid #4b5563; filter: grayscale(1) brightness(.7); font-size: 16px; line-height: 1; }
+.enea-luces.on { background: rgba(234,179,8,.2); border-color: #eab308; filter: none; box-shadow: 0 0 10px #eab308; }
+.enea-ayuda { background: #000; }
 @media (max-width: 860px) { .enea-lienzo { position: relative; top: 0; } }
 #enea-cv { display: block; width: 100%; aspect-ratio: 1 / 1; max-height: 70vh; touch-action: none; cursor: pointer; }
 .enea-ayuda { margin: 0; padding: 8px 12px 12px; text-align: center; font-size: 13px; color: var(--tenue); }
@@ -522,8 +526,11 @@ form.recordado { text-align: left; }
   border-left: 3px solid var(--c); }
 .enea-item i { grid-row: span 2; align-self: center; font-style: normal; font-weight: 800; text-align: center; border-radius: 8px; padding: 2px 0; }
 .enea-item i.pri-A { color: #ff6b78; background: rgba(255,107,120,.12); } .enea-item i.pri-B { color: #6fb6ff; background: rgba(111,182,255,.12); } .enea-item i.pri-C { color: #ffb064; background: rgba(255,176,100,.12); }
-.enea-item b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.enea-item span { font-size: 12px; color: var(--tenue); }
+.enea-uni > * { flex: none; }                 /* que la lista no encoja las filas: se desplaza */
+.enea-item { min-height: 0; height: auto; line-height: 1.3; row-gap: 2px; }
+.enea-item b { font-weight: 600; min-width: 0; line-height: 1.3; white-space: normal; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.enea-item span { font-size: 12px; color: var(--tenue); line-height: 1.25; min-width: 0; }
 .enea-h3 { margin: 16px 0 8px; }
 .enea-col { flex-direction: column; align-items: stretch; }
 .enea-actual { border-left: 4px solid var(--c); padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--c) 9%, transparent); margin: 6px 0 12px; }
@@ -587,3 +594,27 @@ form.recordado { text-align: left; }
 @keyframes sin-onda { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(14); } }
 @keyframes sin-fin { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .sinapsis-destello { display: none; } }
+
+/* ◈ Elegir aspecto al entrar con Google */
+.elegir-lista { display: grid; gap: 8px; max-height: 46vh; overflow-y: auto; }
+.entrada .elegir-lista button { margin-top: 0; display: flex; align-items: center; gap: 12px; text-align: left; }
+.elegir-aspecto i { width: 12px; height: 12px; border-radius: 50%; flex: none; box-shadow: 0 0 8px currentColor; }
+.elegir-aspecto span { font-weight: 650; }
+
+/* ◈ Menú de cuenta (anillo de nivel, arriba a la izquierda) */
+.menu-cuenta { position: fixed; top: calc(66px + env(safe-area-inset-top)); left: 12px; z-index: 60; width: min(300px, calc(100vw - 24px));
+  display: grid; gap: 4px; padding: 10px; border-radius: 18px; background: var(--capa); border: 1px solid var(--borde);
+  box-shadow: 0 18px 50px rgba(0,0,0,.5); max-height: calc(100vh - 110px); overflow-y: auto; }
+.menu-cuenta button { text-align: left; min-height: 40px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; background: none; border-color: transparent; }
+.menu-cuenta button:hover { background: color-mix(in srgb, var(--asp) 10%, transparent); }
+.mc-yo { display: flex; gap: 12px; align-items: center; padding: 6px 6px 12px; border-bottom: 1px solid var(--borde); margin-bottom: 4px; }
+.mc-yo div { display: grid; min-width: 0; } .mc-yo b { font-size: 16px; }
+.mc-yo span:not(.mc-av) { font-size: 12px; color: var(--tenue); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-av { width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center; font-weight: 800; color: #04110a; }
+.mc-av.chico { width: 24px; height: 24px; font-size: 12px; }
+.mc-tit { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--tenue); padding: 8px 12px 2px; }
+
+/* ◈ De todos: pendientes de otros aspectos */
+.tarea.ajena { border-left: 3px solid var(--dueno); }
+.tarea.ajena .dueno { display: inline-flex; align-items: center; gap: 6px; color: var(--dueno); font-weight: 650; }
+.tarea.ajena .dueno i { width: 8px; height: 8px; border-radius: 50%; background: var(--dueno); }

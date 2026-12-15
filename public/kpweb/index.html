@@ -34,6 +34,12 @@
       <button id="b-germen-salir" type="button">Salir</button>
       <p id="e-germen-error" class="error"></p>
     </form>
+    <div id="e-elegir" class="recordado oculto">
+      <p class="sinapsis-nombre">◈ ¿Con qué aspecto entras?</p>
+      <div id="e-elegir-lista" class="elegir-lista" role="list"></div>
+      <button id="b-elegir-nuevo" type="button">+ Nuevo aspecto</button>
+      <button id="b-elegir-salir" type="button">Salir</button>
+    </div>
     <div id="e-recordado" class="recordado oculto">
       <button id="e-continuar" class="primario grande">Continuar como <b id="e-nombre"></b></button>
       <button id="e-otro">Entrar con otro aspecto</button>
@@ -50,7 +56,7 @@
 <!-- ═══ APP ═══ -->
 <section id="v-app" class="vista">
   <header class="cabecera">
-    <button class="quien" id="c-quien" aria-label="Ir a Ser">
+    <button class="quien" id="c-quien" aria-label="Cuenta: cambiar de aspecto o cerrar sesión" aria-haspopup="menu" aria-expanded="false">
       <svg class="anillo-nivel" viewBox="0 0 44 44" aria-hidden="true">
         <circle cx="22" cy="22" r="19" class="pista"/>
         <circle cx="22" cy="22" r="19" class="avance" id="c-anillo"/>
@@ -66,6 +72,8 @@
     <button id="b-tema" class="icono" aria-label="Cambiar skin">◐</button>
   </header>
 
+  <!-- menú de cuenta (como en Gmail): se abre al tocar el anillo de nivel -->
+  <div id="menu-cuenta" class="menu-cuenta oculto" role="menu" aria-label="Cuenta"></div>
   <main id="principal">
     <!-- AHORA -->
     <div id="p-ahora" class="panel activa">
@@ -110,6 +118,7 @@
           <button data-f="todas" class="activa">Todas</button>
           <button data-f="A">A</button><button data-f="B">B</button><button data-f="C">C</button>
           <button data-f="S">Semanales</button><button data-f="R">Premios</button>
+          <button data-f="ajenas" title="Pendientes de tus otros aspectos: los inicias desde aquí y los Pv van a su dueño">◈ De todos</button>
         </div>
         <button id="b-nueva" class="primario">+ Tarea</button>
       </div>
@@ -199,7 +208,6 @@
     <!-- TALLER (herramientas) -->
     <div id="p-taller" class="panel">
       <p class="sub">Herramientas del ecosistema. Se abren en otra pestaña, así el timer sigue corriendo aquí.</p>
-      <div class="bloque en-taller"><h3>✶ Los universos</h3><div id="en-taller"></div></div>
       <div class="herramientas">
         <a class="herr" href="../pikitipu2.html" target="_blank" rel="noopener">
           <b>🌿 Pikitipu</b><span>Tu criatura. Usa su botón de ventana flotante para tenerla encima mientras trabajas y acariciarla.</span></a>
@@ -209,6 +217,7 @@
         <button class="herr" data-ir="botica"><b>🏪 La Botica</b><span>Objetos para Pikitipu, Musicosmos y Mundo Interior, y tus premios. Todo se paga con Mu.</span></button>
         <button class="herr" data-ir="banco"><b>🏦 Banco Tagua Tagua</b><span>Canjea Pv por Mu (30 Pv = 1 Mu) y revisa tus movimientos.</span></button>
       </div>
+      <div class="bloque en-taller"><h3>✶ Los universos</h3><div id="en-taller"></div></div>
     </div>
 
     <!-- ENEAGRAMATOR (quests largas) -->
