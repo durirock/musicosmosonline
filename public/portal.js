@@ -998,6 +998,8 @@
             const alto = tipo.altura ? azar(tipo.altura[0], tipo.altura[1]) : azar(c.altura[0], c.altura[1]);
             const donde = pos.clone().addScaledVector(fwd, dist); donde.y = pos.y + alto;
             const Rt = tipo.radio || 10;
+            // separación: si nacería muy cerca de otro portal abierto, se espera a la próxima vuelta
+            if (c.separacion && portales.some(p => !p.muere && p.grupo.position.distanceTo(donde) < c.separacion)) return;
             if (c.suelo) {                                  // nunca enterrado en el relieve
                 const gs = c.suelo(donde.x, donde.z), m = Rt * 1.6;
                 if (donde.y < gs + m) donde.y = gs + m + azar(0, Rt);

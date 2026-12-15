@@ -33,7 +33,7 @@
   let nube, cuenta = null;   // nube = raíz de Firestore · cuenta = usuario de Google con espacio propio
   const llaveLocal = () => (cuenta ? yo + '-' + cuenta.uid.slice(0, 6) : yo);   // lo local no se mezcla entre cuentas
   let yo = null;
-  const st = {
+  const st = { ajenas: {},
     aspectos: {}, tareas: {}, general: [], privEnv: {}, privRec: {}, correosRec: {}, correosEnv: {}, dhana: {},
     sala: 'General', bandeja: 'entrada', verCompletadas: false, desuscribir: [], filtro: 'todas',
     panel: 'ahora', red: 'chat', sugerida: 0,
@@ -100,7 +100,9 @@
   const colorDe = (u) => hex6(st.aspectos[u] && st.aspectos[u].color);
   const miAspecto = () => st.aspectos[yo] || {};
   const refYo = () => db.collection('aspectos').doc(yo);
-  const refTarea = (id, u = yo) => db.collection('aspectos').doc(u).collection('tareas').doc(id);
+  // una tarea de otro aspecto (◈ De todos) se guarda en su dueño
+  const esAjena = (id) => !!(id && !st.tareas[id] && st.ajenas[id]);
+  const refTarea = (id, u) => db.collection('aspectos').doc(u || (esAjena(id) ? st.ajenas[id].aspecto : yo)).collection('tareas').doc(id);
 
   // ══ palabras ═════════════════════════════════════════════════════
   const FRASES_AHORA = [
@@ -388,6 +390,7 @@
   function salirDeApp() {
     st.desuscribir.forEach((f) => { try { f(); } catch (e) { } }); st.desuscribir = [];
     Object.values(ordenesAjenas).forEach((f) => { try { f(); } catch (e) { } }); ordenesAjenas = {};
+    Object.values(oidosAjenos).forEach((f) => { try { f(); } catch (e) { } }); oidosAjenos = {}; st.ajenas = {};
     yo = null; $('#v-app').classList.remove('activa'); $('#v-entrada').classList.add('activa');
     armonizar();
   }
@@ -403,7 +406,7 @@
     }, () => { st.nubeViva = false; encenderEneagramas(); }));
     oir(db.collection('aspectos'), (s) => {
       st.aspectos = {}; s.docs.forEach((d) => { st.aspectos[d.id] = d.data(); });
-      escucharOrdenesAjenas();
+      escucharOrdenesAjenas(); escucharAjenas();
       armonizar();
       pintarCabecera(); pintarSer(); pintarSalas(); pintarChat(); pintarAhora(); pintarBanco(); pintarBotica(); guardarHuevoLuego();
       Flotante.refrescarMini();
@@ -488,7 +491,36 @@
   }
   $$('.navegacion button').forEach((b) => b.onclick = () => { tic(); irA(b.dataset.panel); });
   addEventListener('resize', () => document.body.classList.toggle('dual', (st.panel === 'ahora' || st.panel === 'campo') && innerWidth >= 980));
-  $('#c-quien').onclick = () => irA('ser');
+  // ── Menú de cuenta arriba a la izquierda (como Gmail): quién eres, cambiar de aspecto, cerrar sesión ──
+  function cerrarMenuCuenta() { $('#menu-cuenta').classList.add('oculto'); $('#c-quien').setAttribute('aria-expanded', 'false'); }
+  function abrirMenuCuenta() {
+    const m = $('#menu-cuenta'), u = auth && auth.currentUser, a = miAspecto() || {};
+    // otros aspectos a un toque: en cuenta propia todos; si no, los que ya entraron en este dispositivo
+    const otros = (cuenta ? Object.keys(st.aspectos) : leerLlavero()).filter((x) => x !== yo).sort((x, y) => x.localeCompare(y, 'es'));
+    const ini = (n) => esc(String(n || '?').trim().charAt(0).toUpperCase());
+    m.innerHTML = `<div class="mc-yo"><span class="mc-av" style="background:${esc(colorDe(yo))}">${ini(yo)}</span>
+        <div><b>${esc(yo)}</b><span>${esc((u && u.email) || '')}</span><span>Nivel ${nivel(a.pv || 0).n} · ${(a.pv || 0).toLocaleString('es-CL')} Pv</span></div></div>
+      <button data-m="ser" role="menuitem">◎ Ver mi Ser</button>
+      ${otros.length ? `<div class="mc-tit">Cambiar a</div>${otros.slice(0, 8).map((x) => `<button data-m="a" data-a="${esc(x)}" role="menuitem"><span class="mc-av chico" style="background:${esc(colorDe(x))}">${ini(x)}</span>${esc(x)}</button>`).join('')}` : ''}
+      <button data-m="cambiar" role="menuitem">◇ ${otros.length ? 'Otro aspecto…' : 'Cambiar de aspecto'}</button>
+      <button data-m="salir" class="peligro" role="menuitem">Cerrar sesión</button>`;
+    m.classList.remove('oculto'); $('#c-quien').setAttribute('aria-expanded', 'true');
+    m.onclick = async (e) => {
+      const b = e.target.closest('[data-m]'); if (!b) return;
+      cerrarMenuCuenta();
+      const q = b.dataset.m;
+      if (q === 'ser') irA('ser');
+      else if (q === 'cambiar') $('#b-cambiar').click();
+      else if (q === 'salir') $('#b-salir').click();
+      else if (q === 'a') {
+        if (timer) { avisar('Cierra el timer antes de cambiar de aspecto'); return; }
+        if (await cambiarA(b.dataset.a)) avisar('◈ Ahora eres ' + b.dataset.a); else avisar('Esa sesión venció: entra de nuevo con ' + b.dataset.a);
+      }
+    };
+  }
+  $('#c-quien').onclick = (e) => { e.stopPropagation(); $('#menu-cuenta').classList.contains('oculto') ? abrirMenuCuenta() : cerrarMenuCuenta(); };
+  document.addEventListener('click', (e) => { if (!e.target.closest('#menu-cuenta')) cerrarMenuCuenta(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarMenuCuenta(); });
 
   // ══ cabecera y Ser ═══════════════════════════════════════════════
   function dhanaTotal() { return Math.floor(Object.values(st.dhana).reduce((a, s) => a + (s.real_seg || 0), 0) / 60); }
@@ -663,7 +695,31 @@
     if (f === 'R') return esPremio(t);
     return !t.weekly_goal && !esPremio(t) && t.priority === f;
   }
+  function itemAjena(t) {
+    return `<li class="tarea ${estrato(t)} ajena" data-aj="${esc(t.id)}" style="--pk:.18;--ph2:0;--dueno:${esc(colorDe(t.aspecto))}">
+      <div class="t1">${chipDe(t)}<span class="nombre">${esc(t.name)}</span></div>
+      <div class="t2"><span class="dueno"><i></i>${esc(t.aspecto)}</span><span>${t.xp || 0} Pv</span><span>${t.time || 0} min</span></div></li>`;
+  }
+  function pintarAjenas() {
+    const pend = ordenarPendientes(Object.values(st.ajenas).filter((t) => !t.completed));
+    $('#l-tareas').innerHTML = pend.length ? '<li class="sub">Pendientes de tus otros aspectos. Inícialos desde aquí: los Pv van a su dueño.</li>' + pend.map(itemAjena).join('')
+      : '<li class="sub">Tus otros aspectos no tienen pendientes (o aún no llegan de la nube).</li>';
+    pintarOrden();
+    $('#b-ver-completadas').textContent = ''; $('#l-completadas').classList.add('oculto');
+  }
+  function hojaAjena(t) {
+    if (!t) return;
+    abrirHoja(`<h2>${esc(t.name)}</h2>
+      <p class="sub"><b style="color:${esc(colorDe(t.aspecto))}">${esc(t.aspecto)}</b> · ${t.priority || 'C'} · ${t.time || 25} min · ${t.xp || 0} Pv</p>
+      <p class="sub">La haces tú como ${esc(yo)}; al cerrarla, los Pv se suman a ${esc(t.aspecto)}.</p>
+      <div class="botones"><button class="primario grande" id="aj-ini">⚔ Iniciar</button><button id="aj-dos">Solo 2 minutos</button><button id="aj-no">Volver</button></div>`, (h) => {
+      h.querySelector('#aj-ini').onclick = () => { cerrarHoja(); iniciarTarea(t, 'tarea'); };
+      h.querySelector('#aj-dos').onclick = () => { cerrarHoja(); iniciarTarea(t, 'dos'); };
+      h.querySelector('#aj-no').onclick = cerrarHoja;
+    });
+  }
   function pintarCampo() {
+    if (st.filtro === 'ajenas') { pintarAjenas(); return; }
     const todas = Object.values(st.tareas);
     const pend = ordenarPendientes(todas.filter((t) => !t.completed && pasaFiltro(t)));
     const hechas = todas.filter((t) => t.completed).sort((a, b) => (leerFecha(b.date_completed) || 0) - (leerFecha(a.date_completed) || 0));
@@ -689,6 +745,7 @@
   };
   $('#b-ver-completadas').onclick = () => { st.verCompletadas = !st.verCompletadas; pintarCampo(); };
   ['#l-tareas', '#l-completadas', '#h-lista'].forEach((s) => $(s).onclick = (ev) => {
+    const aj = ev.target.closest('[data-aj]'); if (aj) { hojaAjena(st.ajenas[aj.dataset.aj]); return; }
     const li = ev.target.closest('[data-id]'); if (li) hojaTarea(st.tareas[li.dataset.id]);
   });
 
@@ -1197,7 +1254,7 @@
   function cargarSesiones() { try { sesiones = JSON.parse(localStorage.getItem(kS()) || '{}') || {}; } catch (e) { sesiones = {}; } }
   function guardarSesiones() { try { localStorage.setItem(kS(), JSON.stringify(sesiones)); } catch (e) { } }
   function reanudarTimer() {
-    try { const t = JSON.parse(localStorage.getItem(kT()) || 'null'); if (t && t.fin) { timer = t; mostrarFoco(); arrancarReloj(); } } catch (e) { }
+    try { const t = JSON.parse(localStorage.getItem(kT()) || 'null'); if (t && t.fin) { if (t.ajena && !st.ajenas[t.id]) st.ajenas[t.id] = t.ajena; timer = t; mostrarFoco(); arrancarReloj(); } } catch (e) { }
   }
 
   function pedirPermisos() {
@@ -1209,12 +1266,26 @@
     const s0 = sesiones[t.id];             // una sesión abandonada hace más de 12 h no cuenta
     if (!s0 || ahoraMs() - s0.inicio > 12 * 3600000) { sesiones[t.id] = { inicio: ahoraMs(), distracciones: 0 }; guardarSesiones(); }
     const seg = tipo === 'dos' ? SEG_CALENTAMIENTO : Math.max(1, (t.time || 25)) * 60;
-    abrirTimer({ id: t.id, total: seg, fin: ahoraMs() + seg * 1000, tipo, nombre: t.name });
+    const tm = { id: t.id, total: seg, fin: ahoraMs() + seg * 1000, tipo, nombre: t.name };
+    if (esAjena(t.id)) { tm.ajena = Object.assign({}, t); tm.nombre = t.name + ' · ' + t.aspecto; }   // sobrevive a recargar la página
+    abrirTimer(tm);
   }
   // Orden "inicia …" que llega desde fuera (voz por Google, el puente): la tarea trae iniciar:{ms, origen}.
   // El primer dispositivo con kpweb abierto la toma, arranca el timer desde el momento en que se dijo y la borra.
   const VIGENCIA_ORDEN = 30 * 60000;
   // Órdenes «inicia» para otro aspecto (desde Musicosmos, Sagitario A*…): kpweb se cambia a ese aspecto y la enciende
+  // ◈ De todos: pendientes de los demás aspectos, para iniciarlos desde aquí
+  let oidosAjenos = {};
+  function escucharAjenas() {
+    Object.keys(st.aspectos).forEach((a) => {
+      if (a === yo || a === 'Dios' || oidosAjenos[a]) return;
+      oidosAjenos[a] = db.collection('aspectos').doc(a).collection('tareas').where('completed', '==', false).onSnapshot((s) => {
+        Object.keys(st.ajenas).forEach((k) => { if (st.ajenas[k].aspecto === a && !st.ajenas[k].completed && !(timer && timer.id === k)) delete st.ajenas[k]; });
+        s.docs.forEach((d) => { const t = d.data(); if (!t._borrada && !t.mega && !esPremio(t)) st.ajenas[d.id] = Object.assign({ id: d.id, aspecto: a }, t); });
+        if (st.filtro === 'ajenas') pintarCampo();
+      }, () => { });
+    });
+  }
   let ordenesAjenas = {};
   function escucharOrdenesAjenas() {
     Object.keys(st.aspectos).forEach((a) => {
@@ -1436,7 +1507,7 @@
       [{ t: `Seguir (${Math.round(queda / 60)} min)`, v: 'seguir', pri: 1 }, { t: 'Lo terminé', v: 'listo' }, { t: 'Dejarlo por ahora', v: 'dejar' }]);
     if (!timer || timer.id !== tm.id) return;
     if (v === 'seguir') {
-      timer = { id: tm.id, total: queda, fin: ahoraMs() + queda * 1000, tipo: 'tarea', nombre: tm.nombre };
+      timer = { id: tm.id, total: queda, fin: ahoraMs() + queda * 1000, tipo: 'tarea', nombre: tm.nombre, ajena: tm.ajena };
       guardarTimer(); mostrarFoco(); arrancarReloj();
     } else if (v === 'listo') {
       cerrarTimer(true); cerrarTareaDesdeListo(tm.id, T, usado);
@@ -1596,6 +1667,7 @@
   // ── completar (reglas de kp828.complete_task) ──
   async function completar(t, fraccion, modo, datosVida) {
     if (t.mega) { vencerMega(modo, datosVida); return; }            // v8.27: es el jefe final
+    if (esAjena(t.id)) { completarAjena(t, fraccion, modo); return; }
     let xp = t.xp || 0, m = 1;
     if (modo !== 'vida') { m = multiplicadorCalibracion(t, fraccion); if (m !== 1) xp = Math.round(xp * m); }
     const antes = nivel(miAspecto().pv || 0).n;
@@ -1621,6 +1693,33 @@
       });
     }
     celebrar(t, xp, m, antes);
+  }
+
+  // ◈ Tarea de otro aspecto iniciada desde aquí: se cierra en su dueño y SUS Pv suben
+  //   (con cuentas ligadas las reglas solo dejan marcarla completada y sumar Pv; nada más)
+  async function completarAjena(t, fraccion, modo) {
+    const dueno = t.aspecto;
+    let xp = t.xp || 0, m = 1;
+    if (modo !== 'vida') { m = multiplicadorCalibracion(t, fraccion); if (m !== 1) xp = Math.round(xp * m); }
+    delete sesiones[t.id]; guardarSesiones();
+    const cierre = { completed: true, color: 'orange', date_completed: fechaKP(), _mod: ahoraMs() };
+    if (cuenta) Object.assign(cierre, { modo_cierre: modo || 'timer', cerrada_por: yo });
+    const refA = db.collection('aspectos').doc(dueno);
+    try {
+      await refTarea(t.id, dueno).update(cierre);
+      if (xp > 0) await refA.set({ pv: FV.increment(xp), pv_canjeables: FV.increment(xp), _mod: ahoraMs() }, { merge: true });
+      db.collection('pulsos').add({
+        type: 'TASK_COMPLETE', event_id: uuid().replace(/-/g, ''), pv: xp, user: dueno, por: yo, user_color: colorDe(dueno),
+        task_name: t.name || '', task_id: t.id, priority: t.priority || 'C', days_delayed: diasDesde(t.date_added),
+        timestamp: new Date().toISOString(), origen: 'celular', _mod: ahoraMs()
+      }).catch(() => { });
+    } catch (e) { avisar('No se pudo cerrar en ' + dueno + ': ' + (e.code || e.message), 6000); return; }
+    st.ajenas[t.id] = Object.assign({}, t, cierre);
+    if (st.filtro === 'ajenas') pintarCampo();
+    Flotante.celebrar(`<b>+${xp} Pv</b>para ${esc(dueno)}`);
+    abrirHoja(`<div class="detona"><p class="toro">¡Ese es mi toro! 🐂</p><div class="mas-pv">+${xp.toLocaleString('es-CL')} Pv</div>
+      <p>para <b style="color:${esc(colorDe(dueno))}">${esc(dueno)}</b></p><p class="frase-final">${esc(azar(CIERRE))}</p></div>
+      <div class="botones"><button class="primario" id="c-ok">Volver</button></div>`, (h) => { h.querySelector('#c-ok').onclick = cerrarHoja; });
   }
 
   function celebrar(t, xp, m, antes) {
@@ -1951,10 +2050,13 @@
   const refMega = () => db.collection('mega').doc('estado');
   function tareaPorId(id) {
     const m = st.mega.activa;
-    return st.tareas[id] || (m && m.id === id ? Object.assign({}, m) : null);
+    return st.tareas[id] || st.ajenas[id] || (m && m.id === id ? Object.assign({}, m) : null);
   }
   async function guardarCampos(id, cambios) {
     const m = st.mega.activa;
+    if (esAjena(id) && !cuenta) {          // en otro aspecto solo se puede cerrar la tarea: el resto queda en esta sesión
+      Object.assign(st.ajenas[id], cambios); return;
+    }
     if (m && m.id === id) {
       const nuevo = Object.assign({}, m, cambios); st.mega.activa = nuevo;
       await refMega().set({ activa: nuevo, _mod: ahoraMs() }, { merge: true });

@@ -89,13 +89,45 @@
     });
   }
 
-  // → nombre del aspecto con que entra esta cuenta propia (lo crea la primera vez)
+  // Lista de aspectos de la cuenta: un toque para entrar, el último usado va primero
+  function elegirAspecto(db, docs, previo) {
+    const lista = docs.map((d) => ({ n: d.id, c: (d.data() || {}).color || colorDeNombre(d.id) }))
+      .sort((a, b) => (b.n === previo) - (a.n === previo) || a.n.localeCompare(b.n, 'es'));
+    const caja = $('#e-elegir-lista');
+    caja.innerHTML = '';
+    $('#f-entrada').classList.add('oculto'); $('#e-recordado').classList.add('oculto'); $('#e-google').classList.add('oculto');
+    $('#e-elegir').classList.remove('oculto');
+    return new Promise((ok) => {
+      lista.forEach((a, i) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.setAttribute('role', 'listitem');
+        b.className = 'elegir-aspecto' + (i === 0 && a.n === previo ? ' primario' : '');
+        b.innerHTML = '<i aria-hidden="true"></i><span></span>';
+        b.querySelector('i').style.background = a.c;
+        b.querySelector('span').textContent = a.n;
+        b.onclick = () => { $('#e-elegir').classList.add('oculto'); ok(a.n); };
+        caja.appendChild(b);
+      });
+      $('#b-elegir-nuevo').onclick = async () => {
+        $('#e-elegir').classList.add('oculto');
+        const n = await pedirNombre();
+        try { await crearAspecto(db, n); } catch (e) { console.warn('[sinapsis]', e.message); }
+        ok(n);
+      };
+      setTimeout(() => { const p = caja.querySelector('button'); if (p) p.focus(); }, 50);
+    });
+  }
+
+  // → nombre del aspecto con que entra esta cuenta propia (lo crea la primera vez; con varios, se elige de la lista)
   async function aspectoPropio(db, u) {
     const previo = recordado(u.uid);
-    if (previo) return previo;
-    const s = await db.collection('aspectos').get({ source: 'server' });
-    let nombre = s.docs.length ? s.docs[0].id : '';
-    if (!nombre) { nombre = await pedirNombre(); await crearAspecto(db, nombre); }
+    let docs = null;
+    try { docs = (await db.collection('aspectos').get()).docs; }      // sin señal usa la copia del dispositivo
+    catch (e) { if (previo) return previo; throw e; }
+    let nombre;
+    if (!docs.length) { nombre = previo || await pedirNombre(); if (!previo) await crearAspecto(db, nombre); }
+    else if (docs.length === 1) nombre = docs[0].id;
+    else nombre = await elegirAspecto(db, docs, previo);
     recordar(u.uid, nombre);
     return nombre;
   }
@@ -108,9 +140,10 @@
     }, { merge: true }).catch((e) => console.warn('[sinapsis]', e.message));
   }
 
-  function reposo() { $('#e-germen').classList.add('oculto'); $('#e-google').classList.remove('oculto'); $('#e-germen-nombre').value = ''; }
+  function reposo() { $('#e-germen').classList.add('oculto'); $('#e-elegir').classList.add('oculto'); $('#e-google').classList.remove('oculto'); $('#e-germen-nombre').value = ''; }
 
   $('#b-google').onclick = entrar;
   $('#b-germen-salir').onclick = () => firebase.auth().signOut();
+  $('#b-elegir-salir').onclick = () => firebase.auth().signOut();
   window.Sinapsis = { esGoogle, espacio, aspectoPropio, crearAspecto, limpiarNombre, recordado, recordar, registrar, reposo };
 })();
