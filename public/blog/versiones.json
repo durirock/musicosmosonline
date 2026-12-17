@@ -32,6 +32,22 @@
       "fecha": "2026-12-12",
       "archivo": "chamalnquimyst.html",
       "post": "primer-plano"
+    },
+    {
+      "universo": "arduinator",
+      "v": "Holobionte OS",
+      "nombre": "Arduinator · Holobionte OS",
+      "fecha": "2026-02",
+      "archivo": "arduinator4.html",
+      "post": null
+    },
+    {
+      "universo": "arduinator",
+      "v": "sinfonía",
+      "nombre": "Arduinator · la sinfonía de la naturaleza",
+      "fecha": "2026-12-17",
+      "archivo": "arduinator.html",
+      "post": "arduinator-sinfonia"
     }
   ]
 }

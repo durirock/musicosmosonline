@@ -40,6 +40,25 @@
   ],
   "posts": [
     {
+      "slug": "arduinator-sinfonia",
+      "title": "Arduinator · La sinfonía de la naturaleza",
+      "hook": "¿Y si un invernadero pudiera tocar una sinfonía?",
+      "deck": "El Arduinator entra al universo como planeta: una nebulosa que suena como orquesta en afinación justa, movida por los sensores del invernadero. Hoy en simulación; su satélite lleva a la web completa.",
+      "date": "2026-12-17",
+      "mins": 5,
+      "tags": [
+        "Arduinator",
+        "Música de las Esferas",
+        "Universos"
+      ],
+      "seccion": "chamalnquimyst-labs",
+      "anclada": true,
+      "version": {
+        "universo": "arduinator",
+        "v": "sinfonía"
+      }
+    },
+    {
       "slug": "lo-que-el-perro-olvido",
       "title": "Lo que el perro olvidó",
       "hook": "¿Y si eso que llamas deber no fuera tuyo?",

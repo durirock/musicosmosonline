@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arduinator · La sinfonía de la naturaleza</title>
+<meta name="description" content="Llegaron todas las cajas. El Arduinator entra al universo como planeta: una nebulosa que suena como orquesta en afinación justa, movida por los sensores del invernadero.">
+<meta property="og:title" content="Arduinator · La sinfonía de la naturaleza">
+<meta property="og:description" content="El invernadero convertido en orquesta y nebulosa. Hoy en simulación; mañana con los sensores reales.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE  anuncio íntimo: una versión nueva contada como quien abre la puerta de su casa
+   IDEA   el huracán es la vida; el ojo es la calma; lo pequeño (un minuto) es lo que más dura
+   COLOUR noche #050b18, celeste #7fd8ff para la esencia, los colores de duración como única paleta viva
+   TYPE   Cormorant Garamond títulos, Newsreader texto
+   LAYOUT portada con la foto del huracán; columna de lectura; galería; leyenda de símbolos; lo que viene */
+:root{color-scheme:dark;--bg:#050b18;--deep:#030713;--ink:#e6eef5;--mute:#9fb3c2;--line:#1f3346;--cel:#34d399;--ember:#e2673a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.72 "Newsreader",Georgia,serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;letter-spacing:-.01em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(44px,6.6vw,82px)}
+h2{font-size:clamp(30px,3.6vw,42px);margin:0 0 .5em}
+h3{font-size:25px;margin:1.3em 0 .3em}
+p{margin:0 0 1.1em}
+a{color:var(--cel)}
+.hero{position:relative;min-height:clamp(460px,82vh,780px);display:flex;align-items:flex-end;background:#030713 center/cover no-repeat;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,7,19,.15) 0,rgba(3,7,19,.35) 45%,var(--bg) 100%)}
+.htxt{position:relative;z-index:1;max-width:980px;margin:0 auto;width:100%;padding:0 max(5vw,18px) clamp(28px,6vh,64px)}
+.kicker{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--cel);margin:0 0 .7em}
+.deck{font-size:clamp(18px,1.7vw,22px);color:#d4e2ec;margin:.8em 0 0;max-width:34em}
+.by{font-size:14px;color:var(--mute);margin-top:1.2em}
+.by a{color:inherit}
+main{max-width:700px;margin:0 auto;padding:0 18px 90px}
+section{padding-top:clamp(40px,6vw,70px)}
+.puertas{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 0}
+.bt{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 22px;border-radius:24px;border:1px solid #2e4a63;text-decoration:none;color:var(--ink);font-size:16px}
+.bt.luz{background:var(--cel);border-color:var(--cel);color:#021020}
+.bt:hover{border-color:var(--cel)}
+figure{margin:1.6em 0}
+figure img{width:100%;display:block;border-radius:10px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;color:var(--mute);margin-top:.6em;font-style:italic}
+.ancho{max-width:1060px;margin-inline:auto;padding-inline:18px}
+.galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin:1em 0}
+.galeria img{aspect-ratio:16/9;object-fit:cover}
+.pull{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:clamp(26px,2.9vw,34px);line-height:1.25;margin:1.3em 0;padding-left:20px;border-left:2px solid var(--cel)}
+.bandas{list-style:none;padding:0;margin:1.2em 0;display:grid;gap:8px}
+.bandas li{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:10px;padding:10px 16px;background:#08111f}
+.bandas i{flex:0 0 14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.bandas b{font-weight:500;min-width:6.5em}
+.bandas span{color:var(--mute);font-size:15.5px}
+.simbolos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px 18px;margin:1em 0;font-size:16px}
+.simbolos div{display:flex;gap:12px;align-items:baseline}
+.simbolos b{font-size:20px;color:var(--cel);min-width:1.4em;text-align:center;font-weight:400}
+.panel{background:#0a1524;border:1px solid var(--line);border-radius:10px;padding:clamp(18px,3vw,26px);margin:1.4em 0}
+.panel h3{margin-top:0;color:var(--cel)}
+.small{font-size:14.5px;color:var(--mute)}
+.lista{padding-left:1.2em}
+.lista li{margin:.45em 0}
+.firma{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:24px;text-align:right;color:#cfe4f2}
+.note{font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding-top:1.2em;margin-top:2.4em}
+</style>
+<style>
+.hero{background:radial-gradient(ellipse at 50% 60%,#0f3b30 0,#06121c 45%,#030713 80%)}
+.firma{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:24px;text-align:right}
+.note{font-size:14.5px;color:var(--mute);border-top:1px solid var(--line);padding-top:1em;margin-top:3em}
+.lista{padding-left:1.2em}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="htxt">
+    <p class="kicker">Chamalnquimyst Labs · Arduinator · Sinfonía</p>
+    <h1>La sinfonía de la naturaleza</h1>
+    <p class="deck">Llegaron todas las cajas. Antes de soldar el primer pin, el Arduinator ya tiene su planeta: una nebulosa que suena como orquesta, movida por lo que el invernadero siente.</p>
+    <p class="by">17 de diciembre de 2026 · <a href="../../">Bitácora</a></p>
+    <div class="puertas">
+      <a class="bt luz" data-u="arduinator.html?modo=esferas">Entrar al planeta</a>
+      <a class="bt" data-u="arduinator.html">La web completa (su satélite)</a>
+    </div>
+  </div>
+</header>
+<main>
+  <section id="que-es">
+    <h2>Un invernadero que suena</h2>
+    <p>El Arduinator no lleva ningún Arduino: son dos ESP32. Uno vive dentro del invernadero con un BME280 (temperatura, humedad y presión), un BH1750 para la luz, dos sensores capacitivos de suelo, un AD8232 que escucha el pulso eléctrico de las hojas y un relé que despierta una bomba de agua. El otro queda afuera, en un mástil, mirando el cielo.</p>
+    <p>Esta versión toma esos datos y los vuelve música en afinación justa, con razones enteras como 3/2, 5/4 y 7/4. Toca una orquesta grabada: piano de cola, arpa, cuerdas, coro y celesta, igual que en Sinfonía Gravitacional.</p>
+    <p class="pull">Cuando la planta tiene sed, aparece la séptima armónica. Cuando riega, el arpa sube como el agua.</p>
+    <h3>Qué suena con qué</h3>
+    <ul class="lista">
+      <li>El déficit de presión de vapor (VPD) elige el carácter del acorde: mayor justa si hay confort, séptima armónica si hay estrés hídrico, menor si se condensa.</li>
+      <li>El pulso de las hojas decide cuánto canta el piano.</li>
+      <li>La humedad del suelo marca el arpegio de la mano izquierda.</li>
+      <li>La luz trae el coro y el tempo. De noche aparece la celesta, en los pasos de Fibonacci.</li>
+      <li>Los acordes avanzan por consonancia, medida con la altura de Tenney.</li>
+    </ul>
+    <h3>La nebulosa y el teclado</h3>
+    <p>Alrededor del núcleo orbitan cinco esferas, una por instrumento, que se encienden cuando su voz suena. Los colores cambian con el estado de la planta. Se puede tocar con el teclado del computador, con la pantalla o con un teclado MIDI. La nota consonante guía el próximo acorde; la disonante revuelve las nubes. La mano empuja la bio-respuesta y el tempo, pero el riego no lo toca nunca: ese sigue siendo una regla fija dentro del ESP32.</p>
+    <p>En el Sol de Voluntad, el Arduinator es el planeta verde más lejano. Su satélite lleva a la web completa: el simulador del invernadero entre el lago y los volcanes, el mapa de dónde va cada pieza y el encargo para el ingeniero.</p>
+  </section>
+  <section id="lo-que-falta">
+    <h2>Lo que todavía no hace</h2>
+    <div class="panel">
+      <ul class="lista">
+        <li>Todo es simulación: los sensores reales entran cuando el ESP32 esté soldado y conectado por USB-C.</li>
+        <li>La orquesta se descarga la primera vez; sin conexión suena una voz interna con la misma afinación.</li>
+        <li>Falta el planeta en Guardianes 2.</li>
+        <li>Faltan pruebas en celular, con el piano real y con un ESP32 real.</li>
+      </ul>
+    </div>
+    <p>La versión anterior, Holobionte OS, sigue en su lugar (<a data-u="arduinator4.html">arduinator4.html</a>).</p>
+    <p class="firma">Andrés</p>
+  </section>
+  <p class="note">La anotación de esta versión está en la <a href="../bitacora-de-jyorg-y-ralok/">bitácora de Jyörg y Ralok</a>, y el Capitán Black dejó <a href="../bitacora-del-capitan/">su opinión</a>.</p>
+</main>
+<script>
+  (function () { const base = location.pathname.indexOf('/public/blog/') >= 0 ? '../../../' : 'https://durirock.github.io/musicosmosonline/public/';
+    document.querySelectorAll('a[data-u]').forEach((a) => { a.href = base + a.dataset.u; }); })();
+</script>
+<script src="../../assets/bitacora.js" data-slug="arduinator-sinfonia"></script>
+</body>
+</html>
