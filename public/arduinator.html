@@ -1,0 +1,2339 @@
+<!DOCTYPE html>
+<html lang="es" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARDUINATOR // Presentación Técnica & Simulador Vivo</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js r128 (Música de las Esferas) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Tipografías técnicas -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            lab: {
+              bg: '#050912',
+              panel: '#0b1323',
+              card: '#101b30',
+              border: '#1e304f',
+              cyan: '#38bdf8',
+              bio: '#34d399',
+              gold: '#fbbf24',
+              pink: '#f472b6',
+              violet: '#a78bfa',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #050912;
+      color: #e2e8f0;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.025) 1px, transparent 1px);
+      background-size: 30px 30px;
+      overflow-x: hidden;
+    }
+
+    @keyframes wireFlow {
+      to { stroke-dashoffset: -22; }
+    }
+    .wire-flow {
+      stroke-dasharray: 6 5;
+      animation: wireFlow 1.4s linear infinite;
+    }
+    .wire-flow-slow {
+      stroke-dasharray: 8 6;
+      animation: wireFlow 2.5s linear infinite;
+    }
+
+    .part-hotspot {
+      cursor: pointer;
+      transition: filter 0.2s ease, opacity 0.2s ease;
+    }
+    .part-hotspot:hover {
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.65));
+    }
+
+    .tecla { position: relative; flex: 1 1 0; min-width: 0; height: 64px; border-radius: 10px; border: 1px solid #1e304f;
+      background: linear-gradient(180deg, #101b30, #0b1323); display: flex; flex-direction: column; align-items: center;
+      justify-content: space-between; padding: 7px 0 6px; font-family: 'JetBrains Mono', monospace; color: #94a3b8;
+      transition: transform .08s ease, background .15s ease, box-shadow .15s ease; touch-action: none; user-select: none; }
+    .tecla-o0 { border-color: rgba(56,189,248,.35); }
+    .tecla-o1 { border-color: rgba(167,139,250,.4); }
+    .tecla-o2 { border-color: rgba(244,114,182,.4); }
+    .tecla-g { font-size: 9px; letter-spacing: -1px; color: #a78bfa; line-height: 1; }
+    .tecla-k { font-size: 11px; font-weight: 700; }
+    .tecla:hover { background: #142340; }
+    .tecla-on { transform: translateY(2px) scale(.97); background: radial-gradient(circle at 50% 30%, rgba(253,230,138,.55), #142340 70%);
+      box-shadow: 0 0 18px rgba(253,230,138,.45); color: #fff; }
+
+    /* Modo planeta (?modo=esferas): solo la nebulosa, la sinfonía y el teclado, a pantalla completa */
+    body.modo-esferas > header, body.modo-esferas > footer, body.modo-esferas #sec-simulacion,
+    body.modo-esferas #sec-ensamblado, body.modo-esferas #sec-ingeniero { display: none !important; }
+    body.modo-esferas main { max-width: none; padding: 8px 10px 6px; }
+    body.modo-esferas #sec-esferas { border: 0; padding-top: 0; }
+    body.modo-esferas #sec-esferas h2 { font-size: 1.05rem; }
+    body.modo-esferas #esf-wrap { height: calc(100dvh - 205px) !important; min-height: 300px !important; max-height: none !important; }
+    body:not(.modo-esferas) .solo-esferas { display: none !important; }
+
+    input[type="range"] {
+      accent-color: #38bdf8;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #050912; }
+    ::-webkit-scrollbar-thumb { background: #1e304f; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      body { background: #ffffff !important; background-image: none !important; color: #0f172a !important; }
+      .no-print { display: none !important; }
+      .print-card { background: #ffffff !important; border: 1px solid #cbd5e1 !important; color: #0f172a !important; break-inside: avoid; }
+      .print-dark { color: #0f172a !important; }
+      .print-muted { color: #475569 !important; }
+      .svg-preserve { background: #070e1c !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-400/30 selection:text-sky-100">
+
+  <!-- Toast de notificaciones (reemplazo limpio sin alert/confirm) -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 pointer-events-none transition-all duration-300">
+    <div class="flex items-center gap-2.5 bg-lab-card/95 border border-sky-400/45 text-slate-100 px-4 py-3 rounded-xl shadow-2xl font-mono text-xs backdrop-blur-md">
+      <span id="toast-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toast-msg">Listo</span>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- HEADER FIJO CON NAVEGACIÓN DIRECTA A LAS 3 SECCIONES                    -->
+  <!-- ======================================================================= -->
+  <header class="no-print sticky top-0 z-40 backdrop-blur-md bg-lab-bg/90 border-b border-lab-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500/20 to-emerald-500/20 border border-sky-400/40 flex items-center justify-center font-display font-bold text-sky-300 text-base shrink-0">
+          A*
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-display font-bold text-base sm:text-lg text-white tracking-tight">PROYECTO ARDUINATOR</span>
+            <span id="hw-pill" class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-amber-500/15 text-amber-300 border border-amber-400/35">
+              0 ARDUINOS · DUAL-ESP32
+            </span>
+          </div>
+          <p class="font-mono text-[10.5px] text-slate-400">
+            Micro-SCADA Bio-Agrícola · Lazo Cerrado · Agrovoltaico · Sagitario A*
+          </p>
+        </div>
+      </div>
+
+      <!-- Navegación en 3 pasos exactos -->
+      <nav class="hidden md:flex items-center gap-1.5 bg-lab-card border border-lab-border rounded-xl p-1 font-mono text-[11px]">
+        <a href="#sec-simulacion" class="px-3 py-1.5 rounded-lg hover:bg-sky-500/15 text-sky-300 font-semibold transition">1. Simulación Viva</a>
+        <a href="#sec-esferas" class="px-3 py-1.5 rounded-lg hover:bg-violet-500/15 text-violet-300 font-semibold transition">1·b Esferas</a>
+        <a href="#sec-ensamblado" class="px-3 py-1.5 rounded-lg hover:bg-emerald-500/15 text-emerald-300 font-semibold transition">2. Ensamblado &amp; Partes</a>
+        <a href="#sec-ingeniero" class="px-3 py-1.5 rounded-lg hover:bg-amber-500/15 text-amber-300 font-semibold transition">3. Encargo EE</a>
+      </nav>
+
+      <!-- Acciones rápidas -->
+      <div class="flex items-center gap-2">
+        <button id="btn-audio" class="px-3 py-2 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/40 text-violet-200 font-mono text-xs font-semibold flex items-center gap-1.5 transition">
+          <span id="audio-ico">🔇</span>
+          <span id="audio-txt" class="hidden sm:inline">Escuchar Planta (φ)</span>
+        </button>
+        <button id="btn-serial" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 font-mono text-xs font-semibold transition" title="Acoplar ESP32 real por USB-C (115200 bps)">
+          ⚡ USB-C ESP32
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-12">
+
+    <!-- ======================================================================= -->
+    <!-- SECCIÓN 1: SIMULACIÓN GRÁFICA VIVA DEL ARDUINATOR EN EL INVERNADERO     -->
+    <!-- ======================================================================= -->
+    <section id="sec-simulacion" class="no-print space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span class="font-mono text-[11px] uppercase tracking-widest text-sky-400 font-bold">01 // El Organismo en Operación</span>
+          <h1 class="font-display text-2xl sm:text-3xl font-bold text-white mt-0.5">
+            Simulador Vivo: Invernadero Intra/Extracelular con Clima Real por IP
+          </h1>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap font-mono text-xs">
+          <span id="ip-badge" class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-400/30 font-bold">🌐 DETECTANDO IP...</span>
+          <span id="loc-name" class="text-white font-semibold">Conectando estación...</span>
+        </div>
+      </div>
+
+      <!-- Barra de Ubicación + Entrelazamiento de Tiempo -->
+      <div class="rounded-2xl bg-lab-panel border border-lab-border p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
+          <button id="btn-my-ip" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 transition">📍 Mi IP</button>
+          <button class="geo-btn px-2.5 py-1 rounded-lg bg-lab-card hover:border-sky-400 border border-lab-border text-slate-300 transition" data-lat="-41.3195" data-lon="-72.9854" data-name="Puerto Varas (Lago Llanquihue), CL">🌋 Lago Llanquihue</button>
+          <button class="geo-btn px-2.5 py-1 rounded-lg bg-lab-card hover:border-sky-400 border border-lab-border text-slate-300 transition" data-lat="-33.3930" data-lon="-70.5750" data-name="Santiago, CL">🏔 Santiago</button>
+          <button class="geo-btn px-2.5 py-1 rounded-lg bg-lab-card hover:border-sky-400 border border-lab-border text-slate-300 transition" data-lat="-22.9087" data-lon="-68.1997" data-name="Atacama, CL">☀ Atacama</button>
+          <button class="geo-btn px-2.5 py-1 rounded-lg bg-lab-card hover:border-sky-400 border border-lab-border text-slate-300 transition" data-lat="64.1466" data-lon="-21.9426" data-name="Reikiavik, IS">❄ Reikiavik</button>
+          <div class="relative">
+            <input id="geo-q" type="search" autocomplete="off" placeholder="Buscar ciudad o pueblo del mundo..."
+              class="w-56 sm:w-64 px-2.5 py-1 rounded-lg bg-lab-card border border-lab-border text-slate-200 placeholder-slate-500 focus:border-sky-400 outline-none" />
+            <div id="geo-res" class="hidden absolute z-30 left-0 mt-1 w-72 max-h-64 overflow-y-auto rounded-xl bg-lab-card border border-sky-400/40 shadow-2xl"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap font-mono text-[11px]">
+          <span class="text-amber-300 font-semibold">⏳ Órbita Solar:</span>
+          <button id="tm-real" class="px-2.5 py-1 rounded-lg bg-sky-500/25 border border-sky-400/60 text-sky-200 font-semibold transition">Real (IP)</button>
+          <button id="tm-entangle" class="px-2.5 py-1 rounded-lg bg-lab-card border border-lab-border text-slate-300 hover:border-amber-400 transition">Entrelazado 24h</button>
+          <div class="flex items-center gap-2 bg-lab-card border border-lab-border rounded-lg px-2.5 py-1">
+            <span id="solar-clock" class="text-amber-300 font-bold w-11 text-center">12:00</span>
+            <input id="sl-hour" type="range" min="0" max="23.95" step="0.05" value="12" class="w-24 sm:w-28 cursor-pointer" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Canvas Escénico Principal -->
+      <div class="rounded-2xl bg-lab-panel border border-lab-border overflow-hidden shadow-2xl shadow-black/50">
+        <div id="scene-wrapper" class="relative w-full h-[54vh] sm:h-[62vh] min-h-[420px] max-h-[650px] bg-[#040811]">
+          <canvas id="scene-canvas" class="w-full h-full block cursor-pointer"></canvas>
+
+          <!-- HUD Extracelular vs Intracelular -->
+          <div class="absolute top-3 left-3 right-3 flex flex-wrap justify-between gap-2 pointer-events-none font-mono text-[10px] sm:text-[11px]">
+            <div class="px-3 py-1.5 rounded-xl bg-slate-950/75 backdrop-blur-md border border-sky-400/30 text-sky-100">
+              <span class="text-sky-400 font-bold">EXTRACELULAR:</span>
+              <span id="hud-ext">T --°C · HR --% · -- lx · Viento -- km/h</span>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl bg-slate-950/75 backdrop-blur-md border border-emerald-400/35 text-emerald-100">
+              <span class="text-emerald-400 font-bold">INTRACELULAR:</span>
+              <span id="hud-int">T --°C (Δ+--°) · VPD -- kPa · Suelo --%</span>
+            </div>
+          </div>
+
+          <!-- Inspector interactivo al tocar cualquier elemento en escena -->
+          <div class="absolute bottom-3 left-3 right-3 sm:right-auto sm:max-w-md px-3.5 py-2.5 rounded-xl bg-slate-950/85 backdrop-blur-md border border-sky-400/35 font-mono text-[11px] text-slate-200">
+            <div class="flex items-center justify-between gap-2 mb-0.5">
+              <span id="insp-title" class="text-sky-300 font-bold">🌿 ARDUINATOR EN SU MEDIO</span>
+              <span id="insp-pin" class="text-[10px] text-amber-300">Toca un sensor en el dibujo</span>
+            </div>
+            <p id="insp-body" class="text-slate-300 leading-relaxed text-[10.5px]">
+              Adentro: ESP32 #1, BME280, BH1750, 2× suelo capacitivo, AD8232 en hojas y bomba 5V. Afuera: Nodo #2 (ESP-NOW) + panel agrovoltaico de 20 Wp cargando LiFePO₄.
+            </p>
+          </div>
+
+          <!-- Medidores de Energía Solar y Bioelectricidad -->
+          <div class="hidden md:flex absolute bottom-3 right-3 items-center gap-3 px-3.5 py-2 rounded-xl bg-slate-950/80 backdrop-blur-md border border-amber-400/30 font-mono text-[11px] pointer-events-none">
+            <div>
+              <div class="text-[9px] text-amber-300">PANEL PV (20Wp)</div>
+              <div id="hud-pv" class="text-white font-bold">0.0 W</div>
+            </div>
+            <div class="w-px h-6 bg-slate-700"></div>
+            <div>
+              <div class="text-[9px] text-emerald-300">LiFePO₄ SoC</div>
+              <div id="hud-soc" class="text-emerald-300 font-bold">84%</div>
+            </div>
+            <div class="w-px h-6 bg-slate-700"></div>
+            <div>
+              <div class="text-[9px] text-pink-300">AD8232 BIO</div>
+              <div id="hud-bio" class="text-pink-300 font-bold">42 µV</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controles interactivos debajo de la simulación -->
+        <div class="px-4 py-3 bg-lab-card/85 border-t border-lab-border flex flex-wrap items-center justify-between gap-3 font-mono text-[11px]">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button class="chip-insp px-2.5 py-1 rounded-lg bg-lab-panel hover:border-sky-400 border border-lab-border text-sky-200 transition" data-key="esp1">ESP32 #1</button>
+            <button class="chip-insp px-2.5 py-1 rounded-lg bg-lab-panel hover:border-emerald-400 border border-lab-border text-emerald-200 transition" data-key="bme">BME280/BH1750</button>
+            <button class="chip-insp px-2.5 py-1 rounded-lg bg-lab-panel hover:border-pink-400 border border-lab-border text-pink-200 transition" data-key="bio">AD8232 Hojas</button>
+            <button class="chip-insp px-2.5 py-1 rounded-lg bg-lab-panel hover:border-violet-400 border border-lab-border text-violet-200 transition" data-key="soil">Suelo + Bomba</button>
+            <button class="chip-insp px-2.5 py-1 rounded-lg bg-lab-panel hover:border-cyan-400 border border-lab-border text-cyan-200 transition" data-key="ext">Extensión #2</button>
+            <button class="chip-insp px-2.5 py-1 rounded-lg bg-lab-panel hover:border-amber-400 border border-lab-border text-amber-200 transition" data-key="solar">Panel Solar</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-force-water" class="px-3 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 transition">💧 Probar Riego</button>
+            <button id="btn-piano-pulse" class="px-3 py-1 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-violet-200 transition">🎹 Pulso Musical (Lazo Inverso)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini Osciloscopio AD8232 + Balance en Vivo -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 rounded-2xl bg-lab-panel border border-lab-border p-3.5">
+          <div class="flex justify-between font-mono text-[10px] text-slate-400 mb-1.5">
+            <span>OSCILOSCOPIO LIVE // CH1: AD8232 (GPIO32, µV) · CH2: PERTURBACIÓN MUSICAL (VORTEX Ω)</span>
+            <span id="note-live" class="text-emerald-400">216.0 Hz · φ</span>
+          </div>
+          <div id="scope-wrap" class="w-full h-20">
+            <canvas id="scope-canvas" class="w-full h-full block rounded"></canvas>
+          </div>
+        </div>
+        <div class="lg:col-span-5 grid grid-cols-2 gap-2.5 font-mono text-xs">
+          <div class="rounded-xl bg-lab-panel border border-lab-border p-3">
+            <div class="text-[9.5px] text-slate-400">VPD INTRACELULAR</div>
+            <div id="kpi-vpd" class="text-base font-bold text-emerald-400 mt-0.5">1.05 kPa</div>
+            <div id="kpi-vpd-sub" class="text-[9.5px] text-slate-400">Confort óptimo</div>
+          </div>
+          <div class="rounded-xl bg-lab-panel border border-lab-border p-3">
+            <div class="text-[9.5px] text-slate-400">RELÉ BOMBA (GPIO26)</div>
+            <div id="kpi-soil" class="text-base font-bold text-violet-300 mt-0.5">46% · OFF</div>
+            <div class="text-[9.5px] text-slate-400">Histéresis 30–55%</div>
+          </div>
+          <div class="rounded-xl bg-lab-panel border border-lab-border p-3">
+            <div class="text-[9.5px] text-slate-400">GENERACIÓN PV</div>
+            <div id="kpi-pv" class="text-base font-bold text-amber-300 mt-0.5">12.0 W</div>
+            <div class="text-[9.5px] text-slate-400">MPPT · 12.8V LFP</div>
+          </div>
+          <div class="rounded-xl bg-lab-panel border border-lab-border p-3">
+            <div class="text-[9.5px] text-slate-400">BALANCE ENERGÉTICO</div>
+            <div id="kpi-net" class="text-base font-bold text-sky-300 mt-0.5">+11.4 W</div>
+            <div id="kpi-load" class="text-[9.5px] text-slate-400">Carga: 0.62 W</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- SECCIÓN 1·b: MÚSICA DE LAS ESFERAS (THREE.JS) + TECLADO QUE INFLUYE     -->
+    <!-- ======================================================================= -->
+    <section id="sec-esferas" class="no-print space-y-4 pt-4 border-t border-lab-border/70">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span class="font-mono text-[11px] uppercase tracking-widest text-violet-400 font-bold">01·b // Música de las Esferas</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-0.5">La Nebulosa del Organismo: Toca y el Arduinator Responde</h2>
+        </div>
+        <div class="flex items-center gap-2 font-mono text-[11px]">
+          <button id="btn-esf-audio" class="px-3 py-1.5 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-violet-200 font-semibold transition">♪ Orquesta</button>
+          <a href="arduinator.html" target="_blank" rel="noopener" class="solo-esferas px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 font-semibold transition">Arduinator completo ↗</a>
+          <button id="btn-midi" class="px-3 py-1.5 rounded-lg bg-pink-500/15 hover:bg-pink-500/25 border border-pink-400/40 text-pink-200 font-semibold transition">MIDI</button>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-lab-panel border border-lab-border overflow-hidden shadow-2xl shadow-black/50">
+        <div id="esf-wrap" class="relative w-full h-[56vh] min-h-[380px] max-h-[640px] bg-black">
+          <div id="esf-canvas" class="absolute inset-0"></div>
+          <div id="esf-despertar" class="solo-esferas absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div class="px-5 py-3 rounded-2xl bg-slate-950/60 backdrop-blur-md border border-violet-400/40 font-mono text-sm text-violet-100 animate-pulse">♪ toca para despertar la sinfonía</div>
+          </div>
+          <div class="absolute top-3 left-3 right-3 flex flex-wrap justify-between gap-2 pointer-events-none font-mono text-[10px] sm:text-[11px]">
+            <div class="px-3 py-1.5 rounded-xl bg-slate-950/70 backdrop-blur-md border border-violet-400/30 text-violet-100">
+              <span class="text-violet-400 font-bold">ACORDE JUSTO:</span> <span id="esf-acorde">1/1 · 1/1 5/4 3/2</span>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl bg-slate-950/70 backdrop-blur-md border border-sky-400/30 text-sky-100">
+              <span id="esf-omega">Ω 0.00</span>
+            </div>
+          </div>
+          <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-end justify-between gap-2 pointer-events-none font-mono text-[10px]">
+            <div class="flex items-center gap-3 px-3 py-1.5 rounded-xl bg-slate-950/70 backdrop-blur-md border border-lab-border text-slate-300">
+              <span><span style="color:#f8fafc">●</span> piano</span><span><span style="color:#38bdf8">●</span> arpa</span>
+              <span><span style="color:#f59e0b">●</span> cuerdas</span><span><span style="color:#34d399">●</span> coro</span>
+              <span><span style="color:#e879f9">●</span> celesta</span>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl bg-slate-950/70 backdrop-blur-md border border-lab-border text-slate-300 w-44">
+              <div class="mb-1">CONSONANCIA (Tenney)</div>
+              <div class="h-1.5 rounded bg-slate-800 overflow-hidden"><div id="esf-cons" class="h-full w-0 transition-all duration-300"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="px-3 py-3 bg-lab-card/85 border-t border-lab-border">
+          <div id="teclado" class="flex gap-1"></div>
+          <p class="mt-2 font-mono text-[10px] text-slate-500 leading-relaxed">
+            Z–M · A–J · Q–U = tres octavas de la escala justa viva (o toca la pantalla, o un teclado MIDI). Tu nota empuja Ω → bio-respuesta AD8232, tempo y oscilación de las plantas; si es consonante, guía la próxima raíz de la sinfonía. Con el ESP32 acoplado se envía {vortex, cons} por USB-C. El riego sigue siendo determinista (Nivel 1).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- SECCIÓN 2: ARDUINATOR ENSAMBLADO (DIAGRAMA) + SUS PARTES Y DÓNDE VAN    -->
+    <!-- ======================================================================= -->
+    <section id="sec-ensamblado" class="print-card space-y-6 pt-4 border-t border-lab-border/70">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="font-mono text-[11px] uppercase tracking-widest text-emerald-400 font-bold">02 // Mapa Físico &amp; Eléctrico en Mesa</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white print-dark mt-0.5">
+            El Arduinator Ensamblado: Sus Partes y Exactamente Dónde Va Cada Una
+          </h2>
+        </div>
+
+        <!-- Selector entre Vista Física Ensamblada y Esquemático Eléctrico -->
+        <div class="no-print flex items-center gap-1.5 bg-lab-panel border border-lab-border rounded-xl p-1 font-mono text-xs">
+          <button id="btn-view-phys" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-semibold transition">
+            🧩 Vista Física Ensamblada
+          </button>
+          <button id="btn-view-sch" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white border border-transparent transition">
+            ⚡ Esquemático Eléctrico (EE)
+          </button>
+        </div>
+      </div>
+
+      <!-- DIAGRAMA PRINCIPAL: ARDUINATOR ENSAMBLADO -->
+      <div class="rounded-2xl bg-lab-panel border border-lab-border overflow-hidden shadow-2xl">
+        <div class="svg-preserve p-3 sm:p-5 bg-[#060c18] overflow-x-auto">
+
+          <!-- VISTA A: DIAGRAMA VISUAL DEL ARDUINATOR ENSAMBLADO EN MESA -->
+          <svg id="svg-assembled" viewBox="0 0 960 520" class="w-full h-auto max-w-full select-none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="benchGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(56,189,248,0.05)" stroke-width="0.7"/>
+              </pattern>
+            </defs>
+            <rect width="960" height="520" fill="url(#benchGrid)" rx="8" />
+            <text x="18" y="24" fill="#64748b" font-family="JetBrains Mono" font-size="10.5" font-weight="700">VISTA DE MESA // ARDUINATOR NODO #1 ENSAMBLADO (CON TUS COMPONENTES EXACTOS)</text>
+
+            <!-- 1. ESP32 + PLACA DE EXPANSIÓN VIOLETA (IZQUIERDA) -->
+            <g class="part-hotspot" data-part="esp32">
+              <rect x="28" y="54" width="218" height="300" rx="10" fill="#3b0764" stroke="#a855f7" stroke-width="2.2" />
+              <text x="137" y="75" text-anchor="middle" fill="#e9d5ff" font-family="JetBrains Mono" font-size="9.5" font-weight="700">PLACA EXPANSIÓN (38p)</text>
+              <!-- ESP32 DevKit montado al centro -->
+              <rect x="64" y="88" width="146" height="222" rx="6" fill="#0f172a" stroke="#64748b" stroke-width="1.5" />
+              <!-- Blindaje metálico ESP-WROOM-32 -->
+              <rect x="92" y="102" width="90" height="68" rx="4" fill="#94a3b8" stroke="#cbd5e1" />
+              <text x="137" y="133" text-anchor="middle" fill="#0f172a" font-family="JetBrains Mono" font-size="9.5" font-weight="700">ESP32</text>
+              <text x="137" y="148" text-anchor="middle" fill="#1e293b" font-family="JetBrains Mono" font-size="8">WROOM-32</text>
+              <text x="137" y="162" text-anchor="middle" fill="#334155" font-family="JetBrains Mono" font-size="7.2">240MHz Wi-Fi</text>
+
+              <!-- Pines clave rotulados en el borde derecho -->
+              <text x="238" y="114" text-anchor="end" fill="#fca5a5" font-family="JetBrains Mono" font-size="9" font-weight="700">3V3 ●</text>
+              <text x="238" y="134" text-anchor="end" fill="#cbd5e1" font-family="JetBrains Mono" font-size="9" font-weight="700">GND ●</text>
+              <text x="238" y="162" text-anchor="end" fill="#34d399" font-family="JetBrains Mono" font-size="9" font-weight="700">G21 (SDA) ●</text>
+              <text x="238" y="182" text-anchor="end" fill="#fde047" font-family="JetBrains Mono" font-size="9" font-weight="700">G22 (SCL) ●</text>
+              <text x="238" y="214" text-anchor="end" fill="#c084fc" font-family="JetBrains Mono" font-size="9" font-weight="700">G34 (ADC1) ●</text>
+              <text x="238" y="234" text-anchor="end" fill="#c084fc" font-family="JetBrains Mono" font-size="9" font-weight="700">G35 (ADC1) ●</text>
+              <text x="238" y="264" text-anchor="end" fill="#f472b6" font-family="JetBrains Mono" font-size="9" font-weight="700">G32 (BIO) ●</text>
+              <text x="238" y="294" text-anchor="end" fill="#38bdf8" font-family="JetBrains Mono" font-size="9" font-weight="700">G26 (IN1) ●</text>
+              <text x="238" y="328" text-anchor="end" fill="#fdba74" font-family="JetBrains Mono" font-size="9" font-weight="700">5V_POT ●</text>
+
+              <!-- Puerto USB-C inferior -->
+              <rect x="115" y="340" width="44" height="16" rx="3" fill="#cbd5e1" />
+              <text x="137" y="372" text-anchor="middle" fill="#7dd3fc" font-family="JetBrains Mono" font-size="9" font-weight="700">▲ USB-C DATOS (5V / Serial)</text>
+            </g>
+
+            <!-- 2. PROTOBOARD MB-102 CENTRAL CON BUS 3.3V, BUS I2C Y AD8232 -->
+            <g class="part-hotspot" data-part="i2c">
+              <rect x="315" y="54" width="335" height="225" rx="9" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2" />
+              <!-- Riel Superior +3.3V y GND -->
+              <line x1="330" y1="72" x2="635" y2="72" stroke="#ef4444" stroke-width="3" />
+              <text x="332" y="66" fill="#dc2626" font-family="JetBrains Mono" font-size="8" font-weight="700">+3.3V (SOLO SENSORES)</text>
+              <line x1="330" y1="86" x2="635" y2="86" stroke="#2563eb" stroke-width="3" />
+              <text x="588" y="96" fill="#1d4ed8" font-family="JetBrains Mono" font-size="8" font-weight="700">GND</text>
+
+              <!-- BME280 clavado en protoboard -->
+              <rect x="334" y="106" width="84" height="62" rx="5" fill="#6d28d9" stroke="#a78bfa" stroke-width="1.5" />
+              <rect x="366" y="114" width="18" height="16" rx="2" fill="#e2e8f0" />
+              <text x="376" y="146" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="9.5" font-weight="700">BME280</text>
+              <text x="376" y="159" text-anchor="middle" fill="#ddd6fe" font-family="JetBrains Mono" font-size="8">I²C 0x76</text>
+
+              <!-- BH1750 #1 (Interior) -->
+              <rect x="434" y="106" width="92" height="62" rx="5" fill="#1d4ed8" stroke="#60a5fa" stroke-width="1.5" />
+              <circle cx="480" cy="122" r="7" fill="#bae6fd" />
+              <text x="480" y="146" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="9" font-weight="700">BH1750 #1</text>
+              <text x="480" y="159" text-anchor="middle" fill="#bfdbfe" font-family="JetBrains Mono" font-size="7.5">ADDR→GND (0x23)</text>
+
+              <!-- BH1750 #2 (Exterior / o en Nodo #2) -->
+              <rect x="542" y="106" width="92" height="62" rx="5" fill="#0f766e" stroke="#5eead4" stroke-width="1.5" />
+              <circle cx="588" cy="122" r="7" fill="#ccfbf1" />
+              <text x="588" y="146" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="9" font-weight="700">BH1750 #2</text>
+              <text x="588" y="159" text-anchor="middle" fill="#99f6e4" font-family="JetBrains Mono" font-size="7.5">ADDR→3V3 (0x5C)</text>
+
+              <!-- Líneas compartidas SDA / SCL en protoboard -->
+              <line x1="334" y1="184" x2="625" y2="184" stroke="#10b981" stroke-width="2.4" />
+              <line x1="334" y1="196" x2="625" y2="196" stroke="#eab308" stroke-width="2.4" />
+              <text x="482" y="212" text-anchor="middle" fill="#334155" font-family="JetBrains Mono" font-size="8.5" font-weight="700">BUS I²C COMPARTIDO (SDA=G21 · SCL=G22)</text>
+
+              <!-- Riel inferior 5V + GND en protoboard -->
+              <line x1="330" y1="252" x2="635" y2="252" stroke="#f97316" stroke-width="3" />
+              <text x="332" y="246" fill="#c2410c" font-family="JetBrains Mono" font-size="8" font-weight="700">+5V POTENCIA (RELÉ + BOMBA)</text>
+              <line x1="330" y1="266" x2="635" y2="266" stroke="#2563eb" stroke-width="3" />
+            </g>
+
+            <!-- 3. AD8232 BIOELECTRICIDAD (ABAJO CENTRO-IZQ) -->
+            <g class="part-hotspot" data-part="ad8232">
+              <rect x="315" y="302" width="160" height="86" rx="8" fill="#991b1b" stroke="#f472b6" stroke-width="1.8" />
+              <circle cx="456" cy="345" r="8" fill="#0f172a" stroke="#f472b6" />
+              <text x="385" y="325" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="10.5" font-weight="700">AD8232 ECG</text>
+              <text x="385" y="343" text-anchor="middle" fill="#fecdd3" font-family="JetBrains Mono" font-size="8.5">OUT → GPIO 32</text>
+              <text x="385" y="358" text-anchor="middle" fill="#fda4af" font-family="JetBrains Mono" font-size="8">LO+/LO- → G25/27</text>
+              <text x="385" y="374" text-anchor="middle" fill="#cbd5e1" font-family="JetBrains Mono" font-size="7.8">3.3V + GND</text>
+            </g>
+
+            <!-- 4. MÓDULO RELÉ 2 CANALES 5V (DERECHA ABAJO) -->
+            <g class="part-hotspot" data-part="relay">
+              <rect x="498" y="302" width="152" height="104" rx="8" fill="#0f172a" stroke="#fbbf24" stroke-width="1.8" />
+              <text x="574" y="320" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono" font-size="9.5" font-weight="700">RELÉ 2CH 5V OPTO</text>
+              <rect x="514" y="330" width="48" height="32" rx="3" fill="#0284c7" stroke="#7dd3fc" />
+              <text x="538" y="350" text-anchor="middle" fill="#fff" font-family="JetBrains Mono" font-size="8" font-weight="700">CH1</text>
+              <rect x="572" y="330" width="48" height="32" rx="3" fill="#1e3a5f" stroke="#475569" />
+              <text x="596" y="350" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="8">CH2</text>
+              <text x="574" y="380" text-anchor="middle" fill="#7dd3fc" font-family="JetBrains Mono" font-size="8.2">IN1 ← GPIO 26 · VCC ← 5V</text>
+              <text x="574" y="395" text-anchor="middle" fill="#fde68a" font-family="JetBrains Mono" font-size="8.2">COM (+5V) · NO → Bomba</text>
+            </g>
+
+            <!-- 5. MACETA CON PLANTA, 2× SUELO CAPACITIVO, ELECTRODOS Y BOMBA (DERECHA) -->
+            <g class="part-hotspot" data-part="plant">
+              <rect x="705" y="54" width="232" height="226" rx="10" fill="rgba(16,185,129,0.06)" stroke="#10b981" stroke-dasharray="5 4" />
+              <text x="821" y="75" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono" font-size="10" font-weight="700">🌿 PLANTA + SUSTRATO</text>
+
+              <!-- Sustrato -->
+              <rect x="725" y="210" width="192" height="54" rx="6" fill="#451a03" stroke="#92400e" />
+              <!-- 2x Suelo Capacitivo v1.2 enterrados -->
+              <rect x="748" y="190" width="14" height="46" rx="2" fill="#1e1b4b" stroke="#c084fc" stroke-width="1.4" />
+              <rect x="878" y="190" width="14" height="46" rx="2" fill="#1e1b4b" stroke="#c084fc" stroke-width="1.4" />
+              <text x="755" y="252" text-anchor="middle" fill="#c4b5fd" font-family="JetBrains Mono" font-size="7.5">G34</text>
+              <text x="885" y="252" text-anchor="middle" fill="#c4b5fd" font-family="JetBrains Mono" font-size="7.5">G35</text>
+
+              <!-- Tallo y hojas -->
+              <path d="M 821 210 L 821 106" stroke="#10b981" stroke-width="3.5" stroke-linecap="round" />
+              <ellipse cx="790" cy="144" rx="26" ry="10" transform="rotate(-20 790 144)" fill="#059669" />
+              <ellipse cx="852" cy="128" rx="26" ry="10" transform="rotate(18 852 128)" fill="#10b981" />
+
+              <!-- Pinzas lisas RA / LA / RL -->
+              <circle cx="776" cy="142" r="5" fill="#f472b6" />
+              <text x="756" y="132" fill="#f472b6" font-family="JetBrains Mono" font-size="8.5" font-weight="700">RA</text>
+              <circle cx="866" cy="126" r="5" fill="#f472b6" />
+              <text x="874" y="118" fill="#f472b6" font-family="JetBrains Mono" font-size="8.5" font-weight="700">LA</text>
+              <circle cx="821" cy="214" r="5" fill="#fbbf24" />
+              <text x="821" y="236" text-anchor="middle" fill="#fbbf24" font-family="JetBrains Mono" font-size="8" font-weight="700">RL (Ref)</text>
+            </g>
+
+            <!-- 6. ESTANQUE + BOMBA 5V + MANGUERA 6MM (DERECHA ABAJO) -->
+            <g class="part-hotspot" data-part="pump">
+              <rect x="705" y="302" width="232" height="104" rx="10" fill="rgba(14,165,233,0.12)" stroke="#38bdf8" stroke-width="1.6" />
+              <text x="821" y="323" text-anchor="middle" fill="#7dd3fc" font-family="JetBrains Mono" font-size="9.5" font-weight="700">💧 ESTANQUE + BOMBA 5V</text>
+              <rect x="772" y="340" width="98" height="48" rx="6" fill="#e2e8f0" stroke="#94a3b8" />
+              <text x="821" y="363" text-anchor="middle" fill="#0f172a" font-family="JetBrains Mono" font-size="9.5" font-weight="700">BOMBA 5V</text>
+              <text x="821" y="378" text-anchor="middle" fill="#475569" font-family="JetBrains Mono" font-size="8">Manguera 6mm ↑</text>
+              <!-- Manguera transparente subiendo a la maceta -->
+              <path d="M 852 340 L 852 278 L 832 278 L 832 208" fill="none" stroke="#38bdf8" stroke-width="5" stroke-opacity="0.55" stroke-linecap="round" />
+            </g>
+
+            <!-- CABLES PRINCIPALES ANIMADOS -->
+            <!-- 3.3V y GND hacia Protoboard -->
+            <path d="M 246 110 L 282 110 L 282 72 L 330 72" fill="none" stroke="#ef4444" stroke-width="2.6" />
+            <path d="M 246 130 L 292 130 L 292 86 L 330 86" fill="none" stroke="#94a3b8" stroke-width="2.4" />
+            <!-- I2C SDA/SCL -->
+            <path d="M 246 158 L 298 158 L 298 184 L 334 184" fill="none" stroke="#34d399" stroke-width="2.4" class="wire-flow" />
+            <path d="M 246 178 L 288 178 L 288 196 L 334 196" fill="none" stroke="#fde047" stroke-width="2.4" />
+            <!-- Suelo #1 y #2 (ADC1 G34/G35) por abajo hacia maceta -->
+            <path d="M 246 210 L 274 210 L 274 445 L 755 445 L 755 264" fill="none" stroke="#c084fc" stroke-width="2.2" class="wire-flow" />
+            <path d="M 246 230 L 264 230 L 264 460 L 885 460 L 885 264" fill="none" stroke="#a855f7" stroke-width="2.2" class="wire-flow" />
+            <!-- AD8232 OUT (G32) y Jack a la planta -->
+            <path d="M 246 260 L 284 260 L 284 345 L 315 345" fill="none" stroke="#f472b6" stroke-width="2.4" class="wire-flow" />
+            <path d="M 464 345 C 482 345 486 286 675 286 C 692 286 735 142 771 142" fill="none" stroke="#f472b6" stroke-width="1.8" stroke-dasharray="4 3" />
+            <!-- Relé IN1 (G26), 5V y salida a Bomba -->
+            <path d="M 246 290 L 296 290 L 296 420 L 530 420 L 530 406" fill="none" stroke="#38bdf8" stroke-width="2.4" class="wire-flow-slow" />
+            <path d="M 246 324 L 304 324 L 304 252 L 330 252" fill="none" stroke="#f97316" stroke-width="2.6" />
+            <path d="M 650 364 L 772 364" fill="none" stroke="#fbbf24" stroke-width="2.6" class="wire-flow-slow" />
+
+            <!-- Pie de Tierra en Estrella -->
+            <rect x="28" y="480" width="909" height="26" rx="5" fill="#0f172a" stroke="#1e304f" />
+            <text x="482" y="497" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9.2">
+              STAR GROUND: Retorno (-) de Bomba y Relé unido en un único punto con GND de potencia · ESP32 #2 repite el bloque I²C (BH1750 0x5C) en exterior vía ESP-NOW
+            </text>
+          </svg>
+
+          <!-- VISTA B: ESQUEMÁTICO ELÉCTRICO PURO (EE) -->
+          <svg id="svg-schematic" viewBox="0 0 960 470" class="w-full h-auto max-w-full hidden select-none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="960" height="470" fill="url(#benchGrid)" rx="8" />
+            <text x="18" y="24" fill="#64748b" font-family="JetBrains Mono" font-size="10.5" font-weight="700">ESQUEMÁTICO ELÉCTRICO // NODO INTRACELULAR ESP32-WROOM-32 · 3.3V LOGIC / 5V ISOLATED POWER</text>
+
+            <!-- Riel +5V -->
+            <path d="M 24 52 L 870 52" stroke="#f59e0b" stroke-width="2.2" />
+            <text x="24" y="43" fill="#fbbf24" font-family="JetBrains Mono" font-size="10" font-weight="700">+5V_BUS (HOY: USB-C 5V/2A  |  MISIÓN 02: PV 20Wp → MPPT → LiFePO4 → BUCK 5V)</text>
+
+            <!-- LDO -->
+            <line x1="88" y1="52" x2="88" y2="82" stroke="#f59e0b" stroke-width="2" />
+            <rect x="30" y="82" width="116" height="54" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="1.6" />
+            <text x="88" y="106" text-anchor="middle" fill="#fde68a" font-family="JetBrains Mono" font-size="11" font-weight="700">LDO 3.3V</text>
+            <text x="88" y="122" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="9">Expansión</text>
+            <path d="M 88 136 L 88 172 L 210 172" stroke="#38bdf8" stroke-width="2" fill="none" />
+            <text x="96" y="164" fill="#38bdf8" font-family="JetBrains Mono" font-size="9" font-weight="700">+3V3_LOGIC</text>
+
+            <!-- MCU -->
+            <rect x="210" y="82" width="230" height="330" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+            <rect x="210" y="82" width="230" height="30" rx="8" fill="#1e3a5f" />
+            <text x="325" y="102" text-anchor="middle" fill="#7dd3fc" font-family="JetBrains Mono" font-size="12" font-weight="700">ESP32-WROOM-32</text>
+            <text x="222" y="176" fill="#38bdf8" font-family="JetBrains Mono" font-size="10">3V3</text>
+            <text x="222" y="395" fill="#94a3b8" font-family="JetBrains Mono" font-size="10">GND</text>
+
+            <text x="428" y="138" text-anchor="end" fill="#34d399" font-family="JetBrains Mono" font-size="8.5" font-weight="700">[BUS I²C · Pull-up 4.7kΩ]</text>
+            <text x="428" y="156" text-anchor="end" fill="#f1f5f9" font-family="JetBrains Mono" font-size="10">GPIO21 (SDA)</text>
+            <text x="428" y="175" text-anchor="end" fill="#f1f5f9" font-family="JetBrains Mono" font-size="10">GPIO22 (SCL)</text>
+
+            <text x="428" y="212" text-anchor="end" fill="#c084fc" font-family="JetBrains Mono" font-size="8.5" font-weight="700">[ADC1 12-bit · ADC2 VETADO]</text>
+            <text x="428" y="232" text-anchor="end" fill="#f1f5f9" font-family="JetBrains Mono" font-size="10">GPIO34 (CH6) / GPIO35 (CH7)</text>
+
+            <text x="428" y="274" text-anchor="end" fill="#f472b6" font-family="JetBrains Mono" font-size="8.5" font-weight="700">[IN-AMP BIO · ADC1]</text>
+            <text x="428" y="294" text-anchor="end" fill="#f1f5f9" font-family="JetBrains Mono" font-size="10">GPIO32 (OUT) / G25,27 (LO±)</text>
+
+            <text x="428" y="344" text-anchor="end" fill="#fbbf24" font-family="JetBrains Mono" font-size="8.5" font-weight="700">[EFERENCIA OPTOAISLADA]</text>
+            <text x="428" y="366" text-anchor="end" fill="#fde68a" font-family="JetBrains Mono" font-size="10">GPIO26 (IN1)</text>
+
+            <!-- Bloques periféricos -->
+            <line x1="440" y1="152" x2="555" y2="152" stroke="#34d399" stroke-width="2" class="wire-flow" />
+            <line x1="440" y1="171" x2="555" y2="171" stroke="#fde047" stroke-width="2" />
+            <rect x="555" y="88" width="380" height="98" rx="7" fill="#06201b" stroke="#34d399" stroke-width="1.6" />
+            <text x="572" y="109" fill="#34d399" font-family="JetBrains Mono" font-size="10.5" font-weight="700">BUS I²C (3.3V ESTRICTO · SOLDAR HEADERS)</text>
+            <text x="572" y="129" fill="#e2e8f0" font-family="JetBrains Mono" font-size="9.5">• BME280 (T, HR, P → VPD) ....... Addr: 0x76</text>
+            <text x="572" y="148" fill="#e2e8f0" font-family="JetBrains Mono" font-size="9.5">• BH1750 #1 (Interior) .......... ADDR=GND (0x23)</text>
+            <text x="572" y="167" fill="#e2e8f0" font-family="JetBrains Mono" font-size="9.5">• BH1750 #2 (Exterior) .......... ADDR=3V3 (0x5C)</text>
+
+            <line x1="440" y1="228" x2="555" y2="228" stroke="#c084fc" stroke-width="2" class="wire-flow" />
+            <rect x="555" y="198" width="380" height="54" rx="7" fill="#171029" stroke="#c084fc" stroke-width="1.6" />
+            <text x="572" y="219" fill="#c084fc" font-family="JetBrains Mono" font-size="10.5" font-weight="700">2× SUELO CAPACITIVO v1.2 (555 + RC)</text>
+            <text x="572" y="238" fill="#e2e8f0" font-family="JetBrains Mono" font-size="9.2">AOUT → GPIO34 / GPIO35 · Permitividad ε_r sin electrólisis</text>
+
+            <line x1="440" y1="290" x2="555" y2="290" stroke="#f472b6" stroke-width="2" class="wire-flow" />
+            <rect x="555" y="264" width="380" height="58" rx="7" fill="#240f21" stroke="#f472b6" stroke-width="1.6" />
+            <text x="572" y="285" fill="#f472b6" font-family="JetBrains Mono" font-size="10.5" font-weight="700">AD8232 IN-AMP (SOLDAR 6 PINES)</text>
+            <text x="572" y="304" fill="#e2e8f0" font-family="JetBrains Mono" font-size="9.2">G=100 · CMRR 80dB · BPF 0.5–40Hz · RA/LA hojas, RL sustrato</text>
+
+            <line x1="440" y1="362" x2="555" y2="362" stroke="#f59e0b" stroke-width="2" class="wire-flow-slow" />
+            <line x1="870" y1="52" x2="870" y2="334" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 3" />
+            <rect x="555" y="334" width="380" height="82" rx="7" fill="#1f1608" stroke="#f59e0b" stroke-width="1.6" />
+            <text x="572" y="354" fill="#fbbf24" font-family="JetBrains Mono" font-size="10.5" font-weight="700">EFERENCIA: OPTO PC817 + RELÉ 5V + BOMBA</text>
+            <text x="572" y="373" fill="#e2e8f0" font-family="JetBrains Mono" font-size="9.2">GPIO26 → PC817 → Q1 → Bobina + D1 Flyback</text>
+            <text x="572" y="392" fill="#fde68a" font-family="JetBrains Mono" font-size="9.2">COM (+5V_BUS) ──[ NO ]──► (M) Bomba 5V DC (Histéresis+WD)</text>
+
+            <path d="M 210 392 L 135 392 L 135 446 L 745 446 L 745 416" stroke="#94a3b8" stroke-width="2" fill="none" />
+            <circle cx="135" cy="446" r="4.5" fill="#38bdf8" />
+            <text x="152" y="440" fill="#cbd5e1" font-family="JetBrains Mono" font-size="9.5">STAR GROUND (Aísla transitorios inductivos de la bomba respecto al bloque ADC1)</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- DESGLOSE DE SUS PARTES Y DÓNDE VA CADA UNA (TARJETAS + PINOUT) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="print-card rounded-2xl bg-lab-panel border border-amber-400/35 p-4 space-y-2">
+          <div class="flex items-center justify-between font-mono text-[10px]">
+            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">SOLDAR 4p</span>
+            <span class="text-sky-300">3.3V · I²C 0x76</span>
+          </div>
+          <h3 class="font-display font-bold text-base text-white print-dark">1× BME280 (Clima Int)</h3>
+          <p class="text-xs text-slate-300 print-muted">Va en la protoboard conectado a <code class="font-mono text-emerald-300">GPIO 21 (SDA)</code> y <code class="font-mono text-yellow-300">GPIO 22 (SCL)</code>. Mide T, HR y Presión para calcular el VPD interior. <strong>Estricto 3.3V.</strong></p>
+        </div>
+
+        <div class="print-card rounded-2xl bg-lab-panel border border-amber-400/35 p-4 space-y-2">
+          <div class="flex items-center justify-between font-mono text-[10px]">
+            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">SOLDAR 5p c/u</span>
+            <span class="text-sky-300">3.3V · 0x23 / 0x5C</span>
+          </div>
+          <h3 class="font-display font-bold text-base text-white print-dark">2× BH1750 (Luz Int / Ext)</h3>
+          <p class="text-xs text-slate-300 print-muted">Comparten <code class="font-mono text-emerald-300">GPIO 21/22</code>. Truco anti-colisión: <strong>#1 (Int)</strong> con <code>ADDR → GND</code> (<code>0x23</code>) y <strong>#2 (Ext)</strong> con <code>ADDR → 3V3</code> (<code>0x5C</code>) o en el ESP32 #2.</p>
+        </div>
+
+        <div class="print-card rounded-2xl bg-lab-panel border border-pink-400/35 p-4 space-y-2">
+          <div class="flex items-center justify-between font-mono text-[10px]">
+            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">SOLDAR 6p</span>
+            <span class="text-pink-300">3.3V · ADC1</span>
+          </div>
+          <h3 class="font-display font-bold text-base text-white print-dark">1× AD8232 (Bio-ECG Hojas)</h3>
+          <p class="text-xs text-slate-300 print-muted"><code class="font-mono text-pink-300">OUTPUT → GPIO 32</code>, <code>LO+/LO- → GPIO 25/27</code>. Su jack 3.5 mm lleva los electrodos <strong>RA/LA</strong> a dos hojas y <strong>RL</strong> al sustrato.</p>
+        </div>
+
+        <div class="print-card rounded-2xl bg-lab-panel border border-lab-border p-4 space-y-2">
+          <div class="flex items-center justify-between font-mono text-[10px]">
+            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">ENCHUFAR</span>
+            <span class="text-violet-300">3.3V · ADC1</span>
+          </div>
+          <h3 class="font-display font-bold text-base text-white print-dark">2× Suelo Capacitivo v1.2</h3>
+          <p class="text-xs text-slate-300 print-muted"><code class="font-mono text-violet-300">AOUT → GPIO 34 y GPIO 35</code> (solo ADC1). Van enterrados en el sustrato (conviene sellar solo los cantos de la PCB con barniz/silicona neutra).</p>
+        </div>
+
+        <div class="print-card rounded-2xl bg-lab-panel border border-lab-border p-4 space-y-2">
+          <div class="flex items-center justify-between font-mono text-[10px]">
+            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">ENCHUFAR</span>
+            <span class="text-amber-300">5V POT · OPTO</span>
+          </div>
+          <h3 class="font-display font-bold text-base text-white print-dark">Relé 2CH 5V + Bomba + Manguera</h3>
+          <p class="text-xs text-slate-300 print-muted"><code class="font-mono text-sky-300">IN1 ← GPIO 26</code>. En bornera CH1: <code>+5V → COM</code>, <code>NO → (+) Bomba</code> y <code>(-) Bomba → GND</code> en estrella. Sumergir bomba con manguera 6 mm.</p>
+        </div>
+
+        <div class="print-card rounded-2xl bg-lab-panel border border-lab-border p-4 space-y-2">
+          <div class="flex items-center justify-between font-mono text-[10px]">
+            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">ENCHUFAR</span>
+            <span class="text-sky-300">5V→3.3V · RF</span>
+          </div>
+          <h3 class="font-display font-bold text-base text-white print-dark">2× ESP32 + Expansión + MB-102</h3>
+          <p class="text-xs text-slate-300 print-muted"><strong>ESP32 #1</strong> calza en su expansión violeta como nodo interior; <strong>ESP32 #2</strong> queda para el mástil exterior (enlace ESP-NOW). Protoboard y 60 Dupont unen el bus.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- SECCIÓN 3: EXPLICACIÓN COMPLETA PARA MI HERMANO INGENIERO + 2 MISIONES  -->
+    <!-- ======================================================================= -->
+    <section id="sec-ingeniero" class="print-card space-y-6 pt-4 border-t border-lab-border/70">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="max-w-3xl">
+          <span class="font-mono text-[11px] uppercase tracking-widest text-amber-400 font-bold">03 // Briefing Directo para Ingeniero Eléctrico</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white print-dark mt-0.5">
+            Qué es el Organismo y Qué Necesito de Ti Hoy y a Futuro
+          </h2>
+        </div>
+        <div class="no-print flex items-center gap-2">
+          <button id="btn-dl-ino" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 font-mono text-xs font-bold transition">
+            ⬇ Descargar arduinator_esp32.ino
+          </button>
+          <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-mono text-xs font-bold transition">
+            🖨 Imprimir / PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Explicación técnica sin vueltas -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 rounded-2xl bg-lab-panel border border-lab-border p-5 sm:p-6 space-y-4 print-card">
+          <h3 class="font-display text-lg font-bold text-white print-dark">La Arquitectura Completa en 60 Segundos</h3>
+          <p class="text-sm text-slate-300 print-muted leading-relaxed">
+            <strong>Arduinator</strong> (paradojalmente sin ningún Arduino) es un sistema embebido <strong>IoT de lazo cerrado</strong> sobre dos <strong>ESP32 (240 MHz, 3.3V nativo, Wi-Fi/BLE)</strong>. Mide en continuo un microclima <strong>intracelular</strong> (invernadero) frente al <strong>extracelular</strong> (exterior), calcula el <strong>VPD [kPa]</strong>, monitorea humedad radicular y amplifica biopotenciales en hojas con el <strong>AD8232</strong>.
+          </p>
+          <p class="text-sm text-slate-300 print-muted leading-relaxed">
+            En paralelo, sube series de tiempo 24/7 a <strong>Firebase</strong> (con respaldo <code class="font-mono text-amber-300">.cegg</code>) y emite telemetría en vivo hacia <strong>Sagitario A* / Musicosmos</strong>: un motor procedural que transforma sus variables físicas y bioeléctricas en música en <strong>afinación pura</strong> (razones enteras, Fibonacci, φ, 432 Hz) y física 3D en tiempo real.
+          </p>
+          <div class="rounded-xl bg-[#070e1c] border border-sky-500/30 p-4 font-mono text-xs text-slate-300 space-y-1.5">
+            <div class="text-sky-400 font-bold">ARQUITECTURA DE CONTROL (2 NIVELES — SIN RIESGOS):</div>
+            <div>1. <strong class="text-white">Nivel 1 (ESP32 Determinista):</strong> Histéresis (<code>&lt;30% ON</code> / <code>&gt;55% OFF</code>) + <em>watchdog</em> duro (máx. 15s). Sobrevive aunque se caiga el Wi-Fi. <strong>Cero IA tocando el relé directo.</strong></div>
+            <div>2. <strong class="text-white">Nivel 2 (Lazo Inverso Musical):</strong> Al tocar piano MIDI sobre la sinfonía de la planta, la energía armónica (<code>VORTEX Ω</code>) vuelve al ESP32 como perturbación en <em>banda segura</em> (para modular respuesta sonora local o micro-parámetros sin comprometer el riego).</div>
+          </div>
+        </div>
+
+        <!-- Las 2 Misiones Concretas para el Hermano -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="print-card rounded-2xl bg-gradient-to-br from-lab-card to-lab-panel border-2 border-sky-400/50 p-5 space-y-2.5">
+            <div class="font-mono text-[10px] uppercase tracking-wider text-sky-400 font-bold">Misión 01 // Hoy en la Mesa</div>
+            <h3 class="font-display text-lg font-bold text-white print-dark">Soldar Pines &amp; Despertar el Hardware</h3>
+            <ul class="text-xs text-slate-300 print-muted space-y-1.5 list-disc list-inside leading-relaxed">
+              <li>Soldar los <em>headers</em> de las 3 placas sueltas (<strong>BME280</strong>, <strong>2× BH1750</strong>, <strong>AD8232</strong>) y chequear continuidad.</li>
+              <li>Validar separación de rieles (<strong>3.3V limpio</strong> para sensores vs. <strong>5V potencia</strong> para relé/bomba) y tierra en estrella.</li>
+              <li>Flashear <code class="font-mono text-emerald-300">arduinator_esp32.ino</code> por USB-C, ver el JSON vivo a 115200 bps y enchufarlo directo al botón <strong>⚡ USB-C ESP32</strong> de arriba.</li>
+            </ul>
+          </div>
+
+          <div class="print-card rounded-2xl bg-gradient-to-br from-lab-card to-lab-panel border-2 border-emerald-400/50 p-5 space-y-2.5">
+            <div class="font-mono text-[10px] uppercase tracking-wider text-emerald-400 font-bold">Misión 02 // Tu Especialidad (Off-Grid)</div>
+            <h3 class="font-display text-lg font-bold text-white print-dark">Postular Sistema Renovable Autosuficiente</h3>
+            <ul class="text-xs text-slate-300 print-muted space-y-1.5 list-disc list-inside leading-relaxed">
+              <li>Hoy parte enchufado a 5V USB-C; necesito tu diseño para hacerlo <strong>100% autónomo</strong> (panel fotovoltaico —ideal micro-agrovoltaico—, <strong>MPPT</strong>, banco <strong>LiFePO₄</strong> y etapa DC-DC síncrona).</li>
+              <li><strong>Consumo base por nodo:</strong> ~16.8 Wh/día en streaming 24/7 o ~2.4 Wh/día con <em>deep sleep</em>.</li>
+              <li><strong>Meta:</strong> ≥ 3 días sin sol + telemetría de batería opcional vía <code>INA219</code> en el mismo bus I²C.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla de Balance Energético Off-Grid (para que el hermano dimensione rápido) -->
+      <div class="print-card rounded-2xl bg-lab-panel border border-lab-border p-5 overflow-x-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="font-mono text-[11px] uppercase tracking-wider text-emerald-400 font-bold">
+            Balance Energético Base (Referencia para Dimensionamiento Solar Off-Grid)
+          </div>
+          <span class="font-mono text-[10px] text-slate-400">Autonomía meta ≥ 3 días · DoD 80% · HSP invierno 2.2 h</span>
+        </div>
+        <table class="w-full text-left border-collapse font-mono text-xs">
+          <thead>
+            <tr class="border-b border-lab-border text-slate-400 text-[10px] uppercase">
+              <th class="py-2 pr-3">Subsistema</th>
+              <th class="py-2 pr-3">Tensión</th>
+              <th class="py-2 pr-3">Corriente Media / Pico</th>
+              <th class="py-2 pr-3">Régimen 24/7</th>
+              <th class="py-2">Régimen Deep Sleep</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-lab-border/60 text-slate-200 print-dark">
+            <tr><td class="py-2 pr-3 font-semibold">ESP32-WROOM-32 (Wi-Fi TX)</td><td class="py-2 pr-3">3.3 V</td><td class="py-2 pr-3">160 mA (pico 240 mA)</td><td class="py-2 pr-3">12.72 Wh/día</td><td class="py-2">1.60 Wh/día</td></tr>
+            <tr><td class="py-2 pr-3 font-semibold">Sensores I²C + ADC1 + AD8232</td><td class="py-2 pr-3">3.3 V</td><td class="py-2 pr-3">18 mA</td><td class="py-2 pr-3">1.44 Wh/día</td><td class="py-2">0.25 Wh/día</td></tr>
+            <tr><td class="py-2 pr-3 font-semibold">Relé + Mini Bomba 5V DC</td><td class="py-2 pr-3">5.0 V</td><td class="py-2 pr-3">300 mA (arranque ~550 mA)</td><td class="py-2 pr-3">0.15 Wh/día</td><td class="py-2">0.15 Wh/día</td></tr>
+            <tr><td class="py-2 pr-3 font-semibold text-amber-300">TOTAL ESTIMADO (+15% pérdidas)</td><td class="py-2 pr-3">—</td><td class="py-2 pr-3 font-bold">Pico ~0.8 A</td><td class="py-2 pr-3 font-bold text-amber-300">≈ 16.8 Wh/día (PV 15–20Wp)</td><td class="py-2 font-bold text-emerald-300">≈ 2.4 Wh/día (PV 3–5Wp)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="no-print border-t border-lab-border bg-lab-bg/90 mt-10 py-6 text-center font-mono text-[11px] text-slate-500">
+    PROYECTO ARDUINATOR · CHAMALNQUIMYST LABS · LISTO PARA ENSAMBLAR EN MESA
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. ESTADO GLOBAL DEL SIMULADOR VIVO + CLIMA REAL POR IP
+    // =========================================================================
+    const MODO_ESFERAS = new URLSearchParams(location.search).get('modo') === 'esferas';
+
+    const STATE = {
+      hwMode: 'SIM',
+      serialWriter: null,
+      timeMode: 'REAL', // 'REAL' | 'ENTANGLED' | 'MANUAL'
+      utcOffsetSec: -10800,
+      solarHour: 15.0,
+      ext: {
+        ip: 'Auto',
+        location: 'Puerto Varas (Lago Llanquihue), CL',
+        temp: 16.8,
+        hr: 66,
+        pressure: 1014.0,
+        wind: 13.0,
+        clouds: 25,
+        lux: 36000,
+        kind: 'clear',
+        desc: 'Despejado'
+      },
+      intra: {
+        temp: 22.6,
+        hr: 63,
+        vpd: 1.03,
+        lux: 26000,
+        soil: 46.0,
+        bio: 44.0,
+        relay: false
+      },
+      energy: { pvWatts: 12.0, loadWatts: 0.62, soc: 84.0 },
+      vortexOmega: 0.0,
+      vortexStir: 0.0,
+      worldIdx: 1,
+      tonicHz: 216.0
+    };
+
+    const SENSOR_INFO = {
+      esp1:  { title: '🧠 ESP32 #1 — CORTEZA INTRACELULAR', pin: 'Dual-Core 240MHz · 3.3V', body: 'Lee bus I²C (GPIO 21/22), analógicos en ADC1 (GPIO 32/34/35), ejecuta riego determinista (GPIO 26) y emite JSON 24/7 a Firebase + Sagitario A*.' },
+      bme:   { title: '🌡 BME280 + BH1750 #1 (BUS I²C)', pin: 'GPIO 21/22 · 0x76 & 0x23', body: 'Temperatura, Humedad Relativa y Presión (VPD [kPa]) más luxometría interior. Estricto 3.3V; requiere soldar headers.' },
+      bio:   { title: '🌿 AD8232 — BIOELECTRICIDAD VEGETAL', pin: 'GPIO 32 (ADC1) · G=100', body: 'In-Amp con rechazo de 50/60 Hz. Electrodos RA/LA en hojas y RL en sustrato capturan microvoltajes (µV) que conducen la sinfonía.' },
+      soil:  { title: '💧 2× SUELO CAP v1.2 + OPTO-RELÉ 5V', pin: 'GPIO 34/35 + GPIO 26', body: 'Humedad de sustrato sin electrólisis. Bajo 30% activa la bomba sumergible 5V con optoacoplador PC817 hasta recuperar 55%.' },
+      ext:   { title: '📡 NODO #2 + EXTENSIÓN EXTRACELULAR', pin: 'ESP-NOW RF + BH1750 0x5C', body: 'Mástil fuera de la membrana del invernadero. Mide irradiancia directa (ADDR=3V3 → 0x5C) y clima exterior para calcular ΔT.' },
+      solar: { title: '☀ PANEL AGROVOLTAICO (MISIÓN 02)', pin: 'PV 20Wp → MPPT → LiFePO₄', body: 'Sombra útil + generación limpia. Con 16.8 Wh/día en 24/7 (o 2.4 Wh/día con deep sleep), deja al organismo 100% autosuficiente.' }
+    };
+
+    const FIRMWARE_INO = `/*
+ * ARDUINATOR v2.0 — Firmware Base Dual-ESP32 (Chamalnquimyst Labs)
+ * Emite JSON a 115200 bps por USB-C Serial compatible con esta Web App y Sagitario A*
+ */
+#include <Wire.h>
+#include <Adafruit_BME280.h>
+#include <BH1750.h>
+
+#define PIN_SOIL_1  34  // ADC1 (Wi-Fi safe)
+#define PIN_SOIL_2  35  // ADC1 (Wi-Fi safe)
+#define PIN_BIO_ECG 32  // AD8232 OUTPUT (ADC1)
+#define PIN_RELAY   26  // Opto-Relé IN1
+
+Adafruit_BME280 bme;
+BH1750 lightInt(0x23);  // BH1750 #1 (ADDR -> GND)
+
+bool pumpOn = false;
+unsigned long pumpStartMs = 0;
+const unsigned long WATCHDOG_MAX_MS = 15000;
+
+void setup() {
+  Serial.begin(115200);
+  Wire.begin(21, 22);
+  pinMode(PIN_RELAY, OUTPUT);
+  digitalWrite(PIN_RELAY, LOW);
+  bme.begin(0x76);
+  lightInt.begin();
+}
+
+void loop() {
+  float temp = bme.readTemperature();
+  float rh   = bme.readHumidity();
+  float lux  = lightInt.readLightLevel();
+
+  long s1 = 0, s2 = 0, bio = 0;
+  for (int i = 0; i < 16; i++) {
+    s1  += analogRead(PIN_SOIL_1);
+    s2  += analogRead(PIN_SOIL_2);
+    bio += analogRead(PIN_BIO_ECG);
+  }
+  float soilPct = constrain(map((s1 + s2) / 32, 3200, 1200, 0, 100), 0, 100);
+  float bioUv   = map(bio / 16, 0, 4095, 10, 150);
+
+  if (!pumpOn && soilPct < 30.0) {
+    pumpOn = true;
+    pumpStartMs = millis();
+  } else if (pumpOn && (soilPct > 55.0 || millis() - pumpStartMs > WATCHDOG_MAX_MS)) {
+    pumpOn = false;
+  }
+  digitalWrite(PIN_RELAY, pumpOn ? HIGH : LOW);
+
+  Serial.print("{\\"temp_c\\":");    Serial.print(temp, 1);
+  Serial.print(",\\"rh_pct\\":");     Serial.print(rh, 1);
+  Serial.print(",\\"lux_int\\":");    Serial.print(lux, 0);
+  Serial.print(",\\"soil_pct\\":");   Serial.print(soilPct, 1);
+  Serial.print(",\\"bio_uv\\":");     Serial.print(bioUv, 0);
+  Serial.print(",\\"relay_pump\\":"); Serial.print(pumpOn ? "true" : "false");
+  Serial.println("}");
+
+  if (Serial.available()) {
+    String cmd = Serial.readStringUntil('\\n');
+  }
+  delay(1000);
+}`;
+
+    // Utilidades
+    let toastTm = null;
+    function showToast(msg, dot = 'bg-emerald-400') {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-dot').className = `w-2 h-2 rounded-full ${dot}`;
+      t.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTm);
+      toastTm = setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 2800);
+    }
+
+    function showInspector(key) {
+      const info = SENSOR_INFO[key];
+      if (!info) return;
+      document.getElementById('insp-title').textContent = info.title;
+      document.getElementById('insp-pin').textContent = info.pin;
+      document.getElementById('insp-body').textContent = info.body;
+    }
+
+    function computeVPD(T, HR) {
+      const es = 0.6108 * Math.exp((17.27 * T) / (T + 237.3));
+      return Math.max(0.05, es * (1 - HR / 100));
+    }
+
+    function decodeWMO(code) {
+      if (code === 0) return { desc: 'Despejado', kind: 'clear', icon: '☀' };
+      if (code <= 3) return { desc: 'Nubosidad parcial', kind: 'cloudy', icon: '⛅' };
+      if (code === 45 || code === 48) return { desc: 'Niebla sobre el lago', kind: 'fog', icon: '🌫' };
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { desc: 'Lluvia activa', kind: 'rain', icon: '🌧' };
+      if ((code >= 71 && code <= 77) || code >= 85) return { desc: 'Nieve', kind: 'snow', icon: '❄' };
+      return { desc: 'Tormenta', kind: 'storm', icon: '⛈' };
+    }
+
+    function getRealLocalHour(utcOffsetSec) {
+      const nowUtcMs = Date.now() + new Date().getTimezoneOffset() * 60000;
+      const d = new Date(nowUtcMs + utcOffsetSec * 1000);
+      return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
+    }
+
+    function formatHour(h) {
+      const hh = Math.floor(((h % 24) + 24) % 24);
+      const mm = Math.floor((h - Math.floor(h)) * 60);
+      return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+    }
+
+    function getSunElevation(hour) {
+      return -Math.cos((hour / 24) * Math.PI * 2);
+    }
+
+    // =========================================================================
+    // 2. CLIMA REAL POR IP + OPEN-METEO + CONEXIÓN USB-C ESP32
+    // =========================================================================
+    async function fetchWeather(lat, lon, label, ipTag = null) {
+      document.getElementById('ip-badge').textContent = '📡 SINCRONIZANDO...';
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,surface_pressure,cloud_cover,wind_speed_10m,weather_code,shortwave_radiation,is_day&timezone=auto`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const c = data.current || {};
+        const wmo = decodeWMO(c.weather_code ?? 0);
+
+        STATE.utcOffsetSec = typeof data.utc_offset_seconds === 'number' ? data.utc_offset_seconds : -10800;
+        if (STATE.timeMode === 'REAL') {
+          STATE.solarHour = getRealLocalHour(STATE.utcOffsetSec);
+          document.getElementById('sl-hour').value = STATE.solarHour.toFixed(2);
+        }
+
+        STATE.ext = {
+          ip: ipTag || STATE.ext.ip,
+          location: label,
+          temp: Number(c.temperature_2m ?? 16),
+          hr: Number(c.relative_humidity_2m ?? 65),
+          pressure: Number(c.surface_pressure ?? 1013),
+          wind: Number(c.wind_speed_10m ?? 12),
+          clouds: Number(c.cloud_cover ?? 25),
+          lux: Math.round((c.shortwave_radiation ?? 380) * 115),
+          kind: wmo.kind,
+          desc: wmo.desc
+        };
+
+        document.getElementById('ip-badge').textContent = ipTag ? `🌐 IP ${ipTag}` : '🛰 TELETRANSPORTE';
+        document.getElementById('loc-name').textContent = `${wmo.icon} ${label} · ${wmo.desc} (${STATE.ext.temp.toFixed(1)}°C)`;
+      } catch (_) {
+        document.getElementById('ip-badge').textContent = '🌿 MODO LOCAL';
+        document.getElementById('loc-name').textContent = `🌋 ${label}`;
+      }
+    }
+
+    async function detectByIP() {
+      try {
+        const r = await fetch('https://ipwho.is/');
+        const d = await r.json();
+        if (d && d.success && d.latitude && d.longitude) {
+          await fetchWeather(d.latitude, d.longitude, [d.city, d.country_code].filter(Boolean).join(', '), d.ip || 'Activa');
+          return;
+        }
+      } catch (_) {}
+      await fetchWeather(-41.3195, -72.9854, 'Puerto Varas (Lago Llanquihue), CL', 'Local');
+    }
+
+    async function connectESP32Serial() {
+      if (!('serial' in navigator)) {
+        showToast('Web Serial requiere Chrome o Edge en computador', 'bg-amber-400');
+        return;
+      }
+      try {
+        const port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 115200 });
+        STATE.serialWriter = port.writable.getWriter();
+        STATE.hwMode = 'SERIAL';
+        const pill = document.getElementById('hw-pill');
+        pill.textContent = 'ARDUINATOR REAL CONECTADO (USB-C)';
+        pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-400/50';
+        showToast('¡ESP32 físico acoplado vía USB-C (115200 bps)!');
+
+        const decoder = new TextDecoderStream();
+        port.readable.pipeTo(decoder.writable);
+        const reader = decoder.readable.getReader();
+        let buf = '';
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += value;
+          const lines = buf.split('\n');
+          buf = lines.pop();
+          lines.forEach(l => {
+            const t = l.trim();
+            if (t.startsWith('{') && t.endsWith('}')) {
+              try {
+                const d = JSON.parse(t);
+                if (typeof d.temp_c === 'number') STATE.intra.temp = d.temp_c;
+                if (typeof d.rh_pct === 'number') STATE.intra.hr = d.rh_pct;
+                if (typeof d.lux_int === 'number') STATE.intra.lux = d.lux_int;
+                if (typeof d.soil_pct === 'number') STATE.intra.soil = d.soil_pct;
+                if (typeof d.bio_uv === 'number') STATE.intra.bio = d.bio_uv;
+                if (typeof d.relay_pump === 'boolean') STATE.intra.relay = d.relay_pump;
+                STATE.intra.vpd = computeVPD(STATE.intra.temp, STATE.intra.hr);
+              } catch (_) {}
+            }
+          });
+        }
+      } catch (_) {
+        showToast('Conexión USB-C cancelada', 'bg-amber-400');
+      }
+    }
+
+    // =========================================================================
+    // 3. FÍSICA DEL INVERNADERO + ENERGÍA SOLAR AGROVOLTAICA
+    // =========================================================================
+    let simClock = 0;
+    let lastHudUpdate = 0;
+
+    function stepPhysics(dt) {
+      simClock += dt;
+
+      if (STATE.timeMode === 'REAL') {
+        STATE.solarHour = getRealLocalHour(STATE.utcOffsetSec);
+        document.getElementById('sl-hour').value = STATE.solarHour.toFixed(2);
+      } else if (STATE.timeMode === 'ENTANGLED') {
+        STATE.solarHour = (STATE.solarHour + dt * 0.5) % 24;
+        document.getElementById('sl-hour').value = STATE.solarHour.toFixed(2);
+      }
+
+      const tr = STATE.vortexStir / 0.55;
+      STATE.vortexStir = Math.max(0, STATE.vortexStir - tr * dt);
+      STATE.vortexOmega = Math.max(0, STATE.vortexOmega + (tr * 0.9 - STATE.vortexOmega / 5.5) * dt);
+
+      const sunElev = getSunElevation(STATE.solarHour);
+      const dayFactor = Math.max(0, sunElev);
+      const cloudAtten = 1 - (STATE.ext.clouds / 100) * 0.68;
+
+      STATE.ext.lux = dayFactor > 0
+        ? Math.round(58000 * Math.pow(dayFactor, 1.15) * cloudAtten)
+        : Math.round(15 + (1 - STATE.ext.clouds / 100) * 25);
+
+      STATE.energy.pvWatts = Math.max(0, 20.0 * Math.pow(dayFactor, 1.1) * cloudAtten * 0.86);
+      STATE.energy.loadWatts = 0.59 + (STATE.intra.relay ? 1.5 : 0);
+      const netW = STATE.energy.pvWatts - STATE.energy.loadWatts;
+      STATE.energy.soc = Math.min(100, Math.max(15, STATE.energy.soc + (netW / 64) * dt * (STATE.timeMode === 'ENTANGLED' ? 12 : 0.4)));
+
+      if (STATE.hwMode === 'SIM') {
+        const wave = 0.5 * Math.sin(simClock * 0.4) + 0.32 * Math.sin(simClock * 0.647) + 0.18 * Math.sin(simClock * 1.05);
+        STATE.intra.lux += (STATE.ext.lux * 0.72 * (1 + wave * 0.05) - STATE.intra.lux) * Math.min(1, dt * 2.5);
+
+        const diurnalExtTemp = STATE.ext.temp + sunElev * 3.8;
+        const solarGain = (STATE.intra.lux / 45000) * 9.8;
+        const targetTemp = diurnalExtTemp + 1.8 + solarGain - Math.min(3.5, STATE.ext.wind * 0.08) + wave * 0.3;
+        STATE.intra.temp += (targetTemp - STATE.intra.temp) * Math.min(1, dt * 1.2);
+
+        const targetHr = Math.min(96, Math.max(24, STATE.ext.hr + 7 + (STATE.intra.relay ? 6 : 0) - solarGain * 1.4 + wave * 2));
+        STATE.intra.hr += (targetHr - STATE.intra.hr) * Math.min(1, dt * 1.0);
+
+        STATE.intra.vpd = computeVPD(STATE.intra.temp, STATE.intra.hr);
+        if (STATE.intra.soil < 30) STATE.intra.relay = true;
+        else if (STATE.intra.soil > 55) STATE.intra.relay = false;
+
+        if (STATE.intra.relay) {
+          STATE.intra.soil = Math.min(100, STATE.intra.soil + dt * 4.5);
+        } else {
+          const dryRate = (0.12 + STATE.intra.vpd * 0.36) * (STATE.timeMode === 'ENTANGLED' ? 2.4 : 1.0);
+          STATE.intra.soil = Math.max(0, STATE.intra.soil - dt * dryRate);
+        }
+
+        const targetBio = Math.min(148, Math.max(14,
+          20 + (STATE.intra.lux / 26000) * 38 + (STATE.intra.relay ? 24 : 0) + STATE.vortexOmega * 32 + Math.sin(simClock * 1.9) * 12
+        ));
+        STATE.intra.bio += (targetBio - STATE.intra.bio) * Math.min(1, dt * 2.0);
+      }
+
+      if (STATE.intra.vpd < 0.4) { STATE.worldIdx = 3; STATE.tonicHz = 192; }
+      else if (STATE.intra.vpd > 1.65) { STATE.worldIdx = 4; STATE.tonicHz = 243; }
+      else if (STATE.ext.kind === 'rain' || STATE.ext.kind === 'storm') { STATE.worldIdx = 2; STATE.tonicHz = 192; }
+      else if (STATE.intra.lux > 24000) { STATE.worldIdx = 0; STATE.tonicHz = 228; }
+      else { STATE.worldIdx = 1; STATE.tonicHz = 216; }
+
+      const now = performance.now();
+      if (now - lastHudUpdate > 110) {
+        lastHudUpdate = now;
+        const dT = STATE.intra.temp - STATE.ext.temp;
+        document.getElementById('solar-clock').textContent = formatHour(STATE.solarHour);
+        document.getElementById('hud-ext').textContent = `T ${STATE.ext.temp.toFixed(1)}°C · HR ${Math.round(STATE.ext.hr)}% · ${STATE.ext.lux} lx · Viento ${Math.round(STATE.ext.wind)} km/h`;
+        document.getElementById('hud-int').textContent = `T ${STATE.intra.temp.toFixed(1)}°C (Δ${dT >= 0 ? '+' : ''}${dT.toFixed(1)}°) · VPD ${STATE.intra.vpd.toFixed(2)} kPa · Suelo ${Math.round(STATE.intra.soil)}%`;
+        document.getElementById('hud-pv').textContent = `${STATE.energy.pvWatts.toFixed(1)} W`;
+        document.getElementById('hud-soc').textContent = `${Math.round(STATE.energy.soc)}%`;
+        document.getElementById('hud-bio').textContent = `${Math.round(STATE.intra.bio)} µV`;
+
+        document.getElementById('kpi-vpd').textContent = `${STATE.intra.vpd.toFixed(2)} kPa`;
+        document.getElementById('kpi-vpd-sub').textContent = STATE.intra.vpd > 1.6 ? 'Estrés hídrico' : STATE.intra.vpd < 0.4 ? 'Condensación' : 'Confort óptimo';
+        document.getElementById('kpi-soil').textContent = `${Math.round(STATE.intra.soil)}% · ${STATE.intra.relay ? 'REGANDO' : 'OFF'}`;
+        document.getElementById('kpi-pv').textContent = `${STATE.energy.pvWatts.toFixed(1)} W`;
+        const net = STATE.energy.pvWatts - STATE.energy.loadWatts;
+        document.getElementById('kpi-net').textContent = `${net >= 0 ? '+' : ''}${net.toFixed(1)} W`;
+        document.getElementById('kpi-load').textContent = `Carga: ${STATE.energy.loadWatts.toFixed(2)} W`;
+      }
+    }
+
+    // =========================================================================
+    // 4. MOTOR GRÁFICO ESCÉNICO (LAGO, VOLCANES, SOL REAL, INVERNADERO VIVO)
+    // =========================================================================
+    const sceneCanvas = document.getElementById('scene-canvas');
+    const ctx = sceneCanvas.getContext('2d');
+    const sceneWrap = document.getElementById('scene-wrapper');
+    const scopeCanvas = document.getElementById('scope-canvas');
+    const sCtx = scopeCanvas.getContext('2d');
+    const scopeWrap = document.getElementById('scope-wrap');
+
+    let hitZones = [];
+    const stars = Array.from({ length: 85 }, () => ({ x: Math.random(), y: Math.random() * 0.48, r: 0.6 + Math.random() * 1.4, p: Math.random() * 6.28 }));
+    const clouds = Array.from({ length: 7 }, (_, i) => ({ x: i / 7 + Math.random() * 0.1, y: 0.1 + Math.random() * 0.22, s: 0.7 + Math.random() * 0.8 }));
+    const drops = Array.from({ length: 80 }, () => ({ x: Math.random(), y: Math.random(), v: 0.6 + Math.random() * 0.9 }));
+
+    function resizeCanvases() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const r1 = sceneWrap.getBoundingClientRect();
+      sceneCanvas.width = Math.max(320, Math.floor(r1.width * dpr));
+      sceneCanvas.height = Math.max(300, Math.floor(r1.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const r2 = scopeWrap.getBoundingClientRect();
+      scopeCanvas.width = Math.max(200, Math.floor(r2.width * dpr));
+      scopeCanvas.height = Math.max(70, Math.floor(r2.height * dpr));
+      sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function lerpColor(a, b, t) {
+      t = Math.max(0, Math.min(1, t));
+      return `rgb(${Math.round(a[0] + (b[0] - a[0]) * t)},${Math.round(a[1] + (b[1] - a[1]) * t)},${Math.round(a[2] + (b[2] - a[2]) * t)})`;
+    }
+
+    function drawScenic(dt) {
+      const W = sceneWrap.clientWidth || 900;
+      const H = sceneWrap.clientHeight || 500;
+      hitZones = [];
+
+      const sunElev = getSunElevation(STATE.solarHour);
+      const dayT = Math.max(0, Math.min(1, (sunElev + 0.18) / 1.18));
+      const goldenT = Math.exp(-Math.pow((sunElev - 0.04) / 0.22, 2));
+
+      // Cielo
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.62);
+      skyGrad.addColorStop(0, lerpColor([4, 9, 24], [14, 78, 148], dayT));
+      skyGrad.addColorStop(0.55, goldenT > 0.35 ? lerpColor([18, 32, 68], [217, 108, 56], goldenT * 0.85) : lerpColor([10, 22, 46], [56, 152, 224], dayT));
+      skyGrad.addColorStop(1, goldenT > 0.3 ? lerpColor([15, 25, 48], [251, 185, 92], goldenT * 0.9) : lerpColor([14, 28, 52], [135, 206, 242], dayT));
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Estrellas
+      const nightA = Math.max(0, Math.min(1, -sunElev * 2.2));
+      if (nightA > 0.05) {
+        stars.forEach(s => {
+          const tw = 0.55 + 0.45 * Math.sin(simClock * 2.4 + s.p);
+          ctx.fillStyle = `rgba(226, 232, 240, ${nightA * tw * 0.85})`;
+          ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2); ctx.fill();
+        });
+      }
+
+      // Órbita del Sol y Luna
+      const arcCx = W * 0.5, arcCy = H * 0.62, arcRx = W * 0.44, arcRy = H * 0.52;
+      const sunAngle = Math.PI - ((STATE.solarHour - 6) / 12) * Math.PI;
+      const sunX = arcCx + Math.cos(sunAngle) * arcRx;
+      const sunY = arcCy - Math.sin(sunAngle) * arcRy;
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.16)';
+      ctx.setLineDash([4, 6]);
+      ctx.beginPath(); ctx.ellipse(arcCx, arcCy, arcRx, arcRy, 0, Math.PI, 0); ctx.stroke();
+      ctx.restore();
+
+      if (sunElev > -0.15) {
+        const sunR = 16 + dayT * 10;
+        const glow = ctx.createRadialGradient(sunX, sunY, 2, sunX, sunY, sunR * 4.5);
+        glow.addColorStop(0, 'rgba(255, 250, 210, 0.98)');
+        glow.addColorStop(0.25, goldenT > 0.4 ? 'rgba(251, 146, 60, 0.55)' : 'rgba(253, 224, 71, 0.45)');
+        glow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(sunX, sunY, sunR * 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fffbeb';
+        ctx.beginPath(); ctx.arc(sunX, sunY, sunR * 0.72, 0, Math.PI * 2); ctx.fill();
+      } else {
+        const mA = sunAngle + Math.PI;
+        const mX = arcCx + Math.cos(mA) * arcRx, mY = arcCy - Math.sin(mA) * arcRy;
+        const mG = ctx.createRadialGradient(mX, mY, 2, mX, mY, 42);
+        mG.addColorStop(0, 'rgba(226, 232, 240, 0.85)'); mG.addColorStop(1, 'rgba(148, 163, 184, 0)');
+        ctx.fillStyle = mG; ctx.beginPath(); ctx.arc(mX, mY, 42, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Nubes
+      const cVis = Math.max(0.12, STATE.ext.clouds / 100);
+      clouds.forEach(c => {
+        c.x += dt * (0.004 + STATE.ext.wind * 0.0007) * c.s;
+        if (c.x > 1.15) c.x = -0.15;
+        const cx = c.x * W, cy = c.y * H, rw = 52 * c.s, rh = 16 * c.s;
+        ctx.fillStyle = `rgba(${dayT > 0.25 ? '241,245,249' : '71,85,105'}, ${cVis * 0.42})`;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rw, rh, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx - rw * 0.45, cy + 4, rw * 0.65, rh * 0.75, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx + rw * 0.45, cy + 5, rw * 0.6, rh * 0.7, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Volcanes (Calbuco + Osorno)
+      const horizonY = H * 0.57;
+      const calX = W * 0.23;
+      ctx.fillStyle = lerpColor([14, 24, 42], [44, 68, 98], dayT);
+      ctx.beginPath();
+      ctx.moveTo(calX - W * 0.26, horizonY);
+      ctx.lineTo(calX - W * 0.08, horizonY - H * 0.19);
+      ctx.lineTo(calX - W * 0.02, horizonY - H * 0.21);
+      ctx.lineTo(calX + W * 0.04, horizonY - H * 0.17);
+      ctx.lineTo(calX + W * 0.22, horizonY);
+      ctx.closePath(); ctx.fill();
+
+      const osoX = W * 0.73, osoTopY = horizonY - H * 0.29;
+      const osoGrad = ctx.createLinearGradient(osoX - 110, osoTopY, osoX + 110, horizonY);
+      osoGrad.addColorStop(0, lerpColor([18, 30, 52], [58, 86, 122], dayT));
+      osoGrad.addColorStop(1, lerpColor([10, 18, 34], [32, 52, 82], dayT));
+      ctx.fillStyle = osoGrad;
+      ctx.beginPath();
+      ctx.moveTo(osoX - W * 0.24, horizonY);
+      ctx.quadraticCurveTo(osoX - W * 0.08, horizonY - H * 0.12, osoX - 8, osoTopY);
+      ctx.lineTo(osoX + 8, osoTopY);
+      ctx.quadraticCurveTo(osoX + W * 0.09, horizonY - H * 0.12, osoX + W * 0.25, horizonY);
+      ctx.closePath(); ctx.fill();
+
+      // Glaciar
+      ctx.fillStyle = goldenT > 0.35 ? lerpColor([226, 232, 240], [254, 215, 170], goldenT * 0.85) : lerpColor([148, 163, 184], [248, 250, 252], dayT);
+      ctx.beginPath();
+      ctx.moveTo(osoX - 8, osoTopY); ctx.lineTo(osoX + 8, osoTopY);
+      ctx.lineTo(osoX + W * 0.055, osoTopY + H * 0.095); ctx.lineTo(osoX + W * 0.015, osoTopY + H * 0.075);
+      ctx.lineTo(osoX - W * 0.01, osoTopY + H * 0.105); ctx.lineTo(osoX - W * 0.052, osoTopY + H * 0.09);
+      ctx.closePath(); ctx.fill();
+
+      // Lago
+      const lakeH = H * 0.18;
+      const lakeGrad = ctx.createLinearGradient(0, horizonY, 0, horizonY + lakeH);
+      lakeGrad.addColorStop(0, lerpColor([8, 22, 44], [28, 86, 138], dayT));
+      lakeGrad.addColorStop(1, lerpColor([5, 14, 28], [15, 52, 92], dayT));
+      ctx.fillStyle = lakeGrad;
+      ctx.fillRect(0, horizonY, W, lakeH);
+
+      // Reflejo solar en el lago
+      const reflX = Math.max(W * 0.08, Math.min(W * 0.92, sunX));
+      for (let i = 0; i < 14; i++) {
+        const ry = horizonY + 6 + (i / 14) * (lakeH - 12);
+        const rw = (22 + i * 4) * (0.7 + 0.3 * Math.sin(simClock * (1.2 + STATE.ext.wind * 0.08) + i * 1.4));
+        ctx.fillStyle = sunElev > -0.1
+          ? `rgba(253, 224, 71, ${(0.35 - i * 0.02) * Math.max(0.2, dayT + goldenT)})`
+          : `rgba(226, 232, 240, ${0.2 - i * 0.012})`;
+        ctx.fillRect(reflX - rw / 2 + Math.sin(simClock * 2 + i) * 6, ry, rw, 2);
+      }
+
+      // Pradera
+      const groundY = horizonY + lakeH * 0.72;
+      const groundGrad = ctx.createLinearGradient(0, groundY, 0, H);
+      groundGrad.addColorStop(0, lerpColor([8, 26, 22], [22, 68, 46], dayT));
+      groundGrad.addColorStop(1, '#06110e');
+      ctx.fillStyle = groundGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY + 12);
+      ctx.quadraticCurveTo(W * 0.5, groundY - 10, W, groundY + 14);
+      ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+
+      // Invernadero en corte
+      const ghW = Math.min(W * 0.56, 470), ghH = Math.min(H * 0.44, 235);
+      const ghX = W * 0.47 - ghW * 0.5, ghY = H * 0.87 - ghH, roofH = ghH * 0.24;
+
+      ctx.fillStyle = 'rgba(0,0,0,0.38)';
+      ctx.beginPath(); ctx.ellipse(ghX + ghW * 0.5, ghY + ghH + 4, ghW * 0.54, 12, 0, 0, Math.PI * 2); ctx.fill();
+
+      const glassGrad = ctx.createLinearGradient(ghX, ghY, ghX, ghY + ghH);
+      glassGrad.addColorStop(0, `rgba(186, 230, 253, ${0.14 + dayT * 0.08})`);
+      glassGrad.addColorStop(1, `rgba(16, 185, 129, ${Math.min(0.26, Math.max(0.06, (STATE.intra.temp - 10) / 110))})`);
+      ctx.beginPath();
+      ctx.moveTo(ghX, ghY + roofH); ctx.lineTo(ghX + ghW * 0.5, ghY); ctx.lineTo(ghX + ghW, ghY + roofH);
+      ctx.lineTo(ghX + ghW, ghY + ghH); ctx.lineTo(ghX, ghY + ghH); ctx.closePath();
+      ctx.fillStyle = glassGrad; ctx.fill();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.72)'; ctx.lineWidth = 2.2; ctx.stroke();
+
+      // Sustrato + 3 Plantas
+      const bedX = ghX + 18, bedW = ghW * 0.62, bedH = 34, bedY = ghY + ghH - bedH - 4;
+      ctx.fillStyle = lerpColor([118, 82, 48], [46, 30, 18], STATE.intra.soil / 100);
+      ctx.beginPath(); ctx.roundRect(bedX, bedY, bedW, bedH, 5); ctx.fill();
+
+      const plantX = [bedX + bedW * 0.24, bedX + bedW * 0.52, bedX + bedW * 0.78];
+      plantX.forEach((px, idx) => {
+        const sway = Math.sin(simClock * 1.6 + idx * 1.4) * (2.5 + STATE.vortexOmega * 4);
+        const pH = idx === 1 ? 74 : 56;
+        ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(px, bedY + 2); ctx.quadraticCurveTo(px + sway * 0.5, bedY - pH * 0.5, px + sway, bedY - pH); ctx.stroke();
+        [0.45, 0.72, 0.95].forEach((f, li) => {
+          const ly = bedY - pH * f, lx = px + sway * f, dir = (li + idx) % 2 === 0 ? 1 : -1;
+          ctx.fillStyle = idx === 1 ? '#10b981' : '#059669';
+          ctx.beginPath(); ctx.ellipse(lx + dir * 13, ly, 14, 6, dir * -0.35, 0, Math.PI * 2); ctx.fill();
+        });
+      });
+
+      // Arduinator ESP32 #1 adentro
+      const boxW = 68, boxH = 44, boxX = ghX + ghW - boxW - 22, boxY = ghY + ghH - bedH - boxH - 18;
+      ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.roundRect(boxX, boxY, boxW, boxH, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 8.5px "JetBrains Mono", monospace'; ctx.fillText('ESP32 #1', boxX + 10, boxY + 15);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '7.5px "JetBrains Mono", monospace'; ctx.fillText('ARDUINATOR', boxX + 8, boxY + 26);
+      [Math.sin(simClock * 6) > 0 ? '#38bdf8' : '#1e3a5f', Math.sin(simClock * 4 + 1) > 0 ? '#f472b6' : '#4a1942', STATE.intra.relay ? '#fbbf24' : '#334155'].forEach((c, i) => {
+        ctx.fillStyle = c; ctx.beginPath(); ctx.arc(boxX + 16 + i * 16, boxY + 35, 3, 0, Math.PI * 2); ctx.fill();
+      });
+      hitZones.push({ key: 'esp1', x: boxX, y: boxY, w: boxW, h: boxH });
+
+      // BME280 + BH1750 #1
+      const bmeX = ghX + ghW * 0.56, bmeY = ghY + roofH + 14;
+      ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)'; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(boxX + 18, boxY); ctx.lineTo(boxX + 18, bmeY + 8); ctx.lineTo(bmeX + 26, bmeY + 8); ctx.stroke();
+      ctx.fillStyle = '#064e3b'; ctx.strokeStyle = '#34d399';
+      ctx.beginPath(); ctx.roundRect(bmeX, bmeY, 54, 20, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#a7f3d0'; ctx.font = 'bold 7.5px "JetBrains Mono", monospace'; ctx.fillText('BME+LUX', bmeX + 8, bmeY + 13);
+      hitZones.push({ key: 'bme', x: bmeX, y: bmeY, w: 54, h: 20 });
+
+      // Suelo Cap v1.2
+      const s1X = bedX + bedW * 0.36, s2X = bedX + bedW * 0.66;
+      [s1X, s2X].forEach(sx => {
+        ctx.fillStyle = '#1e1b4b'; ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 1.3;
+        ctx.fillRect(sx - 4, bedY - 12, 8, 30); ctx.strokeRect(sx - 4, bedY - 12, 8, 30);
+      });
+      hitZones.push({ key: 'soil', x: s1X - 10, y: bedY - 16, w: (s2X - s1X) + 22, h: 42 });
+
+      // AD8232 pinzas en hojas
+      const pMidX = plantX[1], c1X = pMidX - 12, c1Y = bedY - 52, c2X = pMidX + 12, c2Y = bedY - 36;
+      ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]); ctx.lineDashOffset = -simClock * 18;
+      ctx.beginPath(); ctx.moveTo(boxX, boxY + 24); ctx.quadraticCurveTo(pMidX + 45, bedY - 20, c2X, c2Y);
+      ctx.moveTo(boxX, boxY + 20); ctx.quadraticCurveTo(pMidX + 38, bedY - 58, c1X, c1Y); ctx.stroke(); ctx.setLineDash([]);
+      [[c1X, c1Y], [c2X, c2Y]].forEach(([cx, cy]) => { ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill(); });
+      hitZones.push({ key: 'bio', x: pMidX - 24, y: bedY - 72, w: 50, h: 55 });
+
+      // Bomba 5V + Manguera + Gotas
+      const tankX = boxX + 6, tankY = bedY + 2;
+      ctx.fillStyle = 'rgba(14, 165, 233, 0.25)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.roundRect(tankX, tankY, 54, 30, 4); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#bae6fd'; ctx.font = '7px "JetBrains Mono", monospace'; ctx.fillText('BOMBA 5V', tankX + 7, tankY + 18);
+      ctx.strokeStyle = STATE.intra.relay ? '#38bdf8' : 'rgba(148, 163, 184, 0.35)'; ctx.lineWidth = STATE.intra.relay ? 2.6 : 1.6;
+      ctx.beginPath(); ctx.moveTo(tankX, tankY + 12); ctx.lineTo(bedX + bedW - 6, bedY - 4); ctx.lineTo(bedX + 14, bedY - 4); ctx.stroke();
+      if (STATE.intra.relay) {
+        for (let i = 0; i < 14; i++) {
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath(); ctx.arc(bedX + 16 + (i / 13) * (bedW - 28), bedY - 3 + ((simClock * 34 + i * 9) % 16), 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Extensión Exterior Izquierda (Nodo #2 ESP32 + BH1750 0x5C)
+      const mastX = Math.max(46, ghX - W * 0.11), mastBaseY = ghY + ghH, mastTopY = ghY + ghH * 0.32;
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(mastX, mastBaseY); ctx.lineTo(mastX, mastTopY); ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.roundRect(mastX - 24, mastTopY + 16, 48, 30, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 7.5px "JetBrains Mono", monospace'; ctx.fillText('EXT #2', mastX - 16, mastTopY + 30);
+      ctx.fillStyle = '#34d399'; ctx.font = '7px "JetBrains Mono", monospace'; ctx.fillText('0x5C', mastX - 10, mastTopY + 41);
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(mastX, mastTopY, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 5]); ctx.lineDashOffset = -simClock * 26;
+      ctx.beginPath(); ctx.moveTo(mastX + 24, mastTopY + 30); ctx.quadraticCurveTo((mastX + boxX) * 0.5, mastTopY - 12, boxX + 10, boxY + 10); ctx.stroke(); ctx.setLineDash([]);
+      hitZones.push({ key: 'ext', x: mastX - 28, y: mastTopY - 10, w: 56, h: 66 });
+
+      // Panel Solar Agrovoltaico Derecha
+      const pvX = Math.min(W - 68, ghX + ghW + W * 0.1), pvBaseY = ghY + ghH, pvTopY = ghY + ghH * 0.44;
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(pvX, pvBaseY); ctx.lineTo(pvX, pvTopY); ctx.stroke();
+      ctx.save(); ctx.translate(pvX, pvTopY); ctx.rotate(-0.38);
+      ctx.fillStyle = dayT > 0.15 ? '#1e3a8a' : '#0f172a'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.roundRect(-36, -12, 72, 22, 3); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(147, 197, 253, 0.35)'; ctx.lineWidth = 0.8;
+      for (let i = -24; i <= 24; i += 12) { ctx.beginPath(); ctx.moveTo(i, -12); ctx.lineTo(i, 10); ctx.stroke(); }
+      ctx.restore();
+      ctx.strokeStyle = STATE.energy.pvWatts > 0.5 ? '#fbbf24' : '#475569'; ctx.lineWidth = 2;
+      if (STATE.energy.pvWatts > 0.5) { ctx.setLineDash([6, 4]); ctx.lineDashOffset = simClock * (14 + STATE.energy.pvWatts * 1.4); }
+      ctx.beginPath(); ctx.moveTo(pvX, pvTopY + 12); ctx.lineTo(pvX, pvBaseY - 14); ctx.lineTo(boxX + boxW, boxY + 26); ctx.stroke(); ctx.setLineDash([]);
+      hitZones.push({ key: 'solar', x: pvX - 40, y: pvTopY - 22, w: 80, h: 64 });
+
+      // Lluvia / Nieve real
+      if (STATE.ext.kind === 'rain' || STATE.ext.kind === 'storm') {
+        const tilt = Math.max(2, STATE.ext.wind * 0.35);
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.55)'; ctx.lineWidth = 1.2;
+        drops.forEach(d => {
+          d.y += dt * (1.1 + d.v * 0.8); d.x += dt * tilt * 0.03;
+          if (d.y > 1) { d.y = -0.05; d.x = Math.random(); }
+          if (d.x > 1) d.x = 0;
+          ctx.beginPath(); ctx.moveTo(d.x * W, d.y * H); ctx.lineTo(d.x * W + tilt, d.y * H + 12); ctx.stroke();
+        });
+      } else if (STATE.ext.kind === 'snow') {
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.8)';
+        drops.forEach(d => {
+          d.y += dt * (0.18 + d.v * 0.16); d.x += dt * Math.sin(simClock * 1.5 + d.v * 8) * 0.03;
+          if (d.y > 1) { d.y = -0.04; d.x = Math.random(); }
+          ctx.beginPath(); ctx.arc(d.x * W, d.y * H, 1.5 + d.v * 1.2, 0, Math.PI * 2); ctx.fill();
+        });
+      }
+    }
+
+    // Osciloscopio
+    let scopePhase = 0;
+    function drawScope() {
+      const w = scopeWrap.clientWidth || 300, h = scopeWrap.clientHeight || 80;
+      sCtx.clearRect(0, 0, w, h);
+      sCtx.strokeStyle = 'rgba(56, 189, 248, 0.08)'; sCtx.lineWidth = 1;
+      for (let x = 0; x < w; x += 28) { sCtx.beginPath(); sCtx.moveTo(x, 0); sCtx.lineTo(x, h); sCtx.stroke(); }
+      sCtx.beginPath(); sCtx.moveTo(0, h / 2); sCtx.lineTo(w, h / 2); sCtx.stroke();
+
+      sCtx.beginPath(); sCtx.strokeStyle = 'rgba(251, 191, 36, 0.55)'; sCtx.lineWidth = 1.4;
+      const vAmp = (Math.min(1.5, STATE.vortexOmega) * 0.35 + 0.04) * h;
+      for (let x = 0; x < w; x++) {
+        const y = h / 2 + Math.sin(x * 0.03 + scopePhase * 0.7) * Math.cos(x * 0.012 + scopePhase * 0.28) * vAmp;
+        if (x === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y);
+      }
+      sCtx.stroke();
+
+      sCtx.beginPath(); sCtx.strokeStyle = '#34d399'; sCtx.lineWidth = 1.9;
+      const bioNorm = STATE.intra.bio / 150;
+      for (let x = 0; x < w; x++) {
+        const spike = Math.exp(-Math.pow(((x * 0.03 + scopePhase * 0.9) % 6) - 3, 2) * 8) * 0.9;
+        const y = h / 2 - (Math.sin(x * 0.05 + scopePhase * 1.4) * 0.38 + spike) * bioNorm * (h * 0.42);
+        if (x === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y);
+      }
+      sCtx.stroke();
+      scopePhase += 0.04;
+    }
+
+    // =========================================================================
+    // 5. SINFONÍA ARDUINATOR — ORQUESTA GRABADA EN AFINACIÓN JUSTA
+    //    Linaje Sinfonía Gravitacional: piano Splendid Grand, arpa, cuerdas,
+    //    coro y celesta (smplr, MusyngKite). Cada nota nace como razón entera
+    //    y se lleva a la muestra más cercana con su desvío exacto en cents.
+    //    Raíces armónicas elegidas por altura de Tenney (log2 p·q):
+    //    confort = saltos consonantes; estrés hídrico = se abren las tensiones.
+    //    Si las muestras no cargan (sin red), suena una voz interna equivalente.
+    // =========================================================================
+    let audioCtx = null, masterGain = null, audioOn = false;
+    const PHI = 1.6180339887;
+    const SCALES = [
+      [1, 9/8, 4/3, 3/2, 2, 9/4, 3],
+      [1, 9/8, 5/4, 3/2, 5/3, 2, 5/2],
+      [1, 6/5, 4/3, 3/2, 9/5, 2, 12/5],
+      [1, 9/8, 6/5, 4/3, 3/2, 8/5, 2],
+      [1, 16/15, 5/4, 4/3, 3/2, 8/5, 2]
+    ];
+    const JI12 = [[1,1],[16,15],[9,8],[6,5],[5,4],[4,3],[45,32],[3,2],[8,5],[5,3],[9,5],[15,8]];
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        try { audioCtx = new AC({ latencyHint: 'playback' }); } catch (_) { audioCtx = new AC(); }
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.85;
+        const comp = audioCtx.createDynamicsCompressor();
+        comp.threshold.value = -14; comp.ratio.value = 3; comp.attack.value = 0.01; comp.release.value = 0.3;
+        masterGain.connect(comp); comp.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    const Sinfonia = (() => {
+      const ORQ = { piano: null, arpa: null, cuerdas: null, coro: null, celesta: null };
+      const RAIZ = [[1,1],[4,3],[3,2],[5,3],[6,5],[5,4],[9,8],[8,5],[16,9],[7,4]];
+      const TABLA = [[1,1],[3,2],[4,3],[5,4],[5,3],[6,5],[8,5],[7,4],[9,8],[7,6],[16,15],[15,8],[9,5],[16,9],[45,32],[7,5]];
+      const FIB = [1, 2, 3, 5, 8, 13];
+      let cargando = null, sched = null, bus = null, verbIn = null;
+      let tNext = 0, paso = 0, fibN = 0, melI = 7, bpm = 66;
+      let raiz = [1,1], acorde = [[1,1],[5,4],[3,2]], raizPedida = null;
+
+      const gcd = (a, b) => b ? gcd(b, a % b) : a;
+      const val = r => r[0] / r[1];
+      const red = (p, q) => { const g = gcd(p, q); return [p / g, q / g]; };
+      const mul = (a, b) => red(a[0] * b[0], a[1] * b[1]);
+      const div = (a, b) => red(a[0] * b[1], a[1] * b[0]);
+      const tenney = r => Math.log2(r[0] * r[1]);
+      const plegar = r => { let [p, q] = r; while (p / q >= 2) q *= 2; while (p / q < 1) p *= 2; return red(p, q); };
+      const fq = (r, oct) => STATE.tonicHz * val(raiz) * val(r) * oct;
+
+      function aNota(f) {
+        const m = 69 + 12 * Math.log2(f / 440);
+        const n = Math.max(21, Math.min(108, Math.round(m)));
+        return { n, det: (m - n) * 100 };
+      }
+
+      // ---------- Reverberación de sala y bus orquestal ----------
+      function preparar() {
+        if (bus) return;
+        const sr = audioCtx.sampleRate, len = Math.floor(sr * 3.4);
+        const ir = audioCtx.createBuffer(2, len, sr);
+        for (let c = 0; c < 2; c++) {
+          const d = ir.getChannelData(c);
+          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8);
+        }
+        const conv = audioCtx.createConvolver(); conv.buffer = ir;
+        verbIn = audioCtx.createGain(); verbIn.gain.value = 0.3;
+        verbIn.connect(conv); conv.connect(masterGain);
+        bus = audioCtx.createGain(); bus.gain.value = 0.9;
+        bus.connect(masterGain); bus.connect(verbIn);
+      }
+
+      // ---------- Carga de la orquesta grabada ----------
+      function cargar() {
+        if (cargando) return cargando;
+        cargando = (async () => {
+          try {
+            const lib = await import('https://cdn.jsdelivr.net/npm/smplr@1.2.0/dist/index.mjs');
+            const o = { destination: bus };
+            const lazo = { loadLoopData: true };   // cuerdas y coro sostienen con bucle sin costuras
+            const tareas = [
+              ['piano',   () => lib.SplendidGrandPiano(audioCtx, { ...o, volume: 105, decayTime: 0.7 })],
+              ['arpa',    () => lib.Soundfont(audioCtx, { ...o, instrument: 'orchestral_harp', kit: 'MusyngKite', volume: 95 })],
+              ['cuerdas', () => lib.Soundfont(audioCtx, { ...o, ...lazo, instrument: 'string_ensemble_1', kit: 'MusyngKite', volume: 80 })],
+              ['coro',    () => lib.Soundfont(audioCtx, { ...o, ...lazo, instrument: 'choir_aahs', kit: 'MusyngKite', volume: 72 })],
+              ['celesta', () => lib.Soundfont(audioCtx, { ...o, instrument: 'celesta', kit: 'MusyngKite', volume: 85 })]
+            ];
+            await Promise.all(tareas.map(async ([k, mk]) => {
+              try {
+                const inst = mk();
+                await (inst.ready || (typeof inst.load === 'function' ? inst.load() : inst.load));
+                ORQ[k] = inst;
+              } catch (_) {}
+            }));
+          } catch (_) {}
+          const listos = Object.keys(ORQ).filter(k => ORQ[k]);
+          showToast(listos.length ? `Orquesta afinada: ${listos.join(' · ')}` : 'Sin red para muestras: voz interna en afinación justa',
+                    listos.length ? 'bg-emerald-400' : 'bg-amber-400');
+        })();
+        return cargando;
+      }
+
+      // ---------- Voz interna (respaldo sin conexión) ----------
+      const TIMBRE = {
+        piano:   { w: 'triangle', a: 0.005, pluck: 2.4, cut: 3200, h: 0.25 },
+        arpa:    { w: 'triangle', a: 0.003, pluck: 1.8, cut: 4200, h: 0.15 },
+        celesta: { w: 'sine',     a: 0.002, pluck: 1.4, cut: 8000, h: 0.5 },
+        cuerdas: { w: 'sawtooth', a: 0.6,   pluck: 0,   cut: 1400, h: 0 },
+        coro:    { w: 'sine',     a: 0.8,   pluck: 0,   cut: 2200, h: 0.3 }
+      };
+      function vozInterna(nombre, f, t, dur, vel) {
+        const T = TIMBRE[nombre] || TIMBRE.piano;
+        const g = audioCtx.createGain(), lp = audioCtx.createBiquadFilter();
+        lp.type = 'lowpass'; lp.frequency.value = T.cut;
+        const o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator(), g2 = audioCtx.createGain();
+        o1.type = T.w; o1.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 2; g2.gain.value = T.h;
+        const peak = (vel / 127) * (T.pluck ? 0.16 : 0.05);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(peak, t + T.a);
+        const fin = T.pluck ? t + T.pluck : t + Math.max(T.a, dur) + 0.9;
+        if (!T.pluck) g.gain.setValueAtTime(peak, t + Math.max(T.a, dur));
+        g.gain.exponentialRampToValueAtTime(0.0001, fin);
+        o1.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(bus);
+        o1.start(t); o2.start(t); o1.stop(fin + 0.05); o2.stop(fin + 0.05);
+      }
+
+      function tocar(nombre, f, t, dur, vel) {
+        if (!f || !isFinite(f)) return;
+        vel = Math.max(1, Math.min(127, vel));
+        const inst = ORQ[nombre];
+        let hecho = false;
+        if (inst) {
+          const { n, det } = aNota(f);
+          try { inst.start({ note: n, detune: det, velocity: Math.round(vel), time: t, duration: dur }); hecho = true; } catch (_) {}
+        }
+        if (!hecho) vozInterna(nombre, f, t, dur, vel);
+        const ms = Math.max(0, (t - audioCtx.currentTime) * 1000);
+        setTimeout(() => { try { Esferas.nota(nombre, f, vel); } catch (_) {} }, ms);
+      }
+
+      // ---------- Armonía ----------
+      function tension() {
+        return Math.min(1, Math.max(0, Math.abs(STATE.intra.vpd - 1.0) / 0.8));
+      }
+      function nuevaRaiz() {
+        if (raizPedida) { const r = raizPedida; raizPedida = null; return r; }
+        const k = 1.4 - tension() * 0.9;
+        const pesos = RAIZ.map(r => {
+          const salto = plegar(div(r, raiz));
+          if (salto[0] === 1 && salto[1] === 1) return 0.15;
+          return Math.exp(-tenney(salto) * k);
+        });
+        let s = pesos.reduce((a, b) => a + b, 0) * ((fibN * PHI) % 1);
+        for (let i = 0; i < RAIZ.length; i++) { s -= pesos[i]; if (s <= 0) return RAIZ[i]; }
+        return RAIZ[0];
+      }
+      function cualidad() {
+        const v = STATE.intra.vpd;
+        if (v < 0.4) return [[1,1],[6,5],[3,2]];                                   // condensación: menor justa
+        if (v > 1.65 || STATE.intra.soil < 30) return [[1,1],[5,4],[3,2],[7,4]];    // sed: séptima armónica
+        if (STATE.ext.kind === 'rain' || STATE.ext.kind === 'storm') return [[1,1],[6,5],[3,2],[9,5]];
+        return [[1,1],[5,4],[3,2]];                                                 // confort: mayor justa
+      }
+      function consonancia(f) {
+        let x = f / (STATE.tonicHz * val(raiz));
+        while (x >= 2) x /= 2; while (x < 1) x *= 2;
+        let mejor = [1,1], d = Math.abs(1200 * Math.log2(x / 2));
+        for (const r of TABLA) { const c = Math.abs(1200 * Math.log2(x / val(r))); if (c < d) { d = c; mejor = r; } }
+        const th = d < 20 ? tenney(mejor) : 9;
+        return { c: Math.max(0, Math.min(1, 1 - th / 9)), r: mejor };
+      }
+
+      // ---------- Partitura viva (una corchea por paso, 16 pasos = 2 compases) ----------
+      function compasar(t) {
+        const ocho = 60 / bpm / 2;
+        const sunElev = getSunElevation(STATE.solarHour);
+        const dia = Math.max(0, sunElev);
+        const noche = Math.max(0, Math.min(1, -sunElev * 2.2));
+        const bio = STATE.intra.bio / 150;
+        const soil = STATE.intra.soil / 100;
+        const L = () => acorde.length;
+
+        if (paso === 0) {
+          raiz = nuevaRaiz(); acorde = cualidad(); fibN++;
+          const dur = ocho * 16;
+          tocar('cuerdas', fq(acorde[0], 0.5), t, dur, 46 + dia * 14);
+          acorde.forEach(r => tocar('cuerdas', fq(r, 1), t, dur, 32 + dia * 18));
+          if (dia > 0.12) acorde.slice(0, 3).forEach(r => tocar('coro', fq(r, 2), t + 0.05, dur, 22 + dia * 46));
+          const nl = document.getElementById('note-live');
+          if (nl) nl.textContent = `♪ ${fq([1,1], 1).toFixed(1)} Hz · ${raiz[0]}/${raiz[1]} · ${Math.round(bpm)} bpm`;
+          const ea = document.getElementById('esf-acorde');
+          if (ea) ea.textContent = `${raiz[0]}/${raiz[1]} · ${acorde.map(r => r[0] + '/' + r[1]).join(' ')} · ${Math.round(bpm)} bpm`;
+        }
+
+        // Mano izquierda: arpegio del sustrato (suelo seco = arpegio ralo)
+        if (soil > 0.4 || paso % 2 === 0) {
+          const pat = [0, 1, 2, 1, 0, 2, 1, 2];
+          const r = acorde[pat[paso % 8] % L()];
+          tocar('piano', fq(r, paso % 8 === 0 ? 0.25 : 0.5), t, ocho * 2.2, 30 + soil * 26);
+        }
+
+        // Mano derecha: melodía guiada por el biopotencial AD8232
+        const fuerte = paso % 4 === 0;
+        if (fuerte || Math.random() < 0.15 + bio * 0.55) {
+          const sc = SCALES[STATE.worldIdx] || SCALES[1], n = sc.length;
+          melI = Math.max(0, Math.min(n * 2 - 1, melI + (Math.random() < 0.5 ? -1 : 1) * (Math.random() < 0.8 ? 1 : 2)));
+          let f = STATE.tonicHz * val(raiz) * sc[melI % n] * (melI >= n ? 4 : 2);
+          if (fuerte) {
+            let best = f, d = 1e9;
+            acorde.forEach(r => [2, 4].forEach(o => { const c = fq(r, o), dd = Math.abs(Math.log2(c / f)); if (dd < d) { d = dd; best = c; } }));
+            f = best;
+          }
+          while (f > 1800) f /= 2;
+          tocar('piano', f, t, ocho * (fuerte ? 3 : 1.5), 48 + bio * 50 + (fuerte ? 8 : 0));
+        }
+
+        // Arpa: el agua sube cuando riega; la lluvia exterior cae
+        if (STATE.intra.relay) {
+          const k = paso % (L() * 3);
+          tocar('arpa', fq(acorde[k % L()], Math.pow(2, Math.floor(k / L()))), t, 1.6, 52 + (k / (L() * 3)) * 30);
+        } else if ((STATE.ext.kind === 'rain' || STATE.ext.kind === 'storm') && paso >= 8) {
+          const k = 15 - paso;
+          tocar('arpa', fq(acorde[k % L()], Math.pow(2, Math.floor(k / L()) % 3)), t, 1.6, 40);
+        }
+
+        // Celesta: estrellas de la noche en posiciones de Fibonacci
+        if (noche > 0.1 && FIB.includes(paso) && Math.random() < 0.75) {
+          tocar('celesta', fq(acorde[(paso + fibN) % L()], 4), t, 1.4, 28 + noche * 42);
+        }
+      }
+
+      function avanzar() {
+        bpm = 58 + Math.min(1, STATE.intra.lux / 40000) * 20 + (STATE.intra.bio / 150) * 10 + Math.min(1.2, STATE.vortexOmega) * 8;
+        tNext += 60 / bpm / 2;
+        paso = (paso + 1) % 16;
+      }
+      function programar() {
+        while (tNext < audioCtx.currentTime + 0.18) { compasar(tNext); avanzar(); }
+      }
+
+      function iniciar() {
+        ensureAudio(); preparar(); cargar();
+        if (sched) return;
+        paso = 0; tNext = audioCtx.currentTime + 0.12;
+        sched = setInterval(programar, 40);
+      }
+      function detener() {
+        clearInterval(sched); sched = null;
+        Object.values(ORQ).forEach(i => { try { i && i.stop && i.stop(); } catch (_) {} });
+      }
+
+      // Nota de la mano humana (teclado, pantalla o MIDI): suena ya y orienta la armonía
+      function mano(f, vel = 96) {
+        ensureAudio(); preparar(); cargar();
+        const t = audioCtx.currentTime + 0.01;
+        tocar('piano', f, t, 2.2, vel);
+        const k = consonancia(f);
+        if (k.c > 0.6) tocar('celesta', f * 2, t + 0.04, 1.2, vel * 0.35);
+        if (k.c > 0.55) { const nr = plegar(mul(raiz, k.r)); if (tenney(nr) <= 8) raizPedida = nr; }
+        return k.c;
+      }
+
+      function pulso() {
+        ensureAudio(); preparar(); cargar();
+        const t = audioCtx.currentTime + 0.02;
+        acorde.forEach((r, i) => tocar('piano', fq(r, 2), t + i * 0.06, 2.4, 82));
+        tocar('celesta', fq(acorde[0], 4), t + 0.3, 1.8, 70);
+        tocar('arpa', fq(acorde[acorde.length - 1], 2), t + 0.5, 2, 60);
+        return fq(acorde[0], 2);
+      }
+
+      return { iniciar, detener, mano, pulso, raizHz: () => STATE.tonicHz * val(raiz) };
+    })();
+
+    // =========================================================================
+    // 5·b. MÚSICA DE LAS ESFERAS — NEBULOSA 3D DEL ORGANISMO (Three.js r128)
+    //      Paleta = mundo (VPD / luz / lluvia) · giro = Ω · pulso = AD8232
+    //      Cinco esferas-instrumento orbitan el núcleo y se encienden al sonar.
+    //      Solo dibuja cuando la sección está a la vista (ahorro energético).
+    // =========================================================================
+    const Esferas = (() => {
+      const nada = { nota() {}, mano() {}, iniciar() {} };
+      if (!window.THREE) return nada;
+      const wrap = document.getElementById('esf-wrap');
+      const host = document.getElementById('esf-canvas');
+      const movil = matchMedia('(pointer: coarse)').matches || innerWidth < 760;
+      let renderer, scene, camera, clock, visible = false, iniciado = false;
+      let nebMat, nucleo, nucMat, nucGlow, agua, aguaGeo, aguaMat, sol, motas, motasGeo;
+      let t = 0, fase = 0, turb = 0, flash = 0, pulsoN = 0, aguaA = 0;
+      let yaw = 0.6, pitch = 0.32, dist = movil ? 30 : 26, arrastre = null;
+      const orbes = [], anillos = [], motasData = [];
+      const MOTAS = 260, AGUA = movil ? 300 : 520;
+
+      const PALETAS = [
+        ['#fbbf24', '#f472b6', '#fde68a'],   // 0 luz plena
+        ['#2dd4bf', '#a78bfa', '#38bdf8'],   // 1 equilibrio
+        ['#60a5fa', '#6366f1', '#93c5fd'],   // 2 lluvia exterior
+        ['#22d3ee', '#1e40af', '#a5f3fc'],   // 3 condensación
+        ['#f43f5e', '#f59e0b', '#fb7185']    // 4 estrés hídrico
+      ].map(p => p.map(c => new THREE.Color(c)));
+      const INST = [
+        { k: 'piano',   col: '#f8fafc', r: 4.4, inc: 0.18,  v: 1.0 },
+        { k: 'arpa',    col: '#38bdf8', r: 5.8, inc: -0.32, v: 0.8 },
+        { k: 'cuerdas', col: '#f59e0b', r: 7.2, inc: 0.42,  v: 0.62 },
+        { k: 'coro',    col: '#34d399', r: 8.6, inc: -0.14, v: 0.5 },
+        { k: 'celesta', col: '#e879f9', r: 10.0, inc: 0.27, v: 0.4 }
+      ];
+      const colA = PALETAS[1][0].clone(), colB = PALETAS[1][1].clone(), colC = PALETAS[1][2].clone();
+
+      function texGlow() {
+        const c = document.createElement('canvas'); c.width = c.height = 128;
+        const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+        gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.18, 'rgba(255,255,255,0.55)');
+        gr.addColorStop(0.5, 'rgba(255,255,255,0.12)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+        return new THREE.CanvasTexture(c);
+      }
+      let GLOW;
+
+      function crearNebulosa() {
+        const N = movil ? 7000 : 16000;
+        const pos = new Float32Array(N * 3), seed = new Float32Array(N), mix = new Float32Array(N), size = new Float32Array(N);
+        const g = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+        const nubes = Array.from({ length: 9 }, (_, i) => {
+          const a = i / 9 * Math.PI * 2 + Math.random(), r = 6 + Math.random() * 9;
+          return [Math.cos(a) * r, (Math.random() - 0.5) * 5, Math.sin(a) * r, 2 + Math.random() * 3.5];
+        });
+        for (let i = 0; i < N; i++) {
+          let x, y, z;
+          if (i % 3 === 0) {
+            const u = Math.random(), ang = u * 4 * Math.PI + (i % 2) * Math.PI, r = 2.6 + u * 16;
+            x = Math.cos(ang) * r + g() * 1.4; z = Math.sin(ang) * r + g() * 1.4; y = g() * 1.2 * (1 + u);
+          } else {
+            const c = nubes[i % nubes.length];
+            x = c[0] + g() * c[3]; y = c[1] + g() * c[3] * 0.6; z = c[2] + g() * c[3];
+          }
+          pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
+          seed[i] = Math.random(); mix[i] = Math.random(); size[i] = 0.6 + Math.pow(Math.random(), 3) * 3.2;
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+        geo.setAttribute('aMix', new THREE.BufferAttribute(mix, 1));
+        geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+        nebMat = new THREE.ShaderMaterial({
+          uniforms: {
+            uTime: { value: 0 }, uFase: { value: 0 }, uBio: { value: 0.3 }, uTurb: { value: 0 },
+            uPx: { value: renderer.getPixelRatio() }, uFlash: { value: 0 }, uLuz: { value: 0.5 },
+            uA: { value: colA }, uB: { value: colB }, uC: { value: colC }
+          },
+          vertexShader: `
+            uniform float uTime, uFase, uBio, uTurb, uPx;
+            attribute float aSeed, aMix, aSize;
+            varying float vMix, vA;
+            void main() {
+              vec3 p = position;
+              float r = length(p.xz);
+              float ang = uFase * 3.0 / sqrt(max(r, 1.5));
+              float c = cos(ang), s = sin(ang);
+              p.xz = mat2(c, -s, s, c) * p.xz;
+              p.y += sin(uTime * 0.4 + aSeed * 12.0 + r * 0.3) * (0.25 + uTurb * 1.2);
+              p.x += sin(uTime * 1.3 + aSeed * 30.0) * uTurb * 0.8;
+              p *= 1.0 + uBio * 0.04 * sin(uTime * 2.0 + r * 0.5);
+              vec4 mv = modelViewMatrix * vec4(p, 1.0);
+              gl_PointSize = aSize * (1.0 + uBio * 0.5) * uPx * 44.0 / -mv.z;
+              gl_Position = projectionMatrix * mv;
+              vMix = aMix;
+              vA = 0.55 + 0.45 * sin(uTime * (0.5 + aSeed) + aSeed * 40.0);
+            }`,
+          fragmentShader: `
+            uniform vec3 uA, uB, uC;
+            uniform float uFlash, uLuz;
+            varying float vMix, vA;
+            void main() {
+              vec2 d = gl_PointCoord - 0.5;
+              float q = dot(d, d) * 4.0;
+              if (q > 1.0) discard;
+              float a = exp(-q * 2.4);
+              vec3 col = mix(uA, uB, smoothstep(0.0, 0.7, vMix));
+              col = mix(col, uC, smoothstep(0.75, 1.0, vMix));
+              gl_FragColor = vec4(col * (0.8 + uFlash * 0.8), a * vA * (0.34 + uLuz * 0.2));
+            }`,
+          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+        });
+        scene.add(new THREE.Points(geo, nebMat));
+      }
+
+      function crearNucleo() {
+        const geo = new THREE.IcosahedronGeometry(2.2, movil ? 4 : 5);
+        nucMat = new THREE.ShaderMaterial({
+          uniforms: { uTime: { value: 0 }, uBio: { value: 0.3 }, uPulso: { value: 0 }, uA: { value: colA }, uB: { value: colB }, uC: { value: colC } },
+          vertexShader: `
+            uniform float uTime, uBio, uPulso;
+            varying vec3 vN, vV; varying float vD;
+            void main() {
+              vec3 p = position;
+              float n = sin(p.x * 3.0 + uTime) * sin(p.y * 3.3 + uTime * 1.3) * sin(p.z * 2.7 + uTime * 0.7);
+              float disp = n * (0.08 + uBio * 0.35) + uPulso * 0.25;
+              p += normal * disp;
+              vD = n * 0.5 + 0.5;
+              vec4 mv = modelViewMatrix * vec4(p, 1.0);
+              vV = normalize(-mv.xyz);
+              vN = normalize(normalMatrix * normal);
+              gl_Position = projectionMatrix * mv;
+            }`,
+          fragmentShader: `
+            uniform vec3 uA, uB, uC; uniform float uPulso;
+            varying vec3 vN, vV; varying float vD;
+            void main() {
+              float fr = pow(1.0 - abs(dot(vN, vV)), 2.2);
+              vec3 col = mix(uB * 0.22, uA, fr) + uC * vD * 0.25 + vec3(uPulso * 0.4);
+              gl_FragColor = vec4(col, 1.0);
+            }`
+        });
+        nucleo = new THREE.Mesh(geo, nucMat);
+        scene.add(nucleo);
+        nucGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: colA, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.55 }));
+        nucGlow.scale.set(11, 11, 1);
+        scene.add(nucGlow);
+      }
+
+      function crearOrbes() {
+        INST.forEach((d, i) => {
+          const col = new THREE.Color(d.col);
+          const m = new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 16), new THREE.MeshBasicMaterial({ color: col }));
+          const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.5 }));
+          gl.scale.set(2.2, 2.2, 1); m.add(gl);
+          const orbit = new THREE.Mesh(new THREE.TorusGeometry(d.r, 0.008, 6, 160), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.12 }));
+          orbit.rotation.x = Math.PI / 2 + d.inc; scene.add(orbit);
+          scene.add(m);
+          orbes.push({ ...d, mesh: m, glow: gl, col, ang: i * 1.256, luz: 0 });
+        });
+      }
+
+      function crearAnillos() {
+        for (let i = 0; i < 24; i++) {
+          const m = new THREE.Mesh(new THREE.RingGeometry(0.92, 1.0, 64),
+            new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+          m.visible = false; scene.add(m);
+          anillos.push({ m, vida: 0, max: 1, esc: 3 });
+        }
+      }
+      function anillo(pos, col, esc = 3, vida = 1.4) {
+        const a = anillos.find(x => x.vida <= 0) || anillos[0];
+        a.m.position.copy(pos); a.m.material.color.copy(col); a.vida = vida; a.max = vida; a.esc = esc; a.m.visible = true;
+      }
+
+      function crearMotas() {
+        motasGeo = new THREE.BufferGeometry();
+        motasGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MOTAS * 3), 3));
+        motasGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(MOTAS * 3), 3));
+        for (let i = 0; i < MOTAS; i++) motasData.push({ p: new THREE.Vector3(0, -999, 0), v: new THREE.Vector3(), vida: 0 });
+        motas = new THREE.Points(motasGeo, new THREE.PointsMaterial({ size: 0.5, map: GLOW, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+        scene.add(motas);
+      }
+      let motaI = 0;
+      function soltarMotas(desde, col, n, haciaCentro = true) {
+        const ca = motasGeo.attributes.color.array;
+        for (let k = 0; k < n; k++) {
+          const m = motasData[motaI]; m.p.copy(desde);
+          if (haciaCentro) m.v.copy(desde).multiplyScalar(-0.35).add(new THREE.Vector3((Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2));
+          else m.v.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize().multiplyScalar(4 + Math.random() * 4);
+          m.vida = 1.6 + Math.random() * 0.8;
+          ca[motaI * 3] = col.r; ca[motaI * 3 + 1] = col.g; ca[motaI * 3 + 2] = col.b;
+          motaI = (motaI + 1) % MOTAS;
+        }
+        motasGeo.attributes.color.needsUpdate = true;
+      }
+
+      function crearAgua() {
+        aguaGeo = new THREE.BufferGeometry();
+        aguaGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(AGUA * 3), 3));
+        aguaMat = new THREE.PointsMaterial({ size: 0.28, map: GLOW, color: 0x38bdf8, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+        agua = new THREE.Points(aguaGeo, aguaMat);
+        scene.add(agua);
+      }
+
+      function crearCielo() {
+        const N = 1400, p = new Float32Array(N * 3);
+        for (let i = 0; i < N; i++) {
+          const v = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize().multiplyScalar(70 + Math.random() * 30);
+          p.set([v.x, v.y, v.z], i * 3);
+        }
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+        scene.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 0.35, color: 0xcbd5e1, transparent: true, opacity: 0.7, depthWrite: false })));
+        sol = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: 0xfde68a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+        sol.scale.set(16, 16, 1);
+        scene.add(sol);
+      }
+
+      function camara() {
+        camera.position.set(Math.cos(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist, Math.sin(yaw) * Math.cos(pitch) * dist);
+        camera.lookAt(0, 0, 0);
+      }
+      function medir() {
+        if (!renderer) return;
+        const w = wrap.clientWidth || 800, h = wrap.clientHeight || 450;
+        renderer.setSize(w, h, false);
+        renderer.domElement.style.width = '100%'; renderer.domElement.style.height = '100%';
+        camera.aspect = w / h; camera.updateProjectionMatrix();
+      }
+
+      function iniciar() {
+        if (iniciado) return; iniciado = true;
+        renderer = new THREE.WebGLRenderer({ antialias: !movil, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(devicePixelRatio || 1, movil ? 1.5 : 2));
+        host.appendChild(renderer.domElement);
+        scene = new THREE.Scene(); scene.background = new THREE.Color(0x02030a);
+        camera = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 400);
+        clock = new THREE.Clock();
+        GLOW = texGlow();
+        crearCielo(); crearNebulosa(); crearNucleo(); crearOrbes(); crearAnillos(); crearMotas(); crearAgua();
+        medir(); camara();
+        new ResizeObserver(medir).observe(wrap);
+
+        const el = renderer.domElement;
+        el.style.touchAction = 'none';
+        el.addEventListener('pointerdown', e => { arrastre = { x: e.clientX, y: e.clientY }; el.setPointerCapture(e.pointerId); });
+        el.addEventListener('pointermove', e => {
+          if (!arrastre) return;
+          yaw += (e.clientX - arrastre.x) * 0.005;
+          pitch = Math.max(-1.2, Math.min(1.25, pitch + (e.clientY - arrastre.y) * 0.004));
+          arrastre = { x: e.clientX, y: e.clientY };
+        });
+        const soltar = () => { arrastre = null; };
+        el.addEventListener('pointerup', soltar); el.addEventListener('pointercancel', soltar);
+        el.addEventListener('wheel', e => { e.preventDefault(); dist = Math.max(12, Math.min(48, dist + e.deltaY * 0.02)); }, { passive: false });
+        requestAnimationFrame(cuadro);
+      }
+
+      function cuadro() {
+        requestAnimationFrame(cuadro);
+        if (!visible || document.hidden) { clock.getDelta(); return; }
+        const dt = Math.min(0.05, clock.getDelta()); t += dt;
+        const P = PALETAS[STATE.worldIdx] || PALETAS[1];
+        colA.lerp(P[0], dt * 0.8); colB.lerp(P[1], dt * 0.8); colC.lerp(P[2], dt * 0.8);
+        const omega = Math.min(1.5, STATE.vortexOmega), bio = STATE.intra.bio / 150;
+        const sunElev = getSunElevation(STATE.solarHour), dia = Math.max(0, sunElev);
+        fase += dt * (0.035 + omega * 0.25);
+        turb = Math.max(0, turb - dt * 0.5); flash = Math.max(0, flash - dt * 1.8); pulsoN = Math.max(0, pulsoN - dt * 2.2);
+
+        const u = nebMat.uniforms;
+        u.uTime.value = t; u.uFase.value = fase; u.uBio.value = bio; u.uTurb.value = turb + omega * 0.15; u.uFlash.value = flash;
+        u.uLuz.value = 0.35 + Math.min(1, STATE.intra.lux / 40000) * 0.65;
+        nucMat.uniforms.uTime.value = t; nucMat.uniforms.uBio.value = bio; nucMat.uniforms.uPulso.value = pulsoN;
+        nucleo.rotation.y += dt * (0.08 + omega * 0.4);
+        nucGlow.material.opacity = 0.35 + bio * 0.35 + pulsoN * 0.3;
+        const esc = 9 + bio * 4 + pulsoN * 3; nucGlow.scale.set(esc, esc, 1);
+
+        // Cielo: fondo y sol según la hora solar real / entrelazada
+        scene.background.setRGB(0.008 + dia * 0.02, 0.012 + dia * 0.04, 0.04 + dia * 0.08);
+        const ang = ((STATE.solarHour - 6) / 12) * Math.PI;
+        sol.position.set(-Math.cos(ang) * 55, Math.sin(ang) * 30, -35);
+        sol.material.color.setRGB(1, 0.85 + dia * 0.1, 0.55 + dia * 0.3);
+        sol.material.opacity = sunElev > -0.08 ? 0.35 + dia * 0.65 : 0.0;
+
+        // Esferas-instrumento
+        orbes.forEach(o => {
+          o.ang += dt * o.v * (0.22 + omega * 0.6);
+          o.mesh.position.set(Math.cos(o.ang) * o.r, Math.sin(o.ang) * o.r * Math.sin(o.inc), Math.sin(o.ang) * o.r * Math.cos(o.inc));
+          o.luz = Math.max(0, o.luz - dt * 2.4);
+          const s = 1 + o.luz * 1.2; o.mesh.scale.set(s, s, s);
+          o.glow.material.opacity = 0.35 + o.luz * 0.65;
+        });
+
+        // Anillos de resonancia
+        anillos.forEach(a => {
+          if (a.vida <= 0) return;
+          a.vida -= dt;
+          const k = 1 - a.vida / a.max;
+          const s = 0.3 + k * a.esc; a.m.scale.set(s, s, s);
+          a.m.lookAt(camera.position);
+          a.m.material.opacity = Math.max(0, (1 - k) * 0.85);
+          if (a.vida <= 0) a.m.visible = false;
+        });
+
+        // Motas de luz
+        const pa = motasGeo.attributes.position.array;
+        motasData.forEach((m, i) => {
+          if (m.vida > 0) {
+            m.vida -= dt;
+            m.v.applyAxisAngle(THREE.Object3D.DefaultUp, dt * 0.8);
+            m.p.addScaledVector(m.v, dt);
+            if (m.p.length() < 2.0) { m.vida = 0; pulsoN = Math.min(1, pulsoN + 0.02); }
+          }
+          if (m.vida <= 0) m.p.set(0, -999, 0);
+          pa[i * 3] = m.p.x; pa[i * 3 + 1] = m.p.y; pa[i * 3 + 2] = m.p.z;
+        });
+        motasGeo.attributes.position.needsUpdate = true;
+
+        // Agua del riego: hélice ascendente cuando el relé GPIO26 está activo
+        aguaA += ((STATE.intra.relay ? 0.9 : 0) - aguaA) * Math.min(1, dt * 2);
+        aguaMat.opacity = aguaA;
+        if (aguaA > 0.01) {
+          const ap = aguaGeo.attributes.position.array;
+          for (let i = 0; i < AGUA; i++) {
+            const k = ((i / AGUA) + t * 0.25) % 1, a2 = k * Math.PI * 10 + (i % 2) * Math.PI;
+            const r = 2.9 + Math.sin(k * 20 + t) * 0.15;
+            ap[i * 3] = Math.cos(a2) * r; ap[i * 3 + 1] = -4 + k * 8; ap[i * 3 + 2] = Math.sin(a2) * r;
+          }
+          aguaGeo.attributes.position.needsUpdate = true;
+        }
+
+        if (!arrastre) yaw += dt * 0.03;
+        camara();
+        renderer.render(scene, camera);
+
+        const eo = document.getElementById('esf-omega');
+        if (eo && Math.floor(t * 8) !== Math.floor((t - dt) * 8)) {
+          eo.textContent = `Ω ${STATE.vortexOmega.toFixed(2)} · Bio ${Math.round(STATE.intra.bio)} µV · VPD ${STATE.intra.vpd.toFixed(2)} kPa${STATE.intra.relay ? ' · RIEGO' : ''}`;
+        }
+      }
+
+      function nota(k, f, vel) {
+        if (!iniciado || !visible) return;
+        const o = orbes.find(x => x.k === k); if (!o) return;
+        const v = vel / 127;
+        o.luz = Math.min(1, o.luz + 0.5 + v * 0.5);
+        flash = Math.min(1, flash + 0.06 * v);
+        if (v > 0.35 || Math.random() < 0.3) anillo(o.mesh.position, o.col, 1.6 + v * 2.2, 1.2);
+        soltarMotas(o.mesh.position, o.col, 1 + Math.round(v * 3));
+      }
+
+      function mano(f, c) {
+        if (!iniciado) return;
+        flash = Math.min(1, flash + 0.4); pulsoN = Math.min(1, pulsoN + 0.6);
+        turb += (1 - c) * 0.8;
+        const col = c > 0.55 ? colC.clone().lerp(new THREE.Color('#fde68a'), 0.4) : new THREE.Color('#f43f5e');
+        anillo(new THREE.Vector3(0, 0, 0), col, 7 + c * 5, 1.8);
+        soltarMotas(new THREE.Vector3(0, 0, 0), col, 14, false);
+        const p = orbes[0]; if (p) p.luz = 1;
+      }
+
+      new IntersectionObserver(es => {
+        visible = es[0].isIntersecting;
+        if (visible) iniciar();
+      }, { rootMargin: '150px' }).observe(wrap);
+
+      return { nota, mano, iniciar };
+    })();
+
+    // =========================================================================
+    // 5·c. TECLADO DE LAS ESFERAS (computador · pantalla · MIDI)
+    //      Cada tecla es un grado de la escala justa del mundo activo sobre la
+    //      raíz del acorde vivo: siempre afinada. La mano humana empuja Ω
+    //      (bio-respuesta, tempo, oscilación de plantas), orienta la próxima
+    //      raíz armónica y, con el ESP32 conectado, envía {vortex, cons} por
+    //      USB-C en banda segura. El riego (Nivel 1) no se toca jamás.
+    // =========================================================================
+    const TECLAS = ['z','x','c','v','b','n','m','a','s','d','f','g','h','j','q','w','e','r','t','y','u'];
+    let ultimoEnvio = 0;
+
+    function influir(c, vel) {
+      const v = vel / 127;
+      STATE.vortexStir += 0.12 + v * 0.18;
+      const ec = document.getElementById('esf-cons');
+      if (ec) { ec.style.width = `${Math.round(c * 100)}%`; ec.style.background = c > 0.55 ? '#34d399' : c > 0.3 ? '#fbbf24' : '#f43f5e'; }
+      if (STATE.serialWriter && performance.now() - ultimoEnvio > 200) {
+        ultimoEnvio = performance.now();
+        const linea = JSON.stringify({ vortex: +STATE.vortexOmega.toFixed(2), cons: +c.toFixed(2) }) + '\n';
+        STATE.serialWriter.write(new TextEncoder().encode(linea)).catch(() => {});
+      }
+    }
+
+    function encender(i) {
+      const b = document.querySelector(`#teclado [data-i="${i}"]`);
+      if (!b) return;
+      b.classList.add('tecla-on');
+      setTimeout(() => b.classList.remove('tecla-on'), 180);
+    }
+
+    function tocarTecla(i, vel = 96) {
+      const sc = SCALES[STATE.worldIdx] || SCALES[1];
+      let f = Sinfonia.raizHz() * sc[i % 7] * [0.5, 1, 2][Math.floor(i / 7)];
+      while (f > 2400) f /= 2;
+      const c = Sinfonia.mano(f, vel);
+      Esferas.mano(f, c);
+      influir(c, vel);
+      encender(i);
+    }
+
+    function tocarMIDI(n, vel) {
+      const d = n - 57, r = JI12[((d % 12) + 12) % 12];
+      const f = STATE.tonicHz * (r[0] / r[1]) * Math.pow(2, Math.floor(d / 12));
+      const c = Sinfonia.mano(f, vel);
+      Esferas.mano(f, c);
+      influir(c, vel);
+    }
+
+    function construirTeclado() {
+      const cont = document.getElementById('teclado');
+      if (!cont) return;
+      TECLAS.forEach((k, i) => {
+        const b = document.createElement('button');
+        b.dataset.i = i;
+        b.className = `tecla tecla-o${Math.floor(i / 7)}`;
+        b.innerHTML = `<span class="tecla-g">${'·'.repeat((i % 7) + 1)}</span><span class="tecla-k">${k.toUpperCase()}</span>`;
+        b.addEventListener('pointerdown', e => { e.preventDefault(); tocarTecla(i, 100); });
+        cont.appendChild(b);
+      });
+      window.addEventListener('keydown', e => {
+        if (e.repeat || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+        const i = TECLAS.indexOf(e.key.toLowerCase());
+        if (i >= 0) tocarTecla(i, 100);
+      });
+    }
+
+    async function conectarMIDI() {
+      if (!navigator.requestMIDIAccess) { showToast('Web MIDI requiere Chrome o Edge', 'bg-amber-400'); return; }
+      try {
+        const acc = await navigator.requestMIDIAccess();
+        const enlazar = () => acc.inputs.forEach(inp => {
+          inp.onmidimessage = ev => {
+            const [st, n, v] = ev.data;
+            if ((st & 0xf0) === 0x90 && v > 0) tocarMIDI(n, v);
+          };
+        });
+        enlazar(); acc.onstatechange = enlazar;
+        const nombres = [...acc.inputs.values()].map(i => i.name).join(' · ');
+        showToast(nombres ? `MIDI enlazado: ${nombres}` : 'MIDI listo: conecta un teclado', 'bg-violet-400');
+      } catch (_) { showToast('Permiso MIDI denegado', 'bg-amber-400'); }
+    }
+
+    // =========================================================================
+    // 6. EVENTOS Y LOOP PRINCIPAL
+    // =========================================================================
+    let lastTs = performance.now();
+    function mainLoop() {
+      const now = performance.now();
+      const dt = Math.min(0.1, (now - lastTs) / 1000);
+      lastTs = now;
+      stepPhysics(dt);
+      if (!MODO_ESFERAS) { drawScenic(dt); drawScope(); }   // en modo planeta solo corre la física (ahorro)
+      requestAnimationFrame(mainLoop);
+    }
+
+    function setTimeMode(mode) {
+      STATE.timeMode = mode;
+      document.getElementById('tm-real').className = mode === 'REAL'
+        ? 'px-2.5 py-1 rounded-lg bg-sky-500/25 border border-sky-400/60 text-sky-200 font-semibold transition'
+        : 'px-2.5 py-1 rounded-lg bg-lab-card border border-lab-border text-slate-300 hover:border-sky-400 transition';
+      document.getElementById('tm-entangle').className = mode === 'ENTANGLED'
+        ? 'px-2.5 py-1 rounded-lg bg-amber-500/25 border border-amber-400/60 text-amber-200 font-semibold transition'
+        : 'px-2.5 py-1 rounded-lg bg-lab-card border border-lab-border text-slate-300 hover:border-amber-400 transition';
+    }
+
+    window.addEventListener('resize', resizeCanvases);
+
+    window.onload = () => {
+      if (MODO_ESFERAS) {
+        document.body.classList.add('modo-esferas');
+        const despertar = () => {
+          const d = document.getElementById('esf-despertar'); if (d) d.remove();
+          if (!audioOn) document.getElementById('btn-audio').click();
+        };
+        document.addEventListener('pointerdown', despertar, { once: true });
+        document.addEventListener('keydown', despertar, { once: true });
+      }
+      resizeCanvases();
+      detectByIP();
+
+      sceneCanvas.addEventListener('click', (e) => {
+        const rect = sceneCanvas.getBoundingClientRect();
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        for (const z of hitZones) {
+          if (x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h) {
+            showInspector(z.key);
+            return;
+          }
+        }
+      });
+
+      document.querySelectorAll('.chip-insp').forEach(b => b.addEventListener('click', () => showInspector(b.dataset.key)));
+      document.getElementById('tm-real').addEventListener('click', () => { setTimeMode('REAL'); showToast('Hora solar sincronizada en tiempo real'); });
+      document.getElementById('tm-entangle').addEventListener('click', () => { setTimeMode('ENTANGLED'); showToast('Entrelazamiento 24h activado', 'bg-amber-400'); });
+      document.getElementById('sl-hour').addEventListener('input', (e) => { setTimeMode('MANUAL'); STATE.solarHour = parseFloat(e.target.value); });
+
+      document.getElementById('btn-force-water').addEventListener('click', () => {
+        STATE.intra.soil = 24; STATE.intra.relay = true;
+        showToast('💧 Suelo < 30% → Bomba 5V activada por histéresis', 'bg-sky-400');
+      });
+
+      document.getElementById('btn-piano-pulse').addEventListener('click', () => {
+        const freq = Sinfonia.pulso();
+        STATE.vortexStir += 0.45;
+        showToast(`🎹 Inferencia enviada (${Math.round(freq)} Hz) → Bio-respuesta AD8232 elevada`, 'bg-violet-400');
+      });
+
+      document.getElementById('btn-audio').addEventListener('click', () => {
+        audioOn = !audioOn;
+        document.getElementById('audio-ico').textContent = audioOn ? '🔊' : '🔇';
+        document.getElementById('audio-txt').textContent = audioOn ? 'Sinfonía Activa (φ)' : 'Escuchar Planta (φ)';
+        if (audioOn) Sinfonia.iniciar(); else Sinfonia.detener();
+      });
+      document.getElementById('btn-esf-audio').addEventListener('click', () => document.getElementById('btn-audio').click());
+      document.getElementById('btn-midi').addEventListener('click', conectarMIDI);
+      construirTeclado();
+
+      document.getElementById('btn-serial').addEventListener('click', connectESP32Serial);
+      document.getElementById('btn-my-ip').addEventListener('click', detectByIP);
+      // Buscador mundial de localidades (Open-Meteo Geocoding: ciudad · región · país)
+      const geoQ = document.getElementById('geo-q'), geoRes = document.getElementById('geo-res');
+      let geoTm = null, geoN = 0;
+      geoQ.addEventListener('input', () => {
+        clearTimeout(geoTm);
+        const q = geoQ.value.trim();
+        if (q.length < 2) { geoRes.classList.add('hidden'); return; }
+        geoTm = setTimeout(async () => {
+          const n = ++geoN;
+          try {
+            const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=10&language=es&format=json`);
+            const d = await r.json();
+            if (n !== geoN) return;
+            const lista = d.results || [];
+            geoRes.innerHTML = '';
+            if (!lista.length) {
+              geoRes.innerHTML = '<div class="px-3 py-2 text-slate-400">Sin resultados</div>';
+            }
+            lista.forEach(it => {
+              const region = [it.admin1, it.country].filter(Boolean).join(', ');
+              const b = document.createElement('button');
+              b.className = 'block w-full text-left px-3 py-2 hover:bg-sky-500/15 border-b border-lab-border/50';
+              b.innerHTML = `<span class="text-white font-semibold"></span><br><span class="text-[10px] text-slate-400"></span>`;
+              b.children[0].textContent = it.name;
+              b.children[2].textContent = region + (it.population ? ` · ${it.population.toLocaleString('es')} hab.` : '');
+              b.addEventListener('click', () => {
+                geoRes.classList.add('hidden');
+                geoQ.value = '';
+                fetchWeather(it.latitude, it.longitude, [it.name, it.admin1, it.country_code].filter(Boolean).join(', '), null);
+              });
+              geoRes.appendChild(b);
+            });
+            geoRes.classList.remove('hidden');
+          } catch (_) {
+            geoRes.innerHTML = '<div class="px-3 py-2 text-amber-300">Sin conexión al buscador</div>';
+            geoRes.classList.remove('hidden');
+          }
+        }, 350);
+      });
+      geoQ.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { const f = geoRes.querySelector('button'); if (f) f.click(); }
+        if (e.key === 'Escape') geoRes.classList.add('hidden');
+      });
+      document.addEventListener('pointerdown', e => { if (!e.target.closest('#geo-res') && e.target !== geoQ) geoRes.classList.add('hidden'); });
+
+      document.querySelectorAll('.geo-btn').forEach(b => {
+        b.addEventListener('click', () => fetchWeather(parseFloat(b.dataset.lat), parseFloat(b.dataset.lon), b.dataset.name, null));
+      });
+
+      // Toggle Vista Física Ensamblada vs Esquemático Eléctrico EE (Sección 2)
+      const btnPhys = document.getElementById('btn-view-phys');
+      const btnSch = document.getElementById('btn-view-sch');
+      const svgAssem = document.getElementById('svg-assembled');
+      const svgSch = document.getElementById('svg-schematic');
+
+      btnPhys.addEventListener('click', () => {
+        svgAssem.classList.remove('hidden'); svgSch.classList.add('hidden');
+        btnPhys.className = 'px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-semibold transition';
+        btnSch.className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white border border-transparent transition';
+      });
+      btnSch.addEventListener('click', () => {
+        svgSch.classList.remove('hidden'); svgAssem.classList.add('hidden');
+        btnSch.className = 'px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-400/40 font-semibold transition';
+        btnPhys.className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white border border-transparent transition';
+      });
+
+      // Descarga directa de arduinator_esp32.ino
+      document.getElementById('btn-dl-ino').addEventListener('click', () => {
+        const blob = new Blob([FIRMWARE_INO], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'arduinator_esp32.ino';
+        document.body.appendChild(a); a.click();
+        setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 1200);
+        showToast('Descargado: arduinator_esp32.ino');
+      });
+
+      mainLoop();
+    };
+  </script>
+</body>
+</html>

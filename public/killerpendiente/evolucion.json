@@ -1227,6 +1227,25 @@
    "psique": "La máquina como organismo: un holobionte que siente su entorno. Lo digital toca tierra.",
    "hitos": [
     {
+     "v": "sinfonía",
+     "nombre": "La sinfonía de la naturaleza",
+     "f": "diciembre 2026",
+     "color": "#34d399",
+     "plataformas": [
+      "web",
+      "celular"
+     ],
+     "puntos": [
+      "Planeta propio en el Sol de Voluntad: nebulosa 3D de la Música de las Esferas; su satélite abre la web completa",
+      "Orquesta grabada en afinación justa (piano, arpa, cuerdas, coro, celesta) movida por los sensores: VPD, luz, suelo, AD8232 y riego",
+      "Teclado de las esferas (computador, pantalla o MIDI): la mano guía la armonía y empuja la bio-respuesta; el riego sigue determinista",
+      "Simulador del invernadero con clima real de cualquier ciudad del mundo, ensamblado pieza a pieza y encargo al ingeniero",
+      "Viene: datos reales del ESP32 por USB-C y el planeta en Guardianes 2"
+     ],
+     "archivo": "../arduinator.html?modo=esferas",
+     "post": "../blog/posts/arduinator-sinfonia/"
+    },
+    {
      "v": "montaje",
      "nombre": "De la pantalla a la mano",
      "f": "noviembre 2026",
