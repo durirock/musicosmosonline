@@ -62,6 +62,14 @@
       "v": "hang",
       "nombre": "Chamalnquimyst Labs · la piedra que canta en acero",
       "fecha": "2026-12-19",
+      "archivo": "labs/hang-1/index.html",
+      "post": "labs-hang"
+    },
+    {
+      "universo": "botica",
+      "v": "voces",
+      "nombre": "Chamalnquimyst Labs · la piedra elige su voz",
+      "fecha": "2026-12-19",
       "archivo": "labs/index.html",
       "post": "labs-hang"
     }
