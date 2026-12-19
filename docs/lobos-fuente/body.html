@@ -1,0 +1,92 @@
+<body>
+<canvas id="gl"></canvas>
+<div id="veil"></div>
+
+<!-- el planeta en el espacio -->
+<div id="intro">
+  <header>
+    <h1><span>PSICOLOGÍA</span><span>CONJETURAL</span></h1>
+    <div class="who">GIORGIO TAMBURINI</div>
+    <div class="sub" data-t="sub">el planeta de los Lobos</div>
+  </header>
+  <div class="go">
+    <button id="goF" data-l="enter"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="15.6" rx="4.2" ry="3.6"/><ellipse cx="6.1" cy="10.4" rx="1.6" ry="2.1"/><ellipse cx="9.6" cy="6.9" rx="1.6" ry="2.2"/><ellipse cx="14.4" cy="6.9" rx="1.6" ry="2.2"/><ellipse cx="17.9" cy="10.4" rx="1.6" ry="2.1"/></svg></button>
+    <div class="sats">
+      <button class="ib" id="sLibro" data-l="moonLibro"><svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.3 9.5 4.3 12 6c2.5-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.5-1.2-8 .5-2.5-1.7-5.5-1.7-8-.5z"/><path d="M12 6v13.5"/></svg></button>
+      <button class="ib" id="sVideos" data-l="moonVideos"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.6l5.2 3.4-5.2 3.4z"/></svg></button>
+      <button class="ib" id="sBlog" data-l="moonBlog"><svg viewBox="0 0 24 24"><path d="M19 4c-6 1-10 5-11.5 11.5L6 20"/><path d="M19 4c.5 5-2.5 9.5-8.6 11"/><path d="M9.5 12.5l4-1.5"/></svg></button>
+    </div>
+  </div>
+  <div id="langI"><button id="lES" aria-pressed="true">ES</button><button id="lEN" aria-pressed="false">EN</button></div>
+</div>
+<div id="moonTip"></div>
+
+<!-- satélite web: el blog en una ventana redonda -->
+<div id="portal"><iframe id="portalF" title="Psicología Conjetural · blog" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe><div id="pGlass"></div></div>
+<div id="pBar">
+  <button class="pb" id="pGo" data-l="open"><svg viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
+  <button class="pb" id="pIdil" data-l="idil"><svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.3 9.5 4.3 12 6c2.5-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.5-1.2-8 .5-2.5-1.7-5.5-1.7-8-.5z"/><path d="M12 6v13.5"/></svg></button>
+  <button class="pb" id="pX" data-l="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+
+<!-- archivo holográfico -->
+<div id="archHud">
+  <div class="sc"></div>
+  <div class="tl"><b id="aT"></b><span id="aS"></span></div>
+  <button class="ib" id="aX" data-l="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="pad">
+    <button class="pb" id="aU"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+    <button class="pb" id="aL"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button class="pb" id="aZ"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg></button>
+    <button class="pb" id="aR"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button class="pb" id="aD"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+  </div>
+  <div class="hint" data-t="archH"></div>
+</div>
+
+<!-- el bosque -->
+<div id="hud">
+  <div id="lcol">
+    <div class="mark">PSICOLOGÍA<br>CONJETURAL</div>
+    <div id="rwrap"><canvas id="radar"></canvas></div>
+    <div id="clock"><canvas id="clockC"></canvas><span id="clockT">☀</span></div>
+  </div>
+  <div id="rcol">
+    <button class="ib" id="bBook" data-l="book"><svg viewBox="0 0 24 24"><path d="M6 3.5h11a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z"/><path d="M8 8h6M8 11.5h6"/><path d="M4 18.5a2 2 0 0 1 2-2h12"/></svg><b style="display:none">0</b></button>
+    <button class="ib" id="bHome" data-l="home"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.2"/><ellipse cx="12" cy="12" rx="10" ry="3.4" transform="rotate(-18 12 12)"/></svg></button>
+    <button class="ib" id="bO" data-l="settings" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+    <div id="opts">
+      <button class="ib tg" id="bS" data-l="sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+      <button class="ib tg" id="bM" data-l="music" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button>
+      <button class="ib" id="bLang" data-l="lang">ES</button>
+      <button class="ib" id="bQ" data-l="quality">A</button>
+      <button class="ib" id="bH" data-l="help"><svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="11" rx="2"/><path d="M7 10h.01M10 10h.01M13 10h.01M16 10h.01M8 14h8"/></svg></button>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="near"><button id="nearB" data-l="read">ᚱ</button><small id="nearT"></small></div>
+<div class="stick" id="stL"><i></i></div>
+<div id="dockR" class="fdock">
+  <button class="ib" id="bNose" data-l="nose"><svg viewBox="0 0 24 24"><path d="M3 9c3-1.5 5 1.5 8 0s5-1.5 8 0"/><path d="M5 13.5c2.5-1.2 4.5 1.2 7 0s4.5-1.2 7 0"/><path d="M7 18c2-1 3.6 1 5.6 0s3.6-1 5.4 0"/></svg></button>
+  <button class="ib" id="bRun" data-l="run" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 6l6 6-6 6M13 6l6 6-6 6"/></svg></button>
+  <button class="ib" id="bJump" data-l="jump"><svg viewBox="0 0 24 24"><path d="M4 18c3-9 13-9 16 0"/><path d="M15 8.5l3.2.6.1-3.3"/></svg></button>
+  <button id="bHowl" data-l="howl"><svg viewBox="0 0 24 24"><path d="M15.5 4.5a7.5 7.5 0 1 0 4 12.5 6 6 0 0 1-4-12.5z"/><path d="M3.5 9.5c1 1.6 1 3.4 0 5M1.3 7.5c1.8 2.9 1.8 6.1 0 9"/></svg></button>
+</div>
+
+<!-- paneles -->
+<div id="card"><div id="cardB">
+  <button class="ib" id="cardV" data-l="voice"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+  <button class="ib" id="cardX" data-l="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div id="cardC"></div>
+</div></div>
+<aside id="bita">
+  <button class="ib" id="bitaX" data-l="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2><span id="bitaT"></span><small id="bitaC"></small></h2>
+  <div id="bitaL"></div>
+  <div class="foot" id="bitaF"></div>
+</aside>
+<div id="help"><div class="card" id="helpC"></div></div>
+<div id="load" data-t="loading">el bosque crece…</div>
+<div id="fade"></div>
+<a id="byChml" href="https://chamalnquimyst.com/?en=lobos" title="Chamalnquimyst · viajar por el hiperespacio"><small>by</small><span>Chamalnquimyst Labs</span></a>
