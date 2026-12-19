@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chamalnquimyst Labs · La piedra que canta en acero</title>
+<meta name="description" content="La piedra que hace patitos frente a Chamalnquimyst Labs deja el koto y suena con un Hang real. Sus escalas de handpan cambian con el sol.">
+<meta property="og:title" content="Chamalnquimyst Labs · La piedra que canta en acero">
+<meta property="og:description" content="Un Hang de verdad, nueve notas y siete escalas que caben dentro de él.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE  anuncio íntimo: una versión nueva contada como quien abre la puerta de su casa
+   IDEA   el huracán es la vida; el ojo es la calma; lo pequeño (un minuto) es lo que más dura
+   COLOUR noche #050b18, celeste #7fd8ff para la esencia, los colores de duración como única paleta viva
+   TYPE   Cormorant Garamond títulos, Newsreader texto
+   LAYOUT portada con la foto del huracán; columna de lectura; galería; leyenda de símbolos; lo que viene */
+:root{color-scheme:dark;--bg:#050b18;--deep:#030713;--ink:#e6eef5;--mute:#9fb3c2;--line:#1f3346;--cel:#34d399;--ember:#e2673a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.72 "Newsreader",Georgia,serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;letter-spacing:-.01em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(44px,6.6vw,82px)}
+h2{font-size:clamp(30px,3.6vw,42px);margin:0 0 .5em}
+h3{font-size:25px;margin:1.3em 0 .3em}
+p{margin:0 0 1.1em}
+a{color:var(--cel)}
+.hero{position:relative;min-height:clamp(460px,82vh,780px);display:flex;align-items:flex-end;background:#030713 center/cover no-repeat;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,7,19,.15) 0,rgba(3,7,19,.35) 45%,var(--bg) 100%)}
+.htxt{position:relative;z-index:1;max-width:980px;margin:0 auto;width:100%;padding:0 max(5vw,18px) clamp(28px,6vh,64px)}
+.kicker{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--cel);margin:0 0 .7em}
+.deck{font-size:clamp(18px,1.7vw,22px);color:#d4e2ec;margin:.8em 0 0;max-width:34em}
+.by{font-size:14px;color:var(--mute);margin-top:1.2em}
+.by a{color:inherit}
+main{max-width:700px;margin:0 auto;padding:0 18px 90px}
+section{padding-top:clamp(40px,6vw,70px)}
+.puertas{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 0}
+.bt{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 22px;border-radius:24px;border:1px solid #2e4a63;text-decoration:none;color:var(--ink);font-size:16px}
+.bt.luz{background:var(--cel);border-color:var(--cel);color:#021020}
+.bt:hover{border-color:var(--cel)}
+figure{margin:1.6em 0}
+figure img{width:100%;display:block;border-radius:10px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;color:var(--mute);margin-top:.6em;font-style:italic}
+.ancho{max-width:1060px;margin-inline:auto;padding-inline:18px}
+.galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin:1em 0}
+.galeria img{aspect-ratio:16/9;object-fit:cover}
+.pull{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:clamp(26px,2.9vw,34px);line-height:1.25;margin:1.3em 0;padding-left:20px;border-left:2px solid var(--cel)}
+.bandas{list-style:none;padding:0;margin:1.2em 0;display:grid;gap:8px}
+.bandas li{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:10px;padding:10px 16px;background:#08111f}
+.bandas i{flex:0 0 14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.bandas b{font-weight:500;min-width:6.5em}
+.bandas span{color:var(--mute);font-size:15.5px}
+.simbolos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px 18px;margin:1em 0;font-size:16px}
+.simbolos div{display:flex;gap:12px;align-items:baseline}
+.simbolos b{font-size:20px;color:var(--cel);min-width:1.4em;text-align:center;font-weight:400}
+.panel{background:#0a1524;border:1px solid var(--line);border-radius:10px;padding:clamp(18px,3vw,26px);margin:1.4em 0}
+.panel h3{margin-top:0;color:var(--cel)}
+.small{font-size:14.5px;color:var(--mute)}
+.lista{padding-left:1.2em}
+.lista li{margin:.45em 0}
+.firma{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:24px;text-align:right;color:#cfe4f2}
+.note{font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding-top:1.2em;margin-top:2.4em}
+</style>
+<style>
+.hero{background:radial-gradient(ellipse at 50% 75%,#5a3a24 0,#1a1a2a 40%,#030713 80%)}
+.firma{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:24px;text-align:right}
+.note{font-size:14.5px;color:var(--mute);border-top:1px solid var(--line);padding-top:1em;margin-top:3em}
+.lista{padding-left:1.2em}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="htxt">
+    <p class="kicker">Chamalnquimyst Labs · La piedra · Hang</p>
+    <h1>La piedra que canta en acero</h1>
+    <p class="deck">La piedra que rebota hacia el sol en la portada del laboratorio dejó la cuerda del koto. Ahora cada patito golpea un Hang de verdad, y sus escalas cambian con la luz.</p>
+    <p class="by">19 de diciembre de 2026 · <a href="../../">Bitácora</a></p>
+    <div class="puertas">
+      <a class="bt luz" data-u="labs/index.html">Ir al agua</a>
+      <a class="bt" data-u="labs/koto/index.html">La versión con koto</a>
+    </div>
+  </div>
+</header>
+<main>
+  <section id="que-es">
+    <h2>Por qué un Hang</h2>
+    <p>El koto es una cuerda: se tensa, se pulsa y se estira. Una piedra que toca el agua no estira nada, golpea. Para ese gesto hacía falta un metal que se toca con la mano.</p>
+    <p>Este Hang está afinado en Re menor. Lo grabó el proyecto FreePats en el auditorio de Medialab-Prado, en Madrid, en julio de 2017, y lo tocó Mar. Su autor lo dejó en dominio público (CC0). Tiene nueve notas: La3, Re4, Mi4, Fa4, Sol4, La4, Si♭4, Do5 y Re5. Usamos cuatro golpes distintos de cada una, y la piedra nunca repite el mismo golpe dos veces seguidas, porque una mano tampoco cae dos veces igual.</p>
+    <p class="pull">Un salto alto da una nota grave. La racha de saltitos sube por la escala.</p>
+    <h3>Siete escalas que caben dentro del instrumento</h3>
+    <p>Cuando se golpea una nota del Hang, las otras resuenan detrás. Si se desafina la grabación para sacar una nota que no tiene, ese coro de fondo también se desafina. Por eso no se le inventa nada: se usan solo las escalas que caben enteras en sus nueve notas.</p>
+    <ul class="lista">
+      <li><b>Al amanecer:</b> Mystic, Celtic minor, Amara y Pygmy. No tocan el Si♭ y suenan abiertas.</li>
+      <li><b>Al atardecer:</b> Akebono, Integral y Kurd, que es el Hang completo. Llevan el Si♭ y suenan más nostálgicas.</li>
+    </ul>
+    <p>Cada tres acordes, alrededor de un minuto, la escala avanza dentro de su familia. Cuando el sol empieza a bajar, cambia de familia. Las cuerdas, el piano, la shakuhachi y la cascada de la epifanía cambian de escala al mismo tiempo, así que todo suena en la misma tonalidad.</p>
+  </section>
+  <section id="lo-que-falta">
+    <h2>Lo que todavía no hace</h2>
+    <div class="panel">
+      <ul class="lista">
+        <li>Hijaz y las escalas mayores quedan fuera, porque necesitan notas que este Hang no tiene.</li>
+        <li>Falta escuchar el equilibrio entre el Hang y la orquesta con oídos de verdad, en un teléfono y en parlantes.</li>
+      </ul>
+    </div>
+    <p>La versión con koto sigue en su lugar (<a data-u="labs/koto/index.html">labs/koto</a>). Si el Hang no alcanza a cargar, el koto vuelve a sonar como respaldo.</p>
+    <p class="firma">Andrés</p>
+  </section>
+  <p class="note">La anotación de esta versión está en la <a href="../bitacora-de-jyorg-y-ralok/">bitácora de Jyörg y Ralok</a>, y el Capitán Black dejó <a href="../bitacora-del-capitan/">su opinión</a>. Hang en Re menor: FreePats, interpretado por Mar (CC0).</p>
+</main>
+<script>
+  (function () { const base = location.pathname.indexOf('/public/blog/') >= 0 ? '../../../' : 'https://durirock.github.io/musicosmosonline/public/';
+    document.querySelectorAll('a[data-u]').forEach((a) => { a.href = base + a.dataset.u; }); })();
+</script>
+<script src="../../assets/bitacora.js" data-slug="labs-hang"></script>
+</body>
+</html>

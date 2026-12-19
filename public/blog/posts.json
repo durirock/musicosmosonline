@@ -40,6 +40,24 @@
   ],
   "posts": [
     {
+      "slug": "labs-hang",
+      "title": "Chamalnquimyst Labs · La piedra que canta en acero",
+      "hook": "¿Qué escalas caben dentro de un instrumento?",
+      "deck": "La piedra que hace patitos en la portada del laboratorio deja el koto y suena con un Hang real en Re menor. Siete escalas de handpan, todas dentro de sus nueve notas, cambian con la luz.",
+      "date": "2026-12-19",
+      "mins": 4,
+      "tags": [
+        "Chamalnquimyst Labs",
+        "Música de las Esferas",
+        "Universos"
+      ],
+      "seccion": "chamalnquimyst-labs",
+      "version": {
+        "universo": "botica",
+        "v": "hang"
+      }
+    },
+    {
       "slug": "arduinator-sinfonia",
       "title": "Arduinator · La sinfonía de la naturaleza",
       "hook": "¿Y si un invernadero pudiera tocar una sinfonía?",

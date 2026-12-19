@@ -2,20 +2,35 @@
    BRISA — motor de sonido de Chamalnquimyst Labs
    Sinfonía de naturaleza para el horizonte eterno.
    · Viento: ruido rosa esculpido por ráfagas lentas.
-   · Agua: cada patito es una gota y una cuerda de koto (Karplus-Strong).
+   · Agua: cada patito es una gota y un golpe de Hang real (FreePats, Re menor, CC0).
    · Cuerdas: acordes pentatónicos que respiran a 6 ciclos por minuto.
    · Piano: Salamander Grand Piano (Alexander Holm, CC BY 3.0), frases sueltas.
    · Shakuhachi: soplo y tono con meri (entrada desde abajo) y vibrato tardío.
    · Rin: cuenco de meditación en cada epifanía.
-   Amanecer → escala Yo (luminosa). Atardecer → escala In / Miyako-bushi (nostálgica).
+   Escalas de handpan sobre Re que rotan cada ~60 s (todas caben en el Hang real, sin forzar su afinación):
+   Amanecer → Mystic, Celtic minor, Amara, Pygmy (abiertas, sin Si♭).
+   Atardecer → Akebono, Integral, Kurd (con Si♭, nostálgicas).
    ============================================================ */
 
 const NOTE = { C: 0, Cs: 1, D: 2, Ds: 3, E: 4, F: 5, Fs: 6, G: 7, Gs: 8, A: 9, As: 10, B: 11 };
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 const ROOT = 62;                 // Re4
-const YO = [0, 2, 5, 7, 9];      // Re Mi Sol La Si
-const IN = [0, 1, 5, 7, 8];      // Re Mib Sol La Sib
-const deg = (sc, i) => { const o = Math.floor(i / 5), k = ((i % 5) + 5) % 5; return sc[k] + 12 * o; };
+// escalas de handpan (grados sobre Re). Todas son subconjuntos del Hang en Re menor.
+const HANG_SC = {
+  mystic:   [0, 2, 5, 7, 10],        // Re Mi Sol La Do
+  celta:    [0, 2, 3, 5, 7, 10],     // Celtic minor: Re Mi Fa Sol La Do
+  amara:    [0, 2, 3, 7, 10],        // Re Mi Fa La Do
+  pygmy:    [0, 3, 5, 7, 10],        // Re Fa Sol La Do
+  akebono:  [0, 2, 3, 7, 8],         // Re Mi Fa La Sib
+  integral: [0, 2, 3, 7, 8, 10],     // Re Mi Fa La Sib Do
+  kurd:     [0, 2, 3, 5, 7, 8, 10]   // Re Mi Fa Sol La Sib Do
+};
+const ALBA = ['mystic', 'celta', 'amara', 'pygmy'];
+const OCASO = ['akebono', 'integral', 'kurd'];
+// notas reales del Hang (La3 … Re5) → archivo
+const HANG = { 57: 'A3', 62: 'D4', 64: 'E4', 65: 'F4', 67: 'G4', 69: 'A4', 70: 'Bb4', 72: 'C5', 74: 'D5' };
+const deg = (sc, i) => { const L = sc.length, o = Math.floor(i / L), k = ((i % L) + L) % L; return sc[k] + 12 * o; };
+const span = (sc, i) => Math.round(i * sc.length / 5);   // índices pensados para 5 notas → largo real
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const PROG = [0, 3, 4, 2, 0, 4, 1, 3];
@@ -23,8 +38,8 @@ const PROG = [0, 3, 4, 2, 0, 4, 1, 3];
 export class Brisa {
   constructor(base = './') {
     this.base = base; this.ctx = null; this.muted = false; this.vol = 2.4;
-    this.piano = new Map(); this.kotoCache = new Map();
-    this.dawn = true; this.rising = true; this.scale = YO;
+    this.piano = new Map(); this.kotoCache = new Map(); this.hang = new Map(); this.hangLast = {};
+    this.dawn = true; this.rising = true; this.scaleName = 'mystic'; this.scale = HANG_SC.mystic; this.scaleAge = 0;
     this.padSwell = 0; this.windAmt = 1; this.breath = 0;
     this.epi = 'idle'; this.epiEnd = 0; this.lastKoto = 0; this.kotoIdx = 6;
     this.nextChord = 0; this.nextPhrase = 0; this.nextFlute = 0; this.chordN = 0;
@@ -50,7 +65,7 @@ export class Brisa {
     this.makeWind(); this.makePad();
     this.out.gain.setTargetAtTime(this.vol, t, 2.5);
     this.nextChord = t + 0.2; this.nextPhrase = t + 7; this.nextFlute = t + 28;
-    this.loadPiano();
+    this.loadPiano(); this.loadHang();
     this.timer = setInterval(() => this.compose(), 200);
     document.addEventListener('visibilitychange', () => {
       if (!this.ctx) return;
@@ -137,7 +152,8 @@ export class Brisa {
   chord(t) {
     const c = this.ctx, r = PROG[this.chordN % PROG.length]; this.chordN++;
     const sc = this.scale, base = 50;
-    const notes = [base + deg(sc, r) - 12, base + deg(sc, r), base + deg(sc, r + 2), base + deg(sc, r + 3), base + deg(sc, r + 5)];
+    const L = sc.length, v = L === 5 ? [2, 3, 5] : [2, 4, L];
+    const notes = [base + deg(sc, r) - 12, base + deg(sc, r), base + deg(sc, r + v[0]), base + deg(sc, r + v[1]), base + deg(sc, r + v[2])];
     for (const v of this.padVoices) { v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0, t, 2.8); v.o.forEach(o => o.stop(t + 16)); }
     this.padVoices = notes.map((m, i) => {
       const f = mtof(m), g = c.createGain(); g.gain.value = 0;
@@ -178,6 +194,43 @@ export class Brisa {
     g.gain.setTargetAtTime(0, t + dur, 0.7);
     s.connect(lp); lp.connect(g); g.connect(this.chan(pan, 0.55));
     s.start(t); s.stop(t + dur + 5);
+  }
+
+  /* ---------- Hang real (FreePats, CC0) ---------- */
+  async loadHang() {
+    const jobs = [];
+    for (const [m, n] of Object.entries(HANG)) for (let k = 1; k <= 4; k++) {
+      jobs.push((async () => {
+        try {
+          const r = await fetch(`${this.base}hang/${n}_${k}.mp3`); if (!r.ok) return;
+          const b = await this.ctx.decodeAudioData(await r.arrayBuffer());
+          if (!this.hang.has(+m)) this.hang.set(+m, []);
+          this.hang.get(+m).push(b);
+        } catch (e) { /* sin hang: la brisa sigue */ }
+      })());
+    }
+    await Promise.all(jobs);
+  }
+  // notas del Hang que pertenecen a la escala del momento, de grave a aguda
+  hangNotes() { return Object.keys(HANG).map(Number).filter(m => this.scale.includes((m - ROOT + 120) % 12)); }
+  playHang(m, vel, t, pan = rnd(-0.45, 0.45)) {
+    const takes = this.hang.get(m); if (!takes || !takes.length) return false;
+    let k = Math.floor(Math.random() * takes.length);
+    if (takes.length > 1 && k === this.hangLast[m]) k = (k + 1) % takes.length;   // nunca el mismo golpe dos veces
+    this.hangLast[m] = k;
+    const c = this.ctx, s = c.createBufferSource(); s.buffer = takes[k];
+    s.playbackRate.value = 1 + rnd(-0.0015, 0.0015);   // respiración mínima, sin desafinar
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600 + 6000 * vel;
+    const g = c.createGain(); g.gain.value = vel * 0.9;
+    s.connect(lp); lp.connect(g); g.connect(this.chan(pan, 0.5));
+    s.start(t); return true;
+  }
+  // rota la escala dentro de su familia (alba u ocaso)
+  nextScale() {
+    const fam = this.dawn ? ALBA : OCASO;
+    let i = fam.indexOf(this.scaleName);
+    i = i < 0 ? 0 : (i + 1) % fam.length;
+    this.scaleName = fam[i]; this.scale = HANG_SC[this.scaleName]; this.scaleAge = 0;
   }
 
   /* ---------- koto (cuerda pulsada, Karplus-Strong) ---------- */
@@ -266,14 +319,12 @@ export class Brisa {
     this.plip(Math.min(1.4, power), t);
     if (t - this.lastKoto < 0.085) return;
     this.lastKoto = t;
-    // salto alto → nota grave y larga; la racha que decae sube como un glissando de koto
-    const target = Math.round(10 - Math.min(1.8, h) * 4.5 + rnd(-0.6, 0.6));
-    this.kotoIdx = Math.max(0, Math.min(13, target));
-    const m = ROOT - 5 + deg(this.scale, this.kotoIdx);
-    const vel = 0.1 + 0.42 * Math.min(1, h * 1.3);
-    let bend = 0;
-    if (h > 0.45 && Math.random() < 0.25) { const nx = deg(this.scale, this.kotoIdx + 1) - deg(this.scale, this.kotoIdx); if (nx <= 2) bend = nx; }
-    this.koto(m, t, vel, bend);
+    // salto alto → nota grave del Hang; la racha de saltitos sube por la escala del momento
+    const notes = this.hangNotes(), top = notes.length - 1;
+    const target = Math.round(top * (1 - Math.min(1.8, h) / 1.8) + rnd(-0.6, 0.6));
+    this.kotoIdx = Math.max(0, Math.min(top, target));
+    const vel = 0.14 + 0.5 * Math.min(1, h * 1.3);
+    if (!this.playHang(notes[this.kotoIdx], vel, t)) this.koto(ROOT - 5 + deg(this.scale, this.kotoIdx + 2), t, vel);
   }
   epifania(stage) {
     if (!this.ok()) { this.epi = stage === 'release' ? 'idle' : stage; return; }
@@ -287,7 +338,8 @@ export class Brisa {
     if (stage === 'release') {
       this.playPiano(38, 0.32, t, 7, 0); this.playPiano(50, 0.22, t + 0.02, 7, 0);
       this.rin(mtof(62), t + 0.05, 0.85);
-      for (let k = 0; k < 7; k++) this.koto(ROOT - 5 + deg(this.scale, 12 - k), t + 0.25 + k * 0.075, 0.28 - k * 0.025);
+      const hn = this.hangNotes().reverse();
+      hn.forEach((m, k) => { if (!this.playHang(m, 0.34 - k * 0.025, t + 0.25 + k * 0.11, (k % 2 ? 0.35 : -0.35))) this.koto(m, t + 0.25 + k * 0.075, 0.28 - k * 0.025); });
       this.epiEnd = t + 7;
     }
   }
@@ -327,7 +379,8 @@ export class Brisa {
     if (this.epi === 'release' && t > this.epiEnd) { this.epi = 'idle'; this.padSwell = 0; this.windAmt = 1; }
     this.windTick(t);
     if (t >= this.nextChord) {
-      if (this.dawn !== this.rising) { this.dawn = this.rising; this.scale = this.dawn ? YO : IN; }
+      if (this.dawn !== this.rising) { this.dawn = this.rising; this.scaleName = ''; this.nextScale(); }
+      else if (++this.scaleAge >= 3) this.nextScale();   // cada 3 acordes (~60 s) cambia la escala
       this.chord(t + 0.1); this.nextChord = t + 20;
       this.tilt.gain.setTargetAtTime(this.dawn ? 1.5 : -3, t, 4);
     }
@@ -342,7 +395,7 @@ export class Brisa {
   }
   phrase(t) {
     const n = 3 + Math.floor(Math.random() * 5), sc = this.scale;
-    let i = (this.dawn ? 6 : 4) + Math.floor(Math.random() * 3), tt = t;
+    let i = span(sc, (this.dawn ? 6 : 4) + Math.floor(Math.random() * 3)), tt = t; const iMax = span(sc, 11);
     for (let k = 0; k < n; k++) {
       const last = k === n - 1, dur = pick([0.7, 1, 1.4, 2]) * (last ? 2.4 : 1);
       const vel = 0.16 + 0.16 * Math.random();
@@ -351,17 +404,17 @@ export class Brisa {
       if (Math.random() < 0.22) this.playPiano(m - 12, vel * 0.55, tt + 0.02, dur + 1.8);
       tt += dur * rnd(0.85, 1.2);
       i += (k < n / 2 ? 1 : -1) * (Math.random() < 0.7 ? 1 : 2);
-      i = Math.max(0, Math.min(11, i));
+      i = Math.max(0, Math.min(iMax, i));
     }
     return tt - t;
   }
   fluteLine(t) {
-    const n = 2 + Math.floor(Math.random() * 2); let tt = t, i = 3 + Math.floor(Math.random() * 4);
+    const n = 2 + Math.floor(Math.random() * 2), sc = this.scale; let tt = t, i = span(sc, 3 + Math.floor(Math.random() * 4));
     for (let k = 0; k < n; k++) {
       const dur = rnd(2.8, 5);
       this.flute(ROOT + deg(this.scale, i), tt, dur);
       tt += dur + rnd(0.3, 0.9);
-      i += pick([-2, -1, 1, 2]); i = Math.max(1, Math.min(9, i));
+      i += pick([-2, -1, 1, 2]); i = Math.max(1, Math.min(span(sc, 9), i));
     }
   }
 }
