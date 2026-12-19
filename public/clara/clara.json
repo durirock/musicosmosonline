@@ -23,6 +23,19 @@
       "color": "#3FE0D0",
       "color2": "#2C7BE5",
       "descripcion": "Un planeta de solo mar. Esencias marinas, rezo y animales que guardan su vibración."
+    },
+    {
+      "id": "lobos",
+      "nombre": "Psicología Conjetural · el planeta de los Lobos",
+      "autor": "Giorgio Tamburini · tamburini.cl",
+      "creado": "2026-12",
+      "url": "https://chamalnquimyst.com/lobos/",
+      "coord": [-680, 40, -760],
+      "radio": 7,
+      "color": "#7FD38A",
+      "color2": "#2F8FB8",
+      "orilla": "bosque",
+      "descripcion": "Un planeta de solo bosque. Entras como un lobo sigma; las piedras guardan la metáfora de «La última batalla de los Lobos»."
     }
   ]
 }
