@@ -48,6 +48,22 @@
       "fecha": "2026-12-17",
       "archivo": "arduinator.html",
       "post": "arduinator-sinfonia"
+    },
+    {
+      "universo": "botica",
+      "v": "koto",
+      "nombre": "Chamalnquimyst Labs · la piedra con koto",
+      "fecha": "2026-12-03",
+      "archivo": "labs/koto/index.html",
+      "post": null
+    },
+    {
+      "universo": "botica",
+      "v": "hang",
+      "nombre": "Chamalnquimyst Labs · la piedra que canta en acero",
+      "fecha": "2026-12-19",
+      "archivo": "labs/index.html",
+      "post": "labs-hang"
     }
   ]
 }
