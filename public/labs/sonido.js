@@ -34,6 +34,9 @@ const span = (sc, i) => Math.round(i * sc.length / 5);   // índices pensados pa
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const PROG = [0, 3, 4, 2, 0, 4, 1, 3];
+const PHI = 1.6180339887498949;
+const fract = x => x - Math.floor(x);
+export const VOCES = ['hang', 'piano', 'koto', 'mezcla'];
 
 export class Brisa {
   constructor(base = './') {
@@ -44,6 +47,15 @@ export class Brisa {
     this.epi = 'idle'; this.epiEnd = 0; this.lastKoto = 0; this.kotoIdx = 6;
     this.nextChord = 0; this.nextPhrase = 0; this.nextFlute = 0; this.chordN = 0;
     this.padVoices = [];
+    // la voz de la piedra y su memoria melódica
+    this.voice = 'hang';
+    try { const v = localStorage.getItem('labs_voz_piedra'); if (VOCES.includes(v)) this.voice = v; } catch (e) { }
+    this.pn = 0; this.pdir = 1; this.pHist = []; this.dAvg = 0; this.prevH = 0; this.motif = [];
+  }
+  setVoice(v) {
+    if (!VOCES.includes(v)) return;
+    this.voice = v;
+    try { localStorage.setItem('labs_voz_piedra', v); } catch (e) { }
   }
 
   /* ---------- arranque (llamar dentro de un gesto del usuario) ---------- */
@@ -313,18 +325,62 @@ export class Brisa {
   }
 
   /* ---------- eventos que llegan desde la escena ---------- */
-  patito(power, h) {
+  /* La melodía de la piedra. Tres fuerzas, ninguna periódica:
+     · ALTURA del salto → registro (salto alto = grave, la racha que decae sube).
+     · DISTANCIA del salto (relativa a la media reciente) → tamaño del intervalo: saltito = paso,
+       planeo largo = salto melódico.
+     · CONTORNO: sube o baja según un arco de período áureo, sin(2πn / (L·φ)), que nunca se repite.
+     Memoria: no repite la misma nota tres veces, y a veces devuelve un motivo ya oído, transpuesto
+     dentro de la escala (eco reconocible: la esencia se mantiene, el paso siguiente sorprende). */
+  nextStoneNote(h, d) {
+    const notes = this.hangNotes(), top = notes.length - 1, n = this.pn++;
+    this.dAvg = this.dAvg ? this.dAvg * 0.85 + d * 0.15 : d;
+    const q = d / (this.dAvg || 1);
+    const step = q < 0.7 ? 1 : q < 1.35 ? 2 : (fract(n * PHI) < 0.5 ? 3 : 4);
+    const piedraNueva = h > this.prevH * 1.6 && h > 0.25; this.prevH = h;
+    const reg = top * (1 - Math.min(1.8, h) / 1.8);                       // atracción del registro
+    let idx;
+    if (piedraNueva) {
+      // cada piedra nueva empieza en casa: Re o La (tónica o quinta), la esencia
+      const casa = notes.map((m, i) => [m, i]).filter(([m]) => (m - ROOT + 120) % 12 === 0 || (m - ROOT + 120) % 12 === 7);
+      idx = casa.reduce((b, c) => Math.abs(c[1] - reg) < Math.abs(b[1] - reg) ? c : b)[1];
+      this.motif = [];
+    } else if (this.pHist.length >= 6 && fract(n * PHI * PHI) > 0.86) {
+      // eco: repite la forma de 3 notas de hace un rato, desde la nota actual
+      const a = this.pHist.slice(-6, -3), base = this.pHist[this.pHist.length - 1];
+      this.motif = a.map(x => x - a[0] + base).slice(1);
+      idx = this.motif.shift();
+    } else if (this.motif.length) {
+      idx = this.motif.shift();
+    } else {
+      this.pdir = Math.sin(2 * Math.PI * n / (5 * PHI)) >= 0 ? 1 : -1;
+      idx = (this.kotoIdx || 0) + this.pdir * step;
+      idx = Math.round(idx * 0.7 + reg * 0.3);                             // el registro tira suave
+    }
+    idx = Math.max(0, Math.min(top, idx));
+    const hs = this.pHist;
+    if (hs.length >= 2 && hs[hs.length - 1] === idx && hs[hs.length - 2] === idx) idx += idx < top ? 1 : -1;
+    hs.push(idx); if (hs.length > 12) hs.shift();
+    this.kotoIdx = idx;
+    return { m: notes[idx], q };
+  }
+  stoneVoice(m, vel, t, q) {
+    let v = this.voice;
+    // mezcla: el salto elige el instrumento. Planeo largo → piano; saltitos rápidos → koto; el resto → Hang
+    if (v === 'mezcla') v = q > 1.45 ? 'piano' : q < 0.6 ? 'koto' : 'hang';
+    if (v === 'piano' && this.piano.size) { this.playPiano(m + 12, vel * 0.8, t, 1.6 + vel * 2); return; }
+    if (v === 'koto') { this.koto(m, t, vel); return; }
+    if (!this.playHang(m, vel, t)) this.koto(m, t, vel);
+  }
+  patito(power, h, d = 1) {
     if (!this.ok()) return;
     const t = this.ctx.currentTime + 0.01;
     this.plip(Math.min(1.4, power), t);
     if (t - this.lastKoto < 0.085) return;
     this.lastKoto = t;
-    // salto alto → nota grave del Hang; la racha de saltitos sube por la escala del momento
-    const notes = this.hangNotes(), top = notes.length - 1;
-    const target = Math.round(top * (1 - Math.min(1.8, h) / 1.8) + rnd(-0.6, 0.6));
-    this.kotoIdx = Math.max(0, Math.min(top, target));
+    const { m, q } = this.nextStoneNote(h, d);
     const vel = 0.14 + 0.5 * Math.min(1, h * 1.3);
-    if (!this.playHang(notes[this.kotoIdx], vel, t)) this.koto(ROOT - 5 + deg(this.scale, this.kotoIdx + 2), t, vel);
+    this.stoneVoice(m, vel, t, q);
   }
   epifania(stage) {
     if (!this.ok()) { this.epi = stage === 'release' ? 'idle' : stage; return; }
@@ -339,7 +395,7 @@ export class Brisa {
       this.playPiano(38, 0.32, t, 7, 0); this.playPiano(50, 0.22, t + 0.02, 7, 0);
       this.rin(mtof(62), t + 0.05, 0.85);
       const hn = this.hangNotes().reverse();
-      hn.forEach((m, k) => { if (!this.playHang(m, 0.34 - k * 0.025, t + 0.25 + k * 0.11, (k % 2 ? 0.35 : -0.35))) this.koto(m, t + 0.25 + k * 0.075, 0.28 - k * 0.025); });
+      hn.forEach((m, k) => this.stoneVoice(m, 0.34 - k * 0.025, t + 0.25 + k * 0.11, 1));
       this.epiEnd = t + 7;
     }
   }
