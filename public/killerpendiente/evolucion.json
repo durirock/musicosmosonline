@@ -1168,7 +1168,10 @@
      "puntos": [
       "La portada de Chamalnquimyst Labs (labs/): cada patito golpea un Hang real en Re menor (FreePats, CC0)",
       "Siete escalas de handpan que caben en sus nueve notas: Mystic, Celtic, Amara y Pygmy al amanecer; Akebono, Integral y Kurd al atardecer",
-      "La escala cambia cada ~60 s y toda la orquesta la sigue"
+      "La escala cambia cada ~60 s y toda la orquesta la sigue",
+      "Selector de voz de la piedra: Hang, piano, koto o mezcla (el salto elige)",
+      "Cada nota nace de la altura y la distancia del salto; nunca tres notas iguales seguidas",
+      "Imagen nítida en computador: la resolución adaptativa ya no queda pegada abajo"
      ],
      "archivo": "../labs/",
      "post": "../blog/posts/labs-hang/"
