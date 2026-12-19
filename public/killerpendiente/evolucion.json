@@ -1162,18 +1162,27 @@
    "psique": "El Mu es una moneda que no fomenta la codicia: alimenta los universos. El sueño: que algún día sea dinero real que cuide bosques y tierra.",
    "hitos": [
     {
+     "v": "voces",
+     "nombre": "La piedra elige su voz",
+     "f": "diciembre 2026",
+     "puntos": [
+      "Selector de voz de la piedra: Hang, piano, koto o mezcla (el salto elige)",
+      "Cada nota nace de la altura y la distancia del salto; nunca tres notas iguales seguidas",
+      "Imagen nítida en computador: la resolución adaptativa ya no queda pegada abajo"
+     ],
+     "archivo": "../labs/",
+     "post": "../blog/posts/labs-hang/"
+    },
+    {
      "v": "hang",
      "nombre": "La piedra que canta en acero",
      "f": "diciembre 2026",
      "puntos": [
       "La portada de Chamalnquimyst Labs (labs/): cada patito golpea un Hang real en Re menor (FreePats, CC0)",
       "Siete escalas de handpan que caben en sus nueve notas: Mystic, Celtic, Amara y Pygmy al amanecer; Akebono, Integral y Kurd al atardecer",
-      "La escala cambia cada ~60 s y toda la orquesta la sigue",
-      "Selector de voz de la piedra: Hang, piano, koto o mezcla (el salto elige)",
-      "Cada nota nace de la altura y la distancia del salto; nunca tres notas iguales seguidas",
-      "Imagen nítida en computador: la resolución adaptativa ya no queda pegada abajo"
+      "La escala cambia cada ~60 s y toda la orquesta la sigue"
      ],
-     "archivo": "../labs/",
+     "archivo": "../labs/hang-1/",
      "post": "../blog/posts/labs-hang/"
     },
     {
