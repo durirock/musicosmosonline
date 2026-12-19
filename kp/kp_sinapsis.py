@@ -7,6 +7,7 @@
 #   python kp_sinapsis.py                          entrar con Google
 #   python kp_sinapsis.py estado                   quién está conectado
 #   python kp_sinapsis.py salir                    desconectar este PC
+#   python kp_sinapsis.py vigente                  ¿la sesión de Google sigue viva?
 #   python kp_sinapsis.py ligar <correo> <Aspecto> (solo admin, usa firebase_clave.json)
 #
 # Esta etapa da IDENTIDAD. La sincronización sigue igual (kp_nube.py).
@@ -139,6 +140,32 @@ def salir():
         os.remove(SESION)
 
 
+def vigente(espera=6):
+    """¿La sesión de Google de este PC sigue viva? True · False (Google la revocó/venció) · None (sin internet)."""
+    s = sesion()
+    if not s or not s.get("refresh_token"):
+        return False
+    try:
+        r = _pedir(f"https://securetoken.googleapis.com/v1/token?key={API_KEY}",
+                   urllib.parse.urlencode({"grant_type": "refresh_token", "refresh_token": s["refresh_token"]}).encode(),
+                   {"Content-Type": "application/x-www-form-urlencoded"})
+        return bool(r.get("id_token"))
+    except RuntimeError as e:                      # 400: token revocado, cuenta borrada o deshabilitada
+        return False if str(e).startswith(("400", "401", "403")) else None
+    except Exception:                              # sin red o Google no responde: se entra con la sesión guardada
+        return None
+
+
+def recordar_aspecto(aspecto):
+    """El último aspecto con que se entró desde este PC: el login de KP lo pone primero."""
+    s = sesion()
+    if not s:
+        return
+    s["ultimo_aspecto"] = aspecto
+    with open(SESION, "w", encoding="utf-8") as f:
+        json.dump(s, f, ensure_ascii=False)
+
+
 def ventana(root):
     """Ventana para KP (Tk): kp_sinapsis.ventana(self.root)"""
     import tkinter as tk
@@ -209,6 +236,8 @@ if __name__ == "__main__":
         elif a == ["estado"]:
             s = sesion()
             print(f"{s['correo']} · {s['aspecto'] or 'cuenta propia'}" if s else "Sin contacto")
+        elif a == ["vigente"]:
+            print({True: "◈ Sesión viva", False: "◇ Sesión vencida: vuelve a entrar", None: "Sin internet (se usa la guardada)"}[vigente()])
         elif a == ["salir"]:
             salir()
             print("Desconectado")
