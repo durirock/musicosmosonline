@@ -31,7 +31,7 @@ const ESPECIE = {
     head: { sk: [.11, .12, .16], sn: [.19, .08, .056], ear: [.048, .16], ojo: '#1a1410' }, tail: { p: [0, 1.28, -.68], len: .2, r: .065, ang: -1.15 },
     legs: { f: [.13, 1.18, .36, .46, .42, .3], b: [.13, 1.2, -.4, .48, .44, .3], r: [.065, .045, .032] }, gait: .75, walk: 2 },
 };
-function cuadrupedo(tipo, col, opt = {}) {
+function cuadrupedoP(tipo, col, opt = {}) {
   const sp = ESPECIE[tipo], root = new THREE.Group(), pitch = new THREE.Group(), body = new THREE.Group(); root.add(pitch); pitch.add(body);
   const mk = (g) => new THREE.Mesh(g, matPelaje);
   const oscuro = (k, x, y, z) => { if (y > sp.torso[1][4] + sp.torso[1][1] * .5 && Math.abs(x) < .15) k.multiplyScalar(.74); };
@@ -84,7 +84,7 @@ function piernaPose(front, u, M, out) {      // u: fase 0..1 de esta pata
   else { out[0] = REPOSO.b[0] + h * 1.05; out[1] = REPOSO.b[1] - fl * .7; out[2] = REPOSO.b[2] + fl * .65; }
   return out; }
 const _p1 = [0, 0, 0], _p2 = [0, 0, 0], _pp = [0, 0, 0];
-function animar(A, dt, v, st) {
+function animarP(A, dt, v, st) {
   const sp = A.sp, vv = v / A.s, mov = clamp(vv / .6, 0, 1), how = st.howl || 0, sit = Math.max(st.sit || 0, how), lie = st.lie || 0, graze = st.graze || 0, swim = st.swim || 0, air = st.air || 0;
   // pesos de marcha según la velocidad (lobo: paso < 2,2 m/s, trote < 7, galope)
   const lobo = !!sp.run, gw = A.g, tW = lobo ? sst(1.6, 2.8, vv) * (1 - sst(6.5, 8.5, vv)) : sst(1.8, 3.2, vv), rW = lobo ? sst(6.5, 8.5, vv) : 0, wW = 1 - tW - rW;
@@ -136,10 +136,15 @@ const PELAJES = {
   cria2: { top: '#57504a', bot: '#a69c8d', cara: '#8d8377', hocico: '#b3a99a', pata: '#857b6e', pie: '#524a42' },
   huemul: { top: '#76624c', bot: '#cdbd9f', cara: '#9a8670', hocico: '#3a3028', pata: '#6a5846', pie: '#2a2420' },
   guanaco: { top: '#b37b45', bot: '#f0e8d8', cara: '#5a4a40', hocico: '#6a5a4c', pata: '#c99a68', pie: '#5a4636' },
+  blanco: { top: '#c9c4ba', bot: '#f2efe8', cara: '#e6e1d6', ojo: '#e8c070', mezcla: .1 },
+  negro: { top: '#18181a', bot: '#3a3835', cara: '#2c2a28', ojo: '#ffcc55', mezcla: .1 },
+  rojizo: { top: '#7a4a2c', bot: '#d2b08a', cara: '#b88a62', ojo: '#ffb640' },
+  plata: { top: '#55595e', bot: '#d9d6cf', cara: '#b9b4aa', ojo: '#ffc860' },
+  canela: { top: '#8c6a44', bot: '#e0cfb0', cara: '#c4aa86', ojo: '#ffb640' },
   pudu: { top: '#6b4a32', bot: '#8a6a50', cara: '#5a3e2a', hocico: '#2a2018', pata: '#5a3e2a', pie: '#2a2018' },
 };
 const LOBO = { A: null, pos: new THREE.Vector3(INICIO.x, 0, INICIO.z), yaw: 0, v: 0, vy: 0, y: 0, air: false, swim: false, howl: 0, howlT: 0, run: false, stepD: 0, lado: 1, trail: [], trailD: 0, quieto: 0, lastHowl: -99,
-  wasSwim: false, mojado: 0, shakeT: 0, shake: 0, drink: 0, lapT: 0, diveT: 0, sniffT: 0, sniff: 0 };
+  wasSwim: false, sed: .32, mojado: 0, shakeT: 0, shake: 0, drink: 0, lapT: 0, diveT: 0, sniffT: 0, sniff: 0 };
 const CAM = { yaw: 0, pitch: .32, dist: 7.5, dragT: -9, T: new THREE.Vector3() };
 function troncoEn(x, z, m) { const i = Math.floor((x + 500) / CELL), j = Math.floor((z + 500) / CELL), a = F.coll.get(ckey(i, j)); if (!a) return false; for (let k = 0; k < a.length; k += 3) if (Math.hypot(a[k] - x, a[k + 1] - z) < a[k + 2] + m) return true; return false; }
 const VOZ_SIGMA = { f0: 372, forma: 'plano', dur: 3.6, vib: 5.2 };
@@ -192,27 +197,34 @@ function entrada() { let x = 0, z = 0, run = !!K.shift || LOBO.run;
 /* modo errante: el lobo recorre el bosque solo; tú escuchas */
 function errante(on) { AUTO.on = on; AUTO.t = 0; const b = $('bAuto'); if (b) b.setAttribute('aria-pressed', on); if (on) { nuevoDestino(); toast(tt('autoOn'), 5000); } else toast(tt('autoOff'), 2500); }
 function nuevoDestino() { const L0 = LOBO, R = Math.random(); let p = null;
-  if (JUNTA.activa && !JUNTA.amanecio && JUNTA.sitio && R < .7) p = JUNTA.sitio;
+  const ag = L0.sed > .6 ? aguaCerca(L0.pos) : null; if (ag) p = { x: ag.sx, z: ag.sz };
+  else if (JUNTA.activa && !JUNTA.amanecio && JUNTA.sitio && R < .7) p = JUNTA.sitio;
   else if (R < .45) { const pend = F.stones.filter((s) => !S.found.has(s.f.id)).sort((a, b) => Math.hypot(a.x - L0.pos.x, a.z - L0.pos.z) - Math.hypot(b.x - L0.pos.x, b.z - L0.pos.z)); if (pend.length) p = pend[Math.floor(Math.random() * Math.min(3, pend.length))]; }
   if (!p) for (let k = 0; k < 30 && !p; k++) { const a = Math.random() * 6.2832, r = rand(60, 180), x = clamp(L0.pos.x + Math.sin(a) * r, -460, 460), z = clamp(L0.pos.z + Math.cos(a) * r, -460, 460), h = hGrid(W, x, z); if (h > .5 && h < 70) p = { x, z }; }
   p = p || { x: INICIO.x, z: INICIO.z }; AUTO.tx = p.x; AUTO.tz = p.z; AUTO.t = 0; AUTO.run = Math.random() < .3; }
 function guiaErrante() { const L0 = LOBO, dx = AUTO.tx - L0.pos.x, dz = AUTO.tz - L0.pos.z, d = Math.hypot(dx, dz); AUTO.t += 1 / 60;
   if (AUTO.pausa > 0) { AUTO.pausa -= 1 / 60; return { x: 0, z: 0, run: false, m: 0 }; }
-  if (d < 5 || AUTO.t > 70) { AUTO.pausa = rand(3, 9); if (ENV.night > .5 && Math.random() < .5) HOWL = true; nuevoDestino(); return { x: 0, z: 0, run: false, m: 0 }; }
+  if (d < (L0.sed > .6 ? 1.6 : 5) || AUTO.t > 70) { AUTO.pausa = L0.sed > .6 ? 9 : rand(3, 9); if (ENV.night > .5 && Math.random() < .5) HOWL = true; nuevoDestino(); return { x: 0, z: 0, run: false, m: 0 }; }
   let ang = Math.atan2(dx, dz); const st = 5; for (const da of [0, .5, -.5, 1, -1, 1.6, -1.6]) { const a = ang + da, x = L0.pos.x + Math.sin(a) * st, z = L0.pos.z + Math.cos(a) * st; if (hGrid(W, x, z) - hGrid(W, L0.pos.x, L0.pos.z) < st * 1.2) { ang = a; break; } }
   ang += Math.sin(S.T * .4) * .15; const rel = ang - CAM.yaw; return { x: -Math.sin(rel), z: Math.cos(rel), run: AUTO.run, m: 1 }; }
+const AGUAC = { t: -9, p: null };
+function aguaCerca(P) { if (S.T - AGUAC.t < 2 && AGUAC.p && Math.hypot(AGUAC.de.x - P.x, AGUAC.de.z - P.z) < 10) return AGUAC.p; AGUAC.t = S.T; AGUAC.de = { x: P.x, z: P.z }; AGUAC.p = null;
+  for (let r = 6; r < 300 && !AGUAC.p; r += 7) for (let k = 0, n = Math.max(12, Math.round(r / 3)); k < n; k++) { const a = k / n * 6.2832, x = P.x + Math.sin(a) * r, z = P.z + Math.cos(a) * r; if (Math.abs(x) > 480 || Math.abs(z) > 480) continue;
+    if (hGrid(W, x, z) < -.45) { let sx = x, sz = z; for (let b = 0; b < 30; b++) { sx -= Math.sin(a) * 1; sz -= Math.cos(a) * 1; if (hGrid(W, sx, sz) > -.1) break; } AGUAC.p = { x, z, sx: sx - Math.sin(a) * .6, sz: sz - Math.cos(a) * .6, d: r }; break; } }
+  return AGUAC.p; }
 let idleT = 0; function tocar() { idleT = 0; document.body.classList.remove('idle'); }
 
 /* ====== el lobo: andar, nadar, saltar, aullar ====== */
 const BORDE = 486; const avisado = {};
 function avisar(k, ms) { if (avisado[k] && S.T - avisado[k] < 40) return; avisado[k] = S.T; toast(tt(k), ms); }
 function moverLobo(dt) {
+  if (LOBO.fijo) { const A = LOBO.A, F0 = LOBO.fijo; A.root.position.set(LOBO.pos.x, LOBO.y + (F0.y || 0), LOBO.pos.z); A.root.rotation.y = LOBO.yaw; A.root.visible = !CAM.fp; animar(A, dt, F0.v, F0.st || {}); return; }   // (solo para retratos de prueba)
   const L0 = LOBO, inp = S.card ? { x: 0, z: 0, m: 0, run: false } : entrada();
   const fx = Math.sin(CAM.yaw), fz = Math.cos(CAM.yaw), dx = fx * inp.z - fz * inp.x, dz = fz * inp.z + fx * inp.x, dm = Math.min(1, Math.hypot(dx, dz));
   if (!TOCA.on && (K.q || K.e)) { CAM.yaw += (K.q ? 1 : -1) * dt * 1.9; CAM.dragT = S.T; }
   const g0 = hGrid(W, L0.pos.x, L0.pos.z); L0.swim = g0 < -.55;
   L0.prof = L0.swim && !TOCA.on ? clamp((L0.prof || 0) + ((K.z ? 1 : 0) - (K.x ? 1 : 0)) * dt * 1.6 + (!K.z && !K.x ? -dt * .25 : 0), 0, Math.max(0, -g0 - 1.1)) : 0;
-  const vmax = (inp.run ? 12.5 : 4.6) * (L0.swim ? .42 : 1) * (L0.howl > .3 ? 0 : 1) * (inp.m || 1) * (L0.humano ? (inp.run ? .38 : .36) : 1);
+  const vmax = (inp.run ? 12.5 : 4.6) * (L0.swim ? .42 : 1) * (L0.howl > .3 ? 0 : 1) * (inp.m || 1) * (L0.humano ? (inp.run ? .38 : .36) : 1) * (L0.sed > .9 ? .86 : 1);
   L0.v = damp(L0.v, dm * vmax, dm > .05 ? 3.6 : 6, dt);
   if (dm > .05 && L0.howl < .3) L0.yaw = dampAng(L0.yaw, Math.atan2(dx, dz), L0.v > 8 ? 5 : 8, dt);
   const sx = Math.sin(L0.yaw) * L0.v * dt, sz = Math.cos(L0.yaw) * L0.v * dt;
@@ -238,6 +250,10 @@ function moverLobo(dt) {
   const ox = L0.pos.x + Math.sin(L0.yaw) * 1.25, oz = L0.pos.z + Math.cos(L0.yaw) * 1.25, orilla = !L0.swim && hGrid(W, ox, oz) < -.25 && hGrid(W, L0.pos.x, L0.pos.z) < 2.2;
   L0.drink = damp(L0.drink, orilla && L0.quieto > 1.2 && L0.howl < .1 ? 1 : 0, 3, dt);
   if (L0.drink > .8) { L0.lapT -= dt; if (L0.lapT < 0) { L0.lapT = .42; lamer(); } if (!avisado.bebe) avisar('bebe', 3800); }
+  // la sed: sube con el tiempo y con la carrera; baja al beber. El cuerpo avisa
+  const s0 = L0.sed; L0.sed = clamp(s0 + dt * (1 / 400 + (L0.v > 8 ? 1 / 140 : 0) + (L0.humano ? -1 / 400 : 0)) - (L0.drink > .8 ? dt / 4.5 : 0), 0, 1);
+  if (s0 < .62 && L0.sed >= .62) toast(tt('sed'), 6500); if (s0 < .9 && L0.sed >= .9) toast(tt('sedMucha'), 6000); if (s0 > .08 && L0.sed <= .08 && L0.drink > .5) toast(tt('sedBien'), 4200);
+  const sedEl = $('sed'); if (sedEl) { sedEl.style.setProperty('--s', L0.sed.toFixed(3)); sedEl.classList.toggle('show', L0.sed > .45 || L0.drink > .5); sedEl.classList.toggle('alta', L0.sed > .85); }
   // olfatear: la nariz encuentra el rastro de la piedra más cercana que aún no lees
   if (SNIFF && !S.card) olfatear(); SNIFF = false; if (L0.sniffT > 0) L0.sniffT -= dt; L0.sniff = damp(L0.sniff, L0.sniffT > 0 ? 1 : 0, 6, dt);
   if (L0.swim && !avisado.swim) avisar('swim');
@@ -255,7 +271,7 @@ function moverLobo(dt) {
   A.sombra.visible = !L0.swim; A.sombra.position.y = (gs - L0.y) / A.s + .03; A.sombra.material.opacity = L0.air ? .2 : .34;
   const quieto = L0.drink < .3 && L0.sniff < .3 ? L0.quieto : 0;
   if (L0.swim && L0.v > .5 && Math.random() < dt * 6) gotas({ x: L0.pos.x + Math.sin(L0.yaw) * .5, z: L0.pos.z + Math.cos(L0.yaw) * .5 }, 2, 1.2, -.3);
-  animar(A, dt, L0.v, { vy: L0.vy, howl: L0.howl, swim: L0.swim ? 1 : 0, air: L0.air ? 1 : 0, pant: L0.v > 9 ? 1 : 0, shake: L0.shake, graze: Math.max(L0.drink, L0.sniff * .75),
+  animar(A, dt, L0.v, { vy: L0.vy, howl: L0.howl, swim: L0.swim ? 1 : 0, air: L0.air ? 1 : 0, pant: L0.v > 9 || L0.sed > .75 ? 1 : 0, shake: L0.shake, graze: Math.max(L0.drink, L0.sniff * .75),
     sit: quieto > 9 ? sst(9, 11, quieto) * (1 - sst(24, 27, quieto)) : 0, lie: sst(24, 28, quieto), look: L0.sniff > .5 ? Math.sin(S.T * 5) * .35 : 0 });
   if (L0.mojado && !L0.swim && Math.random() < dt * 8) gotas(L0.pos, 1, .4);
 }
@@ -273,7 +289,7 @@ function moverGotas(dt) { if (!GOTAS.p) return; const P = GOTAS.p, V = GOTAS.v; 
 /* los rastros: hebras de olor sutiles que flotan sobre el suelo hacia lo que hay cerca:
    la junta (ámbar, la más viva), una piedra, los animales, la cabaña */
 const RASTRO = { hebras: [], t: 0 };
-function crearRastro() { for (let h = 0; h < 7; h++) { const n = 130, A = new Float32Array(n), P = new Float32Array(n * 3); for (let i = 0; i < n; i++) A[i] = i / n;
+function crearRastro() { for (let h = 0; h < 8; h++) { const n = 130, A = new Float32Array(n), P = new Float32Array(n * 3); for (let i = 0; i < n; i++) A[i] = i / n;
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aT', new THREE.BufferAttribute(A, 1));
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: U.uTime, uData: { value: DATA }, uDW: { value: W.W }, uA: { value: new THREE.Vector2() }, uB: { value: new THREE.Vector2() }, uK: { value: 0 }, uMap: { value: HALO }, uC: { value: C('#ffd27a') } },
     vertexShader: `attribute float aT;uniform float uTime,uK;uniform vec2 uA,uB;varying float vA;${DATAF}void main(){float f=fract(aT+uTime*.09);vec2 d=uB-uA;vec2 nn=normalize(vec2(-d.y,d.x)+1e-5);
@@ -284,6 +300,7 @@ function crearRastro() { for (let h = 0; h < 7; h++) { const n = 130, A = new Fl
 function olfatear() { const L0 = LOBO; if (L0.sniffT > 0 || L0.swim) return; L0.sniffT = 2.2; olfateo();
   // cada olor tiene su color: ámbar la fogata de blues, turquesa las piedras, y un color por cada animal
   const P = L0.pos, metas = [], dist = (o) => Math.hypot(o.x - P.x, o.z - P.z);
+  const ag = aguaCerca(P); if (ag && (L0.sed > .4 || ag.d < 140)) metas.push({ x: ag.x, z: ag.z, c: '#5fc8ff', k: L0.sed > .6 ? 1.5 : .8, msg: L0.sed > .4 ? tt('olfatoAgua', Math.round(ag.d)) : null });
   if (JUNTA.activa && !JUNTA.amanecio && JUNTA.sitio) metas.push({ x: JUNTA.sitio.x, z: JUNTA.sitio.z, c: '#ffa040', k: 1.5, msg: tt('juntaRastro') });
   const pend = F.stones.filter((s) => !S.found.has(s.f.id)).sort((a, b) => dist(a) - dist(b)); if (pend[0]) metas.push({ x: pend[0].x, z: pend[0].z, c: '#7fe8c8', k: 1, msg: tt('olfato', L(ZONAS[pend[0].f.z]), Math.round(dist(pend[0]))) });
   const COL = { huemul: '#ffb07a', guanaco: '#fff0a0', pudu: '#ff8fc8' };
@@ -311,7 +328,7 @@ const JA = { m: [], next: 30, activa: false, t: 0, dur: 90, fase: '', vista: fal
 try { JA.vinculo = +(localStorage.getItem('lobos_vinculo') || 0); } catch (_) {}
 const FAMILIA = [
   { n: 'padre', col: 'padre', s: 1.06, voz: { f0: 318, forma: 'plano', dur: 4.2, vib: 4.6 } }, { n: 'madre', col: 'madre', s: .98, voz: { f0: 410, forma: 'sube', dur: 4, vib: 5.4 } },
-  { n: 'joven', col: 'crema', s: .92, voz: { f0: 468, forma: 'quiebre', dur: 3.2, vib: 6 } }, { n: 'joven2', col: 'pardo', s: .94, voz: { f0: 436, forma: 'plano', dur: 3.4, vib: 5.6 } },
+  { n: 'joven', col: 'blanco', s: .92, voz: { f0: 468, forma: 'quiebre', dur: 3.2, vib: 6 } }, { n: 'joven2', col: 'rojizo', s: .94, voz: { f0: 436, forma: 'plano', dur: 3.4, vib: 5.6 } },
   { n: 'cria', col: 'cria1', s: .6, cria: true, voz: { f0: 640, forma: 'quiebre', dur: 1.8, vib: 7.5 } }, { n: 'cria2', col: 'cria2', s: .56, cria: true, voz: { f0: 705, forma: 'quiebre', dur: 1.5, vib: 8 } },
 ];
 function crearJauria() { JA.m = FAMILIA.map((f) => { const A = cuadrupedo('lobo', PELAJES[f.col], { s: f.s }); A.root.visible = false; scene.add(A.root);

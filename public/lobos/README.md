@@ -27,11 +27,19 @@ Al amanecer vuelven a ser lobos y cada uno regresa a su jauría.
 
 El botón de luna con flecha (en ⚙) activa el **modo sincrónico**: el bosque sigue la luna real de hoy y la hora del sol del lugar de quien lo visita (se ubica por su conexión).
 
-## La cabaña y el libro
+## La cabaña y los libros
 
-En el cerro del sur está la cabaña. Con E se entra y se ve en primera persona: el fuego encendido, un sillón, la pipa, máscaras, una guitarra y la dedicatoria enmarcada.
-Sentado junto al fuego se puede fumar la pipa y leer *La última batalla de los Lobos* completo; el lector recuerda la página.
-El libro también se lee y se descarga (PDF) desde la luna llena del espacio. También se descarga en EPUB. El lector funciona incluso abriendo index.html directo desde el computador.
+En el cerro del sur está la cabaña de Jack. Con E (o R) se entra y se ve en primera persona. Cada cosa se usa acercándose (R) o tocándola:
+- **el sillón de cuero, frente al fuego**: sentado se fuma la pipa (F). El humo sube liso, después se enrosca, y a veces sale en argollas que avanzan, se abren y se deshacen;
+- **el brasero** con su parrilla y un trozo de carne que se va dorando (se le puede dar vuelta), y al lado **el mate y la pava** (M para tomar mate);
+- **el taburete junto al sillón** tiene *La última batalla de los Lobos* (el lector recuerda la página);
+- **el escritorio bajo la ventana** tiene **la bitácora** y **IDIL** (2006), el libro antiguo de Giorgio, que también se lee entero y se descarga en PDF;
+- **la bitácora** es para escribir lo que uno quiera. Se guarda en el mismo equipo y se puede bajar o subir como archivo JSON;
+- **la radio vieja**: un clic y suena el blues, otro clic y se apaga;
+- **la guitarra vieja**, apoyada en la pared, abre el panel de la banda para tocar con ella;
+- **la ventana** muestra el mundo de afuera: cielo, estrellas, la luna en su fase, la cordillera, el lago y dos araucarias. Es un cuadro con profundidad, sin el costo de dibujar el bosque.
+
+Los dos libros también se leen y se descargan desde la luna llena del espacio. *La última batalla de los Lobos* también está en EPUB. El lector funciona incluso abriendo index.html directo desde el computador.
 
 ## Otras formas de estar
 
@@ -96,6 +104,11 @@ También funciona con mando (gamepad).
 
 ## Los lobos
 
+Los lobos son el modelo de Dennis Haupt (3DHaupt.com, licencia CC BY-NC-SA 4.0, en `modelos/`). Su caminar, trotar, galopar, sentarse y echarse vienen de sus animaciones. Encima, el planeta les agrega el aullido a la luna, el olfateo, el beber, el salto con las patas recogidas y el tranco largo del galope.
+Ningún lobo es igual a otro: grises, blancos, negros, rojizos, canela, plateados, y cada uno con su variación.
+El lobo tiene sed: con el tiempo y la carrera la gota junto al radar se vacía. Olfateando aparece una estela azul hacia el agua, y quieto en la orilla, mirando el agua, bebe.
+En primera persona el lobo mira al frente; solo levanta la vista al cielo cuando aúlla.
+
 La jauría aparece de pronto, camina con el lobo un rato y se va.
 Los aullidos siguen la etología del lobo:
 - el aullido marca dónde está cada manada, y las otras no siempre responden;
@@ -110,4 +123,6 @@ Ningún animal es cazado.
 
 - Citas: *La última batalla de los Lobos*, Giorgio Tamburini (2018).
 - Aullidos y sonidos sintetizados en el navegador. La grabación lejana que suena a veces de noche es de Yellowstone National Park (NPS, dominio público).
+- *IDIL*, Giorgio M. Tamburini (2006), en `libro/`.
+- Lobo 3D: Dennis Haupt (3DHaupt.com), «Wolf rigged and game ready», CC BY-NC-SA 4.0 (detalles en `modelos/CREDITOS.md`).
 - 3D: Three.js. Código: Chamalnquimyst Labs, diciembre de 2026.

@@ -43,6 +43,19 @@ matHumano.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, FUEGO_U, { uRim
      #include <opaque_fragment>`); };
 matHumano.customProgramCacheKey = () => 'humano';
 const solido = (g, c) => grad(g, c, c, 0, 1);
+/* el poncho es tela: cae desde el cuello sobre los hombros y se mueve con el cuerpo (un resorte por persona) */
+function matPoncho() { const u = { uSw: { value: new THREE.Vector2() }, uPT: { value: 0 }, uPh: { value: Math.random() * 6 } }, m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  m.onBeforeCompile = (sh) => { matHumano.onBeforeCompile(sh); Object.assign(sh.uniforms, u);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform vec2 uSw;uniform float uPT,uPh;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        float wq=smoothstep(1.4,.55,position.y);float wq2=wq*wq;float an=atan(position.x,position.z);
+        transformed.x+=uSw.x*wq2+sin(uPT*2.3+an*2.+position.y*7.+uPh)*.014*wq;transformed.z+=uSw.y*wq2+cos(uPT*1.9+an*3.+position.y*6.+uPh)*.012*wq;
+        transformed.y+=length(uSw)*wq2*.18;`); };
+  m.customProgramCacheKey = () => 'poncho'; m.userData.u = u; return m; }
+function geoPoncho(o) { const largo = !!o.largo, pts = [[.07, 1.5], [.13, 1.475], [.22, 1.44], [.3, 1.38], [.37, 1.29], [.42, 1.17], [.455, 1.03], [.475, .9]];
+  if (largo) pts.push([.49, .76], [.5, .6], [.505, .46]);
+  const g = new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 20).scale(1, 1, .82);
+  return grad(g, o.poncho, o.poncho2 || o.poncho, 0, 1, (k, x, y) => { const b = largo ? .5 : .87; if (y < b + .05) k.multiplyScalar(.82); if (Math.floor((y - b) * 15) % 4 === 1 && y < 1.3) k.copy(C(o.franja || '#d8b46a')); if (Math.abs(x) < .03 && y > 1.3) k.multiplyScalar(.7); }); }
 function humano(o) {
   const root = new THREE.Group(), cuerpo = new THREE.Group(); root.add(cuerpo); const P = [], piel = o.piel;
   const piernas = new THREE.Group(); piernas.position.y = .86; root.add(piernas); const pg = [];
@@ -50,7 +63,6 @@ function humano(o) {
   piernas.add(new THREE.Mesh(unir(pg), matHumano));
   P.push(grad(new THREE.CylinderGeometry(o.f ? .145 : .175, o.f ? .165 : .17, .56, 9).translate(0, 1.14, 0), o.ropa, o.ropa2 || o.ropa, 0, 1));
   if (o.vest) P.push(grad(new THREE.CylinderGeometry(.165, .36, .8, 12, 1, true).translate(0, .62, 0), o.vest, o.vest2 || o.vest, 0, 1, (k, x, y) => { if (o.vest2 && Math.floor(y * 18) % 5 === 0) k.copy(C(o.vest2)); }));
-  if (o.poncho) P.push(grad(new THREE.ConeGeometry(.5, .64, 13, 1, true).translate(0, 1.15, 0), o.poncho, o.poncho, 0, 1, (k, x, y) => { if (Math.floor((y - .83) * 17) % 4 === 1) k.copy(C(o.franja || '#d8b46a')); }));
   if (o.chal) P.push(solido(new THREE.TorusGeometry(.19, .075, 6, 14).rotateX(Math.PI / 2).translate(0, 1.37, 0), o.chal), solido(new THREE.ConeGeometry(.2, .32, 8, 1, true).rotateX(Math.PI).translate(0, 1.18, -.12).scale(1, 1, .7), o.chal));
   P.push(solido(new THREE.CylinderGeometry(.05, .06, .1, 7).translate(0, 1.46, 0), piel), solido(elip(.105, .125, .11, 0, 1.6, 0, 12), piel));
   const pc = o.pc || '#2a2018', cap = elip(.115, .075, .117, 0, 1.665, -.012, 10);
@@ -59,13 +71,14 @@ function humano(o) {
   else if (o.pelo === 'trenza') P.push(solido(cap, pc), solido(new THREE.CylinderGeometry(.03, .045, .42, 6).translate(0, 1.38, -.11), pc));
   else if (o.pelo !== 'no') P.push(solido(cap, pc));
   if (o.barba) P.push(solido(elip(.075, .065, .05, 0, 1.52, .075, 8), o.barba));
-  if (o.som === 'chino') P.push(grad(new THREE.ConeGeometry(.36, .16, 16).translate(0, 1.77, 0), '#6a5436', '#3c2e1e', 0, 1));
+  if (o.som === 'chino') { const r = o.somR || .3; P.push(grad(unir([new THREE.CylinderGeometry(r, r, .016, 20).translate(0, 1.705, 0), new THREE.CylinderGeometry(.105, .118, .105, 14).translate(0, 1.762, 0), new THREE.CylinderGeometry(.122, .122, .022, 14).translate(0, 1.727, 0)]).rotateX(-.16).translate(0, .024, .255), '#5a4630', '#3c2e1e', 0, 1)); }
   if (o.som === 'lana') P.push(solido(elip(.122, .095, .122, 0, 1.69, 0, 10), o.gorro || '#5a3a3a'));
-  cuerpo.add(new THREE.Mesh(unir(P), matHumano));
+  cuerpo.add(new THREE.Mesh(unir(P), matHumano)); let poncho = null;
+  if (o.poncho) { poncho = new THREE.Mesh(geoPoncho(o), matPoncho()); cuerpo.add(poncho); }
   const brazos = [-1, 1].map((s) => { const g = new THREE.Group(); g.position.set(s * (o.f ? .19 : .215), 1.37, 0); cuerpo.add(g);
     g.add(new THREE.Mesh(unir([solido(new THREE.CylinderGeometry(.055, .045, .6, 7).translate(0, -.3, 0), o.manga || o.ropa), solido(elip(.045, .055, .045, 0, -.63, 0, 7), piel)]), matHumano)); return g; });
   if (o.inst) { const I = instrumento(o.inst); if (I) cuerpo.add(I); }
-  root.scale.setScalar(o.alto || 1); return { root, cuerpo, piernas, brazos, o, ph: Math.random() * 6 };
+  root.scale.setScalar(o.alto || 1); return { root, cuerpo, piernas, brazos, o, ph: Math.random() * 6, poncho, sw: { x: 0, z: 0, vx: 0, vz: 0, px: null, pz: 0, ry: 0 } };
 }
 function instrumento(t) {
   if (t === 'guitarra' || t === 'bajo') { const k = t === 'bajo' ? 1.15 : 1, g = unir([grad(elip(.17 * k, .2 * k, .055, 0, 0, 0, 12), '#c7863e', '#6a3a1a', 0, 1), solido(new THREE.BoxGeometry(.05, .62 * k, .03).translate(0, .38 * k, .02), '#3a2414'), solido(elip(.05, .05, .02, 0, 0, .05, 8), '#1a1410')]);
@@ -92,6 +105,12 @@ function animarHumano(H, dt, modo) {
   c.position.y += ((y - sit * .42) - c.position.y) * k; c.rotation.x += (rx - c.rotation.x) * k; c.rotation.y += (ry - c.rotation.y) * k;
   pi.position.y += ((.86 - sit * .42) - pi.position.y) * k; pi.rotation.x += ((modo === 'camina' ? Math.sin(T * 6 + ph) * .3 : -sit * 1.57) - pi.rotation.x) * k;
   B.forEach((b, i) => { b.rotation.x += (ax[i] - b.rotation.x) * k; b.rotation.z += (az[i] - b.rotation.z) * k; });
+  if (H.poncho && dt > 0) { const W2 = H.sw, R = H.root; if (W2.px === null) { W2.px = R.position.x; W2.pz = R.position.z; W2.ry = c.rotation.y; }
+    const vx = (R.position.x - W2.px) / dt, vz = (R.position.z - W2.pz) / dt, wr = (c.rotation.y - W2.ry) / dt; W2.px = R.position.x; W2.pz = R.position.z; W2.ry = c.rotation.y;
+    const cy = Math.cos(R.rotation.y), sy = Math.sin(R.rotation.y), lx = vx * cy - vz * sy, lz = vx * sy + vz * cy;   // la velocidad, vista desde la persona
+    const tx = clamp(-lx * .035 - wr * .05 + Math.sin(T * .7 + ph) * .012, -.22, .22), tz = clamp(-lz * .035 + Math.abs(y) * .4 - rx * .25, -.22, .22);
+    W2.vx += ((tx - W2.x) * 38 - W2.vx * 5.5) * dt; W2.vz += ((tz - W2.z) * 38 - W2.vz * 5.5) * dt; W2.x += W2.vx * dt; W2.z += W2.vz * dt;
+    const u = H.poncho.material.userData.u; u.uSw.value.set(W2.x, W2.z); u.uPT.value = T; }
 }
 /* quiénes llegan: lobos y lobas de distintas jaurías, cada uno con sus colores */
 const GENTE = [
@@ -109,9 +128,9 @@ const GENTE = [
   { rol: 'sentado', f: 1, piel: '#e0b898', pelo: 'largo', pc: '#d0d0d0', ropa: '#5a2e2e', chal: '#c97a3a', vest: '#5a2e2e', alto: .93 },
   { rol: 'juego', piel: '#c49a78', pelo: 'corto', pc: '#3a2a1a', ropa: '#5a5a3a', pan: '#2e2a24' },
   { rol: 'juego', piel: '#a07050', pelo: 'corto', pc: '#141414', barba: '#141414', ropa: '#7a6a5a', pan: '#2a2a2a', alto: 1.03 },
-  { rol: 'damian', piel: '#c8a080', pelo: 'corto', pc: '#2a2420', barba: '#2a2420', poncho: '#4a3a2c', franja: '#8a6a3a', som: 'chino', pan: '#2a2620', alto: 1.06 },
+  { rol: 'damian', piel: '#c8a080', pelo: 'corto', pc: '#2a2420', barba: '#2a2420', poncho: '#4a3a2c', franja: '#8a6a3a', som: 'chino', somR: .22, pan: '#2a2620', alto: 1.06 },
 ];
-const ABRIGOS = ['padre', 'madre', 'crema', 'pardo', 'padre', 'madre', 'pardo', 'crema'];
+const ABRIGOS = ['padre', 'blanco', 'canela', 'negro', 'madre', 'rojizo', 'plata', 'pardo'];
 
 /* ====== el claro de la junta ====== */
 const JUNTA = { lista: [], sitio: null, n: -1, activa: false, construida: false, G: null, p: 0, vista: false, cerca: false, humanos: false, llamadoT: 8, dam: null, fuego: 0, amanecio: false, acel: 1, oido: false, ultLun: -1 };
