@@ -263,24 +263,27 @@ function moverGotas(dt) { if (!GOTAS.p) return; const P = GOTAS.p, V = GOTAS.v; 
 /* los rastros: hebras de olor sutiles que flotan sobre el suelo hacia lo que hay cerca:
    la junta (ámbar, la más viva), una piedra, los animales, la cabaña */
 const RASTRO = { hebras: [], t: 0 };
-function crearRastro() { for (let h = 0; h < 4; h++) { const n = 80, A = new Float32Array(n), P = new Float32Array(n * 3); for (let i = 0; i < n; i++) A[i] = i / n;
+function crearRastro() { for (let h = 0; h < 7; h++) { const n = 130, A = new Float32Array(n), P = new Float32Array(n * 3); for (let i = 0; i < n; i++) A[i] = i / n;
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aT', new THREE.BufferAttribute(A, 1));
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: U.uTime, uData: { value: DATA }, uDW: { value: W.W }, uA: { value: new THREE.Vector2() }, uB: { value: new THREE.Vector2() }, uK: { value: 0 }, uMap: { value: HALO }, uC: { value: C('#ffd27a') } },
     vertexShader: `attribute float aT;uniform float uTime,uK;uniform vec2 uA,uB;varying float vA;${DATAF}void main(){float f=fract(aT+uTime*.09);vec2 d=uB-uA;vec2 nn=normalize(vec2(-d.y,d.x)+1e-5);
      vec2 wp=mix(uA,uB,f)+nn*sin(uTime*1.1+aT*41.)*(.3+f*1.2);float h=max(dataAt(wp).r,-.5);vec3 p=vec3(wp.x,h+.5+sin(uTime*1.7+aT*30.)*.25+f*.5,wp.y);
-     vA=uK*sin(f*3.1416)*(.45+.55*sin(uTime*2.3+aT*60.));vec4 mv=viewMatrix*vec4(p,1.);gl_PointSize=min(18.,(4.+6.*fract(aT*7.))*(55./-mv.z)*(1.+f));gl_Position=projectionMatrix*mv;}`,
+     vA=uK*sin(f*3.1416)*(.45+.55*sin(uTime*2.3+aT*60.));vec4 mv=viewMatrix*vec4(p,1.);gl_PointSize=clamp((6.+8.*fract(aT*7.))*(95./-mv.z)*(1.+f),2.5,30.);gl_Position=projectionMatrix*mv;}`,
     fragmentShader: `uniform sampler2D uMap;uniform vec3 uC;varying float vA;void main(){float a=texture2D(uMap,gl_PointCoord).a*vA;gl_FragColor=vec4(uC*a,a);}` });
   const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.renderOrder = 6; pts.visible = false; scene.add(pts); RASTRO.hebras.push({ pts, k: 0, on: false, kmax: 1 }); } }
 function olfatear() { const L0 = LOBO; if (L0.sniffT > 0 || L0.swim) return; L0.sniffT = 2.2; olfateo();
+  // cada olor tiene su color: ámbar la fogata de blues, turquesa las piedras, y un color por cada animal
   const P = L0.pos, metas = [], dist = (o) => Math.hypot(o.x - P.x, o.z - P.z);
-  if (JUNTA.activa && !JUNTA.amanecio && JUNTA.sitio) metas.push({ x: JUNTA.sitio.x, z: JUNTA.sitio.z, c: '#ffb050', k: 1.3, msg: tt('juntaRastro') });
-  const pend = F.stones.filter((s) => !S.found.has(s.f.id)).sort((a, b) => dist(a) - dist(b)); if (pend[0]) metas.push({ x: pend[0].x, z: pend[0].z, c: '#ffe2a0', k: .9, msg: tt('olfato', L(ZONAS[pend[0].f.z]), Math.round(dist(pend[0]))) });
-  const ani = FAUNA.animales.filter((a) => dist(a.pos) > 12).sort((a, b) => dist(a.pos) - dist(b.pos))[0]; if (ani) metas.push({ x: ani.pos.x, z: ani.pos.z, c: '#bfe8ff', k: .6, msg: tt('olfatoAni', tt('ani_' + ani.tipo)) });
-  if (!pend.length || dist(lugar.cabana) < 260) metas.push({ x: lugar.cabana.x, z: lugar.cabana.z + 6, c: '#ffc890', k: .55, msg: pend.length ? null : tt('olfatoCab') });
-  RASTRO.hebras.forEach((h, i) => { const m = metas[i]; h.on = !!m; if (!m) return; const d = Math.hypot(m.x - P.x, m.z - P.z), lim = Math.min(d, 75), ux = (m.x - P.x) / Math.max(d, 1e-3), uz = (m.z - P.z) / Math.max(d, 1e-3), u = h.pts.material.uniforms;
+  if (JUNTA.activa && !JUNTA.amanecio && JUNTA.sitio) metas.push({ x: JUNTA.sitio.x, z: JUNTA.sitio.z, c: '#ffa040', k: 1.5, msg: tt('juntaRastro') });
+  const pend = F.stones.filter((s) => !S.found.has(s.f.id)).sort((a, b) => dist(a) - dist(b)); if (pend[0]) metas.push({ x: pend[0].x, z: pend[0].z, c: '#7fe8c8', k: 1, msg: tt('olfato', L(ZONAS[pend[0].f.z]), Math.round(dist(pend[0]))) });
+  const COL = { huemul: '#ffb07a', guanaco: '#fff0a0', pudu: '#ff8fc8' };
+  for (const t of ['huemul', 'guanaco', 'pudu']) { const a = FAUNA.animales.filter((q) => q.tipo === t && dist(q.pos) > 10).sort((x, y) => dist(x.pos) - dist(y.pos))[0]; if (a && dist(a.pos) < 420) metas.push({ x: a.pos.x, z: a.pos.z, c: COL[t], k: .85, msg: null }); }
+  const jw = JA.m.find((w) => w.st !== 'lejos'); if (jw && dist(jw.pos) > 12) metas.push({ x: jw.pos.x, z: jw.pos.z, c: '#b8d0ff', k: .8, msg: null });
+  metas.push({ x: lugar.cabana.x, z: lugar.cabana.z + 6, c: '#ffd8a0', k: .55, msg: pend.length ? null : tt('olfatoCab') });
+  RASTRO.hebras.forEach((h, i) => { const m = metas[i]; h.on = !!m; if (!m) return; const d = Math.hypot(m.x - P.x, m.z - P.z), lim = Math.min(d, 120), ux = (m.x - P.x) / Math.max(d, 1e-3), uz = (m.z - P.z) / Math.max(d, 1e-3), u = h.pts.material.uniforms;
     u.uA.value.set(P.x + ux * 1.2, P.z + uz * 1.2); u.uB.value.set(P.x + ux * lim, P.z + uz * lim); u.uC.value.set(m.c); h.kmax = m.k; h.pts.visible = true; });
-  RASTRO.t = 11; const msgs = metas.map((m) => m.msg).filter(Boolean); msgs.slice(0, 2).forEach((m, i) => setTimeout(() => toast(m, 4500), 900 + i * 200)); }
-function moverRastro(dt) { RASTRO.t -= dt; for (const h of RASTRO.hebras) { h.k = damp(h.k, RASTRO.t > 0 && h.on ? h.kmax : 0, RASTRO.t > 0 ? 1.4 : 2.4, dt); h.pts.material.uniforms.uK.value = h.k * (.55 + ENV.night * .35); h.pts.visible = h.k > .01; } }
+  RASTRO.t = 14; const msgs = metas.map((m) => m.msg).filter(Boolean); msgs.slice(0, 2).forEach((m, i) => setTimeout(() => toast(m, 4500), 900 + i * 200)); if (metas.length > 2) setTimeout(() => toast(tt('olfatoColores'), 5500), 1600); }
+function moverRastro(dt) { RASTRO.t -= dt; for (const h of RASTRO.hebras) { h.k = damp(h.k, RASTRO.t > 0 && h.on ? h.kmax : 0, RASTRO.t > 0 ? 1.4 : 2.4, dt); h.pts.material.uniforms.uK.value = h.k * (.85 + ENV.night * .4); h.pts.visible = h.k > .01; } }
 function moverCamara(dt) {
   const L0 = LOBO; if (CAM.fp) { camaraPrimera(dt); return; } if (L0.A && !L0.A.root.visible) L0.A.root.visible = true; if (L0.v > 1.2 && S.T - CAM.dragT > 1.6) CAM.yaw = dampAng(CAM.yaw, L0.yaw, 1.1 * clamp(L0.v / 6, .3, 1.4), dt); if (AUTO.on && S.T - CAM.dragT > 4) CAM.yaw += dt * .05;
   const T = CAM.T.set(L0.pos.x, Math.max(L0.y, -.5) + 1.15 + L0.howl * .3, L0.pos.z), cp = Math.cos(CAM.pitch), d = CAM.dist * (1 + L0.howl * .25);

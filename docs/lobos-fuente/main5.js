@@ -117,9 +117,9 @@ const ABRIGOS = ['padre', 'madre', 'crema', 'pardo', 'padre', 'madre', 'pardo', 
 const JUNTA = { lista: [], sitio: null, n: -1, activa: false, construida: false, G: null, p: 0, vista: false, cerca: false, humanos: false, llamadoT: 8, dam: null, fuego: 0, amanecio: false, acel: 1, oido: false, ultLun: -1 };
 function sitiosJunta() { if (JUNTA.cands) return JUNTA.cands; const c = [];
   for (let z = -440; z <= 440; z += 16) for (let x = -440; x <= 440; x += 16) { const h = hGrid(W, x, z); if (h < 3 || h > 42) continue; if (pendiente(x, z) > .1 || hayAgua(x, z, 16)) continue;
-    const di = Math.hypot(x - INICIO.x, z - INICIO.z), dc = Math.hypot(x - lugar.cabana.x, z - lugar.cabana.z); if (di < 110 || di > 340 || dc < 90) continue;
+    const di = Math.hypot(x - INICIO.x, z - INICIO.z), dc = Math.hypot(x - lugar.cabana.x, z - lugar.cabana.z); if (di < 60 || dc < 70) continue;
     if (F.stones.some((s) => Math.hypot(s.x - x, s.z - z) < 24)) continue; const dn = campo(W, W.dens, x, z); c.push({ x, z, h, sc: -dn * 40 - pendiente(x, z) * 80 - Math.abs(di - 200) * .05 }); }
-  c.sort((a, b) => b.sc - a.sc); const out = []; for (const p of c) { if (out.every((q) => Math.hypot(q.x - p.x, q.z - p.z) > 150)) out.push(p); if (out.length >= 3) break; }
+  c.sort((a, b) => b.sc - a.sc); const out = []; for (const p of c) { if (out.every((q) => Math.hypot(q.x - p.x, q.z - p.z) > 110)) out.push(p); if (out.length >= 12) break; }
   JUNTA.cands = out.length ? out : [{ x: INICIO.x + 60, z: INICIO.z + 80, h: hGrid(W, INICIO.x + 60, INICIO.z + 80) }]; return JUNTA.cands; }
 function despejar(cx, cz, r) {   // el claro: los árboles se apartan
   const m4 = new THREE.Matrix4(), cero = new THREE.Matrix4().makeScale(0, 0, 0);
@@ -206,8 +206,8 @@ function juntaUpdate(dt) {
   // cada noche tiene su número; en luna llena la junta es grande, otras noches a veces hay una más chica que se oye a lo lejos
   const lun = Math.floor(FASE.sync ? Date.now() / 864e5 + (S.dayT > .5 ? 0 : -1) : FASE.dias + .4);
   const llena = Math.abs(FASE.f - .5) < (FASE.sync ? .035 : .1), noche = ENV.night > .3 || (ENV.dusk > .4 && UF.uSun.value.x < 0);
-  const hoy = llena || (lun > 0 && (Math.abs(Math.sin(lun * 91.7 + 3.1) * 43758) % 1) < .5), quiere = hoy && noche;
-  if (quiere && !JUNTA.activa) { if (JUNTA.ultLun !== lun) { JUNTA.grande = llena; const cs = sitiosJunta(); construirJunta(cs[((lun % cs.length) + cs.length) % cs.length]); JUNTA.ultLun = lun; JUNTA.vista = false; JUNTA.amanecio = false; JUNTA.humanos = false; JUNTA.lista.forEach((q, i) => { q.st = 'lejos'; q.llega = rand(0, 26); q.fuera = !llena && ![0, 1, 2, 3, 4, 5, 7, 10, 14].includes(i); }); planJunta();
+  const hoy = true, quiere = hoy && noche;   // todas las noches hay una fogata de blues; en luna llena, la gran junta
+  if (quiere && !JUNTA.activa) { if (JUNTA.ultLun !== lun) { JUNTA.grande = llena; const cs = sitiosJunta(), P0 = LOBO.pos; const cerca = cs.slice().sort((a, b) => Math.abs(Math.hypot(a.x - P0.x, a.z - P0.z) - 150) - Math.abs(Math.hypot(b.x - P0.x, b.z - P0.z) - 150)); construirJunta(cerca[lun % Math.min(2, cerca.length)]); JUNTA.oido = true; JUNTA.llamadoT = 3; JUNTA.ultLun = lun; JUNTA.vista = false; JUNTA.amanecio = false; JUNTA.humanos = false; JUNTA.lista.forEach((q, i) => { q.st = 'lejos'; q.llega = rand(0, 26); q.fuera = !llena && ![0, 1, 2, 3, 4, 5, 7, 10, 14].includes(i); }); planJunta();
       if (llena) setTimeout(() => granAullido(), 1500); setTimeout(() => grabacionLejana(), 9000); }
     JUNTA.activa = true; JUNTA.t = 0; }
   if (!JUNTA.construida) return;

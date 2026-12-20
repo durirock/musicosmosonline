@@ -17,7 +17,7 @@ Alrededor del planeta giran tres satélites:
 
 La luna cambia de fase. El viaje empieza en luna nueva y la primera luna llena sale a los diez minutos de juego.
 En luna llena todas las manadas aúllan a la vez: es la invitación a la gran junta.
-Otras noches, a veces, se oye a lo lejos un aullido con quiebre de blues: también hay junta, más chica.
+Todas las otras noches hay una fogata de blues más chica en algún claro, anunciada por un aullido con quiebre de blues.
 El radar marca hacia dónde queda.
 
 En el claro arde un fuego y los Lobos de distintas jaurías sueltan la forma de la ciudad: lobos y lobas, cada uno con sus colores.

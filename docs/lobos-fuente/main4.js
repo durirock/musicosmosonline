@@ -19,7 +19,7 @@ function ambiente(dt) {
   UF.uLDir.value.copy(ld.y > .02 ? ld : tv.set(ld.x, .02, ld.z).normalize());
   const lc = UF.uLCol.value; if (lunaManda) lc.copy(PAL.luna).multiplyScalar(1.35 * sst(0, .2, moon.y) * (.2 + .8 * il)); else lc.copy(PAL.solD).lerp(PAL.solS, dusk).multiplyScalar(2.3 * sst(-.04, .12, e));
   UF.uSunCol.value.copy(PAL.solD).lerp(PAL.solS, dusk).multiplyScalar(1 - night);
-  const amb = UF.uAmb.value.copy(PAL.cieloD).multiplyScalar(.5).lerp(_c1.copy(PAL.cieloN).multiplyScalar(.95 + .45 * il * sst(-.05, .2, moon.y)), night); if (dusk > .01) amb.lerp(_c2.set(.5, .38, .34), dusk * .3 * (1 - night));
+  const amb = UF.uAmb.value.copy(PAL.cieloD).multiplyScalar(.5).lerp(_c1.copy(PAL.cieloN).multiplyScalar(1.35 + .45 * il * sst(-.05, .2, moon.y)), night); if (dusk > .01) amb.lerp(_c2.set(.5, .38, .34), dusk * .3 * (1 - night));
   UF.uFogCol.value.copy(hor).lerp(zen, .2).multiplyScalar(1 - night * .1);
   scene.fog.color.copy(UF.uFogCol.value); scene.fog.density = UF.uFogD.value = QP.fog * (1 + night * .25 + dusk * .15);
   hemi.color.copy(PAL.cieloD).lerp(PAL.cieloN, night); hemi.groundColor.copy(PAL.tierraD).lerp(PAL.tierraN, night); hemi.intensity = lerp(.95, 1.25, night);
