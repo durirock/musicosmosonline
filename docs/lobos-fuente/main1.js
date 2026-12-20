@@ -283,12 +283,13 @@ let cssR = null;
 function ensureCSS() { if (cssR) return; cssR = new CSS3DRenderer(); cssR.setSize(innerWidth, innerHeight); cssR.domElement.id = 'arch3d'; document.body.appendChild(cssR.domElement); }
 function escH(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 const ICO = { play: '<svg viewBox="0 0 24 24"><path d="M8 5.5l11 6.5-11 6.5z"/></svg>' };
+const HPK = 2.5;   // las tarjetas se dibujan grandes y se achican en 3D: nítidas al acercarse
 function Archivo(cfg) {
   const A = { cfg, scene: new THREE.Scene(), cards: [], rows: [], row: cfg.mainRow, col: 0, selI: -1, zoom: -1, oy: 0, op: .06, od: 0, ly: 0, vy: 0, vp: 0, drag: null, opened: false, k: 0, built: false, floor: null, hov: -1, moved: false, mainRow: cfg.mainRow };
   A.html = (r, it, i) => cfg.html(r, it, i);
   A.build = () => { if (A.built) return; A.built = true; ensureCSS();
     cfg.rows.forEach((R, r) => { const row = []; R.items.forEach((it, i) => { const el = document.createElement('article'); el.className = 'hp ' + R.cls; el.innerHTML = A.html(r, it, i) + '<i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>';
-      const o = new CSS3DObject(el); o.scale.setScalar(.0095); A.scene.add(o); const idx = A.cards.length, card = { o, el, r, i, it, th: 0, s: 1 }; A.cards.push(card); row.push(idx);
+      el.style.zoom = HPK; const wr = document.createElement('div'); wr.style.width = 'max-content'; wr.appendChild(el); const o = new CSS3DObject(wr); o.scale.setScalar(.0095 / HPK); A.scene.add(o); const idx = A.cards.length, card = { o, el, r, i, it, th: 0, s: 1 }; A.cards.push(card); row.push(idx);
       el.addEventListener('click', (ev) => { if (A.moved) return; const pl = ev.target.closest('.play'); if (pl) { ev.preventDefault(); ev.stopPropagation(); if (A.zoom !== idx) A.zoomTo(idx); cfg.play && cfg.play(card); return; }
         const a = ev.target.closest('a'); if (a) { ev.preventDefault(); ev.stopPropagation(); abrir(a.href); return; }
         ev.stopPropagation(); if (A.zoom !== idx) A.zoomTo(idx); });
@@ -304,12 +305,12 @@ function Archivo(cfg) {
   A.near = (r, th) => { const row = A.rows[r]; let best = 0, bd = 9; row.forEach((idx, k) => { const d = Math.abs(Math.atan2(Math.sin(A.cards[idx].th - th), Math.cos(A.cards[idx].th - th))); if (d < bd) { bd = d; best = k; } }); return best; };
   A.step = (dr, dc) => { if (A.selI < 0) { A.sel(A.mainRow, A.near(A.mainRow, A.oy)); return; } let r = A.row, i = A.col + dc; if (dr) { r = clamp(A.row + dr, 0, A.rows.length - 1); i = A.near(r, A.cards[A.selI].th); }
     if (A.zoom >= 0) { const row = A.rows[r], col = (i % row.length + row.length) % row.length; A.zoomTo(row[col]); } else A.sel(r, i); };
-  A.zoomTo = (idx) => { if (A.zoom >= 0 && A.zoom !== idx && cfg.stop) cfg.stop(A.cards[A.zoom]); A.zoom = idx; A.cards.forEach((c, k) => c.el.classList.toggle('zoom', k === idx)); if (idx >= 0) { const c = A.cards[idx]; if (A.selI !== idx) A.sel(c.r, c.i, true); chime(true); } };
+  A.zoomTo = (idx) => { A.zoomK = 1; if (A.zoom >= 0 && A.zoom !== idx && cfg.stop) cfg.stop(A.cards[A.zoom]); A.zoom = idx; A.cards.forEach((c, k) => c.el.classList.toggle('zoom', k === idx)); if (idx >= 0) { const c = A.cards[idx]; if (A.selI !== idx) A.sel(c.r, c.i, true); chime(true); } };
   A.open = () => { A.build(); A.opened = true; cssR.domElement.classList.add('open'); $('archHud').classList.add('open'); $('aT').textContent = tt(cfg.title); $('aS').textContent = tt(cfg.sub); A.zoomTo(-1); A.selI = -1; A.cards.forEach((c) => c.el.classList.remove('sel')); A.ly = 0; A.op = .1; ARCH_ACTIVO = A; };
   A.close = () => { if (A.zoom >= 0 && cfg.stop) cfg.stop(A.cards[A.zoom]); A.opened = false; A.od = 0; A.selI = -1; A.zoomTo(-1); if (cssR) cssR.domElement.classList.remove('open'); $('archHud').classList.remove('open'); };
   A.fit = (el) => { const th = Math.tan(pCam.fov * Math.PI / 360), asp = innerWidth / innerHeight, sc = .0095 * 1.08 * 1.16; return Math.max(2.5, el.offsetHeight * sc / (2 * th), el.offsetWidth * sc / (2 * th * asp)); };
   A.camTarget = (camT, lookT) => { const c = cfg.center.position;
-    if (A.zoom >= 0 && A.cards[A.zoom]) { const o = A.cards[A.zoom]; tv.set(0, 0, 1).applyQuaternion(o.o.quaternion); camT.copy(o.o.position).addScaledVector(tv, A.fit(o.el)); lookT.copy(o.o.position); return; }
+    if (A.zoom >= 0 && A.cards[A.zoom]) { const o = A.cards[A.zoom]; tv.set(0, 0, 1).applyQuaternion(o.o.quaternion); camT.copy(o.o.position).addScaledVector(tv, A.fit(o.el) * (A.zoomK || 1)); lookT.copy(o.o.position); return; }
     if (!A.od) A.od = innerWidth < innerHeight ? 22 : 17; lookT.set(c.x, c.y + A.ly * .9, c.z); const d = A.R(A.mainRow).R + A.od, cp = Math.cos(A.op);
     camT.set(lookT.x - Math.sin(A.oy) * cp * d, lookT.y + Math.sin(A.op) * d, lookT.z - Math.cos(A.oy) * cp * d); };
   A.update = (dt) => { A.k = damp(A.k, A.opened ? 1 : 0, 2.2, dt); if (!A.built) return; const c = cfg.center.position;
@@ -321,7 +322,7 @@ function Archivo(cfg) {
       const yk = (.35 + .65 * A.k) * (1 + (rr - R.R * (.35 + .65 * A.k)) / cfg.RS);
       cd.o.position.set(c.x - Math.sin(cd.th) * rr, c.y + R.y * yk + Math.sin(S.T * .5 + k * 1.3) * .08, c.z - Math.cos(cd.th) * rr); _e.set(-R.lat, cd.th + Math.PI, 0, 'YXZ'); cd.o.quaternion.setFromEuler(_e);
       tv.copy(cd.o.position).project(pCam); const gd = Math.hypot(tv.x * Math.min(1.6, innerWidth / innerHeight), tv.y), gz = tv.z < 1 && A.zoom < 0 ? Math.exp(-gd * gd / .16) : 0;
-      cd.s = damp(cd.s, zm ? 1.08 : 1 + .13 * gz + (hv ? .16 : 0) + (sel ? .04 : 0), 7, dt); cd.o.scale.setScalar(.0095 * cd.s);
+      cd.s = damp(cd.s, zm ? 1.08 : 1 + .13 * gz + (hv ? .16 : 0) + (sel ? .04 : 0), 7, dt); cd.o.scale.setScalar(.0095 / HPK * cd.s);
       tv.set(-Math.sin(cd.th), 0, -Math.cos(cd.th)); const facing = -tv.dot(cf);
       const vis = A.k * clamp((facing - .05) / .5, 0, 1) * (A.zoom >= 0 && !zm ? .16 : 1); cd.el.style.opacity = vis.toFixed(3); cd.el.style.pointerEvents = vis > .4 && A.k > .6 ? 'auto' : 'none'; }); };
   return A;
@@ -361,9 +362,13 @@ addEventListener('pointerdown', (e) => { const A = ARCH_ACTIVO; if (!A || !A.ope
 addEventListener('pointermove', (e) => { const A = ARCH_ACTIVO; if (!A || !A.drag || e.pointerId !== A.drag.id) return; const dx = e.clientX - A.drag.x, dy = e.clientY - A.drag.y; A.drag.x = e.clientX; A.drag.y = e.clientY;
   if (Math.hypot(e.clientX - A.drag.x0, e.clientY - A.drag.y0) > 8) { if (!A.moved && A.zoom >= 0) A.zoomTo(-1); A.moved = true; }
   if (A.moved) { const k = (pCam.fov / 58) * .0042 * (innerWidth < 700 ? 1.5 : 1); A.oy -= dx * k * .9; A.op = clamp(A.op + dy * k * .8, -.55, .75); A.vy = dx * k; A.vp = dy * k; } });
-addEventListener('pointerup', (e) => { const A = ARCH_ACTIVO; if (A && A.drag && e.pointerId === A.drag.id) { A.drag = null; setTimeout(() => { A.moved = false; }, 30); } });
-addEventListener('wheel', (e) => { const A = ARCH_ACTIVO; if (!A || !A.opened || !cssR || !cssR.domElement.contains(e.target)) return; if (A.zoom >= 0 && e.target.closest('.hb')) return; e.preventDefault(); A.od = clamp((A.od || 17) + e.deltaY * .012, 3, 28); }, { passive: false });
-{ let pin = null; addEventListener('touchmove', (e) => { const A = ARCH_ACTIVO; if (!A || !A.opened || e.touches.length !== 2) return; const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); if (pin) A.od = clamp(A.od * (pin / d), 3, 28); pin = d; }, { passive: true }); addEventListener('touchend', () => { pin = null; }); }
+addEventListener('pointerup', (e) => { const A = ARCH_ACTIVO; if (A && A.drag && e.pointerId === A.drag.id && !A.moved && A.opened && !e.target.closest('.hp')) { if (A.zoom >= 0) A.zoomTo(-1); else $('aX').click(); }   // un toque en el espacio vacío: salir
+  if (A && A.drag && e.pointerId === A.drag.id) { A.drag = null; setTimeout(() => { A.moved = false; }, 30); } });
+addEventListener('wheel', (e) => { const A = ARCH_ACTIVO; if (!A || !A.opened || !cssR || !cssR.domElement.contains(e.target)) return;
+  if (A.zoom >= 0) { const hb = e.target.closest('.hb'); if (hb && hb.scrollHeight > hb.clientHeight + 2 && ((e.deltaY > 0 && hb.scrollTop + hb.clientHeight < hb.scrollHeight - 1) || (e.deltaY < 0 && hb.scrollTop > 0))) return;
+    e.preventDefault(); A.zoomK = clamp((A.zoomK || 1) + e.deltaY * .0016, .8, 2.4); if (A.zoomK >= 2.35 && e.deltaY > 0) A.zoomTo(-1); return; }
+  e.preventDefault(); A.od = clamp((A.od || 17) + e.deltaY * .012, 3, 28); }, { passive: false });
+{ let pin = null; addEventListener('touchmove', (e) => { const A = ARCH_ACTIVO; if (!A || !A.opened || e.touches.length !== 2) return; const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); if (pin) { if (A.zoom >= 0) A.zoomK = clamp((A.zoomK || 1) * (pin / d), .8, 2.4); else A.od = clamp(A.od * (pin / d), 3, 28); } pin = d; }, { passive: true }); addEventListener('touchend', () => { pin = null; }); }
 $('aX').onclick = () => { const A = ARCH_ACTIVO; if (A && A.zoom >= 0) A.zoomTo(-1); else lunaEnd(); };
 $('aL').onclick = () => ARCH_ACTIVO && ARCH_ACTIVO.step(0, -1); $('aR').onclick = () => ARCH_ACTIVO && ARCH_ACTIVO.step(0, 1);
 $('aU').onclick = () => ARCH_ACTIVO && ARCH_ACTIVO.step(-1, 0); $('aD').onclick = () => ARCH_ACTIVO && ARCH_ACTIVO.step(1, 0);

@@ -7,12 +7,14 @@
 const LIBRO = { datos: null, pag: 0, cargando: null, epub: false };
 try { LIBRO.pag = +(localStorage.getItem('lobos_pag') || 0); } catch (_) {}
 const RUTA_LIBRO = 'libro/', PDF = RUTA_LIBRO + 'la-ultima-batalla-de-los-lobos.pdf', EPUB = RUTA_LIBRO + 'la-ultima-batalla-de-los-lobos.epub';
-fetch(EPUB, { method: 'HEAD' }).then((r) => { LIBRO.epub = r.ok; }).catch(() => {});
-function cargarLibro() { if (LIBRO.datos) return Promise.resolve(LIBRO.datos); if (!LIBRO.cargando) LIBRO.cargando = fetch(RUTA_LIBRO + 'libro.json').then((r) => r.json()).then((j) => (LIBRO.datos = j)); return LIBRO.cargando; }
+LIBRO.epub = true;
+// el texto viaja en libro/libro.js (funciona también abriendo el archivo directo, sin servidor)
+function cargarLibro() { if (LIBRO.datos) return Promise.resolve(LIBRO.datos); if (!LIBRO.cargando) LIBRO.cargando = new Promise((ok, mal) => { if (window.LIBRO_DATA) return ok(LIBRO.datos = window.LIBRO_DATA);
+  const sc = document.createElement('script'); sc.src = RUTA_LIBRO + 'libro.js'; sc.onload = () => window.LIBRO_DATA ? ok(LIBRO.datos = window.LIBRO_DATA) : mal(); sc.onerror = () => { LIBRO.cargando = null; mal(); }; document.head.appendChild(sc); }); return LIBRO.cargando; }
 const lector = document.createElement('div'); lector.id = 'lector';
 lector.innerHTML = `<div class="hoja"><header><div><b>${esc(AUTOR.libro)}</b><small>${esc(AUTOR.nombre)} · ${AUTOR.anio}</small></div>
   <button class="ib" id="lX"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-  <article id="lT"></article>
+  <select id="lC"></select><article id="lT"></article>
   <footer><button class="ib" id="lP"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><input type="range" id="lR" min="1" max="126" value="1"><span id="lN"></span>
   <button class="ib" id="lS"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></footer>
   <div class="baja"><a id="lPdf" download></a><a id="lEpub" download></a></div></div>`;
@@ -24,6 +26,8 @@ const css6 = document.createElement('style'); css6.textContent = `
 #lector header{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 6px 26px;border-bottom:1px solid rgba(90,60,20,.18)}
 #lector header b{font:600 18px var(--serif);display:block}#lector header small{font:12px var(--sans);letter-spacing:.12em;color:#7a5a30}
 #lector .ib{background:rgba(60,40,15,.08);color:#4a3418;border-color:rgba(90,60,20,.3);box-shadow:none}
+#lC{margin:8px 26px 0;font:14px var(--serif);background:rgba(255,250,235,.6);color:#4a3418;border:1px solid rgba(90,60,20,.3);border-radius:8px;padding:6px 8px}
+#lT .portada{display:block;margin:6px auto 18px;max-width:min(320px,70%);border-radius:6px;box-shadow:0 10px 30px -10px rgba(40,20,0,.6)}
 #lT{flex:1;overflow:auto;padding:18px 34px 10px;font:19px/1.62 var(--serif);text-align:justify;hyphens:auto;overscroll-behavior:contain}
 #lT p{margin:0 0 .8em;text-indent:1.3em}#lT p.t{text-indent:0;font-weight:600;font-size:22px;text-align:left;margin-top:.4em}
 #lector footer{display:flex;align-items:center;gap:12px;padding:10px 18px}#lR{flex:1;accent-color:#9a6a2a}#lN{font:13px var(--sans);color:#7a5a30;min-width:70px;text-align:center}
@@ -39,8 +43,10 @@ body.casa:not(.sentado) #mira{display:block}
 #bVista,#bBlues{font:600 12px var(--sans)}`;
 document.head.appendChild(css6);
 function abrirLibro() { cargarLibro().then(() => { pintarPagina(); lector.classList.add('open'); }).catch(() => toast(tt('libroError'), 4000)); }
-function pintarPagina() { const P = LIBRO.datos.paginas, n = P.length; LIBRO.pag = clamp(LIBRO.pag, 0, n - 1); try { localStorage.setItem('lobos_pag', LIBRO.pag); } catch (_) {}
-  $('lT').innerHTML = P[LIBRO.pag].map((t) => `<p${/^(Cap[ií]tulo|Interludio|Presentaci|Ep[ií]logo|Pr[oó]logo)/.test(t) && t.length < 90 ? ' class="t"' : ''}>${esc(t)}</p>`).join(''); $('lT').scrollTop = 0;
+function pintarPagina() { const D = LIBRO.datos, P = D.paginas, n = P.length; LIBRO.pag = clamp(LIBRO.pag, 0, n - 1); try { localStorage.setItem('lobos_pag', LIBRO.pag); } catch (_) {}
+  const sel = $('lC'); if (!sel.options.length) { sel.innerHTML = `<option value="0">${esc(tt('inicioLibro'))}</option>` + D.capitulos.map(([t, p]) => `<option value="${p}">${esc(t)}</option>`).join(''); sel.onchange = () => { LIBRO.pag = +sel.value; pintarPagina(); }; }
+  let cap = 0; D.capitulos.forEach(([t, p], i) => { if (p <= LIBRO.pag) cap = i + 1; }); sel.selectedIndex = cap;
+  $('lT').innerHTML = (LIBRO.pag === 0 ? `<img class="portada" src="${RUTA_LIBRO}portada.jpg" alt="">` : '') + P[LIBRO.pag].map(([k, h]) => k === 'h' ? `<p class="t">${h}</p>` : `<p>${h}</p>`).join(''); $('lT').scrollTop = 0;
   $('lR').max = n; $('lR').value = LIBRO.pag + 1; $('lN').textContent = tt('pagina', LIBRO.pag + 1, n); $('lPdf').textContent = tt('bajarPdf'); $('lPdf').href = PDF; $('lEpub').textContent = LIBRO.epub ? tt('bajarEpub') : ''; $('lEpub').href = EPUB; }
 $('lX').onclick = () => lector.classList.remove('open'); $('lP').onclick = () => { LIBRO.pag--; pintarPagina(); }; $('lS').onclick = () => { LIBRO.pag++; pintarPagina(); };
 $('lR').oninput = (e) => { LIBRO.pag = +e.target.value - 1; pintarPagina(); };
@@ -48,7 +54,7 @@ addEventListener('keydown', (e) => { if (!lector.classList.contains('open')) ret
 // en la luna llena (el archivo del libro): leer y descargar
 const archLib = document.createElement('div'); archLib.id = 'archLib'; document.body.appendChild(archLib);
 setInterval(() => { const on = ARCH_ACTIVO === ARCH_LIBRO && ARCH_LIBRO.opened && !lector.classList.contains('open'); document.body.classList.toggle('libroOn', on);
-  if (on && !archLib.dataset.l !== LANG) { archLib.dataset.l = LANG; archLib.innerHTML = `<button id="aLeer">${esc(tt('leerLibro'))}${LIBRO.pag ? ' · ' + tt('pagina', LIBRO.pag + 1, '') : ''}</button><a href="${PDF}" download>${esc(tt('bajarPdf'))}</a>${LIBRO.epub ? `<a href="${EPUB}" download>${esc(tt('bajarEpub'))}</a>` : ''}`; $('aLeer').onclick = abrirLibro; } }, 400);
+  const clave = LANG + LIBRO.pag + LIBRO.epub; if (on && archLib.dataset.l !== clave) { archLib.dataset.l = clave; archLib.innerHTML = `<button id="aLeer">${esc(tt('leerLibro'))}${LIBRO.pag ? ' · ' + tt('pagina', LIBRO.pag + 1, '') : ''}</button><a href="${PDF}" download>${esc(tt('bajarPdf'))}</a>${LIBRO.epub ? `<a href="${EPUB}" download>${esc(tt('bajarEpub'))}</a>` : ''}`; $('aLeer').onclick = abrirLibro; } }, 400);
 
 /* ====== la vista del lobo: tercera o primera persona ====== */
 CAM.fp = false; $('bVista').onclick = () => vista(); $('bBlues').onclick = () => canalBlues();

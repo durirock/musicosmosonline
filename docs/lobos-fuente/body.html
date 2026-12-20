@@ -10,6 +10,7 @@
     <div class="sub" data-t="sub">el planeta de los Lobos</div>
   </header>
   <div class="go">
+    <div id="carga"><i><b></b></i><span>0%</span></div>
     <button id="goF" data-l="enter"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="15.6" rx="4.2" ry="3.6"/><ellipse cx="6.1" cy="10.4" rx="1.6" ry="2.1"/><ellipse cx="9.6" cy="6.9" rx="1.6" ry="2.2"/><ellipse cx="14.4" cy="6.9" rx="1.6" ry="2.2"/><ellipse cx="17.9" cy="10.4" rx="1.6" ry="2.1"/></svg></button>
     <div class="sats">
       <button class="ib" id="sLibro" data-l="moonLibro"><svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.3 9.5 4.3 12 6c2.5-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.5-1.2-8 .5-2.5-1.7-5.5-1.7-8-.5z"/><path d="M12 6v13.5"/></svg></button>
@@ -94,3 +95,11 @@
 <div id="load" data-t="loading">el bosque crece…</div>
 <div id="fade"></div>
 <a id="byChml" href="https://chamalnquimyst.com/?en=lobos" title="Chamalnquimyst · viajar por el hiperespacio"><small>by</small><span>Chamalnquimyst Labs</span></a>
+<script>
+/* la barra de carga: mientras llega Three.js y el mundo despierta */
+(function () { var c = document.getElementById('carga'), b = c.querySelector('b'), s = c.querySelector('span'), n = 0, esp = 15, t0 = performance.now(), p = 0;
+  try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { if (/three|fonts/.test(e.name)) n++; }); }).observe({ type: 'resource', buffered: true }); } catch (e) {}
+  (function paso() { if (window.LOBOS) { b.style.width = '100%'; s.textContent = '100%'; setTimeout(function () { c.classList.add('fin'); document.getElementById('intro').classList.add('listo'); }, 250); return; }
+    var real = Math.min(.92, n / esp), tiempo = 1 - Math.exp(-(performance.now() - t0) / 9000); p = Math.max(p, Math.min(.97, real * .7 + tiempo * .3 + real * tiempo * .2));
+    b.style.width = (p * 100).toFixed(0) + '%'; s.textContent = Math.round(p * 100) + '%'; requestAnimationFrame(paso); })(); })();
+</script>

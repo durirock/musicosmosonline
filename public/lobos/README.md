@@ -31,7 +31,7 @@ El botón de luna con flecha (en ⚙) activa el **modo sincrónico**: el bosque 
 
 En el cerro del sur está la cabaña. Con E se entra y se ve en primera persona: el fuego encendido, un sillón, la pipa, máscaras, una guitarra y la dedicatoria enmarcada.
 Sentado junto al fuego se puede fumar la pipa y leer *La última batalla de los Lobos* completo; el lector recuerda la página.
-El libro también se lee y se descarga (PDF) desde la luna llena del espacio. Si se agrega `libro/la-ultima-batalla-de-los-lobos.epub`, aparece también la descarga EPUB.
+El libro también se lee y se descarga (PDF) desde la luna llena del espacio. También se descarga en EPUB. El lector funciona incluso abriendo index.html directo desde el computador.
 
 ## Otras formas de estar
 
@@ -51,7 +51,7 @@ La carpeta `lobos/` está completa por sí sola. Contiene:
 ```
 lobos/
   index.html              ← todo el mundo vive en este archivo
-  libro/                  ← el libro (PDF y texto para el lector)
+  libro/                  ← el libro: PDF, EPUB, portada y texto para el lector
   v1/                     ← la primera versión, guardada
   manifest.webmanifest    ← para instalarlo como app en el celular
   iconos/                 ← los íconos de la app

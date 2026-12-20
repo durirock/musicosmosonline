@@ -51,7 +51,10 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 @keyframes rise2{from{opacity:0;transform:translateY(12px)}}
 .go{display:flex;flex-direction:column;align-items:center;gap:16px;animation:rise2 2.4s 1s ease-out both}
 #goF{width:76px;height:76px;border-radius:50%;border:1px solid rgba(235,245,210,.6);background:rgba(232,240,210,.92);color:#16351f;display:grid;place-items:center;box-shadow:0 0 34px -8px rgba(200,235,140,.85);transition:transform .3s}
-#goF:hover{transform:scale(1.07)}#goF svg{width:36px;height:36px;stroke-width:1.5}
+#goF:hover{transform:scale(1.07)}
+#carga{display:flex;align-items:center;gap:10px;font:500 12px var(--sans);letter-spacing:.14em;color:var(--lichen);transition:opacity .8s}#carga.fin{opacity:0;height:0;overflow:hidden}
+#carga i{display:block;width:min(240px,50vw);height:3px;border-radius:3px;background:rgba(220,240,200,.18);overflow:hidden}#carga b{display:block;height:100%;width:0;background:linear-gradient(90deg,#a7cf74,#e3ac4e);transition:width .3s}
+#intro:not(.listo) #goF,#intro:not(.listo) .sats{opacity:.25;pointer-events:none}#goF svg{width:36px;height:36px;stroke-width:1.5}
 .sats{display:flex;gap:12px}
 .sats .ib{width:44px;height:44px}
 #langI{position:absolute;top:calc(16px + var(--st));right:16px;display:flex;border:1px solid var(--edge);border-radius:999px;overflow:hidden;background:rgba(9,32,24,.55);z-index:2}

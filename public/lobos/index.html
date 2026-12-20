@@ -277,7 +277,10 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 @keyframes rise2{from{opacity:0;transform:translateY(12px)}}
 .go{display:flex;flex-direction:column;align-items:center;gap:16px;animation:rise2 2.4s 1s ease-out both}
 #goF{width:76px;height:76px;border-radius:50%;border:1px solid rgba(235,245,210,.6);background:rgba(232,240,210,.92);color:#16351f;display:grid;place-items:center;box-shadow:0 0 34px -8px rgba(200,235,140,.85);transition:transform .3s}
-#goF:hover{transform:scale(1.07)}#goF svg{width:36px;height:36px;stroke-width:1.5}
+#goF:hover{transform:scale(1.07)}
+#carga{display:flex;align-items:center;gap:10px;font:500 12px var(--sans);letter-spacing:.14em;color:var(--lichen);transition:opacity .8s}#carga.fin{opacity:0;height:0;overflow:hidden}
+#carga i{display:block;width:min(240px,50vw);height:3px;border-radius:3px;background:rgba(220,240,200,.18);overflow:hidden}#carga b{display:block;height:100%;width:0;background:linear-gradient(90deg,#a7cf74,#e3ac4e);transition:width .3s}
+#intro:not(.listo) #goF,#intro:not(.listo) .sats{opacity:.25;pointer-events:none}#goF svg{width:36px;height:36px;stroke-width:1.5}
 .sats{display:flex;gap:12px}
 .sats .ib{width:44px;height:44px}
 #langI{position:absolute;top:calc(16px + var(--st));right:16px;display:flex;border:1px solid var(--edge);border-radius:999px;overflow:hidden;background:rgba(9,32,24,.55);z-index:2}
@@ -446,6 +449,7 @@ body.touch.on #byChml{bottom:calc(150px + var(--sb))}
     <div class="sub" data-t="sub">el planeta de los Lobos</div>
   </header>
   <div class="go">
+    <div id="carga"><i><b></b></i><span>0%</span></div>
     <button id="goF" data-l="enter"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="15.6" rx="4.2" ry="3.6"/><ellipse cx="6.1" cy="10.4" rx="1.6" ry="2.1"/><ellipse cx="9.6" cy="6.9" rx="1.6" ry="2.2"/><ellipse cx="14.4" cy="6.9" rx="1.6" ry="2.2"/><ellipse cx="17.9" cy="10.4" rx="1.6" ry="2.1"/></svg></button>
     <div class="sats">
       <button class="ib" id="sLibro" data-l="moonLibro"><svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.3 9.5 4.3 12 6c2.5-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.5-1.2-8 .5-2.5-1.7-5.5-1.7-8-.5z"/><path d="M12 6v13.5"/></svg></button>
@@ -530,6 +534,14 @@ body.touch.on #byChml{bottom:calc(150px + var(--sb))}
 <div id="load" data-t="loading">el bosque crece…</div>
 <div id="fade"></div>
 <a id="byChml" href="https://chamalnquimyst.com/?en=lobos" title="Chamalnquimyst · viajar por el hiperespacio"><small>by</small><span>Chamalnquimyst Labs</span></a>
+<script>
+/* la barra de carga: mientras llega Three.js y el mundo despierta */
+(function () { var c = document.getElementById('carga'), b = c.querySelector('b'), s = c.querySelector('span'), n = 0, esp = 15, t0 = performance.now(), p = 0;
+  try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { if (/three|fonts/.test(e.name)) n++; }); }).observe({ type: 'resource', buffered: true }); } catch (e) {}
+  (function paso() { if (window.LOBOS) { b.style.width = '100%'; s.textContent = '100%'; setTimeout(function () { c.classList.add('fin'); document.getElementById('intro').classList.add('listo'); }, 250); return; }
+    var real = Math.min(.92, n / esp), tiempo = 1 - Math.exp(-(performance.now() - t0) / 9000); p = Math.max(p, Math.min(.97, real * .7 + tiempo * .3 + real * tiempo * .2));
+    b.style.width = (p * 100).toFixed(0) + '%'; s.textContent = Math.round(p * 100) + '%'; requestAnimationFrame(paso); })(); })();
+</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -987,7 +999,7 @@ const TX = {
   canalDisp: 'Ya escuchaste una junta. En ⚙ aparece el canal de blues: una banda para tocar encima cuando quieras.',
   canalOn: (n, t) => `Canal de blues: doce compases en ${n}, ${t} pulsos por minuto. Toca encima con tu guitarra, tu armónica o tu teclado MIDI; con T tocas con el teclado del computador.`,
   canalOff: 'Se apaga el canal de blues.', midiOk: 'Teclado MIDI conectado: toca.', tocaOn: 'Modo tocar: las filas Z… y A… del teclado tocan la escala de blues. T para salir.', tocaOff: 'Sales del modo tocar.',
-  leerLibro: 'Leer el libro', bajarPdf: 'Descargar PDF', bajarEpub: 'Descargar EPUB', pagina: (n, t) => t ? `página ${n} de ${t}` : `página ${n}`, libroError: 'No pude abrir el libro.',
+  inicioLibro: 'Portada y presentación', leerLibro: 'Leer el libro', bajarPdf: 'Descargar PDF', bajarEpub: 'Descargar EPUB', pagina: (n, t) => t ? `página ${n} de ${t}` : `página ${n}`, libroError: 'No pude abrir el libro.',
   casaEntra: 'Adentro huele a leña. El fuego está encendido y hay un sillón junto a él.', casaSienta: 'Te sientas junto al fuego. Puedes fumar la pipa, leer el libro, o solo mirar el fuego.',
   fumar: 'Fumar la pipa', pararse: 'Levantarse', casa_silla: 'Sentarse junto al fuego', casa_libro: 'Leer el libro', casa_carta: 'Leer la dedicatoria', casa_puerta: 'Salir al bosque', casa_guitarra: 'Encender el canal de blues',
   auto: 'Modo errante', autoOn: 'Modo errante: el lobo recorre el bosque solo. Tú escucha. Cualquier tecla o el stick lo devuelven a ti.', autoOff: 'Vuelves a guiar al lobo.',
@@ -1039,7 +1051,7 @@ const TX = {
   canalDisp: 'You have heard a gathering. In ⚙ the blues channel appears: a band to play over whenever you like.',
   canalOn: (n, t) => `Blues channel: twelve bars in ${n}, ${t} beats per minute. Play over it with your guitar, harmonica or MIDI keyboard; press T to play with the computer keyboard.`,
   canalOff: 'The blues channel goes quiet.', midiOk: 'MIDI keyboard connected: play.', tocaOn: 'Play mode: the Z… and A… rows play the blues scale. T to exit.', tocaOff: 'You leave play mode.',
-  leerLibro: 'Read the book', bajarPdf: 'Download PDF', bajarEpub: 'Download EPUB', pagina: (n, t) => t ? `page ${n} of ${t}` : `page ${n}`, libroError: 'I could not open the book.',
+  inicioLibro: 'Cover and presentation', leerLibro: 'Read the book', bajarPdf: 'Download PDF', bajarEpub: 'Download EPUB', pagina: (n, t) => t ? `page ${n} of ${t}` : `page ${n}`, libroError: 'I could not open the book.',
   casaEntra: 'Inside it smells of firewood. The fire is lit and there is an armchair beside it.', casaSienta: 'You sit by the fire. You can smoke the pipe, read the book, or just watch the fire.',
   fumar: 'Smoke the pipe', pararse: 'Stand up', casa_silla: 'Sit by the fire', casa_libro: 'Read the book', casa_carta: 'Read the dedication', casa_puerta: 'Go out to the forest', casa_guitarra: 'Turn on the blues channel',
   auto: 'Wandering mode', autoOn: 'Wandering mode: the wolf roams the forest on its own. Just listen. Any key or the stick gives it back to you.', autoOff: 'You guide the wolf again.',
@@ -1357,12 +1369,13 @@ let cssR = null;
 function ensureCSS() { if (cssR) return; cssR = new CSS3DRenderer(); cssR.setSize(innerWidth, innerHeight); cssR.domElement.id = 'arch3d'; document.body.appendChild(cssR.domElement); }
 function escH(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 const ICO = { play: '<svg viewBox="0 0 24 24"><path d="M8 5.5l11 6.5-11 6.5z"/></svg>' };
+const HPK = 2.5;   // las tarjetas se dibujan grandes y se achican en 3D: nítidas al acercarse
 function Archivo(cfg) {
   const A = { cfg, scene: new THREE.Scene(), cards: [], rows: [], row: cfg.mainRow, col: 0, selI: -1, zoom: -1, oy: 0, op: .06, od: 0, ly: 0, vy: 0, vp: 0, drag: null, opened: false, k: 0, built: false, floor: null, hov: -1, moved: false, mainRow: cfg.mainRow };
   A.html = (r, it, i) => cfg.html(r, it, i);
   A.build = () => { if (A.built) return; A.built = true; ensureCSS();
     cfg.rows.forEach((R, r) => { const row = []; R.items.forEach((it, i) => { const el = document.createElement('article'); el.className = 'hp ' + R.cls; el.innerHTML = A.html(r, it, i) + '<i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>';
-      const o = new CSS3DObject(el); o.scale.setScalar(.0095); A.scene.add(o); const idx = A.cards.length, card = { o, el, r, i, it, th: 0, s: 1 }; A.cards.push(card); row.push(idx);
+      el.style.zoom = HPK; const wr = document.createElement('div'); wr.style.width = 'max-content'; wr.appendChild(el); const o = new CSS3DObject(wr); o.scale.setScalar(.0095 / HPK); A.scene.add(o); const idx = A.cards.length, card = { o, el, r, i, it, th: 0, s: 1 }; A.cards.push(card); row.push(idx);
       el.addEventListener('click', (ev) => { if (A.moved) return; const pl = ev.target.closest('.play'); if (pl) { ev.preventDefault(); ev.stopPropagation(); if (A.zoom !== idx) A.zoomTo(idx); cfg.play && cfg.play(card); return; }
         const a = ev.target.closest('a'); if (a) { ev.preventDefault(); ev.stopPropagation(); abrir(a.href); return; }
         ev.stopPropagation(); if (A.zoom !== idx) A.zoomTo(idx); });
@@ -1378,12 +1391,12 @@ function Archivo(cfg) {
   A.near = (r, th) => { const row = A.rows[r]; let best = 0, bd = 9; row.forEach((idx, k) => { const d = Math.abs(Math.atan2(Math.sin(A.cards[idx].th - th), Math.cos(A.cards[idx].th - th))); if (d < bd) { bd = d; best = k; } }); return best; };
   A.step = (dr, dc) => { if (A.selI < 0) { A.sel(A.mainRow, A.near(A.mainRow, A.oy)); return; } let r = A.row, i = A.col + dc; if (dr) { r = clamp(A.row + dr, 0, A.rows.length - 1); i = A.near(r, A.cards[A.selI].th); }
     if (A.zoom >= 0) { const row = A.rows[r], col = (i % row.length + row.length) % row.length; A.zoomTo(row[col]); } else A.sel(r, i); };
-  A.zoomTo = (idx) => { if (A.zoom >= 0 && A.zoom !== idx && cfg.stop) cfg.stop(A.cards[A.zoom]); A.zoom = idx; A.cards.forEach((c, k) => c.el.classList.toggle('zoom', k === idx)); if (idx >= 0) { const c = A.cards[idx]; if (A.selI !== idx) A.sel(c.r, c.i, true); chime(true); } };
+  A.zoomTo = (idx) => { A.zoomK = 1; if (A.zoom >= 0 && A.zoom !== idx && cfg.stop) cfg.stop(A.cards[A.zoom]); A.zoom = idx; A.cards.forEach((c, k) => c.el.classList.toggle('zoom', k === idx)); if (idx >= 0) { const c = A.cards[idx]; if (A.selI !== idx) A.sel(c.r, c.i, true); chime(true); } };
   A.open = () => { A.build(); A.opened = true; cssR.domElement.classList.add('open'); $('archHud').classList.add('open'); $('aT').textContent = tt(cfg.title); $('aS').textContent = tt(cfg.sub); A.zoomTo(-1); A.selI = -1; A.cards.forEach((c) => c.el.classList.remove('sel')); A.ly = 0; A.op = .1; ARCH_ACTIVO = A; };
   A.close = () => { if (A.zoom >= 0 && cfg.stop) cfg.stop(A.cards[A.zoom]); A.opened = false; A.od = 0; A.selI = -1; A.zoomTo(-1); if (cssR) cssR.domElement.classList.remove('open'); $('archHud').classList.remove('open'); };
   A.fit = (el) => { const th = Math.tan(pCam.fov * Math.PI / 360), asp = innerWidth / innerHeight, sc = .0095 * 1.08 * 1.16; return Math.max(2.5, el.offsetHeight * sc / (2 * th), el.offsetWidth * sc / (2 * th * asp)); };
   A.camTarget = (camT, lookT) => { const c = cfg.center.position;
-    if (A.zoom >= 0 && A.cards[A.zoom]) { const o = A.cards[A.zoom]; tv.set(0, 0, 1).applyQuaternion(o.o.quaternion); camT.copy(o.o.position).addScaledVector(tv, A.fit(o.el)); lookT.copy(o.o.position); return; }
+    if (A.zoom >= 0 && A.cards[A.zoom]) { const o = A.cards[A.zoom]; tv.set(0, 0, 1).applyQuaternion(o.o.quaternion); camT.copy(o.o.position).addScaledVector(tv, A.fit(o.el) * (A.zoomK || 1)); lookT.copy(o.o.position); return; }
     if (!A.od) A.od = innerWidth < innerHeight ? 22 : 17; lookT.set(c.x, c.y + A.ly * .9, c.z); const d = A.R(A.mainRow).R + A.od, cp = Math.cos(A.op);
     camT.set(lookT.x - Math.sin(A.oy) * cp * d, lookT.y + Math.sin(A.op) * d, lookT.z - Math.cos(A.oy) * cp * d); };
   A.update = (dt) => { A.k = damp(A.k, A.opened ? 1 : 0, 2.2, dt); if (!A.built) return; const c = cfg.center.position;
@@ -1395,7 +1408,7 @@ function Archivo(cfg) {
       const yk = (.35 + .65 * A.k) * (1 + (rr - R.R * (.35 + .65 * A.k)) / cfg.RS);
       cd.o.position.set(c.x - Math.sin(cd.th) * rr, c.y + R.y * yk + Math.sin(S.T * .5 + k * 1.3) * .08, c.z - Math.cos(cd.th) * rr); _e.set(-R.lat, cd.th + Math.PI, 0, 'YXZ'); cd.o.quaternion.setFromEuler(_e);
       tv.copy(cd.o.position).project(pCam); const gd = Math.hypot(tv.x * Math.min(1.6, innerWidth / innerHeight), tv.y), gz = tv.z < 1 && A.zoom < 0 ? Math.exp(-gd * gd / .16) : 0;
-      cd.s = damp(cd.s, zm ? 1.08 : 1 + .13 * gz + (hv ? .16 : 0) + (sel ? .04 : 0), 7, dt); cd.o.scale.setScalar(.0095 * cd.s);
+      cd.s = damp(cd.s, zm ? 1.08 : 1 + .13 * gz + (hv ? .16 : 0) + (sel ? .04 : 0), 7, dt); cd.o.scale.setScalar(.0095 / HPK * cd.s);
       tv.set(-Math.sin(cd.th), 0, -Math.cos(cd.th)); const facing = -tv.dot(cf);
       const vis = A.k * clamp((facing - .05) / .5, 0, 1) * (A.zoom >= 0 && !zm ? .16 : 1); cd.el.style.opacity = vis.toFixed(3); cd.el.style.pointerEvents = vis > .4 && A.k > .6 ? 'auto' : 'none'; }); };
   return A;
@@ -1435,9 +1448,13 @@ addEventListener('pointerdown', (e) => { const A = ARCH_ACTIVO; if (!A || !A.ope
 addEventListener('pointermove', (e) => { const A = ARCH_ACTIVO; if (!A || !A.drag || e.pointerId !== A.drag.id) return; const dx = e.clientX - A.drag.x, dy = e.clientY - A.drag.y; A.drag.x = e.clientX; A.drag.y = e.clientY;
   if (Math.hypot(e.clientX - A.drag.x0, e.clientY - A.drag.y0) > 8) { if (!A.moved && A.zoom >= 0) A.zoomTo(-1); A.moved = true; }
   if (A.moved) { const k = (pCam.fov / 58) * .0042 * (innerWidth < 700 ? 1.5 : 1); A.oy -= dx * k * .9; A.op = clamp(A.op + dy * k * .8, -.55, .75); A.vy = dx * k; A.vp = dy * k; } });
-addEventListener('pointerup', (e) => { const A = ARCH_ACTIVO; if (A && A.drag && e.pointerId === A.drag.id) { A.drag = null; setTimeout(() => { A.moved = false; }, 30); } });
-addEventListener('wheel', (e) => { const A = ARCH_ACTIVO; if (!A || !A.opened || !cssR || !cssR.domElement.contains(e.target)) return; if (A.zoom >= 0 && e.target.closest('.hb')) return; e.preventDefault(); A.od = clamp((A.od || 17) + e.deltaY * .012, 3, 28); }, { passive: false });
-{ let pin = null; addEventListener('touchmove', (e) => { const A = ARCH_ACTIVO; if (!A || !A.opened || e.touches.length !== 2) return; const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); if (pin) A.od = clamp(A.od * (pin / d), 3, 28); pin = d; }, { passive: true }); addEventListener('touchend', () => { pin = null; }); }
+addEventListener('pointerup', (e) => { const A = ARCH_ACTIVO; if (A && A.drag && e.pointerId === A.drag.id && !A.moved && A.opened && !e.target.closest('.hp')) { if (A.zoom >= 0) A.zoomTo(-1); else $('aX').click(); }   // un toque en el espacio vacío: salir
+  if (A && A.drag && e.pointerId === A.drag.id) { A.drag = null; setTimeout(() => { A.moved = false; }, 30); } });
+addEventListener('wheel', (e) => { const A = ARCH_ACTIVO; if (!A || !A.opened || !cssR || !cssR.domElement.contains(e.target)) return;
+  if (A.zoom >= 0) { const hb = e.target.closest('.hb'); if (hb && hb.scrollHeight > hb.clientHeight + 2 && ((e.deltaY > 0 && hb.scrollTop + hb.clientHeight < hb.scrollHeight - 1) || (e.deltaY < 0 && hb.scrollTop > 0))) return;
+    e.preventDefault(); A.zoomK = clamp((A.zoomK || 1) + e.deltaY * .0016, .8, 2.4); if (A.zoomK >= 2.35 && e.deltaY > 0) A.zoomTo(-1); return; }
+  e.preventDefault(); A.od = clamp((A.od || 17) + e.deltaY * .012, 3, 28); }, { passive: false });
+{ let pin = null; addEventListener('touchmove', (e) => { const A = ARCH_ACTIVO; if (!A || !A.opened || e.touches.length !== 2) return; const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); if (pin) { if (A.zoom >= 0) A.zoomK = clamp((A.zoomK || 1) * (pin / d), .8, 2.4); else A.od = clamp(A.od * (pin / d), 3, 28); } pin = d; }, { passive: true }); addEventListener('touchend', () => { pin = null; }); }
 $('aX').onclick = () => { const A = ARCH_ACTIVO; if (A && A.zoom >= 0) A.zoomTo(-1); else lunaEnd(); };
 $('aL').onclick = () => ARCH_ACTIVO && ARCH_ACTIVO.step(0, -1); $('aR').onclick = () => ARCH_ACTIVO && ARCH_ACTIVO.step(0, 1);
 $('aU').onclick = () => ARCH_ACTIVO && ARCH_ACTIVO.step(-1, 0); $('aD').onclick = () => ARCH_ACTIVO && ARCH_ACTIVO.step(1, 0);
@@ -2876,12 +2893,14 @@ window.LOBOS = { version: 'planeta-bosque-1', entrar, salir: salirBosque, olfate
 const LIBRO = { datos: null, pag: 0, cargando: null, epub: false };
 try { LIBRO.pag = +(localStorage.getItem('lobos_pag') || 0); } catch (_) {}
 const RUTA_LIBRO = 'libro/', PDF = RUTA_LIBRO + 'la-ultima-batalla-de-los-lobos.pdf', EPUB = RUTA_LIBRO + 'la-ultima-batalla-de-los-lobos.epub';
-fetch(EPUB, { method: 'HEAD' }).then((r) => { LIBRO.epub = r.ok; }).catch(() => {});
-function cargarLibro() { if (LIBRO.datos) return Promise.resolve(LIBRO.datos); if (!LIBRO.cargando) LIBRO.cargando = fetch(RUTA_LIBRO + 'libro.json').then((r) => r.json()).then((j) => (LIBRO.datos = j)); return LIBRO.cargando; }
+LIBRO.epub = true;
+// el texto viaja en libro/libro.js (funciona también abriendo el archivo directo, sin servidor)
+function cargarLibro() { if (LIBRO.datos) return Promise.resolve(LIBRO.datos); if (!LIBRO.cargando) LIBRO.cargando = new Promise((ok, mal) => { if (window.LIBRO_DATA) return ok(LIBRO.datos = window.LIBRO_DATA);
+  const sc = document.createElement('script'); sc.src = RUTA_LIBRO + 'libro.js'; sc.onload = () => window.LIBRO_DATA ? ok(LIBRO.datos = window.LIBRO_DATA) : mal(); sc.onerror = () => { LIBRO.cargando = null; mal(); }; document.head.appendChild(sc); }); return LIBRO.cargando; }
 const lector = document.createElement('div'); lector.id = 'lector';
 lector.innerHTML = `<div class="hoja"><header><div><b>${esc(AUTOR.libro)}</b><small>${esc(AUTOR.nombre)} · ${AUTOR.anio}</small></div>
   <button class="ib" id="lX"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-  <article id="lT"></article>
+  <select id="lC"></select><article id="lT"></article>
   <footer><button class="ib" id="lP"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><input type="range" id="lR" min="1" max="126" value="1"><span id="lN"></span>
   <button class="ib" id="lS"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></footer>
   <div class="baja"><a id="lPdf" download></a><a id="lEpub" download></a></div></div>`;
@@ -2893,6 +2912,8 @@ const css6 = document.createElement('style'); css6.textContent = `
 #lector header{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 6px 26px;border-bottom:1px solid rgba(90,60,20,.18)}
 #lector header b{font:600 18px var(--serif);display:block}#lector header small{font:12px var(--sans);letter-spacing:.12em;color:#7a5a30}
 #lector .ib{background:rgba(60,40,15,.08);color:#4a3418;border-color:rgba(90,60,20,.3);box-shadow:none}
+#lC{margin:8px 26px 0;font:14px var(--serif);background:rgba(255,250,235,.6);color:#4a3418;border:1px solid rgba(90,60,20,.3);border-radius:8px;padding:6px 8px}
+#lT .portada{display:block;margin:6px auto 18px;max-width:min(320px,70%);border-radius:6px;box-shadow:0 10px 30px -10px rgba(40,20,0,.6)}
 #lT{flex:1;overflow:auto;padding:18px 34px 10px;font:19px/1.62 var(--serif);text-align:justify;hyphens:auto;overscroll-behavior:contain}
 #lT p{margin:0 0 .8em;text-indent:1.3em}#lT p.t{text-indent:0;font-weight:600;font-size:22px;text-align:left;margin-top:.4em}
 #lector footer{display:flex;align-items:center;gap:12px;padding:10px 18px}#lR{flex:1;accent-color:#9a6a2a}#lN{font:13px var(--sans);color:#7a5a30;min-width:70px;text-align:center}
@@ -2908,8 +2929,10 @@ body.casa:not(.sentado) #mira{display:block}
 #bVista,#bBlues{font:600 12px var(--sans)}`;
 document.head.appendChild(css6);
 function abrirLibro() { cargarLibro().then(() => { pintarPagina(); lector.classList.add('open'); }).catch(() => toast(tt('libroError'), 4000)); }
-function pintarPagina() { const P = LIBRO.datos.paginas, n = P.length; LIBRO.pag = clamp(LIBRO.pag, 0, n - 1); try { localStorage.setItem('lobos_pag', LIBRO.pag); } catch (_) {}
-  $('lT').innerHTML = P[LIBRO.pag].map((t) => `<p${/^(Cap[ií]tulo|Interludio|Presentaci|Ep[ií]logo|Pr[oó]logo)/.test(t) && t.length < 90 ? ' class="t"' : ''}>${esc(t)}</p>`).join(''); $('lT').scrollTop = 0;
+function pintarPagina() { const D = LIBRO.datos, P = D.paginas, n = P.length; LIBRO.pag = clamp(LIBRO.pag, 0, n - 1); try { localStorage.setItem('lobos_pag', LIBRO.pag); } catch (_) {}
+  const sel = $('lC'); if (!sel.options.length) { sel.innerHTML = `<option value="0">${esc(tt('inicioLibro'))}</option>` + D.capitulos.map(([t, p]) => `<option value="${p}">${esc(t)}</option>`).join(''); sel.onchange = () => { LIBRO.pag = +sel.value; pintarPagina(); }; }
+  let cap = 0; D.capitulos.forEach(([t, p], i) => { if (p <= LIBRO.pag) cap = i + 1; }); sel.selectedIndex = cap;
+  $('lT').innerHTML = (LIBRO.pag === 0 ? `<img class="portada" src="${RUTA_LIBRO}portada.jpg" alt="">` : '') + P[LIBRO.pag].map(([k, h]) => k === 'h' ? `<p class="t">${h}</p>` : `<p>${h}</p>`).join(''); $('lT').scrollTop = 0;
   $('lR').max = n; $('lR').value = LIBRO.pag + 1; $('lN').textContent = tt('pagina', LIBRO.pag + 1, n); $('lPdf').textContent = tt('bajarPdf'); $('lPdf').href = PDF; $('lEpub').textContent = LIBRO.epub ? tt('bajarEpub') : ''; $('lEpub').href = EPUB; }
 $('lX').onclick = () => lector.classList.remove('open'); $('lP').onclick = () => { LIBRO.pag--; pintarPagina(); }; $('lS').onclick = () => { LIBRO.pag++; pintarPagina(); };
 $('lR').oninput = (e) => { LIBRO.pag = +e.target.value - 1; pintarPagina(); };
@@ -2917,7 +2940,7 @@ addEventListener('keydown', (e) => { if (!lector.classList.contains('open')) ret
 // en la luna llena (el archivo del libro): leer y descargar
 const archLib = document.createElement('div'); archLib.id = 'archLib'; document.body.appendChild(archLib);
 setInterval(() => { const on = ARCH_ACTIVO === ARCH_LIBRO && ARCH_LIBRO.opened && !lector.classList.contains('open'); document.body.classList.toggle('libroOn', on);
-  if (on && !archLib.dataset.l !== LANG) { archLib.dataset.l = LANG; archLib.innerHTML = `<button id="aLeer">${esc(tt('leerLibro'))}${LIBRO.pag ? ' · ' + tt('pagina', LIBRO.pag + 1, '') : ''}</button><a href="${PDF}" download>${esc(tt('bajarPdf'))}</a>${LIBRO.epub ? `<a href="${EPUB}" download>${esc(tt('bajarEpub'))}</a>` : ''}`; $('aLeer').onclick = abrirLibro; } }, 400);
+  const clave = LANG + LIBRO.pag + LIBRO.epub; if (on && archLib.dataset.l !== clave) { archLib.dataset.l = clave; archLib.innerHTML = `<button id="aLeer">${esc(tt('leerLibro'))}${LIBRO.pag ? ' · ' + tt('pagina', LIBRO.pag + 1, '') : ''}</button><a href="${PDF}" download>${esc(tt('bajarPdf'))}</a>${LIBRO.epub ? `<a href="${EPUB}" download>${esc(tt('bajarEpub'))}</a>` : ''}`; $('aLeer').onclick = abrirLibro; } }, 400);
 
 /* ====== la vista del lobo: tercera o primera persona ====== */
 CAM.fp = false; $('bVista').onclick = () => vista(); $('bBlues').onclick = () => canalBlues();
