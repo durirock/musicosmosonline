@@ -31,7 +31,7 @@ function ambiente(dt) {
   if (F.ventanas) F.ventanas.color.setRGB(1, .72, .38).multiplyScalar(.55 + night * 1.6);
   if (F.fogon) { F.fogon.visible = night > .25 || dusk > .6; if (F.luzFogon) F.luzFogon.intensity = F.fogon.visible ? (18 + Math.sin(S.T * 13) * 3 + Math.sin(S.T * 7.3) * 2) * Math.max(night, dusk * .5) : 0; F.llamas.forEach((l, i) => l.rotation.y = i * 1.047 + Math.sin(S.T * 2 + i) * .1); }
   let f = e > .14 ? 'dia' : e > -.06 ? (sun.x < 0 ? 'tarde' : 'alba') : 'noche';
-  if (f !== ENV.fase) { if (ENV.fase) { if (f === 'tarde') toast(tt('dusk'), 4800); else if (f === 'noche') toast(tt('night'), 5200); else if (f === 'alba') toast(tt('dawn'), 3800); } ENV.fase = f; }
+  if (f !== ENV.fase) { if (ENV.fase) { if (f === 'tarde') toast(tt('dusk'), 4800); else if (f === 'noche') toast(tt('night', nombreFase(FASE.f), Math.abs(FASE.f - .5) < .07), 5200); else if (f === 'alba') toast(tt('dawn'), 3800); } ENV.fase = f; }
 }
 
 /* ====== piedras, cabaña y lo cercano ====== */

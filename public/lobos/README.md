@@ -15,7 +15,7 @@ Alrededor del planeta giran tres satélites:
 
 ## La luna y las juntas de Lobos
 
-La luna cambia de fase: un ciclo cada seis días del bosque.
+La luna cambia de fase: un ciclo cada seis días del bosque. El viaje empieza en luna nueva; la luna llena llega después.
 En luna llena todas las manadas aúllan a la vez: es la invitación a la gran junta.
 Otras noches, a veces, se oye a lo lejos un aullido con quiebre de blues: también hay junta, más chica.
 El radar marca hacia dónde queda.

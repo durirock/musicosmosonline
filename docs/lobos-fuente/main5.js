@@ -30,7 +30,7 @@ $('bSync').onclick = () => sincronizar(!FASE.sync);
 /* el tiempo del bosque: lo llama ambiente() cada cuadro */
 function relojLunar(dt) {
   if (FASE.sync) { S.dayT = diaReal(); FASE.f = edadLunar(); return; }
-  FASE.dias += dt / DIA; FASE.f = (((FASE.base ?? .5) + (FASE.dias - .345) / CICLO) % 1 + 1) % 1; }
+  FASE.dias += dt / DIA; FASE.f = (((FASE.base ?? 0) + (FASE.dias - .345) / CICLO) % 1 + 1) % 1; }
 
 /* ====== las personas: Lobos que soltaron la forma de la ciudad ====== */
 const FUEGO_U = { uFP: { value: new THREE.Vector3(0, -999, 0) }, uFI: { value: 0 } };
@@ -169,16 +169,35 @@ function construirJunta(s) {
   JUNTA.construida = true;
 }
 const puntoJ = (a, r) => ({ x: JUNTA.sitio.x + Math.sin(JUNTA.ang + a) * r, z: JUNTA.sitio.z + Math.cos(JUNTA.ang + a) * r });
-/* dónde está cada uno según la hora de la noche (p: 0 al anochecer, 1 al amanecer) */
+/* cada junta es distinta: la noche se parte en tramos y cada uno tiene su agenda.
+   Damián siempre empieza como hongo junto al fuego y termina al piano; lo de entremedio cambia */
+const ASIENTOS = [[1.3, 6.4], [2.0, 6.4], [-1.3, 6.4], [-2.0, 6.4], [3.1, 6.6], [-3.1, 6.6], [1.65, 6.0], [-1.65, 6.0], [2.6, 6.5], [-2.6, 6.5]];
+const esBanda = (q) => /guitarra|bajo|cajon|armonica/.test(q.o.rol);
+function planJunta() { const L = JUNTA.lista, R = Math.random, n = 3 + Math.floor(R() * 2), cortes = [0];
+  for (let i = 1; i < n; i++) cortes.push(i / n + (R() - .5) * .12); cortes.push(1.01); JUNTA.cortes = cortes; JUNTA.giro = (R() < .5 ? -1 : 1) * (.07 + R() * .08);
+  L.forEach((q) => { q.agenda = []; q.ra = 3.3 + R() * 1.4; q.aa = R() * 6.2832; q.H.ph = R() * 6.2832; q.dirVa = JUNTA.ang + R() * 6.2832; });
+  const D = JUNTA.dam, extras = L.filter((q) => !esBanda(q) && q !== D && !q.fuera), banda = L.filter(esBanda);
+  const resto = ['juego', 'baila', 'sentado'].sort(() => R() - .5); if (D) { D.agenda = [{ modo: 'hongo' }]; for (let i = 1; i < n; i++) D.agenda.push({ modo: resto[(i - 1) % 3] }); D.pianoP = .58 + R() * .2; }
+  for (let t = 0; t < n; t++) { const libres = ASIENTOS.slice().sort(() => R() - .5), asiento = () => libres.pop() || [R() * 6.2832, 6.8];
+    const descansa = R() < .55 ? banda[Math.floor(R() * banda.length)] : null;
+    banda.forEach((q) => { q.agenda[t] = q === descansa ? (R() < .5 ? { modo: 'baila' } : { modo: 'sentado', seat: asiento() }) : { modo: q.o.rol }; });
+    const damJuega = D && D.agenda[t].modo === 'juego'; if (D && D.agenda[t].modo === 'sentado') D.agenda[t].seat = asiento(); if (damJuega) D.agenda[t].lado = 0;
+    const jug = extras.filter((q) => R() < (q.o.rol === 'juego' ? .65 : .12)).slice(0, damJuega ? 1 : 2);
+    if (damJuega && !jug.length && extras.length) jug.push(extras[Math.floor(R() * extras.length)]);
+    extras.forEach((q) => { const tend = q.o.rol === 'baila' ? .72 : q.o.rol === 'juego' ? .35 : .22;
+      if (jug.includes(q) && (jug.length === 2 || damJuega)) q.agenda[t] = { modo: 'juego', lado: damJuega ? 1 : jug.indexOf(q) };
+      else q.agenda[t] = R() < tend ? { modo: 'baila' } : { modo: 'sentado', seat: asiento() }; }); } }
 function lugarDe(q, p) {
-  const o = q.o; let a = q.a, r = q.r, modo = o.rol, mirar = null;
-  if (o.rol === 'baila') { a = q.a + S.T * .11; mirar = 'tangente'; }
-  if (o.rol === 'damian') { if (p < .28) { modo = 'hongo'; } else if (p < .48) { modo = 'juego'; a = 2.85; r = 8.6; } else if (p < .62) { modo = 'baila'; a = 3.3 + S.T * .11; r = 3.9; mirar = 'tangente'; } else { modo = 'piano'; a = .32; r = 10.3; } }
-  if (o.rol === 'juego' && q === JUNTA.lista[12] && p >= .28 && p < .48) { modo = 'sentado'; a = 3.0; r = 6.1; }   // le deja su lugar a Damián
-  const P = puntoJ(a, r); let yaw;
-  if (mirar === 'tangente') yaw = JUNTA.ang + a + Math.PI / 2; else if (modo === 'juego') { const c = puntoJ(2.7, 8.6); yaw = Math.atan2(c.x - P.x, c.z - P.z); }
-  else if (modo === 'piano') yaw = JUNTA.ang + .32 + .32; else yaw = Math.atan2(JUNTA.sitio.x - P.x, JUNTA.sitio.z - P.z);
-  if (modo === 'juego') { const k = Math.sin(S.T * 1.7 + q.H.ph) * .35; P.x += Math.sin(yaw) * k; P.z += Math.cos(yaw) * k; }
+  const C = JUNTA.cortes || [0, 1.01]; let t = 0; while (t < C.length - 2 && p >= C[t + 1]) t++;
+  let A = (q.agenda && q.agenda[t]) || { modo: esBanda(q) ? q.o.rol : 'sentado', seat: [q.a, 6.3] };
+  if (q === JUNTA.dam && p >= (q.pianoP || .7)) A = { modo: 'piano' };
+  const modo = A.modo; let P, yaw;
+  if (modo === 'baila') { const a = q.aa + S.T * JUNTA.giro; P = puntoJ(a, q.ra); yaw = JUNTA.ang + a + Math.sign(JUNTA.giro) * Math.PI / 2; }
+  else if (modo === 'sentado') { const st = A.seat || [q.a, 6.3]; P = puntoJ(st[0], st[1]); yaw = Math.atan2(JUNTA.sitio.x - P.x, JUNTA.sitio.z - P.z); }
+  else if (modo === 'juego') { P = puntoJ(A.lado ? 2.85 : 2.55, 8.6); const c = puntoJ(A.lado ? 2.55 : 2.85, 8.6); yaw = Math.atan2(c.x - P.x, c.z - P.z); const k = Math.sin(S.T * 1.7 + q.H.ph) * .35; P.x += Math.sin(yaw) * k; P.z += Math.cos(yaw) * k; }
+  else if (modo === 'hongo') { P = puntoJ(3.45, 2.85); yaw = Math.atan2(JUNTA.sitio.x - P.x, JUNTA.sitio.z - P.z); }
+  else if (modo === 'piano') { P = puntoJ(.32, 10.3); yaw = JUNTA.ang + .64; }
+  else { P = puntoJ(q.a, q.r); yaw = Math.atan2(JUNTA.sitio.x - P.x, JUNTA.sitio.z - P.z); }
   return { x: P.x, z: P.z, yaw, modo }; }
 function burst(x, y, z, col) { if (!GOTAS.p) return; GOTAS.pts.material.color.set(col); for (let k = 0; k < 18; k++) { const i = GOTAS.i, a = Math.random() * 6.2832; GOTAS.p.set([x + Math.cos(a) * .4, y + .4 + Math.random() * 1.2, z + Math.sin(a) * .4], i * 3); GOTAS.v.set([Math.cos(a) * 1.4, 1 + Math.random() * 2.4, Math.sin(a) * 1.4], i * 3); GOTAS.t[i] = 0; GOTAS.i = (i + 1) % GOTAS.n; } }
 
@@ -187,8 +206,8 @@ function juntaUpdate(dt) {
   // cada noche tiene su número; en luna llena la junta es grande, otras noches a veces hay una más chica que se oye a lo lejos
   const lun = Math.floor(FASE.sync ? Date.now() / 864e5 + (S.dayT > .5 ? 0 : -1) : FASE.dias + .4);
   const llena = Math.abs(FASE.f - .5) < (FASE.sync ? .035 : .07), noche = ENV.night > .3 || (ENV.dusk > .4 && UF.uSun.value.x < 0);
-  const hoy = llena || (Math.abs(Math.sin(lun * 91.7 + 3.1) * 43758) % 1) < .5, quiere = hoy && noche;
-  if (quiere && !JUNTA.activa) { if (JUNTA.ultLun !== lun) { JUNTA.grande = llena; const cs = sitiosJunta(); construirJunta(cs[((lun % cs.length) + cs.length) % cs.length]); JUNTA.ultLun = lun; JUNTA.vista = false; JUNTA.amanecio = false; JUNTA.humanos = false; JUNTA.lista.forEach((q, i) => { q.st = 'lejos'; q.llega = rand(0, 26); q.fuera = !llena && ![0, 1, 2, 3, 4, 5, 7, 10, 14].includes(i); });
+  const hoy = llena || (lun > 0 && (Math.abs(Math.sin(lun * 91.7 + 3.1) * 43758) % 1) < .5), quiere = hoy && noche;
+  if (quiere && !JUNTA.activa) { if (JUNTA.ultLun !== lun) { JUNTA.grande = llena; const cs = sitiosJunta(); construirJunta(cs[((lun % cs.length) + cs.length) % cs.length]); JUNTA.ultLun = lun; JUNTA.vista = false; JUNTA.amanecio = false; JUNTA.humanos = false; JUNTA.lista.forEach((q, i) => { q.st = 'lejos'; q.llega = rand(0, 26); q.fuera = !llena && ![0, 1, 2, 3, 4, 5, 7, 10, 14].includes(i); }); planJunta();
       if (llena) setTimeout(() => granAullido(), 1500); }
     JUNTA.activa = true; JUNTA.t = 0; }
   if (!JUNTA.construida) return;
@@ -216,11 +235,12 @@ function juntaUpdate(dt) {
   for (const q of JUNTA.lista) {
     const meta = lugarDe(q, JUNTA.p), H = q.H, Lb = q.L;
     if (q.fuera) { q.H.root.visible = q.L.root.visible = false; continue; }
-    if (q.st === 'lejos' && JUNTA.activa && !JUNTA.amanecio) { q.llega -= dt; if (q.llega < 0) { const a = q.dirVa + Math.PI * 0 , r = 70; q.pos.set(sit.x + Math.sin(a) * r, 0, sit.z + Math.cos(a) * r); q.y = suelo(q.pos.x, q.pos.z); q.st = 'llega'; } }
+    if (q.st === 'lejos' && JUNTA.activa && !JUNTA.amanecio) { q.llega -= dt; if (q.llega < 0) { q.llegaT = 0; const a = q.dirVa, r = 48; q.pos.set(sit.x + Math.sin(a) * r, 0, sit.z + Math.cos(a) * r); q.y = suelo(q.pos.x, q.pos.z); q.st = 'llega'; } }
     if (q.st === 'llega') { llegando = true; const dx = meta.x - q.pos.x, dz = meta.z - q.pos.z, dd = Math.hypot(dx, dz); q.v = damp(q.v, dd > 1 ? 7 : 0, 3, dt); q.yaw = dampAng(q.yaw, Math.atan2(dx, dz), 5, dt);
       q.pos.x += Math.sin(q.yaw) * q.v * dt; q.pos.z += Math.cos(q.yaw) * q.v * dt; colPush(q.pos, .4); q.y = damp(q.y, suelo(q.pos.x, q.pos.z), 10, dt);
-      if (dd < 1.4) { q.st = 'humano'; q.pos.set(meta.x, 0, meta.z); burst(q.pos.x, q.y, q.pos.z, 0xbfe8a0); if (d < 60 && !JUNTA.humanos) { JUNTA.humanos = true; setTimeout(() => toast(tt('juntaHumanos'), 7000), 1200); } } }
-    else if (q.st === 'humano') { const dx = meta.x - q.pos.x, dz = meta.z - q.pos.z, dd = Math.hypot(dx, dz); const anda = dd > .5 && !(meta.modo === 'baila' && dd < 1.5) && q.o.rol === 'damian';
+      q.llegaT += dt; if (q.v < 1.5 && dd > 2) { q.yaw += dt * 2.2; }   // si un árbol lo frena, lo rodea
+      if (dd < 1.4 || q.llegaT > 16) { q.st = 'humano'; q.pos.set(meta.x, 0, meta.z); burst(q.pos.x, q.y, q.pos.z, 0xbfe8a0); if (d < 60 && !JUNTA.humanos) { JUNTA.humanos = true; setTimeout(() => toast(tt('juntaHumanos'), 7000), 1200); } } }
+    else if (q.st === 'humano') { const dx = meta.x - q.pos.x, dz = meta.z - q.pos.z, dd = Math.hypot(dx, dz); const anda = dd > 1.1 && !(meta.modo === 'baila' && dd < 1.7);
       if (anda) { q.yaw = dampAng(q.yaw, Math.atan2(dx, dz), 5, dt); q.pos.x += Math.sin(q.yaw) * Math.min(2.2, dd * 2) * dt; q.pos.z += Math.cos(q.yaw) * Math.min(2.2, dd * 2) * dt; }
       else { q.pos.x = damp(q.pos.x, meta.x, 4, dt); q.pos.z = damp(q.pos.z, meta.z, 4, dt); q.yaw = dampAng(q.yaw, meta.yaw, 4, dt); }
       q.y = hGrid(W, q.pos.x, q.pos.z) + (meta.modo === 'piano' ? .34 : meta.modo === 'cajon' ? .36 : 0); q.modo = anda ? 'camina' : meta.modo;
@@ -235,7 +255,7 @@ function juntaUpdate(dt) {
     if (Lb.root.visible) { Lb.root.position.set(q.pos.x, q.y, q.pos.z); Lb.root.rotation.y = q.yaw; animar(Lb, dt, q.v, { pant: q.v > 6 ? 1 : 0 }); }
   }
   // la música: suena desde el claro, más fuerte y más clara al acercarse
-  const tocan = JUNTA.activa && !JUNTA.amanecio && JUNTA.lista.filter((q) => q.st === 'humano' && /guitarra|bajo|cajon|armonica/.test(q.o.rol)).length >= 2;
+  const tocan = JUNTA.activa && !JUNTA.amanecio && JUNTA.lista.filter((q) => q.st === 'humano' && esBanda(q) && q.modo === q.o.rol).length >= 2;
   if (tocan && !BL.on && AC) bluesEmpieza(); if (!tocan) BL.on = false;
   BL.piano = JUNTA.dam && JUNTA.dam.st === 'humano' && JUNTA.dam.modo === 'piano';
   if (BL.g) { const k = Math.pow(clamp(1 - d / 170, 0, 1), 1.5) * (BL.on && S.phase === 'forest' ? 1 : 0); BL.g.gain.setTargetAtTime(k * .95, AC.currentTime, .5); BL.lp.frequency.setTargetAtTime(500 + 9000 * k * k, AC.currentTime, .5);
