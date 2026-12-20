@@ -228,7 +228,7 @@ function crearRastro() { const n = 90, A = new Float32Array(n), P = new Float32A
   RASTRO.m = new THREE.Points(g, m); RASTRO.m.frustumCulled = false; RASTRO.m.renderOrder = 6; RASTRO.m.visible = false; scene.add(RASTRO.m); }
 function olfatear() { const L0 = LOBO; if (L0.sniffT > 0 || L0.swim) return; L0.sniffT = 2.2; olfateo();
   let best = null, bd = 1e9; for (const s of F.stones) { if (S.found.has(s.f.id)) continue; const d = Math.hypot(s.x - L0.pos.x, s.z - L0.pos.z); if (d < bd) { bd = d; best = s; } }
-  let tx, tz, msg; if (best) { tx = best.x; tz = best.z; msg = tt('olfato', L(ZONAS[best.f.z]), Math.round(bd)); } else { tx = lugar.cabana.x; tz = lugar.cabana.z + 6; msg = tt('olfatoCab'); }
+  let tx, tz, msg; if (JUNTA.activa && !JUNTA.amanecio && JUNTA.sitio && !JUNTA.vista) { tx = JUNTA.sitio.x; tz = JUNTA.sitio.z; msg = tt('juntaRastro'); } else if (best) { tx = best.x; tz = best.z; msg = tt('olfato', L(ZONAS[best.f.z]), Math.round(bd)); } else { tx = lugar.cabana.x; tz = lugar.cabana.z + 6; msg = tt('olfatoCab'); }
   const d = Math.hypot(tx - L0.pos.x, tz - L0.pos.z), lim = Math.min(d, 70), ux = (tx - L0.pos.x) / Math.max(d, 1e-3), uz = (tz - L0.pos.z) / Math.max(d, 1e-3);
   RASTRO.m.material.uniforms.uA.value.set(L0.pos.x + ux * 1.2, L0.pos.z + uz * 1.2); RASTRO.m.material.uniforms.uB.value.set(L0.pos.x + ux * lim, L0.pos.z + uz * lim); RASTRO.t = 9; RASTRO.m.visible = true;
   setTimeout(() => toast(msg, 4800), 900); }

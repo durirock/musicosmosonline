@@ -8,16 +8,16 @@ const PAL = { zenD: C('#3f7fc0'), zenS: C('#4c5480'), zenN: C('#041018'), horD: 
   solD: C('#fff3e0'), solS: C('#ffae6a'), luna: C('#a8c0e8'), cieloD: C('#a3c6d8'), cieloN: C('#2a4660'), tierraD: C('#465a32'), tierraN: C('#122016') };
 const _c1 = new THREE.Color(), _c2 = new THREE.Color();
 function ambiente(dt) {
-  S.dayT = (S.dayT + dt / DIA) % 1; const th = S.dayT * 6.2832;
+  const dtt = dt * (JUNTA.acel || 1); S.dayT = (S.dayT + dtt / DIA) % 1; relojLunar(dtt); UF.uFase.value = FASE.f; const th = S.dayT * 6.2832, thm = th - FASE.f * 6.2832, il = ilum(FASE.f);
   const sun = UF.uSun.value.set(Math.cos(th), Math.sin(th) * .84, -Math.abs(Math.sin(th)) * .45 - .1).normalize();
-  const moon = UF.uMoon.value.set(-Math.cos(th), -Math.sin(th) * .84, -Math.abs(Math.sin(th)) * .45 - .12).normalize();
+  const moon = UF.uMoon.value.set(Math.cos(thm), Math.sin(thm) * .84, -Math.abs(Math.sin(thm)) * .45 - .12).normalize();
   const e = sun.y, night = sst(.05, -.14, e), dusk = Math.exp(-(e * e) / (2 * .11 * .11)); ENV.night = night; ENV.dusk = dusk; ENV.moonY = moon.y;
   UF.uNight.value = night; UF.uDusk.value = dusk;
   const zen = UF.uZen.value.copy(PAL.zenD).lerp(PAL.zenS, dusk * (1 - night)).lerp(PAL.zenN, night);
   const hor = UF.uHor.value.copy(PAL.horD).lerp(PAL.horS, dusk * (1 - night * .7)).lerp(PAL.horN, night);
-  const lunaManda = night > .5 && moon.y > 0, ld = lunaManda ? moon : sun;
+  const lunaManda = night > .5 && moon.y > 0 && il > .08, ld = lunaManda ? moon : sun;
   UF.uLDir.value.copy(ld.y > .02 ? ld : tv.set(ld.x, .02, ld.z).normalize());
-  const lc = UF.uLCol.value; if (lunaManda) lc.copy(PAL.luna).multiplyScalar(.5 * sst(0, .2, moon.y)); else lc.copy(PAL.solD).lerp(PAL.solS, dusk).multiplyScalar(2.3 * sst(-.04, .12, e));
+  const lc = UF.uLCol.value; if (lunaManda) lc.copy(PAL.luna).multiplyScalar(.5 * sst(0, .2, moon.y) * (.15 + .85 * il)); else lc.copy(PAL.solD).lerp(PAL.solS, dusk).multiplyScalar(2.3 * sst(-.04, .12, e));
   UF.uSunCol.value.copy(PAL.solD).lerp(PAL.solS, dusk).multiplyScalar(1 - night);
   const amb = UF.uAmb.value.copy(PAL.cieloD).multiplyScalar(.5).lerp(_c1.copy(PAL.cieloN).multiplyScalar(.62), night); if (dusk > .01) amb.lerp(_c2.set(.5, .38, .34), dusk * .3 * (1 - night));
   UF.uFogCol.value.copy(hor).lerp(zen, .2).multiplyScalar(1 - night * .1);
@@ -26,7 +26,7 @@ function ambiente(dt) {
   sol.color.copy(lc).multiplyScalar(1 / Math.max(.001, Math.max(lc.r, lc.g, lc.b))); sol.intensity = Math.max(lc.r, lc.g, lc.b) * 1.2;
   sol.position.copy(LOBO.pos).addScaledVector(UF.uLDir.value, 150); sol.target.position.copy(LOBO.pos);
   renderer.toneMappingExposure = lerp(1.02, 1.4, night);
-  RIM.value.copy(lunaManda ? PAL.luna : PAL.solS).multiplyScalar(lunaManda ? .16 : .08 + dusk * .1);
+  RIM.value.copy(lunaManda ? PAL.luna : PAL.solS).multiplyScalar(lunaManda ? .16 * (.3 + .7 * il) : .08 + dusk * .1);
   UF.uWind.value = .8 + .5 * Math.sin(S.T * .05) + .3 * Math.sin(S.T * .13);
   if (F.ventanas) F.ventanas.color.setRGB(1, .72, .38).multiplyScalar(.55 + night * 1.6);
   if (F.fogon) { F.fogon.visible = night > .25 || dusk > .6; if (F.luzFogon) F.luzFogon.intensity = F.fogon.visible ? (18 + Math.sin(S.T * 13) * 3 + Math.sin(S.T * 7.3) * 2) * Math.max(night, dusk * .5) : 0; F.llamas.forEach((l, i) => l.rotation.y = i * 1.047 + Math.sin(S.T * 2 + i) * .1); }
@@ -41,9 +41,10 @@ function mirarCerca(dt) {
   for (const s of F.stones) { const d = Math.hypot(s.x - P.x, s.z - P.z); s.d = d; if (d < bd) { bd = d; best = { tipo: 'piedra', s }; } }
   const c = lugar.cabana; if (c && Math.hypot(c.x - P.x, c.z + 3.6 - P.z) < 8.5) best = { tipo: 'cabana' };
   if (c && Math.hypot(c.x - P.x, c.z - P.z) < 70 && !avisado.cabinNear) avisar('cabinNear', 5200);
+  const jc = juntaCerca(P); if (jc) best = jc;
   if ((best && best.s) !== (CERCA && CERCA.s) || (best && best.tipo) !== (CERCA && CERCA.tipo)) { CERCA = best; const n = $('near');
-    if (best) { $('nearB').textContent = best.tipo === 'cabana' ? '⌂' : glifo(best.s.f); $('nearT').textContent = best.tipo === 'cabana' ? tt('cabin') : tt('read'); n.classList.add('show'); } else n.classList.remove('show'); }
-  if (ACT) { ACT = false; if (S.card) cerrarCard(); else if (CERCA) { if (CERCA.tipo === 'cabana') abrirCabana(); else abrirPiedra(CERCA.s.f); } }
+    if (best) { $('nearB').textContent = best.tipo === 'cabana' ? '⌂' : best.tipo === 'damian' ? 'ᛞ' : best.tipo === 'fuego' ? '✶' : glifo(best.s.f); $('nearT').textContent = best.tipo === 'cabana' ? tt('cabin') : best.tipo === 'damian' ? 'Damián' : best.tipo === 'fuego' ? tt('fuego') : tt('read'); n.classList.add('show'); } else n.classList.remove('show'); }
+  if (ACT) { ACT = false; if (S.card) cerrarCard(); else if (CERCA) { if (CERCA.tipo === 'cabana') abrirCabana(); else if (CERCA.tipo === 'damian') abrirDamian(); else if (CERCA.tipo === 'fuego') abrirJunta(); else abrirPiedra(CERCA.s.f); } }
   // las runas respiran; se encienden de oro cuando ya las leíste
   const night = ENV.night;
   for (const s of F.stones) { const v = s.d < 150; s.glifo.visible = v; s.halo.visible = v; if (!v) continue; const ok = S.found.has(s.f.id), pul = .6 + .4 * Math.sin(S.T * 1.6 + s.x);
@@ -54,7 +55,7 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 function abrirPiedra(f) { S.card = { f }; pintarCard(); $('card').classList.add('open');
   if (!S.found.has(f.id)) { S.found.add(f.id); save(); campanas(); const n = S.found.size; setTimeout(() => toast(n >= FRAG.length ? tt('allFound') : tt('found', n, FRAG.length), 4200), 400); badge(); } else chime(true); }
 function abrirCabana() { S.card = { cabana: true }; pintarCard(); $('card').classList.add('open'); if (!S.found.has('cabana')) { S.found.add('cabana'); save(); campanas(); } else chime(true); }
-function pintarCard() { const c = S.card; if (!c) return; let h;
+function pintarCard() { const c = S.card; if (!c) return; let h; if (c.junta || c.damian) { $('cardC').innerHTML = cardJunta(c); return; }
   if (c.cabana) h = `<div class="k">${L(CABANA.cap)}</div><h2>${L(CABANA.t)}</h2><blockquote>«${esc(L(CABANA.q))}»</blockquote><h4>${tt('dedic')}</h4><p>${DEDICATORIA[LANG]}</p><p class="firma">${DEDICATORIA.firma}</p>
     <h4>${tt('links')}</h4><div class="links"><a href="${SITIOS.blog.url}" target="_blank" rel="noopener">${esc(L(SITIOS.blog.nombre))} ↗</a><a href="${SITIOS.canal.url}" target="_blank" rel="noopener">${esc(L(SITIOS.canal.nombre))} ↗</a><a href="${SITIOS.idil.url}" target="_blank" rel="noopener">${esc(L(SITIOS.idil.nombre))} ↓</a>${SITIOS.empresa && SITIOS.empresa.url ? `<a href="${SITIOS.empresa.url}" target="_blank" rel="noopener">${esc(L(SITIOS.empresa.nombre) || tt('moonEmpresa'))} ↗</a>` : ''}</div>`;
   else { const f = c.f; h = `<div class="k">${f.k === 'idea' ? tt('idea') : tt('herr')} · ${esc(L(f.cap))}</div><h2>${esc(L(f.t))}</h2><blockquote>«${esc(L(f.q))}»</blockquote><h4>${f.k === 'idea' ? tt('mirar') : tt('practica')}</h4><p>${esc(L(f.k === 'idea' ? f.n : f.p))}</p>`; }
@@ -62,16 +63,17 @@ function pintarCard() { const c = S.card; if (!c) return; let h;
 function cerrarCard() { S.card = null; $('card').classList.remove('open'); try { speechSynthesis.cancel(); } catch (_) {} }
 $('cardX').onclick = cerrarCard; $('card').addEventListener('click', (e) => { if (e.target.id === 'card') cerrarCard(); });
 $('cardV').onclick = () => { const c = S.card; if (!c || !window.speechSynthesis) return; speechSynthesis.cancel(); const f = c.f;
-  const txt = c.cabana ? `${L(CABANA.t)}. ${L(CABANA.q)}` : `${L(f.t)}. ${L(f.q).replace(/\[…\]/g, '')}. ${L(f.k === 'idea' ? f.n : f.p)}`;
+  const txt = c.junta ? `${tt('juntaT')}. ${tt('juntaQ')}. ${tt('juntaN')}` : c.damian ? `Damián. ${L(MANADA.find((x) => x.n === 'Damián').q)} ${tt('damianExtra')}` : c.cabana ? `${L(CABANA.t)}. ${L(CABANA.q)}` : `${L(f.t)}. ${L(f.q).replace(/\[…\]/g, '')}. ${L(f.k === 'idea' ? f.n : f.p)}`;
   const u = new SpeechSynthesisUtterance(txt); u.lang = LANG === 'es' ? 'es-CL' : 'en-US'; u.rate = .9; u.pitch = .92; const vs = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(LANG)); if (vs.length) u.voice = vs.find((v) => /cl|es-419|mx|us/i.test(v.lang)) || vs[0]; speechSynthesis.speak(u); duck(true); u.onend = () => duck(false); };
 /* bitácora del lobo */
 function badge() { const b = $('bBook').querySelector('b'); const n = [...S.found].filter((i) => FRAGI[i]).length; b.textContent = n; b.style.display = n ? '' : 'none'; }
 function toggleBita(on) { const B = $('bita'), o = on ?? !B.classList.contains('open'); if (o) pintarBita(); B.classList.toggle('open', o); }
 function pintarBita() { const n = [...S.found].filter((i) => FRAGI[i]).length; $('bitaT').textContent = tt('bitaT'); $('bitaC').textContent = tt('bitaC', n, FRAG.length);
   $('bitaL').innerHTML = FRAG.map((f) => { const ok = S.found.has(f.id); return `<div class="bi${ok ? ' on' : ''}" data-id="${f.id}"><i>${glifo(f)}</i><h3>${ok ? esc(L(f.t)) : '· · ·'}</h3><small>${ok ? esc(L(f.cap)) : esc(tt('locked', L(ZONAS[f.z])))}</small></div>`; }).join('')
+    + `<div class="bi${S.found.has('junta') ? ' on' : ''}" data-id="junta"><i>✶</i><h3>${S.found.has('junta') ? esc(tt('juntaT')) : '· · ·'}</h3><small>${S.found.has('junta') ? esc(tt('juntaCap')) : esc(tt('juntaLocked'))}</small></div>`
     + `<div class="bi${S.found.has('cabana') ? ' on' : ''}" data-id="cabana"><i>⌂</i><h3>${S.found.has('cabana') ? esc(L(CABANA.t)) : '· · ·'}</h3><small>${S.found.has('cabana') ? esc(L(CABANA.cap)) : esc(tt('locked', L(ZONAS.sur)))}</small></div>`;
   $('bitaF').textContent = tt('foot') + ' ' + tt('credito'); }
-$('bitaL').addEventListener('click', (e) => { const r = e.target.closest('.bi.on'); if (!r) return; if (r.dataset.id === 'cabana') abrirCabana(); else abrirPiedra(FRAGI[r.dataset.id]); });
+$('bitaL').addEventListener('click', (e) => { const r = e.target.closest('.bi.on'); if (!r) return; if (r.dataset.id === 'cabana') abrirCabana(); else if (r.dataset.id === 'junta') abrirJunta(); else abrirPiedra(FRAGI[r.dataset.id]); });
 $('bBook').onclick = () => toggleBita(); $('bitaX').onclick = () => toggleBita(false);
 $('bHome').onclick = () => salirBosque();
 $('bO').onclick = () => { const o = $('opts'); o.classList.toggle('open'); $('bO').setAttribute('aria-pressed', o.classList.contains('open')); };
@@ -80,7 +82,7 @@ $('bM').onclick = () => { S.music = !S.music; save(); pintarOpts(); if (AC) AU.m
 $('bLang').onclick = () => setLang(LANG === 'es' ? 'en' : 'es');
 $('bQ').onclick = () => { const seq = ['a', '0', '1', '2'], cur = Q.auto ? 'a' : String(Q.tier), nx = seq[(seq.indexOf(cur) + 1) % 4]; try { localStorage.setItem('lobos_q', nx); } catch (_) {} Q.auto = nx === 'a'; aplicarCalidad(nx === 'a' ? Q.detected : +nx); pintarOpts(); };
 $('bH').onclick = () => { pintarAyuda(); $('help').classList.add('open'); }; $('help').addEventListener('click', (e) => { if (e.target.id === 'help' || e.target.closest('.x')) $('help').classList.remove('open'); });
-function pintarOpts() { $('bS').setAttribute('aria-pressed', S.sound); $('bM').setAttribute('aria-pressed', S.music); $('bLang').textContent = LANG.toUpperCase(); $('bQ').textContent = Q.auto ? 'A' : ['1', '2', '3'][Q.tier]; $('bQ').title = tt('quality') + ' · ' + (Q.auto ? tt('qAuto') : tt('q' + Q.tier)); }
+function pintarOpts() { $('bSync').setAttribute('aria-pressed', FASE.sync); $('bS').setAttribute('aria-pressed', S.sound); $('bM').setAttribute('aria-pressed', S.music); $('bLang').textContent = LANG.toUpperCase(); $('bQ').textContent = Q.auto ? 'A' : ['1', '2', '3'][Q.tier]; $('bQ').title = tt('quality') + ' · ' + (Q.auto ? tt('qAuto') : tt('q' + Q.tier)); }
 function pintarAyuda() { $('helpC').innerHTML = TX[LANG].helpRows.map(([k, v]) => `<kbd>${esc(k)}</kbd><span>${esc(v)}</span>`).join('') + `<button class="ib x" aria-label="${tt('close')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`; }
 /* calidad en vivo */
 let QB = null;     // perfil con que se construyó el bosque
@@ -98,14 +100,21 @@ function dibujarRadar(dt) { RAD.t += dt; if (RAD.t < 1 / 24) return; RAD.t = 0; 
   for (const a of FAUNA.animales) if (a.A.root.visible) pt(a.pos.x, a.pos.z, 1.6 * dpr, '#e8dcc0', .7);
   for (const w of JA.m) if (w.st !== 'lejos') pt(w.pos.x, w.pos.z, 2.2 * dpr, '#cfd8e8');
   VECINOS.pulsos = VECINOS.pulsos.filter((p) => (p.t += 1 / 24) < 5); for (const p of VECINOS.pulsos) { x.strokeStyle = `rgba(180,210,255,${1 - p.t / 5})`; x.lineWidth = 2 * dpr / K; x.beginPath(); x.arc(p.f.x, p.f.z, (6 + p.t * 22) * dpr / K * K / 2.2, 0, 6.2832); x.stroke(); }
-  x.restore(); x.save(); x.translate(R, R); x.rotate(Math.PI - LOBO.yaw); x.fillStyle = '#f4f8ea'; x.shadowColor = '#bfe8a0'; x.shadowBlur = 10 * dpr; x.beginPath(); x.moveTo(0, -9 * dpr); x.lineTo(6 * dpr, 7 * dpr); x.lineTo(0, 3 * dpr); x.lineTo(-6 * dpr, 7 * dpr); x.closePath(); x.fill(); x.restore();
+  x.restore();
+  if (JUNTA.construida && JUNTA.activa && (JUNTA.oido || JUNTA.vista)) { const J = JUNTA.sitio, dx = (J.x - LOBO.pos.x) * K, dz = (J.z - LOBO.pos.z) * K, dd = Math.hypot(dx, dz), pul = .6 + .4 * Math.sin(S.T * 4);
+    x.save(); x.translate(R, R); if (dd < R - 10 * dpr) { x.fillStyle = `rgba(255,190,90,${pul})`; x.shadowColor = '#ffb050'; x.shadowBlur = 12 * dpr; x.beginPath(); x.arc(dx, dz, 4.2 * dpr, 0, 6.2832); x.fill(); }
+    else { const a = Math.atan2(dz, dx), rr = R - 9 * dpr; x.rotate(a); x.fillStyle = `rgba(255,190,90,${pul})`; x.shadowColor = '#ffb050'; x.shadowBlur = 10 * dpr; x.beginPath(); x.moveTo(rr + 6 * dpr, 0); x.lineTo(rr - 4 * dpr, -5 * dpr); x.lineTo(rr - 4 * dpr, 5 * dpr); x.closePath(); x.fill(); }
+    x.restore(); }
+  x.save(); x.translate(R, R); x.rotate(Math.PI - LOBO.yaw); x.fillStyle = '#f4f8ea'; x.shadowColor = '#bfe8a0'; x.shadowBlur = 10 * dpr; x.beginPath(); x.moveTo(0, -9 * dpr); x.lineTo(6 * dpr, 7 * dpr); x.lineTo(0, 3 * dpr); x.lineTo(-6 * dpr, 7 * dpr); x.closePath(); x.fill(); x.restore();
   x.font = `600 ${10 * dpr}px Jost, sans-serif`; x.textAlign = 'center'; x.fillStyle = 'rgba(235,245,220,.75)'; x.fillText('N', R, 12 * dpr); x.fillStyle = '#ffcf7a'; x.fillText('S', R, s - 5 * dpr);
   // el reloj: el sol o la luna llena en su arco
   const q = CLK.canvas, qs = 30 * dpr; if (q.width !== qs) q.width = q.height = qs; CLK.setTransform(1, 0, 0, 1, 0, 0); CLK.clearRect(0, 0, qs, qs); const h = qs / 2, a = S.dayT * 6.2832;
   CLK.strokeStyle = 'rgba(230,240,215,.35)'; CLK.lineWidth = 1.2 * dpr; CLK.beginPath(); CLK.arc(h, h, h - 3 * dpr, 0, 6.2832); CLK.stroke();
   const ux = h + Math.cos(Math.PI - a) * (h - 5 * dpr) * -1, uy = h - Math.sin(a) * (h - 5 * dpr); CLK.fillStyle = '#ffd58a'; CLK.beginPath(); CLK.arc(h - Math.cos(a) * (h - 6 * dpr), h - Math.sin(a) * (h - 6 * dpr), 3.4 * dpr, 0, 6.2832); CLK.fill();
-  CLK.fillStyle = '#dfe9ff'; CLK.beginPath(); CLK.arc(h + Math.cos(a) * (h - 6 * dpr), h + Math.sin(a) * (h - 6 * dpr), 3.4 * dpr, 0, 6.2832); CLK.fill();
-  $('clockT').textContent = ENV.night > .5 ? '☽' : ENV.dusk > .5 ? '◐' : '☀'; }
+  { const am = a - FASE.f * 6.2832, mx = h - Math.cos(am) * (h - 6 * dpr), my = h - Math.sin(am) * (h - 6 * dpr), r = 3.6 * dpr, il = ilum(FASE.f);
+    CLK.fillStyle = 'rgba(40,50,70,.9)'; CLK.beginPath(); CLK.arc(mx, my, r, 0, 6.2832); CLK.fill(); CLK.save(); CLK.beginPath(); CLK.arc(mx, my, r, 0, 6.2832); CLK.clip();
+    CLK.fillStyle = '#dfe9ff'; const cr = FASE.f < .5; CLK.beginPath(); CLK.arc(mx, my, r, -Math.PI / 2, Math.PI / 2, !cr); CLK.ellipse(mx, my, Math.abs(1 - 2 * il) * r, r, 0, Math.PI / 2, -Math.PI / 2, il > .5 ? !cr : cr); CLK.fill(); CLK.restore(); }
+  $('clockT').textContent = tt('lunaLabel', nombreFase(FASE.f)); }
 
 /* ====== avisos ====== */
 const TQ = { q: [], t: 0, cur: null };
@@ -173,19 +182,14 @@ function aullido(v, o = {}) { if (!AC || !S.sound) return; const t0 = AC.current
   const oscs = [['triangle', 1, .55], ['sine', 2, .2], ['sine', 3, .06]].map(([ty, mul, g]) => { const os = AC.createOscillator(), gg = AC.createGain(); os.type = ty; gg.gain.value = g; os.connect(gg).connect(env); os.mul = mul; return os; });
   const br = AC.createBufferSource(), brf = AC.createBiquadFilter(), brg = AC.createGain(); br.buffer = AU.wind && AU.wind.g ? (() => { const b = AC.createBuffer(1, AC.sampleRate * .5, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; })() : null; br.loop = true; brf.type = 'bandpass'; brf.frequency.value = f0 * 2.4; brf.Q.value = 2; brg.gain.value = .035; br.connect(brf).connect(brg).connect(env);
   const lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = v.vib || 5.2; lg.gain.value = f0 * .011; lfo.connect(lg);
-  const curva = (f) => { // forma del aullido: plano (bosque), sube, o con quiebre (crías y jóvenes)
-    f.setValueAtTime(f0 * .74, t0); f.linearRampToValueAtTime(f0, t0 + .5);
-    if (v.forma === 'sube') { f.linearRampToValueAtTime(f0 * 1.12, t0 + dur * .6); f.linearRampToValueAtTime(f0 * 1.05, t0 + dur - .6); }
-    else if (v.forma === 'quiebre') { f.linearRampToValueAtTime(f0 * 1.02, t0 + dur * .35); f.linearRampToValueAtTime(f0 * 1.3, t0 + dur * .42); f.linearRampToValueAtTime(f0 * 1.22, t0 + dur - .5); }
-    else { f.linearRampToValueAtTime(f0 * 1.015, t0 + dur * .5); f.linearRampToValueAtTime(f0 * .99, t0 + dur - .6); }
-    f.exponentialRampToValueAtTime(f0 * .78, t0 + dur); };
-  oscs.forEach((os) => { curva(os.frequency); const lm = AC.createGain(); lm.gain.value = os.mul; lg.connect(lm).connect(os.frequency); os.frequency.value; os.start(t0); os.stop(t0 + dur + .1);
-    // los armónicos siguen a la fundamental
-    if (os.mul !== 1) { const p = os.frequency; p.cancelScheduledValues(t0); const k = os.mul; p.setValueAtTime(f0 * .74 * k, t0); p.linearRampToValueAtTime(f0 * k, t0 + .5);
-      if (v.forma === 'sube') { p.linearRampToValueAtTime(f0 * 1.12 * k, t0 + dur * .6); p.linearRampToValueAtTime(f0 * 1.05 * k, t0 + dur - .6); }
-      else if (v.forma === 'quiebre') { p.linearRampToValueAtTime(f0 * 1.02 * k, t0 + dur * .35); p.linearRampToValueAtTime(f0 * 1.3 * k, t0 + dur * .42); p.linearRampToValueAtTime(f0 * 1.22 * k, t0 + dur - .5); }
-      else { p.linearRampToValueAtTime(f0 * 1.015 * k, t0 + dur * .5); p.linearRampToValueAtTime(f0 * .99 * k, t0 + dur - .6); }
-      p.exponentialRampToValueAtTime(f0 * .78 * k, t0 + dur); } });
+  const curva = (f, k) => { f.setValueAtTime(f0 * .74 * k, t0); f.linearRampToValueAtTime(f0 * k, t0 + .5);
+    if (v.forma === 'sube') { f.linearRampToValueAtTime(f0 * 1.12 * k, t0 + dur * .6); f.linearRampToValueAtTime(f0 * 1.05 * k, t0 + dur - .6); }
+    else if (v.forma === 'quiebre') { f.linearRampToValueAtTime(f0 * 1.02 * k, t0 + dur * .35); f.linearRampToValueAtTime(f0 * 1.3 * k, t0 + dur * .42); f.linearRampToValueAtTime(f0 * 1.22 * k, t0 + dur - .5); }
+    else if (v.forma === 'blues') { f.linearRampToValueAtTime(f0 * .943 * k, t0 + dur * .28); f.linearRampToValueAtTime(f0 * 1.19 * k, t0 + dur * .42); f.setValueAtTime(f0 * 1.19 * k, t0 + dur * .6);
+      f.linearRampToValueAtTime(f0 * 1.122 * k, t0 + dur * .72); f.linearRampToValueAtTime(f0 * 1.19 * k, t0 + dur * .8); f.linearRampToValueAtTime(f0 * k, t0 + dur - .45); }
+    else { f.linearRampToValueAtTime(f0 * 1.015 * k, t0 + dur * .5); f.linearRampToValueAtTime(f0 * .99 * k, t0 + dur - .6); }
+    f.exponentialRampToValueAtTime(f0 * .78 * k, t0 + dur); };
+  oscs.forEach((os) => { curva(os.frequency, os.mul); const lm = AC.createGain(); lm.gain.value = os.mul; lg.connect(lm).connect(os.frequency); os.start(t0); os.stop(t0 + dur + .1); });
   lfo.start(t0); lfo.stop(t0 + dur + .1); if (br.buffer) { br.start(t0); br.stop(t0 + dur + .1); }
   if (AU.mus) { AU.mus.gain.setTargetAtTime((S.music ? .2 : 0) * .45, t0, .4); setTimeout(() => AU.mus.gain.setTargetAtTime((S.music ? .2 : 0) * AU.duck, AC.currentTime, 1.2), (dur + .5) * 1000); } }
 
@@ -200,9 +204,9 @@ function startForest() {
   $('load').classList.remove('show'); S.phase = 'forest'; S.inT = 0; S.exitT = -1; document.body.classList.add('on'); resize(); badge(); pintarOpts();
   if (primera) { TX[LANG].start.forEach((m, i) => toast(m, i === 1 ? 5600 : 4600)); }
 }
-function salirBosque() { if (S.phase !== 'forest' || S.exitT >= 0) return; S.exitT = 0; TQ.q.length = 0; TQ.cur = null; TQ.t = 0; $('toast').classList.remove('show'); cerrarCard(); toggleBita(false); $('opts').classList.remove('open'); $('near').classList.remove('show'); CERCA = null; chime(false); }
+function salirBosque() { if (S.phase !== 'forest' || S.exitT >= 0) return; S.exitT = 0; if (BL.g) BL.g.gain.setTargetAtTime(0, AC.currentTime, .3); TQ.q.length = 0; TQ.cur = null; TQ.t = 0; $('toast').classList.remove('show'); cerrarCard(); toggleBita(false); $('opts').classList.remove('open'); $('near').classList.remove('show'); CERCA = null; chime(false); }
 function bosqueUpdate(dt) {
-  ambiente(dt); moverLobo(dt); moverCamara(dt); moverJauria(dt); moverFauna(dt); moverAves(dt); moverGotas(dt); moverRastro(dt); mirarCerca(dt);
+  ambiente(dt); moverLobo(dt); moverCamara(dt); juntaUpdate(dt); moverJauria(dt); moverFauna(dt); moverAves(dt); moverGotas(dt); moverRastro(dt); mirarCerca(dt);
   F.cielo.position.copy(camera.position); F.pasto.material.uniforms.uCenter.value.copy(LOBO.pos); F.pasto.material.uniforms.uWolf.value.copy(LOBO.pos); F.aire.material.uniforms.uC.value.copy(camera.position);
   // cuadrantes lejanos se apagan
   for (const m of F.chunks) { const d = Math.hypot(m.userData.cx - camera.position.x, m.userData.cz - camera.position.z); m.visible = d < QP.cull + 180; }
@@ -247,4 +251,4 @@ if (SITIOS.empresa && SITIOS.empresa.url) { const b = document.createElement('bu
   b.innerHTML = '<svg viewBox="0 0 24 24"><rect x="3.5" y="7.5" width="17" height="11.5" rx="2"/><path d="M9 7.5V5.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3.5 12.5h17"/></svg>'; b.onclick = () => abrir(SITIOS.empresa.url); document.querySelector('.sats').appendChild(b); }
 aplicarIdioma(); badge(); requestAnimationFrame(latido);
 window.LOBOS = { version: 'planeta-bosque-1', entrar, salir: salirBosque, olfatear: () => { SNIFF = true; }, saltar: () => { JUMP = true; },
-  dbg: !/[?&]debug\b/.test(location.search) ? null : { S, LOBO, CAM, JA, FAUNA, ENV, K, F, RASTRO, TQ, llegaJauria, h: (x, z) => hGrid(W, x, z), dia: (t) => { S.dayT = t; }, ir: (x, z) => { LOBO.pos.set(x, 0, z); LOBO.y = suelo(x, z); LOBO.trail.length = 0; } }, estado: () => ({ fase: S.phase, x: LOBO.pos.x, z: LOBO.pos.z, noche: ENV.night, piedras: [...S.found], jauria: JA.m.filter((w) => w.st !== 'lejos').map((w) => w.n), fps: PERF.fps, calidad: Q.tier }), aullar: () => { HOWL = true; } };
+  dbg: !/[?&]debug\b/.test(location.search) ? null : { JUNTA, FASE, BL, S, LOBO, CAM, JA, FAUNA, ENV, K, F, RASTRO, TQ, llegaJauria, h: (x, z) => hGrid(W, x, z), dia: (t) => { S.dayT = t; }, ir: (x, z) => { LOBO.pos.set(x, 0, z); LOBO.y = suelo(x, z); LOBO.trail.length = 0; } }, estado: () => ({ fase: S.phase, x: LOBO.pos.x, z: LOBO.pos.z, noche: ENV.night, piedras: [...S.found], jauria: JA.m.filter((w) => w.st !== 'lejos').map((w) => w.n), fps: PERF.fps, calidad: Q.tier }), aullar: () => { HOWL = true; } };

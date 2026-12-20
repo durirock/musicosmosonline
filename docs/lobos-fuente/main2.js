@@ -10,7 +10,7 @@ const sol = new THREE.DirectionalLight(0xffffff, 2); scene.add(sol); scene.add(s
 let W = null;                 // el mundo en grilla (terreno.js)
 const F = { trees: [], chunks: [], coll: new Map(), stones: [], fogatas: [], cascadas: [] };
 const UF = { uFogCol: { value: new THREE.Color() }, uFogD: { value: QP.fog }, uLDir: { value: new THREE.Vector3(0, 1, 0) }, uLCol: { value: new THREE.Color(1, 1, 1) }, uAmb: { value: new THREE.Color(.3, .35, .3) },
-  uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uNight: { value: 0 }, uSun: { value: new THREE.Vector3() }, uMoon: { value: new THREE.Vector3() }, uSunCol: { value: new THREE.Color() }, uDusk: { value: 0 }, uWind: { value: 1 } };
+  uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uNight: { value: 0 }, uSun: { value: new THREE.Vector3() }, uMoon: { value: new THREE.Vector3() }, uFase: { value: .5 }, uSunCol: { value: new THREE.Color() }, uDusk: { value: 0 }, uWind: { value: 1 } };
 const FOGV = `varying float vDepth;`, FOGF = `uniform vec3 uFogCol;uniform float uFogD;varying float vDepth;vec3 niebla(vec3 c){float f=1.-exp(-uFogD*uFogD*vDepth*vDepth);return mix(c,uFogCol,clamp(f,0.,1.));}`;
 const TONE = `\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n`;
 const SRGB = `vec3 lin(vec3 c){return pow(c,vec3(2.2));}`;
@@ -260,14 +260,16 @@ function construirPasto() {
 function construirCielo() {
   const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uTime: U.uTime, ...UF },
     vertexShader: `varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}`,
-    fragmentShader: `uniform float uTime,uNight,uDusk;uniform vec3 uSun,uMoon,uZen,uHor,uSunCol;varying vec3 vD;${PN}${SRGB}
+    fragmentShader: `uniform float uTime,uNight,uDusk,uFase;uniform vec3 uSun,uMoon,uZen,uHor,uSunCol;varying vec3 vD;${PN}${SRGB}
      float hs(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
      void main(){vec3 d=normalize(vD);float el=d.y;
       vec3 col=mix(uHor,uZen,pow(smoothstep(-.02,.62,el),.75));col=mix(col,uHor*.6,smoothstep(.0,-.15,el));
       float sd=dot(d,uSun);col+=uSunCol*(smoothstep(.9994,.99965,sd)*6.+pow(max(sd,0.),14.)*.28*(1.-uNight));
       col+=lin(vec3(1.,.55,.3))*uDusk*pow(max(sd,0.),5.)*exp(-max(el,0.)*5.)*.7;
       float md=dot(d,uMoon);float disc=smoothstep(.99935,.99952,md);vec3 mm=d-uMoon*md;float mar=fb(mm*260.+3.);
-      col+=lin(vec3(.93,.95,1.))*disc*(1.1-mar*.45)*(.6+uNight*1.4)+lin(vec3(.55,.7,.95))*(pow(max(md,0.),900.)*.35+pow(max(md,0.),40.)*.09)*uNight;
+      vec3 mR=normalize(cross(uMoon,vec3(0.,1.,0.))+vec3(1e-4,0.,0.)),mU=cross(mR,uMoon);vec2 ml=vec2(dot(mm,mR),dot(mm,mU))/.0336;float mz=sqrt(max(0.,1.-dot(ml,ml)));
+      vec3 mn=mR*ml.x+mU*ml.y-uMoon*mz;float lit=smoothstep(-.05,.07,dot(mn,uSun));float ilu=.5-.5*cos(uFase*6.2832);
+      col+=lin(vec3(.93,.95,1.))*disc*(1.1-mar*.45)*(.6+uNight*1.4)*(lit*.96+.04)+lin(vec3(.55,.7,.95))*(pow(max(md,0.),900.)*.35+pow(max(md,0.),40.)*.09)*uNight*ilu;
       if(uNight>.01&&el>-.05){
        vec3 sp=d*210.;vec3 id=floor(sp);float h=hs(id);vec3 f=fract(sp)-.5;float st=step(.986,h)*exp(-dot(f,f)*46.)*(.55+.45*sin(uTime*(.8+h*3.)+h*60.));
        vec3 tint=mix(vec3(.75,1.,.85),vec3(.7,.85,1.),fract(h*13.));

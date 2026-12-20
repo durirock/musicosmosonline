@@ -13,6 +13,20 @@ Alrededor del planeta giran tres satélites:
 - **la luna del misterio del humano**: los 8 programas de YouTube de 2020, con su esencia y su traducción;
 - **la luna conjetural**: el blog, que se puede leer en una ventana redonda.
 
+## La luna y las juntas de Lobos
+
+La luna cambia de fase: un ciclo cada seis días del bosque.
+En luna llena todas las manadas aúllan a la vez: es la invitación a la gran junta.
+Otras noches, a veces, se oye a lo lejos un aullido con quiebre de blues: también hay junta, más chica.
+El radar marca hacia dónde queda.
+
+En el claro arde un fuego y los Lobos de distintas jaurías sueltan la forma de la ciudad: lobos y lobas, cada uno con sus colores.
+Hay una banda que toca blues procedural (guitarra, bajo, cajón, armónica), danza alrededor del fuego y el juego de los hombres.
+Damián está ahí: primero como un hongo junto al fuego; al acercarse el alba se sienta al piano.
+Al amanecer vuelven a ser lobos y cada uno regresa a su jauría.
+
+El botón de luna con flecha (en ⚙) activa el **modo sincrónico**: el bosque sigue la luna real de hoy y la hora del sol del lugar de quien lo visita (se ubica por su conexión).
+
 ## Cómo ponerlo en tu sitio
 
 La carpeta `lobos/` está completa por sí sola. Contiene:
