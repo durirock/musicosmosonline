@@ -15,7 +15,7 @@ Alrededor del planeta giran tres satélites:
 
 ## La luna y las juntas de Lobos
 
-La luna cambia de fase: un ciclo cada seis días del bosque. El viaje empieza en luna nueva; la luna llena llega después.
+La luna cambia de fase. El viaje empieza en luna nueva y la primera luna llena sale a los diez minutos de juego.
 En luna llena todas las manadas aúllan a la vez: es la invitación a la gran junta.
 Otras noches, a veces, se oye a lo lejos un aullido con quiebre de blues: también hay junta, más chica.
 El radar marca hacia dónde queda.
@@ -27,6 +27,23 @@ Al amanecer vuelven a ser lobos y cada uno regresa a su jauría.
 
 El botón de luna con flecha (en ⚙) activa el **modo sincrónico**: el bosque sigue la luna real de hoy y la hora del sol del lugar de quien lo visita (se ubica por su conexión).
 
+## La cabaña y el libro
+
+En el cerro del sur está la cabaña. Con E se entra y se ve en primera persona: el fuego encendido, un sillón, la pipa, máscaras, una guitarra y la dedicatoria enmarcada.
+Sentado junto al fuego se puede fumar la pipa y leer *La última batalla de los Lobos* completo; el lector recuerda la página.
+El libro también se lee y se descarga (PDF) desde la luna llena del espacio. Si se agrega `libro/la-ultima-batalla-de-los-lobos.epub`, aparece también la descarga EPUB.
+
+## Otras formas de estar
+
+- **V**: vista en primera persona (los ojos del lobo).
+- **G**: modo errante, el lobo recorre el bosque solo mientras se escucha el ambiente.
+- **F**: olfatear: hebras sutiles de olor llevan a la junta, a una piedra, a los animales y a la cabaña.
+- **Canal de blues** (en ⚙, después de escuchar la primera junta): la banda queda sonando como pista para improvisar con guitarra, armónica o teclado MIDI. Con **T** se toca con el teclado del computador.
+
+## Versiones
+
+La primera versión queda guardada en `lobos/v1/`.
+
 ## Cómo ponerlo en tu sitio
 
 La carpeta `lobos/` está completa por sí sola. Contiene:
@@ -34,6 +51,8 @@ La carpeta `lobos/` está completa por sí sola. Contiene:
 ```
 lobos/
   index.html              ← todo el mundo vive en este archivo
+  libro/                  ← el libro (PDF y texto para el lector)
+  v1/                     ← la primera versión, guardada
   manifest.webmanifest    ← para instalarlo como app en el celular
   iconos/                 ← los íconos de la app
 ```

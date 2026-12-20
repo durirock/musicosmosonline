@@ -31,7 +31,7 @@ function pinta(g, hex, ao = 0) { g = g.index ? ni(g) : g; const p = g.attributes
 function sacude(g, a, seed = 1) { const R = rngT(seed), p = g.attributes.position; const map = new Map();
   for (let i = 0; i < p.count; i++) { const key = p.getX(i).toFixed(3) + ',' + p.getY(i).toFixed(3) + ',' + p.getZ(i).toFixed(3); let o = map.get(key); if (!o) { o = [(R() - .5) * a, (R() - .5) * a, (R() - .5) * a]; map.set(key, o); } p.setXYZ(i, p.getX(i) + o[0], p.getY(i) + o[1], p.getZ(i) + o[2]); }
   return g; }
-const une = (parts) => { const g = mergeGeometries(parts.map((q) => q.index ? q.toNonIndexed() : q), false); g.computeBoundingSphere(); return g; };
+const une = (parts) => { let g = mergeGeometries(parts.map((q) => { q = q.index ? q.toNonIndexed() : q; if (q.attributes.uv) q.deleteAttribute('uv'); return q; }), false); g = mergeVertices(g, .02); g.computeVertexNormals(); g.computeBoundingSphere(); return g; };
 function geoCoihue() { const P = [pinta(new THREE.CylinderGeometry(.15, .3, 6.2, 6, 1, true).translate(0, 3.1, 0), '#3b2a1e')];
   [[4.2, 2.7, .95, -.3, .2], [5.5, 2.3, .9, .35, -.25], [6.7, 1.8, .85, -.2, -.2], [7.8, 1.15, .8, .15, .25]].forEach(([y, r, s, ox, oz], i) => { const g = new THREE.IcosahedronGeometry(1, 0); g.scale(r, r * .46 * s + .35, r); P.push(pinta(sacude(ni(g), .22, 7 + i).translate(ox, y, oz), '#ffffff', .45)); });
   return une(P); }
@@ -203,7 +203,7 @@ function poblar() {
     if (cercaDeRio(x, z, 1.4) || !libre(x, z, 2)) continue;
     let t; const u = R();
     if (h > 60 && u < .62) t = 3; else if (h > 36 && u < .2) t = 2; else if (u < .22) t = 1; else if (h < 40 && u > .9) t = 3; else t = 0;
-    const s = [.8 + R() * .75, .8 + R() * .65, .85 + R() * .55, .7 + R() * .6][t] * (h > 80 ? .75 : 1);
+    const s = [.8 + R() * .75, .8 + R() * .65, .85 + R() * .55, .7 + R() * .6][t] * (h > 80 ? .75 : 1) * 1.5;   // árboles de bosque viejo: el lobo, a su escala
     pon(t, x, z, s); colAdd(x, z, TIPOS[t].r * s); }
   // arbustos y coirón
   const cb = 1000 / Math.sqrt(QP.bush * 2.4);
@@ -361,7 +361,7 @@ function construirHuellas() {
   const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 2; scene.add(mesh); F.huellas = { mesh, aP, aT, i: 0, n };
 }
 function huella(x, z, yaw, lado) { const H = F.huellas; if (!H) return; const ox = Math.cos(yaw) * .16 * lado, oz = -Math.sin(yaw) * .16 * lado, hx = x + ox, hz = z + oz, hy = hGrid(W, hx, hz);
-  if (hy < -.3) return; H.aP.set([hx, hy, hz, yaw], H.i * 4); H.aT[H.i] = S.T; H.i = (H.i + 1) % H.n;
+  if (hy < -.3) return; H.aP.set([hx, hy, hz, yaw + Math.PI], H.i * 4); H.aT[H.i] = S.T; H.i = (H.i + 1) % H.n;
   const ga = H.mesh.geometry.attributes; ga.aP.needsUpdate = true; ga.aT.needsUpdate = true; }
 
 /* ---------- partículas del aire: vilanos de día, polvo de luna de noche ---------- */

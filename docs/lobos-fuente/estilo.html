@@ -75,7 +75,7 @@ body.luna #intro header,body.luna #intro .go,body.luna #langI{opacity:0!importan
 .pb:hover{background:rgba(40,100,60,.72)}
 
 /* ===== archivo holográfico (CSS3D) ===== */
-#arch3d{position:fixed!important;inset:0;z-index:11;pointer-events:none;display:none;touch-action:none}
+#arch3d{position:fixed!important;inset:0;z-index:11;pointer-events:none;touch-action:none}
 #arch3d.open{pointer-events:auto;cursor:grab}#arch3d.open:active{cursor:grabbing}
 #arch3d>div{pointer-events:none}
 .hp{display:flex;flex-direction:column;color:#fff;font:15px/1.5 var(--sans);border-radius:18px;position:relative;cursor:pointer;user-select:none;-webkit-user-select:none;
@@ -146,7 +146,7 @@ body.on #hud{opacity:1}
 #bHowl svg{width:38px;height:38px;stroke-width:1.4}
 #bHowl.on{animation:luna 1.2s ease-in-out infinite}
 @keyframes luna{50%{box-shadow:0 0 46px 4px rgba(210,225,255,.85)}}
-#bJump,#bRun,#bNose{width:56px;height:56px}
+#bJump,#bRun,#bNose,#bAuto,#bVista{width:56px;height:56px}
 #bRun{display:none}body.touch #bRun{display:grid}
 .stick{position:fixed;bottom:calc(24px + var(--sb));left:calc(18px + env(safe-area-inset-left,0px));width:120px;height:120px;border-radius:50%;border:1px solid rgba(220,240,200,.36);background:radial-gradient(circle,rgba(170,220,140,.10),rgba(10,50,30,.2));display:none;touch-action:none;z-index:6;user-select:none;-webkit-user-select:none}
 .stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(230,245,210,.22);border:1px solid rgba(240,250,225,.6);pointer-events:none}
@@ -159,7 +159,7 @@ body.idle #lcol,body.idle #rcol{opacity:.12}
 @media (max-width:760px){
   #lcol{width:118px;gap:5px}.mark{font-size:11px;letter-spacing:.22em}#rwrap{width:110px;height:110px}#clock{font-size:13px}
   .ib{width:40px;height:40px}#rcol{gap:6px}#opts{flex-wrap:wrap;justify-content:flex-end;top:48px;width:max-content;max-width:calc(100vw - 140px);border-radius:24px}
-  #bHowl{width:66px;height:66px}#bJump,#bRun,#bNose{width:50px;height:50px}
+  #bHowl{width:66px;height:66px}#bJump,#bRun,#bNose,#bAuto,#bVista{width:46px;height:46px}
 }
 @media (orientation:landscape) and (max-height:520px){#rwrap{width:90px;height:90px}#lcol{gap:3px}#clock span{display:none}#toast{bottom:calc(110px + var(--sb))}}
 

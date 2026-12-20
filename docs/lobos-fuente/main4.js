@@ -4,8 +4,8 @@
    ══════════════════════════════════════════════════════════════════════════ */
 const DIA = 420;                        // segundos de un día completo
 const ENV = { night: 0, dusk: 0, moonY: 0, fase: '' };
-const PAL = { zenD: C('#3f7fc0'), zenS: C('#4c5480'), zenN: C('#041018'), horD: C('#bcd8d0'), horS: C('#e3a070'), horN: C('#0a1c20'),
-  solD: C('#fff3e0'), solS: C('#ffae6a'), luna: C('#a8c0e8'), cieloD: C('#a3c6d8'), cieloN: C('#2a4660'), tierraD: C('#465a32'), tierraN: C('#122016') };
+const PAL = { zenD: C('#3f7fc0'), zenS: C('#4c5480'), zenN: C('#0a2232'), horD: C('#bcd8d0'), horS: C('#e3a070'), horN: C('#1c3a44'),
+  solD: C('#fff3e0'), solS: C('#ffae6a'), luna: C('#a8c0e8'), cieloD: C('#a3c6d8'), cieloN: C('#4a6c8c'), tierraD: C('#465a32'), tierraN: C('#24382a') };
 const _c1 = new THREE.Color(), _c2 = new THREE.Color();
 function ambiente(dt) {
   const dtt = dt * (JUNTA.acel || 1); S.dayT = (S.dayT + dtt / DIA) % 1; relojLunar(dtt); UF.uFase.value = FASE.f; const th = S.dayT * 6.2832, thm = th - FASE.f * 6.2832, il = ilum(FASE.f);
@@ -17,15 +17,16 @@ function ambiente(dt) {
   const hor = UF.uHor.value.copy(PAL.horD).lerp(PAL.horS, dusk * (1 - night * .7)).lerp(PAL.horN, night);
   const lunaManda = night > .5 && moon.y > 0 && il > .08, ld = lunaManda ? moon : sun;
   UF.uLDir.value.copy(ld.y > .02 ? ld : tv.set(ld.x, .02, ld.z).normalize());
-  const lc = UF.uLCol.value; if (lunaManda) lc.copy(PAL.luna).multiplyScalar(.5 * sst(0, .2, moon.y) * (.15 + .85 * il)); else lc.copy(PAL.solD).lerp(PAL.solS, dusk).multiplyScalar(2.3 * sst(-.04, .12, e));
+  const lc = UF.uLCol.value; if (lunaManda) lc.copy(PAL.luna).multiplyScalar(1.35 * sst(0, .2, moon.y) * (.2 + .8 * il)); else lc.copy(PAL.solD).lerp(PAL.solS, dusk).multiplyScalar(2.3 * sst(-.04, .12, e));
   UF.uSunCol.value.copy(PAL.solD).lerp(PAL.solS, dusk).multiplyScalar(1 - night);
-  const amb = UF.uAmb.value.copy(PAL.cieloD).multiplyScalar(.5).lerp(_c1.copy(PAL.cieloN).multiplyScalar(.62), night); if (dusk > .01) amb.lerp(_c2.set(.5, .38, .34), dusk * .3 * (1 - night));
+  const amb = UF.uAmb.value.copy(PAL.cieloD).multiplyScalar(.5).lerp(_c1.copy(PAL.cieloN).multiplyScalar(.95 + .45 * il * sst(-.05, .2, moon.y)), night); if (dusk > .01) amb.lerp(_c2.set(.5, .38, .34), dusk * .3 * (1 - night));
   UF.uFogCol.value.copy(hor).lerp(zen, .2).multiplyScalar(1 - night * .1);
   scene.fog.color.copy(UF.uFogCol.value); scene.fog.density = UF.uFogD.value = QP.fog * (1 + night * .25 + dusk * .15);
-  hemi.color.copy(PAL.cieloD).lerp(PAL.cieloN, night); hemi.groundColor.copy(PAL.tierraD).lerp(PAL.tierraN, night); hemi.intensity = lerp(.95, .85, night);
+  hemi.color.copy(PAL.cieloD).lerp(PAL.cieloN, night); hemi.groundColor.copy(PAL.tierraD).lerp(PAL.tierraN, night); hemi.intensity = lerp(.95, 1.25, night);
   sol.color.copy(lc).multiplyScalar(1 / Math.max(.001, Math.max(lc.r, lc.g, lc.b))); sol.intensity = Math.max(lc.r, lc.g, lc.b) * 1.2;
   sol.position.copy(LOBO.pos).addScaledVector(UF.uLDir.value, 150); sol.target.position.copy(LOBO.pos);
-  renderer.toneMappingExposure = lerp(1.02, 1.4, night);
+  renderer.toneMappingExposure = lerp(1.02, 1.75, night);
+  AURA.value.setRGB(.18, .62, .55).multiplyScalar(night * .28);   // de noche los animales brillan: en el fondo son seres espirituales
   RIM.value.copy(lunaManda ? PAL.luna : PAL.solS).multiplyScalar(lunaManda ? .16 * (.3 + .7 * il) : .08 + dusk * .1);
   UF.uWind.value = .8 + .5 * Math.sin(S.T * .05) + .3 * Math.sin(S.T * .13);
   if (F.ventanas) F.ventanas.color.setRGB(1, .72, .38).multiplyScalar(.55 + night * 1.6);
@@ -44,7 +45,7 @@ function mirarCerca(dt) {
   const jc = juntaCerca(P); if (jc) best = jc;
   if ((best && best.s) !== (CERCA && CERCA.s) || (best && best.tipo) !== (CERCA && CERCA.tipo)) { CERCA = best; const n = $('near');
     if (best) { $('nearB').textContent = best.tipo === 'cabana' ? '⌂' : best.tipo === 'damian' ? 'ᛞ' : best.tipo === 'fuego' ? '✶' : glifo(best.s.f); $('nearT').textContent = best.tipo === 'cabana' ? tt('cabin') : best.tipo === 'damian' ? 'Damián' : best.tipo === 'fuego' ? tt('fuego') : tt('read'); n.classList.add('show'); } else n.classList.remove('show'); }
-  if (ACT) { ACT = false; if (S.card) cerrarCard(); else if (CERCA) { if (CERCA.tipo === 'cabana') abrirCabana(); else if (CERCA.tipo === 'damian') abrirDamian(); else if (CERCA.tipo === 'fuego') abrirJunta(); else abrirPiedra(CERCA.s.f); } }
+  if (ACT) { ACT = false; if (S.card) cerrarCard(); else if (CERCA) { if (CERCA.tipo === 'cabana') entrarCasa(); else if (CERCA.tipo === 'damian') abrirDamian(); else if (CERCA.tipo === 'fuego') abrirJunta(); else abrirPiedra(CERCA.s.f); } }
   // las runas respiran; se encienden de oro cuando ya las leíste
   const night = ENV.night;
   for (const s of F.stones) { const v = s.d < 150; s.glifo.visible = v; s.halo.visible = v; if (!v) continue; const ok = S.found.has(s.f.id), pul = .6 + .4 * Math.sin(S.T * 1.6 + s.x);
@@ -82,7 +83,7 @@ $('bM').onclick = () => { S.music = !S.music; save(); pintarOpts(); if (AC) AU.m
 $('bLang').onclick = () => setLang(LANG === 'es' ? 'en' : 'es');
 $('bQ').onclick = () => { const seq = ['a', '0', '1', '2'], cur = Q.auto ? 'a' : String(Q.tier), nx = seq[(seq.indexOf(cur) + 1) % 4]; try { localStorage.setItem('lobos_q', nx); } catch (_) {} Q.auto = nx === 'a'; aplicarCalidad(nx === 'a' ? Q.detected : +nx); pintarOpts(); };
 $('bH').onclick = () => { pintarAyuda(); $('help').classList.add('open'); }; $('help').addEventListener('click', (e) => { if (e.target.id === 'help' || e.target.closest('.x')) $('help').classList.remove('open'); });
-function pintarOpts() { $('bSync').setAttribute('aria-pressed', FASE.sync); $('bS').setAttribute('aria-pressed', S.sound); $('bM').setAttribute('aria-pressed', S.music); $('bLang').textContent = LANG.toUpperCase(); $('bQ').textContent = Q.auto ? 'A' : ['1', '2', '3'][Q.tier]; $('bQ').title = tt('quality') + ' · ' + (Q.auto ? tt('qAuto') : tt('q' + Q.tier)); }
+function pintarOpts() { $('bSync').setAttribute('aria-pressed', FASE.sync); $('bBlues').style.display = BL.oido ? '' : 'none'; $('bBlues').setAttribute('aria-pressed', !!BL.canal); $('bS').setAttribute('aria-pressed', S.sound); $('bM').setAttribute('aria-pressed', S.music); $('bLang').textContent = LANG.toUpperCase(); $('bQ').textContent = Q.auto ? 'A' : ['1', '2', '3'][Q.tier]; $('bQ').title = tt('quality') + ' · ' + (Q.auto ? tt('qAuto') : tt('q' + Q.tier)); }
 function pintarAyuda() { $('helpC').innerHTML = TX[LANG].helpRows.map(([k, v]) => `<kbd>${esc(k)}</kbd><span>${esc(v)}</span>`).join('') + `<button class="ib x" aria-label="${tt('close')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`; }
 /* calidad en vivo */
 let QB = null;     // perfil con que se construyó el bosque
@@ -105,6 +106,10 @@ function dibujarRadar(dt) { RAD.t += dt; if (RAD.t < 1 / 24) return; RAD.t = 0; 
     x.save(); x.translate(R, R); if (dd < R - 10 * dpr) { x.fillStyle = `rgba(255,190,90,${pul})`; x.shadowColor = '#ffb050'; x.shadowBlur = 12 * dpr; x.beginPath(); x.arc(dx, dz, 4.2 * dpr, 0, 6.2832); x.fill(); }
     else { const a = Math.atan2(dz, dx), rr = R - 9 * dpr; x.rotate(a); x.fillStyle = `rgba(255,190,90,${pul})`; x.shadowColor = '#ffb050'; x.shadowBlur = 10 * dpr; x.beginPath(); x.moveTo(rr + 6 * dpr, 0); x.lineTo(rr - 4 * dpr, -5 * dpr); x.lineTo(rr - 4 * dpr, 5 * dpr); x.closePath(); x.fill(); }
     x.restore(); }
+  const flecha = (wx, wz, col, r0 = 1) => { const dx = (wx - LOBO.pos.x) * K, dz = (wz - LOBO.pos.z) * K; if (Math.hypot(dx, dz) < R - 12 * dpr) return; const a = Math.atan2(dz, dx), rr = R - 8 * dpr;
+    x.save(); x.translate(R, R); x.rotate(a); x.fillStyle = col; x.beginPath(); x.moveTo(rr + 5 * dpr * r0, 0); x.lineTo(rr - 4 * dpr * r0, -4 * dpr * r0); x.lineTo(rr - 4 * dpr * r0, 4 * dpr * r0); x.closePath(); x.fill(); x.restore(); };
+  F.stones.filter((s) => !S.found.has(s.f.id)).sort((a, b) => Math.hypot(a.x - LOBO.pos.x, a.z - LOBO.pos.z) - Math.hypot(b.x - LOBO.pos.x, b.z - LOBO.pos.z)).slice(0, 3).forEach((s, i) => flecha(s.x, s.z, `rgba(127,232,200,${.95 - i * .25})`, 1 - i * .18));
+  flecha(lugar.cabana.x, lugar.cabana.z, 'rgba(255,207,122,.85)', .9);
   x.save(); x.translate(R, R); x.rotate(Math.PI - LOBO.yaw); x.fillStyle = '#f4f8ea'; x.shadowColor = '#bfe8a0'; x.shadowBlur = 10 * dpr; x.beginPath(); x.moveTo(0, -9 * dpr); x.lineTo(6 * dpr, 7 * dpr); x.lineTo(0, 3 * dpr); x.lineTo(-6 * dpr, 7 * dpr); x.closePath(); x.fill(); x.restore();
   x.font = `600 ${10 * dpr}px Jost, sans-serif`; x.textAlign = 'center'; x.fillStyle = 'rgba(235,245,220,.75)'; x.fillText('N', R, 12 * dpr); x.fillStyle = '#ffcf7a'; x.fillText('S', R, s - 5 * dpr);
   // el reloj: el sol o la luna llena en su arco
@@ -175,14 +180,15 @@ function bellNote(i) { if (!AC) return; pulso(ESCALA[(i % ESCALA.length + ESCALA
 function campanas() { if (!AC) return; const t = AC.currentTime + .05; [62, 69, 74, 77, 81].forEach((m, i) => pulso(m + 12, t + i * .16, .06, 3)); }
 /* el aullido: fundamental entre 270 y 900 Hz, armónicos paralelos, vibrato propio; cada voz tiene su forma */
 function aullido(v, o = {}) { if (!AC || !S.sound) return; const t0 = AC.currentTime + (o.delay || 0) + .02, dur = v.dur || 3.4, f0 = v.f0;
-  const out = AC.createGain(); out.gain.value = o.gain ?? .5; const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = o.lp || 5000;
+  const out = AC.createGain(); out.gain.value = o.gain ?? .5; const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(o.lp || 3600, 3600);
   const pan = AC.createStereoPanner ? AC.createStereoPanner() : null; if (pan) pan.pan.value = o.pan || 0; out.connect(lp); if (pan) lp.connect(pan).connect(AU.sfx); else lp.connect(AU.sfx);
   const wet = AC.createGain(); wet.gain.value = o.wet ?? .6; lp.connect(wet).connect(AU.rv);
-  const env = AC.createGain(); env.connect(out); env.gain.setValueAtTime(0, t0); env.gain.linearRampToValueAtTime(.95, t0 + .32); env.gain.setValueAtTime(.85, t0 + dur - .7); env.gain.linearRampToValueAtTime(0, t0 + dur);
-  const oscs = [['triangle', 1, .55], ['sine', 2, .2], ['sine', 3, .06]].map(([ty, mul, g]) => { const os = AC.createOscillator(), gg = AC.createGain(); os.type = ty; gg.gain.value = g; os.connect(gg).connect(env); os.mul = mul; return os; });
-  const br = AC.createBufferSource(), brf = AC.createBiquadFilter(), brg = AC.createGain(); br.buffer = AU.wind && AU.wind.g ? (() => { const b = AC.createBuffer(1, AC.sampleRate * .5, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; })() : null; br.loop = true; brf.type = 'bandpass'; brf.frequency.value = f0 * 2.4; brf.Q.value = 2; brg.gain.value = .035; br.connect(brf).connect(brg).connect(env);
-  const lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = v.vib || 5.2; lg.gain.value = f0 * .011; lfo.connect(lg);
-  const curva = (f, k) => { f.setValueAtTime(f0 * .74 * k, t0); f.linearRampToValueAtTime(f0 * k, t0 + .5);
+  const env = AC.createGain(); env.connect(out); env.gain.setValueAtTime(0, t0); env.gain.linearRampToValueAtTime(.55, t0 + .45); env.gain.linearRampToValueAtTime(.95, t0 + 1.1); env.gain.setValueAtTime(.9, t0 + dur * .7); env.gain.linearRampToValueAtTime(0, t0 + dur);
+  const oscs = [['sine', 1, .62], ['sine', 1.004, .14], ['sine', 2, .085], ['sine', 3, .022]].map(([ty, mul, g]) => { const os = AC.createOscillator(), gg = AC.createGain(); os.type = ty; gg.gain.value = g; os.connect(gg).connect(env); os.mul = mul; return os; });
+  const br = AC.createBufferSource(), brf = AC.createBiquadFilter(), brg = AC.createGain(); br.buffer = AU.wind && AU.wind.g ? (() => { const b = AC.createBuffer(1, AC.sampleRate * .5, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; })() : null; br.loop = true; brf.type = 'bandpass'; brf.frequency.value = f0 * 1.6; brf.Q.value = 3; brg.gain.value = .012; br.connect(brf).connect(brg).connect(env);
+  const lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = (v.vib || 5.2) * .9; lg.gain.value = f0 * .005; lfo.connect(lg);
+  const der = AC.createOscillator(), dg = AC.createGain(); der.frequency.value = .22 + Math.random() * .2; dg.gain.value = f0 * .018; der.connect(dg).connect(lg); der.start(t0); der.stop(t0 + dur + .1);
+  const curva = (f, k) => { f.setValueAtTime(f0 * .7 * k, t0); f.linearRampToValueAtTime(f0 * .93 * k, t0 + .55); f.linearRampToValueAtTime(f0 * k, t0 + 1.0);
     if (v.forma === 'sube') { f.linearRampToValueAtTime(f0 * 1.12 * k, t0 + dur * .6); f.linearRampToValueAtTime(f0 * 1.05 * k, t0 + dur - .6); }
     else if (v.forma === 'quiebre') { f.linearRampToValueAtTime(f0 * 1.02 * k, t0 + dur * .35); f.linearRampToValueAtTime(f0 * 1.3 * k, t0 + dur * .42); f.linearRampToValueAtTime(f0 * 1.22 * k, t0 + dur - .5); }
     else if (v.forma === 'blues') { f.linearRampToValueAtTime(f0 * .943 * k, t0 + dur * .28); f.linearRampToValueAtTime(f0 * 1.19 * k, t0 + dur * .42); f.setValueAtTime(f0 * 1.19 * k, t0 + dur * .6);
@@ -233,7 +239,7 @@ $('lES').onclick = () => setLang('es'); $('lEN').onclick = () => setLang('en');
   B.addEventListener('pointerenter', () => window.Salto && Salto.precargar(CHML, { desde: 'lobos' })); }
 
 /* ====== el latido ====== */
-function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h); bloom.resolution.set(w * .5, h * .5); if (cssR) cssR.setSize(w, h); camera.aspect = pCam.aspect = w / h; camera.updateProjectionMatrix(); pCam.updateProjectionMatrix(); }
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h); bloom.resolution.set(w * .5, h * .5); if (cssR) cssR.setSize(w, h); camera.aspect = pCam.aspect = w / h; if (window._CASA && window._CASA.cam) { window._CASA.cam.aspect = w / h; window._CASA.cam.updateProjectionMatrix(); } camera.updateProjectionMatrix(); pCam.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 addEventListener('visibilitychange', () => { if (document.hidden) { for (const k in K) K[k] = false; } else if (AC && AC.state !== 'running') AC.resume().catch(() => {}); });
 const PERF = { t: 0, n: 0, bajo: 0, alto: 0 };
@@ -244,6 +250,7 @@ function rendimiento(dt) { PERF.t += dt; PERF.n++; if (PERF.t < 2.5) return; con
 let last = performance.now(); LUNA.fc = 0;
 function latido(now) { requestAnimationFrame(latido); if (document.hidden) { last = now; return; } const dt = Math.min(.05, (now - last) / 1000); last = now; S.T += dt; U.uTime.value = S.T;
   if (S.phase === 'forest') { bosqueUpdate(dt); renderer.render(scene, camera); }
+  else if (S.phase === 'casa') { casaUpdate(dt); renderer.render(CASA.scene, CASA.cam); }
   else { spaceUpdate(dt); if (!LUNA.eco || (++LUNA.fc % 8) === 0) { if (bloom.enabled) composer.render(); else renderer.render(pScene, pCam); } const A = ARCH_ACTIVO; if (cssR && A && A.k > .01) cssR.render(A.scene, pCam); }
   rendimiento(dt); }
 /* la luna del oficio: cuando SITIOS.empresa tenga dirección, aparece un cuarto satélite */

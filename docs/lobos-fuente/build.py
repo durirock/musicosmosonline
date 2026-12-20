@@ -11,7 +11,7 @@ salto = '\n'.join(yem[a:b + 1])
 assert 'Salto' in salto and 'llegar' in salto
 terreno = (SRC / 'terreno.js').read_text()
 terreno = re.sub(r"\nif \(typeof module !== 'undefined'\).*\n?", '\n', terreno)
-js = '\n'.join([terreno, (SRC / 'contenido.js').read_text()] + [(SRC / f'main{i}.js').read_text() for i in (1, 2, 3, 5, 4)])
+js = '\n'.join([terreno, (SRC / 'contenido.js').read_text()] + [(SRC / f'main{i}.js').read_text() for i in (1, 2, 3, 5, 4, 6)])
 V = '0.187.0'
 head = f'''<!DOCTYPE html>
 <html lang="es" data-salto-color="#7FD38A" data-salto-color2="#2F8FB8">
@@ -24,7 +24,7 @@ head = f'''<!DOCTYPE html>
 imports = f'''<script type="importmap">{{"imports":{{"three":"https://cdn.jsdelivr.net/npm/three@{V}/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@{V}/examples/jsm/"}}}}</script>
 <script type="module">
 import * as THREE from 'three';
-import {{mergeGeometries}} from 'three/addons/utils/BufferGeometryUtils.js';
+import {{mergeGeometries,mergeVertices}} from 'three/addons/utils/BufferGeometryUtils.js';
 import {{EffectComposer}} from 'three/addons/postprocessing/EffectComposer.js';
 import {{RenderPass}} from 'three/addons/postprocessing/RenderPass.js';
 import {{UnrealBloomPass}} from 'three/addons/postprocessing/UnrealBloomPass.js';

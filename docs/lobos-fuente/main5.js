@@ -6,7 +6,7 @@
    Al llegar sueltan la forma de la ciudad: blues, danza y el juego de los
    hombres hasta el amanecer. Damián está ahí.
    ══════════════════════════════════════════════════════════════════════════ */
-const CICLO = 6;                                   // días del bosque por ciclo lunar
+const CICLO = 2.17;                                // días del bosque por ciclo lunar: luna nueva la primera noche, llena a los 10 minutos
 const FASE = { f: .5, dias: 0, sync: false, lugar: '', lat: null, lon: null, real: null };
 try { FASE.sync = localStorage.getItem('lobos_sync') === '1'; } catch (_) {}
 const ilum = (f) => .5 - .5 * Math.cos(f * 6.2832);
@@ -205,10 +205,10 @@ function burst(x, y, z, col) { if (!GOTAS.p) return; GOTAS.pts.material.color.se
 function juntaUpdate(dt) {
   // cada noche tiene su número; en luna llena la junta es grande, otras noches a veces hay una más chica que se oye a lo lejos
   const lun = Math.floor(FASE.sync ? Date.now() / 864e5 + (S.dayT > .5 ? 0 : -1) : FASE.dias + .4);
-  const llena = Math.abs(FASE.f - .5) < (FASE.sync ? .035 : .07), noche = ENV.night > .3 || (ENV.dusk > .4 && UF.uSun.value.x < 0);
+  const llena = Math.abs(FASE.f - .5) < (FASE.sync ? .035 : .1), noche = ENV.night > .3 || (ENV.dusk > .4 && UF.uSun.value.x < 0);
   const hoy = llena || (lun > 0 && (Math.abs(Math.sin(lun * 91.7 + 3.1) * 43758) % 1) < .5), quiere = hoy && noche;
   if (quiere && !JUNTA.activa) { if (JUNTA.ultLun !== lun) { JUNTA.grande = llena; const cs = sitiosJunta(); construirJunta(cs[((lun % cs.length) + cs.length) % cs.length]); JUNTA.ultLun = lun; JUNTA.vista = false; JUNTA.amanecio = false; JUNTA.humanos = false; JUNTA.lista.forEach((q, i) => { q.st = 'lejos'; q.llega = rand(0, 26); q.fuera = !llena && ![0, 1, 2, 3, 4, 5, 7, 10, 14].includes(i); }); planJunta();
-      if (llena) setTimeout(() => granAullido(), 1500); }
+      if (llena) setTimeout(() => granAullido(), 1500); setTimeout(() => grabacionLejana(), 9000); }
     JUNTA.activa = true; JUNTA.t = 0; }
   if (!JUNTA.construida) return;
   const sit = JUNTA.sitio, d = Math.hypot(LOBO.pos.x - sit.x, LOBO.pos.z - sit.z);
@@ -256,9 +256,11 @@ function juntaUpdate(dt) {
   }
   // la música: suena desde el claro, más fuerte y más clara al acercarse
   const tocan = JUNTA.activa && !JUNTA.amanecio && JUNTA.lista.filter((q) => q.st === 'humano' && esBanda(q) && q.modo === q.o.rol).length >= 2;
-  if (tocan && !BL.on && AC) bluesEmpieza(); if (!tocan) BL.on = false;
+  if (tocan && !BL.on && AC) bluesEmpieza(); if (!tocan && !BL.canal) BL.on = false;
   BL.piano = JUNTA.dam && JUNTA.dam.st === 'humano' && JUNTA.dam.modo === 'piano';
-  if (BL.g) { const k = Math.pow(clamp(1 - d / 170, 0, 1), 1.5) * (BL.on && S.phase === 'forest' ? 1 : 0); BL.g.gain.setTargetAtTime(k * .95, AC.currentTime, .5); BL.lp.frequency.setTargetAtTime(500 + 9000 * k * k, AC.currentTime, .5);
+  if (BL.g) { const kj = Math.pow(clamp(1 - d / 170, 0, 1), 1.5), lejos = JUNTA.activa && !JUNTA.amanecio ? .05 : 0; BL.cerca = kj > .25;
+    if (kj > .3 && BL.on && !BL.oido) { BL.oido = true; try { localStorage.setItem('lobos_blues', '1'); } catch (_) {} pintarOpts(); setTimeout(() => toast(tt('canalDisp'), 7000), 20000); }
+    const k = Math.max(kj, lejos, BL.canal ? .7 : 0) * (BL.on && (S.phase === 'forest' || S.phase === 'casa') ? 1 : 0); BL.g.gain.setTargetAtTime(k * .95, AC.currentTime, .5); BL.lp.frequency.setTargetAtTime(500 + 9000 * k * k, AC.currentTime, .5);
     if (AU.mus) AU.mus.gain.setTargetAtTime((S.music ? .2 : 0) * AU.duck * (1 - k * .85), AC.currentTime, .8); }
 }
 /* luna llena: todas las manadas aúllan a la vez, una gran invitación */
@@ -297,7 +299,7 @@ function soplo(m, t, dur, g) { const o = AC.createOscillator(), o2 = AC.createOs
 function tecla(m, t, g, dec = 1.5) { const o = AC.createOscillator(), o2 = AC.createOscillator(), gg = AC.createGain(), g2 = AC.createGain(); o.type = 'triangle'; o2.type = 'sine'; o.frequency.value = hz(m); o2.frequency.value = hz(m) * 2.002; g2.gain.value = .3;
   gg.gain.setValueAtTime(0, t); gg.gain.linearRampToValueAtTime(g, t + .006); gg.gain.exponentialRampToValueAtTime(.0006, t + dec); o.connect(gg); o2.connect(g2).connect(gg);
   const p = AC.createStereoPanner ? AC.createStereoPanner() : null; if (p) { p.pan.value = -.4; gg.connect(p).connect(BL.g); } else gg.connect(BL.g); o.start(t); o2.start(t); o.stop(t + dec + .05); o2.stop(t + dec + .05); }
-function bluesTick() { if (!AC || !BL.on || S.phase !== 'forest') return; const spb = 60 / BL.tempo; while (BL.nextT < AC.currentTime + .35) { compas(BL.nextT, spb); BL.nextT += spb; BL.beat++; if (BL.beat % 4 === 0) BL.bar++; } }
+function bluesTick() { if (!AC || !BL.on || (S.phase !== 'forest' && S.phase !== 'casa')) return; const spb = 60 / BL.tempo; while (BL.nextT < AC.currentTime + .35) { compas(BL.nextT, spb); BL.nextT += spb; BL.beat++; if (BL.beat % 4 === 0) BL.bar++; } }
 function compas(t, spb) {
   const b = BL.beat % 4, bar = BL.bar % 12, ch = CH12[bar], R = BL.key + ch, sw = spb * BL.sw, p = JUNTA.p || 0, coro = Math.floor(BL.bar / 12);
   // tambor de cajón: bombo en 1 y 3, golpe en 2 y 4, platillo en el shuffle
@@ -310,7 +312,7 @@ function compas(t, spb) {
   // la guitarra: el shuffle de quinta y sexta
   const dy = b % 2 ? 9 : 7; [0, sw].forEach((o, i) => { toca(cuerda(R + 12, .24, .6), t + o, .16 - i * .04, .3); toca(cuerda(R + 12 + dy, .24, .6), t + o + .006, .14 - i * .04, .3); });
   // la armónica conversa: habla en los compases 1-2, 5-6 y 9-10; calla y escucha en los otros
-  const habla = [0, 1, 4, 5, 8, 9].includes(bar) || (coro % 3 === 2 && Math.random() < .6); const dens = .45 + .3 * Math.sin(p * 3.1416) - (BL.piano ? .2 : 0);
+  const habla = ([0, 1, 4, 5, 8, 9].includes(bar) || (coro % 3 === 2 && Math.random() < .6)) && !(BL.canal && !BL.cerca);   // en el canal, la armónica deja el espacio para ti const dens = .45 + .3 * Math.sin(p * 3.1416) - (BL.piano ? .2 : 0);
   if (habla) [0, sw].forEach((o) => { if (Math.random() < dens) { BL.nota = clamp(BL.nota + Math.round(rand(-2.2, 2.2)), 0, ESC_BL.length - 1); const larga = Math.random() < .18;
     soplo(BL.key + 24 + ESC_BL[BL.nota] + (ch === 5 && ESC_BL[BL.nota] === 6 ? 1 : 0), t + o, larga ? spb * 1.6 : (o ? spb - sw : sw) * .95, .1); } });
   // el piano de Damián, cuando llega el alba: acordes en charleston y frases en tresillos
