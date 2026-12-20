@@ -3486,41 +3486,112 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
   const angDiff = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 
   addEventListener('keydown', e => { if (BH.ruta && /^[wasdzxqe]$/i.test(e.key)) BH.ruta = null; });
-  /* ── el sonido del árbol: procedural, con el mismo motor de la respiración ──
-     aire que sube por el tronco al inhalar y baja al exhalar (ruido rosa filtrado), un coro en afinación justa
-     que abre sus armónicos con la luz, y de vez en cuando el buhito, dormido, suspira «hu… huu». Suena según la cercanía. */
-  const SON = { ac: null, t: 0, hu: 14 };
+  /* ── el sonido del árbol: la Música de las Esferas (el mismo motor de Sinfonía Gravitacional), en canción de cuna ──
+     Mundos en afinación justa, ritmo de la palabra de Fibonacci, frases de 8 ↔ 13 notas, mundos de 34 ↔ 55,
+     modulación por nota pivote, La = 216 Hz. La melodía sigue a la luz: sube al inhalar y baja al exhalar.
+     Debajo, el aire que respira el tronco y, de vez en cuando, el buhito dormido suspira «hu… huu». Suena según la cercanía. */
+  const PHI = 1.6180339887, frac = (x) => x - Math.floor(x), fibW = (n) => Math.floor((n + 2) / PHI) - Math.floor((n + 1) / PHI);
+  const MUNDOS = [   // los mundos serenos de las Esferas (los mismos de Sinfonía Gravitacional)
+    { drone: [1 / 2, 3 / 4], chord: [1, 3 / 2, 2], mel: [1, 9 / 8, 4 / 3, 3 / 2, 2, 9 / 4, 8 / 3, 3], tempo: 1.0 },
+    { drone: [1 / 2, 3 / 4], chord: [1, 5 / 4, 3 / 2], mel: [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 9 / 4, 5 / 2, 3], tempo: .92 },
+    { drone: [1 / 2, 3 / 4], chord: [1, 5 / 4, 3 / 2, 7 / 4], mel: [1, 9 / 8, 5 / 4, 3 / 2, 2, 9 / 4, 5 / 2, 3], tempo: .82 },
+    { drone: [1 / 2, 1 / 4], chord: [1, 2], mel: [1, 5 / 4, 3 / 2, 8 / 5, 2, 5 / 2, 3, 4], tempo: .62 },
+    { drone: [1 / 2, 3 / 4], chord: [1, 6 / 5, 3 / 2], mel: [1, 9 / 8, 6 / 5, 4 / 3, 3 / 2, 8 / 5, 9 / 5, 2, 9 / 4, 12 / 5, 3], tempo: .8 },
+    { drone: [1 / 2, 3 / 4], chord: [1, 3 / 2, 2], mel: [1, 9 / 8, 4 / 3, 3 / 2, 5 / 3, 2, 9 / 4, 8 / 3, 3, 10 / 3], tempo: .72 }
+  ];
+  const tonica = (T) => { while (T >= 300) T /= 2; while (T < 180) T *= 2; return T; };
+  const deAcorde = (w, r) => w.chord.some(c => { const q = Math.log2(r / c); return Math.abs(q - Math.round(q)) < 1e-6; });
+  const SON = { ac: null, t: 0, hu: 14, sigue: 0 };
+  const ESF = { T: 216, w: 0, n: 0, nOff: 0, idx: 0, inWorld: 0, worldLen: 34, worldNo: 0, phrasePos: 0, phraseLen: 8, pivot: 0, drones: [], next: 0, dir: 1 };
   function sonarArbol() {
     if (SON.ac) return; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    const ac = SON.ac = new AC(), out = ac.createGain(); out.gain.value = 0; out.connect(ac.destination); SON.out = out;
-    const n = ac.sampleRate * 4, buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0); let b0 = 0, b1 = 0, b2 = 0;
-    for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; b0 = .997 * b0 + w * .029; b1 = .985 * b1 + w * .032; b2 = .95 * b2 + w * .048; d[i] = (b0 + b1 + b2 + w * .02) * .5; }
+    const ac = SON.ac = new AC({ latencyHint: 'playback' }), out = ac.createGain(); out.gain.value = 0; SON.out = out;
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 3; out.connect(comp).connect(ac.destination);
+    // eco del hueco del árbol: dos retardos áureos que se realimentan, oscuros
+    const ec = ac.createGain(); ec.gain.value = .32; SON.eco = ec;
+    [.38, .38 * PHI].forEach((t, i) => { const d = ac.createDelay(2); d.delayTime.value = t; const fb = ac.createGain(); fb.gain.value = .38; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1600 - i * 500;
+      ec.connect(d); d.connect(lp).connect(fb).connect(d); lp.connect(out); });
+    // el aire del tronco
+    const n = ac.sampleRate * 4, buf = ac.createBuffer(1, n, ac.sampleRate), dd = buf.getChannelData(0); let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; b0 = .997 * b0 + w * .029; b1 = .985 * b1 + w * .032; b2 = .95 * b2 + w * .048; dd[i] = (b0 + b1 + b2 + w * .02) * .5; }
     const ru = ac.createBufferSource(); ru.buffer = buf; ru.loop = true;
     const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = .8; bp.frequency.value = 300; const ga = ac.createGain(); ga.gain.value = 0;
     ru.connect(bp).connect(ga).connect(out); ru.start(); SON.bp = bp; SON.aire = ga;
-    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 400; lp.Q.value = .5; const gc = ac.createGain(); gc.gain.value = .05; lp.connect(gc).connect(out); SON.lp = lp;
-    [1, 3 / 2, 2, 5 / 2, 3, 15 / 4].forEach((r, i) => { const o = ac.createOscillator(); o.type = i < 3 ? 'sine' : 'triangle'; o.frequency.value = 73.42 * r; o.detune.value = (i % 2 ? 3 : -3);   // re en afinación justa
-      const g = ac.createGain(); g.gain.value = 1 / (1 + i * .9); o.connect(g).connect(lp); o.start(); });
+    const sem = Math.floor(Math.random() * 100000); ESF.nOff = (sem * 7919) % 100003; ESF.kOff = (sem * 104729) % 1009;
+    ESF.w = Math.floor(frac(sem * PHI) * 4); ESF.T = tonica(216 * [1, 9 / 8, 6 / 5, 5 / 4, 4 / 3, 3 / 2, 8 / 5, 5 / 3][Math.floor(frac(sem * PHI * PHI) * 8)]);
+    ESF.next = ac.currentTime + .3; entrarMundo(false);
+    SON.iv = setInterval(tickEsferas, 50);
   }
-  function huhu() {                                   // el suspiro del buhito: dos notas suaves, la segunda más larga
+  // una voz celeste: seno puro + un brillo de triángulo una octava arriba, ataque suave y cola larga
+  function voz(f, vel, dur, at, pedal) {
+    const ac = SON.ac, o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), g2 = ac.createGain(), lp = ac.createBiquadFilter();
+    o.frequency.value = f; o2.type = 'triangle'; o2.frequency.value = f * 2; g2.gain.value = pedal ? .05 : .16; lp.type = 'lowpass'; lp.frequency.value = pedal ? 700 : 2400;
+    const A = pedal ? 3 : .06, v = vel * (pedal ? .12 : .2);
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + A);
+    o.connect(g); o2.connect(g2).connect(g); g.connect(lp); lp.connect(SON.out); lp.connect(SON.eco);
+    o.start(at); o2.start(at);
+    const soltar = (t, r) => { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value || v, t); g.gain.exponentialRampToValueAtTime(.0001, t + r); o.stop(t + r + .1); o2.stop(t + r + .1); };
+    if (!pedal) soltar(at + A + dur, dur * 1.8 + .6);
+    return { soltar };
+  }
+  function entrarMundo(modula) {
+    const ac = SON.ac, at = ESF.next;
+    if (modula) {
+      const viejo = MUNDOS[ESF.w], k = ESF.worldNo + ESF.kOff;
+      const otros = MUNDOS.map((m, i) => i).filter(i => i !== ESF.w), sig = otros[Math.floor(frac((k + 1) * PHI) * otros.length)], nuevo = MUNDOS[sig];
+      const cand = []; viejo.chord.forEach(r => { if (Math.abs(Math.log2(r) - Math.round(Math.log2(r))) > 1e-6) cand.push(r); });
+      nuevo.chord.forEach(r => { if (Math.abs(Math.log2(r) - Math.round(Math.log2(r))) > 1e-6) cand.push(1 / r); });
+      ESF.T = tonica(ESF.T * (cand.length ? cand[Math.floor(frac((k + 1) * PHI * PHI) * cand.length)] : 3 / 2)); ESF.w = sig; ESF.pivot = 13;
+    }
+    ESF.drones.splice(0).forEach(d => d.soltar(at, 6));                 // el pedal viejo se desvanece mientras florece el nuevo
+    MUNDOS[ESF.w].drone.forEach((r, i) => ESF.drones.push(voz(ESF.T * r, i ? .6 : 1, 0, at + i * 1.2, true)));
+    ESF.worldNo++; ESF.worldLen = ESF.worldNo % 2 ? 34 : 55; ESF.inWorld = 0; ESF.phrasePos = 0; ESF.idx = 0;
+  }
+  function notaEsferas() {
+    const w = MUNDOS[ESF.w], n = ESF.n + ESF.nOff, largo = fibW(n) === 1;
+    const beat = 1.05 / w.tempo, at = ESF.next;                          // canción de cuna: el pulso de las Esferas, más lento
+    let dur = largo ? beat * PHI : beat;
+    if (ESF.phrasePos === 0 && ESF.worldLen - ESF.inWorld > 5) w.chord.forEach(r => voz(ESF.T * r, .55, ESF.phraseLen * beat * .9, at, false));
+    // contorno: la luz decide (sube al inhalar, baja al exhalar); los pasos, la palabra de Fibonacci
+    const paso = largo ? (fibW(n + 1) ? 2 : 3) : 1, maxI = w.mel.length - 1;
+    let idx = ESF.idx + ESF.dir * paso; if (idx > maxI) idx = maxI - (idx - maxI); if (idx < 0) idx = -idx; idx = Math.max(0, Math.min(maxI, idx));
+    if (largo && !deAcorde(w, w.mel[idx])) for (let d = 1; d <= maxI; d++) { if (idx - d >= 0 && deAcorde(w, w.mel[idx - d])) { idx -= d; break; } if (idx + d <= maxI && deAcorde(w, w.mel[idx + d])) { idx += d; break; } }
+    if (ESF.inWorld === ESF.worldLen - 1 || ESF.pivot > 11) idx = Math.max(0, w.mel.indexOf(1));   // cadencia y llegada sobre la tónica
+    ESF.idx = idx;
+    let vel = .4 + .22 * frac(n * PHI) + (ESF.phrasePos === 0 ? .12 : 0); const fin = ESF.worldLen - ESF.inWorld;
+    if (fin <= 5) vel = Math.min(vel, .36 + .04 * fin); if (ESF.inWorld < 4) vel = Math.min(vel, .4 + .04 * ESF.inWorld);
+    voz(ESF.T * w.mel[idx], vel, deAcorde(w, w.mel[idx]) ? dur * 2.2 : dur * 1.1, at, false);
+    if (ESF.pivot) ESF.pivot--;
+    ESF.n++; ESF.inWorld++; ESF.phrasePos++;
+    if (ESF.phrasePos >= ESF.phraseLen) { ESF.phrasePos = 0; ESF.phraseLen = ESF.phraseLen === 8 ? 13 : 8; dur += beat * PHI * PHI; }   // respiro de φ² al cerrar la frase
+    ESF.next += dur;
+    if (ESF.inWorld >= ESF.worldLen) entrarMundo(true);
+  }
+  function tickEsferas() {
+    if (!SON.ac || SON.ac.state !== 'running' || SON.sigue <= 0) return;
+    const ahora = SON.ac.currentTime; if (ESF.next < ahora - 1) ESF.next = ahora + .05;
+    let g = 0; while (ESF.next < ahora + .4 && g++ < 16) notaEsferas();
+  }
+  function huhu() {                                   // el suspiro del buhito: dos notas suaves de la tónica del mundo
     const ac = SON.ac, t0 = ac.currentTime;
-    [[0, .35, 392], [.55, .9, 370]].forEach(([dt0, dur, f]) => { const o = ac.createOscillator(), g = ac.createGain(), v = ac.createOscillator(), vg = ac.createGain(), lp = ac.createBiquadFilter();
+    [[0, .35, ESF.T * 2 * 9 / 8], [.55, .9, ESF.T * 2]].forEach(([dt0, dur, f]) => { const o = ac.createOscillator(), g = ac.createGain(), v = ac.createOscillator(), vg = ac.createGain(), lp = ac.createBiquadFilter();
       o.type = 'sine'; o.frequency.value = f; v.frequency.value = 5.5; vg.gain.value = 4; v.connect(vg).connect(o.frequency); lp.type = 'lowpass'; lp.frequency.value = 900;
-      g.gain.setValueAtTime(0, t0 + dt0); g.gain.linearRampToValueAtTime(.09, t0 + dt0 + .08); g.gain.exponentialRampToValueAtTime(.0001, t0 + dt0 + dur);
-      o.connect(lp).connect(g).connect(SON.out); o.start(t0 + dt0); v.start(t0 + dt0); o.stop(t0 + dt0 + dur + .1); v.stop(t0 + dt0 + dur + .1); });
+      g.gain.setValueAtTime(0, t0 + dt0); g.gain.linearRampToValueAtTime(.07, t0 + dt0 + .08); g.gain.exponentialRampToValueAtTime(.0001, t0 + dt0 + dur);
+      o.connect(lp).connect(g); g.connect(SON.out); g.connect(SON.eco); o.start(t0 + dt0); v.start(t0 + dt0); o.stop(t0 + dt0 + dur + .1); v.stop(t0 + dt0 + dur + .1); });
   }
-  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { if (!SON.ac) sonarArbol(); else if (SON.ac.state === 'suspended') SON.ac.resume(); }, { passive: true }));
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { if (!SON.ac) sonarArbol(); else if (SON.ac.state === 'suspended' && SON.sigue > 0) SON.ac.resume(); }, { passive: true }));
   function sonidoFrame(dt, b, inh, dist) {
     if (!SON.ac || (SON.t += dt) < .08) return; const T = SON.ac.currentTime, paso = SON.t; SON.t = 0;
     const cerca = BH.in > .5 ? 1 : THREE.MathUtils.clamp(1 - (dist - 80) / 520, 0, 1);       // de lejos se apaga; adentro, entero
-    SON.out.gain.setTargetAtTime(cerca * cerca * .8, T, .4);
+    SON.sigue = cerca; SON.out.gain.setTargetAtTime(cerca * cerca * .85, T, .4);
     if (cerca <= 0) { if (SON.ac.state === 'running' && SON.out.gain.value < .001) SON.ac.suspend(); return; }
     if (SON.ac.state === 'suspended') SON.ac.resume();
-    SON.bp.frequency.setTargetAtTime(260 + 1300 * b, T, .12);                                // el aire sube con la luz y baja con ella
-    SON.aire.gain.setTargetAtTime((inh ? .1 : .06) * (.25 + .75 * b), T, .15);
-    SON.lp.frequency.setTargetAtTime(260 + 1500 * b * b, T, .2);                              // el coro abre sus armónicos al inhalar
+    ESF.dir = inh ? 1 : -1;                                                                  // la melodía sube con la luz y baja con ella
+    SON.bp.frequency.setTargetAtTime(260 + 1300 * b, T, .12);
+    SON.aire.gain.setTargetAtTime((inh ? .06 : .035) * (.25 + .75 * b), T, .15);
     if ((SON.hu -= paso) <= 0 && !inh && b < .35) { huhu(); SON.hu = 18 + Math.random() * 26; }
   }
+
   return function (dt, t) {
     // respiración propia del árbol (4 · 6)
     BH.ph = (BH.ph + dt / 10) % 1; const tt = BH.ph * 10, inh = tt < 4, k = inh ? tt / 4 : (tt - 4) / 6;
