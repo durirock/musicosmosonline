@@ -72,6 +72,22 @@
       "fecha": "2026-12-19",
       "archivo": "labs/index.html",
       "post": "labs-hang"
+    },
+    {
+      "universo": "bitacora",
+      "v": "1",
+      "nombre": "Bitácora · un micelio de textos (red en 2D, cinco hebras)",
+      "fecha": "2026-11-01",
+      "archivo": "blog/v1/index.html",
+      "post": null
+    },
+    {
+      "universo": "bitacora",
+      "v": "2",
+      "nombre": "La Bitácora del Capitán · micelio vivo en Three.js, siete hebras, el barco y la Comunidad",
+      "fecha": "2026-12-20",
+      "archivo": "blog/index.html",
+      "post": null
     }
   ]
 }
