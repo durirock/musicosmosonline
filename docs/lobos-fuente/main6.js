@@ -57,7 +57,7 @@ setInterval(() => { const on = ARCH_ACTIVO === ARCH_LIBRO && ARCH_LIBRO.opened &
   const clave = LANG + LIBRO.pag + LIBRO.epub; if (on && archLib.dataset.l !== clave) { archLib.dataset.l = clave; archLib.innerHTML = `<button id="aLeer">${esc(tt('leerLibro'))}${LIBRO.pag ? ' · ' + tt('pagina', LIBRO.pag + 1, '') : ''}</button><a href="${PDF}" download>${esc(tt('bajarPdf'))}</a>${LIBRO.epub ? `<a href="${EPUB}" download>${esc(tt('bajarEpub'))}</a>` : ''}`; $('aLeer').onclick = abrirLibro; } }, 400);
 
 /* ====== la vista del lobo: tercera o primera persona ====== */
-CAM.fp = false; $('bVista').onclick = () => vista(); $('bBlues').onclick = () => canalBlues();
+CAM.fp = false; $('bVista').onclick = () => vista(); $('bBlues').onclick = () => abrirBanda();
 function vista(fp) { CAM.fp = fp ?? !CAM.fp; const b = $('bVista'); if (b) b.setAttribute('aria-pressed', CAM.fp); toast(CAM.fp ? tt('vistaFP') : tt('vistaTP'), 2600); }
 addEventListener('keydown', (e) => { if (S.phase === 'forest' && e.key.toLowerCase() === 'v' && !e.target.closest('input')) vista(); });
 function camaraPrimera(dt) {   // los ojos del lobo
@@ -78,13 +78,13 @@ function notaPiano(m, vel = .8) { if (!AC) return; const t = AC.currentTime + .0
   o.type = 'triangle'; o2.type = 'sine'; o3.type = 'sine'; o.frequency.value = hz(m); o2.frequency.value = hz(m) * 2.001; o3.frequency.value = hz(m) * 3.003; g2.gain.value = .25; lp.type = 'lowpass'; lp.frequency.value = 1800 + vel * 3500;
   const dec = 2.4 - (m - 48) * .02; gg.gain.setValueAtTime(0, t); gg.gain.linearRampToValueAtTime(.16 * vel, t + .005); gg.gain.exponentialRampToValueAtTime(.0005, t + Math.max(.6, dec));
   o.connect(lp); o2.connect(g2).connect(lp); o3.connect(g2); lp.connect(gg).connect(g); [o, o2, o3].forEach((x) => { x.start(t); x.stop(t + dec + .1); }); }
-function pedirMidi() { if (TOCA.midi || !navigator.requestMIDIAccess) return; navigator.requestMIDIAccess().then((acc) => { TOCA.midi = true; const atar = () => acc.inputs.forEach((inp) => { inp.onmidimessage = (ev) => { const [st, n, v] = ev.data; if ((st & 0xf0) === 0x90 && v > 0) notaPiano(n, v / 127); }; });
+function pedirMidi() { if (TOCA.midi || !navigator.requestMIDIAccess) return; navigator.requestMIDIAccess().then((acc) => { TOCA.midi = true; const atar = () => acc.inputs.forEach((inp) => { inp.onmidimessage = (ev) => { const [st, n, v] = ev.data; if ((st & 0xf0) === 0x90 && v > 0) tocarYo(n, v / 127); }; });
   atar(); acc.onstatechange = atar; if (acc.inputs.size) toast(tt('midiOk'), 3500); }).catch(() => {}); }
 const TECLAS = 'zxcvbnm,.-asdfghjklñ'.split('');
 addEventListener('keydown', (e) => { if (e.repeat || S.phase !== 'forest') return; const k = e.key.toLowerCase();
   if (k === 't' && (BL.canal || BL.on)) { TOCA.on = !TOCA.on; toast(TOCA.on ? tt('tocaOn') : tt('tocaOff'), 4200); e.stopPropagation(); return; }
   if (!TOCA.on) return; const i = TECLAS.indexOf(k); if (i < 0) return; e.stopPropagation(); e.preventDefault(); initAudio();
-  const esc8 = [0, 3, 5, 6, 7, 10]; notaPiano(BL.key + 12 + esc8[i % 6] + 12 * Math.floor(i / 6)); }, true);
+  tocarYo(notaYo(i)); }, true);
 
 /* ====== la cabaña por dentro: primera persona, el fuego, la silla, la pipa y el libro ====== */
 const CASA = { scene: null, cam: null, yaw: Math.PI, pitch: 0, pos: new THREE.Vector3(0, 1.62, 1.6), sentado: false, sk: 0, objs: [], humo: null, brasa: 0, fumarT: 0, luz: null, llamas: [], crepT: 0 };

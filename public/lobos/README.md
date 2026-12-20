@@ -40,6 +40,11 @@ El libro también se lee y se descarga (PDF) desde la luna llena del espacio. Ta
 - **F**: olfatear: hebras sutiles de olor llevan a la junta, a una piedra, a los animales y a la cabaña.
 - **Canal de blues** (en ⚙, después de escuchar la primera junta): la banda queda sonando como pista para improvisar con guitarra, armónica o teclado MIDI. Con **T** se toca con el teclado del computador.
 
+## La banda y los instrumentos reales
+
+La banda de las juntas toca con instrumentos grabados (carpeta `instrumentos/`): piano Salamander, guitarra eléctrica, bajo, armonio como lengüeta de armónica y batería acústica. Los créditos están en `instrumentos/CREDITOS.md`.
+Al llegar al fuego, el lobo se vuelve Jack (pelo canoso, poncho largo) y puede tocar con la banda: en el panel se elige el tono, la forma (12 compases, cambio rápido, 8 compases, blues menor), el pulso (shuffle, lento 12/8, recto), el tempo, la afinación del La, la escala y el instrumento (armónica, piano, guitarra o bajo). También se puede silenciar cualquier instrumento de la banda para tomar su lugar.
+
 ## Versiones
 
 La primera versión queda guardada en `lobos/v1/`.
@@ -84,7 +89,7 @@ Abre `index.html` con cualquier editor de texto y busca `CONTENIDO`. Todo el tex
 | W A S D o flechas: andar · Shift: correr | stick izquierdo (al fondo, corre) |
 | Espacio: saltar (en el agua, zambullirse) | botón de salto |
 | H: aullar · F: olfatear el rastro | luna · ondas |
-| E o Enter: leer la piedra / entrar a la cabaña | botón dorado |
+| R o Enter: leer la piedra / entrar a la cabaña · Q y E: girar · Z y X: bucear | botón dorado |
 | B: bitácora · P: volver al planeta | arrastrar a la derecha: mirar |
 
 También funciona con mando (gamepad).

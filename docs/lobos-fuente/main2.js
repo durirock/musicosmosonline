@@ -268,7 +268,7 @@ function construirCielo() {
       col+=lin(vec3(1.,.55,.3))*uDusk*pow(max(sd,0.),5.)*exp(-max(el,0.)*5.)*.7;
       float md=dot(d,uMoon);float disc=smoothstep(.99935,.99952,md);vec3 mm=d-uMoon*md;float mar=fb(mm*260.+3.);
       vec3 mR=normalize(cross(uMoon,vec3(0.,1.,0.))+vec3(1e-4,0.,0.)),mU=cross(mR,uMoon);vec2 ml=vec2(dot(mm,mR),dot(mm,mU))/.0336;float mz=sqrt(max(0.,1.-dot(ml,ml)));
-      vec3 mn=mR*ml.x+mU*ml.y-uMoon*mz;float lit=smoothstep(-.05,.07,dot(mn,uSun));float ilu=.5-.5*cos(uFase*6.2832);
+      vec3 mn=mR*ml.x+mU*ml.y-uMoon*mz;float th=uFase*6.2832;float lit=smoothstep(-.04,.06,ml.x*sin(th)+mz*(-cos(th)));float ilu=.5-.5*cos(uFase*6.2832);
       col+=lin(vec3(.93,.95,1.))*disc*(1.1-mar*.45)*(.6+uNight*1.4)*(lit*.96+.04)+lin(vec3(.55,.7,.95))*(pow(max(md,0.),900.)*.35+pow(max(md,0.),40.)*.09)*uNight*ilu;
       if(uNight>.01&&el>-.05){
        vec3 sp=d*210.;vec3 id=floor(sp);float h=hs(id);vec3 f=fract(sp)-.5;float st=step(.986,h)*exp(-dot(f,f)*46.)*(.55+.45*sin(uTime*(.8+h*3.)+h*60.));

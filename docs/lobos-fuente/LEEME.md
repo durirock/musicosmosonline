@@ -9,6 +9,7 @@
 - `main3.js`: los cuerpos: el lobo sigma, la jauría con su etología, la fauna y las aves.
 - `main5.js`: la luna que cambia (y el modo sincrónico con el cielo real) y las juntas de Lobos: el fuego, la gente, Damián y el blues procedural.
 - `main6.js`: la cabaña por dentro en primera persona (fuego, sillón, pipa), el lector del libro, la vista del lobo y el canal de blues para tocar encima.
+- `main7.js`: el panel de la banda (tono, forma, pulso, afinación, escala, tu instrumento), Jack en la junta, bajo el agua, el andar en primera persona y las tres lunas del cielo.
 - `main4.js`: el día y la noche, las piedras, la bitácora, el sonido, la entrada y salida del bosque y el latido del mundo.
 - `estilo.html` y `body.html`: la cabeza y la interfaz.
 - El túnel hiperespacial (salto) se copia de `public/yemanya/index.html`, idéntico en todas las yemas.

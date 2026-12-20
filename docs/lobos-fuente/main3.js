@@ -60,7 +60,9 @@ function cuadrupedo(tipo, col, opt = {}) {
     knee.add(mk(grad(hueso(R[1], R[1] * .85, P[4], 10), col.pata || col.bot, col.pata || col.bot)));
     const ank = new THREE.Group(); ank.position.y = -P[4]; knee.add(ank);
     ank.add(mk(unir([grad(hueso(R[2], R[2] * .9, P[5], 8), col.pata || col.bot, col.pie || col.pata || col.bot, 0, 1), grad(elip(R[2] * 1.45, R[2] * .95, R[2] * 2.1, 0, -P[5] - R[2] * .4, R[2] * .7, 10), col.pie || '#3a3530', col.pie || '#3a3530')])));
-    legs.push({ hip, knee, ank, front, side: s, len: P[3] + P[4] + P[5] }); });
+    const pie = new THREE.Object3D(); pie.position.set(0, -P[5] - R[2] * 1.3, 0); ank.add(pie); const anca = new THREE.Object3D(); anca.position.set(0, -P[3] * .25 - R[0] * th * 1.2, -.04); hip.add(anca);
+    legs.push({ hip, knee, ank, front, side: s, len: P[3] + P[4] + P[5], pie, anca }); });
+  const pecho = new THREE.Object3D(); pecho.position.set(0, sp.torso[0][4] - sp.torso[0][1], sp.torso[0][5]); body.add(pecho); const vientre = new THREE.Object3D(); vientre.position.set(0, sp.torso[1][4] - sp.torso[1][1], 0); body.add(vientre);
   const tail = new THREE.Group(); tail.position.set(...sp.tail.p); tail.rotation.x = sp.tail.ang; body.add(tail); const T = sp.tail;
   const tail2 = new THREE.Group(); tail2.position.z = -T.len * .45; tail.add(tail2);
   tail.add(mk(grad(new THREE.CapsuleGeometry(T.r * .8, T.len * .4, 4, 10).rotateX(Math.PI / 2).translate(0, 0, -T.len * .22), col.top, col.top)));
@@ -68,11 +70,11 @@ function cuadrupedo(tipo, col, opt = {}) {
   const sombra = new THREE.Mesh(new THREE.CircleGeometry(.75, 18).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: HALO, color: 0x000000, transparent: true, opacity: .36, depthWrite: false }));
   sombra.scale.set(1, 1, 1.7); sombra.renderOrder = 1; root.add(sombra);
   const s = opt.s || 1; root.scale.setScalar(s);
-  return { root, pitch, body, neck, head, jaw, legs, tail, tail2, sombra, sp, ph: Math.random(), seed: Math.random() * 9, tipo, s, g: { w: 1, t: 0, r: 0 } };
+  return { root, pitch, body, neck, head, jaw, legs, tail, tail2, sombra, sp, pecho, vientre, plantY: 0, ph: Math.random(), seed: Math.random() * 9, tipo, s, g: { w: 1, t: 0, r: 0 } };
 }
 /* la marcha: cada pata alterna apoyo (el pie queda plantado y retrocede) y vuelo (se recoge y avanza).
    paso lateral (0, ¼, ½, ¾), trote diagonal y galope rotatorio, mezclados según la velocidad */
-const MARCHAS = { w: { off: [.25, .75, 0, .5], beta: .64, A: .3, K: .75 }, t: { off: [.5, 0, 0, .5], beta: .5, A: .4, K: 1.0 }, r: { off: [.58, .5, 0, .1], beta: .36, A: .62, K: 1.25 } };
+const MARCHAS = { w: { off: [.25, .75, 0, .5], beta: .64, A: .32, K: .75 }, t: { off: [.5, 0, 0, .5], beta: .5, A: .46, K: 1.0 }, r: { off: [.58, .5, 0, .1], beta: .32, A: .84, K: 1.3 } };
 const REPOSO = { f: [-.1, .16, -.06], b: [.36, -.78, .44] };
 function piernaPose(front, u, M, out) {      // u: fase 0..1 de esta pata
   const b = M.beta; let h, fl;
@@ -87,23 +89,28 @@ function animar(A, dt, v, st) {
   // pesos de marcha según la velocidad (lobo: paso < 2,2 m/s, trote < 7, galope)
   const lobo = !!sp.run, gw = A.g, tW = lobo ? sst(1.6, 2.8, vv) * (1 - sst(6.5, 8.5, vv)) : sst(1.8, 3.2, vv), rW = lobo ? sst(6.5, 8.5, vv) : 0, wW = 1 - tW - rW;
   gw.w = damp(gw.w, wW, 6, dt); gw.t = damp(gw.t, tW, 6, dt); gw.r = damp(gw.r, rW, 6, dt);
-  const frec = (.95 + vv * .36 - gw.r * vv * .12) * (sp.gait || 1); A.ph = (A.ph + dt * frec * mov) % 1;
+  const frec = lerp(.9 + Math.min(vv, 5) * .38, 2.05 + Math.max(0, vv - 8) * .06, gw.r) * (sp.gait || 1); A.ph = (A.ph + dt * frec * (air ? 0 : mov)) % 1;   // en el aire las patas no siguen corriendo
   const k = 1 - Math.exp(-dt * 18), ks = 1 - Math.exp(-dt * 9);
   A.legs.forEach((lg, i) => {
     _pp[0] = _pp[1] = _pp[2] = 0;
     for (const [M, w] of [[MARCHAS.w, gw.w], [MARCHAS.t, gw.t], [MARCHAS.r, gw.r]]) { if (w < .01) continue; piernaPose(lg.front, (A.ph + M.off[i] + (lg.front ? 0 : 0)) % 1, M, _p1); _pp[0] += _p1[0] * w; _pp[1] += _p1[1] * w; _pp[2] += _p1[2] * w; }
     const base = lg.front ? REPOSO.f : REPOSO.b; let a0 = lerp(base[0], _pp[0], mov), a1 = lerp(base[1], _pp[1], mov), a2 = lerp(base[2], _pp[2], mov);
     if (swim) { const q = (S.T * 1.6 + i * .5) % 1; piernaPose(lg.front, q, MARCHAS.t, _p2); a0 = _p2[0] * (lg.front ? 1.3 : .6) + (lg.front ? .25 : -.2); a1 = _p2[1]; a2 = _p2[2]; }
-    if (air) { const sube = clamp(st.vy || 0, -6, 6) / 6; if (lg.front) { a0 = lerp(.9, .55, sube); a1 = lerp(-.25, -1.5, sube); a2 = lerp(.1, .9, sube); } else { a0 = lerp(1.0, -.6, sube); a1 = lerp(-1.6, -.2, sube); a2 = lerp(1.1, .3, sube); } }
-    if (lg.front) { a0 = lerp(a0, .38, sit); a1 = lerp(a1, -.05, sit); a2 = lerp(a2, -.1, sit); a0 = lerp(a0, 1.45, lie); a1 = lerp(a1, -.1, lie); a2 = lerp(a2, .1, lie); }
+    if (air) { const u = clamp((st.vy || 0) / 6.5, -1, 1), cima = lg.front ? [.4, -1.05, .65] : [.5, -1.15, .75], sube = lg.front ? [.85, -.3, .12] : [-.55, -.25, .25], baja = lg.front ? [.7, -.15, .05] : [.25, -.95, .65];
+      const o = u > 0 ? sube : baja, w = Math.abs(u); a0 = lerp(cima[0], o[0], w); a1 = lerp(cima[1], o[1], w); a2 = lerp(cima[2], o[2], w); }
+    if (lg.front) { a0 = lerp(a0, -.28, sit); a1 = lerp(a1, -.05, sit); a2 = lerp(a2, -.1, sit); a0 = lerp(a0, 1.45, lie); a1 = lerp(a1, -.1, lie); a2 = lerp(a2, .1, lie); }
     else { a0 = lerp(a0, 1.55, sit); a1 = lerp(a1, -2.4, sit); a2 = lerp(a2, 1.25, sit); a0 = lerp(a0, 1.55, lie); a1 = lerp(a1, -2.5, lie); a2 = lerp(a2, 1.3, lie); }
     lg.hip.rotation.x += (-a0 - lg.hip.rotation.x) * k; lg.knee.rotation.x += (-a1 - lg.knee.rotation.x) * k; lg.ank.rotation.x += (-a2 - lg.ank.rotation.x) * k;
   });
   // el cuerpo: sube y baja con los apoyos; en el galope se arquea
   const ph2 = A.ph * 6.2832, bob = (gw.w * .012 * Math.cos(ph2 * 2) + gw.t * .03 * Math.abs(Math.cos(ph2)) + gw.r * .07 * Math.sin(ph2 + .6)) * mov;
   const cab = gw.r * .1 * Math.sin(ph2) * mov, roll = gw.w * .03 * Math.sin(ph2) * mov;
-  A.body.position.y += ((bob - sit * .2 - lie * .52 - swim * .5) - A.body.position.y) * ks;
-  A.body.rotation.x += ((-sit * .45 + cab + (air ? -clamp(st.vy || 0, -6, 6) * .035 : 0)) - A.body.rotation.x) * ks;
+  if (!air && !swim && A.root.visible) { A.root.updateMatrixWorld(true); let mn = 9; const ry = A.root.position.y, sc = A.s;
+    for (const lg of A.legs) { mn = Math.min(mn, lg.pie.getWorldPosition(tv3).y - ry); if (sit > .2 || lie > .2) mn = Math.min(mn, lg.anca.getWorldPosition(tv3).y - ry); }
+    if (lie > .2) { mn = Math.min(mn, A.pecho.getWorldPosition(tv3).y - ry, A.vientre.getWorldPosition(tv3).y - ry); }
+    A.plantY = clamp(damp(A.plantY, A.plantY - (mn - .015) / sc, 10, dt), -.7, .35); } else A.plantY = damp(A.plantY, 0, 6, dt);
+  A.body.position.y += ((bob + A.plantY - swim * .5) - A.body.position.y) * ks;
+  A.body.rotation.x += ((-sit * .55 + cab * 1.3 + (air ? -clamp(st.vy || 0, -7, 7) * .045 : 0)) - A.body.rotation.x) * ks;
   const sh = st.shake || 0; A.body.rotation.z = roll + Math.sin(S.T * 36) * .26 * sh;
   const k3 = 1 - Math.exp(-dt * 6), nod = (gw.w * .05 * Math.sin(ph2 * 2) + gw.t * .025 * Math.sin(ph2 * 2) - gw.r * .1 * Math.sin(ph2)) * mov;
   A.neck.rotation.x += ((sp.neck.ang - how * .8 + graze * 1.35 - (st.alert || 0) * .2 - swim * .35 + sit * .2 * (1 - how) + lie * .45 + nod + gw.r * mov * .25) - A.neck.rotation.x) * k3;
@@ -142,7 +149,7 @@ const K = {}; let JUMP = false, HOWL = false, ACT = false, SNIFF = false; const 
 const STK = { id: null, x: 0, y: 0, ox: 0, oy: 0, mx: 0, my: 0 }, LOOK = { id: null, x: 0, y: 0 };
 addEventListener('keydown', (e) => { if (e.target.closest && e.target.closest('input,textarea')) return; const k = e.key.toLowerCase(); K[k] = true; tocar();
   if (S.phase === 'forest') {
-    if (k === ' ') { JUMP = true; e.preventDefault(); } if (k === 'h') HOWL = true; if (k === 'f') SNIFF = true; if (k === 'g') errante(!AUTO.on); if ('wasd'.includes(k) && AUTO.on) errante(false); if (k === 'e' || k === 'enter') ACT = true; if (k === 'b') toggleBita(); if (k === 'p') salirBosque();
+    if (k === ' ') { JUMP = true; e.preventDefault(); } if (k === 'h') HOWL = true; if (k === 'f') SNIFF = true; if (k === 'g') errante(!AUTO.on); if ('wasd'.includes(k) && AUTO.on) errante(false); if (k === 'r' || k === 'enter') ACT = true; if (k === 'b') toggleBita(); if (k === 'p') salirBosque();
     if (k === 'escape') { if ($('help').classList.contains('open')) $('help').classList.remove('open'); else if (S.card) cerrarCard(); else if ($('bita').classList.contains('open')) toggleBita(false); }
     if (k === '?') $('help').classList.toggle('open'); if (k.startsWith('arrow')) e.preventDefault();
   } else if (S.phase === 'space') {
@@ -202,8 +209,10 @@ function avisar(k, ms) { if (avisado[k] && S.T - avisado[k] < 40) return; avisad
 function moverLobo(dt) {
   const L0 = LOBO, inp = S.card ? { x: 0, z: 0, m: 0, run: false } : entrada();
   const fx = Math.sin(CAM.yaw), fz = Math.cos(CAM.yaw), dx = fx * inp.z - fz * inp.x, dz = fz * inp.z + fx * inp.x, dm = Math.min(1, Math.hypot(dx, dz));
+  if (!TOCA.on && (K.q || K.e)) { CAM.yaw += (K.q ? 1 : -1) * dt * 1.9; CAM.dragT = S.T; }
   const g0 = hGrid(W, L0.pos.x, L0.pos.z); L0.swim = g0 < -.55;
-  const vmax = (inp.run ? 12.5 : 4.6) * (L0.swim ? .42 : 1) * (L0.howl > .3 ? 0 : 1) * (inp.m || 1);
+  L0.prof = L0.swim && !TOCA.on ? clamp((L0.prof || 0) + ((K.z ? 1 : 0) - (K.x ? 1 : 0)) * dt * 1.6 + (!K.z && !K.x ? -dt * .25 : 0), 0, Math.max(0, -g0 - 1.1)) : 0;
+  const vmax = (inp.run ? 12.5 : 4.6) * (L0.swim ? .42 : 1) * (L0.howl > .3 ? 0 : 1) * (inp.m || 1) * (L0.humano ? (inp.run ? .38 : .36) : 1);
   L0.v = damp(L0.v, dm * vmax, dm > .05 ? 3.6 : 6, dt);
   if (dm > .05 && L0.howl < .3) L0.yaw = dampAng(L0.yaw, Math.atan2(dx, dz), L0.v > 8 ? 5 : 8, dt);
   const sx = Math.sin(L0.yaw) * L0.v * dt, sz = Math.cos(L0.yaw) * L0.v * dt;
@@ -215,11 +224,12 @@ function moverLobo(dt) {
   colPush(L0.pos, .42);
   if (L0.pos.x < -BORDE) { L0.pos.x = -BORDE; avisar('west'); } if (L0.pos.x > BORDE) { L0.pos.x = BORDE; avisar('east'); }
   if (L0.pos.z < -BORDE) { L0.pos.z = -BORDE; avisar('north'); } if (L0.pos.z > BORDE) { L0.pos.z = BORDE; avisar('south'); }
-  const gs = suelo(L0.pos.x, L0.pos.z), base = L0.swim ? -.5 + Math.sin(S.T * 2.4) * .04 : gs;
+  const gs = suelo(L0.pos.x, L0.pos.z), base = L0.swim ? -.5 - L0.prof + Math.sin(S.T * 2.4) * .04 * (L0.prof > .2 ? 0 : 1) : gs;
+  if (L0.humano) JUMP = false;
   if (JUMP && !S.card) { if (L0.swim) { if (L0.diveT <= 0) { L0.diveT = 1.3; chapoteo(L0.pos, 1); gotas(L0.pos, 34, 4.5); avisar('dive', 4000); } }
-    else if (!L0.air) { L0.vy = L0.v > 8 ? 8.2 : 7.2; L0.air = true; L0.v = Math.max(L0.v * 1.15, 3.5); sonidoSalto(); } } JUMP = false;
+    else if (!L0.air) { L0.vy = L0.v > 8 ? 8.6 : 7.0; L0.air = true; L0.v = Math.max(L0.v * 1.08, 3.5); L0.vAire = L0.v; sonidoSalto(); } } JUMP = false;
   let buceo = 0; if (L0.diveT > 0) { L0.diveT -= dt; buceo = Math.sin(Math.PI * clamp(1 - L0.diveT / 1.3, 0, 1)) * 1.25; if (L0.diveT <= 0) { chapoteo(L0.pos, .6); gotas(L0.pos, 24, 3.5); } }
-  if (L0.air) { L0.vy -= 17 * dt; L0.y += L0.vy * dt; if (L0.y <= base) { L0.y = base; L0.air = false; L0.vy = 0; if (L0.v > 9) huella(L0.pos.x, L0.pos.z, L0.yaw, 1); } } else L0.y = damp(L0.y, base - buceo, 18, dt);
+  if (L0.air) { L0.vy -= 14.5 * dt; L0.y += L0.vy * dt; L0.v = Math.max(L0.v, (L0.vAire || 0) * .96); if (L0.y <= base) { L0.y = base; L0.air = false; L0.vy = 0; if (L0.v > 9) huella(L0.pos.x, L0.pos.z, L0.yaw, 1); } } else L0.y = damp(L0.y, base - buceo, 18, dt);
   // al salir del agua, se sacude
   if (L0.swim) L0.mojado = 1; if (L0.wasSwim && !L0.swim) L0.salida = .55; L0.wasSwim = L0.swim;
   if (L0.salida > 0) { L0.salida -= dt; if (L0.salida <= 0 && !L0.swim) { L0.shakeT = 1.15; L0.mojado = 0; gotas(L0.pos, 46, 3.2, 1.1); sonidoSacude(); avisar('sacude', 4200); } }
@@ -232,10 +242,10 @@ function moverLobo(dt) {
   if (SNIFF && !S.card) olfatear(); SNIFF = false; if (L0.sniffT > 0) L0.sniffT -= dt; L0.sniff = damp(L0.sniff, L0.sniffT > 0 ? 1 : 0, 6, dt);
   if (L0.swim && !avisado.swim) avisar('swim');
   // aullar
-  if (HOWL && L0.howl < .05 && !S.card) aullarLobo(); HOWL = false;
+  if (HOWL && L0.howl < .05 && !S.card && !L0.humano) aullarLobo(); HOWL = false;
   if (L0.howlT > 0) { L0.howlT -= dt; L0.howl = damp(L0.howl, 1, 5, dt); } else L0.howl = damp(L0.howl, 0, 4, dt);
   // huellas y rastro (la jauría camina en fila por donde pasaste)
-  if (!L0.swim && !L0.air && L0.v > .5) { L0.stepD += L0.v * dt; if (L0.stepD > .82) { L0.stepD = 0; huella(L0.pos.x, L0.pos.z, L0.yaw, L0.lado); L0.lado = -L0.lado; } }
+  if (!L0.swim && !L0.air && L0.v > .5) { L0.stepD += L0.v * dt; if (L0.stepD > .82) { L0.stepD = 0; if (!L0.humano) huella(L0.pos.x, L0.pos.z, L0.yaw, L0.lado); L0.lado = -L0.lado; pisada(L0.v); } }
   L0.trailD += L0.v * dt; if (L0.trailD > 1.1 || !L0.trail.length) { L0.trailD = 0; L0.trail.unshift({ x: L0.pos.x, z: L0.pos.z }); if (L0.trail.length > 70) L0.trail.pop(); }
   L0.quieto = L0.v < .3 ? L0.quieto + dt : 0;
   // el cuerpo
@@ -286,7 +296,7 @@ function olfatear() { const L0 = LOBO; if (L0.sniffT > 0 || L0.swim) return; L0.
 function moverRastro(dt) { RASTRO.t -= dt; for (const h of RASTRO.hebras) { h.k = damp(h.k, RASTRO.t > 0 && h.on ? h.kmax : 0, RASTRO.t > 0 ? 1.4 : 2.4, dt); h.pts.material.uniforms.uK.value = h.k * (.85 + ENV.night * .4); h.pts.visible = h.k > .01; } }
 function moverCamara(dt) {
   const L0 = LOBO; if (CAM.fp) { camaraPrimera(dt); return; } if (L0.A && !L0.A.root.visible) L0.A.root.visible = true; if (L0.v > 1.2 && S.T - CAM.dragT > 1.6) CAM.yaw = dampAng(CAM.yaw, L0.yaw, 1.1 * clamp(L0.v / 6, .3, 1.4), dt); if (AUTO.on && S.T - CAM.dragT > 4) CAM.yaw += dt * .05;
-  const T = CAM.T.set(L0.pos.x, Math.max(L0.y, -.5) + 1.15 + L0.howl * .3, L0.pos.z), cp = Math.cos(CAM.pitch), d = CAM.dist * (1 + L0.howl * .25);
+  const T = CAM.T.set(L0.pos.x, Math.max(L0.y, -.5 - (L0.prof || 0)) + 1.15 + L0.howl * .3 + (LOBO.humano ? .55 : 0), L0.pos.z), cp = Math.cos(CAM.pitch), d = CAM.dist * (1 + L0.howl * .25);
   tv.set(T.x - Math.sin(CAM.yaw) * cp * d, T.y + Math.sin(CAM.pitch) * d, T.z - Math.cos(CAM.yaw) * cp * d);
   // brazo de cámara: si una ladera se interpone entre el lobo y la cámara, la cámara se acerca
   let fr = 1; for (let k = 1; k <= 9; k++) { const u = k / 9, px = T.x + (tv.x - T.x) * u, pz = T.z + (tv.z - T.z) * u, py = T.y + (tv.y - T.y) * u, gh = Math.max(hGrid(W, px, pz), -.2);
