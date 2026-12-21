@@ -52,7 +52,7 @@ const server = http.createServer((req, res) => {
 
     // 2. NUEVO: /health para verificar estado del ecosistema
     } else if (req.url === '/health') {
-        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });   // el planeta de los Lobos lo consulta también desde GitHub Pages
         res.end(JSON.stringify({
             status: 'ok',
             players: Object.keys(players).length,
