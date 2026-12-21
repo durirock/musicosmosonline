@@ -10,8 +10,8 @@ window.NUTRIR_CFG = {
   kofi: 'https://ko-fi.com/chamalnquimyst',
 
   // Tu música (enlace del álbum o de tu página en Bandcamp). Vacío = la sección no aparece.
-  bandcamp: '',
-  bandcampEmbed: '',        // opcional: el código «album=NNNN» que da Bandcamp en Compartir → Insertar
+  bandcamp: 'https://chamalnquimyst.bandcamp.com',
+  bandcampEmbed: 'track=3199008899',   // The Ralok Journeys
 
   montos: [1000, 3000, 5000, 10000],
   montoInicial: 3000,
