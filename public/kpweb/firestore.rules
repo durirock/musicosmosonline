@@ -196,5 +196,12 @@ service cloud.firestore {
         allow create: if huellaValida(request.resource.data, 800);
       }
     }
+
+    // ── Nutrir · el Sol Verde (nutrir/): todos leen; solo el Puente Nutrir escribe (con la cuenta dueña) ──
+    match /nutrir_resumen/{doc}      { allow read: if true; allow write: if false; }
+    match /nutridores/{id}           { allow read: if true; allow write: if false; }
+    match /nutrir_objetivos/{id}     { allow read: if true; allow write: if false; }
+    match /nutrir_movimientos/{id}   { allow read: if true; allow write: if false; }
+    match /nutrir_pagos/{id}         { allow read, write: if false; }
   }
 }

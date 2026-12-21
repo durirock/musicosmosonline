@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nutrir · Chamalnquimyst</title>
+<meta name="description" content="Un sol verde que crece con cada persona que lo nutre. Lo que entra cuida los bosques de Pulmón Verde y hace crecer los universos de Chamalnquimyst.">
+<meta name="theme-color" content="#010805">
+<meta property="og:title" content="Nutrir · el Sol Verde de Chamalnquimyst">
+<meta property="og:description" content="Cada persona que nutre es una luz que orbita el Sol Verde. Lo primero: cercar el bosque de Puelo.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --verde:#7dffb0; --lima:#d4ff7a; --hondo:#0b3d24; --tinta:#010805; --vidrio:rgba(4,22,13,.62);
+  --borde:rgba(125,255,176,.22); --texto:#e7f7ec; --tenue:#8fb9a0; --oro:#ffe08a;
+  --serif:'Cormorant Garamond',Georgia,serif; --mono:'Space Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--tinta);color:var(--texto);font-family:var(--serif)}
+body{overflow-x:hidden}
+#cielo{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0}
+.capa{position:relative;z-index:1}
+
+/* ── portada: el sol arriba, la tarjeta abajo, todo en una pantalla ── */
+.portada{min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding:max(18px,env(safe-area-inset-top)) 16px 0}
+.marca{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--tenue)}
+.marca a{color:inherit;text-decoration:none}
+.marca .volver{font-size:18px;letter-spacing:0;padding:6px 10px;border:1px solid var(--borde);border-radius:20px}
+.lema{text-align:center;margin-top:31svh;pointer-events:none}
+.lema h1{font-weight:400;font-size:clamp(30px,7.2vw,54px);line-height:1.04;margin:0;letter-spacing:.01em;text-shadow:0 0 30px rgba(0,0,0,.7)}
+.lema h1 i{color:var(--verde);font-style:italic}
+.lema p{margin:.7em auto 0;max-width:30em;font-size:clamp(16px,3.9vw,19px);color:#bfe0cb;text-shadow:0 0 14px #000}
+.pulso{display:inline-flex;gap:14px;margin-top:14px;font-family:var(--mono);font-size:12px;color:var(--verde);letter-spacing:.08em}
+.pulso span{padding:4px 10px;border-radius:14px;background:rgba(0,0,0,.45);border:1px solid var(--borde)}
+
+.tarjeta{width:100%;max-width:520px;margin:0 auto;background:var(--vidrio);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
+  border:1px solid var(--borde);border-bottom:0;border-radius:26px 26px 0 0;padding:18px 18px max(18px,env(safe-area-inset-bottom));box-shadow:0 -20px 60px rgba(0,0,0,.55)}
+.hacia{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--tenue);margin-bottom:12px}
+.hacia select{appearance:none;-webkit-appearance:none;background:rgba(0,0,0,.35);color:var(--texto);border:1px solid var(--borde);border-radius:18px;
+  font:500 16px var(--serif);padding:6px 30px 6px 12px;max-width:72%;
+  background-image:linear-gradient(45deg,transparent 50%,var(--verde) 50%),linear-gradient(135deg,var(--verde) 50%,transparent 50%);
+  background-position:calc(100% - 15px) 52%,calc(100% - 10px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+.semillas{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.semilla{position:relative;border:1px solid var(--borde);background:rgba(0,0,0,.32);color:var(--texto);border-radius:16px;min-height:58px;
+  font:700 14px var(--mono);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:transform .15s,border-color .2s,background .2s}
+.semilla .orbe{width:7px;height:7px;border-radius:50%;background:var(--verde);box-shadow:0 0 8px var(--verde);opacity:.55;transition:all .25s}
+.semilla[data-m="3000"] .orbe{width:9px;height:9px}.semilla[data-m="5000"] .orbe{width:11px;height:11px}.semilla[data-m="10000"] .orbe{width:13px;height:13px}
+.semilla.si{border-color:var(--verde);background:rgba(40,160,90,.22);transform:translateY(-2px)}
+.semilla.si .orbe{opacity:1;box-shadow:0 0 14px var(--verde),0 0 26px rgba(125,255,176,.5)}
+.semilla:active{transform:scale(.96)}
+.otro{display:none;margin-top:9px}
+.otro.si{display:block}
+.otro input,.campo input{width:100%;min-height:48px;border-radius:16px;border:1px solid var(--borde);background:rgba(0,0,0,.4);color:#fff;padding:0 16px;font:17px var(--serif)}
+.otro input{font-family:var(--mono);font-size:18px}
+.ritmo{display:grid;grid-template-columns:1fr 1fr;margin-top:12px;border:1px solid var(--borde);border-radius:18px;overflow:hidden}
+.ritmo button{min-height:44px;background:transparent;color:var(--tenue);border:0;font:500 17px var(--serif);cursor:pointer}
+.ritmo button.si{background:rgba(125,255,176,.16);color:var(--texto)}
+.ritmo button + button{border-left:1px solid var(--borde)}
+.porque{min-height:1.3em;margin:8px 2px 0;font-size:15px;color:var(--tenue);font-style:italic;text-align:center}
+.campo{margin-top:10px}
+.campo.oculto{display:none}
+.nutrir{width:100%;min-height:58px;margin-top:12px;border:0;border-radius:29px;cursor:pointer;color:#021a0c;font:700 15px var(--mono);letter-spacing:.12em;text-transform:uppercase;
+  background:radial-gradient(120% 180% at 50% 0%,#eaffc2 0%,#7dffb0 45%,#2fd17a 100%);box-shadow:0 0 0 1px rgba(255,255,255,.2) inset,0 8px 30px rgba(60,255,140,.35);transition:transform .12s,filter .2s}
+.nutrir:active{transform:scale(.98)}
+.nutrir[disabled]{filter:grayscale(.6) brightness(.7);cursor:default}
+.seguro{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:13.5px;color:var(--tenue)}
+.seguro a{color:var(--verde);text-decoration:none}
+.aviso{min-height:1.2em;text-align:center;color:var(--oro);font-size:15px;margin-top:6px}
+
+/* ── lo que sigue al deslizar ── */
+.seccion{max-width:620px;margin:0 auto;padding:46px 18px 10px}
+.seccion h2{font-weight:400;font-size:30px;margin:0 0 6px}
+.seccion h2 small{display:block;font:11px var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--verde);margin-bottom:6px}
+.seccion p{font-size:18px;line-height:1.5;color:#cfe6d7;margin:.4em 0}
+.fondo-seccion{background:linear-gradient(180deg,rgba(1,8,5,0) 0,rgba(1,8,5,.9) 90px,#010805 100%)}
+.objetivo{border:1px solid var(--borde);border-radius:22px;overflow:hidden;background:rgba(5,25,15,.7);margin-top:16px}
+.objetivo .foto{position:relative;aspect-ratio:16/9;background:#06140c center/cover}
+.objetivo .foto small{position:absolute;right:8px;bottom:6px;font:10px var(--mono);color:rgba(255,255,255,.7);text-shadow:0 0 4px #000}
+.objetivo .cuerpo{padding:16px}
+.objetivo h3{font-weight:500;font-size:24px;margin:0 0 4px}
+.barra{height:12px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden;margin:14px 0 6px;border:1px solid var(--borde)}
+.barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2fd17a,#d4ff7a);box-shadow:0 0 14px #7dffb0;transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
+.cifras{display:flex;justify-content:space-between;font:12.5px var(--mono);color:var(--tenue)}
+.cifras b{color:var(--texto)}
+.btn2{display:inline-flex;align-items:center;gap:8px;margin-top:14px;min-height:46px;padding:0 20px;border-radius:23px;border:1px solid var(--verde);background:transparent;color:var(--verde);font:700 13px var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.cuentas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.cuentas div{border:1px solid var(--borde);border-radius:16px;padding:12px 8px;text-align:center;background:rgba(0,0,0,.35)}
+.cuentas b{display:block;font:700 17px var(--mono);color:var(--verde)}
+.cuentas span{font-size:13.5px;color:var(--tenue)}
+.movs{list-style:none;padding:0;margin:14px 0 0;font:13px var(--mono)}
+.movs li{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px dashed rgba(125,255,176,.14);color:#cfe6d7}
+.movs li .s{color:#ffb08a}
+.movs .nada{color:var(--tenue);font-family:var(--serif);font-size:16px;font-style:italic}
+.luces{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.luces span{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:16px;border:1px solid var(--borde);font-size:16px;background:rgba(0,0,0,.3)}
+.luces span i{width:8px;height:8px;border-radius:50%;background:var(--verde);box-shadow:0 0 8px var(--verde)}
+.luces span.quieta{opacity:.55}.luces span.quieta i{background:#9fb8a8;box-shadow:none}
+.musica iframe{width:100%;height:120px;border:0;border-radius:14px;margin-top:12px}
+.letra{max-width:620px;margin:0 auto;padding:36px 18px 60px;font-size:15px;line-height:1.55;color:var(--tenue)}
+.letra b{color:#cfe6d7;font-weight:500}
+
+/* ── gracias ── */
+.gracias{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 30%,rgba(4,30,16,.55),rgba(1,8,5,.94) 65%);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.gracias.si{display:flex}
+.gracias h2{font-weight:400;font-size:clamp(32px,8vw,56px);margin:0}
+.gracias p{font-size:19px;color:#cfe6d7;max-width:26em;margin:.6em auto}
+.gracias button{margin-top:16px}
+.toque{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:4;padding:8px 16px;border-radius:18px;background:rgba(0,0,0,.7);border:1px solid var(--borde);font-size:17px;pointer-events:none;opacity:0;transition:opacity .3s}
+.toque.si{opacity:1}
+.tu-nombre{position:fixed;z-index:2;left:0;top:0;pointer-events:none;font:italic 500 18px var(--serif);color:#fff6c8;text-shadow:0 0 10px rgba(255,240,160,.9),0 0 22px rgba(125,255,176,.6);white-space:nowrap;opacity:0;transition:opacity .4s;will-change:transform}
+.tu-nombre.si{opacity:1}
+@media (min-width:900px){.portada{display:grid;grid-template-columns:1fr minmax(440px,520px);grid-template-rows:auto 1fr;column-gap:5vw;padding:24px 5vw 0}.marca{grid-column:1/3}.lema{grid-column:1;align-self:end;text-align:left;margin:0 0 9vh}.lema p{margin-left:0}.tarjeta{grid-column:2;align-self:center;border-radius:26px;border-bottom:1px solid var(--borde);margin-bottom:6vh}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="cielo" aria-hidden="true"></canvas>
+
+<main class="capa">
+  <section class="portada">
+    <div class="marca"><a class="volver" href="../chamalnquimyst.html" aria-label="Volver al Sol de Voluntad">◁</a><span>Chamalnquimyst · Nutrir</span><span style="width:38px"></span></div>
+
+    <div class="lema">
+      <h1>Este sol crece<br>con cada <i>luz</i> que lo nutre</h1>
+      <p>Tu aporte hace crecer los universos y cuida los bosques de Pulmón Verde. Y tú quedas aquí, orbitando.</p>
+      <div class="pulso" id="pulso"><span id="p-luces">✦ …</span><span id="p-total">◌ …</span></div>
+    </div>
+
+    <form class="tarjeta" id="tarjeta" autocomplete="on">
+      <label class="hacia">Hacia <select id="destino" aria-label="Hacia dónde va tu aporte"></select></label>
+      <div class="semillas" id="semillas" role="radiogroup" aria-label="Monto"></div>
+      <div class="otro" id="otro"><input id="otro-monto" inputmode="numeric" pattern="[0-9.]*" placeholder="otro monto, en pesos" aria-label="Otro monto en pesos"></div>
+      <div class="ritmo" role="radiogroup" aria-label="Cada cuánto">
+        <button type="button" data-r="una" class="si" role="radio" aria-checked="true">Una vez</button>
+        <button type="button" data-r="mensual" role="radio" aria-checked="false">Cada mes</button>
+      </div>
+      <div class="porque" id="porque"></div>
+      <div class="campo"><input id="nombre" maxlength="30" autocomplete="nickname" placeholder="Tu nombre en el sol · vacío = anónimo" aria-label="Tu nombre en el sol"></div>
+      <div class="campo oculto" id="campo-correo"><input id="correo" type="email" maxlength="120" autocomplete="email" placeholder="Tu correo de Mercado Pago" aria-label="Tu correo de Mercado Pago"></div>
+      <button class="nutrir" id="nutrir" type="submit">Nutrir</button>
+      <div class="aviso" id="aviso" aria-live="polite"></div>
+      <div class="seguro"><span>◈ Mercado Pago · débito, crédito o transferencia</span><a id="kofi" href="#" target="_blank" rel="noopener">Fuera de Chile ▸</a></div>
+    </form>
+  </section>
+
+  <div class="fondo-seccion">
+    <section class="seccion" id="objetivos-sec">
+      <h2><small>Lo primero</small>Objetivos de Pulmón Verde</h2>
+      <p>Lo que se nutre para un objetivo va completo a ese objetivo.</p>
+      <div id="objetivos"></div>
+    </section>
+
+    <section class="seccion">
+      <h2><small>Cuentas claras</small>Todo lo que entra y sale</h2>
+      <p>Cada aporte y cada gasto queda aquí, a la vista. Del aporte a un universo, el <b id="pct"></b> va al fondo Pulmón Verde; lo nutrido para un objetivo va completo a él.</p>
+      <div class="cuentas"><div><b id="c-total">$0</b><span>nutrido</span></div><div><b id="c-fondo">$0</b><span>al fondo verde</span></div><div><b id="c-gasto">$0</b><span>ya invertido</span></div></div>
+      <ul class="movs" id="movs"></ul>
+    </section>
+
+    <section class="seccion">
+      <h2><small>Las luces</small>Quienes lo nutren</h2>
+      <p>Cada nombre es una luz alrededor del sol. Mientras sigue nutriendo, orbita y crece; si se detiene, su luz queda quieta, en el tiempo.</p>
+      <div class="luces" id="luces"></div>
+    </section>
+
+    <section class="seccion musica" id="musica" hidden>
+      <h2><small>Música</small>Escuchar y llevarte la música</h2>
+      <p>La música de Andrés Prado, la misma que suena en los universos.</p>
+      <div id="bandcamp"></div>
+    </section>
+
+    <div class="letra">
+      <p><b>Quién recibe.</b> <span id="titular"></span>. Lo que llega se declara al SII. Cuando exista la fundación, los objetivos de conservación pasarán a su cuenta.</p>
+      <p><b>Cada mes.</b> La suscripción la administra Mercado Pago: te avisa antes de cada cobro y la cancelas cuando quieras desde tu cuenta, sin explicar nada.</p>
+      <p><b>Tu nombre.</b> Solo se muestra el nombre que escribas aquí (o «anónimo»). Tu correo no se publica nunca.</p>
+      <p><b>Lo que no compra.</b> Nutrir no da Puntos de Voluntad ni Dhana: esos se ganan viviendo.</p>
+    </div>
+  </div>
+</main>
+
+<div class="gracias" id="gracias" role="dialog" aria-modal="true" aria-labelledby="g-t">
+  <div><h2 id="g-t">Tu luz está naciendo</h2><p id="g-p">En un par de minutos aparece orbitando el Sol Verde. Gracias por cuidar el bosque.</p>
+  <button class="btn2" id="g-ok" type="button">✦ verla</button></div>
+</div>
+<div class="toque" id="toque"></div>
+<div class="tu-nombre" id="tu-nombre" aria-hidden="true"></div>
+
+<script src="config.js"></script>
+<script src="datos.js"></script>
+<script>
+/* ════ LA TARJETA: elegir, ver tu luz, pagar ════ */
+(function () {
+  const C = window.NUTRIR_CFG, D = window.NutrirDatos, $ = (id) => document.getElementById(id);
+  const q = new URLSearchParams(location.search);
+  const st = window.NUTRIR_ESTADO = { monto: C.montoInicial, ritmo: 'una', nodo: (q.get('nodo') || 'ecosistema').toLowerCase(), objetivo: q.get('objetivo') || '' };
+  if (!/^[a-z0-9_-]{1,24}$/.test(st.nodo)) st.nodo = 'ecosistema';
+
+  // destino
+  const sel = $('destino');
+  function llenarDestino(objs) {
+    sel.innerHTML = '';
+    const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); };
+    (objs || []).forEach((o) => add('obj:' + o.id, '◈ ' + o.titulo));
+    const nodos = Object.assign({}, D.NODOS);
+    if (!nodos[st.nodo]) nodos[st.nodo] = st.nodo;
+    Object.keys(nodos).forEach((k) => add(k, nodos[k]));
+    sel.value = st.objetivo ? 'obj:' + st.objetivo : st.nodo;
+    if (!sel.value) sel.value = 'ecosistema';
+  }
+  sel.addEventListener('change', () => {
+    const v = sel.value;
+    if (v.startsWith('obj:')) { st.objetivo = v.slice(4); st.nodo = 'pulmonverde'; } else { st.objetivo = ''; st.nodo = v; }
+    porque();
+  });
+  llenarDestino(C.objetivos);
+
+  // semillas
+  const box = $('semillas');
+  C.montos.concat(['otro']).forEach((m) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'semilla'; b.dataset.m = m; b.setAttribute('role', 'radio');
+    b.innerHTML = m === 'otro' ? '<span class="orbe" style="background:none;border:1px solid var(--verde)"></span>otro' : '<span class="orbe"></span>' + (m >= 1000 ? (m / 1000) + 'k' : m);
+    b.setAttribute('aria-label', m === 'otro' ? 'Otro monto' : D.pesos(m));
+    b.onclick = () => elegir(m);
+    box.appendChild(b);
+  });
+  function elegir(m) {
+    box.querySelectorAll('.semilla').forEach((b) => { const si = b.dataset.m == String(m); b.classList.toggle('si', si); b.setAttribute('aria-checked', si); });
+    $('otro').classList.toggle('si', m === 'otro');
+    if (m === 'otro') { setTimeout(() => $('otro-monto').focus(), 50); st.monto = leerOtro(); } else st.monto = m;
+    if (navigator.userActivation && navigator.userActivation.hasBeenActive) try { navigator.vibrate && navigator.vibrate(12); } catch (e) { }
+    porque();
+  }
+  function leerOtro() { return parseInt(($('otro-monto').value || '').replace(/\D/g, ''), 10) || 0; }
+  $('otro-monto').addEventListener('input', () => { st.monto = leerOtro(); porque(); });
+  elegir(C.montoInicial);
+
+  // ritmo
+  document.querySelectorAll('.ritmo button').forEach((b) => b.onclick = () => {
+    st.ritmo = b.dataset.r;
+    document.querySelectorAll('.ritmo button').forEach((x) => { x.classList.toggle('si', x === b); x.setAttribute('aria-checked', x === b); });
+    $('campo-correo').classList.toggle('oculto', st.ritmo !== 'mensual');
+    porque();
+  });
+
+  function porque() {
+    const m = st.monto, txt = m > 0 ? D.pesos(m) : '';
+    const obj = st.objetivo && (window.NUTRIR_OBJ || C.objetivos).find((o) => o.id === st.objetivo);
+    let p;
+    if (obj) p = 'Va completo a «' + obj.titulo.toLowerCase() + '».';
+    else if (st.ritmo === 'mensual') p = 'Tu luz orbita y crece cada mes que nutres.';
+    else p = 'Tu luz nace y queda para siempre en el sol.';
+    $('porque').textContent = p;
+    $('nutrir').textContent = m > 0 ? 'Nutrir ' + txt + (st.ritmo === 'mensual' ? ' al mes' : '') : 'Elige un monto';
+    $('nutrir').disabled = !(m > 0);
+    window.dispatchEvent(new CustomEvent('nutrir:vista', { detail: { monto: m, ritmo: st.ritmo } }));
+  }
+
+  // pagar
+  $('kofi').href = C.kofi;
+  $('tarjeta').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const aviso = $('aviso'); aviso.textContent = '';
+    if (!(st.monto >= 500)) { aviso.textContent = 'El mínimo es $500.'; return; }
+    if (st.monto > 2000000) { aviso.textContent = 'Para montos sobre $2.000.000, escríbenos.'; return; }
+    const correo = $('correo').value.trim();
+    if (st.ritmo === 'mensual' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)) { aviso.textContent = 'Para nutrir cada mes, Mercado Pago necesita tu correo.'; $('correo').focus(); return; }
+    const nombre = $('nombre').value.trim().slice(0, 30);
+    try { localStorage.setItem('nutrir_nombre', nombre); } catch (er) { }
+    if (!C.puente) { location.href = C.kofi; return; }
+    const b = $('nutrir'); b.disabled = true; b.textContent = '◌ abriendo Mercado Pago…';
+    try {
+      const volver = location.origin + location.pathname;
+      const u = C.puente + '?' + new URLSearchParams({ accion: 'pagar', monto: st.monto, tipo: st.ritmo, nodo: st.nodo, objetivo: st.objetivo, nombre, correo, volver });
+      const r = await fetch(u); const j = await r.json();
+      if (!j.url) throw new Error(j.error || 'sin url');
+      location.href = j.url;
+    } catch (er) {
+      aviso.textContent = 'Mercado Pago no respondió. Intenta de nuevo, o nutre desde Ko-fi.';
+      b.disabled = false; porque();
+    }
+  });
+  try { $('nombre').value = localStorage.getItem('nutrir_nombre') || ''; } catch (e) { }
+  const tn = $('tu-nombre');
+  function nombreVivo() { const v = $('nombre').value.trim(); tn.textContent = v ? v : 'tu luz'; tn.classList.toggle('si', st.monto > 0); }
+  $('nombre').addEventListener('input', nombreVivo); window.addEventListener('nutrir:vista', nombreVivo); nombreVivo();
+
+  // gracias
+  if (q.has('gracias') || q.get('status') === 'approved' || q.get('collection_status') === 'approved' || q.has('preapproval_id')) {
+    $('gracias').classList.add('si');
+    if (q.get('status') === 'pending' || q.get('collection_status') === 'pending') { $('g-t').textContent = 'Tu luz está en camino'; $('g-p').textContent = 'El pago quedó pendiente. Cuando Mercado Pago lo confirme, tu luz aparece sola.'; }
+    history.replaceState(null, '', location.pathname);
+  } else if (q.get('status') === 'rejected' || q.get('collection_status') === 'rejected') {
+    $('aviso').textContent = 'El pago no se completó. Puedes intentar de nuevo.';
+    history.replaceState(null, '', location.pathname);
+  }
+  $('g-ok').onclick = () => $('gracias').classList.remove('si');
+
+  /* ════ LO QUE SE LEE DE LA NUBE ════ */
+  $('pct').textContent = C.porcentajeFondo + ' %';
+  $('titular').textContent = C.titular;
+  D.cargar().then((d) => {
+    const R = d.resumen || {}, N = d.nutridores || [];
+    $('p-luces').textContent = N.length ? '✦ ' + N.length + (N.length === 1 ? ' luz' : ' luces') : '✦ sé la primera luz';
+    $('p-total').textContent = '◌ ' + D.pesos(R.total) + ' nutrido';
+    $('c-total').textContent = D.pesos(R.total); $('c-fondo').textContent = D.pesos(R.al_fondo); $('c-gasto').textContent = D.pesos(R.gastado);
+
+    // objetivos: los de la nube mandan; si no hay, los de config
+    const objs = (d.objetivos && d.objetivos.length ? d.objetivos : C.objetivos).filter((o) => !o.oculto).sort((a, b) => (a.orden || 9) - (b.orden || 9));
+    window.NUTRIR_OBJ = objs; llenarDestino(objs);
+    $('objetivos').innerHTML = '';
+    objs.forEach((o) => {
+      const pct = o.meta > 0 ? Math.min(100, (o.recaudado || 0) / o.meta * 100) : 0;
+      const el = document.createElement('article'); el.className = 'objetivo';
+      el.innerHTML = `<div class="foto"></div><div class="cuerpo"><h3></h3><p></p>
+        <div class="barra"><i></i></div><div class="cifras"><span><b>${D.pesos(o.recaudado)}</b> reunidos</span><span>${o.meta > 0 ? 'meta ' + D.pesos(o.meta) : 'meta por calcular'}</span></div>
+        <button class="btn2" type="button">◈ nutrir este objetivo</button></div>`;
+      el.querySelector('h3').textContent = o.titulo; el.querySelector('p').textContent = o.texto || '';
+      const f = el.querySelector('.foto'); if (o.foto) { f.style.backgroundImage = `url("${o.foto}")`; if (o.credito) { const s = document.createElement('small'); s.textContent = o.credito; f.appendChild(s); } } else f.remove();
+      el.querySelector('button').onclick = () => { st.objetivo = o.id; st.nodo = 'pulmonverde'; sel.value = 'obj:' + o.id; porque(); scrollTo({ top: 0, behavior: 'smooth' }); };
+      $('objetivos').appendChild(el);
+      requestAnimationFrame(() => setTimeout(() => { el.querySelector('.barra i').style.width = (o.meta > 0 ? Math.max(pct, (o.recaudado > 0 ? 2 : 0)) : 0) + '%'; }, 300));
+    });
+
+    // movimientos
+    const ul = $('movs'), movs = (d.movimientos || []).sort((a, b) => (b.fecha || 0) - (a.fecha || 0)).slice(0, 30);
+    ul.innerHTML = movs.length ? '' : '<li class="nada">Aún no hay movimientos. El primero puede ser el tuyo.</li>';
+    movs.forEach((m) => {
+      const li = document.createElement('li'), f = new Date(m.fecha || 0);
+      const quien = m.tipo === 'salida' ? (m.nota || 'gasto') : ((m.nombre || 'anónimo') + ' → ' + (m.objetivo ? 'objetivo' : (D.NODOS[m.nodo] || m.nodo || 'ecosistema')));
+      li.innerHTML = `<span>${f.toLocaleDateString('es-CL', { day: '2-digit', month: 'short' })} · <span class="q"></span></span><span class="${m.tipo === 'salida' ? 's' : ''}">${m.tipo === 'salida' ? '−' : '+'}${D.pesos(m.monto)}</span>`;
+      li.querySelector('.q').textContent = quien; ul.appendChild(li);
+    });
+
+    // luces
+    const lz = $('luces'); lz.innerHTML = '';
+    N.slice().sort((a, b) => (b.total || 0) - (a.total || 0)).slice(0, 120).forEach((n) => {
+      const s = document.createElement('span'); if (!D.vivo(n)) s.className = 'quieta';
+      s.innerHTML = '<i></i>'; s.append(n.nombre || 'anónimo'); lz.appendChild(s);
+    });
+    if (!N.length) lz.innerHTML = '<span><i></i>tu nombre aquí</span>';
+    window.NUTRIR_DATOS = d; window.dispatchEvent(new CustomEvent('nutrir:datos', { detail: d }));
+  });
+
+  // música
+  if (C.bandcamp || C.bandcampEmbed) {
+    $('musica').hidden = false;
+    const bc = $('bandcamp');
+    if (C.bandcampEmbed) { const f = document.createElement('iframe'); f.src = 'https://bandcamp.com/EmbeddedPlayer/' + C.bandcampEmbed.replace(/^\/+/, '') + '/size=large/bgcol=0a1a12/linkcol=7dffb0/tracklist=false/artwork=small/transparent=true/'; f.loading = 'lazy'; f.title = 'Música de Andrés Prado en Bandcamp'; bc.appendChild(f); }
+    if (C.bandcamp) { const a = document.createElement('a'); a.className = 'btn2'; a.href = C.bandcamp; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '♪ abrir en Bandcamp'; bc.appendChild(a); }
+  }
+})();
+</script>
+
+<script type="module">
+/* ════ EL SOL VERDE: plasma orgánico + las luces de quienes lo nutren + tu luz por nacer ════ */
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { crearSolVerde } from './sol-verde.js';
+
+const D = window.NutrirDatos;
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+const QUIETO = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('cielo');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !TOUCH, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, TOUCH ? 1.5 : 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
+renderer.setClearColor(0x010805, 1);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 400);
+
+// estrellas tenues
+{ const n = TOUCH ? 900 : 1800, p = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const r = 80 + Math.random() * 120, a = Math.random() * 6.283, b = Math.acos(2 * Math.random() - 1); p[i*3] = r * Math.sin(b) * Math.cos(a); p[i*3+1] = r * Math.cos(b); p[i*3+2] = r * Math.sin(b) * Math.sin(a); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xbfe8cf, size: 0.35, transparent: true, opacity: 0.55, depthWrite: false }))); }
+
+const sol = crearSolVerde(THREE, { calidad: TOUCH ? 'media' : 'alta' });
+scene.add(sol.grupo);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.6, 0.4, 0.45);
+composer.addPass(bloom); composer.addPass(new OutputPass());
+
+function encuadre() {
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  // el sol vive en la mitad de arriba, sobre la tarjeta
+  // el sol se ubica en un punto de la pantalla (fracciones): arriba en el celular, a la izquierda en el PC
+  const ancho = w >= 900, fx = ancho ? 0.3 : 0.5, fy = ancho ? 0.36 : 0.19, Dz = ancho ? 30 : 36;
+  camera.position.set(0, 2.2, Dz); camera.lookAt(0, 0, 0);
+  const hh = Dz * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), ww = hh * camera.aspect;
+  sol.grupo.position.set((fx * 2 - 1) * ww, (1 - fy * 2) * hh, 0);
+}
+addEventListener('resize', encuadre); encuadre();
+
+window.addEventListener('nutrir:datos', (e) => sol.ponerLuces(e.detail.nutridores || [], e.detail.resumen || {}));
+if (window.NUTRIR_DATOS) sol.ponerLuces(window.NUTRIR_DATOS.nutridores || [], window.NUTRIR_DATOS.resumen || {});
+window.addEventListener('nutrir:vista', (e) => sol.vistaPrevia(e.detail.monto, e.detail.ritmo));
+const st = window.NUTRIR_ESTADO; if (st) sol.vistaPrevia(st.monto, st.ritmo);
+
+// tocar una luz: su nombre
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), toque = document.getElementById('toque'); let tq;
+canvas.addEventListener('pointerdown', (ev) => {
+  ptr.set(ev.clientX / innerWidth * 2 - 1, -(ev.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ptr, camera);
+  const n = sol.tocar(ray); if (!n) return;
+  toque.textContent = (n.nombre || 'anónimo') + (D.vivo(n) ? ' · orbitando' : ' · quieta en el tiempo');
+  toque.classList.add('si'); clearTimeout(tq); tq = setTimeout(() => toque.classList.remove('si'), 2200);
+});
+
+const reloj = new THREE.Clock(); let visible = true; const _v = new THREE.Vector3(), etiqueta = document.getElementById('tu-nombre');
+document.addEventListener('visibilitychange', () => { visible = !document.hidden; if (visible) reloj.getDelta(); });
+(function vivir() {
+  requestAnimationFrame(vivir); if (!visible) return;
+  const dt = Math.min(reloj.getDelta(), 0.05);
+  sol.animar(QUIETO ? dt * 0.2 : dt, camera);
+  const pv = sol.previa;
+  etiqueta.style.visibility = scrollY > innerHeight * 0.35 ? 'hidden' : 'visible';
+  if (pv && pv.visible) { const w = pv.getWorldPosition(_v).project(camera); const ex = Math.min((w.x * 0.5 + 0.5) * innerWidth + 14, innerWidth - etiqueta.offsetWidth - 8); etiqueta.style.transform = `translate(${ex}px,${(-w.y * 0.5 + 0.5) * innerHeight - 12}px)`; }
+  // con el scroll, el sol se aleja un poco
+  const s = Math.min(1, scrollY / innerHeight); sol.grupo.position.z = -s * 6; bloom.strength = 0.6 - s * 0.25;
+  composer.render();
+})();
+</script>
+</body>
+</html>
