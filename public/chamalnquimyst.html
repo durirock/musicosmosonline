@@ -891,6 +891,8 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
 <!-- ── PORTAL ── el Sol es el mapa: velos al entrar a cada mundo, sin astrolabio propio -->
 <script src="portal.js" data-mundo="sol" data-astrolabio="no"></script>
 <script src="kp-nube.js"></script>
+<script src="nutrir/config.js"></script>
+<script src="nutrir/datos.js"></script>
 <script type="importmap">
 {
   "imports": {
@@ -905,6 +907,7 @@ import * as THREE from 'three';
 import { EffectComposer }   from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass }       from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass }  from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { crearSolVerde }    from './nutrir/sol-verde.js';
 import { OutputPass }       from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass }       from 'three/addons/postprocessing/ShaderPass.js';
 import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
@@ -1297,24 +1300,17 @@ function buildAspectInner(arqs) {
 }
 
 let muMesh = null;
+let muSol = null;
 function buildMuStar(totalMu) {
-  if (muMesh) { muGroup.remove(muMesh); muMesh.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); }
+  // Banco Tagua Tagua · Estrella de Mu: plasma dorado vivo (mismo motor que el Sol Verde, en oro)
+  if (muSol) { muGroup.remove(muSol.grupo); muSol.grupo.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose?.(); o.material?.dispose?.(); }); }
 
   const sz = Math.max(2, Math.min(10, 2 + Math.log10(totalMu + 1) * 1.2));
-  const muGeo = new THREE.IcosahedronGeometry(sz, 4);
-  const muMat = new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0xffaa00, emissiveIntensity: 0.6, wireframe: true, transparent: true, opacity: 0.85 });
-  muMesh = new THREE.Mesh(muGeo, muMat);
-
-  muMesh.position.set(150, 40, -350);
+  muSol = crearSolVerde(THREE, { paleta: 'oro', escala: sz / 1.6, calidad: IS_TOUCH ? 'media' : 'alta' });
+  muSol.grupo.position.set(150, 40, -350);
+  muGroup.add(muSol.grupo);
+  muMesh = muSol.nucleo;
   muMesh.userData = { type: 'mu_star', name: 'Estrella de Mu', sz: sz, mu: totalMu };
-  muGroup.add(muMesh);
-
-  const muGlow = new THREE.Mesh(
-    new THREE.SphereGeometry(sz * 1.8, 24, 24),
-    new THREE.MeshBasicMaterial({ color: 0xffaa00, transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending, depthWrite: false })
-  );
-  muMesh.add(muGlow); muMesh.userData.glow = muGlow;
-  const muLight = new THREE.PointLight(0xffea00, 1.2, 200); muMesh.add(muLight);
 
   const pCount = Math.min(2000, totalMu); const pGeo = new THREE.BufferGeometry();
   const pPos = new Float32Array(pCount * 3); const pCol = new Float32Array(pCount * 3);
@@ -1325,9 +1321,27 @@ function buildMuStar(totalMu) {
     pCol[i*3] = c.r; pCol[i*3+1] = c.g; pCol[i*3+2] = c.b;
   }
   pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3)); pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
-  const pMat = new THREE.PointsMaterial({vertexColors: true, size: 0.35, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending});
-  const muCloud = new THREE.Points(pGeo, pMat); muMesh.add(muCloud); muMesh.userData.cloud = muCloud;
+  const pMat = new THREE.PointsMaterial({vertexColors: true, size: 0.35, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false});
+  const muCloud = new THREE.Points(pGeo, pMat); muCloud.raycast = () => {}; muSol.grupo.add(muCloud); muMesh.userData.cloud = muCloud;
 }
+
+// ══ SOL VERDE · crece con quienes nutren Chamalnquimyst (nutrir/) ══
+// Gemelo de la Estrella de Mu, al otro lado del Sol. Cada persona que nutre es una luz que lo orbita.
+const solVerde = crearSolVerde(THREE, { escala: 4.4, calidad: IS_TOUCH ? 'media' : 'alta' });
+solVerde.grupo.position.set(-125, 22, -270);
+solVerde.nucleo.userData = { type: 'sol_verde', name: 'Sol Verde · Nutrir', sz: 7 };
+scene.add(solVerde.grupo);
+window._solVerde = solVerde;
+function cargarSolVerde() {
+  if (!window.NutrirDatos) return;
+  window.NutrirDatos.cargar(true).then((d) => solVerde.ponerLuces(d.nutridores || [], d.resumen || {})).catch(() => {});
+}
+cargarSolVerde(); setInterval(() => { if (!document.hidden) cargarSolVerde(); }, 5 * 60e3);
+function abrirNutrir() {
+  solVerde.uniforms.uVida.value = 1;
+  setTimeout(() => { location.href = 'nutrir/?desde=sol'; }, 350);
+}
+window.abrirNutrir = abrirNutrir;
 
 const PLANETS = [
   { id: 'musicosmos', name: 'Musicosmos', url: 'index.html', col: 0xa87fff, orbitR: 22, spd: 0.0055, sz: 4.5, detail: 5, incl: 0.12, desc: 'Espacio tridimensional donde la música cobra vida.' },
@@ -2047,10 +2061,7 @@ function triggerFlash(nombre) {
   aspectInner.forEach(a => { if (a.mesh.userData.arq?.nombre === nombre) a.mesh.userData.flashTimer = 3; });
   window._bhFlare = 1;
   planetMeshes.forEach(pm => { if ((pm.userData.id === 'kp' || pm.userData.id === 'pikitipu') && pm.userData.uPulse) pm.userData.uPulse.value = 1; });
-  if (muMesh) {
-    muMesh.material.emissive.setHex(0x00ff88);
-    setTimeout(() => muMesh.material.emissive.setHex(0xffaa00), 2000);
-  }
+  if (muSol) muSol.uniforms.uVida.value = 1;   // la Estrella de Mu late
 }
 
 let hoveredPlanet   = null;
@@ -2072,6 +2083,7 @@ window.addEventListener('mousemove', e => {
   if (sateliteKP) targets.push(sateliteKP.toque);
   satelitesExtra.forEach((s) => targets.push(s.toque));
   if(muMesh) targets.push(muMesh);
+  targets.push(solVerde.nucleo);
   const hits = preferirCercano(ray.intersectObjects(targets, false), e);
 
   if (hits.length) {
@@ -2079,13 +2091,14 @@ window.addEventListener('mousemove', e => {
     hoveredPlanet = obj;
     document.body.style.cursor = 'pointer';
 
-    if (obj === coreMesh || obj.userData.type === 'planet' || obj.userData.type === 'mu_star' || obj.userData.type === 'swf_panel' || obj.userData.type === 'satelite') {
+    if (obj === coreMesh || obj.userData.type === 'planet' || obj.userData.type === 'mu_star' || obj.userData.type === 'sol_verde' || obj.userData.type === 'swf_panel' || obj.userData.type === 'satelite') {
       const _wp = new THREE.Vector3(); obj.getWorldPosition(_wp); const sc = worldToScreen(_wp);
 
       nameTag.textContent = obj.userData.name || 'Sol de Voluntad';
       let colHex = '#ffffff';
       if(obj.userData.type === 'planet' || obj.userData.type === 'swf_panel' || obj.userData.type === 'satelite') colHex = '#' + new THREE.Color(obj.userData.col).getHexString();
       if(obj.userData.type === 'mu_star') colHex = '#ffd700';
+      if(obj.userData.type === 'sol_verde') colHex = '#7dffb0';
       if(obj === coreMesh) colHex = '#cc44ff';
 
       nameTag.style.color = colHex;
@@ -2147,6 +2160,7 @@ window.addEventListener('click', e => {
   if (sateliteKP) targets.push(sateliteKP.toque);
   satelitesExtra.forEach((s) => targets.push(s.toque));
   if(muMesh) targets.push(muMesh);
+  targets.push(solVerde.nucleo);
   const hits = preferirCercano(ray.intersectObjects(targets, false), e);
   const now  = Date.now();
 
@@ -2171,6 +2185,7 @@ window.addEventListener('click', e => {
 
   if (hits.length) {
     const obj = hits[0].object;
+    if (obj.userData.type === 'sol_verde') { abrirNutrir(); return; }       // un toque: a nutrir
     if (obj.userData.type === 'satelite') {                                // un toque basta
       if (obj.userData.url && obj.userData.url !== KPWEB_URL) window.open(obj.userData.url, '_blank', 'noopener'); else irAKpweb();
       return;
@@ -2504,8 +2519,9 @@ document.addEventListener('keydown', ke => {
       hoveredPlanet.getWorldPosition(wp);
       if (camera.position.distanceTo(wp) < 210) dockSwfPanel(hoveredPlanet.userData.id);
     }
+    else if (hoveredPlanet && hoveredPlanet.userData.type === 'sol_verde') { abrirNutrir(); }
     else if (hoveredPlanet) { enterOrbit(hoveredPlanet); }
-    else if (muMesh && camera.position.distanceTo(muMesh.position) < 250 && camera.position.distanceTo(muMesh.position) < camera.position.distanceTo(solCentro(new THREE.Vector3()))) { enterOrbit(muMesh); }
+    else if (muMesh && camera.position.distanceTo(muSol.grupo.position) < 250 && camera.position.distanceTo(muSol.grupo.position) < camera.position.distanceTo(solCentro(new THREE.Vector3()))) { enterOrbit(muMesh); }
     else solOrbita();   // sin nada a la vista: órbita libre alrededor del Sol
   }
   if (ke.key === 'Escape' || ke.key === 'Backspace') {
@@ -3474,12 +3490,11 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
   sunCorona.quaternion.copy(camera.quaternion);
   starMat.uniforms.uTime.value = t;
 
-  if (muMesh) {
-    muMesh.rotation.y = t * 0.2; muMesh.rotation.x = t * 0.1;
+  if (muSol) {
+    muSol.animar(dt, camera);
     if(muMesh.userData.cloud) muMesh.userData.cloud.rotation.y = -t * 0.05;
-    const gPulse = 1 + Math.sin(t * 2) * 0.05;
-    muMesh.scale.setScalar(gPulse);
   }
+  solVerde.animar(dt, camera);
 
   // ── PANELES FLOTANTES SWF EN CENIT (ARRIBA) Y NADIR (ABAJO) ──
   camera.getWorldDirection(_camFwd);
