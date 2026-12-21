@@ -1539,6 +1539,24 @@
    "psique": "La metáfora de los lobos: el superorganismo frente a la Bestia. Lo instintivo y lo humano se encuentran alrededor del fuego, y la música es el lugar común.",
    "hitos": [
     {
+     "v": "5",
+     "nombre": "La manada en línea",
+     "f": "diciembre 2026",
+     "color": "#7FD38A",
+     "plataformas": [
+      "web",
+      "celular"
+     ],
+     "puntos": [
+      "Otros lobos en el mismo bosque: nombre anónimo, fogatas de 16 o salas con clave",
+      "Llamarse, aullar, tocar juntos, voz y la wifi de la casa",
+      "Pulso común de la banda y loops que oye toda la manada",
+      "Mantas que se mecen, Jack de pipa toda la noche y la cabaña con el mate cerca"
+     ],
+     "archivo": "../lobos/index.html",
+     "post": "../blog/posts/lobos-psicologia-conjetural/"
+    },
+    {
      "v": "4",
      "nombre": "La cabaña de Jack",
      "f": "diciembre 2026",
