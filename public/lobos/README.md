@@ -126,3 +126,11 @@ Ningún animal es cazado.
 - *IDIL*, Giorgio M. Tamburini (2006), en `libro/`.
 - Lobo 3D: Dennis Haupt (3DHaupt.com), «Wolf rigged and game ready», CC BY-NC-SA 4.0 (detalles en `modelos/CREDITOS.md`).
 - 3D: Three.js. Código: Chamalnquimyst Labs, diciembre de 2026.
+
+## La manada en línea (v5)
+
+El botón 🐺 de la columna derecha abre la manada. Entras con un nombre que eliges y el pelaje con que te verán; no se pide correo ni se guarda nada. Sin sala, llegas a una fogata pública de 16 lobos, y cuando se llena se abre la siguiente. Con sala y clave entra solo quien las sepa; la sala la abre quien llega primero.
+
+Dentro se ven los lobos de los demás con su nombre encima, y de noche, junto al fuego, a Jack con su manta. Se oyen sus aullidos y las notas que tocan, más suaves cuanto más lejos. **Llamar** le manda tu aullido a una persona y le muestra un haz de luz donde estás. **Ir** te lleva a su lado. **Hablar con voz** abre el micrófono: la voz viaja de navegador a navegador (WebRTC) entre quienes lo encendieron, hasta 8 a la vez.
+
+Servidor: `manada.js` en la raíz del repositorio, conectado a `server.js` (el mismo de Musicosmos en Render). Nada de esto se mezcla con el tráfico de Musicosmos. `/health` cuenta cuántos lobos hay en línea.
