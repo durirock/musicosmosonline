@@ -36,6 +36,15 @@ header p{font-size:clamp(17px,4vw,21px);color:#d8cab8;max-width:32em;margin:16px
 .vitrina h2{font-weight:500;font-size:26px;margin:0 0 6px}
 .vitrina p{margin:0;font-size:16.5px;line-height:1.45;color:#d1c2af}
 .vitrina .pronto{margin-top:14px;font:11px var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--alerce)}
+.destacada{position:relative;margin:0 0 18px;border:1px solid rgba(159,227,255,.35);border-radius:26px;padding:26px 22px;overflow:hidden;
+  background:linear-gradient(150deg,rgba(70,42,22,.8),rgba(14,10,8,.9))}
+.destacada::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 200deg,#ff3b3b,#ffb13b,#fff23b,#3bff6a,#3bd8ff,#5b3bff,#c43bff,#ff3b3b);filter:blur(38px);opacity:.28;animation:gira 30s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.destacada small{font:11px var(--mono);letter-spacing:.3em;text-transform:uppercase;color:#9fe3ff}
+.destacada h2{font-weight:500;font-size:clamp(28px,6vw,40px);margin:8px 0 8px}
+.destacada p{margin:0;max-width:34em;font-size:18px;line-height:1.5;color:#e2d5c3}
+.destacada .pronto{margin-top:16px;font:11px var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--alerce)}
 .taller{margin:7vh auto 0;max-width:40em;text-align:center;font-size:18px;line-height:1.6;color:#d1c2af}
 .taller b{color:var(--texto);font-weight:500}
 .pie{margin-top:6vh;text-align:center;font:12px var(--mono);color:var(--tenue);letter-spacing:.12em}
@@ -51,6 +60,10 @@ header p{font-size:clamp(17px,4vw,21px);color:#d8cab8;max-width:32em;margin:16px
     <h1><span>La Botica</span>50 Rupies</h1>
     <p>Piezas únicas hechas a mano en la Patagonia, por una familia de carpinteros. Cada una existe una sola vez.</p>
   </header>
+
+  <article class="destacada"><small>◈ La pieza madre</small><h2>Set Chamalnquimyst Explorer</h2>
+    <p>Una caja hecha de tejuelas de alerce que guarda lo más lindo de las exploraciones de la luz: un prisma y un objeto de vidrio. Ponlos al sol y la luz se abre en sus colores puros. Así comenzó todo.</p>
+    <div class="pronto">◌ en el taller</div></article>
 
   <section class="vitrinas" aria-label="Lo que se hace en el taller">
     <article class="vitrina"><span class="sigilo">◬</span><h2>Sopladores</h2><p>Sopladores y autosopladores de alerce y maderas nobles, con incrustaciones de plata o alpaca.</p><div class="pronto">◌ en el taller</div></article>
