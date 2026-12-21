@@ -102,7 +102,7 @@ body{overflow-x:hidden}
 .letra b{color:#cfe6d7;font-weight:500}
 
 /* ── gracias ── */
-.gracias{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 45%,rgba(4,30,16,.25),rgba(1,8,5,.88) 70%)}
+.gracias{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 30%,rgba(4,30,16,.55),rgba(1,8,5,.94) 65%);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .gracias.si{display:flex}
 .gracias h2{font-weight:400;font-size:clamp(32px,8vw,56px);margin:0}
 .gracias p{font-size:19px;color:#cfe6d7;max-width:26em;margin:.6em auto}
@@ -381,7 +381,7 @@ const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 400);
   scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xbfe8cf, size: 0.35, transparent: true, opacity: 0.55, depthWrite: false }))); }
 
 const sol = crearSolVerde(THREE, { calidad: TOUCH ? 'media' : 'alta' });
-scene.add(sol.grupo); window._solVerde = sol;
+scene.add(sol.grupo);
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
