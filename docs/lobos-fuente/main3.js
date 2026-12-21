@@ -312,7 +312,7 @@ function olfatear() { const L0 = LOBO; if (L0.sniffT > 0 || L0.swim) return; L0.
   RASTRO.t = 14; const msgs = metas.map((m) => m.msg).filter(Boolean); msgs.slice(0, 2).forEach((m, i) => setTimeout(() => toast(m, 4500), 900 + i * 200)); if (metas.length > 2) setTimeout(() => toast(tt('olfatoColores'), 5500), 1600); }
 function moverRastro(dt) { RASTRO.t -= dt; for (const h of RASTRO.hebras) { h.k = damp(h.k, RASTRO.t > 0 && h.on ? h.kmax : 0, RASTRO.t > 0 ? 1.4 : 2.4, dt); h.pts.material.uniforms.uK.value = h.k * (.85 + ENV.night * .4); h.pts.visible = h.k > .01; } }
 function moverCamara(dt) {
-  const L0 = LOBO; if (CAM.fp) { camaraPrimera(dt); return; } if (L0.A && !L0.A.root.visible) L0.A.root.visible = true; if (L0.v > 1.2 && S.T - CAM.dragT > 1.6) CAM.yaw = dampAng(CAM.yaw, L0.yaw, 1.1 * clamp(L0.v / 6, .3, 1.4), dt); if (AUTO.on && S.T - CAM.dragT > 4) CAM.yaw += dt * .05;
+  const L0 = LOBO; if (CAM.fp) { camaraPrimera(dt); return; } if (L0.A && !L0.A.root.visible && !L0.humano) L0.A.root.visible = true; if (L0.v > 1.2 && S.T - CAM.dragT > 1.6) CAM.yaw = dampAng(CAM.yaw, L0.yaw, 1.1 * clamp(L0.v / 6, .3, 1.4), dt); if (AUTO.on && S.T - CAM.dragT > 4) CAM.yaw += dt * .05;
   const T = CAM.T.set(L0.pos.x, Math.max(L0.y, -.5 - (L0.prof || 0)) + 1.15 + L0.howl * .3 + (LOBO.humano ? .55 : 0), L0.pos.z), cp = Math.cos(CAM.pitch), d = CAM.dist * (1 + L0.howl * .25);
   tv.set(T.x - Math.sin(CAM.yaw) * cp * d, T.y + Math.sin(CAM.pitch) * d, T.z - Math.cos(CAM.yaw) * cp * d);
   // brazo de cámara: si una ladera se interpone entre el lobo y la cámara, la cámara se acerca

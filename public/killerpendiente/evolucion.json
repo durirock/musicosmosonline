@@ -1524,6 +1524,74 @@
      ]
     }
    ]
+  },
+  {
+   "id": "lobos",
+   "nombre": "El planeta de los Lobos",
+   "simbolo": "☾",
+   "color": "#7FD38A",
+   "color2": "#2F8FB8",
+   "tipo": "mundo",
+   "conectado": false,
+   "url": "../lobos/index.html",
+   "arquetipo": "La manada sin jerarquías",
+   "que_es": "Psicología Conjetural: un planeta de bosque, regalo para Giorgio Tamburini, desde su libro La última batalla de los Lobos. Se entra como lobo sigma; cada noche hay una junta de blues donde los lobos vuelven a ser humanos.",
+   "psique": "La metáfora de los lobos: el superorganismo frente a la Bestia. Lo instintivo y lo humano se encuentran alrededor del fuego, y la música es el lugar común.",
+   "hitos": [
+    {
+     "v": "4",
+     "nombre": "La cabaña de Jack",
+     "f": "diciembre 2026",
+     "color": "#7FD38A",
+     "plataformas": [
+      "web",
+      "celular"
+     ],
+     "puntos": [
+      "Lobos de Dennis Haupt con pelajes distintos: ninguno igual a otro",
+      "Sed, agua y la mirada del lobo",
+      "Cabaña de Jack: sillón al fuego, brasero, mate, bitácora, IDIL, radio, guitarra y ventana",
+      "Humo de pipa con argollas"
+     ],
+     "archivo": "../lobos/index.html",
+     "post": "../blog/posts/lobos-psicologia-conjetural/"
+    },
+    {
+     "v": "3",
+     "nombre": "La banda de verdad",
+     "f": "diciembre 2026",
+     "puntos": [
+      "Instrumentos grabados y panel para improvisar",
+      "Jack en la junta; el amanecer devuelve a los lobos",
+      "Tres lunas en el cielo"
+     ],
+     "archivo": "../lobos/v3/index.html",
+     "post": "../blog/posts/lobos-psicologia-conjetural/"
+    },
+    {
+     "v": "2",
+     "nombre": "El cuerpo del lobo",
+     "f": "diciembre 2026",
+     "puntos": [
+      "Paso, trote y galope; noches de luna",
+      "Olfato de colores, radar, cabaña en primera persona",
+      "El libro completo, para leer y descargar"
+     ],
+     "archivo": "../lobos/v2/index.html",
+     "post": "../blog/posts/lobos-psicologia-conjetural/"
+    },
+    {
+     "v": "1",
+     "nombre": "El planeta sin ciudades",
+     "f": "diciembre 2026",
+     "puntos": [
+      "Bosque procedural, jauría, fauna en paz y 32 piedras",
+      "Fases de la luna y juntas de blues"
+     ],
+     "archivo": "../lobos/v1/index.html",
+     "post": "../blog/posts/lobos-psicologia-conjetural/"
+    }
+   ]
   }
  ]
 }

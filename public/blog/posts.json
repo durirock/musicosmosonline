@@ -40,6 +40,26 @@
   ],
   "posts": [
     {
+      "slug": "lobos-psicologia-conjetural",
+      "title": "Psicología Conjetural · El planeta de los Lobos",
+      "hook": "¿Qué pasa cuando los lobos vuelven a ser humanos alrededor del fuego?",
+      "deck": "Un planeta de bosque para Giorgio Tamburini, hecho desde La última batalla de los Lobos. Se entra como lobo sigma, la jauría aparece de pronto y cada noche hay una junta de blues. Cuatro versiones en una noche.",
+      "date": "2026-12-20",
+      "mins": 6,
+      "tags": [
+        "Chamalnquimyst Labs",
+        "La Clara",
+        "Universos",
+        "Psicología Conjetural"
+      ],
+      "seccion": "chamalnquimyst-labs",
+      "version": {
+        "universo": "lobos",
+        "v": "4"
+      },
+      "img": "posts/lobos-psicologia-conjetural/img/portada.jpg"
+    },
+    {
       "slug": "labs-hang",
       "title": "Chamalnquimyst Labs · La piedra que canta en acero",
       "hook": "¿Qué escalas caben dentro de un instrumento?",

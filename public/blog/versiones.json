@@ -88,6 +88,38 @@
       "fecha": "2026-12-20",
       "archivo": "blog/index.html",
       "post": null
+    },
+    {
+      "universo": "lobos",
+      "v": "1",
+      "fecha": "2026-12-19",
+      "archivo": "lobos/v1/index.html",
+      "post": "lobos-psicologia-conjetural",
+      "nombre": "Lobos · el planeta, la luna y las juntas"
+    },
+    {
+      "universo": "lobos",
+      "v": "2",
+      "fecha": "2026-12-19",
+      "archivo": "lobos/v2/index.html",
+      "post": "lobos-psicologia-conjetural",
+      "nombre": "Lobos · el cuerpo del lobo y la cabaña por dentro"
+    },
+    {
+      "universo": "lobos",
+      "v": "3",
+      "fecha": "2026-12-20",
+      "archivo": "lobos/v3/index.html",
+      "post": "lobos-psicologia-conjetural",
+      "nombre": "Lobos · la banda de verdad y Jack"
+    },
+    {
+      "universo": "lobos",
+      "v": "4",
+      "fecha": "2026-12-20",
+      "archivo": "lobos/index.html",
+      "post": "lobos-psicologia-conjetural",
+      "nombre": "Lobos · los lobos de carne y pelo y la cabaña de Jack"
     }
   ]
 }

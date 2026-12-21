@@ -92,7 +92,7 @@ function aplicarCalidad(t) { Q.tier = t; QP = PERFIL[t]; PR = Math.min(devicePix
 
 /* ====== radar y reloj ====== */
 const RAD = { c: $('radar'), x: $('radar').getContext('2d'), t: 0 }, CLK = $('clockC').getContext('2d');
-function dibujarRadar(dt) { RAD.t += dt; if (RAD.t < 1 / 24) return; RAD.t = 0; const cvs = RAD.c, dpr = Math.min(2, devicePixelRatio), s = cvs.clientWidth * dpr; if (cvs.width !== s) { cvs.width = cvs.height = s; } const x = RAD.x, R = s / 2, K = R / 190;
+function dibujarRadar(dt) { RAD.t += dt; if (RAD.t < 1 / 24) return; RAD.t = 0; const cvs = RAD.c, dpr = Math.min(2, devicePixelRatio), s = cvs.clientWidth * dpr; if (s < 8) return; if (cvs.width !== s) { cvs.width = cvs.height = s; } const x = RAD.x, R = s / 2, K = R / 190;
   x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, s, s); x.save(); x.beginPath(); x.arc(R, R, R - 1, 0, 6.2832); x.clip(); x.fillStyle = '#0a1c14'; x.fillRect(0, 0, s, s);
   x.translate(R, R); x.scale(K, K); x.translate(-LOBO.pos.x, -LOBO.pos.z); x.globalAlpha = .85; x.drawImage(F.mapa, -500, -500, 1000, 1000); x.globalAlpha = 1;
   const pt = (px, pz, r, col, a = 1) => { x.globalAlpha = a; x.fillStyle = col; x.beginPath(); x.arc(px, pz, r / K, 0, 6.2832); x.fill(); x.globalAlpha = 1; };

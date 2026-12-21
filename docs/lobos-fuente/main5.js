@@ -54,8 +54,12 @@ function matPoncho() { const u = { uSw: { value: new THREE.Vector2() }, uPT: { v
   m.customProgramCacheKey = () => 'poncho'; m.userData.u = u; return m; }
 function geoPoncho(o) { const largo = !!o.largo, pts = [[.07, 1.5], [.13, 1.475], [.22, 1.44], [.3, 1.38], [.37, 1.29], [.42, 1.17], [.455, 1.03], [.475, .9]];
   if (largo) pts.push([.49, .76], [.5, .6], [.505, .46]);
-  const g = new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 20).scale(1, 1, .82);
-  return grad(g, o.poncho, o.poncho2 || o.poncho, 0, 1, (k, x, y) => { const b = largo ? .5 : .87; if (y < b + .05) k.multiplyScalar(.82); if (Math.floor((y - b) * 15) % 4 === 1 && y < 1.3) k.copy(C(o.franja || '#d8b46a')); if (Math.abs(x) < .03 && y > 1.3) k.multiplyScalar(.7); }); }
+  const g = new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 20).scale(1, 1, .7);
+  return grad(g, o.poncho, o.poncho2 || o.poncho, 0, 1, (k, x, y) => { const b = largo ? .46 : .9, fr = C(o.franja || '#d8b46a');
+    if (y < b + .03) k.multiplyScalar(.8);                                   // el borde, más oscuro
+    else if ((y > b + .07 && y < b + .1) || (y > b + .14 && y < b + .155)) k.copy(fr);   // dos guardas cerca del borde
+    else if (y > 1.43 && y < 1.455) k.copy(fr).multiplyScalar(.85);          // el cuello
+    else if (Math.abs(x) < .025 && y > 1.1) k.copy(fr).multiplyScalar(.7); }); }
 function humano(o) {
   const root = new THREE.Group(), cuerpo = new THREE.Group(); root.add(cuerpo); const P = [], piel = o.piel;
   const piernas = new THREE.Group(); piernas.position.y = .86; root.add(piernas); const pg = [];
