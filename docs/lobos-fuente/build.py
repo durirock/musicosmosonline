@@ -11,7 +11,7 @@ salto = '\n'.join(yem[a:b + 1])
 assert 'Salto' in salto and 'llegar' in salto
 terreno = (SRC / 'terreno.js').read_text()
 terreno = re.sub(r"\nif \(typeof module !== 'undefined'\).*\n?", '\n', terreno)
-js = '\n'.join([terreno, (SRC / 'contenido.js').read_text()] + [(SRC / f'main{i}.js').read_text() for i in (1, 2, 3, '3b', 5, '5b', 4, 6, '6b', 7, 8)])
+js = '\n'.join([terreno, (SRC / 'contenido.js').read_text()] + [(SRC / f'main{i}.js').read_text() for i in (1, 2, 3, '3b', 5, '5b', 4, 6, '6b', 7, 8, 9)])
 V = '0.187.0'
 head = f'''<!DOCTYPE html>
 <html lang="es" data-salto-color="#7FD38A" data-salto-color2="#2F8FB8">

@@ -10,11 +10,11 @@ const RED = { ws: null, on: false, quiere: false, id: null, sala: '', publica: t
 const RTX = {
   es: { titulo: 'Manada en línea', sub: 'Entra al mismo bosque que otras personas: se ven, se llaman, aúllan y tocan blues juntos.', nombre: 'Tu nombre en la manada', pel: 'Tu pelaje', sala: 'Sala privada (opcional)', salaPh: 'nombre de la sala', clave: 'clave', claveNota: 'Sin sala, entras a una fogata pública. Con sala y clave, solo entra quien las sepa (la abre quien llega primero).',
     entrar: 'Entrar a la manada', salir: 'Salir', conectando: 'Buscando la manada…', fuera: 'No hay conexión con la manada ahora. Reintentando con calma…', claveMal: 'Esa sala ya existe y la clave no coincide.', llena: 'La sala está llena.',
-    en: (s, n, c) => `${s} · ${n} de ${c} lobos`, solo: 'Por ahora estás solo en esta fogata. Aúlla: si alguien entra, te escuchará.', llamar: 'Llamar', ir: 'Ir', voz: 'Hablar con voz', vozOff: 'Apagar la voz', vozNota: 'La voz se oye entre quienes encienden el micrófono, más fuerte cuanto más cerca.', vozNo: 'No se pudo abrir el micrófono.',
+    en: (s, n, c) => `${s} · ${n} de ${c} lobos`, solo: 'Por ahora estás solo en esta fogata. Aúlla: si alguien entra, te escuchará.', llamar: 'Llamar', ir: 'Ir', voz: 'Hablar con voz', vozOff: 'Apagar la voz', vozNota: 'La voz se oye entre quienes encienden el micrófono, más fuerte cuanto más cerca.', vozNo: 'No se pudo abrir el micrófono.', vozHttp: 'La voz necesita una conexión segura (https). En la wifi de la casa toquen y aúllen juntos; la voz funciona en musicosmosonline.com.',
     priv: 'Anónimo: no pedimos correo ni guardamos nada. Los demás ven tu nombre y tu lobo.', llega: (n) => `${n} llegó al bosque.`, va: (n) => `${n} se fue.`, teLlama: (n) => `${n} te llama. Sigue el haz de luz.`, llamaste: (n) => `Llamaste a ${n}.`, hay: (n) => `Hay ${n} ${n === 1 ? 'lobo' : 'lobos'} en línea. Abre la manada (🐺) para encontrarte con ${n === 1 ? 'él' : 'ellos'}.`, boton: 'Manada en línea', cerrar: 'Cerrar' },
   en: { titulo: 'Pack online', sub: 'Enter the same forest as other people: see each other, call each other, howl and play blues together.', nombre: 'Your name in the pack', pel: 'Your coat', sala: 'Private room (optional)', salaPh: 'room name', clave: 'key', claveNota: 'Without a room you join a public campfire. With a room and key, only those who know them get in (the first to arrive opens it).',
     entrar: 'Join the pack', salir: 'Leave', conectando: 'Looking for the pack…', fuera: 'No connection to the pack right now. Retrying calmly…', claveMal: 'That room already exists and the key does not match.', llena: 'The room is full.',
-    en: (s, n, c) => `${s} · ${n} of ${c} wolves`, solo: 'You are alone at this campfire for now. Howl: if someone comes, they will hear you.', llamar: 'Call', ir: 'Go', voz: 'Talk with voice', vozOff: 'Turn voice off', vozNota: 'Voice is heard among those who turn on the microphone, louder the closer you are.', vozNo: 'Could not open the microphone.',
+    en: (s, n, c) => `${s} · ${n} of ${c} wolves`, solo: 'You are alone at this campfire for now. Howl: if someone comes, they will hear you.', llamar: 'Call', ir: 'Go', voz: 'Talk with voice', vozOff: 'Turn voice off', vozNota: 'Voice is heard among those who turn on the microphone, louder the closer you are.', vozNo: 'Could not open the microphone.', vozHttp: 'Voice needs a secure connection (https). On the home wifi, play and howl together; voice works on musicosmosonline.com.',
     priv: 'Anonymous: no email, nothing stored. Others see your name and your wolf.', llega: (n) => `${n} arrived in the forest.`, va: (n) => `${n} left.`, teLlama: (n) => `${n} is calling you. Follow the beam of light.`, llamaste: (n) => `You called ${n}.`, hay: (n) => `${n} ${n === 1 ? 'wolf is' : 'wolves are'} online. Open the pack (🐺) to meet them.`, boton: 'Pack online', cerrar: 'Close' } };
 const rt = (k, ...a) => { const v = RTX[LANG][k] ?? RTX.es[k]; return typeof v === 'function' ? v(...a) : v; };
 const PEL_RED = ['sigma', 'blanco', 'negro', 'rojizo', 'plata', 'canela', 'crema', 'pardo'].filter((k) => PELAJES[k]);
@@ -23,8 +23,11 @@ const guardarRed = () => { try { localStorage.setItem('lobos_red', JSON.stringif
 if (!RED.cfg.nombre) { RED.cfg.nombre = 'Lobo ' + Math.random().toString(36).slice(2, 6); guardarRed(); }
 if (!RED.cfg.pel) RED.cfg.pel = 'sigma';
 function urlRed() { const q = new URLSearchParams(location.search).get('relay'); if (q && /^wss?:\/\//.test(q)) return q;
-  const h = location.hostname; if (/musicosmosonline|chamalnquimyst|wildmedicine|^localhost$|^127\./.test(h)) return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host;
+  if (mismoServidor()) return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host;
   return 'wss://musicosmosonline.com'; }
+/* la página la sirve nuestro server.js (en Render o en tu computador, por la wifi de la casa): la manada vive en el mismo lugar */
+function mismoServidor() { if (!/^https?:$/.test(location.protocol)) return false; const h = location.hostname;
+  return /musicosmosonline|chamalnquimyst|wildmedicine/.test(h) || !/github\.io$|pages\.dev$|netlify|vercel/.test(h); }
 
 /* ---- interfaz: un botón en la columna derecha y un panel ---- */
 (function () {
@@ -167,6 +170,7 @@ function redIr(id) { const o = RED.otros.get(id); if (!o || !o.q || o.casa) retu
 /* ---- voz: WebRTC de navegador a navegador; el servidor solo pasa las señales ---- */
 const ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }] };
 async function vozAlternar() { if (RED.voz.on) { vozApagar(); pintarRed(); return; }
+  if (!window.isSecureContext || !navigator.mediaDevices) { toast(rt('vozHttp'), 8000); return; }
   try { RED.voz.st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
   catch (_) { toast(rt('vozNo'), 5000); return; }
   initAudio(); RED.voz.on = true; vozAnunciar(); pintarRed(); }
@@ -200,7 +204,7 @@ function vozEspacio() { if (!RED.voz.pcs.size || !AC) return;
 { let visto = false; setInterval(() => { if (visto || S.phase !== 'forest') return; visto = true;
     if (RED.cfg.auto) { redEntrar(); return; }
     if (!/^https?:/.test(location.protocol)) return;
-    const base = /musicosmosonline|chamalnquimyst|wildmedicine|^localhost$|^127\./.test(location.hostname) ? '' : 'https://musicosmosonline.com';
+    const base = mismoServidor() ? '' : 'https://musicosmosonline.com';
     fetch(base + '/health').then((r) => r.json()).then((j) => { const n = j && j.manada && j.manada.gente ? j.manada.gente.lobos | 0 : 0; if (n > 0) toast(rt('hay', n), 9000); }).catch(() => {}); }, 1500); }
 addEventListener('pagehide', () => { try { RED.ws && RED.ws.send(JSON.stringify({ type: 'MANADA_CHAO' })); } catch (_) {} });
 window.LOBOS.manada = { entrar: redEntrar, salir: redSalir, estado: () => ({ on: RED.on, id: RED.id, sala: RED.sala, otros: [...RED.otros.values()].map((o) => ({ id: o.id, nombre: o.nombre, pel: o.pel, x: o.p.x, z: o.p.z, voz: o.voz })) }) };

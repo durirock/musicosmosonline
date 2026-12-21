@@ -65,8 +65,9 @@ function salir(ws) {
 function mensaje(ws, data, crudo) {
     if (!data || typeof data.type !== 'string' || !data.type.startsWith('MANADA')) return false;
     ws.esManada = true;
-    const rtc = data.type === 'MANADA_RTC';
+    const rtc = data.type === 'MANADA_RTC' || data.g === 'loop';     // las señales de voz y los loops pesan más
     if (crudo.length > (rtc ? MAX_RTC : MAX_MSG)) return true;
+    if (data.type === 'MANADA_HORA') { enviar(ws, { type: 'MANADA_HORA', c: +data.c || 0, t: Date.now() }); return true; }   // el reloj común para tocar a tiempo
     const ahora = Date.now(), m = ws.manada;
     if (m) { if (ahora - m.t > 1000) { m.t = ahora; m.n = 0; } if (++m.n > RITMO * (rtc ? 3 : 1)) return true; }
     if (data.type === 'MANADA_HOLA') { saludo(ws, data); return true; }

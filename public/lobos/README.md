@@ -134,3 +134,18 @@ El botón 🐺 de la columna derecha abre la manada. Entras con un nombre que el
 Dentro se ven los lobos de los demás con su nombre encima, y de noche, junto al fuego, a Jack con su manta. Se oyen sus aullidos y las notas que tocan, más suaves cuanto más lejos. **Llamar** le manda tu aullido a una persona y le muestra un haz de luz donde estás. **Ir** te lleva a su lado. **Hablar con voz** abre el micrófono: la voz viaja de navegador a navegador (WebRTC) entre quienes lo encendieron, hasta 8 a la vez.
 
 Servidor: `manada.js` en la raíz del repositorio, conectado a `server.js` (el mismo de Musicosmos en Render). Nada de esto se mezcla con el tráfico de Musicosmos. `/health` cuenta cuántos lobos hay en línea.
+
+### La banda de la manada y los loops
+
+En el panel de la banda está **● Grabar loop**. Graba lo que tocas durante 2, 4 u 8 compases, desde el compás siguiente, y lo deja sonando sobre la banda. Sirve también estando solo, como un pedal de loops.
+
+En la manada, una persona pulsa **Llevar el pulso**. Su banda (tono, forma, tempo y afinación) suena igual y al mismo compás para todos, con la hora del servidor como reloj común. Los loops de cada uno los oyen todos. Así dos o más personas tocan sobre la misma base, o sobre los loops que van dejando.
+
+### En la wifi de la casa (sin Render)
+
+1. Instala Node.js (https://nodejs.org) en el computador.
+2. Descarga este repositorio y abre `iniciar-manada-local.bat` en Windows, o `./iniciar-manada-local.sh` en Mac o Linux. La primera vez instala lo necesario.
+3. La ventana muestra `En la wifi de la casa: http://192.168.x.x:8080/lobos/`. Abre esa dirección en cada celular o computador conectado a la misma wifi. Si Windows pregunta por el firewall, permite el acceso en **redes privadas**.
+4. En cada aparato: 🐺 → Entrar a la manada. Para estar solos en familia, usen una sala con nombre y clave.
+
+La página necesita internet para bajar Three.js. Sin https el navegador no abre el micrófono, así que en la wifi de la casa la voz no está; aullidos, notas, banda y loops sí.

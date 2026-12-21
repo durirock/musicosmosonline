@@ -333,4 +333,7 @@ server.listen(PORT, '0.0.0.0', () => {
     console.log(`--> Sirviendo desde: ${INDEX_FILE}`);
     console.log(`--> /health para estado del ecosistema`);
     console.log(`--> /bita-cora-secreta para logs`);
+    // la wifi de la casa: desde el celular se entra con la IP de este computador
+    try { const red = require('os').networkInterfaces(); Object.values(red).flat().filter((i) => i && i.family === 'IPv4' && !i.internal)
+        .forEach((i) => console.log(`--> En la wifi de la casa: http://${i.address}:${PORT}/lobos/`)); } catch (e) {}
 });
