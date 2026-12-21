@@ -30,7 +30,7 @@ function matLobo(mapa, col, alpha) {
         vec3 base=mix(uO,uCl,t);float det=clamp(lu/mix(.1,.36,t),.6,1.4);vec3 pel=base*det*1.18;
         diffuseColor.rgb*=mix(pel,tx.rgb,uMx*.35);
         ${alpha ? 'diffuseColor.a*=tx.a;' : ''}`)
-      .replace('#include <opaque_fragment>', 'float fr=1.-abs(dot(normalize(normal),normalize(vViewPosition)));outgoingLight+=uRim*pow(fr,2.4);outgoingLight+=uAura*(pow(fr,1.6)*.9+.06)*(.85+.15*sin(uTime*1.3));\n#include <opaque_fragment>'); };
+      .replace('#include <opaque_fragment>', 'float fr=1.-abs(dot(normalize(normal),normalize(vViewPosition)));float ia=length(uAura);vec3 suyo=normalize(pel+.04)*1.7;outgoingLight+=uRim*pow(fr,2.4);outgoingLight+=mix(uAura,suyo*ia,.8)*(pow(fr,1.6)*.85+.05)*(.85+.15*sin(uTime*1.3));outgoingLight+=pel*ia*.9;\n#include <opaque_fragment>'); };
   m.customProgramCacheKey = () => 'loboGLB' + (alpha ? 'a' : '');
   m.userData.u = { uO, uCl, uCa, uMx }; return m;
 }
@@ -67,6 +67,7 @@ function loboGLB(col, opt = {}) {
 }
 /* rotar un hueso alrededor de un eje expresado en el espacio del lobo (x: costado, y: arriba, z: hocico) */
 const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _ax = new THREE.Vector3(), _qi = new THREE.Quaternion();
+const _hn = new THREE.Vector3(), _hd = new THREE.Vector3(), _hc = new THREE.Vector3();
 const EJE_X = new THREE.Vector3(1, 0, 0), EJE_Y = new THREE.Vector3(0, 1, 0), EJE_Z = new THREE.Vector3(0, 0, 1);
 function girar(A, b, eje, ang) { if (!b || Math.abs(ang) < 1e-4) return; A.model.getWorldQuaternion(_qa); b.parent.getWorldQuaternion(_qb);
   _ax.copy(eje).applyQuaternion(_qa).applyQuaternion(_qb.invert()).normalize(); _qa.setFromAxisAngle(_ax, ang); b.quaternion.premultiply(_qa); b.updateWorldMatrix(false, true); }
@@ -98,6 +99,10 @@ function animarGLB(A, dt, v, st) {
   K.jaw = damp(K.jaw, how * .5 + (st.pant || 0) * (.16 + .07 * Math.sin(S.T * 10)), 10, dt);
   girar(A, A.B.cuello, EJE_X, -K.how * .75 + K.graze * .85 - K.alert * .15 - swim * .25); girar(A, A.B.cabeza, EJE_X, -K.how * .55 + K.graze * .35);
   girar(A, A.B.cuello, EJE_Y, K.look * .55); girar(A, A.B.cabeza, EJE_Y, K.look * .35);
+  // el hocico nunca atraviesa la tierra: si al pastar o beber queda bajo el suelo, el cuello sube lo justo
+  if (K.graze > .04 || K.lieY < -.05) { A.B.cabeza.getWorldPosition(_hn); A.model.getWorldDirection(_hd); const lg = ESCALA_LOBO * A.s;
+    _hn.addScaledVector(_hd, .2 * lg); _hn.y -= .025 * lg; const g0 = Math.max(hGrid(W, _hn.x, _hn.z), -.02) + .03;
+    if (_hn.y < g0) { A.B.cuello.getWorldPosition(_hc); const d = Math.max(.25, _hc.distanceTo(_hn)); girar(A, A.B.cuello, EJE_X, -Math.min(1, (g0 - _hn.y) / d * 1.1)); } }
   girar(A, A.B.mandibula, EJE_X, K.jaw * .6);
   if (K.how > .3) A.B.orejas.forEach((b, i) => girar(A, b, EJE_X, .25 * K.how));
   // la cola: alegre cuando juega, baja al aullar, flotando al nadar

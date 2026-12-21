@@ -2,7 +2,7 @@
 """Arma public/lobos/index.html: salto (de Yemanya) + estilo + cuerpo + módulos."""
 import re, sys, pathlib
 SRC = pathlib.Path(__file__).parent
-REPO = SRC.parent.parent
+REPO = pathlib.Path('/home/claude/musicosmosonline')
 OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / 'public/lobos/index.html'
 yem = (REPO / 'public/yemanya/index.html').read_text().split('\n')
 a = next(i for i, l in enumerate(yem) if l.strip() == '<script>')
@@ -11,7 +11,7 @@ salto = '\n'.join(yem[a:b + 1])
 assert 'Salto' in salto and 'llegar' in salto
 terreno = (SRC / 'terreno.js').read_text()
 terreno = re.sub(r"\nif \(typeof module !== 'undefined'\).*\n?", '\n', terreno)
-js = '\n'.join([terreno, (SRC / 'contenido.js').read_text()] + [(SRC / f'main{i}.js').read_text() for i in (1, 2, 3, '3b', 5, 4, 6, '6b', 7)])
+js = '\n'.join([terreno, (SRC / 'contenido.js').read_text()] + [(SRC / f'main{i}.js').read_text() for i in (1, 2, 3, '3b', 5, '5b', 4, 6, '6b', 7)])
 V = '0.187.0'
 head = f'''<!DOCTYPE html>
 <html lang="es" data-salto-color="#7FD38A" data-salto-color2="#2F8FB8">

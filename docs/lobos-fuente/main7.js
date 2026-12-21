@@ -63,12 +63,12 @@ setInterval(() => { if (!banda.classList.contains('open')) return; const F = FOR
 
 /* ====== Jack: al llegar a la junta el lobo sigma suelta su forma ====== */
 const JACK = { H: null, on: false, tocando: false, inst: {} }; window._JACK = JACK;
-function crearJack() { JACK.H = humano({ piel: '#d0a888', pelo: 'corto', pc: '#bdbab2', barba: '#c8c4bc', poncho: '#5a4430', poncho2: '#4a3624', largo: true, franja: '#c9a46a', ropa: '#3a3a3a', pan: '#2a2622', alto: 1.04 });
-  ['guitarra', 'armonica'].forEach((k) => { const m = instrumento(k); m.visible = false; JACK.H.cuerpo.add(m); JACK.inst[k] = m; });
+function crearJack() { JACK.H = humano({ piel: '#d0a888', pelo: 'corto', pc: '#bdbab2', barba: '#c8c4bc', poncho: '#5a4430', poncho2: '#4a3624', largo: true, franja: '#c9a46a', som: 'ala', pipa: 1, ropa: '#3a3a3a', pan: '#2a2622', alto: 1.04 });
+  ['guitarra', 'armonica', 'bajo'].forEach((k) => { const m = instrumento(k); m.visible = false; JACK.H.cuerpo.add(m); JACK.inst[k] = m; });
   JACK.H.root.visible = false; scene.add(JACK.H.root); }
 function jackUpdate(dt) {
   if (!JACK.H) crearJack(); const L0 = LOBO, J = JUNTA, d = J.sitio ? Math.hypot(L0.pos.x - J.sitio.x, L0.pos.z - J.sitio.z) : 1e9;
-  const quiere = J.activa && !J.amanecio && d < 13, sale = !J.activa || J.amanecio || d > 32;
+  const quiere = J.activa && !J.amanecio && d < 13, sale = !J.activa || J.amanecio;   // Jack camina libre mientras dure la noche
   if (!LOBO.humano && quiere) { LOBO.humano = true; burst(L0.pos.x, L0.y, L0.pos.z, 0xbfe8a0); toast(tt('juntaJack'), 7000); }
   else if (LOBO.humano && sale) { LOBO.humano = false; JACK.tocando = false; burst(L0.pos.x, L0.y, L0.pos.z, 0xffd27a); }
   JACK.H.root.visible = !!LOBO.humano && !CAM.fp; if (LOBO.A) LOBO.A.root.visible = !LOBO.humano && !CAM.fp;

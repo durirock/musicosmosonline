@@ -349,7 +349,7 @@ const ARCH_VIDEOS = Archivo({ center: holo, RS: 10.4, mainRow: 1, title: 'videos
     return `<div class="ph vid" style="background-image:url('https://i.ytimg.com/vi/${it.id}/hqdefault.jpg')"><span class="n">${String(i + 1).padStart(2, '0')}</span><button class="play" aria-label="${tt('play')}">${ICO.play}</button></div>
       <header><h3>${escH(L(it.t))}</h3><small>${fecha(it.f)} · ${it.dur}</small></header>
       <div class="hb"><h4>${tt('esencia')}</h4><p>${escH(L(it.e))}</p><h4>${tt('desc')}</h4><p>${escH(L(it.d))}</p></div>
-      <footer><a href="https://www.youtube.com/watch?v=${it.id}" target="_blank" rel="noopener">${tt('youtube')} ↗</a></footer>`;
+      <footer><button class="cta trx" data-v="${i}">${tt('transcripcion')}</button><a href="https://www.youtube.com/watch?v=${it.id}" target="_blank" rel="noopener">${tt('youtube')} ↗</a></footer>`;
   },
   play: (card) => { const ph = card.el.querySelector('.ph'); if (!ph || ph.querySelector('iframe')) return; const f = document.createElement('iframe');
     f.src = `https://www.youtube-nocookie.com/embed/${card.it.id}?autoplay=1&rel=0&modestbranding=1&playsinline=1&cc_load_policy=1&cc_lang_pref=${LANG}&hl=${LANG}`;

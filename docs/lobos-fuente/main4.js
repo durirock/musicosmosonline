@@ -211,7 +211,7 @@ function startForest() {
   if (primera) { TX[LANG].start.forEach((m, i) => toast(m, i === 1 ? 5600 : 4600)); }
 }
 function salirBosque() { if (S.phase !== 'forest' || S.exitT >= 0) return; S.exitT = 0; if (BL.g) BL.g.gain.setTargetAtTime(0, AC.currentTime, .3); TQ.q.length = 0; TQ.cur = null; TQ.t = 0; $('toast').classList.remove('show'); cerrarCard(); toggleBita(false); $('opts').classList.remove('open'); $('near').classList.remove('show'); CERCA = null; chime(false); }
-function bosqueUpdate(dt) {
+function bosqueUpdate(dt) { vientoUpdate(dt); humitoUpdate(dt);
   ambiente(dt); moverLobo(dt); jackUpdate(dt); moverCamara(dt); juntaUpdate(dt); aguaUpdate(); cieloUpdate(dt); moverJauria(dt); moverFauna(dt); moverAves(dt); moverGotas(dt); moverRastro(dt); mirarCerca(dt);
   F.cielo.position.copy(camera.position); F.pasto.material.uniforms.uCenter.value.copy(LOBO.pos); F.pasto.material.uniforms.uWolf.value.copy(LOBO.pos); F.aire.material.uniforms.uC.value.copy(camera.position);
   // cuadrantes lejanos se apagan

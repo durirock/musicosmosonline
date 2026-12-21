@@ -8,6 +8,7 @@ const RUTA_LIBRO = 'libro/', PDF = RUTA_LIBRO + 'la-ultima-batalla-de-los-lobos.
 /* dos libros de Giorgio: el de los lobos (2018) y uno mucho más antiguo, IDIL (2006) */
 const LIBROS = {
   lobos: { js: 'libro.js', v: 'LIBRO_DATA', pdf: PDF, epub: EPUB, portada: 'portada.jpg', clave: 'lobos_pag', t: AUTOR.libro, sub: `${AUTOR.nombre} · ${AUTOR.anio}` },
+  programas: { js: 'programas.js', v: 'PROGRAMAS_DATA', pdf: RUTA_LIBRO + 'programas-2020-giorgio-tamburini.pdf', epub: RUTA_LIBRO + 'programas-2020-giorgio-tamburini.epub', portada: null, clave: 'lobos_pag_prog', t: 'Los programas de 2020', sub: 'Giorgio M. Tamburini · YouTube' },
   idil: { js: 'idil.js', v: 'IDIL_DATA', pdf: RUTA_LIBRO + 'idil-giorgio-tamburini.pdf', epub: null, portada: 'idil-portada.jpg', clave: 'lobos_pag_idil', t: 'IDIL', sub: 'Giorgio M. Tamburini' } };
 for (const b of Object.values(LIBROS)) { b.datos = null; b.cargando = null; try { b.pag = +(localStorage.getItem(b.clave) || 0); } catch (_) { b.pag = 0; } }
 const LIBRO = { id: 'lobos', get B() { return LIBROS[this.id]; }, get datos() { return this.B.datos; }, get pag() { return this.B.pag; }, set pag(v) { this.B.pag = v; }, get epub() { return !!this.B.epub; } };
@@ -16,7 +17,7 @@ function cargarLibro(id) { const B = LIBROS[id || LIBRO.id]; if (B.datos) return
   const sc = document.createElement('script'); sc.src = RUTA_LIBRO + B.js; sc.onload = () => window[B.v] ? ok(B.datos = window[B.v]) : mal(); sc.onerror = () => { B.cargando = null; mal(); }; document.head.appendChild(sc); }); return B.cargando; }
 const lector = document.createElement('div'); lector.id = 'lector';
 lector.innerHTML = `<div class="hoja"><header><div><b id="lTit">${esc(AUTOR.libro)}</b><small id="lSub">${esc(AUTOR.nombre)} · ${AUTOR.anio}</small></div>
-  <button class="ib" id="lX"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="hd"><button id="lModo"></button><button class="ib" id="lX"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></header>
   <select id="lC"></select><article id="lT"></article>
   <footer><button class="ib" id="lP"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><input type="range" id="lR" min="1" max="126" value="1"><span id="lN"></span>
   <button class="ib" id="lS"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></footer>
@@ -29,6 +30,19 @@ const css6 = document.createElement('style'); css6.textContent = `
 #lector header{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 6px 26px;border-bottom:1px solid rgba(90,60,20,.18)}
 #lector header b{font:600 18px var(--serif);display:block}#lector header small{font:12px var(--sans);letter-spacing:.12em;color:#7a5a30}
 #lector .ib{background:rgba(60,40,15,.08);color:#4a3418;border-color:rgba(90,60,20,.3);box-shadow:none}
+#lector .hd{display:flex;gap:10px;align-items:center}#lModo{font:500 13px var(--sans);color:#5a3a14;padding:6px 14px;border-radius:99px;border:1px solid rgba(110,70,20,.4);background:rgba(255,250,235,.5);cursor:pointer}
+/* leer con el libro en el regazo: dos páginas abiertas, vistas desde arriba, a la luz del fuego */
+#lector.regazo{background:radial-gradient(ellipse at 50% 120%,rgba(255,140,60,.28),rgba(20,10,4,.9) 60%)}
+#lector.regazo .hoja{width:min(1200px,98vw);height:min(90vh,900px);background:transparent;box-shadow:none;transform:perspective(1600px) rotateX(16deg) translateY(2vh);transform-origin:50% 90%}
+#lector.regazo header,#lector.regazo footer,#lector.regazo .baja,#lector.regazo #lC{background:rgba(243,234,214,.92);border-radius:12px}
+#lector.regazo header{margin-bottom:8px}#lector.regazo #lT{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0;overflow:hidden;border-radius:6px;box-shadow:0 40px 80px -20px #000}
+#lector.regazo #lT .pg{overflow:auto;padding:26px 30px 22px;font-size:17px;background:linear-gradient(90deg,#efe3c6,#f6eedb 70%,#e2d2ae);position:relative}
+#lector.regazo #lT .pg.der{background:linear-gradient(270deg,#efe3c6,#f6eedb 70%,#e2d2ae)}
+#lector.regazo #lT .pg.izq::after{content:"";position:absolute;top:0;right:0;bottom:0;width:38px;background:linear-gradient(90deg,transparent,rgba(80,50,20,.28))}
+#lector.regazo #lT .pg.der::before{content:"";position:absolute;top:0;left:0;bottom:0;width:38px;background:linear-gradient(270deg,transparent,rgba(80,50,20,.28))}
+#lector.regazo #lT .nro{display:block;text-align:center;font:12px var(--sans);color:#8a6a40;margin-top:10px;text-indent:0}
+#lector.regazo.pasa #lT{animation:pasaHoja .45s ease-out}@keyframes pasaHoja{0%{opacity:.35;transform:rotateY(-8deg)}100%{opacity:1;transform:none}}
+@media (max-width:700px){#lector.regazo #lT .pg{padding:14px 14px;font-size:14px}}
 #lC{margin:8px 26px 0;font:14px var(--serif);background:rgba(255,250,235,.6);color:#4a3418;border:1px solid rgba(90,60,20,.3);border-radius:8px;padding:6px 8px}
 #lT .portada{display:block;margin:6px auto 18px;max-width:min(320px,70%);border-radius:6px;box-shadow:0 10px 30px -10px rgba(40,20,0,.6)}
 #lT{flex:1;overflow:auto;padding:18px 34px 10px;font:19px/1.62 var(--serif);text-align:justify;hyphens:auto;overscroll-behavior:contain}
@@ -52,11 +66,17 @@ function pintarPagina() { const B = LIBRO.B, D = B.datos, P = D.paginas, n = P.l
   const sel = $('lC'); if (sel.dataset.libro !== LIBRO.id) { sel.dataset.libro = LIBRO.id; sel.innerHTML = `<option value="0">${esc(tt('inicioLibro'))}</option>` + D.capitulos.map(([t, p]) => `<option value="${p}">${esc(t)}</option>`).join(''); sel.onchange = () => { LIBRO.pag = +sel.value; pintarPagina(); }; }
   sel.style.display = D.capitulos.length ? '' : 'none';
   let cap = 0; D.capitulos.forEach(([t, p], i) => { if (p <= LIBRO.pag) cap = i + 1; }); sel.selectedIndex = cap;
-  $('lT').innerHTML = (LIBRO.pag === 0 ? `<img class="portada" src="${RUTA_LIBRO}${B.portada}" alt="">` : '') + P[LIBRO.pag].map(([k, h]) => k === 'h' ? `<p class="t">${h}</p>` : `<p>${h}</p>`).join(''); $('lT').scrollTop = 0;
+  const pinta = (i) => i >= n ? '' : (i === 0 && B.portada ? `<img class="portada" src="${RUTA_LIBRO}${B.portada}" alt="">` : '') + P[i].map(([k, h]) => k === 'h' ? `<p class="t">${h}</p>` : `<p>${h}</p>`).join('');
+  if (LECTURA.regazo) { if (LIBRO.pag % 2) LIBRO.pag--; $('lT').innerHTML = `<div class="pg izq">${pinta(LIBRO.pag)}<span class="nro">${LIBRO.pag + 1}</span></div><div class="pg der">${pinta(LIBRO.pag + 1)}<span class="nro">${LIBRO.pag + 2 <= n ? LIBRO.pag + 2 : ''}</span></div>`; lector.classList.remove('pasa'); void lector.offsetWidth; lector.classList.add('pasa'); }
+  else { $('lT').innerHTML = pinta(LIBRO.pag); $('lT').scrollTop = 0; }
+  lector.classList.toggle('regazo', LECTURA.regazo); $('lModo').textContent = LECTURA.regazo ? tt('lecturaUna') : tt('lecturaDos');
   $('lR').max = n; $('lR').value = LIBRO.pag + 1; $('lN').textContent = tt('pagina', LIBRO.pag + 1, n); $('lPdf').textContent = tt('bajarPdf'); $('lPdf').href = B.pdf; $('lEpub').textContent = B.epub ? tt('bajarEpub') : ''; $('lEpub').href = B.epub || '#'; }
-$('lX').onclick = () => lector.classList.remove('open'); $('lP').onclick = () => { LIBRO.pag--; pintarPagina(); }; $('lS').onclick = () => { LIBRO.pag++; pintarPagina(); };
+const LECTURA = { regazo: false }; try { LECTURA.regazo = localStorage.getItem('lobos_regazo') === '1'; } catch (_) {}
+const paso = () => LECTURA.regazo ? 2 : 1;
+$('lModo').onclick = () => { LECTURA.regazo = !LECTURA.regazo; try { localStorage.setItem('lobos_regazo', LECTURA.regazo ? '1' : '0'); } catch (_) {} pintarPagina(); };
+$('lX').onclick = () => lector.classList.remove('open'); $('lP').onclick = () => { LIBRO.pag -= paso(); pintarPagina(); }; $('lS').onclick = () => { LIBRO.pag += paso(); pintarPagina(); };
 $('lR').oninput = (e) => { LIBRO.pag = +e.target.value - 1; pintarPagina(); };
-addEventListener('keydown', (e) => { if (!lector.classList.contains('open')) return; if (e.key === 'ArrowRight') { LIBRO.pag++; pintarPagina(); } else if (e.key === 'ArrowLeft') { LIBRO.pag--; pintarPagina(); } else if (e.key === 'Escape') lector.classList.remove('open'); e.stopPropagation(); }, true);
+addEventListener('keydown', (e) => { if (!lector.classList.contains('open')) return; if (e.key === 'ArrowRight') { LIBRO.pag += paso(); pintarPagina(); } else if (e.key === 'ArrowLeft') { LIBRO.pag -= paso(); pintarPagina(); } else if (e.key === 'Escape') lector.classList.remove('open'); e.stopPropagation(); }, true);
 // en la luna llena (el archivo del libro): leer y descargar
 const archLib = document.createElement('div'); archLib.id = 'archLib'; document.body.appendChild(archLib);
 setInterval(() => { const on = ARCH_ACTIVO === ARCH_LIBRO && ARCH_LIBRO.opened && !lector.classList.contains('open'); document.body.classList.toggle('libroOn', on);
@@ -90,7 +110,11 @@ function pedirMidi() { if (TOCA.midi || !navigator.requestMIDIAccess) return; na
   atar(); acc.onstatechange = atar; if (acc.inputs.size) toast(tt('midiOk'), 3500); }).catch(() => {}); }
 const TECLAS = 'zxcvbnm,.-asdfghjklñ'.split('');
 addEventListener('keydown', (e) => { if (e.repeat || S.phase !== 'forest') return; const k = e.key.toLowerCase();
-  if (k === 't' && (BL.canal || BL.on)) { TOCA.on = !TOCA.on; toast(TOCA.on ? tt('tocaOn') : tt('tocaOff'), 4200); e.stopPropagation(); return; }
+  if (k === 't' && !e.target.closest('input,textarea,select')) { if (TOCA.on || BL.canal || BL.on) { TOCA.on = !TOCA.on; if (!TOCA.on && typeof JACK !== 'undefined') JACK.tocando = false; toast(TOCA.on ? tt('tocaOn') : tt('tocaOff'), 4200); } e.stopPropagation(); return; }   // la T siempre apaga el teclado, haya o no banda
   if (!TOCA.on) return; const i = TECLAS.indexOf(k); if (i < 0) return; e.stopPropagation(); e.preventDefault(); initAudio();
   tocarYo(notaYo(i)); }, true);
 
+
+/* la transcripción de cada programa: se abre aparte, en el libro de los programas */
+function abrirPrograma(i) { cargarLibro('programas').then((D) => { const c = D.capitulos[i]; if (c) LIBROS.programas.pag = c[1]; abrirLibro('programas'); }).catch(() => toast(tt('libroError'), 4000)); }
+document.addEventListener('click', (e) => { const b = e.target.closest('.trx'); if (!b) return; e.preventDefault(); e.stopPropagation(); abrirPrograma(+b.dataset.v); }, true);

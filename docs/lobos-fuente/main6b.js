@@ -8,7 +8,7 @@
 const CASA = { scene: null, cam: null, yaw: 0, pitch: 0, pos: new THREE.Vector3(0, 1.62, 2.4), sentado: false, sk: 0, luz: null, llamas: [], crepT: 0, fumarT: 0, brasa: 0,
   clic: [], puntos: [], carne: { coc: 0, lado: 0, giro: 0, m: null }, mateT: 0, radio: null, humo: null };
 const CW = 8, CD = 7, CH = 3.2;   // ancho (x), fondo (z), alto
-const CASA_POS = { fuego: [0, -CD / 2 + .62], sillon: [.95, -1.25], taburete: [1.72, -1.45], brasero: [-.12, -1.05], banco: [-.62, -1.55], escritorio: [-CW / 2 + .36, .55], radio: [CW / 2 - .3, -.45], guitarra: [CW / 2 - .22, 2.35], carta: [CW / 2 - .06, 1.0] };
+const CASA_POS = { fuego: [0, -CD / 2 + .62], sillon: [.95, -1.25], taburete: [1.72, -1.45], brasero: [-.12, -1.05], banco: [.28, -1.02], escritorio: [-CW / 2 + .36, .55], radio: [CW / 2 - .3, -.45], guitarra: [CW / 2 - .22, 2.35], carta: [CW / 2 - .06, 1.0] };
 /* el humo: partículas con un campo de remolinos; las argollas son anillos que avanzan, se abren y se deshacen */
 const HUMO = { n: 900, i: 0 };
 function crearHumo(Sc) {
@@ -23,7 +23,7 @@ function crearHumo(Sc) {
     x.putImageData(im, 0, 0); }, 128);
   HUMO.u = { uMap: { value: tex }, uPx: { value: 600 }, uFuego: { value: new THREE.Vector3() }, uFI: { value: 1 } };
   const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: HUMO.u,
-    vertexShader: `attribute float aA,aS,aR;uniform float uPx;uniform vec3 uFuego;varying float vA,vR,vL;void main(){vA=aA;vR=aR;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(aS*uPx/-mv.z,1.,220.);vA*=smoothstep(.22,.75,-mv.z);
+    vertexShader: `attribute float aA,aS,aR;uniform float uPx;uniform vec3 uFuego;varying float vA,vR,vL;void main(){vA=aA;vR=aR;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(aS*uPx/-mv.z,1.,220.);vA*=smoothstep(.08,.3,-mv.z);
       vL=1./(1.+dot(position-uFuego,position-uFuego)*.08);gl_Position=projectionMatrix*mv;}`,
     fragmentShader: `uniform sampler2D uMap;uniform float uFI;varying float vA,vR,vL;void main(){vec2 c=gl_PointCoord-.5;float cs=cos(vR),sn=sin(vR);c=mat2(cs,-sn,sn,cs)*c+.5;float a=texture2D(uMap,c).a*vA;
       vec3 col=mix(vec3(.5,.52,.56),vec3(.92,.74,.58),clamp(vL*uFI*.75,0.,1.));gl_FragColor=vec4(col,a);}` });
@@ -86,9 +86,12 @@ function construirCasa() {
   Sc.add(new THREE.HemisphereLight(0xb09c84, 0x3a2a1e, 1.35)); { const f = new THREE.PointLight(0xffc890, .55, 9, 1.2); f.position.set(.5, 2.6, .6); Sc.add(f); }
   crearHumo(Sc);
   const madera = texMadera(); madera.wrapS = madera.wrapT = THREE.RepeatWrapping; madera.repeat.set(4, 2.4);
-  const tabl = canvasTex((x, s) => { for (let i = 0; i < 8; i++) { x.fillStyle = ['#6a4a30', '#5e4128', '#734f33', '#634530'][i % 4]; x.fillRect(0, i * s / 8, s, s / 8); x.fillStyle = 'rgba(20,10,5,.5)'; x.fillRect(0, i * s / 8, s, 2); for (let k = 0; k < 3; k++) { x.fillStyle = 'rgba(25,12,5,.6)'; x.fillRect(((i * 97 + k * 61) % s), i * s / 8, 2, s / 8); } } }, 256); tabl.wrapS = tabl.wrapT = THREE.RepeatWrapping; tabl.repeat.set(4, 4);
+  const tabl = canvasTex((x, s2) => { const R = rngT(31), n = 6, w = s2 / n; for (let i = 0; i < n; i++) { const tono = ['#8a6440', '#7d5a38', '#946c46', '#83603d', '#7a5534', '#8f6943'][i];
+      x.fillStyle = tono; x.fillRect(i * w, 0, w, s2); for (let k = 0; k < 26; k++) { x.strokeStyle = `rgba(${50 + R() * 30},${30 + R() * 20},15,${.18 + R() * .2})`; x.lineWidth = .6 + R() * 1.4; x.beginPath(); const x0 = i * w + R() * w; x.moveTo(x0, 0); for (let y = 0; y <= s2; y += 16) x.lineTo(x0 + Math.sin(y * .02 + k) * 3 * R(), y); x.stroke(); }
+      if (R() < .7) { x.fillStyle = 'rgba(60,35,18,.55)'; x.beginPath(); x.ellipse(i * w + w * (.3 + R() * .4), R() * s2, 3 + R() * 4, 6 + R() * 7, 0, 0, 6.3); x.fill(); }
+      x.fillStyle = 'rgba(25,14,6,.8)'; x.fillRect(i * w, 0, 2, s2); const cut = R() * s2; x.fillRect(i * w, cut, w, 2); } }, 512); tabl.wrapS = tabl.wrapT = THREE.RepeatWrapping; tabl.repeat.set(3, 3); tabl.anisotropy = 4;
   const L = (c, o = {}) => new THREE.MeshLambertMaterial({ color: c, ...o });
-  const mW = L(0xe0d0b8, { map: madera }), mF = L(0xffffff, { map: tabl }), mPi = L(0x6d655c), mOs = L(0x3a2618), mOs2 = L(0x4e3420), mCu = L(0x5a2e1a), mCu2 = L(0x4a2414), mFe = L(0x2a2826), mLa = L(0xa89a7e);
+  const mW = L(0xe0d0b8, { map: madera }), mF = L(0xe8d8c4, { map: tabl }), mPi = L(0x6d655c), mOs = L(0x3a2618), mOs2 = L(0x4e3420), mCu = L(0x5a2e1a), mCu2 = L(0x4a2414), mFe = L(0x2a2826), mLa = L(0xa89a7e);
   const add = (g, m, x, y, z, rx = 0, ry = 0, rz = 0, par = Sc) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); par.add(o); return o; };
   const box = (w, h, d, m, x, y, z, ry = 0, par) => add(new THREE.BoxGeometry(w, h, d), m, x, y, z, 0, ry, 0, par);
   const cil = (r0, r1, h, m, x, y, z, s = 12, par) => add(new THREE.CylinderGeometry(r0, r1, h, s), m, x, y, z, 0, 0, 0, par);
@@ -136,14 +139,15 @@ function construirCasa() {
     const carne = new THREE.Group(); carne.position.set(.03, .6, -.02); g.add(carne); const cm = L(0x8a2a22); const corte = add(new THREE.SphereGeometry(1, 14, 8).scale(.11, .022, .075), cm, 0, 0, 0, 0, .3, 0, carne);
     const grasa = add(new THREE.TorusGeometry(.085, .012, 5, 16, 2.4).rotateX(Math.PI / 2).scale(1.25, 1, .9), L(0xe8d8c0), 0, 0, 0, 0, .3 + .4, 0, carne); CASA.carne.m = cm; CASA.carne.g = carne; CASA.carne.grasa = grasa.material;
     CASA.luzB = new THREE.PointLight(0xff5a1a, 1.1, 3.5, 1.6); CASA.luzB.position.set(x, .62, z); Sc.add(CASA.luzB); clic(carne, 'brasero'); clic(g, 'brasero'); }
-  { const [x, z] = CASA_POS.banco, g = grupo(x, z, .5); box(.5, .05, .3, mOs2, 0, .3, 0, 0, g); [-1, 1].forEach((s) => box(.04, .3, .26, mOs, s * .21, .15, 0, 0, g));
-    const mate = new THREE.Group(); mate.position.set(-.1, .325, 0); g.add(mate);
+  { const [x, z] = CASA_POS.banco, g = grupo(x, z, .2); box(.34, .05, .3, mOs2, 0, .3, 0, 0, g); [-1, 1].forEach((s) => box(.04, .3, .26, mOs, s * .14, .15, 0, 0, g));
+    const mate = new THREE.Group(); mate.position.set(0, .325, 0); g.add(mate); CASA.mateBase = new THREE.Vector3(0, .325, 0);
     const pm = [[0, 0], [.035, .005], [.05, .03], [.052, .06], [.045, .085], [.035, .095], [.036, .1]].map(([r, y]) => new THREE.Vector2(r, y)); add(new THREE.LatheGeometry(pm, 16), L(0x6a4a2a), 0, 0, 0, 0, 0, 0, mate);
     add(new THREE.CircleGeometry(.034, 14).rotateX(-Math.PI / 2), L(0x4a6a2a), 0, .095, 0, 0, 0, 0, mate);
     const bom = add(new THREE.CylinderGeometry(.004, .004, .2, 6), L(0xc8c8c0), .01, .16, 0, 0, 0, -.25, mate); CASA.mate = mate;
-    const pava = new THREE.Group(); pava.position.set(.12, .325, 0); g.add(pava); const pp = [[0, 0], [.07, .0], [.085, .04], [.08, .1], [.05, .13], [.02, .14]].map(([r, y]) => new THREE.Vector2(r, y));
+    const pava = new THREE.Group(); const [bx0, bz0] = CASA_POS.brasero; pava.position.set(bx0 + .2, .585, bz0 + .1); Sc.add(pava); CASA.pava = pava; CASA.pavaP = pava.position.clone(); const pp = [[0, 0], [.07, .0], [.085, .04], [.08, .1], [.05, .13], [.02, .14]].map(([r, y]) => new THREE.Vector2(r, y));
     add(new THREE.LatheGeometry(pp, 16), L(0x8a8478), 0, 0, 0, 0, 0, 0, pava); add(new THREE.CylinderGeometry(.008, .016, .1, 6), L(0x8a8478), -.09, .07, 0, 0, 0, 1.0, pava); add(new THREE.TorusGeometry(.05, .006, 4, 12, Math.PI), L(0x3a3430), 0, .15, 0, 0, Math.PI / 2, 0, pava);
-    clic(g, 'mate'); }
+    CASA.chorro = add(new THREE.CylinderGeometry(.004, .003, 1, 6).translate(0, -.5, 0), new THREE.MeshBasicMaterial({ color: 0xbfd8e0, transparent: true, opacity: .55 }), 0, 0, 0, 0, 0, 0, Sc); CASA.chorro.visible = false;
+    clic(g, 'mate'); clic(pava, 'mate'); }
   // ── el escritorio bajo la ventana: la bitácora, el IDIL, el tintero y la lámpara de aceite
   { const [x, z] = CASA_POS.escritorio, g = grupo(x, z, Math.PI / 2);   // su frente mira hacia el centro de la cabaña
     box(1.6, .05, .7, mOs2, 0, .76, 0, 0, g); [-1, 1].forEach((s) => { box(.06, .74, .66, mOs, s * .76, .37, 0, 0, g); }); box(1.5, .14, .62, mOs, 0, .66, .02, 0, g); box(.3, .06, .01, L(0xb89a5a), 0, .66, -.32, 0, g);
@@ -179,9 +183,27 @@ function construirCasa() {
     add(tg, L(0xffffff, { map: tela }), 0, 0, -.135, 0, Math.PI, 0, r);
     CASA.dial = add(new THREE.PlaneGeometry(.3, .05), new THREE.MeshBasicMaterial({ color: 0x3a2a14 }), 0, .065, -.136, 0, Math.PI, 0, r); [-1, 1].forEach((s) => add(new THREE.CylinderGeometry(.025, .025, .025, 12), L(0x2a1a10), s * .2, .065, -.14, Math.PI / 2, 0, 0, r));
     CASA.radioG = r; clic(r, 'radio'); clic(g, 'radio'); }
-  // ── la estantería con libros y las dos máscaras de Jack
-  box(.36, 2.1, 1.7, mOs, CW / 2 - .2, 1.05, -2.45); for (let i = 0; i < 21; i++) box(.22, .26 + (i % 3) * .05, .07, L([0x7a2e2a, 0x2f4a3a, 0xc4a24a, 0x3d5a7a, 0x5a3a2a][i % 5]), CW / 2 - .26, .55 + Math.floor(i / 7) * .55, -3.2 + (i % 7) * .22);
-  [[-.95, 0x8a5a2a], [.95, 0x5a3a2a]].forEach(([x, c]) => add(new THREE.SphereGeometry(.18, 12, 10, 0, Math.PI).scale(1, 1.35, .5), L(c), x, 2.0, fz + .09));
+  // ── el librero: los libros de Giorgio (para leer), otros libros, y los objetos de «La última batalla de los Lobos»
+  { const ex = CW / 2 - .2, z0 = -2.45; box(.38, 2.3, 1.76, mOs, ex, 1.15, z0); for (let k = 0; k < 4; k++) box(.36, .03, 1.7, mOs2, ex - .02, .42 + k * .52, z0);
+    const lomo = (c, t, w = .07) => canvasTex((x, s2) => { x.fillStyle = c; x.fillRect(0, 0, s2, s2 * 4); x.fillStyle = '#e8d6a0'; x.save(); x.translate(s2 * .58, s2 * 3.6); x.rotate(-Math.PI / 2); x.font = `${s2 * .32}px Georgia,serif`; x.fillText(t, 0, 0); x.restore(); }, 64);
+    const libroG = (id, c, t, zz, h) => { const b = box(.2, h, .075, L(0xffffff, { map: lomo(c, t) }), ex - .1, .435 + h / 2, zz); b.rotation.y = 0; clic(b, id); return b; };
+    // la fila de los libros de Giorgio, a mano
+    libroG('libro', '#5e1a16', 'Los Lobos', z0 - .62, .3); libroG('idil', '#121212', 'IDIL', z0 - .53, .27); libroG('programas', '#24433a', 'Programas 2020', z0 - .44, .29);
+    for (let i = 0; i < 16; i++) { const row = 1 + Math.floor(i / 8), h = .22 + (i * 37 % 9) * .012; box(.2, h, .06, L([0x7a2e2a, 0x2f4a3a, 0xc4a24a, 0x3d5a7a, 0x5a3a2a][i % 5]), ex - .1, .435 + row * .52 + h / 2, z0 - .7 + (i % 8) * .085 + (row === 1 ? .15 : 0)); }
+    for (let i = 0; i < 6; i++) box(.2, .25, .06, L([0x6a4a2a, 0x3a3a4a, 0x7a5a2a][i % 3]), ex - .1, .56, z0 - .1 + i * .075);
+    // los objetos
+    const obj = (id, mk, zz, row) => { const g = new THREE.Group(); g.position.set(ex - .12, .45 + row * .52, zz); Sc.add(g); mk(g); clic(g, 'obj:' + id); return g; };
+    obj('pandora', (g) => { box(.14, .09, .1, L(0x5a3418), 0, .045, 0, 0, g); box(.15, .02, .11, L(0x6a4020), 0, .1, 0, 0, g); box(.03, .03, .005, L(0xc9a040), 0, .06, .052, 0, g); }, z0 + .5, 2);
+    obj('pulseras', (g) => { [0xc94a3a, 0x3a8a9a, 0xd8b04a].forEach((c, k) => add(new THREE.TorusGeometry(.04, .008, 6, 18), L(c), 0, .01 + k * .012, 0, Math.PI / 2, 0, 0, g)); }, z0 + .2, 2);
+    obj('vitriol', (g) => { add(new THREE.LatheGeometry([[0, 0], [.035, 0], [.045, .03], [.04, .06], [.014, .08], [.014, .12], [.018, .125]].map(([r, y]) => new THREE.Vector2(r, y)), 14), new THREE.MeshLambertMaterial({ color: 0x5a9a6a, transparent: true, opacity: .75 }), 0, 0, 0, 0, 0, 0, g); add(new THREE.CylinderGeometry(.013, .013, .02, 8), L(0x6a4a2a), 0, .13, 0, 0, 0, 0, g); }, z0 - .1, 2);
+    obj('vela', (g) => { cil(.022, .022, .16, L(0xf0e6cc), 0, .08, 0, 10, g); cil(.04, .045, .015, L(0x8a7a5a), 0, .007, 0, 12, g); CASA.velaL = add(new THREE.SphereGeometry(.009, 8, 6).scale(1, 2, 1), new THREE.MeshBasicMaterial({ color: 0xffc060 }), 0, .175, 0, 0, 0, 0, g); }, z0 - .4, 2);
+    obj('reloj', (g) => { add(new THREE.CylinderGeometry(.04, .04, .012, 18), L(0xb8893a), 0, .045, 0, Math.PI / 2, 0, 0, g); add(new THREE.CircleGeometry(.033, 18), L(0xf2ead6), -.007, .045, 0, 0, -Math.PI / 2, 0, g); add(new THREE.TorusGeometry(.012, .003, 4, 10), L(0xb8893a), 0, .093, 0, 0, Math.PI / 2, 0, g); }, z0 + .72, 2);
+    obj('espejo', (g) => { add(new THREE.CircleGeometry(.07, 20), new THREE.MeshBasicMaterial({ color: 0x9fb4c0 }), -.02, .1, 0, 0, -Math.PI / 2, 0, g); add(new THREE.TorusGeometry(.072, .01, 6, 20), L(0x6a4a2a), -.02, .1, 0, 0, Math.PI / 2, 0, g); }, z0 + .5, 3);
+    obj('compas', (g) => { [-1, 1].forEach((sg) => { const l = box(.008, .16, .008, L(0xa0a0a0), 0, .08, sg * .02, 0, g); l.rotation.x = sg * .25; }); add(new THREE.SphereGeometry(.012, 8, 6), L(0xb8893a), 0, .16, 0, 0, 0, 0, g); }, z0 + .15, 3);
+    obj('lobo', (g) => { box(.05, .05, .13, L(0x5a5650), 0, .07, 0, 0, g); box(.04, .05, .05, L(0x5a5650), 0, .1, .08, 0, g); add(new THREE.ConeGeometry(.012, .03, 4), L(0x5a5650), .012, .14, .08, 0, 0, 0, g); add(new THREE.ConeGeometry(.012, .03, 4), L(0x5a5650), -.012, .14, .08, 0, 0, 0, g);
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => box(.012, .05, .012, L(0x4a4640), a * .018, .025, b * .045, 0, g)); box(.012, .012, .06, L(0x5a5650), 0, .07, -.09, 0, g); }, z0 - .2, 3);
+    obj('luna', (g) => { add(new THREE.SphereGeometry(.06, 16, 12), new THREE.MeshBasicMaterial({ color: 0xe8e2cc }), 0, .07, 0, 0, 0, 0, g); }, z0 - .55, 3);
+    [[-.95, 0x8a5a2a], [.95, 0x5a3a2a]].forEach(([x, c]) => add(new THREE.SphereGeometry(.18, 12, 10, 0, Math.PI).scale(1, 1.35, .5), L(c), x, 2.0, fz + .09)); }
   // ── la guitarra vieja, apoyada en la pared
   { const [x, z] = CASA_POS.guitarra, g = grupo(x, z, -Math.PI / 2); g.rotation.z = 0; const gg = new THREE.Group(); gg.position.set(0, 0, -.12); gg.rotation.x = -.17; g.add(gg);
     const sh = new THREE.Shape(), b = [[0, 0], [.19, .03], [.21, .2], [.13, .33], [.15, .45], [.13, .56], [.06, .61], [0, .62]]; sh.moveTo(0, 0); for (let i = 1; i < b.length; i++) sh.quadraticCurveTo(b[i][0] + .02, (b[i - 1][1] + b[i][1]) / 2, b[i][0], b[i][1]); for (let i = b.length - 2; i >= 0; i--) sh.quadraticCurveTo(-b[i][0] - .02, (b[i + 1][1] + b[i][1]) / 2, -b[i][0], b[i][1]);
@@ -192,19 +214,35 @@ function construirCasa() {
     box(.12, .02, .02, L(0x1a0e06), 0, .2, .105, 0, gg); box(.05, .5, .03, L(0x3a2010), 0, .92, .06, 0, gg); box(.07, .14, .025, L(0x2a160a), 0, 1.23, .055, 0, gg);
     for (let k = 0; k < 6; k++) add(new THREE.CylinderGeometry(.0012, .0012, .98, 3), L(0xd8d0c0), -.017 + k * .007, .7, .108, 0, 0, 0, gg);
     clic(g, 'guitarra'); }
+  // ── el bajo, también apoyado, y la armónica en su cajita sobre el escritorio
+  { const g = grupo(CW / 2 - .22, 2.95, -Math.PI / 2); const gg = new THREE.Group(); gg.position.set(0, 0, -.12); gg.rotation.x = -.15; g.add(gg);
+    const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.bezierCurveTo(.25, -.02, .27, .25, .16, .34); sh.bezierCurveTo(.12, .4, .2, .5, .14, .58); sh.lineTo(-.14, .58); sh.bezierCurveTo(-.2, .5, -.12, .4, -.16, .34); sh.bezierCurveTo(-.27, .25, -.25, -.02, 0, 0);
+    add(new THREE.ExtrudeGeometry(sh, { depth: .05, bevelEnabled: true, bevelSize: .01, bevelThickness: .01, bevelSegments: 2, curveSegments: 10 }), L(0x5a1e14), 0, .05, 0, 0, 0, 0, gg);
+    box(.12, .05, .02, L(0x1a1a1a), 0, .3, .066, 0, gg); box(.055, .74, .03, L(0x3a2010), 0, 1.0, .03, 0, gg); box(.09, .16, .025, L(0x1a0e06), 0, 1.44, .03, 0, gg);
+    for (let k = 0; k < 4; k++) add(new THREE.CylinderGeometry(.002, .002, 1.3, 3), L(0xc8c0b0), -.012 + k * .008, .9, .068, 0, 0, 0, gg); clic(g, 'bajo'); }
+  { const [ex, ez] = CASA_POS.escritorio, g = grupo(ex + .1, ez - .62, Math.PI / 2 + .3, .785); box(.13, .028, .045, L(0x2a1a10), 0, 0, 0, 0, g); box(.11, .02, .03, L(0xc8ccd0), 0, .022, 0, 0, g);
+    for (let k = 0; k < 10; k++) box(.006, .012, .002, L(0x2a2a2a), -.045 + k * .01, .022, .016, 0, g); clic(g, 'armonica'); }
   // ── el sombrero y el poncho de Jack en el colgador, junto a la puerta
   { const g = grupo(-CW / 2 + .1, 2.65, Math.PI / 2); box(.5, .05, .05, mOs, 0, 1.75, .02, 0, g);
     add(new THREE.CylinderGeometry(.22, .22, .012, 18), L(0x4a3a26), .12, 1.86, .1, 1.35, 0, 0, g); add(new THREE.CylinderGeometry(.09, .1, .1, 14), L(0x4a3a26), .12, 1.86, .15, 1.35, 0, 0, g);
     const pon = add(new THREE.LatheGeometry([[.02, 0], [.12, -.08], [.2, -.4], [.24, -.9]].map(([r, y]) => new THREE.Vector2(r, y)), 14, 0, Math.PI), L(0x5a4430, { side: THREE.DoubleSide }), -.12, 1.76, .06, 0, Math.PI / 2, 0, g); pon.scale.z = .5; }
   // ── la dedicatoria en un marco; la puerta
-  const carta = canvasTex((x, s) => { x.fillStyle = '#efe4cc'; x.fillRect(0, 0, s, s); x.fillStyle = '#4a3418'; x.font = `italic ${s * .07}px Georgia,serif`; x.textAlign = 'center'; ['Para Jack,', 'con enorme cariño,', 'de su hermano', 'Damián'].forEach((t, i) => x.fillText(t, s / 2, s * (.28 + i * .15))); }, 256);
-  { const [x, z] = CASA_POS.carta; const mc = add(new THREE.PlaneGeometry(.5, .5), L(0xffffff, { map: carta }), x - .032, 1.65, z, 0, -Math.PI / 2, 0); box(.05, .56, .56, mOs, x, 1.65, z); clic(mc, 'carta'); }
+  const carta = canvasTex((x, s2) => { const gr = x.createRadialGradient(s2 / 2, s2 / 2, s2 * .1, s2 / 2, s2 / 2, s2 * .75); gr.addColorStop(0, '#f6ecd4'); gr.addColorStop(1, '#d9c69e'); x.fillStyle = gr; x.fillRect(0, 0, s2, s2);
+    x.strokeStyle = 'rgba(120,80,30,.55)'; x.lineWidth = s2 * .006; x.strokeRect(s2 * .06, s2 * .06, s2 * .88, s2 * .88); x.strokeRect(s2 * .075, s2 * .075, s2 * .85, s2 * .85);
+    x.fillStyle = '#3a2810'; x.textAlign = 'center'; const L1 = ['Para Jack,', 'con enorme cariño,', 'de su hermano Damián.', '', 'Sigamos aullando y tocando blues', 'hasta el final de nuestras vidas', '(donde solo comenzaremos a vivir)'];
+    L1.forEach((t, i) => { x.font = `italic ${s2 * (i < 3 ? .066 : .047)}px Georgia,serif`; x.fillText(t, s2 / 2, s2 * (.22 + i * .095)); });
+    x.font = `${s2 * .05}px Georgia,serif`; x.fillText('☾', s2 / 2, s2 * .9); }, 512);
+  { const [x, z] = CASA_POS.carta, g = grupo(x - .03, z, -Math.PI / 2, 1.65), oro = L(0xb8893a), osc = L(0x4a2c14);
+    add(new THREE.PlaneGeometry(.5, .5), L(0xffffff, { map: carta }), 0, 0, .012, 0, 0, 0, g); add(new THREE.PlaneGeometry(.64, .64), L(0x2a3a2c), 0, 0, .006, 0, 0, 0, g);   // el paspartú verde bosque
+    [[0, .37, .82, .1], [0, -.37, .82, .1], [-.37, 0, .1, .64], [.37, 0, .1, .64]].forEach(([px, py, w, h]) => { box(w, h, .05, osc, px, py, .02, 0, g); box(w * (w > .5 ? .96 : .5), h * (h > .5 ? .96 : .5), .015, oro, px, py, .05, 0, g); });
+    add(new THREE.PlaneGeometry(.64, .64), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .05, depthWrite: false }), 0, 0, .03, 0, 0, 0, g);   // el vidrio
+    clic(g, 'carta'); }
   const puerta = box(1.1, 2.1, .06, L(0x2a1c12), 0, 1.05, CD / 2 - .06); add(new THREE.SphereGeometry(.03, 8, 6), L(0xb89a5a), .42, 1.0, CD / 2 - .1); clic(puerta, 'puerta');
   // los lugares donde se puede hacer algo (al acercarse, R o E; o un clic)
   const [bx, bz] = CASA_POS.escritorio;
   CASA.puntos = [{ id: 'silla', x: CASA_POS.sillon[0], z: CASA_POS.sillon[1] + .55, r: 1.0 }, { id: 'libro', x: CASA_POS.taburete[0], z: CASA_POS.taburete[1], r: .95 }, { id: 'brasero', x: CASA_POS.brasero[0], z: CASA_POS.brasero[1], r: 1.0 },
     { id: 'mate', x: CASA_POS.banco[0], z: CASA_POS.banco[1], r: .9 }, { id: 'bitacora', x: bx + .6, z: bz - .22, r: .9 }, { id: 'idil', x: bx + .6, z: bz + .5, r: .75 }, { id: 'radio', x: CASA_POS.radio[0] - .6, z: CASA_POS.radio[1], r: 1.0 },
-    { id: 'guitarra', x: CASA_POS.guitarra[0] - .6, z: CASA_POS.guitarra[1], r: 1.0 }, { id: 'carta', x: CASA_POS.carta[0] - .7, z: CASA_POS.carta[1], r: .9 }, { id: 'puerta', x: 0, z: CD / 2 - .7, r: 1.0 }];
+    { id: 'guitarra', x: CASA_POS.guitarra[0] - .6, z: CASA_POS.guitarra[1], r: 1.0 }, { id: 'carta', x: CASA_POS.carta[0] - .7, z: CASA_POS.carta[1], r: .9 }, { id: 'bajo', x: CW / 2 - .8, z: 2.95, r: .7 }, { id: 'programas', x: CW / 2 - .8, z: -2.45, r: .8 }, { id: 'puerta', x: 0, z: CD / 2 - .7, r: 1.0 }];
   CASA.obst = [[...CASA_POS.sillon, .62], [...CASA_POS.taburete, .28], [...CASA_POS.brasero, .4], [...CASA_POS.banco, .3], [bx + .1, bz, .55], [bx + .1, bz - .55, .4], [bx + .1, bz + .55, .4], [CASA_POS.radio[0], CASA_POS.radio[1], .5], [CW / 2 - .2, -2.45, .3], [CW / 2 - .2, -1.9, .3], [CW / 2 - .2, -3.0, .3]];
   // la pipa, en la mano (pegada a la cámara)
   const pipa = new THREE.Group(); pipa.position.set(.22, -.24, -.5); pipa.rotation.set(.1, -.4, 0); CASA.cam.add(pipa);
@@ -223,12 +261,12 @@ function construirCasa() {
 function entrarCasa() { if (!CASA.scene) construirCasa(); S.phase = 'casa'; TQ.q.length = 0; CASA.pos.set(0, 1.62, CD / 2 - 1.1); CASA.yaw = 0; CASA.pitch = -.08; CASA.sentado = false; document.body.classList.add('casa'); $('near').classList.remove('show'); CERCA = null;
   $('fade').style.opacity = 1; setTimeout(() => { $('fade').style.opacity = 0; }, 60); chime(true); toast(tt('casaEntra'), 7000); if (!S.found.has('cabana')) { S.found.add('cabana'); save(); badge(); } resize(); pintarRadio(); }
 function salirCasa() { sentarse(false); cerrarDiario(); S.phase = 'forest'; document.body.classList.remove('casa', 'sentado'); const c = lugar.cabana; LOBO.pos.set(c.x, 0, c.z - 5.5); LOBO.y = suelo(LOBO.pos.x, LOBO.pos.z); LOBO.yaw = Math.PI; CAM.yaw = Math.PI; chime(false); resize(); }
-function sentarse(on) { CASA.sentado = on; document.body.classList.toggle('sentado', on); if (CASA.pipa) CASA.pipa.visible = on;
+function sentarse(on) { CASA.sentado = on; if (on) CASA.mirarFuego = 1.4; document.body.classList.toggle('sentado', on); if (CASA.pipa) CASA.pipa.visible = on;
   if (on) { $('cFuma').textContent = tt('fumar'); $('cLee').textContent = tt('leerLibro'); $('cPar').textContent = tt('pararse'); $('cMate').textContent = tt('cMate'); $('cCarne').textContent = tt('cCarne'); toast(tt('casaSienta'), 7000); } }
 function fumar() { if (CASA.fumarT > 0) return; CASA.fumarT = 4.2; CASA.argollas = Math.random() < .45 ? 2 + Math.floor(Math.random() * 3) : 0; CASA.argT = 0;
   if (AC) { const t = AC.currentTime; for (let i = 0; i < 10; i++) ruido(t + .2 + i * .09 + Math.random() * .05, .05, 2600 + Math.random() * 1500, 3, .03); } }
-function tomarMate() { if (CASA.mateT > 0) return; CASA.mateT = 2.6; if (AC) { const t = AC.currentTime; for (let i = 0; i < 6; i++) ruido(t + .5 + i * .12, .1, 900 + i * 120, 4, .03); ruido(t + 1.4, .25, 500, 2, .05); }
-  setTimeout(() => toast(tt(Math.random() < .5 ? 'mate1' : 'mate2'), 4500), 1200); }
+function tomarMate() { if (CASA.mateT > 0) return; CASA.mateT = 4.4; if (AC) { const t = AC.currentTime; ruido(t + 1.25, .75, 2200, 1.2, .035); for (let i = 0; i < 6; i++) ruido(t + 3.2 + i * .12, .1, 900 + i * 120, 4, .03); ruido(t + 4, .25, 500, 2, .05); }
+  setTimeout(() => toast(tt(Math.random() < .5 ? 'mate1' : 'mate2'), 4500), 3600); }
 function voltearCarne() { const K = CASA.carne; if (K.giro > 0) return; K.giro = .7; K.lado = 1 - K.lado; if (AC) { const t = AC.currentTime; ruido(t, .6, 3500, 1, .06); ruido(t + .1, 1.2, 6000, .8, .04); }
   setTimeout(() => toast(tt(K.coc > .85 ? 'carneLista' : 'carneVuelta'), 4200), 500); }
 function pintarRadio() { if (!CASA.dial) return; const on = !!(BL.canal || BL.on); CASA.dial.material.color.set(on ? 0xffb050 : 0x3a2a14); }
@@ -247,7 +285,13 @@ function usarCasa() { const p = CASA.cerca; if (CASA.sentado) { fumar(); return;
 function usarPunto(id) {
   if (id === 'silla') sentarse(true); else if (id === 'libro') abrirLibro('lobos'); else if (id === 'idil') abrirLibro('idil'); else if (id === 'bitacora') abrirDiario();
   else if (id === 'carta') abrirCabana(); else if (id === 'puerta') salirCasa(); else if (id === 'guitarra') { BL.yo = 'guitarra'; abrirBanda(); } else if (id === 'radio') radio();
-  else if (id === 'mate') tomarMate(); else if (id === 'brasero') voltearCarne(); }
+  else if (id === 'mate') tomarMate(); else if (id === 'brasero') voltearCarne();
+  else if (id === 'bajo' || id === 'armonica') { BL.yo = id; abrirBanda(); toast(tt('casaInst_' + id), 4000); }
+  else if (id === 'programas') abrirLibro('programas');
+  else if (id.startsWith('obj:')) objetoLibro(id.slice(4)); }
+/* los objetos del librero: cada uno viene de un capítulo; un toque cuenta de dónde, y abre el libro ahí */
+function objetoLibro(k) { const O = OBJETOS_LIBRO[k]; if (!O) return; const B = LIBROS.lobos; toast(`${O[LANG] || O.es}`, 6500);
+  cargarLibro('lobos').then((D) => { const c = D.capitulos.find(([t]) => t.toLowerCase().includes(O.cap)); if (c) { LIBROS.lobos.pag = c[1]; setTimeout(() => abrirLibro('lobos'), 1600); } }).catch(() => {}); }
 function casaUpdate(dt) {
   const C2 = CASA, cam = C2.cam, quieto = S.card || lector.classList.contains('open') || DIARIO.abierto;
   if (!C2.sentado) { const inp = quieto ? { x: 0, z: 0 } : entrada(), sp = 2.2 * dt, sy = Math.sin(C2.yaw), cy = Math.cos(C2.yaw);
@@ -259,7 +303,7 @@ function casaUpdate(dt) {
   // sentado: la cámara baja al sillón y mira el fuego
   const [sx0, sz0] = CASA_POS.sillon, ang = Math.atan2(sx0 - 0, sz0 - fzC()), sx = sx0 + Math.sin(ang) * .12, sz = sz0 + Math.cos(ang) * .12, sy = 1.13;
   cam.position.set(lerp(C2.pos.x, sx, C2.sk), lerp(C2.pos.y, sy, C2.sk), lerp(C2.pos.z, sz, C2.sk));
-  if (C2.sentado && C2.sk > .5 && !C2.look) { C2.yaw = dampAng(C2.yaw, ang + Math.sin(S.T * .1) * .08, 1.2, dt); C2.pitch = damp(C2.pitch, -.22, 1.2, dt); }
+  if (C2.sentado && C2.mirarFuego > 0) { C2.mirarFuego -= dt; C2.yaw = dampAng(C2.yaw, ang, 3, dt); C2.pitch = damp(C2.pitch, -.22, 3, dt); if (C2.look) C2.mirarFuego = 0; }
   cam.rotation.set(C2.pitch, C2.yaw, 0);
   // el fuego vive; el brasero respira; la lámpara titila
   const fl = 3.2 + Math.sin(S.T * 11) * .4 + Math.sin(S.T * 6.3) * .35 + Math.random() * .2; C2.luz.intensity = fl; HUMO.u.uFI.value = fl / 3.2; C2.llamas.forEach((l, i) => l.rotation.y = i * 1.05 + Math.sin(S.T * 1.5 + i) * .1);
@@ -276,19 +320,26 @@ function casaUpdate(dt) {
   if (Math.random() < dt * 9) { const [bx, bz] = CASA_POS.brasero; emitir(0, bx + .03 + rand(-.06, .06), .63, bz - .02 + rand(-.04, .04), rand(-.01, .01), .05, rand(-.01, .01), 5); }
   if (AC && Math.random() < dt * 3 && S.sound) ruido(AC.currentTime, .02 + Math.random() * .04, 5000 + Math.random() * 3000, 1.5, .012);
   // el mate humea apenas; al tomarlo, se levanta
-  if (C2.mateT > 0) { C2.mateT -= dt; const u = 1 - C2.mateT / 2.6; C2.mate.position.y = .325 + Math.sin(Math.min(1, u * 1.3) * Math.PI) * .25; } else if (Math.random() < dt * 1.5) { C2.mate.getWorldPosition(tv); emitir(0, tv.x, tv.y + .1, tv.z, 0, .03, 0, 4); }
+  if (C2.mateT > 0) { C2.mateT -= dt; const t = 4.4 - C2.mateT, M0 = C2.mateBase, pv = C2.pava, pp = C2.pavaP; C2.mate.getWorldPosition(tv3); tv3.y -= C2.mate.position.y - M0.y;   // dónde está el mate, quieto en el banco
+    // la pava deja el brasero, va sobre el mate, se inclina y lo ceba; vuelve; y uno toma
+    const ir = sst(0, 1, t / 1.1), vu = sst(2.2, 3, t), a = ir * (1 - vu), inc = sst(1.05, 1.35, t) * (1 - sst(1.95, 2.2, t));
+    pv.position.set(lerp(pp.x, tv3.x + .1, a), lerp(pp.y, tv3.y + .22, a) + Math.sin(a * Math.PI) * .08, lerp(pp.z, tv3.z, a)); pv.rotation.z = inc * .95;
+    const ch = C2.chorro; ch.visible = inc > .6; if (ch.visible) { tv.set(-.09, .09, 0); pv.localToWorld(tv); const dy = Math.max(.02, tv.y - (tv3.y + .1)); ch.position.copy(tv); ch.scale.set(1, dy, 1); ch.position.x += (tv3.x - tv.x) * .2; }
+    if (t > 1.3 && t < 2 && Math.random() < dt * 25) emitir(0, tv3.x, tv3.y + .11, tv3.z, 0, .03, 0, 3);   // el vapor del agua caliente
+    const sb = sst(2.9, 3.4, t) * (1 - sst(3.9, 4.4, t)); tv2.set(.05, -.18, -.32).applyQuaternion(C2.cam.quaternion).add(C2.cam.position); C2.mate.parent.worldToLocal(tv2);
+    C2.mate.position.set(lerp(M0.x, tv2.x, sb), lerp(M0.y, tv2.y, sb), lerp(M0.z, tv2.z, sb)); C2.mate.rotation.z = -sb * .5; if (C2.mateT <= 0) { C2.mate.position.copy(M0); C2.mate.rotation.z = 0; pv.position.copy(pp); pv.rotation.z = 0; ch.visible = false; } }
   // la pipa: al aspirar la brasa se enciende; luego la bocanada, a veces en argollas
   if (C2.fumarT > 0) { C2.fumarT -= dt; const t = 4.2 - C2.fumarT; C2.brasa = t < 1.4 ? Math.min(1, t / .5) : Math.max(0, 1 - (t - 1.4)); C2.pipa.position.z = -.5 + (t < 1.4 ? .12 : 0) * Math.min(1, t / .3);
-    tv.set(0, -.08, -.4).applyQuaternion(cam.quaternion).add(cam.position); tv2.set(0, -.1, -1).applyQuaternion(cam.quaternion).normalize();
+    tv.set(0, -.085, -.17).applyQuaternion(cam.quaternion).add(cam.position); tv2.set(0, -.1, -1).applyQuaternion(cam.quaternion).normalize();
     if (C2.argollas > 0 && t > 1.7) { C2.argT -= dt; if (C2.argT <= 0) { C2.argT = .42 + Math.random() * .2; C2.argollas--; tv3.copy(tv2).multiplyScalar(.03).add(tv); argolla(tv3, tv2, .018, .55 + Math.random() * .2); } }
-    else if (!C2.argollas && t > 1.6 && t < 2.8) { for (let k = 0; k < 5; k++) { const sp = 1.15 * (1 - (t - 1.6) / 1.2) + .2; emitir(1, tv.x, tv.y, tv.z, tv2.x * sp + rand(-.05, .05), tv2.y * sp + rand(-.03, .05), tv2.z * sp + rand(-.05, .05), 6 + Math.random() * 2); } } }
+    else if (!C2.argollas && t > 1.6 && t < 2.8) { for (let k = 0; k < 5; k++) { const sp = .9 * (1 - (t - 1.6) / 1.2) + .15; emitir(1, tv.x, tv.y, tv.z, tv2.x * sp + rand(-.05, .05), tv2.y * sp + rand(-.03, .05), tv2.z * sp + rand(-.05, .05), 6 + Math.random() * 2); } } }
   else C2.brasa = damp(C2.brasa, .25, 1, dt);
   C2.brasaM.material.color.setRGB(1, .25 + C2.brasa * .5, .05).multiplyScalar(.35 + C2.brasa * .9);
   if (C2.sentado && Math.random() < dt * 14) { tv.set(0, .072, -.12); C2.pipa.localToWorld(tv); emitir(0, tv.x, tv.y, tv.z, 0, .04 + C2.brasa * .05, 0, 6.5); }
   moverHumo(dt); HUMO.u.uPx.value = innerHeight * renderer.getPixelRatio() / (2 * Math.tan(cam.fov * Math.PI / 360));
   // lo que está cerca
   let best = null, bd = 9; if (!C2.sentado) for (const p of C2.puntos) { const d = Math.hypot(p.x - C2.pos.x, p.z - C2.pos.z); if (d < p.r && d < bd) { bd = d; best = p; } }
-  if (best !== C2.cerca) { C2.cerca = best; const n = $('near'); if (best) { $('nearB').textContent = { silla: '◡', libro: '❧', idil: '✠', bitacora: '✎', carta: '✉', puerta: '⌂', guitarra: '♪', radio: '◉', mate: '♨', brasero: '♨' }[best.id]; $('nearT').textContent = tt('casa_' + best.id); n.classList.add('show'); } else n.classList.remove('show'); }
+  if (best !== C2.cerca) { C2.cerca = best; const n = $('near'); if (best) { $('nearB').textContent = { bajo: '♪', armonica: '♪', programas: '❧', silla: '◡', libro: '❧', idil: '✠', bitacora: '✎', carta: '✉', puerta: '⌂', guitarra: '♪', radio: '◉', mate: '♨', brasero: '♨' }[best.id]; $('nearT').textContent = tt('casa_' + best.id); n.classList.add('show'); } else n.classList.remove('show'); }
   if (ACT) { ACT = false; if (S.card) cerrarCard(); else usarCasa(); }
   avisos(dt);
 }
