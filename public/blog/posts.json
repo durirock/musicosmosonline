@@ -40,6 +40,26 @@
   ],
   "posts": [
     {
+      "slug": "la-clara-a-la-vista",
+      "title": "La Clara a la vista",
+      "hook": "¿Y si todo lo pequeño que hiciste viviera en el cielo?",
+      "deck": "Seis constelaciones con todas las apps, el radar hasta las otras yemas, un árbol que canta con la respiración y la primera quest de Pulmón Verde.",
+      "date": "2026-12-22",
+      "mins": 3,
+      "tags": [
+        "Chamalnquimyst Labs",
+        "Sol de Voluntad",
+        "Buhito",
+        "Pulmón Verde"
+      ],
+      "seccion": "chamalnquimyst-labs",
+      "version": {
+        "universo": "sol",
+        "v": "la clara"
+      },
+      "img": "posts/la-clara-a-la-vista/img/corona.jpg"
+    },
+    {
       "slug": "lobos-psicologia-conjetural",
       "title": "Psicología Conjetural · El planeta de los Lobos",
       "hook": "¿Qué pasa cuando los lobos vuelven a ser humanos alrededor del fuego?",
@@ -94,7 +114,8 @@
       "version": {
         "universo": "arduinator",
         "v": "sinfonía"
-      }
+      },
+      "img": "posts/arduinator-sinfonia/img/nebulosa.jpg"
     },
     {
       "slug": "lo-que-el-perro-olvido",
@@ -109,7 +130,8 @@
         "Individuación"
       ],
       "seccion": "wild-medicine",
-      "anclada": true
+      "anclada": true,
+      "img": "posts/lobos-psicologia-conjetural/img/v4-aullido.jpg"
     },
     {
       "slug": "el-collar-del-terapeuta",
@@ -136,7 +158,8 @@
         "Saga",
         "Capitán Black"
       ],
-      "seccion": "chamalnquimyst-labs"
+      "seccion": "chamalnquimyst-labs",
+      "img": "posts/bitacora-del-capitan/img/sol-verde.jpg"
     },
     {
       "slug": "el-arbol-del-conocimiento",
@@ -185,7 +208,8 @@
       "seccion": "chamalnquimyst-labs",
       "cruces": [
         "wild-medicine"
-      ]
+      ],
+      "img": "posts/una-noche-muy-oscura/img/arbol-y-panel.jpg"
     },
     {
       "slug": "kairos-2-0",
@@ -204,7 +228,8 @@
       "version": {
         "universo": "kairos",
         "v": "2.0"
-      }
+      },
+      "img": "posts/kairos-2-0/img/foto-huracan.jpg"
     },
     {
       "slug": "sembrar-con-voluntad",
@@ -238,7 +263,8 @@
       "version": {
         "universo": "sol",
         "v": "primer plano"
-      }
+      },
+      "img": "posts/primer-plano/img/sol-corona.jpg"
     },
     {
       "slug": "bitacora-de-jyorg-y-ralok",
@@ -252,7 +278,8 @@
         "Jyörg",
         "Ralok"
       ],
-      "seccion": "chamalnquimyst-labs"
+      "seccion": "chamalnquimyst-labs",
+      "img": "posts/lobos-psicologia-conjetural/img/v5-manada.jpg"
     }
   ],
   "_regla": "Orden de Chamalnquimyst: ninguna versión avanza sin entrada en esta bitácora. La versión anterior no se reemplaza: queda en su archivo. Cada versión registra también su hito en versiones.json y en killerpendiente/evolucion.json, una anotación en la bitácora de Jyörg y Ralok y la opinión del Capitán Black."
