@@ -1525,4 +1525,15 @@
         get saliendo() { return saliendo; },
         _portales: portales   // para depurar
     };
+
+    // ══ NUTRIR · el mini Sol Verde de cada mundo (data-nutrir="no" lo apaga) ══
+    // En el Sol de Voluntad no va: ahí vive el Sol Verde grande.
+    if (ds.nutrir !== 'no' && AQUI && AQUI !== 'sol' && script && script.src) {
+        const n = document.createElement('script');
+        n.src = script.src.replace(/portal\.js(\?.*)?$/, 'nutrir.js');
+        n.dataset.nodo = AQUI; n.defer = true;
+        if (ds.nutrirLado) n.dataset.lado = ds.nutrirLado;
+        if (ds.nutrirAlto) n.dataset.alto = ds.nutrirAlto;
+        (document.head || document.documentElement).appendChild(n);
+    }
 })();

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Psicología Conjetural · El planeta de los Lobos</title>
+<meta name="description" content="Un planeta de bosque para Giorgio Tamburini. Cinco versiones: lobos, juntas de blues, la cabaña de Jack y la manada en línea.">
+<meta property="og:title" content="Psicología Conjetural · El planeta de los Lobos">
+<meta property="og:description" content="Un bosque sin ciudades, una jauría, la luna y una junta de blues donde los lobos vuelven a ser humanos.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://musicosmosonline.com/blog/posts/lobos-psicologia-conjetural/img/portada.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE  registro serio de un regalo: cuatro versiones en una sola noche, contadas con fotos
+   PREV  anuncio íntimo: una versión nueva contada como quien abre la puerta de su casa
+   IDEA   el huracán es la vida; el ojo es la calma; lo pequeño (un minuto) es lo que más dura
+   COLOUR noche #050b18, celeste #7fd8ff para la esencia, los colores de duración como única paleta viva
+   TYPE   Cormorant Garamond títulos, Newsreader texto
+   LAYOUT portada con la foto del huracán; columna de lectura; galería; leyenda de símbolos; lo que viene */
+:root{color-scheme:dark;--bg:#06100c;--deep:#030713;--ink:#e6eef5;--mute:#9fb3c2;--line:#1f3a2c;--cel:#7FD38A;--ember:#e2a04a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.72 "Newsreader",Georgia,serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;letter-spacing:-.01em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(44px,6.6vw,82px)}
+h2{font-size:clamp(30px,3.6vw,42px);margin:0 0 .5em}
+h3{font-size:25px;margin:1.3em 0 .3em}
+p{margin:0 0 1.1em}
+a{color:var(--cel)}
+.hero{position:relative;min-height:clamp(460px,82vh,780px);display:flex;align-items:flex-end;background:#030713 url(img/portada.jpg) center/cover no-repeat;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,7,19,.15) 0,rgba(3,7,19,.35) 45%,var(--bg) 100%)}
+.htxt{position:relative;z-index:1;max-width:980px;margin:0 auto;width:100%;padding:0 max(5vw,18px) clamp(28px,6vh,64px)}
+.kicker{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--cel);margin:0 0 .7em}
+.deck{font-size:clamp(18px,1.7vw,22px);color:#d4e2ec;margin:.8em 0 0;max-width:34em}
+.by{font-size:14px;color:var(--mute);margin-top:1.2em}
+.by a{color:inherit}
+main{max-width:700px;margin:0 auto;padding:0 18px 90px}
+section{padding-top:clamp(40px,6vw,70px)}
+.puertas{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 0}
+.bt{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 22px;border-radius:24px;border:1px solid #2e4a63;text-decoration:none;color:var(--ink);font-size:16px}
+.bt.luz{background:var(--cel);border-color:var(--cel);color:#021020}
+.bt:hover{border-color:var(--cel)}
+figure{margin:1.6em 0}
+figure img{width:100%;display:block;border-radius:10px;border:1px solid var(--line)}
+figcaption{font-size:14.5px;color:var(--mute);margin-top:.6em;font-style:italic}
+.ancho{max-width:1060px;margin-inline:auto;padding-inline:18px}
+.galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin:1em 0}
+.galeria img{aspect-ratio:16/9;object-fit:cover}
+.pull{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:clamp(26px,2.9vw,34px);line-height:1.25;margin:1.3em 0;padding-left:20px;border-left:2px solid var(--cel)}
+.bandas{list-style:none;padding:0;margin:1.2em 0;display:grid;gap:8px}
+.bandas li{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:10px;padding:10px 16px;background:#0a1a12}
+.bandas i{flex:0 0 14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.bandas b{font-weight:500;min-width:6.5em}
+.bandas span{color:var(--mute);font-size:15.5px}
+.simbolos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px 18px;margin:1em 0;font-size:16px}
+.simbolos div{display:flex;gap:12px;align-items:baseline}
+.simbolos b{font-size:20px;color:var(--cel);min-width:1.4em;text-align:center;font-weight:400}
+.panel{background:#0b1a13;border:1px solid var(--line);border-radius:10px;padding:clamp(18px,3vw,26px);margin:1.4em 0}
+.panel h3{margin-top:0;color:var(--cel)}
+.small{font-size:14.5px;color:var(--mute)}
+.lista{padding-left:1.2em}
+.lista li{margin:.45em 0}
+.firma{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:24px;text-align:right;color:#cfe4f2}
+.note{font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding-top:1.2em;margin-top:2.4em}
+</style>
+<style>
+.galeria figure{margin:0}.galeria figcaption{font-size:13.5px}
+.vers{display:inline-block;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:#06100c;background:var(--cel);border-radius:12px;padding:1px 10px;margin:0 0 .5em}
+.ancho h2{max-width:700px}
+.teclas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:6px 20px;font-size:16px;margin:1em 0}
+.teclas div{display:flex;gap:12px;align-items:baseline}.teclas kbd{font:500 14px ui-monospace,monospace;color:var(--cel);border:1px solid var(--line);border-radius:6px;padding:1px 8px;min-width:2.6em;text-align:center}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="htxt">
+    <p class="kicker">Chamalnquimyst Labs · La Clara · Psicología Conjetural</p>
+    <h1>El planeta de los Lobos</h1>
+    <p class="deck">Un regalo para Giorgio Tamburini, mi maestro. Es un planeta de puro bosque hecho desde su libro <i>La última batalla de los Lobos</i>: se entra como lobo sigma, la jauría aparece de pronto y cada noche, alrededor del fuego, los lobos vuelven a ser humanos para tocar blues.</p>
+    <p class="by">19 y 20 de diciembre de 2026 · cuatro versiones en una noche · <a href="../../">Bitácora</a></p>
+    <div class="puertas">
+      <a class="bt luz" data-u="lobos/index.html">Entrar al planeta</a>
+      <a class="bt" href="https://chamalnquimyst.com/?en=lobos">Por el Sol de Voluntad</a>
+    </div>
+  </div>
+</header>
+<main>
+  <section id="que-es">
+    <h2>Qué es</h2>
+    <p>El planeta está en el espacio, con el nombre <b>Psicología Conjetural</b> encima y un cielo de estrellas verdes y azules. Lo rodean tres satélites. La luna llena guarda el libro, el holograma tiene los ocho programas de YouTube de Giorgio de 2020 con su traducción, y la luna conjetural abre su blog. Al tocar el planeta uno se zambulle en él.</p>
+    <p>Abajo no hay ciudades. Hay coihues, cipreses, araucarias y lengas, estepa con coirón, lagos, ríos, cascadas, la cordillera y el mar al oeste. El mundo se genera solo y nunca es igual. Uno es un lobo sigma. La jauría, que es una familia, aparece de pronto, camina un rato con uno y se va. Los huemules, guanacos, pudúes y cóndores viven en paz: en este planeta nadie caza.</p>
+    <p class="pull">Cada noche, en algún claro, se enciende un fuego. Los lobos que llegan sueltan su forma y tocan blues hasta el amanecer.</p>
+    <p>Hay 32 piedras repartidas en el bosque. Dieciséis guardan ideas del libro y dieciséis guardan herramientas. Cada piedra habla al encontrarla y queda anotada.</p>
+  </section>
+</main>
+<section class="ancho" id="versiones">
+  <h2>Cinco versiones en dos noches</h2>
+  <p class="small">Ninguna se borró. Todas siguen en el planeta, cada una en su carpeta.</p>
+
+  <p class="vers">Versión 1 · 19 de diciembre, tarde</p>
+  <h3>El planeta, la luna y las juntas</h3>
+  <p>El bosque, el lobo, la jauría, las piedras y los aullidos. Los aullidos siguen lo que la etología sabe de los lobos: las respuestas no son automáticas, otras manadas contestan desde lejos sin acercarse y un coro suena a más lobos de los que hay. Esa misma tarde llegó la luna con sus fases, que empieza en luna nueva y puede seguir la luna real del lugar donde uno está. Con ella llegaron las juntas, con fuego, danza, el juego de los hombres y una banda de blues que nunca toca igual. Damián está ahí, primero como hongo junto al fuego y al alba sentado al piano.</p>
+  <div class="galeria"><figure><img loading="lazy" src="img/v1-planeta.jpg" alt="El planeta en el espacio, con sus satélites."><figcaption>El planeta en el espacio, con sus satélites.</figcaption></figure><figure><img loading="lazy" src="img/v1-lobo.jpg" alt="El primer lobo sigma, hecho de piezas simples."><figcaption>El primer lobo sigma, hecho de piezas simples.</figcaption></figure></div>
+
+  <p class="vers">Versión 2 · 19 de diciembre, noche</p>
+  <h3>Un cuerpo de lobo y la cabaña por dentro</h3>
+  <p>El lobo aprendió a caminar como lobo: patas de tres segmentos, paso, trote y galope, subidas suaves, salto y nado. Llegaron las noches con luz de luna y un brillo espiritual tenue en los animales, la luna llena a los diez minutos de juego, el radar con flechas y el olfato, que deja hebras de colores hacia la junta, las piedras y los animales. Se puede entrar a la cabaña en primera persona, leer el libro completo y descargarlo en PDF o EPUB. Desde esa noche hay una fogata de blues cerca, todas las noches.</p>
+  <div class="galeria"><figure><img loading="lazy" src="img/v2-lobo.jpg" alt="El lobo de la versión 2."><figcaption>El lobo de la versión 2.</figcaption></figure><figure><img loading="lazy" src="img/v2-junta.jpg" alt="Una junta: el fuego, la danza y la banda."><figcaption>Una junta: el fuego, la danza y la banda.</figcaption></figure><figure><img loading="lazy" src="img/v2-aurora.jpg" alt="Aurora austral sobre el bosque."><figcaption>Aurora austral sobre el bosque.</figcaption></figure><figure><img loading="lazy" src="img/v2-cabana.jpg" alt="La primera cabaña por dentro."><figcaption>La primera cabaña por dentro.</figcaption></figure></div>
+
+  <p class="vers">Versión 3 · 20 de diciembre, 1:35</p>
+  <h3>La banda de verdad y Jack</h3>
+  <p>La banda dejó de sonar a cítara: ahora toca con instrumentos grabados (piano, guitarra eléctrica, bajo, batería y un armonio en lugar de armónica). Hay un panel para elegir tono, forma, pulso, tempo, afinación, escala e instrumento, e improvisar encima. Al llegar al fuego, el lobo de uno se vuelve Jack, canoso y de poncho largo. Al amanecer cada humano se va por su lado y se vuelve lobo, salvo la jauría propia. En el cielo se ven las tres lunas del planeta.</p>
+  <div class="galeria"><figure><img loading="lazy" src="img/v3-junta.jpg" alt="La junta en la versión 3."><figcaption>La junta en la versión 3.</figcaption></figure><figure><img loading="lazy" src="img/v3-jack.jpg" alt="Jack llega al fuego."><figcaption>Jack llega al fuego.</figcaption></figure><figure><img loading="lazy" src="img/v3-lunas.jpg" alt="La noche del planeta."><figcaption>La noche del planeta.</figcaption></figure></div>
+
+  <p class="vers">Versión 4 · 20 de diciembre, 2:45</p>
+  <h3>Los lobos de carne y pelo, y la cabaña de Jack</h3>
+  <p>Los lobos son ahora un modelo animado de Dennis Haupt, y ninguno es igual a otro: hay grises, blancos, negros, rojizos, canela y plateados. El lobo tiene sed y busca el agua. La cabaña creció. El sillón mira el fuego. Hay un brasero con la carne que se dora, el mate, un escritorio con una bitácora para escribir lo que uno quiera e <i>IDIL</i>, el libro antiguo de Giorgio. También hay una radio que enciende el blues, una guitarra vieja y una ventana que muestra el mundo de afuera. El humo de la pipa sube, se enrosca y a veces sale en argollas.</p>
+  <div class="galeria"><figure><img loading="lazy" src="img/v4-pelajes.jpg" alt="Ningún lobo es igual a otro."><figcaption>Ningún lobo es igual a otro.</figcaption></figure><figure><img loading="lazy" src="img/v4-lobo.jpg" alt="El lobo sigma en el bosque."><figcaption>El lobo sigma en el bosque.</figcaption></figure><figure><img loading="lazy" src="img/v4-aullido.jpg" alt="Aullido a la luna: de noche, el brillo espiritual."><figcaption>Aullido a la luna: de noche, el brillo espiritual.</figcaption></figure><figure><img loading="lazy" src="img/v4-junta.jpg" alt="Jack junto al fuego."><figcaption>Jack junto al fuego.</figcaption></figure><figure><img loading="lazy" src="img/v4-cabana.jpg" alt="La cabaña de Jack."><figcaption>La cabaña de Jack.</figcaption></figure><figure><img loading="lazy" src="img/v4-escritorio.jpg" alt="El escritorio bajo la ventana, con la bitácora e IDIL."><figcaption>El escritorio bajo la ventana, con la bitácora e IDIL.</figcaption></figure><figure><img loading="lazy" src="img/v4-radio.jpg" alt="La radio vieja, la guitarra y la dedicatoria."><figcaption>La radio vieja, la guitarra y la dedicatoria.</figcaption></figure><figure><img loading="lazy" src="img/v4-argollas.jpg" alt="El humo de la pipa."><figcaption>El humo de la pipa.</figcaption></figure><figure><img loading="lazy" src="img/v4-bitacora.jpg" alt="La bitácora de la cabaña."><figcaption>La bitácora de la cabaña.</figcaption></figure><figure><img loading="lazy" src="img/v4-idil.jpg" alt="IDIL, de Giorgio M. Tamburini."><figcaption>IDIL, de Giorgio M. Tamburini.</figcaption></figure></div>
+
+  <p class="vers">Versión 5 · 21 de diciembre, madrugada</p>
+  <h3>La manada en línea</h3>
+  <p>Ahora otras personas pueden entrar al mismo bosque. Cada una elige un nombre y el pelaje con que la verán, sin correo y sin que se guarde nada. Las fogatas públicas son de dieciséis lobos, y cuando una se llena se abre la siguiente. Una sala con nombre y clave deja entrar solo a quien la sepa. Los lobos se ven con su nombre encima, se oyen sus aullidos y sus notas, y uno puede llamar a otro: le llega el aullido y ve un haz de luz donde estás. Quien lleva el pulso comparte su banda al mismo compás para todos, y cada uno puede grabar un loop de 2, 4 u 8 compases que queda sonando para la manada. También funciona en la wifi de la casa, desde el computador hacia los celulares.</p>
+  <p>Los humanos cambiaron. Damián volvió a su sombrero grande de arrocero, y él y Jack fuman pipa. Las mantas chilenas llegan a los pies y se mecen con el paso y con el viento. Sentarse ya no adelanta la noche, porque el blues de la junta dura lo que tiene que durar. Jack camina libre toda la noche, el juego de los hombres es un forcejeo de verdad y, de noche, cada lobo conserva su color. En la cabaña hay piso de madera, el mate junto al sillón y la pava en el brasero para cebarlo. La dedicatoria tiene marco, hay un librero con los objetos del libro y el libro se puede leer en el regazo, a dos páginas. Jack elige entre guitarra, armónica y bajo. En la biblioteca están los programas de 2020 de Giorgio, con el esquema del video sobre la depresión.</p>
+  <div class="galeria"><figure><img loading="lazy" src="img/v5-manada.jpg" alt="Otro lobo, con su nombre, en el mismo bosque."><figcaption>Otro lobo, con su nombre, en el mismo bosque.</figcaption></figure><figure><img loading="lazy" src="img/v5-loop.jpg" alt="La banda, grabando un loop de cuatro compases."><figcaption>La banda, grabando un loop de cuatro compases.</figcaption></figure><figure><img loading="lazy" src="img/v5-damian.jpg" alt="La junta: mantas largas y el sombrero de Damián."><figcaption>La junta: mantas largas y el sombrero de Damián.</figcaption></figure><figure><img loading="lazy" src="img/v5-jack.jpg" alt="Jack, de sombrero y pipa, camina la noche."><figcaption>Jack, de sombrero y pipa, camina la noche.</figcaption></figure><figure><img loading="lazy" src="img/v5-dedicatoria.jpg" alt="La dedicatoria enmarcada, junto a la radio."><figcaption>La dedicatoria enmarcada, junto a la radio.</figcaption></figure><figure><img loading="lazy" src="img/v5-mate.jpg" alt="El brasero con la pava, y el mate al alcance."><figcaption>El brasero con la pava, y el mate al alcance.</figcaption></figure><figure><img loading="lazy" src="img/v5-regazo.jpg" alt="El libro abierto en el regazo, a dos páginas."><figcaption>El libro abierto en el regazo, a dos páginas.</figcaption></figure></div>
+</section>
+<main>
+  <section id="como">
+    <h2>Cómo se anda</h2>
+    <div class="teclas">
+      <div><kbd>WASD</kbd> caminar · <kbd>Shift</kbd> correr</div><div><kbd>Espacio</kbd> saltar</div><div><kbd>H</kbd> aullar · <kbd>F</kbd> olfatear</div>
+      <div><kbd>R</kbd> leer, entrar, usar</div><div><kbd>Q</kbd> <kbd>E</kbd> girar la vista</div><div><kbd>Z</kbd> <kbd>X</kbd> bajar y subir en el agua</div>
+      <div><kbd>V</kbd> primera persona</div><div><kbd>G</kbd> andar solo</div><div><kbd>T</kbd> tocar con el teclado (y apagarlo)</div><div>🐺 la manada en línea</div>
+    </div>
+    <p>En el teléfono hay un joystick y botones. En el computador, un teclado MIDI toca directo con la banda.</p>
+  </section>
+  <section id="lo-que-falta">
+    <h2>Lo que todavía falta</h2>
+    <div class="panel">
+      <ul class="lista">
+        <li>Escuchar todo con oídos de verdad: las pruebas automáticas no tienen sonido, así que la banda, la radio, el mate y la pipa se probaron sin oírse.</li>
+        <li>Las transcripciones completas de los programas de 2020: el libro ya está hecho y les espera su lugar.</li>
+        <li>Que la manada se pruebe con gente de verdad, en la wifi de la casa y en Render, y llevarla después a Yemanya.</li>
+        <li>Un cuarto satélite con la empresa de Giorgio, cuando haya dirección.</li>
+      </ul>
+    </div>
+    <p class="firma">Andrés</p>
+  </section>
+  <p class="note">Las anotaciones de cada versión están en la <a href="../bitacora-de-jyorg-y-ralok/">bitácora de Jyörg y Ralok</a>, y el Capitán Black dejó <a href="../bitacora-del-capitan/">su opinión</a>. <i>La última batalla de los Lobos</i> e <i>IDIL</i>: Giorgio Tamburini. Lobo 3D: Dennis Haupt (3DHaupt.com), licencia CC BY-NC-SA 4.0. Instrumentos: piano Salamander y los sets libres de tonejs-instruments. Aullidos lejanos: grabaciones de dominio público del Parque Nacional Yellowstone. Las versiones anteriores siguen en <a data-u="lobos/v1/index.html">v1</a>, <a data-u="lobos/v2/index.html">v2</a>, <a data-u="lobos/v3/index.html">v3</a> y <a data-u="lobos/v4/index.html">v4</a>.</p>
+</main>
+<script>
+  (function () { const base = location.pathname.indexOf('/public/blog/') >= 0 ? '../../../' : /musicosmosonline\.com$/.test(location.hostname) ? '/' : 'https://musicosmosonline.com/';
+    document.querySelectorAll('a[data-u]').forEach((a) => { a.href = base + a.dataset.u; }); })();
+</script>
+<script src="../../assets/bitacora.js" data-slug="lobos-psicologia-conjetural"></script>
+</body>
+</html>

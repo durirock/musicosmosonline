@@ -27,11 +27,19 @@ Al amanecer vuelven a ser lobos y cada uno regresa a su jauría.
 
 El botón de luna con flecha (en ⚙) activa el **modo sincrónico**: el bosque sigue la luna real de hoy y la hora del sol del lugar de quien lo visita (se ubica por su conexión).
 
-## La cabaña y el libro
+## La cabaña y los libros
 
-En el cerro del sur está la cabaña. Con E se entra y se ve en primera persona: el fuego encendido, un sillón, la pipa, máscaras, una guitarra y la dedicatoria enmarcada.
-Sentado junto al fuego se puede fumar la pipa y leer *La última batalla de los Lobos* completo; el lector recuerda la página.
-El libro también se lee y se descarga (PDF) desde la luna llena del espacio. También se descarga en EPUB. El lector funciona incluso abriendo index.html directo desde el computador.
+En el cerro del sur está la cabaña de Jack. Con E (o R) se entra y se ve en primera persona. Cada cosa se usa acercándose (R) o tocándola:
+- **el sillón de cuero, frente al fuego**: sentado se fuma la pipa (F). El humo sube liso, después se enrosca, y a veces sale en argollas que avanzan, se abren y se deshacen;
+- **el brasero** con su parrilla y un trozo de carne que se va dorando (se le puede dar vuelta), y al lado **el mate y la pava** (M para tomar mate);
+- **el taburete junto al sillón** tiene *La última batalla de los Lobos* (el lector recuerda la página);
+- **el escritorio bajo la ventana** tiene **la bitácora** y **IDIL** (2006), el libro antiguo de Giorgio, que también se lee entero y se descarga en PDF;
+- **la bitácora** es para escribir lo que uno quiera. Se guarda en el mismo equipo y se puede bajar o subir como archivo JSON;
+- **la radio vieja**: un clic y suena el blues, otro clic y se apaga;
+- **la guitarra vieja**, apoyada en la pared, abre el panel de la banda para tocar con ella;
+- **la ventana** muestra el mundo de afuera: cielo, estrellas, la luna en su fase, la cordillera, el lago y dos araucarias. Es un cuadro con profundidad, sin el costo de dibujar el bosque.
+
+Los dos libros también se leen y se descargan desde la luna llena del espacio. *La última batalla de los Lobos* también está en EPUB. El lector funciona incluso abriendo index.html directo desde el computador.
 
 ## Otras formas de estar
 
@@ -39,6 +47,11 @@ El libro también se lee y se descarga (PDF) desde la luna llena del espacio. Ta
 - **G**: modo errante, el lobo recorre el bosque solo mientras se escucha el ambiente.
 - **F**: olfatear: hebras sutiles de olor llevan a la junta, a una piedra, a los animales y a la cabaña.
 - **Canal de blues** (en ⚙, después de escuchar la primera junta): la banda queda sonando como pista para improvisar con guitarra, armónica o teclado MIDI. Con **T** se toca con el teclado del computador.
+
+## La banda y los instrumentos reales
+
+La banda de las juntas toca con instrumentos grabados (carpeta `instrumentos/`): piano Salamander, guitarra eléctrica, bajo, armonio como lengüeta de armónica y batería acústica. Los créditos están en `instrumentos/CREDITOS.md`.
+Al llegar al fuego, el lobo se vuelve Jack (pelo canoso, poncho largo) y puede tocar con la banda: en el panel se elige el tono, la forma (12 compases, cambio rápido, 8 compases, blues menor), el pulso (shuffle, lento 12/8, recto), el tempo, la afinación del La, la escala y el instrumento (armónica, piano, guitarra o bajo). También se puede silenciar cualquier instrumento de la banda para tomar su lugar.
 
 ## Versiones
 
@@ -84,12 +97,17 @@ Abre `index.html` con cualquier editor de texto y busca `CONTENIDO`. Todo el tex
 | W A S D o flechas: andar · Shift: correr | stick izquierdo (al fondo, corre) |
 | Espacio: saltar (en el agua, zambullirse) | botón de salto |
 | H: aullar · F: olfatear el rastro | luna · ondas |
-| E o Enter: leer la piedra / entrar a la cabaña | botón dorado |
+| R o Enter: leer la piedra / entrar a la cabaña · Q y E: girar · Z y X: bucear | botón dorado |
 | B: bitácora · P: volver al planeta | arrastrar a la derecha: mirar |
 
 También funciona con mando (gamepad).
 
 ## Los lobos
+
+Los lobos son el modelo de Dennis Haupt (3DHaupt.com, licencia CC BY-NC-SA 4.0, en `modelos/`). Su caminar, trotar, galopar, sentarse y echarse vienen de sus animaciones. Encima, el planeta les agrega el aullido a la luna, el olfateo, el beber, el salto con las patas recogidas y el tranco largo del galope.
+Ningún lobo es igual a otro: grises, blancos, negros, rojizos, canela, plateados, y cada uno con su variación.
+El lobo tiene sed: con el tiempo y la carrera la gota junto al radar se vacía. Olfateando aparece una estela azul hacia el agua, y quieto en la orilla, mirando el agua, bebe.
+En primera persona el lobo mira al frente; solo levanta la vista al cielo cuando aúlla.
 
 La jauría aparece de pronto, camina con el lobo un rato y se va.
 Los aullidos siguen la etología del lobo:
@@ -105,4 +123,29 @@ Ningún animal es cazado.
 
 - Citas: *La última batalla de los Lobos*, Giorgio Tamburini (2018).
 - Aullidos y sonidos sintetizados en el navegador. La grabación lejana que suena a veces de noche es de Yellowstone National Park (NPS, dominio público).
+- *IDIL*, Giorgio M. Tamburini (2006), en `libro/`.
+- Lobo 3D: Dennis Haupt (3DHaupt.com), «Wolf rigged and game ready», CC BY-NC-SA 4.0 (detalles en `modelos/CREDITOS.md`).
 - 3D: Three.js. Código: Chamalnquimyst Labs, diciembre de 2026.
+
+## La manada en línea (v5)
+
+El botón 🐺 de la columna derecha abre la manada. Entras con un nombre que eliges y el pelaje con que te verán; no se pide correo ni se guarda nada. Sin sala, llegas a una fogata pública de 16 lobos, y cuando se llena se abre la siguiente. Con sala y clave entra solo quien las sepa; la sala la abre quien llega primero.
+
+Dentro se ven los lobos de los demás con su nombre encima, y de noche, junto al fuego, a Jack con su manta. Se oyen sus aullidos y las notas que tocan, más suaves cuanto más lejos. **Llamar** le manda tu aullido a una persona y le muestra un haz de luz donde estás. **Ir** te lleva a su lado. **Hablar con voz** abre el micrófono: la voz viaja de navegador a navegador (WebRTC) entre quienes lo encendieron, hasta 8 a la vez.
+
+Servidor: `manada.js` en la raíz del repositorio, conectado a `server.js` (el mismo de Musicosmos en Render). Nada de esto se mezcla con el tráfico de Musicosmos. `/health` cuenta cuántos lobos hay en línea.
+
+### La banda de la manada y los loops
+
+En el panel de la banda está **● Grabar loop**. Graba lo que tocas durante 2, 4 u 8 compases, desde el compás siguiente, y lo deja sonando sobre la banda. Sirve también estando solo, como un pedal de loops.
+
+En la manada, una persona pulsa **Llevar el pulso**. Su banda (tono, forma, tempo y afinación) suena igual y al mismo compás para todos, con la hora del servidor como reloj común. Los loops de cada uno los oyen todos. Así dos o más personas tocan sobre la misma base, o sobre los loops que van dejando.
+
+### En la wifi de la casa (sin Render)
+
+1. Instala Node.js (https://nodejs.org) en el computador.
+2. Descarga este repositorio y abre `iniciar-manada-local.bat` en Windows, o `./iniciar-manada-local.sh` en Mac o Linux. La primera vez instala lo necesario.
+3. La ventana muestra `En la wifi de la casa: http://192.168.x.x:8080/lobos/`. Abre esa dirección en cada celular o computador conectado a la misma wifi. Si Windows pregunta por el firewall, permite el acceso en **redes privadas**.
+4. En cada aparato: 🐺 → Entrar a la manada. Para estar solos en familia, usen una sala con nombre y clave.
+
+La página necesita internet para bajar Three.js. Sin https el navegador no abre el micrófono, así que en la wifi de la casa la voz no está; aullidos, notas, banda y loops sí.

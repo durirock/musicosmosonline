@@ -83,7 +83,7 @@ $('bM').onclick = () => { S.music = !S.music; save(); pintarOpts(); if (AC) AU.m
 $('bLang').onclick = () => setLang(LANG === 'es' ? 'en' : 'es');
 $('bQ').onclick = () => { const seq = ['a', '0', '1', '2'], cur = Q.auto ? 'a' : String(Q.tier), nx = seq[(seq.indexOf(cur) + 1) % 4]; try { localStorage.setItem('lobos_q', nx); } catch (_) {} Q.auto = nx === 'a'; aplicarCalidad(nx === 'a' ? Q.detected : +nx); pintarOpts(); };
 $('bH').onclick = () => { pintarAyuda(); $('help').classList.add('open'); }; $('help').addEventListener('click', (e) => { if (e.target.id === 'help' || e.target.closest('.x')) $('help').classList.remove('open'); });
-function pintarOpts() { $('bSync').setAttribute('aria-pressed', FASE.sync); $('bBlues').style.display = BL.oido ? '' : 'none'; $('bBlues').setAttribute('aria-pressed', !!BL.canal); $('bS').setAttribute('aria-pressed', S.sound); $('bM').setAttribute('aria-pressed', S.music); $('bLang').textContent = LANG.toUpperCase(); $('bQ').textContent = Q.auto ? 'A' : ['1', '2', '3'][Q.tier]; $('bQ').title = tt('quality') + ' · ' + (Q.auto ? tt('qAuto') : tt('q' + Q.tier)); }
+function pintarOpts() { $('bSync').setAttribute('aria-pressed', FASE.sync); $('bBlues').style.display = BL.oido || LOBO.humano ? '' : 'none'; $('bBlues').setAttribute('aria-pressed', !!BL.canal); $('bS').setAttribute('aria-pressed', S.sound); $('bM').setAttribute('aria-pressed', S.music); $('bLang').textContent = LANG.toUpperCase(); $('bQ').textContent = Q.auto ? 'A' : ['1', '2', '3'][Q.tier]; $('bQ').title = tt('quality') + ' · ' + (Q.auto ? tt('qAuto') : tt('q' + Q.tier)); }
 function pintarAyuda() { $('helpC').innerHTML = TX[LANG].helpRows.map(([k, v]) => `<kbd>${esc(k)}</kbd><span>${esc(v)}</span>`).join('') + `<button class="ib x" aria-label="${tt('close')}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`; }
 /* calidad en vivo */
 let QB = null;     // perfil con que se construyó el bosque
@@ -92,7 +92,7 @@ function aplicarCalidad(t) { Q.tier = t; QP = PERFIL[t]; PR = Math.min(devicePix
 
 /* ====== radar y reloj ====== */
 const RAD = { c: $('radar'), x: $('radar').getContext('2d'), t: 0 }, CLK = $('clockC').getContext('2d');
-function dibujarRadar(dt) { RAD.t += dt; if (RAD.t < 1 / 24) return; RAD.t = 0; const cvs = RAD.c, dpr = Math.min(2, devicePixelRatio), s = cvs.clientWidth * dpr; if (cvs.width !== s) { cvs.width = cvs.height = s; } const x = RAD.x, R = s / 2, K = R / 190;
+function dibujarRadar(dt) { RAD.t += dt; if (RAD.t < 1 / 24) return; RAD.t = 0; const cvs = RAD.c, dpr = Math.min(2, devicePixelRatio), s = cvs.clientWidth * dpr; if (s < 8) return; if (cvs.width !== s) { cvs.width = cvs.height = s; } const x = RAD.x, R = s / 2, K = R / 190;
   x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, s, s); x.save(); x.beginPath(); x.arc(R, R, R - 1, 0, 6.2832); x.clip(); x.fillStyle = '#0a1c14'; x.fillRect(0, 0, s, s);
   x.translate(R, R); x.scale(K, K); x.translate(-LOBO.pos.x, -LOBO.pos.z); x.globalAlpha = .85; x.drawImage(F.mapa, -500, -500, 1000, 1000); x.globalAlpha = 1;
   const pt = (px, pz, r, col, a = 1) => { x.globalAlpha = a; x.fillStyle = col; x.beginPath(); x.arc(px, pz, r / K, 0, 6.2832); x.fill(); x.globalAlpha = 1; };
@@ -211,8 +211,8 @@ function startForest() {
   if (primera) { TX[LANG].start.forEach((m, i) => toast(m, i === 1 ? 5600 : 4600)); }
 }
 function salirBosque() { if (S.phase !== 'forest' || S.exitT >= 0) return; S.exitT = 0; if (BL.g) BL.g.gain.setTargetAtTime(0, AC.currentTime, .3); TQ.q.length = 0; TQ.cur = null; TQ.t = 0; $('toast').classList.remove('show'); cerrarCard(); toggleBita(false); $('opts').classList.remove('open'); $('near').classList.remove('show'); CERCA = null; chime(false); }
-function bosqueUpdate(dt) {
-  ambiente(dt); moverLobo(dt); moverCamara(dt); juntaUpdate(dt); moverJauria(dt); moverFauna(dt); moverAves(dt); moverGotas(dt); moverRastro(dt); mirarCerca(dt);
+function bosqueUpdate(dt) { vientoUpdate(dt); humitoUpdate(dt);
+  ambiente(dt); moverLobo(dt); jackUpdate(dt); moverCamara(dt); juntaUpdate(dt); aguaUpdate(); cieloUpdate(dt); moverJauria(dt); moverFauna(dt); moverAves(dt); moverGotas(dt); moverRastro(dt); mirarCerca(dt);
   F.cielo.position.copy(camera.position); F.pasto.material.uniforms.uCenter.value.copy(LOBO.pos); F.pasto.material.uniforms.uWolf.value.copy(LOBO.pos); F.aire.material.uniforms.uC.value.copy(camera.position);
   // cuadrantes lejanos se apagan
   for (const m of F.chunks) { const d = Math.hypot(m.userData.cx - camera.position.x, m.userData.cz - camera.position.z); m.visible = d < QP.cull + 180; }

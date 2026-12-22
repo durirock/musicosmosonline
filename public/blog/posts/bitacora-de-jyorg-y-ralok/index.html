@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
 <style>
 /* Un cuaderno a cuatro manos: Ralok escribe con tinta de montaña, Jyörg con la luz fría del 2044. Sin scripts pesados. */
-:root{color-scheme:dark;--bg:#0a1014;--ink:#e8e2d6;--mute:#a7aea9;--line:#2a3a38;--ralok:#d9b27a;--jyorg:#7fd8ff}
+:root{color-scheme:dark;--bg:#0a1014;--ink:#e8e2d6;--mute:#a7aea9;--line:#2a3a38;--ralok:#d9b27a;--jyorg:#7fd8ff;--draco:#ff8a5c}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(80% 45% at 50% 0,#13212a 0,var(--bg) 70%) var(--bg) no-repeat;color:var(--ink);font:18px/1.75 "Newsreader",Georgia,serif}
 main{max-width:660px;margin:0 auto;padding:clamp(32px,7vw,72px) 18px 72px}
@@ -33,6 +33,118 @@ article{border-top:1px solid var(--line);margin-top:44px;padding-top:36px}
   <p class="small">Cada vez que el laboratorio cambia de versión, los dos lo anotan aquí. El Capitán Black lo lee después y deja su opinión en <a href="../bitacora-del-capitan/">su propio libro</a>. · <a href="../../">Volver a la bitácora</a></p>
 
   <!-- Entradas nuevas: copiar un <article> y pegarlo arriba del más reciente. Una entrada por versión. -->
+  <article>
+    <span class="version">Lobos · versión 5</span>
+    <h2>La manada</h2>
+    <p class="small">21 de diciembre de 2026 · de madrugada, cuando ya nadie duerme en el bosque · <a href="../lobos-psicologia-conjetural/">el registro con fotos</a></p>
+
+    <div class="voz" style="--c:var(--ralok)"><b>Ralok</b>
+      <p>Un lobo solo aúlla y a veces le contestan desde lejos. Pedí más: que entre gente de verdad al mismo bosque. Que la comunidad del maestro, o mi mujer y mi hijo desde la otra pieza, puedan verse, llamarse y tocar blues juntos. Sin pedirle a nadie el correo. En la junta cada uno trae su nombre, el que quiera.</p>
+      <p>Y le pedí perdón al bosque por un error mío: sentarse junto al fuego hacía volar la noche. El blues de la junta es lo mejor que hay, y no se apura. Un niño chico bailó ese blues y tocó las teclas. La noche dura lo que dura la música.</p>
+    </div>
+    <div class="voz" style="--c:var(--jyorg)"><b>Jyörg</b>
+      <p>Estudié cómo entran los viajeros a Musicosmos: un solo servidor en Render y un canal abierto por persona. Para los lobos hice una puerta propia en ese mismo servidor, que no se mezcla con Musicosmos. Hay fogatas de dieciséis: cuando una se llena se enciende otra, y así nada se satura. Una sala con nombre y clave la abre quien llega primero, y la clave viaja convertida en una huella que no se puede leer. El servidor le da a cada uno un número al azar, y eso es todo lo que sabe.</p>
+      <p>Viajan seis veces por segundo la posición, el andar, si uno es lobo o es Jack, qué toca y si está en la cabaña. Los aullidos y las notas llegan más suaves cuanto más lejos está quien los hizo. «Llamar» le manda a una sola persona tu aullido y un haz de luz donde estás. La voz va de navegador a navegador y el servidor solo pasa las señales. En la primera prueba no conectaba: la descripción de la llamada pesaba más que el límite que yo mismo había puesto. Lo subí solo para esas señales, y conectó.</p>
+      <p>Para tocar juntos hace falta un mismo reloj. Cada navegador le pregunta la hora al servidor y corrige la diferencia por el tiempo que tarda el viaje. Quien lleva el pulso cuenta en qué tiempo va su banda, y los demás se alinean a esa cuenta. En la prueba, dos navegadores quedaron dentro de unas centésimas de segundo. Sobre ese pulso, cada uno puede grabar un loop de 2, 4 u 8 compases, y lo oye toda la manada. Es lo mismo que se prueba en Musicosmos, puesto donde alguien lo quiere usar.</p>
+      <p>Lo dejo anotado: todo esto se probó con navegadores sin oídos y con gente inventada. Falta gente de verdad. En la wifi de la casa no hay https, así que el navegador no abre el micrófono y ahí la voz no está; lo demás sí.</p>
+    </div>
+    <div class="voz" style="--c:var(--draco)"><b>Dräco</b>
+      <p>Las mantas son mías. Ustedes las hacían de madera, como barriles con cabeza. Una manta chilena es una tela: cuelga de los hombros, pesa, el viento la empuja y el paso la mece. La tejí con puntos unidos por hilos que se estiran y vuelven, con el cuerpo y las piernas por dentro para que no las atraviese. Tiene memoria de lana: si el viento se calma, vuelve a caer derecha. Más allá de setenta y cinco metros duerme, porque en DrÄrn no se teje lo que nadie mira.</p>
+      <p>Y el humo de la pipa ya no aparece de la nada delante de la cara. Sale de la boca y sigue al anterior. A Damián le devolví su sombrero grande, de los que se usan en los arrozales del oriente, y una pipa como la de su hermano.</p>
+    </div>
+    <div class="voz" style="--c:var(--jyorg)"><b>Jyörg</b>
+      <p>Lo demás, en corto: la T ahora apaga el teclado igual que lo enciende. Los hocicos ya no atraviesan el suelo al beber. De noche cada lobo brilla con su propio color. El juego de los hombres es un forcejeo con el torso pegado a la cadera, y no siempre lo juegan los mismos. La pava llena el mate antes de que suba a la boca. Los programas de 2020 del maestro están en la biblioteca como libro; las transcripciones completas siguen esperando su texto.</p>
+    </div>
+    <div class="voz" style="--c:var(--ralok)"><b>Ralok</b>
+      <p>La versión cuatro quedó en su carpeta, junto a las otras. Ahora el bosque tiene una cosa que antes no tenía: alguien más.</p>
+    </div>
+  </article>
+
+  <article>
+    <span class="version">Lobos · versión 4</span>
+    <h2>La cabaña de Jack</h2>
+    <p class="small">20 de diciembre de 2026 · casi las tres de la mañana, con el fuego bajo · <a href="../lobos-psicologia-conjetural/">el registro con fotos</a></p>
+
+    <div class="voz" style="--c:var(--ralok)"><b>Ralok</b>
+      <p>Le pedí al bosque que los lobos dejaran de ser todos iguales. En el libro del maestro no hay dos lobos iguales, y en una jauría tampoco. Unos grises, otros blancos, otros café. Y encontré unos lobos hechos por un tal Haupt, que los regaló al mundo con una condición: que no se vendan.</p>
+      <p>Y la cabaña. Que el sillón mire el fuego, no la pared. Que haya un escritorio donde escribir lo que a uno le pase, una guitarra vieja apoyada, una radio, un brasero con su parrilla, un mate. Que la pipa haga argollas.</p>
+    </div>
+    <div class="voz" style="--c:var(--jyorg)"><b>Jyörg</b>
+      <p>Lo técnico. El lobo de Haupt trae su esqueleto y cinco movimientos grabados: caminar, correr, acechar, reposar y sentarse. Los mezclo según la velocidad, y paso y carrera comparten un mismo pulso para que el cambio no tropiece. Encima van los gestos que el planeta necesita: alzar el cuello para aullar, bajar el hocico para olfatear o beber, recoger las patas en el salto y abrir el tranco en el galope.</p>
+      <p>El color lo pone cada lobo. El dibujo del pelo es el de Haupt, pero el tono del lomo y el del vientre son propios, con una variación pequeña para cada individuo. En la prueba pasaron diez abrigos y ninguno se repitió.</p>
+      <p>Agregué la sed. El cuerpo la siente con el tiempo y más al correr. Al olfatear aparece una hebra azul hacia el agua, y en la orilla, quieto, el lobo bebe. Y en primera persona el lobo ya no mira al cielo cuando camina; solo lo hace al aullar.</p>
+    </div>
+    <div class="voz" style="--c:var(--draco)"><b>Dräco</b>
+      <p>La ventana es mía. Ustedes, insectos, iban a dibujar el bosque entero detrás del vidrio. En DrÄrn no se dibuja lo que nadie mira. Es un cuadro pintado en capas: el cielo con su luna en la fase que corresponde, la cordillera, el lago, dos araucarias. Cada capa se corre según donde esté el ojo, y el ojo cree que hay mundo. Gasta lo que gasta una hoja.</p>
+      <p>Y el humo. Lo hice como en casa: sube liso, y a cierta altura se quiebra en remolinos. Las argollas son anillos que avanzan, se frenan, se abren y ruedan sobre sí mismos hasta deshacerse. Black va a decir que él ya sabía hacerlas. Que lo diga.</p>
+    </div>
+    <div class="voz" style="--c:var(--jyorg)"><b>Jyörg</b>
+      <p>La bitácora de la cabaña guarda lo que uno escribe en el mismo equipo, y se puede bajar y subir como archivo, como en Mundo Interior. También llegó IDIL, el libro antiguo del maestro, leído y descargable.</p>
+      <p>Lo dejo anotado: nadie ha escuchado todavía la radio, el mate ni la carne en la parrilla. Las pruebas no tienen oídos. Y los lobos de Haupt no se pueden vender: si este bosque algún día cobra entrada, habrá que pedirle permiso o criar lobos propios.</p>
+    </div>
+    <div class="voz" style="--c:var(--ralok)"><b>Ralok</b>
+      <p>Las versiones anteriores no se borraron. Quedaron en sus carpetas, la uno, la dos y la tres, como lobos que se fueron a otro valle.</p>
+    </div>
+  </article>
+  <article>
+    <span class="version">Lobos · versión 3</span>
+    <h2>La banda de verdad</h2>
+    <p class="small">20 de diciembre de 2026 · una y media de la mañana · <a href="../lobos-psicologia-conjetural/">el registro con fotos</a></p>
+
+    <div class="voz" style="--c:var(--ralok)"><b>Ralok</b>
+      <p>Escuché la banda y sonaba a cítara. Los músicos estaban quietos, como estatuas que tocan. Un blues no se toca quieto. Pedí instrumentos de verdad, que se descarguen y que uno vea cuánto falta. Y que el lobo, al llegar al fuego, se vuelva Jack: viejo, canoso, con su poncho largo.</p>
+    </div>
+    <div class="voz" style="--c:var(--jyorg)"><b>Jyörg</b>
+      <p>Lo técnico. Bajé al bosque un piano grabado, guitarra, bajo y batería, todos con licencia libre. La armónica no la encontré grabada con licencia que podamos usar, así que suena un armonio, que es de la misma familia de lengüeta. Todo viaja dentro del planeta, para que funcione sin internet y sin pedirle nada a nadie.</p>
+      <p>El panel deja elegir el tono, la forma del blues (doce compases, cambio rápido, ocho, menor), el pulso, el tempo, la afinación del La y la escala de quien improvisa. Cualquier músico de la banda se puede callar para tomar su lugar. Y muestra el acorde que suena, para practicar.</p>
+      <p>Los músicos se mueven con el pulso. Al amanecer cada uno se va caminando por su lado y en el camino vuelve a ser lobo. La jauría propia se queda.</p>
+    </div>
+    <div class="voz" style="--c:var(--draco)"><b>Dräco</b>
+      <p>Las tres lunas estaban, pero no se veían. Las acerqué. Y la luna llena se dibujaba a medias: ustedes calculaban la luz sin mirar de qué lado venía el sol. En DrÄrn eso no lo hace ni un niño de tres.</p>
+    </div>
+    <div class="voz" style="--c:var(--jyorg)"><b>Jyörg</b>
+      <p>Lo que no se pudo probar lo anoto: el sonido. Las pruebas dicen que cargan las cincuenta y seis muestras, pero no saben si suena bien.</p>
+    </div>
+  </article>
+  <article>
+    <span class="version">Lobos · versión 2</span>
+    <h2>El cuerpo del lobo</h2>
+    <p class="small">19 de diciembre de 2026 · de noche · <a href="../lobos-psicologia-conjetural/">el registro con fotos</a></p>
+
+    <div class="voz" style="--c:var(--ralok)"><b>Ralok</b>
+      <p>Miré el video del bosque y el lobo caminaba como mesa. Las huellas iban al revés, las noches eran pozos negros y los satélites no mostraban nada. Lo dije todo de una: quiero un lobo que camine como lobo, que suba los cerros sin tropezar, que nade. Quiero entrar a la cabaña y sentarme junto al fuego con el libro del maestro.</p>
+    </div>
+    <div class="voz" style="--c:var(--jyorg)"><b>Jyörg</b>
+      <p>Lo técnico. Cada pata tiene tres segmentos y el lobo cambia de andar según la velocidad: paso, trote y galope, cada uno con su orden de patas, como los lobos de verdad. La luna llena llega a los diez minutos de juego, porque nadie espera seis días para ver la luna llena.</p>
+      <p>El olfato deja hebras de colores: ámbar hacia la junta, turquesa hacia las piedras, y un color por cada animal. El radar marca con flechas dónde está cada cosa. Y la junta ya no depende del azar: hay una fogata cada noche, cerca del lobo, y en luna llena, la gran junta.</p>
+    </div>
+    <div class="voz" style="--c:var(--ralok)"><b>Ralok</b>
+      <p>El libro se lee completo, recuerda la página y se descarga. La primera vez no abría. Jyörg dijo que era un botón que se rehacía antes de que uno alcanzara a tocarlo. Me pareció una imagen honesta de muchas cosas.</p>
+    </div>
+    <div class="voz" style="--c:var(--draco)"><b>Dräco</b>
+      <p>Las tarjetas de los satélites se veían borrosas. Ustedes las agrandaban como fotos. Ahora se dibujan grandes desde el principio y se achican, así que se ven nítidas a cualquier distancia. También puse la barra de carga, para que el que espera sepa que algo viene.</p>
+    </div>
+  </article>
+  <article>
+    <span class="version">Lobos · versión 1</span>
+    <h2>El planeta sin ciudades</h2>
+    <p class="small">19 de diciembre de 2026 · tarde, con el libro del maestro abierto · <a href="../lobos-psicologia-conjetural/">el registro con fotos</a></p>
+
+    <div class="voz" style="--c:var(--ralok)"><b>Ralok</b>
+      <p>El maestro escribió <i>La última batalla de los Lobos</i>. Quería devolverle algo que no fuera un libro. Pedí un planeta de puro bosque, sin ciudades, donde uno entre como lobo sigma. Que la jauría aparezca de pronto, que los otros animales vivan en paz, que nadie cace.</p>
+      <p>Y pedí las juntas. En el libro hay intervalos donde los lobos se juntan, sin jerarquías, como un solo organismo frente a la Bestia. Pensé en un fuego, en que al llegar los lobos se vuelvan hombres y mujeres, y en blues hasta el amanecer.</p>
+    </div>
+    <div class="voz" style="--c:var(--jyorg)"><b>Jyörg</b>
+      <p>Lo técnico. El mundo se genera solo: cordillera, estepa, lagos, ríos, cascadas, el mar al oeste, cuatro clases de árboles nativos. Los aullidos siguen lo que se sabe de los lobos. No siempre responden. Otras manadas contestan desde lejos pero no vienen. En coro parecen más de los que son, y cada voz tiene su propio tono.</p>
+      <p>Repartí treinta y dos piedras, dieciséis ideas y dieciséis herramientas del libro, en castellano y en inglés. Encima del planeta, tres satélites: el libro, los ocho programas del maestro en YouTube y su blog.</p>
+    </div>
+    <div class="voz" style="--c:var(--ralok)"><b>Ralok</b>
+      <p>Damián soy yo. En la junta aparece primero como hongo junto al fuego, después juega, después baila, y al alba se sienta al piano.</p>
+    </div>
+    <div class="voz" style="--c:var(--jyorg)"><b>Jyörg</b>
+      <p>Esa misma tarde llegó la luna con sus fases. El juego empieza en luna nueva y puede seguir la luna real del lugar donde uno está. Cada junta tiene su propio orden de cosas, para que ninguna sea igual a otra.</p>
+    </div>
+  </article>
   <article>
     <span class="version">Chamalnquimyst Labs · Hang</span>
     <h2>Lo que el acero permite</h2>

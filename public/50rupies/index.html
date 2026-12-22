@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>50 Rupies · La Botica de Chamalnquimyst</title>
+<meta name="description" content="Piezas únicas hechas a mano en Patagonia: sopladores de alerce, orfebrería en maderas nobles, tejuelas para guitarra y bajo, y los trazos de Chamalnquimyst.">
+<meta name="theme-color" content="#0b0806">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--madera:#2a1a10;--alerce:#b0703f;--plata:#d9dde2;--runa:#3fa9ff;--hondo:#0b0806;--texto:#f1e8dc;--tenue:#b6a48f;
+  --serif:'Cormorant Garamond',Georgia,serif;--mono:'Space Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--hondo);color:var(--texto);font-family:var(--serif)}
+body{min-height:100svh;background:radial-gradient(120% 80% at 50% 0%,#24160c 0%,#0b0806 60%)}
+/* el trazo como runa: los surcos se llenan de energía azul que fluye */
+.runa{position:fixed;inset:-5vh -10vw;z-index:0;pointer-events:none;opacity:.22;
+  -webkit-mask:url(trazo.svg) center/contain no-repeat;mask:url(trazo.svg) center/contain no-repeat;
+  background:linear-gradient(115deg,#04142a 0%,#0a3d7a 25%,#3fa9ff 45%,#9fe3ff 50%,#3fa9ff 55%,#0a3d7a 75%,#04142a 100%);
+  background-size:300% 300%;animation:fluye 14s linear infinite}
+@keyframes fluye{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+@media (prefers-reduced-motion:reduce){.runa{animation:none}}
+main{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 18px 80px}
+.marca{display:flex;justify-content:space-between;align-items:center;font:11px var(--mono);letter-spacing:.28em;text-transform:uppercase;color:var(--tenue)}
+.marca a{color:inherit;text-decoration:none;padding:6px 10px;border:1px solid rgba(217,221,226,.2);border-radius:20px;font-size:16px;letter-spacing:0}
+header{text-align:center;margin:9vh 0 6vh}
+header h1{font-weight:400;font-size:clamp(46px,11vw,96px);line-height:.95;margin:0;letter-spacing:.02em}
+header h1 span{display:block;font:12px var(--mono);letter-spacing:.42em;color:var(--alerce);margin-bottom:14px;text-transform:uppercase}
+header p{font-size:clamp(17px,4vw,21px);color:#d8cab8;max-width:32em;margin:16px auto 0;line-height:1.5}
+.vitrinas{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.vitrina{position:relative;border:1px solid rgba(176,112,63,.35);border-radius:22px;padding:22px 18px 20px;min-height:220px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(60,36,20,.65),rgba(18,12,8,.85));display:flex;flex-direction:column;justify-content:flex-end}
+.vitrina::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(92deg,rgba(255,255,255,.018) 0 2px,transparent 2px 7px);pointer-events:none}
+.vitrina .sigilo{position:absolute;top:18px;right:18px;font-size:26px;color:var(--plata);opacity:.8}
+.vitrina h2{font-weight:500;font-size:26px;margin:0 0 6px}
+.vitrina p{margin:0;font-size:16.5px;line-height:1.45;color:#d1c2af}
+.vitrina .pronto{margin-top:14px;font:11px var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--alerce)}
+.destacada{position:relative;margin:0 0 18px;border:1px solid rgba(159,227,255,.35);border-radius:26px;padding:26px 22px;overflow:hidden;
+  background:linear-gradient(150deg,rgba(70,42,22,.8),rgba(14,10,8,.9))}
+.destacada::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 200deg,#ff3b3b,#ffb13b,#fff23b,#3bff6a,#3bd8ff,#5b3bff,#c43bff,#ff3b3b);filter:blur(38px);opacity:.28;animation:gira 30s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.destacada small{font:11px var(--mono);letter-spacing:.3em;text-transform:uppercase;color:#9fe3ff}
+.destacada h2{font-weight:500;font-size:clamp(28px,6vw,40px);margin:8px 0 8px}
+.destacada p{margin:0;max-width:34em;font-size:18px;line-height:1.5;color:#e2d5c3}
+.destacada .pronto{margin-top:16px;font:11px var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--alerce)}
+.taller{margin:7vh auto 0;max-width:40em;text-align:center;font-size:18px;line-height:1.6;color:#d1c2af}
+.taller b{color:var(--texto);font-weight:500}
+.pie{margin-top:6vh;text-align:center;font:12px var(--mono);color:var(--tenue);letter-spacing:.12em}
+.pie a{color:var(--runa);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="runa" aria-hidden="true"></div>
+<main>
+  <div class="marca"><a href="../chamalnquimyst.html" aria-label="Volver al Sol de Voluntad">◁</a><span>La Botica · Chamalnquimyst</span><span style="width:38px"></span></div>
+
+  <header>
+    <h1><span>La Botica</span>50 Rupies</h1>
+    <p>Piezas únicas hechas a mano en la Patagonia, por una familia de carpinteros. Cada una existe una sola vez.</p>
+  </header>
+
+  <article class="destacada"><small>◈ La pieza madre</small><h2>Set Chamalnquimyst Explorer</h2>
+    <p>Una caja hecha de tejuelas de alerce que guarda lo más lindo de las exploraciones de la luz: un prisma y un objeto de vidrio. Ponlos al sol y la luz se abre en sus colores puros. Así comenzó todo.</p>
+    <div class="pronto">◌ en el taller</div></article>
+
+  <section class="vitrinas" aria-label="Lo que se hace en el taller">
+    <article class="vitrina"><span class="sigilo">◬</span><h2>Sopladores</h2><p>Sopladores y autosopladores de alerce y maderas nobles, con incrustaciones de plata o alpaca.</p><div class="pronto">◌ en el taller</div></article>
+    <article class="vitrina"><span class="sigilo">◇</span><h2>Orfebrería</h2><p>Amuletos, colgantes y aros: metal incrustado en maderas nobles.</p><div class="pronto">◌ en el taller</div></article>
+    <article class="vitrina"><span class="sigilo">♪</span><h2>Tejuelas</h2><p>Tejuelas de alerce y maderas nobles con colgadores de guitarra y bajo, y diseños incrustados.</p><div class="pronto">◌ en el taller</div></article>
+    <article class="vitrina"><span class="sigilo">≋</span><h2>Trazos</h2><p>Los dibujos de trazo de Chamalnquimyst: láminas, alta resolución y vectores. Runas que cada uno lee distinto.</p><div class="pronto">◌ pronto</div></article>
+  </section>
+
+  <p class="taller">La tienda abre pronto. Mientras tanto, si una pieza te llama, <b>nutre el taller</b> desde el pequeño sol verde de abajo: todo lo que entra queda en las cuentas claras de Chamalnquimyst.</p>
+  <p class="pie">Hecho a mano en la Patagonia · <a href="../nutrir/?nodo=botica">◈ nutrir</a></p>
+</main>
+<script src="../nutrir.js" data-nodo="botica" defer></script>
+</body>
+</html>

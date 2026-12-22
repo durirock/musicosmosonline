@@ -3,6 +3,7 @@ const WebSocket = require('ws');
 const fs = require('fs');
 const path = require('path');
 const geoip = require('geoip-lite');
+const manada = require('./manada');   // salas de los Lobos (y Yemanya)
 
 // --- CONFIGURACIÓN ---
 const PORT = process.env.PORT || 8080;
@@ -51,11 +52,12 @@ const server = http.createServer((req, res) => {
 
     // 2. NUEVO: /health para verificar estado del ecosistema
     } else if (req.url === '/health') {
-        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });   // el planeta de los Lobos lo consulta también desde GitHub Pages
         res.end(JSON.stringify({
             status: 'ok',
             players: Object.keys(players).length,
             kp_connected: kpSocket !== null,
+            manada: manada.estado(),
             timestamp: new Date().toISOString()
         }));
 
@@ -209,6 +211,9 @@ wss.on('connection', (ws, req) => {
             // CUERPO CALLOSO — Bloque nuevo, no toca nada original
             // ═══════════════════════════════════════════════════
 
+            // LA MANADA — Lobos y Yemanya: salas propias, fuera de 'players'
+            if (manada.mensaje(ws, data, msgString)) { delete players[serverAssignedPlayerId]; return; }
+
             // ¿Es KP anunciándose?
             if (data.type === 'KP_HELLO') {
                 ws.isKP = true;
@@ -287,7 +292,7 @@ wss.on('connection', (ws, req) => {
             // Broadcast a TODOS — ORIGINAL INTACTO (KP excluido)
             const finalMsg = JSON.stringify(data);
             wss.clients.forEach(client => {
-                if (client !== kpSocket && client.readyState === WebSocket.OPEN) {
+                if (client !== kpSocket && !client.esManada && client.readyState === WebSocket.OPEN) {
                     client.send(finalMsg);
                 }
             });
@@ -296,6 +301,7 @@ wss.on('connection', (ws, req) => {
     });
 
     ws.on('close', () => {
+        if (ws.esManada) { manada.cierra(ws); return; }
         // ¿Era KP?
         if (ws.isKP) {
             kpSocket = null;
@@ -315,7 +321,7 @@ wss.on('connection', (ws, req) => {
             delete players[serverAssignedPlayerId];
             const disconnectMsg = JSON.stringify({ type: 'disconnect', id: p.username });
             wss.clients.forEach(client => {
-                if (client.readyState === WebSocket.OPEN) client.send(disconnectMsg);
+                if (!client.esManada && client.readyState === WebSocket.OPEN) client.send(disconnectMsg);
             });
         }
     });
@@ -327,4 +333,7 @@ server.listen(PORT, '0.0.0.0', () => {
     console.log(`--> Sirviendo desde: ${INDEX_FILE}`);
     console.log(`--> /health para estado del ecosistema`);
     console.log(`--> /bita-cora-secreta para logs`);
+    // la wifi de la casa: desde el celular se entra con la IP de este computador
+    try { const red = require('os').networkInterfaces(); Object.values(red).flat().filter((i) => i && i.family === 'IPv4' && !i.internal)
+        .forEach((i) => console.log(`--> En la wifi de la casa: http://${i.address}:${PORT}/lobos/`)); } catch (e) {}
 });

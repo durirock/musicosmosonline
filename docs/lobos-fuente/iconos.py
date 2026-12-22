@@ -34,6 +34,6 @@ def icono(S, path, mask=False):
     c.curve_to(254, 222, 258, 244, 256, 264); c.curve_to(256, 300, 250, 334, 254, 402); c.line_to(240, 402); c.line_to(236, 352)
     c.curve_to(228, 372, 218, 392, 216, 402); c.line_to(152, 404); c.curve_to(140, 408, 128, 412, 118, 410); c.close_path(); c.fill()
     s.write_to_png(path)
-for S in (192, 512): icono(S, f'../../public/lobos/iconos/lobos-{S}.png')
-icono(512, '../../public/lobos/iconos/lobos-maskable-512.png', mask=True)
+for S in (192, 512): icono(S, f'/home/claude/lobos-src/iconos/lobos-{S}.png')
+icono(512, '/home/claude/lobos-src/iconos/lobos-maskable-512.png', mask=True)
 print('ok')
