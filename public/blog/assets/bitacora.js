@@ -247,8 +247,10 @@
       const p = (D.posts || D).find((x) => x.slug === SLUG) || {};
       const fecha = p.date ? new Date(p.date + "T12:00").toLocaleDateString(L === "es" ? "es-CL" : "en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
       const nodo = (p.version && p.version.universo) || "bitacora";
+      // en musicosmosonline la Bitácora vive junto a Nutrir; en el repositorio blog, Nutrir está en musicosmosonline
+      const NUTRIR = location.pathname.indexOf("/public/blog/") >= 0 ? ROOT + "../nutrir/" : "https://durirock.github.io/musicosmosonline/public/nutrir/";
       const pie = document.createElement("footer"); pie.className = "bit-pie";
-      pie.innerHTML = `<p>${T.nutT}</p><div class="acc"><a class="bt2 luz" href="${ROOT}../nutrir/?nodo=${encodeURIComponent(nodo)}&desde=bitacora">${T.nut}</a><a class="bt2" href="#suscribir">${T.sus}</a></div>
+      pie.innerHTML = `<p>${T.nutT}</p><div class="acc"><a class="bt2 luz" href="${NUTRIR}?nodo=${encodeURIComponent(nodo)}&desde=bitacora">${T.nut}</a><a class="bt2" href="#suscribir">${T.sus}</a></div>
         <div id="suscribir"></div><small>◷ ${T.reg} ${fecha}${p.version ? " · " + (p.version.universo || "") + " v" + (p.version.v || "") : ""}</small><small>© ${(p.date || "2026").slice(0, 4)} ${T.aut}</small>`;
       const main = document.querySelector("main") || document.body; main.parentNode.insertBefore(pie, main.nextSibling);
       if (!document.querySelector('script[src*="suscribir.js"]')) { const sc = document.createElement("script"); sc.src = ROOT + "assets/suscribir.js"; sc.dataset.origen = "bitacora"; pie.appendChild(sc); }
