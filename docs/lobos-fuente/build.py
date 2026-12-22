@@ -17,6 +17,8 @@ head = f'''<!DOCTYPE html>
 <html lang="es" data-salto-color="#7FD38A" data-salto-color2="#2F8FB8">
 <head>
 <meta charset="utf-8">
+<meta name="author" content="Andrés Daniel Prado Ceroni · Chamalnquimyst Labs">
+<meta name="copyright" content="© 2026 Andrés Daniel Prado Ceroni · Chamalnquimyst Labs">
 {salto}
 {(SRC / 'estilo.html').read_text()}
 </head>

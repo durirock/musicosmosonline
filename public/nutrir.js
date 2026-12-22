@@ -1,3 +1,4 @@
+/* © 2026 Andrés Daniel Prado Ceroni · Chamalnquimyst Labs · ver AUTORIA.md */
 /* ════════════════════════════════════════════════════════════════════
    nutrir.js · el mini Sol Verde de cada universo
    ────────────────────────────────────────────────────────────────────

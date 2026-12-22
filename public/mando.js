@@ -1,3 +1,4 @@
+/* © 2026 Andrés Daniel Prado Ceroni · Chamalnquimyst Labs · ver AUTORIA.md */
 /* ═══════════════════════════════════════════════════════════════════════════
    mando.js · la mirada libre de todos los universos 3D de Chamalnquimyst
    ───────────────────────────────────────────────────────────────────────────
@@ -16,6 +17,9 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   if (window.Mirada) return;
+  // la firma, para quien abra la consola: de dónde viene esto y cómo nutrirlo
+  try { console.info('%c✦ Chamalnquimyst Labs%c  universos de Andrés Daniel Prado Ceroni · https://chamalnquimyst.com · autoría: AUTORIA.md · nutrir: https://durirock.github.io/musicosmosonline/public/nutrir/',
+    'color:#c9a6ff;font:600 13px Georgia,serif', 'color:#9fb3c2;font:12px Georgia,serif'); } catch (_) {}
   const yo = document.currentScript, TACTIL_PROPIO = !!(yo && yo.dataset.tactil === 'propia');
   const TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
   const leer = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (_) { return d; } };
