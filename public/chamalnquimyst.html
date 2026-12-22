@@ -3415,7 +3415,7 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
   ['pointerdown', 'mousedown', 'wheel', 'touchstart', 'click', 'dblclick'].forEach(ev => el.addEventListener(ev, e => e.stopPropagation(), { passive: ev === 'wheel' || ev === 'touchstart' }));
   el.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; if (b.dataset.b === 'sol') { BH.anim = null; BH.ruta = null; returnToCenter(); } else ir(b.dataset.b); });
   const panel = new CSS3DObject(el); panel.scale.setScalar(.1); cssScene.add(panel);
-  const PANEL_POS = P.clone().add(new THREE.Vector3(62, -110, 30)), panelV = new THREE.Vector3();
+  const PANEL_POS = P.clone().add(new THREE.Vector3(150, 30, 70)), panelV = new THREE.Vector3();   // al lado del tronco, fuera de la copa y de las raíces
   panel.scale.setScalar(.08); panel.position.copy(PANEL_POS);
 
   // botón y tecla B
@@ -3429,6 +3429,7 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
   const owlW = new THREE.Vector3(), tmpPos = new THREE.Vector3();
   const VISTAS = {
     abajo: () => ({ tgt: P.clone().add(new THREE.Vector3(0, -60, 0)), r: 300, pitch: 1.2, yaw: .35 }),
+    lado: () => ({ tgt: P.clone().add(new THREE.Vector3(70, 20, 30)), r: 270, pitch: .04, yaw: .5 }),    // el árbol y su panel, frente a frente
     dentro: () => ({ tgt: owlW.clone().add(new THREE.Vector3(0, 8, 0)), r: 20, pitch: -.32, yaw: 0 })
   };
   /* ── el árbol es sólido ── (coordenadas locales de la isla). Huecos: la cámara del nido, el túnel del frente y el pozo caudal */
@@ -3487,7 +3488,7 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
   }
   function salirAlSol() { BH.anim = null; BH.stage = 0; btn.textContent = '⬆ BUHITO · B'; returnToCenter(); }
   function siguiente() {
-    if (BH.stage === 0) ir('abajo'); else if (BH.stage === 1) ir('dentro');
+    if (BH.stage === 0) ir('lado'); else if (BH.stage === 1) ir('dentro');
     else { aLocal(camera.position, L); if (Math.hypot(L.x, L.y - 2, L.z) < 5.2) recorrer(rutaSalir(), salirAlSol); else salirAlSol(); }   // desde adentro sale por el frente
   }
   btn.addEventListener('pointerdown', e => e.stopPropagation(), true);
@@ -5340,5 +5341,7 @@ function loginGoogle()   { closeCfg(); setDot('Firebase próximamente · carga t
 window.loginGoogle = loginGoogle;
 </script>
 <script src="pulso-vivo.js" data-mundo="sol" defer></script>
+<!-- la mirada libre: giroscopio del teléfono, segundo dedo, mando PS4/PS5 y touchpad -->
+<script src="mando.js" data-tactil="propia"></script>
 </body>
 </html>
