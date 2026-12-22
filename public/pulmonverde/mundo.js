@@ -32,8 +32,8 @@ window.PV_MUNDO = {
     { fecha: '2026-12-04', titulo: 'Nace el planeta Pulmón Verde', texto: 'Se abre la primera ventana a los tres territorios. Los registros empezarán a llenar cada Kairós verde.' }
   ],
   apoyo: {
-    estado: 'Fundación en formación: todavía no recibimos donaciones.',
-    url: '',   // cuando exista un canal formal, pega aquí el enlace y aparecerá el botón
+    estado: 'La fundación todavía no está constituida. Mientras nace, los bosques y los aportes los resguarda Chamalnquimyst Labs, a la vista en las cuentas claras de Nutrir.',
+    url: '../nutrir/?nodo=pulmonverde&desde=pulmonverde',   // cuando exista un canal formal, pega aquí el enlace y aparecerá el botón
     causas: [
       ['Conservar', 'Mantener en pie los bosques, sin venderlos.'],
       ['Registrar', 'Fotos, videos y sensores para ver cómo respira cada territorio.'],

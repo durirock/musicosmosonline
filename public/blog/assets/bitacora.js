@@ -212,3 +212,49 @@
     document.body.appendChild(caja);
   }).catch(() => {});
 })();
+
+/* ════ en todas las páginas de la Bitácora: imágenes a elección, registro en el tiempo, nutrir y suscribirse ════
+   © 2026 Andrés Daniel Prado Ceroni · Chamalnquimyst Labs. */
+(function () {
+  "use strict";
+  const S = document.currentScript, ROOT = new URL("../", S.src).href, SLUG = S.dataset.slug || null;
+  let L = "es"; try { L = localStorage.getItem("cml_idioma") || ((navigator.language || "es").toLowerCase().startsWith("es") ? "es" : "en"); } catch (_) {}
+  const T = {
+    es: { img: "imágenes", reg: "Registrado en la Bitácora el", aut: "Texto, universo y código: Andrés Daniel Prado Ceroni · Chamalnquimyst Labs", nut: "◈ Nutrir", nutT: "Si esto te sirvió, puedes nutrir para que siga creciendo", sus: "✉ Suscribirse" },
+    en: { img: "images", reg: "Recorded in the Log on", aut: "Text, universe and code: Andrés Daniel Prado Ceroni · Chamalnquimyst Labs", nut: "◈ Nourish", nutT: "If this helped you, you can nourish it so it keeps growing", sus: "✉ Subscribe" }
+  }[L];
+  const css = document.createElement("style");
+  css.textContent = `html.sin-img img:not(.siempre),html.sin-img figure.foto,html.sin-img .foto-galeria,html.sin-img .galeria{display:none!important}
+  html.sin-img .hero{background-image:none!important}
+  #bit-img{position:fixed;left:12px;bottom:12px;z-index:9000;min-height:36px;padding:0 13px;border-radius:18px;border:1px solid rgba(255,255,255,.2);background:rgba(4,8,14,.6);color:#e6eef5;font:12px "Space Mono",ui-monospace,monospace;letter-spacing:.06em;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  #bit-img[aria-pressed="true"]{opacity:.55}
+  .bit-pie{max-width:700px;margin:2.4em auto 3em;padding:20px 18px 0;border-top:1px solid rgba(255,255,255,.12);font:15px/1.5 Georgia,serif;color:#a9b6c2;text-align:center}
+  .bit-pie .acc{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+  .bit-pie a.bt2{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:23px;border:1px solid rgba(125,255,176,.4);color:#e8fff0;text-decoration:none;font:600 12.5px "Space Mono",monospace;letter-spacing:.1em}
+  .bit-pie a.bt2.luz{border:0;color:#021a0c;background:radial-gradient(120% 180% at 50% 0%,#eaffc2 0%,#7dffb0 45%,#2fd17a 100%)}
+  .bit-pie small{display:block;font-size:12.5px;opacity:.7;margin-top:6px}`;
+  document.head.appendChild(css);
+  let sin = false; try { sin = localStorage.getItem("bitacora-sin-img") === "1"; } catch (_) {}
+  const aplicar = () => { document.documentElement.classList.toggle("sin-img", sin); b && b.setAttribute("aria-pressed", String(sin)); if (b) b.textContent = (sin ? "◌ " : "◐ ") + T.img; };
+  let b = null;
+  function poner() {
+    b = document.createElement("button"); b.id = "bit-img"; b.type = "button"; b.setAttribute("aria-label", T.img);
+    b.onclick = () => { sin = !sin; try { localStorage.setItem("bitacora-sin-img", sin ? "1" : "0"); } catch (_) {} aplicar(); };
+    document.body.appendChild(b); aplicar();
+    if (!SLUG) return;
+    // al pie de cada entrada: la fecha del registro, la autoría, nutrir y suscribirse
+    fetch(ROOT + "posts.json", { cache: "no-cache" }).then((r) => r.json()).then((D) => {
+      const p = (D.posts || D).find((x) => x.slug === SLUG) || {};
+      const fecha = p.date ? new Date(p.date + "T12:00").toLocaleDateString(L === "es" ? "es-CL" : "en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
+      const nodo = (p.version && p.version.universo) || "bitacora";
+      // en musicosmosonline la Bitácora vive junto a Nutrir; en el repositorio blog, Nutrir está en musicosmosonline
+      const NUTRIR = location.pathname.indexOf("/public/blog/") >= 0 ? ROOT + "../nutrir/" : "https://durirock.github.io/musicosmosonline/public/nutrir/";
+      const pie = document.createElement("footer"); pie.className = "bit-pie";
+      pie.innerHTML = `<p>${T.nutT}</p><div class="acc"><a class="bt2 luz" href="${NUTRIR}?nodo=${encodeURIComponent(nodo)}&desde=bitacora">${T.nut}</a><a class="bt2" href="#suscribir">${T.sus}</a></div>
+        <div id="suscribir"></div><small>◷ ${T.reg} ${fecha}${p.version ? " · " + (p.version.universo || "") + " v" + (p.version.v || "") : ""}</small><small>© ${(p.date || "2026").slice(0, 4)} ${T.aut}</small>`;
+      const main = document.querySelector("main") || document.body; main.parentNode.insertBefore(pie, main.nextSibling);
+      if (!document.querySelector('script[src*="suscribir.js"]')) { const sc = document.createElement("script"); sc.src = ROOT + "assets/suscribir.js"; sc.dataset.origen = "bitacora"; pie.appendChild(sc); }
+    }).catch(() => {});
+  }
+  if (document.body) poner(); else document.addEventListener("DOMContentLoaded", poner);
+})();

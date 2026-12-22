@@ -1,3 +1,4 @@
+/* © 2026 Andrés Daniel Prado Ceroni · Chamalnquimyst Labs · ver AUTORIA.md */
 /* ══════════════════════════════════════════════════════════════════════════
    salto.js · La Clara — el túnel entre yemas (universos)   v3
    ──────────────────────────────────────────────────────────────────────────

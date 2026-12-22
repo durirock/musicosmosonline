@@ -17,6 +17,8 @@ head = f'''<!DOCTYPE html>
 <html lang="es" data-salto-color="#7FD38A" data-salto-color2="#2F8FB8">
 <head>
 <meta charset="utf-8">
+<meta name="author" content="Andrés Daniel Prado Ceroni · Chamalnquimyst Labs">
+<meta name="copyright" content="© 2026 Andrés Daniel Prado Ceroni · Chamalnquimyst Labs">
 {salto}
 {(SRC / 'estilo.html').read_text()}
 </head>
@@ -33,7 +35,7 @@ import {{CSS3DRenderer,CSS3DObject}} from 'three/addons/renderers/CSS3DRenderer.
 import {{GLTFLoader}} from 'three/addons/loaders/GLTFLoader.js';
 import {{clone as skClone}} from 'three/addons/utils/SkeletonUtils.js';
 '''
-html = head + (SRC / 'body.html').read_text() + imports + js + '\n</script>\n</body>\n</html>\n'
+html = head + (SRC / 'body.html').read_text() + imports + js + '\n</script>\n<script src="../mando.js"></script>\n</body>\n</html>\n'
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text(html)
 print(OUT, len(html) // 1024, 'KB')

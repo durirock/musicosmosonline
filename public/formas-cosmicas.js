@@ -1,3 +1,4 @@
+/* © 2026 Andrés Daniel Prado Ceroni · Chamalnquimyst Labs · ver AUTORIA.md */
 /* Formas cósmicas para los órganos: geometría sagrada y fractales de radio ~1.
    Cada función recibe u (0..1, reparte puntos entre partes) y devuelve un Vector3.
      sol          corona solar fractal: núcleo de Fibonacci y doce rayos que se ramifican

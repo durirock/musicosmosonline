@@ -1,3 +1,4 @@
+/* © 2026 Andrés Daniel Prado Ceroni · Chamalnquimyst Labs · ver AUTORIA.md */
 // cosmos-musicosmos.js — Musicosmos lee el cosmos ordenado en el Constelador (cosmos-registro.js).
 //
 //  · Cada púlsar sembrado aparece en su coordenada y suena al acercarte (igual que los púlsares MP3).

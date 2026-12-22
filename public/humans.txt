@@ -1,0 +1,10 @@
+/* AUTOR */
+Andrés Daniel Prado Ceroni · Chamalnquimyst Labs
+Puerto Varas · Patagonia · Chile
+https://chamalnquimyst.com
+
+/* SITIO */
+Universos 3D navegables: el Sol de Voluntad y sus mundos.
+Registro de versiones: /blog/ (La Bitácora del Capitán)
+Autoría y uso: /AUTORIA.md
+Nutrir: /nutrir/

@@ -1,3 +1,4 @@
+/* © 2026 Andrés Daniel Prado Ceroni · Chamalnquimyst Labs · ver AUTORIA.md */
 /* ══════════════════════════════════════════════════════════════════════════
    portal.js · Chamalnquimyst Labs — entrelazamiento de mundos  (v2)
    ──────────────────────────────────────────────────────────────────────────

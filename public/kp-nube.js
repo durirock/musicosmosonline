@@ -1,3 +1,4 @@
+/* © 2026 Andrés Daniel Prado Ceroni · Chamalnquimyst Labs · ver AUTORIA.md */
 // kp-nube.js — puente entre los universos (Pikitipu, Musicosmos, Mundo Interior…) y la nube de Killer Pendiente.
 //
 // Los universos primero hablan con KP del PC (http://127.0.0.1:5000). Si KP no está abierto,

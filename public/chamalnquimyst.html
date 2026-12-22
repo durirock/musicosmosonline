@@ -3,6 +3,8 @@
 <head>
 <script src="/clara/salto.js"></script>
 <meta charset="UTF-8">
+<meta name="author" content="Andrés Daniel Prado Ceroni · Chamalnquimyst Labs">
+<meta name="copyright" content="© 2026 Andrés Daniel Prado Ceroni · Chamalnquimyst Labs">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Chamalnquimyst Universe</title>
 <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -362,6 +364,11 @@ canvas#c { position: fixed; inset: 0; z-index: 1; touch-action: none; }
   display: flex; flex-direction: column; overflow: hidden;
 }
 #data-panel.visible { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); pointer-events: all; }
+/* panel del Sol de Voluntad: ventanas casi de aire, el cosmos se ve a través */
+#data-panel.dp-sol { background: radial-gradient(circle at top right, rgba(20, 10, 45, 0.10), rgba(5, 2, 10, 0.16));
+  backdrop-filter: blur(7px) saturate(1.15); -webkit-backdrop-filter: blur(7px) saturate(1.15); box-shadow: 0 30px 60px rgba(0,0,0,0.25), inset 0 0 0 1px rgba(255,255,255,0.05); }
+#data-panel.dp-sol .dp-stat-card, #data-panel.dp-sol .dp-level-box, #data-panel.dp-sol .dp-data-item { background: rgba(255,255,255,0.006); }
+#data-panel.dp-sol .dp-title, #data-panel.dp-sol .dp-stat-card .val, #data-panel.dp-sol .dp-item-txt { text-shadow: 0 0 12px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,0.8); }
 
 .dp-header {
   padding: 2rem 2.5rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
@@ -871,7 +878,7 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
     <canvas id="radar-lienzo"></canvas>
     <div id="radar-asa" title="Arrastra para agrandar · doble clic: chico ⇄ completo">◢</div>
     <div id="radar-barra">
-      <button id="radar-menos" title="Alejar">−</button><span id="radar-zl"><i class="on"></i><i></i><i></i><i></i></span><button id="radar-mas" title="Acercar">+</button><button id="radar-plegar" title="Minimizar · Minimize (R)">▁</button>
+      <button id="radar-menos" title="Alejar">−</button><span id="radar-zl"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><button id="radar-mas" title="Acercar">+</button><button id="radar-plegar" title="Minimizar · Minimize (R)">▁</button>
       <button id="radar-centro" title="Centrar en el Sol o en tu mirada">⌖</button>
       <button id="radar-grande" title="Agrandar: abrir el mapa grande (M)">⤢</button>
     </div>
@@ -893,6 +900,7 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
 <script src="kp-nube.js"></script>
 <script src="nutrir/config.js"></script>
 <script src="nutrir/datos.js"></script>
+<script src="constelaciones-datos.js"></script>
 <script type="importmap">
 {
   "imports": {
@@ -1084,7 +1092,7 @@ let starMat;
         float a = (exp(-d*d*9.0) * 0.95 + exp(-d*3.5) * 0.18) * vTw; gl_FragColor = vec4(vCol, a); }`,
     transparent: true, vertexColors: true, blending: THREE.AdditiveBlending, depthWrite: false,
   });
-  scene.add(new THREE.Points(geo, starMat));
+  const cielo = new THREE.Points(geo, starMat); cielo.frustumCulled = false; scene.add(cielo); window._cielo = cielo;
 }
 
 const coreGeo = new THREE.IcosahedronGeometry(3.2, 10);
@@ -1344,23 +1352,23 @@ function abrirNutrir() {
 window.abrirNutrir = abrirNutrir;
 
 const PLANETS = [
-  { id: 'musicosmos', name: 'Musicosmos', url: 'index.html', col: 0xa87fff, orbitR: 22, spd: 0.0055, sz: 4.5, detail: 5, incl: 0.12, desc: 'Espacio tridimensional donde la música cobra vida.' },
-  { id: 'kalpa', name: 'Kalpa', url: 'kalpa.html?desde=sol&hacia=planetafunk', col: 0xff6a5a, orbitR: 31.5, spd: 0.004, sz: 2.2, detail: 2, incl: -0.18, desc: 'Experiencia contemplativa de túnel infinito con shaders de coseno.' },
-  { id: 'archhtml', name: 'Mundo Interior', url: 'mundointerior_completo.html', col: 0x00e5cc, orbitR: 41, spd: 0.003, sz: 3.8, detail: 5, incl: 0.24, desc: 'Navegador de archivos 3D.' },
-  { id: 'pfunk', name: 'PlanetaFunk', url: 'aerocosmos.html', col: 0x66ff99, orbitR: 50.5, spd: 0.0022, sz: 3.0, detail: 3, incl: -0.1, desc: 'Mundo procedural con terreno fBm.' },
-  { id: 'wildmedicine', name: 'Wild Medicine', url: 'https://www.wildmedicine.cl', col: 0x22dd88, orbitR: 60, spd: 0.0018, sz: 3.4, detail: 4, incl: 0.08, desc: 'Puente entre la sabiduría ancestral y la medicina moderna.' },
-  { id: 'kp', name: 'Killer Pendiente', url: 'killerpendiente/', col: 0xffcc55, orbitR: 69.5, spd: 0.0016, sz: 5.2, detail: 3, incl: 0.2, isKP: true, desc: 'Sistema gamificado de productividad.' },
-  { id: 'bitacora', name: 'Bitácora', url: 'https://durirock.github.io/blog/posts/', col: 0xffaa33, orbitR: 79, spd: 0.0012, sz: 2.0, detail: 3, incl: -0.15, desc: 'Museo viviente del ecosistema Chamalnquimyst.' },
-  { id: 'botica', name: 'La Botica · 50 Rupies', url: '50rupies/index.html', col: 0xff44cc, orbitR: 88.5, spd: 0.0009, sz: 1.8, detail: 4, incl: 0.3, isBotica: true, desc: 'La tienda del taller: sopladores, orfebrería, tejuelas y trazos. Piezas únicas.' },
-  { id: 'sagitario', name: 'Sagitario A*', url: 'sinfonia_gravitacional.html', col: 0xd9c8ff, orbitR: 98, spd: 0.0008, sz: 3.6, detail: 5, incl: -0.22, isBlackHole: true, desc: 'Agujero negro donde los pendientes orbitan como planetas. Responde al piano MIDI y a la Música de las Esferas.' },
-  { id: 'pikitipu', name: 'Pikitipu', url: 'pikitipu2.html', col: 0xb8ff5a, orbitR: 107.5, spd: 0.0007, sz: 1.6, detail: 3, incl: 0.16, desc: 'Criatura que vive del estado de Killer Pendiente.' },
-  { id: 'kairos', name: 'Kairós', url: 'tiempo.html', col: 0x5ad1ff, orbitR: 117, spd: 0.0006, sz: 2.0, detail: 4, incl: -0.08, desc: 'Cápsula de tiempo: grabarse para el propio yo futuro.' },
-  { id: 'guardianes', name: 'Guardianes', url: 'guardianes2/index.html', col: 0xff8a3d, orbitR: 126.5, spd: 0.0005, sz: 2.6, detail: 3, incl: 0.14, desc: 'Killer Pendiente 2: el juego. Cada pendiente es un guardián del umbral; vencerlo es cazar voluntad.' },
-  { id: 'micelator', name: 'Micelator', url: 'micelator.html', col: 0xffd75a, orbitR: 136, spd: 0.00045, sz: 2.3, detail: 4, incl: -0.12, desc: 'Mapas micelares: cada idea es un nodo y cada nodo puede volverse misión en Killer Pendiente.' },
-  { id: 'pulmonverde', name: 'Pulmón Verde', url: 'pulmonverde/index.html', col: 0x5dffa0, orbitR: 145.5, spd: 0.0004, sz: 4.4, detail: 6, incl: 0.1, desc: 'Tres bosques del sur de Chile unidos por una sola raíz. Territorios, revista y noticias.' },
-  { id: 'organismo', name: 'Organismo Mayor', url: 'organismo.html', col: 0xff6a5a, orbitR: 155, spd: 0.00035, sz: 3.8, detail: 5, incl: 0.1, desc: 'Alsinea, el felino y la ribera: el ecosistema visto como un solo ser. Responde al piano y a Killer Pendiente.' },
-  { id: 'arduinator', name: 'Arduinator', url: 'arduinator.html?modo=esferas', col: 0x34d399, orbitR: 164.5, spd: 0.0003, sz: 3.2, detail: 5, incl: -0.16, isArduinator: true, desc: 'La sinfonía de la naturaleza: el invernadero y sus sensores (ESP32, BME280, BH1750, suelo, AD8232) convertidos en orquesta en afinación justa y nebulosa viva. Hoy en simulación; mañana con datos reales. Su satélite lleva a la web completa del Arduinator.' },
-  { id: 'labs', name: 'Chamalnquimyst Labs', url: 'labs/index.html', col: 0x7fe0ff, orbitR: 173.5, spd: 0.00027, sz: 2.4, detail: 4, incl: 0.18, desc: 'La piedra que hace patitos sobre el agua cristalina: la casa del laboratorio.' }
+  { id: 'musicosmos', name: 'Musicosmos', url: 'index.html', col: 0xa87fff, orbitR: 29, spd: 0.0055, sz: 4.5, detail: 5, incl: 0.12, desc: 'Espacio tridimensional donde la música cobra vida.' },
+  { id: 'kalpa', name: 'Kalpa', url: 'kalpa.html?desde=sol&hacia=planetafunk', col: 0xff6a5a, orbitR: 38.5, spd: 0.004, sz: 2.2, detail: 2, incl: -0.18, desc: 'Experiencia contemplativa de túnel infinito con shaders de coseno.' },
+  { id: 'archhtml', name: 'Mundo Interior', url: 'mundointerior_completo.html', col: 0x00e5cc, orbitR: 48, spd: 0.003, sz: 3.8, detail: 5, incl: 0.24, desc: 'Navegador de archivos 3D.' },
+  { id: 'pfunk', name: 'PlanetaFunk', url: 'aerocosmos.html', col: 0x66ff99, orbitR: 57.5, spd: 0.0022, sz: 3.0, detail: 3, incl: -0.1, desc: 'Mundo procedural con terreno fBm.' },
+  { id: 'wildmedicine', name: 'Wild Medicine', url: 'https://www.wildmedicine.cl', col: 0x22dd88, orbitR: 67, spd: 0.0018, sz: 3.4, detail: 4, incl: 0.08, desc: 'Puente entre la sabiduría ancestral y la medicina moderna.' },
+  { id: 'kp', name: 'Killer Pendiente', url: 'killerpendiente/', col: 0xffcc55, orbitR: 76.5, spd: 0.0016, sz: 5.2, detail: 3, incl: 0.2, isKP: true, desc: 'Sistema gamificado de productividad.' },
+  { id: 'bitacora', name: 'Bitácora', url: 'https://durirock.github.io/blog/posts/', col: 0xffaa33, orbitR: 86, spd: 0.0012, sz: 2.0, detail: 3, incl: -0.15, desc: 'Museo viviente del ecosistema Chamalnquimyst.' },
+  { id: 'botica', name: 'La Botica · 50 Rupies', url: '50rupies/index.html', col: 0xff44cc, orbitR: 95.5, spd: 0.0009, sz: 1.8, detail: 4, incl: 0.3, isBotica: true, desc: 'La tienda del taller: sopladores, orfebrería, tejuelas y trazos. Piezas únicas.' },
+  { id: 'sagitario', name: 'Sagitario A*', url: 'sinfonia_gravitacional.html', col: 0xd9c8ff, orbitR: 105, spd: 0.0008, sz: 3.6, detail: 5, incl: -0.22, isBlackHole: true, desc: 'Agujero negro donde los pendientes orbitan como planetas. Responde al piano MIDI y a la Música de las Esferas.' },
+  { id: 'pikitipu', name: 'Pikitipu', url: 'pikitipu2.html', col: 0xb8ff5a, orbitR: 114.5, spd: 0.0007, sz: 1.6, detail: 3, incl: 0.16, desc: 'Criatura que vive del estado de Killer Pendiente.' },
+  { id: 'kairos', name: 'Kairós', url: 'tiempo.html', col: 0x5ad1ff, orbitR: 124, spd: 0.0006, sz: 2.0, detail: 4, incl: -0.08, desc: 'Cápsula de tiempo: grabarse para el propio yo futuro.' },
+  { id: 'guardianes', name: 'Guardianes', url: 'guardianes2/index.html', col: 0xff8a3d, orbitR: 133.5, spd: 0.0005, sz: 2.6, detail: 3, incl: 0.14, desc: 'Killer Pendiente 2: el juego. Cada pendiente es un guardián del umbral; vencerlo es cazar voluntad.' },
+  { id: 'micelator', name: 'Micelator', url: 'micelator.html', col: 0xffd75a, orbitR: 143, spd: 0.00045, sz: 2.3, detail: 4, incl: -0.12, desc: 'Mapas micelares: cada idea es un nodo y cada nodo puede volverse misión en Killer Pendiente.' },
+  { id: 'pulmonverde', name: 'Pulmón Verde', url: 'pulmonverde/index.html', col: 0x5dffa0, orbitR: 152.5, spd: 0.0004, sz: 4.4, detail: 6, incl: 0.1, desc: 'Tres bosques del sur de Chile unidos por una sola raíz. Territorios, revista y noticias.' },
+  { id: 'organismo', name: 'Organismo Mayor', url: 'organismo.html', col: 0xff6a5a, orbitR: 162, spd: 0.00035, sz: 3.8, detail: 5, incl: 0.1, desc: 'Alsinea, el felino y la ribera: el ecosistema visto como un solo ser. Responde al piano y a Killer Pendiente.' },
+  { id: 'arduinator', name: 'Arduinator', url: 'arduinator.html?modo=esferas', col: 0x34d399, orbitR: 171.5, spd: 0.0003, sz: 3.2, detail: 5, incl: -0.16, isArduinator: true, desc: 'La sinfonía de la naturaleza: el invernadero y sus sensores (ESP32, BME280, BH1750, suelo, AD8232) convertidos en orquesta en afinación justa y nebulosa viva. Hoy en simulación; mañana con datos reales. Su satélite lleva a la web completa del Arduinator.' },
+  { id: 'labs', name: 'Chamalnquimyst Labs', url: 'labs/index.html', col: 0x7fe0ff, orbitR: 180.5, spd: 0.00027, sz: 2.4, detail: 4, incl: 0.18, desc: 'La piedra que hace patitos sobre el agua cristalina: la casa del laboratorio.' }
 ];
 window._PLANETS = PLANETS;   // para el mapa 2D
 
@@ -2343,13 +2351,23 @@ function startVerticalPortalFlight(targetId) {
   };
 }
 
-window.diveToDurakinesisWeb = () => { cerrarSwfPlano(true); startVerticalPortalFlight('durakinesis_web'); };
-window.ascendToDurakinesisIntro = () => { cerrarSwfPlano(true); startVerticalPortalFlight('durakinesis_intro'); };
+// Durakinesis es una sola obra: con el visor abierto, la intro desemboca en la web ahí mismo (sin salir ni volar);
+// el vuelo entre Cenit y Nadir queda para cuando se viaja por el cosmos.
+window.diveToDurakinesisWeb = () => { if (_swfPlanoId) { ponerEnPlano('durakinesis_web'); return; } cerrarSwfPlano(true); startVerticalPortalFlight('durakinesis_web'); };
+window.ascendToDurakinesisIntro = () => { if (_swfPlanoId) { ponerEnPlano('durakinesis_intro'); return; } cerrarSwfPlano(true); startVerticalPortalFlight('durakinesis_intro'); };
 
 /* ════ VISOR PLANO DE DURAKINESIS ════
    Al llegar a un panel, la reliquia Flash se abre en un visor 2D a pantalla
    completa: ahí Ruffle recibe mouse y teclado sin la distorsión del 3D. */
 let _swfPlanoId = null;
+// cambia la reliquia dentro del visor ya abierto, con un fundido breve
+function ponerEnPlano(id) {
+  const entry = swfSpaceEntries.find(e => e.cfg.id === id); if (!entry || _swfPlanoId === id) return;
+  const stage = document.getElementById('swf-plano-stage');
+  stage.style.transition = 'opacity .5s ease'; stage.style.opacity = '0';
+  _swfPlanoId = id;
+  setTimeout(() => { if (_swfPlanoId !== id) return; abrirSwfPlano(entry); stage.style.opacity = '1'; }, 520);
+}
 function abrirSwfPlano(entry) {
   if (!entry) return;
   const cfg = entry.cfg, v = document.getElementById('swf-plano');
@@ -2374,6 +2392,7 @@ window.cerrarSwfPlano = cerrarSwfPlano;
 window._swfPlanoAbierto = () => !!_swfPlanoId;
 
 window._isIntroSwfActive = () => {
+  if (_swfPlanoId) return _swfPlanoId === 'durakinesis_intro';   // en el visor manda lo que suena: la web conserva sus propios enlaces
   const intro = swfSpaceEntries.find(e => e.cfg.id === 'durakinesis_intro');
   if (!intro) return false;
   if (_dockedSwfEntry === intro) return true;
@@ -3198,13 +3217,13 @@ function vueloFrame(dt) {
 vueloUI();
 
 /* ════ BUHITO · EL ÁRBOL QUE CORONA EL UNIVERSO ════
-   Isla flotante sobre el Cenit (y≈760): tronco-colmena con glifos ancestrales, raíces colgantes y
+   Isla flotante sobre el Cenit (y≈690): tronco-colmena con glifos ancestrales, raíces colgantes y
    una copa geodésica. Dentro duerme el buhito; desde abajo se le ve por el óculo del nido.
    Respira solo (4 · 6): al inhalar sube la luz ultravioleta, al exhalar vuelve el bosque profundo.
    B o el botón ⬆ BUHITO: primero lo miras desde abajo, luego entras a acompañarlo.
    Panel embebido con el Buhito 1.0 que solo carga cuando estás cerca. */
 const buhitoFrame = (() => {
-  const P = new THREE.Vector3(0, 760, 0), S = 6;
+  const P = new THREE.Vector3(0, 690, 0), S = 6;
   const G = new THREE.Group(); G.position.copy(P); G.scale.setScalar(S); scene.add(G);
   const U = { uB: { value: 0 }, uT: { value: 0 }, uFogC: { value: new THREE.Color(0x020006) }, uFogD: { value: 0 }, uG: { value: .5 } };
   const GL = `
@@ -3242,9 +3261,10 @@ void main(){
   const trunkFill = { value: 0 }, islaFill = { value: 0 }, chamberFill = { value: 0 }, groundFill = { value: 0 };
 
   // tronco
-  const tg = new THREE.CylinderGeometry(6, 6, 36, 96, 36, true); tg.translate(0, 16, 0);
+  const TR_H = 26, TR_TOP = TR_H - 2;                 // tronco más corto: la luz lo recorre entero en una inhalación
+  const tg = new THREE.CylinderGeometry(6, 6, TR_H, 96, 30, true); tg.translate(0, TR_H / 2 - 2, 0);
   { const p = tg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(x, z);
-    const s = (1 + .9 * Math.exp(-(y + 2) / 1.2)) * (1 + .03 * Math.sin(a * 5 + y * .3)) * (1 - .25 * Math.max(0, (y - 22) / 12)); p.setXYZ(i, x * s, y, z * s); } tg.computeVertexNormals(); }
+    const s = (1 + .9 * Math.exp(-(y + 2) / 1.2)) * (1 + .03 * Math.sin(a * 5 + y * .3)) * (1 - .25 * Math.max(0, (y - (TR_TOP - 8)) / 10)); p.setXYZ(i, x * s, y, z * s); } tg.computeVertexNormals(); }
   G.add(new THREE.Mesh(tg, bark(trunkFill, 1, 0, { side: THREE.DoubleSide })));
   const tun = new THREE.CylinderGeometry(1, 1, 2.1, 48, 1, true); tun.rotateX(Math.PI / 2);
   const tunnel = new THREE.Mesh(tun, bark(trunkFill, 0, 0, { side: THREE.DoubleSide })); tunnel.scale.set(1.5, 2, 1); tunnel.position.set(0, 3, 5.95); G.add(tunnel);
@@ -3270,17 +3290,50 @@ void main(){float d=length(vP.xz);if(d<5.7)discard;float ang=atan(vP.z,vP.x);
   const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 17, 32, 1, true), shaftM); shaft.position.y = -11.6; G.add(shaft);
   const ocuM = new THREE.MeshBasicMaterial({ color: 0x2f6b4f, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   const ocu = new THREE.Mesh(new THREE.TorusGeometry(1.5, .08, 8, 48), ocuM); ocu.rotation.x = Math.PI / 2; ocu.position.y = -20.1; G.add(ocu);
-  // raíces colgantes
-  for (let i = 0; i < 9; i++) {
-    const a = i / 9 * 6.283 + .2, r0 = 8 + (i % 3) * 2, L = 14 + (i * 7) % 12;
-    const c = new THREE.CatmullRomCurve3([new THREE.Vector3(Math.sin(a) * r0, -6, Math.cos(a) * r0), new THREE.Vector3(Math.sin(a + .2) * (r0 + 3), -10 - L * .4, Math.cos(a + .2) * (r0 + 3)),
-      new THREE.Vector3(Math.sin(a + .45) * (r0 + 1), -12 - L * .8, Math.cos(a + .45) * (r0 + 1)), new THREE.Vector3(Math.sin(a + .7) * (r0 - 2), -12 - L, Math.cos(a + .7) * (r0 - 2))]);
-    G.add(new THREE.Mesh(new THREE.TubeGeometry(c, 40, .45 - (i % 3) * .08, 8), bark(islaFill, 0, 0)));
+  // raíces: largas, tortuosas y profundas, de distintos tamaños; se adelgazan hacia la punta
+  { let sem = 7; const rnd = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
+    const raiz = (pts, r0, seg) => {
+      const c = new THREE.CatmullRomCurve3(pts), tg = new THREE.TubeGeometry(c, seg, 1, 8), p = tg.attributes.position, ctr = new THREE.Vector3();
+      for (let i = 0; i <= seg; i++) { c.getPointAt(i / seg, ctr); const k = r0 * (1 - .88 * Math.pow(i / seg, .8));
+        for (let j = 0; j <= 8; j++) { const v = i * 9 + j; p.setXYZ(v, ctr.x + (p.getX(v) - ctr.x) * k, ctr.y + (p.getY(v) - ctr.y) * k, ctr.z + (p.getZ(v) - ctr.z) * k); } }
+      tg.computeVertexNormals(); G.add(new THREE.Mesh(tg, bark(islaFill, 0, 0))); return c;
+    };
+    for (let i = 0; i < 15; i++) {
+      const a0 = i / 15 * 6.283 + rnd() * .3, grande = i % 4 === 0, rb = 10 + rnd() * 4;
+      const L = (grande ? 32 : 14) + rnd() * (grande ? 14 : 18), n = 8 + Math.floor(rnd() * 3);   // de 14 a 46 de largo: hondas, pero rodean el Cenit sin tocarlo
+      const pts = []; let a = a0, r = rb, y = -4 - rnd() * 3;
+      for (let k = 0; k <= n; k++) {                       // baja serpenteando: el ángulo y el radio derivan, la caída se acelera
+        const f = k / n; pts.push(new THREE.Vector3(Math.sin(a) * r, y, Math.cos(a) * r));
+        a += (rnd() - .5) * .55 + .06; r = Math.max(10, r + (rnd() - .35) * 2.6 + Math.sin(k * 1.7 + i) * 1.3); y -= L / n * (.55 + f * .9);
+      }
+      const c = raiz(pts, (grande ? .95 : .35 + rnd() * .35), 70);
+      if (rnd() < .6) {                                      // una raíz hija nace a media altura
+        const o = c.getPointAt(.35 + rnd() * .3), q = [o.clone()]; let aa = Math.atan2(o.x, o.z), rr = Math.hypot(o.x, o.z), yy = o.y;
+        for (let k = 1; k <= 5; k++) { aa += (rnd() - .5) * .9; rr = Math.max(10, rr + (rnd() - .3) * 2.2); yy -= 2.5 + rnd() * 3; q.push(new THREE.Vector3(Math.sin(aa) * rr, yy, Math.cos(aa) * rr)); }
+        raiz(q, .18 + rnd() * .2, 36);
+      }
+    }
   }
-  // copa geodésica
+  // copa geodésica, frondosa: varios lóbulos y un follaje de luz que se enciende con la inhalación
+  const COPA_Y = TR_TOP + 6;
   const copaM = new THREE.LineBasicMaterial({ color: 0x2f6b4f, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .55, toneMapped: false });
-  const copa = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(14, 2)), copaM); copa.position.y = 38; G.add(copa);
-  const copa2 = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(9, 1)), copaM); copa2.position.y = 38; G.add(copa2);
+  const copa = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(16, 2)), copaM); copa.position.y = COPA_Y + 4; G.add(copa);
+  const copa2 = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(10, 1)), copaM); copa2.position.y = COPA_Y + 4; G.add(copa2);
+  const LOBULOS = [[0, 10, 0, 15], [11, 2, 3, 10], [-10, 3, -4, 10.5], [3, 4, -11, 9.5], [-4, 1, 11, 9.5], [8, 13, -7, 8], [-8, 12, 7, 8], [0, 20, 0, 9]];
+  LOBULOS.slice(1).forEach(([x, y, z, r], i) => { const l = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(r, 1)), copaM); l.position.set(x, COPA_Y + y, z); l.rotation.set(i, i * 1.7, i * .5); G.add(l); });
+  const follajeFill = { value: 0 };
+  { const n = 3200, p = new Float32Array(n * 3), sd = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const [x, y, z, r] = LOBULOS[i % LOBULOS.length], d = new THREE.Vector3().randomDirection().multiplyScalar(r * Math.cbrt(.25 + .75 * Math.random()));
+      p.set([x + d.x, COPA_Y + y + d.y * .85, z + d.z], i * 3); sd[i] = Math.random(); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aS', new THREE.BufferAttribute(sd, 1));
+    G.add(new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: { uB: U.uB, uT: U.uT, uG: U.uG, uFill: follajeFill, uPR: { value: renderer.getPixelRatio() } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: `uniform float uT,uFill,uPR;attribute float aS;varying float vS,vL;
+      void main(){vec3 p=position+vec3(sin(uT*.35+aS*40.),sin(uT*.27+aS*13.)*.6,cos(uT*.31+aS*21.))*.35;vec4 mv=modelViewMatrix*vec4(p,1.);vS=aS;
+      vL=1.-smoothstep(uFill-3.,uFill+3.,position.y);
+      gl_PointSize=min((1.6+aS*2.6)*(1.+vL*.7)*uPR*(150./max(-mv.z,.1)),36.);gl_Position=projectionMatrix*mv;}`,
+      fragmentShader: `uniform float uB,uG;varying float vS,vL;void main(){float a=smoothstep(.5,0.,length(gl_PointCoord-.5));
+      vec3 hoja=mix(vec3(.06,.2,.12),vec3(.12,.3,.16),vS),uv=vS<.25?vec3(.77,.36,1.):vS<.5?vec3(.24,.95,1.):vS<.75?vec3(1.,.31,.85):vec3(.5,.42,1.);
+      gl_FragColor=vec4(mix(hoja,uv,vL)*a*(.35+.9*vL)*(uG*2.),1.);}` }))); }
 
   // la cámara-colmena
   G.add(new THREE.Mesh((() => { const g = new THREE.SphereGeometry(5.4, 96, 64); g.translate(0, 2, 0); return g; })(), mat(`uniform float uFill;
@@ -3363,9 +3416,9 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
     <div style="flex:1;min-height:0;background:#030a07;position:relative"><iframe title="Buhito 1.0" style="width:100%;height:100%;border:0;display:block" loading="lazy"></iframe></div>`;
   const ifr = el.querySelector('iframe');
   ['pointerdown', 'mousedown', 'wheel', 'touchstart', 'click', 'dblclick'].forEach(ev => el.addEventListener(ev, e => e.stopPropagation(), { passive: ev === 'wheel' || ev === 'touchstart' }));
-  el.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; if (b.dataset.b === 'sol') { BH.anim = null; returnToCenter(); } else ir(b.dataset.b); });
+  el.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; if (b.dataset.b === 'sol') { BH.anim = null; BH.ruta = null; returnToCenter(); } else ir(b.dataset.b); });
   const panel = new CSS3DObject(el); panel.scale.setScalar(.1); cssScene.add(panel);
-  const PANEL_POS = new THREE.Vector3(62, 650, 30), panelV = new THREE.Vector3();
+  const PANEL_POS = P.clone().add(new THREE.Vector3(150, 30, 70)), panelV = new THREE.Vector3();   // al lado del tronco, fuera de la copa y de las raíces
   panel.scale.setScalar(.08); panel.position.copy(PANEL_POS);
 
   // botón y tecla B
@@ -3379,9 +3432,54 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
   const owlW = new THREE.Vector3(), tmpPos = new THREE.Vector3();
   const VISTAS = {
     abajo: () => ({ tgt: P.clone().add(new THREE.Vector3(0, -60, 0)), r: 300, pitch: 1.2, yaw: .35 }),
+    lado: () => ({ tgt: P.clone().add(new THREE.Vector3(70, 20, 30)), r: 270, pitch: .04, yaw: .5 }),    // el árbol y su panel, frente a frente
     dentro: () => ({ tgt: owlW.clone().add(new THREE.Vector3(0, 8, 0)), r: 20, pitch: -.32, yaw: 0 })
   };
+  /* ── el árbol es sólido ── (coordenadas locales de la isla). Huecos: la cámara del nido, el túnel del frente y el pozo caudal */
+  const L = new THREE.Vector3(), Lp = new THREE.Vector3();
+  function radioTronco(y) { return 6 * (1 + .9 * Math.exp(-(y + 2) / 1.2)) * 1.03 * (1 - .25 * Math.max(0, (y - (TR_TOP - 8)) / 10)); }
+  function libre(v) {
+    const x = v.x, y = v.y, z = v.z, r = Math.hypot(x, z);
+    if (Math.hypot(x, y + 1.7, z - .3) < 1.3) return false;                                   // el buhito
+    if (Math.abs(y + 2.85) < .35 && r > .55 && r < 1.15) return false;                          // su nido
+    if (Math.hypot(x, y - 2, z) < 5) return true;                                               // la cámara-colmena
+    if (z > 3.5 && z < 8.5 && (x / 1.5) ** 2 + ((y - 3) / 2) ** 2 < .8) return true;            // el túnel del frente
+    if (r < 1.4 && y > -24 && y < -2.4) return true;                                            // el pozo caudal (óculo)
+    if (y >= -2.6 && y <= TR_TOP + .5 && r < radioTronco(y) + .7) return false;                 // tronco
+    if (y < -2 && y > -22.5 && r < 14 * 1.18 * (y + 22.5) / 20.5 + .6) return false;            // isla
+    return true;
+  }
+  const aLocal = (w, out) => out.copy(w).sub(P).divideScalar(S);
+  const aMundo = (l) => l.clone().multiplyScalar(S).add(P);
+  const BUHO_MIRA = new THREE.Vector3(0, -1.3, .3), DENTRO = new THREE.Vector3(0, -.3, 4.3);
+  // rutas de entrada (y de salida) en coordenadas locales
+  function rutaEntrar() {
+    aLocal(camera.position, L); const pts = [L.clone()];
+    if (L.y < -4) {                                    // desde abajo: por el agujero caudal, rozando el nido
+      if (L.y > -26) pts.push(new THREE.Vector3(Math.sign(L.x || 1) * Math.max(16, Math.hypot(L.x, L.z) + 4), -30, L.z * .3));
+      pts.push(new THREE.Vector3(1.0, -27, 0), new THREE.Vector3(1.1, -18, 0), new THREE.Vector3(1.2, -7, 0), new THREE.Vector3(1.25, -3.3, .1),
+        new THREE.Vector3(1.3, -2.3, .5), new THREE.Vector3(1.6, -1.6, 1.2), new THREE.Vector3(1.1, -1, 2.6), DENTRO.clone());
+      return { pts, por: 'caudal' };
+    }
+    let a = Math.atan2(L.x, L.z), R0 = Math.max(26, Math.hypot(L.x, L.z));
+    if (Math.abs(a) > .9 || L.y > TR_TOP + 4) {        // de lado o desde arriba: rodea el árbol hasta quedar al frente
+      const yy = 3 + Math.max(0, L.y - 3) * .4;
+      for (let k = 1; k <= 5; k++) { const ak = a * (1 - k / 5); pts.push(new THREE.Vector3(Math.sin(ak) * R0, yy + (3 - yy) * k / 5, Math.cos(ak) * R0)); }
+    }
+    pts.push(new THREE.Vector3(0, 3, 15), new THREE.Vector3(0, 3, 8.6), new THREE.Vector3(0, 3, 6), new THREE.Vector3(0, 1.6, 4.3), DENTRO.clone());
+    return { pts, por: 'frente' };
+  }
+  function rutaSalir() { aLocal(camera.position, L); return { pts: [L.clone(), new THREE.Vector3(0, 1.6, 4.3), new THREE.Vector3(0, 3, 6), new THREE.Vector3(0, 3, 8.6), new THREE.Vector3(0, 4, 18), new THREE.Vector3(0, 7, 34)], por: 'salida' }; }
+  function recorrer(r, alFin) {
+    if (_dockedSwfEntry) releaseSwfDock();
+    if (_isOrbiting) exitOrbit();
+    vueloDetener(); VUELO.idle = 0;
+    _isFlyingTo = false; _flyTarget = null; _isTransitioning = false; BH.anim = null;
+    const c = new THREE.CatmullRomCurve3(r.pts.map(aMundo), false, 'centripetal');
+    BH.ruta = { c, k: 0, dur: Math.min(9, 3.2 + c.getLength() / 90), alFin, mira: aMundo(BUHO_MIRA), q: camera.quaternion.clone() };
+  }
   function ir(v) {
+    if (v === 'dentro') { recorrer(rutaEntrar()); BH.stage = 2; btn.textContent = '↩ SOL · B'; return; }
     if (_dockedSwfEntry) releaseSwfDock();
     if (_isOrbiting) exitOrbit();
     vueloDetener(); VUELO.idle = 0;
@@ -3391,7 +3489,11 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
     BH.stage = v === 'dentro' ? 2 : 1;
     btn.textContent = BH.stage === 1 ? '⬆ ENTRAR · B' : '↩ SOL · B';
   }
-  function siguiente() { if (BH.stage === 0) ir('abajo'); else if (BH.stage === 1) ir('dentro'); else { BH.anim = null; BH.stage = 0; btn.textContent = '⬆ BUHITO · B'; returnToCenter(); } }
+  function salirAlSol() { BH.anim = null; BH.stage = 0; btn.textContent = '⬆ BUHITO · B'; returnToCenter(); }
+  function siguiente() {
+    if (BH.stage === 0) ir('lado'); else if (BH.stage === 1) ir('dentro');
+    else { aLocal(camera.position, L); if (Math.hypot(L.x, L.y - 2, L.z) < 5.2) recorrer(rutaSalir(), salirAlSol); else salirAlSol(); }   // desde adentro sale por el frente
+  }
   btn.addEventListener('pointerdown', e => e.stopPropagation(), true);
   btn.addEventListener('click', e => { e.stopPropagation(); btn.blur(); siguiente(); });
   addEventListener('keydown', e => {
@@ -3401,7 +3503,115 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
     siguiente();
   });
   canvas.addEventListener('pointerdown', () => { if (BH.anim && BH.anim.k > .5) BH.anim = null; });
+  const _mq = new THREE.Quaternion(), _mm = new THREE.Matrix4(), _mt = new THREE.Vector3();
   const angDiff = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
+
+  addEventListener('keydown', e => { if (BH.ruta && /^[wasdzxqe]$/i.test(e.key)) BH.ruta = null; });
+  /* ── el sonido del árbol: la Música de las Esferas (el mismo motor de Sinfonía Gravitacional), en canción de cuna ──
+     Mundos en afinación justa, ritmo de la palabra de Fibonacci, frases de 8 ↔ 13 notas, mundos de 34 ↔ 55,
+     modulación por nota pivote, La = 216 Hz. La melodía sigue a la luz: sube al inhalar y baja al exhalar.
+     Debajo, el aire que respira el tronco y, de vez en cuando, el buhito dormido suspira «hu… huu». Suena según la cercanía. */
+  const PHI = 1.6180339887, frac = (x) => x - Math.floor(x), fibW = (n) => Math.floor((n + 2) / PHI) - Math.floor((n + 1) / PHI);
+  const MUNDOS = [   // los mundos serenos de las Esferas (los mismos de Sinfonía Gravitacional)
+    { drone: [1 / 2, 3 / 4], chord: [1, 3 / 2, 2], mel: [1, 9 / 8, 4 / 3, 3 / 2, 2, 9 / 4, 8 / 3, 3], tempo: 1.0 },
+    { drone: [1 / 2, 3 / 4], chord: [1, 5 / 4, 3 / 2], mel: [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 9 / 4, 5 / 2, 3], tempo: .92 },
+    { drone: [1 / 2, 3 / 4], chord: [1, 5 / 4, 3 / 2, 7 / 4], mel: [1, 9 / 8, 5 / 4, 3 / 2, 2, 9 / 4, 5 / 2, 3], tempo: .82 },
+    { drone: [1 / 2, 1 / 4], chord: [1, 2], mel: [1, 5 / 4, 3 / 2, 8 / 5, 2, 5 / 2, 3, 4], tempo: .62 },
+    { drone: [1 / 2, 3 / 4], chord: [1, 6 / 5, 3 / 2], mel: [1, 9 / 8, 6 / 5, 4 / 3, 3 / 2, 8 / 5, 9 / 5, 2, 9 / 4, 12 / 5, 3], tempo: .8 },
+    { drone: [1 / 2, 3 / 4], chord: [1, 3 / 2, 2], mel: [1, 9 / 8, 4 / 3, 3 / 2, 5 / 3, 2, 9 / 4, 8 / 3, 3, 10 / 3], tempo: .72 }
+  ];
+  const tonica = (T) => { while (T >= 300) T /= 2; while (T < 180) T *= 2; return T; };
+  const deAcorde = (w, r) => w.chord.some(c => { const q = Math.log2(r / c); return Math.abs(q - Math.round(q)) < 1e-6; });
+  const SON = { ac: null, t: 0, hu: 14, sigue: 0 };
+  const ESF = { T: 216, w: 0, n: 0, nOff: 0, idx: 0, inWorld: 0, worldLen: 34, worldNo: 0, phrasePos: 0, phraseLen: 8, pivot: 0, drones: [], next: 0, dir: 1 };
+  function sonarArbol() {
+    if (SON.ac) return; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    const ac = SON.ac = new AC({ latencyHint: 'playback' }), out = ac.createGain(); out.gain.value = 0; SON.out = out;
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 3; out.connect(comp).connect(ac.destination);
+    // eco del hueco del árbol: dos retardos áureos que se realimentan, oscuros
+    const ec = ac.createGain(); ec.gain.value = .32; SON.eco = ec;
+    [.38, .38 * PHI].forEach((t, i) => { const d = ac.createDelay(2); d.delayTime.value = t; const fb = ac.createGain(); fb.gain.value = .38; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1600 - i * 500;
+      ec.connect(d); d.connect(lp).connect(fb).connect(d); lp.connect(out); });
+    // el aire del tronco
+    const n = ac.sampleRate * 4, buf = ac.createBuffer(1, n, ac.sampleRate), dd = buf.getChannelData(0); let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; b0 = .997 * b0 + w * .029; b1 = .985 * b1 + w * .032; b2 = .95 * b2 + w * .048; dd[i] = (b0 + b1 + b2 + w * .02) * .5; }
+    const ru = ac.createBufferSource(); ru.buffer = buf; ru.loop = true;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = .8; bp.frequency.value = 300; const ga = ac.createGain(); ga.gain.value = 0;
+    ru.connect(bp).connect(ga).connect(out); ru.start(); SON.bp = bp; SON.aire = ga;
+    const sem = Math.floor(Math.random() * 100000); ESF.nOff = (sem * 7919) % 100003; ESF.kOff = (sem * 104729) % 1009;
+    ESF.w = Math.floor(frac(sem * PHI) * 4); ESF.T = tonica(216 * [1, 9 / 8, 6 / 5, 5 / 4, 4 / 3, 3 / 2, 8 / 5, 5 / 3][Math.floor(frac(sem * PHI * PHI) * 8)]);
+    ESF.next = ac.currentTime + .3; entrarMundo(false);
+    SON.iv = setInterval(tickEsferas, 50);
+  }
+  // una voz celeste: seno puro + un brillo de triángulo una octava arriba, ataque suave y cola larga
+  function voz(f, vel, dur, at, pedal) {
+    const ac = SON.ac, o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), g2 = ac.createGain(), lp = ac.createBiquadFilter();
+    o.frequency.value = f; o2.type = 'triangle'; o2.frequency.value = f * 2; g2.gain.value = pedal ? .05 : .16; lp.type = 'lowpass'; lp.frequency.value = pedal ? 700 : 2400;
+    const A = pedal ? 3 : .06, v = vel * (pedal ? .12 : .2);
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + A);
+    o.connect(g); o2.connect(g2).connect(g); g.connect(lp); lp.connect(SON.out); lp.connect(SON.eco);
+    o.start(at); o2.start(at);
+    const soltar = (t, r) => { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value || v, t); g.gain.exponentialRampToValueAtTime(.0001, t + r); o.stop(t + r + .1); o2.stop(t + r + .1); };
+    if (!pedal) soltar(at + A + dur, dur * 1.8 + .6);
+    return { soltar };
+  }
+  function entrarMundo(modula) {
+    const ac = SON.ac, at = ESF.next;
+    if (modula) {
+      const viejo = MUNDOS[ESF.w], k = ESF.worldNo + ESF.kOff;
+      const otros = MUNDOS.map((m, i) => i).filter(i => i !== ESF.w), sig = otros[Math.floor(frac((k + 1) * PHI) * otros.length)], nuevo = MUNDOS[sig];
+      const cand = []; viejo.chord.forEach(r => { if (Math.abs(Math.log2(r) - Math.round(Math.log2(r))) > 1e-6) cand.push(r); });
+      nuevo.chord.forEach(r => { if (Math.abs(Math.log2(r) - Math.round(Math.log2(r))) > 1e-6) cand.push(1 / r); });
+      ESF.T = tonica(ESF.T * (cand.length ? cand[Math.floor(frac((k + 1) * PHI * PHI) * cand.length)] : 3 / 2)); ESF.w = sig; ESF.pivot = 13;
+    }
+    ESF.drones.splice(0).forEach(d => d.soltar(at, 6));                 // el pedal viejo se desvanece mientras florece el nuevo
+    MUNDOS[ESF.w].drone.forEach((r, i) => ESF.drones.push(voz(ESF.T * r, i ? .6 : 1, 0, at + i * 1.2, true)));
+    ESF.worldNo++; ESF.worldLen = ESF.worldNo % 2 ? 34 : 55; ESF.inWorld = 0; ESF.phrasePos = 0; ESF.idx = 0;
+  }
+  function notaEsferas() {
+    const w = MUNDOS[ESF.w], n = ESF.n + ESF.nOff, largo = fibW(n) === 1;
+    const beat = 1.05 / w.tempo, at = ESF.next;                          // canción de cuna: el pulso de las Esferas, más lento
+    let dur = largo ? beat * PHI : beat;
+    if (ESF.phrasePos === 0 && ESF.worldLen - ESF.inWorld > 5) w.chord.forEach(r => voz(ESF.T * r, .55, ESF.phraseLen * beat * .9, at, false));
+    // contorno: la luz decide (sube al inhalar, baja al exhalar); los pasos, la palabra de Fibonacci
+    const paso = largo ? (fibW(n + 1) ? 2 : 3) : 1, maxI = w.mel.length - 1;
+    let idx = ESF.idx + ESF.dir * paso; if (idx > maxI) idx = maxI - (idx - maxI); if (idx < 0) idx = -idx; idx = Math.max(0, Math.min(maxI, idx));
+    if (largo && !deAcorde(w, w.mel[idx])) for (let d = 1; d <= maxI; d++) { if (idx - d >= 0 && deAcorde(w, w.mel[idx - d])) { idx -= d; break; } if (idx + d <= maxI && deAcorde(w, w.mel[idx + d])) { idx += d; break; } }
+    if (ESF.inWorld === ESF.worldLen - 1 || ESF.pivot > 11) idx = Math.max(0, w.mel.indexOf(1));   // cadencia y llegada sobre la tónica
+    ESF.idx = idx;
+    let vel = .4 + .22 * frac(n * PHI) + (ESF.phrasePos === 0 ? .12 : 0); const fin = ESF.worldLen - ESF.inWorld;
+    if (fin <= 5) vel = Math.min(vel, .36 + .04 * fin); if (ESF.inWorld < 4) vel = Math.min(vel, .4 + .04 * ESF.inWorld);
+    voz(ESF.T * w.mel[idx], vel, deAcorde(w, w.mel[idx]) ? dur * 2.2 : dur * 1.1, at, false);
+    if (ESF.pivot) ESF.pivot--;
+    ESF.n++; ESF.inWorld++; ESF.phrasePos++;
+    if (ESF.phrasePos >= ESF.phraseLen) { ESF.phrasePos = 0; ESF.phraseLen = ESF.phraseLen === 8 ? 13 : 8; dur += beat * PHI * PHI; }   // respiro de φ² al cerrar la frase
+    ESF.next += dur;
+    if (ESF.inWorld >= ESF.worldLen) entrarMundo(true);
+  }
+  function tickEsferas() {
+    if (!SON.ac || SON.ac.state !== 'running' || SON.sigue <= 0) return;
+    const ahora = SON.ac.currentTime; if (ESF.next < ahora - 1) ESF.next = ahora + .05;
+    let g = 0; while (ESF.next < ahora + .4 && g++ < 16) notaEsferas();
+  }
+  function huhu() {                                   // el suspiro del buhito: dos notas suaves de la tónica del mundo
+    const ac = SON.ac, t0 = ac.currentTime;
+    [[0, .35, ESF.T * 2 * 9 / 8], [.55, .9, ESF.T * 2]].forEach(([dt0, dur, f]) => { const o = ac.createOscillator(), g = ac.createGain(), v = ac.createOscillator(), vg = ac.createGain(), lp = ac.createBiquadFilter();
+      o.type = 'sine'; o.frequency.value = f; v.frequency.value = 5.5; vg.gain.value = 4; v.connect(vg).connect(o.frequency); lp.type = 'lowpass'; lp.frequency.value = 900;
+      g.gain.setValueAtTime(0, t0 + dt0); g.gain.linearRampToValueAtTime(.07, t0 + dt0 + .08); g.gain.exponentialRampToValueAtTime(.0001, t0 + dt0 + dur);
+      o.connect(lp).connect(g); g.connect(SON.out); g.connect(SON.eco); o.start(t0 + dt0); v.start(t0 + dt0); o.stop(t0 + dt0 + dur + .1); v.stop(t0 + dt0 + dur + .1); });
+  }
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { if (!SON.ac) sonarArbol(); else if (SON.ac.state === 'suspended' && SON.sigue > 0) SON.ac.resume(); }, { passive: true }));
+  function sonidoFrame(dt, b, inh, dist) {
+    if (!SON.ac || (SON.t += dt) < .08) return; const T = SON.ac.currentTime, paso = SON.t; SON.t = 0;
+    const cerca = BH.in > .5 ? 1 : THREE.MathUtils.clamp(1 - (dist - 80) / 520, 0, 1);       // de lejos se apaga; adentro, entero
+    SON.sigue = cerca; SON.out.gain.setTargetAtTime(cerca * cerca * .85, T, .4);
+    if (cerca <= 0) { if (SON.ac.state === 'running' && SON.out.gain.value < .001) SON.ac.suspend(); return; }
+    if (SON.ac.state === 'suspended') SON.ac.resume();
+    ESF.dir = inh ? 1 : -1;                                                                  // la melodía sube con la luz y baja con ella
+    SON.bp.frequency.setTargetAtTime(260 + 1300 * b, T, .12);
+    SON.aire.gain.setTargetAtTime((inh ? .06 : .035) * (.25 + .75 * b), T, .15);
+    if ((SON.hu -= paso) <= 0 && !inh && b < .35) { huhu(); SON.hu = 18 + Math.random() * 26; }
+  }
 
   return function (dt, t) {
     // respiración propia del árbol (4 · 6)
@@ -3409,6 +3619,7 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
     const b = inh ? .5 - .5 * Math.cos(Math.PI * k) : .5 + .5 * Math.cos(Math.PI * k); BH.b = b;
     const dist = camera.position.distanceTo(P);
     G.visible = dist < 2600;
+    sonidoFrame(dt, b, inh, dist);
     const adentro = camera.position.distanceTo(tmpPos.set(P.x, P.y + 12, P.z)) < 34;
     BH.in = (BH.in || 0) + ((adentro ? 1 : 0) - (BH.in || 0)) * damp(2, dt);
     U.uG.value = .5 - .28 * BH.in;
@@ -3416,7 +3627,8 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
     bloom.strength = BH.bloom0 * (1 - .65 * BH.in);
     if (G.visible) {
       U.uB.value = b; U.uT.value = t;
-      trunkFill.value = -3 + 41 * b; islaFill.value = -26 + 26 * b; chamberFill.value = -3.6 + 11.2 * b; groundFill.value = 16 * b;
+      const F = -56 + (COPA_Y + 32 + 56) * b;            // un solo frente: de la punta de las raíces a lo alto de la copa
+      trunkFill.value = F; islaFill.value = F; follajeFill.value = F; chamberFill.value = Math.min(8, F); groundFill.value = 16 * THREE.MathUtils.clamp((F + 2) / 10, 0, 1);
       owl.scale.set(1 + .03 * b, 1 + .05 * b, 1 + .03 * b); head.rotation.z = Math.sin(t * .3) * .05; head.rotation.x = -.04 * b;
       halo.rotation.y = t * .12; copa.rotation.y = t * .015; copa2.rotation.y = -t * .02;
       const c = rimM.color.setRGB(.18 + .59 * b, .42 - .06 * b, .31 + .69 * b); haloM.color.copy(c).multiplyScalar(.45); ocuM.color.copy(c); copaM.color.setRGB(.18 + .06 * b, .42 + .53 * b, .31 + .69 * b);
@@ -3431,6 +3643,36 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
     if (BH.pv > .02) panel.lookAt(camera.position);
     if (BH.pv > .5 && !ifr.src) ifr.src = BUHITO_URL + 'v1/';
     else if (BH.pv < .03 && ifr.src) ifr.removeAttribute('src');
+    // entrar (o salir) recorriendo la ruta: por el agujero caudal o por el del frente
+    const RT = BH.ruta;
+    if (RT) {
+      RT.k = Math.min(1, RT.k + dt / RT.dur); const e = RT.k * RT.k * (3 - 2 * RT.k);
+      RT.c.getPointAt(e, camera.position);
+      RT.c.getPointAt(Math.min(1, e + .04), _mt);                     // mira hacia adelante; al final, al buhito
+      const fin = RT.alFin ? 0 : THREE.MathUtils.smoothstep(e, .72, .97);
+      if (fin > 0) _mt.lerp(RT.mira, fin);
+      if (_mt.distanceToSquared(camera.position) > 1e-6) { _mm.lookAt(camera.position, _mt, _ejeY); _mq.setFromRotationMatrix(_mm); RT.q.slerp(_mq, Math.min(1, dt * 5)); }
+      camera.quaternion.copy(RT.q); VUELO.idle = 0;
+      camTarget.copy(_mt); _lastCamPos.copy(camera.position); _lastCamQuat.copy(camera.quaternion);
+      if (RT.k >= 1) {
+        BH.ruta = null;
+        const eu = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ'); camYaw = eu.y; camPitch = eu.x;
+        if (!window._CEGG) { const tg = RT.alFin ? _mt : RT.mira, d = camera.position.clone().sub(tg); camTarget.copy(tg); camRadius = d.length(); camYaw = Math.atan2(d.x, d.z); camPitch = Math.asin(THREE.MathUtils.clamp(-d.y / camRadius, -.95, .95)); }
+        BH.prev = camera.position.clone();
+        if (RT.alFin) RT.alFin();
+      }
+      return;
+    }
+    // nadie atraviesa el árbol ni al buhito: si el paso cae dentro de lo sólido, la nave se queda en el último lugar libre
+    if (G.visible && !BH.anim && !_isTransitioning && !_isFlyingTo && !_isOrbiting && !_diveAnim && !VUELO.on && !SOLORB.on && camera.position.distanceTo(P) < 60 * S) {
+      if (libre(aLocal(camera.position, Lp))) BH.prev = (BH.prev || new THREE.Vector3()).copy(camera.position);
+      else if (BH.prev) {
+        const ant = aLocal(BH.prev, L);                               // se desliza por la pared: prueba cada eje por separado
+        const ok = ['x', 'y', 'z'].reduce((v, ax) => { const t = v.clone(); t[ax] = Lp[ax]; return libre(t) ? t : v; }, ant.clone());
+        camera.position.copy(aMundo(ok)); BH.prev.copy(camera.position); _lastCamPos.copy(camera.position);
+        if (!window._CEGG) { const d = camera.position.clone().sub(camTarget); camRadius = Math.max(1, d.length()); }
+      }
+    }
     // vuelo de ascenso hacia el buhito
     const A = BH.anim; if (!A) return;
     if (KEYS.w || KEYS.a || KEYS.s || KEYS.d || KEYS.z || KEYS.x || KEYS.q || KEYS.e) { BH.anim = null; return; }
@@ -3448,6 +3690,161 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
   };
 })();
 
+/* ════ CONSTELACIONES · las aplicaciones 2D alrededor del Sol ════
+   © 2026 Andrés Daniel Prado Ceroni · Chamalnquimyst Labs
+   Seis figuras en una corona sobre el plano de los planetas. Datos: constelaciones-datos.js.
+   Un toque en una constelación: la nave se acerca y aparecen sus nombres. Un toque en una estrella: se abre la app.
+   Las versiones anteriores de cada app quedan como estrellas tenues unidas a ella. */
+const constelFrame = (() => {
+  const DATA = window.CONSTELACIONES || []; if (!DATA.length) return () => {};
+  const angDiff = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
+  const L = () => { try { return localStorage.getItem('cml_idioma') || ((navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en'); } catch (_) { return 'es'; } };
+  const tx = (o) => (o && typeof o === 'object') ? (o[L()] || o.es) : (o || '');
+  const VS = '\uFE0E';   // los símbolos, como texto (nunca emoji)
+  const ANILLO = 158, ALTO = 96, ESC = 2.1;
+  function textura(dib, n = 128) { const c = document.createElement('canvas'); c.width = c.height = n; dib(c.getContext('2d'), n); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+  const BRILLO = textura((g, n) => { const r = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.12, 'rgba(255,255,255,.9)'); r.addColorStop(.35, 'rgba(255,255,255,.22)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, n, n); });
+  const simbolo = (ch) => textura((g, n) => { g.fillStyle = '#fff'; g.font = `${n * .62}px "Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = '#fff'; g.shadowBlur = n * .08; g.fillText(ch + VS, n / 2, n / 2 + n * .03); }, 128);
+  const grupo = new THREE.Group(); scene.add(grupo);
+  const tocables = [], C = [];
+  DATA.forEach((d, i) => {
+    const a = i / DATA.length * Math.PI * 2 + .35, centro = new THREE.Vector3(Math.sin(a) * ANILLO, ALTO + Math.sin(i * 2.1) * 14, Math.cos(a) * ANILLO);
+    const g = new THREE.Group(); g.position.copy(centro); g.lookAt(0, ALTO * .55, 0); grupo.add(g);      // la figura mira al Sol
+    const col = new THREE.Color(d.col);
+    const est = d.estrellas.map((e, k) => {
+      const [x, y] = d.forma[k] || [0, 0], p = new THREE.Vector3(x * ESC, y * ESC, 0);
+      const m = new THREE.SpriteMaterial({ map: BRILLO, color: col.clone().lerp(new THREE.Color(1, 1, 1), .35), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .9 });
+      const sp = new THREE.Sprite(m); sp.position.copy(p); sp.scale.setScalar(k === 0 ? 7 : 5.5); g.add(sp);
+      sp.userData = { cons: i, est: k, base: k === 0 ? 7 : 5.5, fase: Math.random() * 6.28 }; tocables.push(sp);
+      (e.viejas || []).forEach((v, j) => {   // las versiones anteriores: tenues, unidas por una hebra
+        const q = p.clone().add(new THREE.Vector3(Math.cos(j * 2.2 + k) * 4.2, Math.sin(j * 2.2 + k) * 4.2 - 1, -1));
+        const vm = new THREE.Sprite(new THREE.SpriteMaterial({ map: BRILLO, color: col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .35 }));
+        vm.position.copy(q); vm.scale.setScalar(2.6); g.add(vm); vm.userData = { cons: i, est: k, vieja: j, base: 2.6, fase: Math.random() * 6.28 }; tocables.push(vm);
+        g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([p, q]), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .18, depthWrite: false, blending: THREE.AdditiveBlending })));
+      });
+      return sp;
+    });
+    const pts = []; d.lineas.forEach(([u, v]) => { if (est[u] && est[v]) pts.push(est[u].position, est[v].position); });
+    const lm = new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .32, depthWrite: false, blending: THREE.AdditiveBlending });
+    g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), lm));
+    if (d.figura === 'eneagrama') {   // el círculo del eneagrama, apenas insinuado
+      const cp = []; for (let k = 0; k <= 72; k++) cp.push(new THREE.Vector3(Math.sin(k / 72 * 6.283) * 16 * ESC, Math.cos(k / 72 * 6.283) * 16 * ESC, 0));
+      g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(cp), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .12, depthWrite: false })));
+    }
+    const glifo = new THREE.Sprite(new THREE.SpriteMaterial({ map: simbolo(d.sim), color: col, transparent: true, depthWrite: false, opacity: .8 }));
+    glifo.position.set(0, -27 * ESC, 0); glifo.scale.setScalar(10); g.add(glifo); glifo.userData = { cons: i, glifo: true, base: 10, fase: 0 }; tocables.push(glifo);
+    C.push({ d, g, est, lm, glifo, centro, a });
+  });
+
+  // ── etiquetas (solo de la constelación enfocada o de la estrella señalada) ──
+  const css = document.createElement('style');
+  css.textContent = `.cst-et{position:fixed;left:0;top:0;z-index:58;pointer-events:none;transform:translate(-50%,14px);white-space:nowrap;font:italic 15px "Cormorant Garamond",Georgia,serif;color:#f4efff;text-shadow:0 0 6px #000,0 0 14px rgba(0,0,0,.9);opacity:0;transition:opacity .4s}
+  .cst-et.si{opacity:1}.cst-et i{font-style:normal;opacity:.75;margin-right:5px}
+  #cst-visor{position:fixed;inset:0;z-index:2147470000;display:none;align-items:center;justify-content:center;background:rgba(2,3,10,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  #cst-visor.si{display:flex}
+  #cst-visor .caja{width:min(1100px,96vw);height:min(760px,90dvh);display:flex;flex-direction:column;border-radius:18px;overflow:hidden;border:1px solid var(--cc,#c9a6ff);box-shadow:0 0 40px rgba(0,0,0,.6),0 0 30px color-mix(in srgb,var(--cc,#c9a6ff) 30%,transparent);background:#05060d}
+  #cst-visor .barra{display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(8,8,20,.92);color:#eee;font:13px "Space Mono",monospace}
+  #cst-visor .barra b{font:500 18px "Cormorant Garamond",Georgia,serif;color:var(--cc,#fff);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #cst-visor .barra small{opacity:.6;font:italic 14px Georgia,serif;margin-left:6px}
+  #cst-visor button,#cst-visor a{min-width:38px;height:36px;border-radius:18px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:#eee;font:15px/34px sans-serif;text-align:center;text-decoration:none;cursor:pointer;padding:0 8px}
+  #cst-visor .vers{display:flex;gap:4px}#cst-visor .vers button{min-width:30px;height:28px;line-height:26px;font-size:11px;opacity:.7}
+  #cst-visor iframe{flex:1;border:0;width:100%;background:#000}`;
+  document.head.appendChild(css);
+  const capa = document.createElement('div'); document.body.appendChild(capa);
+  const etiquetas = []; const et = (txt) => { const e = document.createElement('div'); e.className = 'cst-et'; e.innerHTML = txt; capa.appendChild(e); return e; };
+  C.forEach((c) => { c.et = c.est.map((sp, k) => et(`<i>${c.d.estrellas[k].para === 'profesionales' ? '✚' : c.d.sim + VS}</i>${tx(c.d.estrellas[k].t)}`)); c.etG = et(`<b style="font-style:normal;letter-spacing:.2em;font:600 12px 'Space Mono',monospace;text-transform:uppercase">${tx(c.d.nombre)}</b>`); });
+
+  // ── visor: la app se abre sobre el cosmos ──
+  const V = document.createElement('div'); V.id = 'cst-visor'; V.setAttribute('role', 'dialog');
+  V.innerHTML = `<div class="caja"><div class="barra"><button data-v="ant" aria-label="anterior">◀</button><b></b><span class="vers"></span><button data-v="sig" aria-label="siguiente">▶</button>
+    <button data-v="idioma" aria-label="idioma">ES·EN</button><a data-v="fuera" target="_blank" rel="noopener" aria-label="abrir aparte">↗</a><button data-v="cerrar" aria-label="cerrar">✕</button></div><iframe allow="autoplay; microphone; fullscreen; clipboard-write" loading="lazy"></iframe></div>`;
+  document.body.appendChild(V);
+  ['pointerdown', 'pointerup', 'click', 'wheel', 'touchstart', 'keydown'].forEach(ev => V.addEventListener(ev, e => e.stopPropagation(), { passive: ev === 'wheel' || ev === 'touchstart' }));
+  const vf = V.querySelector('iframe'), vb = V.querySelector('b'), vv = V.querySelector('.vers'), va = V.querySelector('[data-v="fuera"]');
+  let abierta = null;
+  function abrir(ci, k, url) {
+    const c = C[ci], e = c.d.estrellas[k]; abierta = { ci, k };
+    V.style.setProperty('--cc', '#' + new THREE.Color(c.d.col).getHexString());
+    vb.innerHTML = `${e.para === 'profesionales' ? '✚' : c.d.sim + VS} ${tx(e.t)}<small>${tx(e.d)}</small>`;
+    vv.innerHTML = (e.viejas || []).map((v, j) => `<button data-vieja="${j}" title="${v.t}">◌ ${v.t}</button>`).join('');
+    const u = url || e.url; vf.src = u; va.href = u; V.classList.add('si');
+  }
+  function cerrarVisor() { V.classList.remove('si'); vf.removeAttribute('src'); abierta = null; }
+  V.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-v],[data-vieja]'); if (!b) { if (ev.target === V) cerrarVisor(); return; }
+    if (b.dataset.vieja !== undefined) { const e = C[abierta.ci].d.estrellas[abierta.k]; const v = e.viejas[+b.dataset.vieja]; vf.src = v.url; va.href = v.url; return; }
+    const v = b.dataset.v; if (v === 'cerrar') cerrarVisor();
+    else if (v === 'idioma') { try { localStorage.setItem('cml_idioma', L() === 'es' ? 'en' : 'es'); } catch (_) {} C.forEach((c) => { c.et.forEach((e, k) => { e.innerHTML = `<i>${c.d.estrellas[k].para === 'profesionales' ? '✚' : c.d.sim + VS}</i>${tx(c.d.estrellas[k].t)}`; }); c.etG.querySelector('b').textContent = tx(c.d.nombre); }); abrir(abierta.ci, abierta.k); }
+    else if (v === 'ant' || v === 'sig') { const n = C[abierta.ci].d.estrellas.length; abrir(abierta.ci, (abierta.k + (v === 'sig' ? 1 : n - 1)) % n); enfocar(abierta.ci, false); }
+  });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (abierta) cerrarVisor(); else if (foco !== null) soltar(); } });
+
+  // ── enfocar: la nave se pone dentro de la corona, mirando la figura contra el cielo ──
+  let foco = null, anim = null, sobre = null;
+  function enfocar(ci, volar = true) {
+    foco = ci; if (!volar) return;
+    if (_dockedSwfEntry) releaseSwfDock(); if (_isOrbiting) exitOrbit(); vueloDetener(); VUELO.idle = 0;
+    _isFlyingTo = false; _flyTarget = null; _isTransitioning = false;
+    const c = C[ci], tgt = c.g.getWorldPosition(new THREE.Vector3());
+    // la cámara del lado del Sol: yaw apunta desde el centro de la figura hacia el Sol
+    anim = { tgt, r: 64, pitch: -.1, yaw: Math.atan2(-tgt.x, -tgt.z), k: 0 };
+  }
+  function soltar() { foco = null; anim = null; }
+  // ── tocar ──
+  const ray = new THREE.Raycaster(), nd = new THREE.Vector2(); let abajo = null;
+  function golpe(ev) {
+    const rc = renderer.domElement.getBoundingClientRect(); nd.set((ev.clientX - rc.left) / rc.width * 2 - 1, -((ev.clientY - rc.top) / rc.height) * 2 + 1);
+    ray.setFromCamera(nd, camera); const h = ray.intersectObjects(tocables, false);
+    // los sprites son cuadrados: solo cuenta si el toque cae cerca del centro de la estrella
+    for (const x of h) { const w = x.object.getWorldPosition(new THREE.Vector3()); if (x.point.distanceTo(w) < x.object.scale.x * .32) return x.object; }
+    return null;
+  }
+  addEventListener('pointerdown', (e) => { abajo = e.target === renderer.domElement ? { x: e.clientX, y: e.clientY } : null; }, true);
+  addEventListener('pointerup', (e) => {
+    if (!abajo || e.target !== renderer.domElement) { abajo = null; return; }
+    const lejos = Math.hypot(e.clientX - abajo.x, e.clientY - abajo.y) > 9; abajo = null; if (lejos) return;
+    const o = golpe(e); if (!o) return;
+    e.stopImmediatePropagation(); cTrago = performance.now();
+    const u = o.userData;
+    if (u.glifo || foco !== u.cons) { enfocar(u.cons); return; }                  // primer toque: acercarse a la figura
+    if (u.vieja !== undefined) abrir(u.cons, u.est, C[u.cons].d.estrellas[u.est].viejas[u.vieja].url); else abrir(u.cons, u.est);
+  }, true);
+  let cTrago = 0;
+  ['click', 'dblclick'].forEach(ev => addEventListener(ev, (e) => { if (performance.now() - cTrago < 450) e.stopImmediatePropagation(); }, true));
+  addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || e.target !== renderer.domElement) return; const o = golpe(e); sobre = o; if (o) document.body.style.cursor = 'pointer'; }, { passive: true });
+
+  window.Constelaciones = { enfocar, abrir, soltar, lista: C.map((c) => c.d.id), estado: () => ({ foco, anim: !!anim, cam: camera.position.toArray().map(Math.round), r: Math.round(camRadius) }) };
+  const v3 = new THREE.Vector3(), dir = new THREE.Vector3();
+  return function (dt, t) {
+    // a lo lejos son un cielo tenue; de cerca, laten
+    camera.getWorldDirection(dir);
+    C.forEach((c, i) => {
+      const dc = camera.position.distanceTo(c.centro), cerca = THREE.MathUtils.clamp(1 - (dc - 90) / 420, .25, 1), enf = foco === i;
+      c.lm.opacity = (.18 + .3 * cerca) * (enf ? 1.5 : 1);
+      c.est.forEach((sp, k) => { const b = sp.userData; sp.scale.setScalar(b.base * (1 + .1 * Math.sin(t * 1.3 + b.fase)) * (sobre === sp ? 1.35 : 1)); sp.material.opacity = .55 + .45 * cerca; });
+      c.glifo.material.opacity = .45 + .45 * cerca;
+      // etiquetas
+      const mostrar = (e, obj, si) => {
+        if (!si) { e.classList.remove('si'); return; }
+        obj.getWorldPosition(v3); const dd = v3.clone().sub(camera.position); if (dd.dot(dir) <= 0) { e.classList.remove('si'); return; }
+        v3.project(camera); e.style.left = ((v3.x * .5 + .5) * innerWidth) + 'px'; e.style.top = ((-v3.y * .5 + .5) * innerHeight) + 'px'; e.classList.add('si');
+      };
+      c.est.forEach((sp, k) => mostrar(c.et[k], sp, enf || sobre === sp));
+      mostrar(c.etG, c.glifo, enf || sobre === c.glifo || (dc < 220 && foco === null));
+    });
+    // vuelo hacia la constelación (mismo andar que el del Buhito)
+    const A = anim; if (!A) return;
+    if (KEYS.w || KEYS.a || KEYS.s || KEYS.d || KEYS.z || KEYS.x || KEYS.q || KEYS.e) { anim = null; return; }
+    A.k = Math.min(1, A.k + dt / 3.2); const kk = damp(.6 + 3 * A.k, dt);
+    if (window._CEGG) {
+      v3.set(A.tgt.x + A.r * Math.sin(A.yaw) * Math.cos(A.pitch), A.tgt.y - A.r * Math.sin(A.pitch), A.tgt.z + A.r * Math.cos(A.yaw) * Math.cos(A.pitch));
+      camera.position.lerp(v3, kk); camera.lookAt(A.tgt);
+      const eu = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ'); camYaw = eu.y; camPitch = eu.x; _lastCamPos.copy(camera.position); _lastCamQuat.copy(camera.quaternion);
+    } else { camTarget.lerp(A.tgt, kk); camRadius += (A.r - camRadius) * kk; camPitch += (A.pitch - camPitch) * kk; camYaw += angDiff(camYaw, A.yaw) * kk; }
+    if (A.k >= 1) anim = null;
+  };
+})();
+
 (function animate() {
   requestAnimationFrame(animate); const dt = Math.min(clock.getDelta(), 0.05); const t = clock.getElapsedTime();
 
@@ -3460,6 +3857,7 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
   else updateCamera(dt);
   etiquetasFrame();
   buhitoFrame(dt, t);
+  constelFrame(dt, t);
   if (!_isOrbiting && !_dockedSwfEntry && !_diveAnim) {
     camera.position.x += Math.sin(t * 0.04) * 0.008;
     camera.position.y += Math.sin(t * 0.05) * 0.006;
@@ -3489,7 +3887,7 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
   sunU.uInt.value = coreMat.emissiveIntensity * (window._solBrightMul ?? 1) + _solPulso * 0.12;
   coreMesh.getWorldPosition(sunWorld.value);
   sunCorona.quaternion.copy(camera.quaternion);
-  starMat.uniforms.uTime.value = t;
+  starMat.uniforms.uTime.value = t; if (window._cielo) window._cielo.position.copy(camera.position);   // el cielo queda en el infinito: fluye como en los Lobos
 
   if (muSol) {
     muSol.animar(dt, camera);
@@ -3535,7 +3933,7 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
     const activo = !!_activo && d.arq?.nombre === _activo;          // el aspecto conectado en KP
     const em = d.emerging || d.flashTimer > 0 || activo;
     const borde = 3.2 * solEscala * 1.25;                    // la órbita crece con el Sol: nunca quedan dentro
-    const targetR = em ? borde + 8 + i * 0.6 : borde + 1.6 + (i % 3) * 0.9;
+    const targetR = em ? borde + 9.5 + (i % 3) * 1.8 : borde + 3.4 + (i % 3) * 1.9;   // capas separadas: ningún halo pisa a otro
     const curLen = a.mesh.position.length() || targetR;
     const newR = curLen + (targetR - curLen) * 0.045;
 
@@ -3793,7 +4191,7 @@ window._yemas = [];
     acr.frustumCulled = false; acr.renderOrder = 6; m.add(acr);
     universeGroup.add(m); window._yemas.push(m);
     m.updateMatrixWorld(true); m.getWorldPosition(_p);
-    setTimeout(() => window.registrarContacto && window.registrarContacto({ id: 'yema_' + y.id, name: y.nombre, desc: (y.descripcion || '') + ' · doble clic para cruzar', col: c1.getHex(), pos: { x: _p.x, y: _p.y, z: _p.z },
+    setTimeout(() => window.registrarContacto && window.registrarContacto({ id: 'yema_' + y.id, name: y.nombre, desc: (y.descripcion || '') + ' · doble clic para cruzar', col: c1.getHex(), pos: { x: _p.x, y: _p.y, z: _p.z }, gusano: true,
       ir: () => teletransportar(m), entrar: () => (camera.position.distanceTo(m.getWorldPosition(new THREE.Vector3())) > R * 14 ? teletransportar(m) : cruzar(m)) }), 0);
     if (!EN && RUTA === y.id) EN = y.id;
     if (POR_SALTO && DESDE === y.id) { emerger(m); vistos(y.id); }
@@ -3932,8 +4330,8 @@ window._yemas = [];
       u.uV.value = W.V; u.uTime.value = (ahora - tIni) / 1000;
       u.uHover.value += ((m === sobre || _flyTarget === m ? 1 : 0) - u.uHover.value) * Math.min(1, dt * 5);
       const dc = camera.position.distanceTo(m.getWorldPosition(_p));
-      if (dc > m.userData.R * 6) m.userData.asomado = false;
-      else if (dc < m.userData.R * 2.4 && !m.userData.asomado && !_isOrbiting && !_isFlyingTo && !W.emerge && !cruzando && !INTRO.on) asomarse(m);
+      if (dc > m.userData.R * 9) m.userData.asomado = false;
+      else if (dc < m.userData.R * 5 && !m.userData.asomado && !_isOrbiting && !_isFlyingTo && !W.emerge && !cruzando && !INTRO.on) asomarse(m);
     });
     requestAnimationFrame(vivir);
   })(tPrev);
@@ -4044,12 +4442,12 @@ if (IS_TOUCH) {
    Cuatro niveles de zoom. Un toque elige, "Volar" te lleva, "Entrar" abre el universo.
    Si cuesta alcanzar algo, el radar invita a agrandarse en el mapa grande (⤢ o tecla M). Tecla R lo pliega. */
 (function () {
-  const ZOOMS = [{ r: 240, n: 'SISTEMA', c: 'sol' }, { r: 120, n: 'INTERIOR', c: 'sol' }, { r: 55, n: 'CERCA', c: 'foco' }, { r: 24, n: 'NAVE', c: 'foco' }];
+  const ZOOMS = [{ r: 1250, n: 'LA CLARA', c: 'sol' }, { r: 560, n: 'VECINDAD', c: 'sol' }, { r: 240, n: 'SISTEMA', c: 'sol' }, { r: 120, n: 'INTERIOR', c: 'sol' }, { r: 55, n: 'CERCA', c: 'foco' }, { r: 24, n: 'NAVE', c: 'foco' }];
   const DET = 560;   // a esta distancia de la nave un contacto "aparece" en el radar
   const QUIETO = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hex = (n) => '#' + (n >>> 0).toString(16).padStart(6, '0');
   const $ = (id) => document.getElementById(id);
-  const R = { open: false, z: 0, centro: null, sel: null, hov: null, raf: 0, pos: [], fallos: [], vistos: new Set(), tZoom: 0, tInv: 0, pan: { x: 0, z: 0 }, sc: 1, drag: null, trasArrastre: 0 };
+  const R = { open: false, z: 2, centro: null, sel: null, hov: null, raf: 0, pos: [], fallos: [], vistos: new Set(), tZoom: 0, tInv: 0, pan: { x: 0, z: 0 }, sc: 1, drag: null, trasArrastre: 0 };
   try { JSON.parse(localStorage.getItem('cml_contactos_vistos') || '[]').forEach((i) => R.vistos.add(i)); } catch (_) {}
   const _v = new THREE.Vector3(), _d = new THREE.Vector3(), _f = new THREE.Vector3();
   const contactos = () => (window._CONTACTOS || (window._CONTACTOS = DEEP_SWF_PANELS.map((c) => ({ id: c.id, name: c.name, desc: c.subtitle, col: c.col, pos: c.pos, ir: () => dockSwfPanel(c.id) }))));
@@ -4131,7 +4529,7 @@ if (IS_TOUCH) {
     // contactos descubiertos
     let nArr = 0, nAba = 0;
     contactos().forEach((c) => {
-      if (!R.vistos.has(c.id)) return;
+      if (!R.vistos.has(c.id) && !c.gusano) return;            // los agujeros hacia otras yemas se ven siempre
       let x = px(c.pos.x), y = py(c.pos.z), forma = 'rombo';
       if (Math.abs(c.pos.y) > 120 && Math.hypot(c.pos.x - fx, c.pos.z - fz) < Z.r * 0.25) {   // casi sobre/bajo el centro: polo
         const arriba = c.pos.y > 0; forma = arriba ? 'arriba' : 'abajo';
@@ -4141,6 +4539,10 @@ if (IS_TOUCH) {
         if (dd > Rd - 8) { x = cx + (x - cx) / dd * (Rd - 8); y = cy + (y - cy) / dd * (Rd - 8); }
       }
       marca({ id: c.id, tipo: 'contacto', c }, x, y, 4.2, c.col, c.name, forma);
+      if (c.gusano) {   // un agujero: anillo que gira y respira alrededor de la marca
+        g.strokeStyle = hex(c.col); g.lineWidth = 1.3; g.globalAlpha = .7 + Math.sin(t * 2.2) * .2;
+        g.beginPath(); g.arc(x, y, 7.5 + Math.sin(t * 2.2) * 1.2, t * 1.4, t * 1.4 + Math.PI * 1.5); g.stroke(); g.globalAlpha = 1; g.lineWidth = 1;
+      }
     });
     // la nave y su cono de mirada
     const cam = camera.position; camera.getWorldDirection(_d);
@@ -4541,6 +4943,7 @@ window.showAspectPanel = function(userName) {
   const quant = userData.datos_cuantitativos; const qual = userData.datos_cualitativos;
   const userXp = quant.nivel_y_xp?.xp_total || 0; const level = calculateLevel(userXp);
 
+  panel.classList.remove('dp-sol');
   document.getElementById('dp-title').innerHTML = `${userName}`;
   document.getElementById('dp-subtitle').textContent = `Nivel ${level} · ${formatNumber(userXp)} PV`;
 
@@ -4615,6 +5018,7 @@ window.showSelfPanel = function() {
   const global = window._cosmicEggData.perfil_global;
   const totalXp = global.estadisticas_globales.total_pv_acumulado || 0; const level = calculateLevel(totalXp);
 
+  panel.classList.add('dp-sol');
   document.getElementById('dp-title').innerHTML = `Sistema Global`;
   document.getElementById('dp-subtitle').textContent = `Nivel ${level} · ${formatNumber(totalXp)} PV Total`;
 
@@ -4677,6 +5081,7 @@ window.showMuPanel = function() {
   }
   arqData.sort((a,b) => b.mu - a.mu);
 
+  panel.classList.remove('dp-sol');
   document.getElementById('dp-title').innerHTML = `Banco Central de Mu`;
   document.getElementById('dp-subtitle').textContent = `Economía Universal · ${muTotal} Mu Totales`;
 
@@ -4962,7 +5367,7 @@ async function loadPublic() {
     g.fillText('SOL DE VOLUNTAD', cx, cy + rMin * 1.25 + 14);
     M.pos = [];
     P.forEach((p, i) => {
-      const r = rMin * 1.8 + (Rmax - rMin * 1.8) * (p.orbitR - oMin) / Math.max(1, oMax - oMin);
+      const r0 = rMin * 2.7, r = r0 + (Rmax - r0) * Math.pow((p.orbitR - oMin) / Math.max(1, oMax - oMin), 0.82);   // los de adentro, más separados
       const elegido = M.sel === p.id, sobre = M.hov === p.id;
       // cada planeta lleva su propio ángulo: el elegido se detiene sin saltar
       if (M.ang[p.id] == null) M.ang[p.id] = i * 2.39996;
@@ -5095,5 +5500,7 @@ function loginGoogle()   { closeCfg(); setDot('Firebase próximamente · carga t
 window.loginGoogle = loginGoogle;
 </script>
 <script src="pulso-vivo.js" data-mundo="sol" defer></script>
+<!-- la mirada libre: giroscopio del teléfono, segundo dedo, mando PS4/PS5 y touchpad -->
+<script src="mando.js" data-tactil="propia"></script>
 </body>
 </html>
