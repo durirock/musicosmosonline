@@ -898,6 +898,7 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
 <script src="kp-nube.js"></script>
 <script src="nutrir/config.js"></script>
 <script src="nutrir/datos.js"></script>
+<script src="constelaciones-datos.js"></script>
 <script type="importmap">
 {
   "imports": {
@@ -3687,6 +3688,161 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
   };
 })();
 
+/* ════ CONSTELACIONES · las aplicaciones 2D alrededor del Sol ════
+   © 2026 Andrés Daniel Prado Ceroni · Chamalnquimyst Labs
+   Seis figuras en una corona sobre el plano de los planetas. Datos: constelaciones-datos.js.
+   Un toque en una constelación: la nave se acerca y aparecen sus nombres. Un toque en una estrella: se abre la app.
+   Las versiones anteriores de cada app quedan como estrellas tenues unidas a ella. */
+const constelFrame = (() => {
+  const DATA = window.CONSTELACIONES || []; if (!DATA.length) return () => {};
+  const angDiff = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
+  const L = () => { try { return localStorage.getItem('cml_idioma') || ((navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en'); } catch (_) { return 'es'; } };
+  const tx = (o) => (o && typeof o === 'object') ? (o[L()] || o.es) : (o || '');
+  const VS = '\uFE0E';   // los símbolos, como texto (nunca emoji)
+  const ANILLO = 158, ALTO = 96, ESC = 2.1;
+  function textura(dib, n = 128) { const c = document.createElement('canvas'); c.width = c.height = n; dib(c.getContext('2d'), n); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+  const BRILLO = textura((g, n) => { const r = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.12, 'rgba(255,255,255,.9)'); r.addColorStop(.35, 'rgba(255,255,255,.22)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, n, n); });
+  const simbolo = (ch) => textura((g, n) => { g.fillStyle = '#fff'; g.font = `${n * .62}px "Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = '#fff'; g.shadowBlur = n * .08; g.fillText(ch + VS, n / 2, n / 2 + n * .03); }, 128);
+  const grupo = new THREE.Group(); scene.add(grupo);
+  const tocables = [], C = [];
+  DATA.forEach((d, i) => {
+    const a = i / DATA.length * Math.PI * 2 + .35, centro = new THREE.Vector3(Math.sin(a) * ANILLO, ALTO + Math.sin(i * 2.1) * 14, Math.cos(a) * ANILLO);
+    const g = new THREE.Group(); g.position.copy(centro); g.lookAt(0, ALTO * .55, 0); grupo.add(g);      // la figura mira al Sol
+    const col = new THREE.Color(d.col);
+    const est = d.estrellas.map((e, k) => {
+      const [x, y] = d.forma[k] || [0, 0], p = new THREE.Vector3(x * ESC, y * ESC, 0);
+      const m = new THREE.SpriteMaterial({ map: BRILLO, color: col.clone().lerp(new THREE.Color(1, 1, 1), .35), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .9 });
+      const sp = new THREE.Sprite(m); sp.position.copy(p); sp.scale.setScalar(k === 0 ? 7 : 5.5); g.add(sp);
+      sp.userData = { cons: i, est: k, base: k === 0 ? 7 : 5.5, fase: Math.random() * 6.28 }; tocables.push(sp);
+      (e.viejas || []).forEach((v, j) => {   // las versiones anteriores: tenues, unidas por una hebra
+        const q = p.clone().add(new THREE.Vector3(Math.cos(j * 2.2 + k) * 4.2, Math.sin(j * 2.2 + k) * 4.2 - 1, -1));
+        const vm = new THREE.Sprite(new THREE.SpriteMaterial({ map: BRILLO, color: col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .35 }));
+        vm.position.copy(q); vm.scale.setScalar(2.6); g.add(vm); vm.userData = { cons: i, est: k, vieja: j, base: 2.6, fase: Math.random() * 6.28 }; tocables.push(vm);
+        g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([p, q]), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .18, depthWrite: false, blending: THREE.AdditiveBlending })));
+      });
+      return sp;
+    });
+    const pts = []; d.lineas.forEach(([u, v]) => { if (est[u] && est[v]) pts.push(est[u].position, est[v].position); });
+    const lm = new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .32, depthWrite: false, blending: THREE.AdditiveBlending });
+    g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), lm));
+    if (d.figura === 'eneagrama') {   // el círculo del eneagrama, apenas insinuado
+      const cp = []; for (let k = 0; k <= 72; k++) cp.push(new THREE.Vector3(Math.sin(k / 72 * 6.283) * 16 * ESC, Math.cos(k / 72 * 6.283) * 16 * ESC, 0));
+      g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(cp), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .12, depthWrite: false })));
+    }
+    const glifo = new THREE.Sprite(new THREE.SpriteMaterial({ map: simbolo(d.sim), color: col, transparent: true, depthWrite: false, opacity: .8 }));
+    glifo.position.set(0, -27 * ESC, 0); glifo.scale.setScalar(10); g.add(glifo); glifo.userData = { cons: i, glifo: true, base: 10, fase: 0 }; tocables.push(glifo);
+    C.push({ d, g, est, lm, glifo, centro, a });
+  });
+
+  // ── etiquetas (solo de la constelación enfocada o de la estrella señalada) ──
+  const css = document.createElement('style');
+  css.textContent = `.cst-et{position:fixed;left:0;top:0;z-index:58;pointer-events:none;transform:translate(-50%,14px);white-space:nowrap;font:italic 15px "Cormorant Garamond",Georgia,serif;color:#f4efff;text-shadow:0 0 6px #000,0 0 14px rgba(0,0,0,.9);opacity:0;transition:opacity .4s}
+  .cst-et.si{opacity:1}.cst-et i{font-style:normal;opacity:.75;margin-right:5px}
+  #cst-visor{position:fixed;inset:0;z-index:2147470000;display:none;align-items:center;justify-content:center;background:rgba(2,3,10,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  #cst-visor.si{display:flex}
+  #cst-visor .caja{width:min(1100px,96vw);height:min(760px,90dvh);display:flex;flex-direction:column;border-radius:18px;overflow:hidden;border:1px solid var(--cc,#c9a6ff);box-shadow:0 0 40px rgba(0,0,0,.6),0 0 30px color-mix(in srgb,var(--cc,#c9a6ff) 30%,transparent);background:#05060d}
+  #cst-visor .barra{display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(8,8,20,.92);color:#eee;font:13px "Space Mono",monospace}
+  #cst-visor .barra b{font:500 18px "Cormorant Garamond",Georgia,serif;color:var(--cc,#fff);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #cst-visor .barra small{opacity:.6;font:italic 14px Georgia,serif;margin-left:6px}
+  #cst-visor button,#cst-visor a{min-width:38px;height:36px;border-radius:18px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:#eee;font:15px/34px sans-serif;text-align:center;text-decoration:none;cursor:pointer;padding:0 8px}
+  #cst-visor .vers{display:flex;gap:4px}#cst-visor .vers button{min-width:30px;height:28px;line-height:26px;font-size:11px;opacity:.7}
+  #cst-visor iframe{flex:1;border:0;width:100%;background:#000}`;
+  document.head.appendChild(css);
+  const capa = document.createElement('div'); document.body.appendChild(capa);
+  const etiquetas = []; const et = (txt) => { const e = document.createElement('div'); e.className = 'cst-et'; e.innerHTML = txt; capa.appendChild(e); return e; };
+  C.forEach((c) => { c.et = c.est.map((sp, k) => et(`<i>${c.d.estrellas[k].para === 'profesionales' ? '✚' : c.d.sim + VS}</i>${tx(c.d.estrellas[k].t)}`)); c.etG = et(`<b style="font-style:normal;letter-spacing:.2em;font:600 12px 'Space Mono',monospace;text-transform:uppercase">${tx(c.d.nombre)}</b>`); });
+
+  // ── visor: la app se abre sobre el cosmos ──
+  const V = document.createElement('div'); V.id = 'cst-visor'; V.setAttribute('role', 'dialog');
+  V.innerHTML = `<div class="caja"><div class="barra"><button data-v="ant" aria-label="anterior">◀</button><b></b><span class="vers"></span><button data-v="sig" aria-label="siguiente">▶</button>
+    <button data-v="idioma" aria-label="idioma">ES·EN</button><a data-v="fuera" target="_blank" rel="noopener" aria-label="abrir aparte">↗</a><button data-v="cerrar" aria-label="cerrar">✕</button></div><iframe allow="autoplay; microphone; fullscreen; clipboard-write" loading="lazy"></iframe></div>`;
+  document.body.appendChild(V);
+  ['pointerdown', 'pointerup', 'click', 'wheel', 'touchstart', 'keydown'].forEach(ev => V.addEventListener(ev, e => e.stopPropagation(), { passive: ev === 'wheel' || ev === 'touchstart' }));
+  const vf = V.querySelector('iframe'), vb = V.querySelector('b'), vv = V.querySelector('.vers'), va = V.querySelector('[data-v="fuera"]');
+  let abierta = null;
+  function abrir(ci, k, url) {
+    const c = C[ci], e = c.d.estrellas[k]; abierta = { ci, k };
+    V.style.setProperty('--cc', '#' + new THREE.Color(c.d.col).getHexString());
+    vb.innerHTML = `${e.para === 'profesionales' ? '✚' : c.d.sim + VS} ${tx(e.t)}<small>${tx(e.d)}</small>`;
+    vv.innerHTML = (e.viejas || []).map((v, j) => `<button data-vieja="${j}" title="${v.t}">◌ ${v.t}</button>`).join('');
+    const u = url || e.url; vf.src = u; va.href = u; V.classList.add('si');
+  }
+  function cerrarVisor() { V.classList.remove('si'); vf.removeAttribute('src'); abierta = null; }
+  V.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-v],[data-vieja]'); if (!b) { if (ev.target === V) cerrarVisor(); return; }
+    if (b.dataset.vieja !== undefined) { const e = C[abierta.ci].d.estrellas[abierta.k]; const v = e.viejas[+b.dataset.vieja]; vf.src = v.url; va.href = v.url; return; }
+    const v = b.dataset.v; if (v === 'cerrar') cerrarVisor();
+    else if (v === 'idioma') { try { localStorage.setItem('cml_idioma', L() === 'es' ? 'en' : 'es'); } catch (_) {} C.forEach((c) => { c.et.forEach((e, k) => { e.innerHTML = `<i>${c.d.estrellas[k].para === 'profesionales' ? '✚' : c.d.sim + VS}</i>${tx(c.d.estrellas[k].t)}`; }); c.etG.querySelector('b').textContent = tx(c.d.nombre); }); abrir(abierta.ci, abierta.k); }
+    else if (v === 'ant' || v === 'sig') { const n = C[abierta.ci].d.estrellas.length; abrir(abierta.ci, (abierta.k + (v === 'sig' ? 1 : n - 1)) % n); enfocar(abierta.ci, false); }
+  });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (abierta) cerrarVisor(); else if (foco !== null) soltar(); } });
+
+  // ── enfocar: la nave se pone dentro de la corona, mirando la figura contra el cielo ──
+  let foco = null, anim = null, sobre = null;
+  function enfocar(ci, volar = true) {
+    foco = ci; if (!volar) return;
+    if (_dockedSwfEntry) releaseSwfDock(); if (_isOrbiting) exitOrbit(); vueloDetener(); VUELO.idle = 0;
+    _isFlyingTo = false; _flyTarget = null; _isTransitioning = false;
+    const c = C[ci], tgt = c.g.getWorldPosition(new THREE.Vector3());
+    // la cámara del lado del Sol: yaw apunta desde el centro de la figura hacia el Sol
+    anim = { tgt, r: 64, pitch: -.1, yaw: Math.atan2(-tgt.x, -tgt.z), k: 0 };
+  }
+  function soltar() { foco = null; anim = null; }
+  // ── tocar ──
+  const ray = new THREE.Raycaster(), nd = new THREE.Vector2(); let abajo = null;
+  function golpe(ev) {
+    const rc = renderer.domElement.getBoundingClientRect(); nd.set((ev.clientX - rc.left) / rc.width * 2 - 1, -((ev.clientY - rc.top) / rc.height) * 2 + 1);
+    ray.setFromCamera(nd, camera); const h = ray.intersectObjects(tocables, false);
+    // los sprites son cuadrados: solo cuenta si el toque cae cerca del centro de la estrella
+    for (const x of h) { const w = x.object.getWorldPosition(new THREE.Vector3()); if (x.point.distanceTo(w) < x.object.scale.x * .32) return x.object; }
+    return null;
+  }
+  addEventListener('pointerdown', (e) => { abajo = e.target === renderer.domElement ? { x: e.clientX, y: e.clientY } : null; }, true);
+  addEventListener('pointerup', (e) => {
+    if (!abajo || e.target !== renderer.domElement) { abajo = null; return; }
+    const lejos = Math.hypot(e.clientX - abajo.x, e.clientY - abajo.y) > 9; abajo = null; if (lejos) return;
+    const o = golpe(e); if (!o) return;
+    e.stopImmediatePropagation(); cTrago = performance.now();
+    const u = o.userData;
+    if (u.glifo || foco !== u.cons) { enfocar(u.cons); return; }                  // primer toque: acercarse a la figura
+    if (u.vieja !== undefined) abrir(u.cons, u.est, C[u.cons].d.estrellas[u.est].viejas[u.vieja].url); else abrir(u.cons, u.est);
+  }, true);
+  let cTrago = 0;
+  ['click', 'dblclick'].forEach(ev => addEventListener(ev, (e) => { if (performance.now() - cTrago < 450) e.stopImmediatePropagation(); }, true));
+  addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || e.target !== renderer.domElement) return; const o = golpe(e); sobre = o; if (o) document.body.style.cursor = 'pointer'; }, { passive: true });
+
+  window.Constelaciones = { enfocar, abrir, soltar, lista: C.map((c) => c.d.id), estado: () => ({ foco, anim: !!anim, cam: camera.position.toArray().map(Math.round), r: Math.round(camRadius) }) };
+  const v3 = new THREE.Vector3(), dir = new THREE.Vector3();
+  return function (dt, t) {
+    // a lo lejos son un cielo tenue; de cerca, laten
+    camera.getWorldDirection(dir);
+    C.forEach((c, i) => {
+      const dc = camera.position.distanceTo(c.centro), cerca = THREE.MathUtils.clamp(1 - (dc - 90) / 420, .25, 1), enf = foco === i;
+      c.lm.opacity = (.18 + .3 * cerca) * (enf ? 1.5 : 1);
+      c.est.forEach((sp, k) => { const b = sp.userData; sp.scale.setScalar(b.base * (1 + .1 * Math.sin(t * 1.3 + b.fase)) * (sobre === sp ? 1.35 : 1)); sp.material.opacity = .55 + .45 * cerca; });
+      c.glifo.material.opacity = .45 + .45 * cerca;
+      // etiquetas
+      const mostrar = (e, obj, si) => {
+        if (!si) { e.classList.remove('si'); return; }
+        obj.getWorldPosition(v3); const dd = v3.clone().sub(camera.position); if (dd.dot(dir) <= 0) { e.classList.remove('si'); return; }
+        v3.project(camera); e.style.left = ((v3.x * .5 + .5) * innerWidth) + 'px'; e.style.top = ((-v3.y * .5 + .5) * innerHeight) + 'px'; e.classList.add('si');
+      };
+      c.est.forEach((sp, k) => mostrar(c.et[k], sp, enf || sobre === sp));
+      mostrar(c.etG, c.glifo, enf || sobre === c.glifo || (dc < 220 && foco === null));
+    });
+    // vuelo hacia la constelación (mismo andar que el del Buhito)
+    const A = anim; if (!A) return;
+    if (KEYS.w || KEYS.a || KEYS.s || KEYS.d || KEYS.z || KEYS.x || KEYS.q || KEYS.e) { anim = null; return; }
+    A.k = Math.min(1, A.k + dt / 3.2); const kk = damp(.6 + 3 * A.k, dt);
+    if (window._CEGG) {
+      v3.set(A.tgt.x + A.r * Math.sin(A.yaw) * Math.cos(A.pitch), A.tgt.y - A.r * Math.sin(A.pitch), A.tgt.z + A.r * Math.cos(A.yaw) * Math.cos(A.pitch));
+      camera.position.lerp(v3, kk); camera.lookAt(A.tgt);
+      const eu = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ'); camYaw = eu.y; camPitch = eu.x; _lastCamPos.copy(camera.position); _lastCamQuat.copy(camera.quaternion);
+    } else { camTarget.lerp(A.tgt, kk); camRadius += (A.r - camRadius) * kk; camPitch += (A.pitch - camPitch) * kk; camYaw += angDiff(camYaw, A.yaw) * kk; }
+    if (A.k >= 1) anim = null;
+  };
+})();
+
 (function animate() {
   requestAnimationFrame(animate); const dt = Math.min(clock.getDelta(), 0.05); const t = clock.getElapsedTime();
 
@@ -3699,6 +3855,7 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
   else updateCamera(dt);
   etiquetasFrame();
   buhitoFrame(dt, t);
+  constelFrame(dt, t);
   if (!_isOrbiting && !_dockedSwfEntry && !_diveAnim) {
     camera.position.x += Math.sin(t * 0.04) * 0.008;
     camera.position.y += Math.sin(t * 0.05) * 0.006;
