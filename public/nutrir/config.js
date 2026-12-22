@@ -23,14 +23,23 @@ window.NUTRIR_CFG = {
   // Objetivos iniciales (los reemplaza lo que haya en la nube, que se edita desde la planilla del Puente)
   objetivos: [
     {
-      id: 'cerco-puelo',
-      titulo: 'Cercar el bosque de Puelo',
-      texto: 'Entraron a robar árboles. Lo primero es cerrar: cerco y portones para que el bosque se quede en pie.',
+      id: 'portones-alveolos',
+      titulo: 'Portones para los tres alvéolos',
+      texto: 'Lenca · Metri, Puelo y Añihuarraqui: tres bosques, un solo pulmón. Un portón en cada uno, para que entre quien cuida y no quien corta.',
       meta: 0,                // monto meta en pesos (0 = aún sin calcular)
       recaudado: 0,
       foto: '../pulmonverde/media/92878c943c62.jpg',
       credito: 'imagen © Google',
       orden: 1,
+    },
+    {
+      id: 'cercos-alveolos',
+      titulo: 'Cercos para los tres alvéolos',
+      texto: 'Entraron a robar árboles en Puelo. Lo primero es cerrar: un cerco alrededor de cada bosque para que siga en pie.',
+      meta: 0,
+      recaudado: 0,
+      foto: '../pulmonverde/media/c0f08f423434.jpg',
+      orden: 2,
     },
   ],
 };

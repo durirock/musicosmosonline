@@ -525,7 +525,7 @@ const HOJAS = {
   revista: () => `<h2>Revista</h2>` + M.revista.map(r => `<article><p class="suave">n.º ${esc(r.numero)} · ${esc(fecha(r.fecha, { month: 'long', year: 'numeric' }))} · ${esc(r.estado)}</p><h3>${esc(r.titulo)}</h3><p>${esc(r.texto)}</p></article>`).join(''),
   noticias: () => `<h2>Noticias</h2>` + [...M.noticias].sort((a, b) => b.fecha.localeCompare(a.fecha)).map(r => `<article><p class="suave">${esc(fecha(r.fecha, { day: 'numeric', month: 'long', year: 'numeric' }))}</p><h3>${esc(r.titulo)}</h3><p>${esc(r.texto)}</p></article>`).join(''),
   apoyo: () => `<p style="float:right"><a class="suave" href="subir.html">▲ subir registros</a></p><h2>Para qué se siembra</h2>` + M.apoyo.causas.map(c => `<article><h3>${esc(c[0])}</h3><p>${esc(c[1])}</p></article>`).join('') +
-    (/^https:\/\//.test(M.apoyo.url) ? `<a class="boton" href="${esc(M.apoyo.url)}" target="_blank" rel="noopener">◇ Donar</a>` : `<p class="suave">${esc(M.apoyo.estado)}</p>`)
+    (/^(https:\/\/|\.\.\/)/.test(M.apoyo.url) ? `<a class="boton" href="${esc(M.apoyo.url)}">◈ Nutrir</a><p class="suave">${esc(M.apoyo.estado)}</p>` : `<p class="suave">${esc(M.apoyo.estado)}</p>`)
 };
 
 /* ── navegación (cada vista tiene su dirección: #mapa, #lenca, #revista…) ── */
@@ -691,5 +691,6 @@ window.Portal?.escenario?.({ THREE, escena: scene, camara: camera, renderer });
 </script>
 <!-- la mirada libre: giroscopio del teléfono, segundo dedo, mando PS4/PS5 y touchpad -->
 <script src="../mando.js"></script>
+<script src="quest.js"></script>
 </body>
 </html>
