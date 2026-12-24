@@ -28,7 +28,8 @@
   // ── estado de la mirada ──
   const M = window.Mirada = {
     yaw: 0, pitch: 0,             // arrastre (dedo, touchpad) y giroscopio del mando, en radianes
-    gY: 0, gP: 0,                 // giroscopio del teléfono (relativo a la calibración)
+    gY: 0, gP: 0,                 // giroscopio del teléfono (relativo a la calibración, ya escalado por la sensibilidad)
+    gYr: 0, gPr: 0,               // ángulo crudo del giroscopio, sin escalar
     giro: false, mando: null, t: 0, ultimo: 0,
     recentrar() { M.yaw = M.pitch = 0; M.ref = null; M.hY = M.hP = 0; },
     activa() { return M.yaw !== 0 || M.pitch !== 0 || M.gY !== 0 || M.gP !== 0; }
@@ -81,14 +82,41 @@
       'border:1px solid rgba(180,220,255,.35);background:rgba(10,14,30,.25);color:rgba(220,235,255,.8);font:16px/1 sans-serif;padding:0;cursor:pointer;' +
       'backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:opacity .4s,box-shadow .4s;opacity:.55;touch-action:manipulation';
     ['pointerdown', 'touchstart', 'mousedown'].forEach(ev => btn.addEventListener(ev, e => e.stopPropagation(), { passive: true }));
-    let toque = 0;
+    let toque = 0, pulsado = null, largo = false;
+    btn.addEventListener('pointerdown', () => { largo = false; pulsado = setTimeout(() => { largo = true; panel(); }, 600); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, () => clearTimeout(pulsado)));
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
+      if (largo) { largo = false; return; }
       const ahora = performance.now(), doble = ahora - toque < 350; toque = ahora;
       if (doble) { M.recentrar(); brillo(); return; }   // doble toque: recentrar
       if (ORI) M.giro ? giroApagar() : giroEncender(true); else conectarMando(true);
     });
     document.body.appendChild(btn); pintar();
+  }
+  function panel() {
+    const viejo = document.getElementById('mirada-panel'); if (viejo) { viejo.remove(); return; }
+    const p = document.createElement('div'); p.id = 'mirada-panel';
+    p.style.cssText = 'position:fixed;left:52px;top:50%;transform:translateY(-50%);z-index:2147483001;width:220px;padding:12px;border-radius:12px;' +
+      'background:rgba(10,14,30,.9);border:1px solid rgba(180,220,255,.35);color:#dbe9ff;font:13px/1.3 sans-serif;backdrop-filter:blur(8px)';
+    p.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>Mirada con el teléfono</b><span id="mp-x" style="cursor:pointer;padding:0 4px">×</span></div>' +
+      '<button id="mp-on" style="width:100%;padding:6px;margin-bottom:10px;border-radius:8px;border:1px solid rgba(180,220,255,.5);background:transparent;color:inherit;cursor:pointer"></button>' +
+      '<label style="display:block;margin-bottom:8px">Sensibilidad <span id="mp-sv"></span><input id="mp-s" type="range" min="0.1" max="1.5" step="0.05" style="width:100%"></label>' +
+      '<label style="display:block;margin-bottom:10px">Quietud (en auto) <span id="mp-qv"></span><input id="mp-q" type="range" min="0" max="0.03" step="0.001" style="width:100%"></label>' +
+      '<button id="mp-r" style="width:100%;padding:6px;border-radius:8px;border:1px solid rgba(180,220,255,.5);background:transparent;color:inherit;cursor:pointer">Recentrar</button>';
+    document.body.appendChild(p);
+    const on = p.querySelector('#mp-on'), s = p.querySelector('#mp-s'), q = p.querySelector('#mp-q');
+    const sv = p.querySelector('#mp-sv'), qv = p.querySelector('#mp-qv');
+    const pintarPanel = () => {
+      on.textContent = M.giro ? 'Giroscopio: encendido (apagar)' : 'Giroscopio: apagado (encender)';
+      s.value = SENS(); q.value = QUIETUD(); sv.textContent = SENS().toFixed(2); qv.textContent = QUIETUD().toFixed(3);
+    };
+    pintarPanel();
+    on.onclick = () => { M.giro ? giroApagar() : giroEncender(true); setTimeout(pintarPanel, 60); };
+    s.oninput = () => { guardar('mirada_sens', s.value); pintarPanel(); };
+    q.oninput = () => { guardar('mirada_quietud', q.value); pintarPanel(); };
+    p.querySelector('#mp-r').onclick = () => { M.recentrar(); brillo(); };
+    p.querySelector('#mp-x').onclick = () => p.remove();
   }
   function pintar() {
     if (!btn) return; const on = M.giro || !!M.mando;
@@ -110,6 +138,9 @@
     q = qMul(q, [-R2, 0, 0, R2]); const h = -o * D / 2; return qMul(q, [0, 0, Math.sin(h), Math.cos(h)]);
   }
   const orient = () => (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+  // sensibilidad (0,1–1,5) y quietud (zona muerta en radianes), configurables desde el panel ◐ (mantener pulsado)
+  const SENS = () => { const v = parseFloat(leer('mirada_sens', '0.5')); return isFinite(v) ? Math.min(1.5, Math.max(0.1, v)) : 0.5; };
+  const QUIETUD = () => { const v = parseFloat(leer('mirada_quietud', '0.008')); return isFinite(v) ? Math.min(0.03, Math.max(0, v)) : 0.008; };
   function alGirar(ev) {
     if (!M.giro || ev.alpha === null) return;
     const q = orientar(ev.alpha, ev.beta, ev.gamma, orient());
@@ -117,18 +148,22 @@
     const r = qMul([-M.ref[0], -M.ref[1], -M.ref[2], M.ref[3]], q);             // relativo a la calibración
     const [x, y, z, w] = r, m13 = 2 * (x * z + w * y), m33 = 1 - 2 * (x * x + y * y), m23 = 2 * (y * z - w * x);
     const pitch = Math.asin(Math.max(-1, Math.min(1, -m23))), yaw = Math.atan2(m13, m33);   // euler YXZ, sin balanceo
-    let dy = yaw - M.gY; dy -= Math.round(dy / (2 * Math.PI)) * 2 * Math.PI;
-    M.gY += dy * .5; M.gP += (pitch - M.gP) * .5;                                // suavizado leve
+    let dy = yaw - M.gYr; dy -= Math.round(dy / (2 * Math.PI)) * 2 * Math.PI;
+    let dp = pitch - M.gPr;
+    const z0 = QUIETUD();                                                       // zona muerta: el temblor del auto no mueve la vista
+    if (Math.abs(dy) < z0) dy = 0; if (Math.abs(dp) < z0) dp = 0;
+    M.gYr += dy * .2; M.gPr += dp * .2;                                         // suavizado (antes .5: dejaba pasar el temblor)
+    M.gY = M.gYr * SENS(); M.gP = M.gPr * SENS();                               // sensibilidad: cuánto se mueve la vista por cada grado
   }
   async function giroEncender(pedido) {
     if (M.giro) return;
     try { if (pedido && typeof DeviceOrientationEvent.requestPermission === 'function' && (await DeviceOrientationEvent.requestPermission()) !== 'granted') return; } catch (_) { return; }
-    M.giro = true; M.ref = null; addEventListener('deviceorientation', alGirar); guardar('mirada_giro', '1'); pintar();
+    M.giro = true; M.ref = null; M.gYr = M.gPr = 0; addEventListener('deviceorientation', alGirar); guardar('mirada_giro', '1'); pintar();
   }
-  function giroApagar() { M.giro = false; removeEventListener('deviceorientation', alGirar); M.gY = M.gP = 0; M.ref = null; guardar('mirada_giro', '0'); pintar(); }
+  function giroApagar() { M.giro = false; removeEventListener('deviceorientation', alGirar); M.gY = M.gP = M.gYr = M.gPr = 0; M.ref = null; guardar('mirada_giro', '0'); pintar(); }
   addEventListener('orientationchange', () => { M.ref = null; });
   // encendido por defecto en el celular (en iPhone espera el primer toque, que es cuando el sistema deja pedir permiso)
-  if (ORI && leer('mirada_giro', '1') === '1') {
+  if (ORI && leer('mirada_giro', '0') === '1') {
     if (typeof DeviceOrientationEvent.requestPermission === 'function') {
       const una = () => { removeEventListener('touchend', una, true); giroEncender(true); };
       addEventListener('touchend', una, true);
