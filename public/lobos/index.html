@@ -3915,6 +3915,7 @@ function urlRed() { const q = new URLSearchParams(location.search).get('relay');
   if (mismoServidor()) return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host;
   return 'wss://musicosmosonline.com'; }
 /* la página la sirve nuestro server.js (en Render o en tu computador, por la wifi de la casa): la manada vive en el mismo lugar */
+function LAN() { return /^(localhost$|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname); }   // wifi de la casa o del avión: reconectar rápido
 function mismoServidor() { if (!/^https?:$/.test(location.protocol)) return false; const h = location.hostname;
   return /musicosmosonline|chamalnquimyst|wildmedicine/.test(h) || !/github\.io$|pages\.dev$|netlify|vercel/.test(h); }
 
@@ -3968,7 +3969,7 @@ function conectarRed() {
   ws.onopen = () => { RED.espera = 2000; ws.send(JSON.stringify({ type: 'MANADA_HOLA', univ: 'lobos', nombre: RED.cfg.nombre, pel: RED.cfg.pel, sala: RED.cfg.sala || '', clave: RED.clave || '' })); };
   ws.onmessage = (ev) => { let m; try { m = JSON.parse(ev.data); } catch (_) { return; } if (m && typeof m.type === 'string' && m.type.startsWith('MANADA')) recibirRed(m); };
   ws.onclose = ws.onerror = () => { if (RED.ws !== ws) return; RED.ws = null; const estaba = RED.on; RED.on = false; RED.otros.forEach((o) => quitarOtro(o)); RED.otros.clear(); vozCortar(); insignia();
-    if (RED.quiere) { RED.msg = rt('fuera'); pintarRed(); setTimeout(conectarRed, RED.espera); RED.espera = Math.min(60000, RED.espera * 2); } if (estaba) pintarRed(); };
+    if (RED.quiere) { RED.msg = rt('fuera'); pintarRed(); setTimeout(conectarRed, RED.espera); RED.espera = Math.min(LAN() ? 4000 : 60000, RED.espera * 2); } if (estaba) pintarRed(); };
 }
 function redEnviar(o) { if (!RED.on || !RED.ws || RED.ws.readyState !== 1) return; try { RED.ws.send(JSON.stringify(Object.assign({ type: 'MANADA' }, o))); } catch (_) {} }
 function recibirRed(m) {
@@ -4192,5 +4193,6 @@ if (window.LOBOS.dbg) Object.assign(window.LOBOS.dbg, { PULSO, LOOPS, pulsoAhora
 </script>
 <!-- la mirada libre: giroscopio del teléfono, segundo dedo, mando PS4/PS5 y touchpad -->
 <script src="../mando.js"></script>
+<script src="../apps/instalar.js" data-nombre="Lobos" defer></script>
 </body>
 </html>
