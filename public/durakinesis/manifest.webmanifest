@@ -1,0 +1,19 @@
+{
+  "id": "/durakinesis/",
+  "name": "Durakinesis",
+  "short_name": "Durakinesis",
+  "description": "Un mundo zen donde el ki lo mueve todo. Tres bosques dormidos esperan.",
+  "start_url": "./?app=1",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#070a1c",
+  "theme_color": "#070a1c",
+  "lang": "es",
+  "icons": [
+    { "src": "iconos/duraki-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "iconos/duraki-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "iconos/duraki-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
