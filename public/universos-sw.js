@@ -6,7 +6,7 @@
 //   · Lo que no esté en las listas se guarda la primera vez que se usa (fuentes, samples, nuevos archivos).
 //   · Páginas: red primero (máx. 3,5 s) → si no hay señal o es lenta, la copia guardada.
 //   · Nada de Firebase, streams en vivo ni WebSockets pasa por aquí: eso lo maneja cada app con su cola offline.
-const VERSION = 'v36-2026-12-22';
+const VERSION = 'v37-2026-12-24';
 const NUCLEO = 'universo-nucleo-' + VERSION;
 const PESADO = 'universo-pesado-v1';      // no cambia con cada versión: no se re-descargan 35 MB por un arreglo
 const VIVO = 'universo-vivo-v1';          // lo que se va guardando al usar
@@ -97,6 +97,9 @@ const CDN = [
   "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/tsl/display/BloomNode.js"
 ];
 const GUARDIANES = [ "guardianes2/index.apple-touch-icon.png", "guardianes2/index.audio.worklet.js", "guardianes2/index.html", "guardianes2/index.icon.png", "guardianes2/index.js", "guardianes2/index.pck", "guardianes2/index.png", "guardianes2/index.wasm", "guardianes2/kp2-celular.js", "guardianes2/kp2-nube.js", "audio/paraisa.m4a" ];
+// Lobos (v37): Three.js 0.187.0 que usa el planeta (núcleo), e instrumentos + libro (pesado, con wifi).
+const LOBOS_CDN = ["https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js", "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js", "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/loaders/GLTFLoader.js", "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/postprocessing/EffectComposer.js", "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/postprocessing/MaskPass.js", "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/postprocessing/OutputPass.js", "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/postprocessing/Pass.js", "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/postprocessing/RenderPass.js", "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/postprocessing/ShaderPass.js", "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/postprocessing/UnrealBloomPass.js", "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/renderers/CSS3DRenderer.js", "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/shaders/CopyShader.js", "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/shaders/LuminosityHighPassShader.js", "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/shaders/OutputShader.js", "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/utils/BufferGeometryUtils.js", "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/utils/SkeletonUtils.js"];
+const LOBOS_PESADO = ["lobos/instrumentos/CREDITOS.md", "lobos/instrumentos/armonica/A3.mp3", "lobos/instrumentos/armonica/A4.mp3", "lobos/instrumentos/armonica/C3.mp3", "lobos/instrumentos/armonica/C4.mp3", "lobos/instrumentos/armonica/C5.mp3", "lobos/instrumentos/armonica/D5.mp3", "lobos/instrumentos/armonica/Ds3.mp3", "lobos/instrumentos/armonica/Ds4.mp3", "lobos/instrumentos/armonica/Fs3.mp3", "lobos/instrumentos/bajo/As1.mp3", "lobos/instrumentos/bajo/As2.mp3", "lobos/instrumentos/bajo/Cs2.mp3", "lobos/instrumentos/bajo/Cs3.mp3", "lobos/instrumentos/bajo/E1.mp3", "lobos/instrumentos/bajo/E2.mp3", "lobos/instrumentos/bajo/E3.mp3", "lobos/instrumentos/bajo/G1.mp3", "lobos/instrumentos/bajo/G2.mp3", "lobos/instrumentos/bajo/G3.mp3", "lobos/instrumentos/bateria/hihat.mp3", "lobos/instrumentos/bateria/kick.mp3", "lobos/instrumentos/bateria/snare.mp3", "lobos/instrumentos/bateria/tom1.mp3", "lobos/instrumentos/guitarra/A2.mp3", "lobos/instrumentos/guitarra/A3.mp3", "lobos/instrumentos/guitarra/A4.mp3", "lobos/instrumentos/guitarra/A5.mp3", "lobos/instrumentos/guitarra/C3.mp3", "lobos/instrumentos/guitarra/C4.mp3", "lobos/instrumentos/guitarra/C5.mp3", "lobos/instrumentos/guitarra/C6.mp3", "lobos/instrumentos/guitarra/Cs2.mp3", "lobos/instrumentos/guitarra/Ds3.mp3", "lobos/instrumentos/guitarra/Ds4.mp3", "lobos/instrumentos/guitarra/Ds5.mp3", "lobos/instrumentos/guitarra/E2.mp3", "lobos/instrumentos/guitarra/Fs2.mp3", "lobos/instrumentos/guitarra/Fs3.mp3", "lobos/instrumentos/guitarra/Fs4.mp3", "lobos/instrumentos/guitarra/Fs5.mp3", "lobos/instrumentos/piano/A2.mp3", "lobos/instrumentos/piano/A3.mp3", "lobos/instrumentos/piano/A4.mp3", "lobos/instrumentos/piano/A5.mp3", "lobos/instrumentos/piano/C2.mp3", "lobos/instrumentos/piano/C3.mp3", "lobos/instrumentos/piano/C4.mp3", "lobos/instrumentos/piano/C5.mp3", "lobos/instrumentos/piano/Ds2.mp3", "lobos/instrumentos/piano/Ds3.mp3", "lobos/instrumentos/piano/Ds4.mp3", "lobos/instrumentos/piano/Ds5.mp3", "lobos/instrumentos/piano/Fs2.mp3", "lobos/instrumentos/piano/Fs3.mp3", "lobos/instrumentos/piano/Fs4.mp3", "lobos/instrumentos/piano/Fs5.mp3", "lobos/libro/esquema-depresion.svg", "lobos/libro/idil-giorgio-tamburini.pdf", "lobos/libro/idil-portada.jpg", "lobos/libro/idil.js", "lobos/libro/la-ultima-batalla-de-los-lobos.epub", "lobos/libro/la-ultima-batalla-de-los-lobos.pdf", "lobos/libro/libro.js", "lobos/libro/portada.jpg", "lobos/libro/programas-2020-giorgio-tamburini.epub", "lobos/libro/programas-2020-giorgio-tamburini.pdf", "lobos/libro/programas.js"];
 const CANCIONES = [
   "https://files.catbox.moe/kmzejt.flac",
   "https://files.catbox.moe/sge1i6.flac",
@@ -137,7 +140,7 @@ async function avisarClientes(msg) {
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil(guardarLista(NUCLEO, LOCALES.map(abs).concat(CDN), (h, t) => { if (h % 10 === 0 || h === t) avisarClientes({ tipo: 'offline-progreso', fase: 'nucleo', h, t }); }));
+  e.waitUntil(guardarLista(NUCLEO, LOCALES.map(abs).concat(CDN, LOBOS_CDN), (h, t) => { if (h % 10 === 0 || h === t) avisarClientes({ tipo: 'offline-progreso', fase: 'nucleo', h, t }); }));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
@@ -156,20 +159,21 @@ self.addEventListener('message', (e) => {
     if (!pesadoEnCurso) pesadoEnCurso = (async () => {
       const a = await guardarLista(PESADO, GUARDIANES.map(abs), (h, t) => avisarClientes({ tipo: 'offline-progreso', fase: 'guardianes', h, t }));
       const b = await guardarLista(PESADO, CANCIONES, (h, t) => avisarClientes({ tipo: 'offline-progreso', fase: 'canciones', h, t }));
-      if (a + b) avisarClientes({ tipo: 'offline-listo', fase: 'todo' });
+      const c = await guardarLista(PESADO, LOBOS_PESADO.map(abs), (h, t) => avisarClientes({ tipo: 'offline-progreso', fase: 'lobos', h, t }));
+      if (a + b + c) avisarClientes({ tipo: 'offline-listo', fase: 'todo' });
     })().finally(() => { pesadoEnCurso = null; });
     e.waitUntil(pesadoEnCurso);
   } else if (d.tipo === 'estado') {
     // cuenta exacta de lo que falta del núcleo y de lo pesado
     e.waitUntil((async () => {
       const faltan = async (nombre, lista) => { const c = await caches.open(nombre); let n = 0; for (const u of lista) if (!(await c.match(u, { ignoreVary: true }))) n++; return n; };
-      const nucleo = LOCALES.map(abs).concat(CDN);
+      const nucleo = LOCALES.map(abs).concat(CDN, LOBOS_CDN);
       const fN = await faltan(NUCLEO, nucleo);
-      const fP = await faltan(PESADO, GUARDIANES.map(abs).concat(CANCIONES));
+      const fP = await faltan(PESADO, GUARDIANES.map(abs).concat(CANCIONES, LOBOS_PESADO.map(abs)));
       e.source && e.source.postMessage({ tipo: 'offline-estado', faltaNucleo: fN, totalNucleo: nucleo.length, faltaPesado: fP, version: VERSION });
     })());
   } else if (d.tipo === 'completar') {
-    e.waitUntil(guardarLista(NUCLEO, LOCALES.map(abs).concat(CDN), (h, t) => avisarClientes({ tipo: 'offline-progreso', fase: 'nucleo', h, t }))
+    e.waitUntil(guardarLista(NUCLEO, LOCALES.map(abs).concat(CDN, LOBOS_CDN), (h, t) => avisarClientes({ tipo: 'offline-progreso', fase: 'nucleo', h, t }))
       .then(() => avisarClientes({ tipo: 'offline-listo', fase: 'nucleo' })));
   }
 });
