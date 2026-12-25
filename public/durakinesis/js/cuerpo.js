@@ -182,6 +182,8 @@ export class Persona {
     } else if (m === 'vuela') { const h = cl(v / 14); q.pit = h * 1.28; q.roll = -(x.giro || 0) * .5 * h; q.hy = sin(t * 1.4) * .03; q.pI.set(.09, .06 - h * .02 + .04 * sin(t * 1.4), -.10 - h * .02); q.pD.set(-.09, .13, -.18 - h * .02); q.wI = q.wD = .9; q.kI.set(.1, 0, 1); q.ci = -h * .75; q.mI.set(mix(.36, .30, h), mix(1.0, .92, h), mix(.10, -.14, h)); q.mD.set(-mix(.36, .30, h), mix(1.0, .92, h), mix(.10, -.14, h)); if (h > .8) { q.mI.set(.13, 1.93, .10); } k = 6;
     } else if (m === 'nada') { const f = t * 2.2; q.pit = 1.2; q.pI.set(.09, .1, -.1 + .16 * sin(f * 2)); q.pD.set(-.09, .1, -.1 - .16 * sin(f * 2)); q.wI = q.wD = .9; q.ci = -.9; const r = cl(.5 + .5 * sin(f)); q.mI.set(.16 + .34 * sin(r * PI), mix(1.85, 1.2, r), .18); q.mD.set(-.16 - .34 * sin(r * PI), mix(1.85, 1.2, r), .18); k = 7;
     } else if (m === 'zazen') { const r = x.resp ?? resp * .5 + .5; q.inc = .0; q.pi = -.02 + r * .022; q.ci = .17; q.mI.set(.112, .318 + r * .004, .185); q.mD.set(-.112, .300 + r * .004, .195); q.palI = -1.1; q.palD = 1.1; k = 4;
+    } else if (m === 'kinhin') { /* medio paso por respiración; manos en shashu, mirada baja */
+      const A = .2, w = max(v, .02), f = this.fase += dt * PI * w / (2 * A), pa = (a) => { a = ((a % TAU) + TAU) % TAU; return a < PI ? [-A * cos(a), .075 + sin(a) * .05, .22 * sin(a)] : [A - 2 * A * (a - PI) / PI, .075, 0]; }, a = pa(f), b = pa(f + PI); q.pI.set(.085, a[1], a[0]); q.wI = a[2]; q.pD.set(-.085, b[1], b[0]); q.wD = b[2]; q.lad = -cos(f) * .014; q.hy = -.012; q.ci = .17; q.mI.set(.030, 1.150, .185); q.mD.set(-.022, 1.165, .205); q.palI = .5; q.palD = -.5; k = 9;
     } else if (m === 'carga') { const w = x.w || .1, j = sin(t * 30) * .002; q.hy = -.13; q.pI.set(.21, .075, .16); q.pD.set(-.21, .075, -.18); q.tw = -.10; q.inc = .05; q.mI.set(.075 + w, 1.17 + j, .34); q.mD.set(-.075 - w, 1.17 - j, .34); q.palI = .2; q.palD = -.2; k = 10;
     } else if (m === 'lanza') { q.hy = -.17; q.pI.set(.15, .075, .36); q.pD.set(-.17, .075, -.34); q.wD = .25; q.inc = .13; q.mI.set(.055, 1.30, .60); q.mD.set(-.055, 1.27, .60); k = 24;
     } else if (m === 'mover') { q.hy = -.06; q.pI.set(.16, .075, .12); q.pD.set(-.16, .075, -.10); q.mI.set(.20 + .02 * sin(t * 1.7), 1.42 + .02 * sin(t * 2.1), .47); q.mD.set(-.21, 1.02 + .015 * sin(t * 1.9), .27); q.ci = -.05; k = 7;
@@ -198,7 +200,7 @@ export class Persona {
     } else if (m === 'bo' && x.bo) { Object.assign(q, { hy: x.bo.hy, tw: x.bo.tw, inc: x.bo.inc || .03 }); q.pI.set(...x.bo.pI); q.pD.set(...x.bo.pD); q.mI.copy(x.bo.a); q.mD.copy(x.bo.b); q.kI.set(.35, 0, 1); q.kD.set(-.35, 0, 1); k = 15; }
     if (x.bac && (m === 'quieto' || m === 'anda')) { q.mD.set(-.30, 1.10, .24 + (m === 'anda' ? .07 * cos(this.fase) : 0)); q.palD = -.4; }
     if (x.mira) { q.cy += cl(x.mira, -.9, .9); }
-    this.seguir(q, dt, k); this.parpadeo(dt, m === 'zazen'); this.resolver();
+    this.seguir(q, dt, k); this.parpadeo(dt, m === 'zazen' || m === 'kinhin'); this.resolver();
   }
 }
 
