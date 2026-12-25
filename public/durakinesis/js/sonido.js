@@ -12,6 +12,7 @@ export function encender() {
   [vie, vieF] = ru(320, .7, 'bandpass'); [agu] = ru(1500, .4, 'bandpass'); coro = A.createGain(); coro.gain.value = 0; coro.connect(sec); [0, 7, 12].forEach((s, i) => { const o = A.createOscillator(); o.type = 'sawtooth'; o.frequency.value = BASE / 2 * 2 ** (s / 12) * (1 + i * .0017); const l = A.createOscillator(), lg = A.createGain(); l.frequency.value = .11 + i * .05; lg.gain.value = 1.1; l.connect(lg); lg.connect(o.frequency); l.start(); FORM.o.forEach((f, k) => { const F = A.createBiquadFilter(); F.type = 'bandpass'; F.frequency.value = f; F.Q.value = 9; const g = A.createGain(); g.gain.value = [.16, .09, .02][k]; o.connect(F); F.connect(g); g.connect(coro); }); o.start(); });
 }
 export const mudo = () => { on = !on; if (A) M.gain.setTargetAtTime(on ? .75 : 0, A.currentTime, .2); return on; };
+export const suena = () => on;
 export const silencio = (s) => { sil = s; };
 const env = (g, a, v, d) => { const t = A.currentTime; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); };
 export function cuerda(g, o = 0, v = .12) { if (!A) return; const f = hz(g, o), t = A.currentTime; [[1, 1], [2.003, .42], [3.01, .2], [4.03, .09]].forEach(([m, a]) => { const s = A.createOscillator(), G = A.createGain(); s.type = 'sine'; s.frequency.setValueAtTime(f * m * 1.006, t); s.frequency.exponentialRampToValueAtTime(f * m, t + .08); env(G, .004, v * a, 2.6 / m + .5); s.connect(G); G.connect(sec); s.start(); s.stop(t + 4); }); }

@@ -901,6 +901,8 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
 <script src="nutrir/config.js"></script>
 <script src="nutrir/datos.js"></script>
 <script src="constelaciones-datos.js"></script>
+<!-- La Música de las Esferas: la orquesta infinita de fondo y sus auroras en el cielo -->
+<script src="orquesta/esferas/esferas.js" data-mundo="sol" data-boton="derecha:90"></script>
 <script type="importmap">
 {
   "imports": {
@@ -1055,6 +1057,7 @@ onResize();
   scene.background = cubeRT.texture;
   nebMat.dispose();
 }
+if (window.Esferas) Esferas.auroras(THREE, scene, { fuerza: .75, reposo: .07, alza: -.6 });
 
 /* ════ v5 · ESTRELLAS ════ */
 let starMat;
@@ -3604,7 +3607,8 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
   function sonidoFrame(dt, b, inh, dist) {
     if (!SON.ac || (SON.t += dt) < .08) return; const T = SON.ac.currentTime, paso = SON.t; SON.t = 0;
     const cerca = BH.in > .5 ? 1 : THREE.MathUtils.clamp(1 - (dist - 80) / 520, 0, 1);       // de lejos se apaga; adentro, entero
-    SON.sigue = cerca; SON.out.gain.setTargetAtTime(cerca * cerca * .85, T, .4);
+    SON.sigue = cerca; if (window.Esferas) Esferas.lugar(1 - .9 * cerca);   // junto al árbol manda su arrullo
+    SON.out.gain.setTargetAtTime(cerca * cerca * .85, T, .4);
     if (cerca <= 0) { if (SON.ac.state === 'running' && SON.out.gain.value < .001) SON.ac.suspend(); return; }
     if (SON.ac.state === 'suspended') SON.ac.resume();
     ESF.dir = inh ? 1 : -1;                                                                  // la melodía sube con la luz y baja con ella

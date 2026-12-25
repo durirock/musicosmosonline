@@ -1,0 +1,53 @@
+ORQUESTA DEL SURGENTE
+by Andres Prado Ceroni. Chamalnquimyst Labs
+
+ABRIRLA
+Sin internet y sin instalar nada: Biblioteca > Usarla sin internet > Descargar. Es un solo archivo .html que se abre con doble clic.
+Esta carpeta completa va en un sitio web (por ejemplo musicosmosonline/public/orquesta/). Abrir index.html con doble clic no basta:
+el navegador pide un servidor (GitHub Pages, Render o "python3 -m http.server"). En tu propio sitio funcionan ademas el teclado MIDI
+fisico, el microfono (Cantarla) y la salida hacia tus VST.
+
+LA MUSICA DE LAS ESFERAS: PONERLA EN UN JUEGO O UN UNIVERSO
+Una linea en la pagina:
+  <script src="orquesta/esferas/esferas.js" data-mundo="mi-juego" defer></script>
+Suena desde el primer toque, no se repite, se aparta si la pagina pone otra cancion y sigue el mismo vuelo al pasar a otra pagina.
+Auroras en una escena de Three.js:
+  Esferas.auroras(THREE, scene)
+Mover cualquier cosa con la musica, en cada cuadro:
+  material.uniforms.uBass.value = Esferas.nivel.bajo;      (tambien medio, agudo y golpe, de 0 a 1)
+Cada nota:
+  Esferas.en('nota', n => { /* n.instrumento, n.altura, n.fuerza, n.dura, n.en (segundos hasta que suena) */ });
+Para una escena:
+  Esferas.cambia(5)            Ralok ante la primera puerta (0 a 7 son las sinfonias, 'fenix' es la infinita)
+  Esferas.agacha(.2, 6)        baja al 20 % durante 6 segundos, por ejemplo para una voz
+  Esferas.lugar(.5)            cuanto se oye segun la distancia
+  Esferas.pausar()  Esferas.iniciar()  Esferas.volumen(.4)  Esferas.ajusta({ cuarto: 'catedral', cuerpo: 'intima' })
+La pagina del nucleo, con su cielo y su configuracion: esferas/index.html
+
+MUSICA FIJA PARA UNA ESCENA
+Graba el Fenix, o elige un fragmento en Exportar, y saca MP3 o WAV. En la web:
+  const a = new Audio('escena.mp3'); a.loop = true; a.play();
+Unity, Unreal y Godot leen el WAV directamente.
+
+PARA COMPOSITORES
+Exportar > Paquete para compositores: partitura, MusicXML, MIDI completo, MIDI de cada instrumento y de cada fragmento.
+Exportar > Pistas de audio separadas: un WAV por familia, alineados desde cero.
+Partitura viva: un solo .html con la musica y la partitura. MusicXML es el formato comun de los programas de notacion.
+
+ARCHIVOS
+motor.js compositor   piano.js lector de MIDI   orquesta.js orquestador   fenix.js sinfonia infinita   toma.js grabar y recortar
+sonido.js muestras y salas   partitura.js notacion y exportacion   obra.js escuela.js leer.js anatomia.js aprender y componer
+agujero.js ave.js concierto.js auroras.js lo que se ve   viaja.js version sin internet   app.js interfaz
+esferas/ el nucleo para otros universos   snd/ snd2/ instrumentos   lib/ bibliotecas de terceros
+
+VST EN VIVO
+Windows: instala loopMIDI y crea un puerto. En la app: Mezcla > Tus propios instrumentos > Buscar puertos MIDI.
+En tu DAW: ese puerto como entrada, una pista por canal, un VST en cada una.
+
+CREDITOS Y LICENCIAS (conservalos si publicas)
+snd/   Original: VSCO 2 Community Edition y VCSL, Versilian Studios (CC0). Coro FluidR3 GM (CC BY 3.0). Recortadas y con bucle.
+       Es la que usan los universos y los juegos.
+snd2/  Concierto: Sonatina Symphonic Orchestra, de Mattias Westlund y Peter Eastman (Creative Commons Sampling Plus 1.0);
+       piano Salamander, de Alexander Holm (CC BY 3.0); VSCO 2 CE y VCSL (CC0). Recortadas y afinadas.
+       Sampling Plus no permite usar esas muestras en publicidad. Para un comercial o una app que vendas, elige la orquesta Original.
+VexFlow, jsPDF, svg2pdf.js y Three.js: MIT. lamejs: LGPL.

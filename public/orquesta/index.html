@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Orquesta del Surgente</title>
+<meta name="claude:search" content="Estudio y escuela de composición sinfónica: guía a cualquiera, sepa música o no, de una melodía propia a una sinfonía con orquesta real, grabando capas. Enseña a leer música, orquesta archivos MIDI de piano conservando la interpretación, genera una sinfonía infinita, escribe la partitura y la exporta a PDF, MusicXML, MIDI y audio. Los instrumentos orbitan un agujero negro mientras suenan. Similar a un DAW, un looper, MuseScore o un curso de composición.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+<link rel="icon" href="iconos/orquesta-192.png">
+<link rel="apple-touch-icon" href="iconos/orquesta-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d080a">
+<script src="../apps/instalar.js" data-nombre="Orquesta del Surgente" defer></script>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <div class="tit"><input id="titulo" aria-label="Título de la obra" spellcheck="false"><p id="ficha"></p></div>
+  <button id="b-des" class="ic" title="Deshacer" aria-label="Deshacer"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 0 12" transform="translate(0 -3)"/></svg></button>
+  <button id="b-mez" class="ic" title="Mezcla" aria-label="Mezcla"><svg viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M18 4v16M4 9h4M10 15h4M16 8h4"/></svg></button>
+  <button id="b-bib" class="ic" title="Biblioteca" aria-label="Biblioteca"><svg viewBox="0 0 24 24"><path d="M5 4v16M10 4v16M14 5l5 15"/></svg></button>
+  <button id="b-exp" class="pri" aria-label="Exportar"><svg viewBox="0 0 24 24"><path d="M12 15V4M7.5 8 12 3.5 16.5 8M5 13v6h14v-6"/></svg><span>Exportar</span></button>
+</header>
+<main>
+  <section id="v-cosmos" class="on">
+    <canvas id="cielo" aria-label="El agujero negro y los instrumentos en órbita"></canvas>
+    <div id="ahora"><b></b><span></span></div>
+    <div id="astro" hidden><i></i><b></b><button data-a="m">Silenciar</button><button data-a="s">Solo</button><button data-a="p">Su partitura</button><button data-a="x" aria-label="Cerrar">✕</button></div>
+    <div id="mira" role="radiogroup" aria-label="Cómo mirar la música"><button data-m="cosmos" class="on">Cosmos</button><button data-m="concierto">Concierto</button><button data-m="auroras">Auroras</button></div>
+    <button id="b-que" aria-label="Qué está pasando en la música">¿Qué pasa aquí?</button>
+    <div id="fx" hidden><button data-f="r" class="rec" id="fx-r"><i></i><span>Grabar</span></button><button data-f="s">Otro Fénix</button><button data-f="v" class="sf">Volver al infinito</button><button data-f="p" class="ic" aria-label="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+    <div id="pz" hidden><button data-pz="solo">Solo piano</button><button data-pz="lider">Con orquesta</button><button data-pz="dentro">Sinfonía</button></div>
+    <button id="b-sal">Salir</button>
+    <div id="repB"><button id="b-rep" aria-haspopup="dialog"><span id="rep-n"></span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><p id="firma">by Andrés Prado Ceroni · Chamalnquimyst Labs</p></div><button id="b-nut" aria-label="Nutrir este universo"><i aria-hidden="true"></i><span>Nutrir</span></button>
+  </section>
+
+  <section id="v-obra"><div class="medio">
+    <div class="fila cab"><span class="seg" id="ob-modo"><button data-m="obra" class="on">Mi obra</button><button data-m="piano">Desde mi piano</button><button data-m="componer">Generativa</button></span></div>
+    <div class="fila cab"><span class="seg" id="ob-niv" role="radiogroup" aria-label="Cuánto sabes de música"><button data-n="cero">Desde cero</button><button data-n="musico">Leo música</button><button data-n="pro">Profesional</button></span></div>
+    <div id="ob-fases"></div><div id="ob-cuerpo"></div></div>
+  </section>
+
+  <section id="v-piano"><div class="medio" id="pi"></div><input type="file" id="f-mid" accept=".mid,.midi,.smf,.kar,audio/midi,audio/x-midi,audio/mid" multiple hidden></section>
+
+  <section id="v-aprender"><div class="medio" id="esc"></div></section>
+
+  <section id="v-componer">
+    <div class="tod"><button id="g-vol">Volver a mi obra</button><button id="g-mia" class="pri">Hacer mía esta música</button></div>
+    <div class="col">
+      <h2>Mundo</h2>
+      <div id="estilos" role="radiogroup" aria-label="Estilo"></div>
+    </div>
+    <div class="col">
+      <h2>Tres dados</h2>
+      <p class="nota">Cada dado cambia una sola capa. Lo demás queda intacto.</p>
+      <div class="dados"><button id="d-t"><b>Tema</b><span></span></button><button id="d-h"><b>Armonía</b><span></span></button><button id="d-o"><b>Orquesta</b><span></span></button></div>
+      <button id="d-todo" class="pri ancho">Obra nueva</button>
+      <h2>Semilla melódica</h2>
+      <p class="nota">Dos compases que la orquesta desarrolla: los imita, invierte, fragmenta y ensancha. Toca para escribir, arrastra para alargar, toca una nota para borrarla.</p>
+      <canvas id="semilla" aria-label="Editor de la semilla melódica"></canvas>
+      <div class="fila"><button id="s-oir">Oír</button><button id="s-inv">Invertir</button><button id="s-ret">Retrógrado</button><button id="s-vac">Vaciar</button><button id="s-rec">Tocarla</button></div>
+    </div>
+    <div class="col">
+      <h2>Forma y carácter</h2>
+      <label>Extensión<select id="p-ext"><option value="breve">Breve, tres o cuatro escenas</option><option value="media">Media, arco completo</option><option value="larga">Larga, con doble clímax</option><option value="sinfonia">Sinfonía en cuatro movimientos</option></select></label>
+      <div class="dos"><label>Tónica<select id="p-ton"></select></label><label>Modo<select id="p-modo"></select></label></div>
+      <label>Tempo <output id="o-bpm"></output><input type="range" id="p-bpm" min="40" max="160" step="1"></label>
+      <label>Intensidad <output id="o-ener"></output><input type="range" id="p-ener" min="0" max="1" step=".05"></label>
+      <label>Ornamento y contracanto <output id="o-orn"></output><input type="range" id="p-orn" min="0" max="1" step=".05"></label>
+      <label>Esferas: cuerpos en órbita de Fibonacci <output id="o-grav"></output><input type="range" id="p-grav" min="0" max="1" step=".05"></label>
+      <p class="nota" id="armo"></p>
+    </div>
+  </section>
+
+  <section id="v-partitura">
+    <div class="barra"><select id="pt-parte" aria-label="Qué partitura ver"></select><button id="pt-menos" class="ic" aria-label="Alejar">−</button><button id="pt-mas" class="ic" aria-label="Acercar">+</button><button id="pt-nom">Nombres</button></div>
+    <div id="hoja"><div id="papel"></div></div>
+    <div id="lupa" hidden><button class="ic" aria-label="Cerrar">✕</button><b></b><div></div></div>
+  </section>
+
+  <section id="v-tocar">
+    <div class="barra"><select id="tk-ins" aria-label="Instrumento"></select><button id="tk-rec" class="rec"><i></i>Grabar</button><button id="tk-midi" hidden>Teclado MIDI</button></div>
+    <p id="tk-aviso" hidden></p>
+    <div class="barra fina"><span class="seg" id="tk-her"><button data-h="w" class="on">Escribir</button><button data-h="m">Mover</button><button data-h="e">Borrar</button></span><select id="tk-dur" aria-label="Figura"><option value="1">Semicorchea</option><option value="2" selected>Corchea</option><option value="4">Negra</option><option value="8">Blanca</option><option value="16">Redonda</option></select><button id="tk-ant" class="ic" aria-label="Compases anteriores">‹</button><button id="tk-sig" class="ic" aria-label="Compases siguientes">›</button></div>
+    <canvas id="rollo" aria-label="Editor de notas"></canvas>
+    <div class="barra fina"><button id="tk-m8">8va ↓</button><button id="tk-p8">8va ↑</button><button id="tk-vac">Vaciar</button><span class="oct"><button id="kb-m" class="ic" aria-label="Teclado una octava más grave">‹</button><output id="kb-o"></output><button id="kb-p" class="ic" aria-label="Teclado una octava más aguda">›</button></span></div>
+    <div class="barra fina gu"><button id="kb-g"></button><button id="kb-t">Metrónomo</button></div>
+    <div id="teclas"></div>
+  </section>
+
+  <section id="v-mezcla">
+    <div class="col"><h2>Orquesta</h2><div class="fila cab"><span class="seg" id="mx-que"><button data-q="g" class="on">Volumen</button><button data-q="r">Reverberación</button></span></div><p class="nota" id="mx-n"></p><div id="canales"></div></div>
+    <div class="col"><h2>Sala</h2>
+      <label>Dónde suena<select id="m-cuarto"></select></label>
+      <label>Reverberación <output id="o-sala"></output><input type="range" id="m-sala" min="0" max="1" step=".01"></label>
+      <div class="fila cab"><button id="m-seco">Sin reverberación</button><button id="m-nat">Volver a lo natural</button></div>
+      <label>Eco de la flauta dulce <input type="range" id="m-eco" min="0" max="1" step=".01"></label>
+      <label>Volumen general <input type="range" id="m-vol" min="0" max="1.4" step=".01"></label>
+      <h2>Grabaciones</h2>
+      <label>Orquesta<select id="m-col"><option value="concierto">Concierto: secciones en estéreo y piano de cola</option><option value="original">Original: más ligera, la primera que tuvo</option></select></label>
+      <p class="nota">La de concierto descarga entre 15 y 40 MB la primera vez, según la obra. Con pocos datos, usa la original.</p>
+      <h2>Afinación</h2>
+      <label>Sistema<select id="m-afin"><option value="temperada">Temperada, la del piano</option><option value="justa">Justa, razones de la serie armónica</option><option value="pitagorica">Pitagórica, quintas puras</option></select></label>
+      <label>La central<select id="m-a4"><option value="440">440 Hz</option><option value="432">432 Hz</option><option value="415">415 Hz, barroco</option></select></label>
+      <p class="nota">La afinación pura vive en el audio, y también en el MP3 y el WAV. El MIDI y la partitura salen con la nota temperada más cercana.</p>
+      <h2>Tus propios instrumentos (VST)</h2>
+      <p class="nota" id="vst-no">Desde aquí el navegador no deja salir notas MIDI. En tu propio sitio, esta sección conecta la orquesta en vivo con tu DAW. Mientras tanto, Exportar, MIDI multipista te da una pista por instrumento para asignar a tus VST.</p>
+      <div id="vst" hidden><p class="nota">La orquesta puede tocar tus VST en vivo. Crea un puerto MIDI virtual (loopMIDI en Windows, IAC en Mac), elígelo aquí y ponlo como entrada en tu DAW, con un canal por instrumento. Si suenan más de quince, algunos comparten canal.</p><button id="vst-b">Buscar puertos MIDI</button><div id="vst-c" hidden><label>Enviar a<select id="vst-p"></select></label><label class="chk"><input type="checkbox" id="vst-s"> Silenciar el sonido de la app</label><p class="nota" id="vst-l"></p></div></div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div id="trans"><button id="b-ini" class="ic" aria-label="Volver al inicio"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button><button id="b-play" aria-label="Tocar"><svg viewBox="0 0 24 24"><path class="p1" d="M8 5v14l11-7z"/><path class="p2" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg></button><canvas id="arco" aria-label="Arco de la obra; toca para saltar"></canvas><output id="reloj">0:00</output></div>
+  <nav>
+    <button data-v="cosmos" class="on"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-20 12 12)"/><circle cx="12" cy="12" r="3"/></svg>Cosmos</button>
+    <button data-v="obra"><svg viewBox="0 0 24 24"><path d="M12 21V11M12 11c0-5 4-7 8-7 0 5-3 7-8 7zM12 14c0-4-3-6-7-6 0 4 3 6 7 6z"/></svg>Obra</button>
+    <button data-v="partitura"><svg viewBox="0 0 24 24"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>Partitura</button>
+    <button data-v="tocar"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM8 5v8M12 5v8M16 5v8M8 13v6M16 13v6"/></svg>Tocar</button>
+    <button data-v="aprender"><svg viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 3 5v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v13"/></svg>Aprender</button>
+  </nav>
+</footer>
+
+<dialog id="dg-rep"><form method="dialog"><h2>Qué quieres oír</h2><button class="ic x" aria-label="Cerrar">✕</button></form><div id="protos"></div></dialog>
+<dialog id="dg-que"><form method="dialog"><h2>¿Qué pasa aquí?</h2><button class="ic x" aria-label="Cerrar">✕</button></form><p class="nota">Leído de las notas que suenan. La parte encendida es la de ahora. Lo que la música provoca son tendencias: tu historia también toca.</p><div id="que-c"></div></dialog>
+<dialog id="dg-toma"><form method="dialog"><h2>Tu vuelo quedó guardado</h2><button class="ic x" aria-label="Cerrar">✕</button></form><p id="to-t"></p><label>Nombre<input id="to-n" autocomplete="off"></label>
+  <div class="exp"><button data-t="viva" class="pri"><b>Música y partitura en un archivo</b><span>Se abre en cualquier navegador: suena y te muestra el compás</span></button><button data-t="todo"><b>Todo junto, en .zip</b><span>MP3, PDF, MusicXML, MIDI, partitura viva y proyecto</span></button><button data-t="ver"><b>Ver la partitura</b><span>Aquí mismo, compás a compás</span></button><button data-t="oir"><b>Oírlo</b><span>Tal como lo grabaste</span></button><button data-t="mas"><b>Otros formatos</b><span>Audio, partes de cada músico, MIDI para tu DAW</span></button><button data-t="v"><b>Volver al infinito</b><span>El Fénix sigue volando</span></button></div>
+  <div id="to-p" hidden><p></p><div><i></i></div></div></dialog>
+<dialog id="dg-exp"><form method="dialog"><h2>Exportar</h2><button class="ic x" aria-label="Cerrar">✕</button></form>
+  <label>Compositor<input id="autor" autocomplete="off"></label>
+  <div class="exp">
+    <label class="ex-q">Qué exportar<select id="ex-q"></select></label><h3>Para leer</h3>
+    <button data-e="viva"><b>Partitura viva</b><span>Música y partitura en un solo archivo</span></button>
+    <button data-e="pdf"><b>Partitura completa</b><span>PDF en A3, lista para director</span></button>
+    <button data-e="partes"><b>Partes de cada músico</b><span>Un PDF en A4 por instrumento, en .zip</span></button>
+    <button data-e="xml"><b>MusicXML</b><span>Para MuseScore, Sibelius, Finale o Dorico</span></button>
+    <h3>Para tu DAW, tus VST y otras apps</h3>
+    <button data-e="daw" class="pri"><b>Paquete para compositores</b><span>Partitura, MusicXML, MIDI completo, MIDI de cada instrumento y de cada fragmento, en .zip</span></button>
+    <button data-e="mid"><b>MIDI multipista</b><span>Una pista por instrumento, con tempo y compases</span></button>
+    <button data-e="pistas"><b>Pistas de audio separadas</b><span>Un WAV por familia de instrumentos, alineados desde cero</span></button><h3>Para oír</h3>
+    <button data-e="mp3"><b>Audio MP3</b><span>192 kbps, para enviar o publicar</span></button>
+    <button data-e="wav"><b>Audio WAV</b><span>44,1 kHz a 16 bits, para mezclar</span></button>
+    <h3>Para seguir trabajando</h3>
+    <button data-e="json"><b>Proyecto</b><span>Archivo .json para seguir en otro equipo</span></button>
+    <button id="b-imp"><b>Abrir proyecto</b><span>Desde un .json guardado</span></button>
+  </div><input type="file" id="f-imp" accept=".json,application/json" hidden>
+  <p class="nota">Todo lo que sale de aquí es tuyo para seguir trabajándolo.</p><div id="prog" hidden><p></p><div><i></i></div><button id="b-can">Cancelar</button></div>
+</dialog>
+<dialog id="dg-nut"><form method="dialog"><h2>Nutrir</h2><button class="ic x" aria-label="Cerrar">✕</button></form><p>Esta orquesta se abre y se usa libremente. Si te dio algo, puedes devolverle luz: sostiene a Chamalnquimyst Labs y una parte va al bosque de Pulmón Verde.</p><div class="exp"><a class="bt pri" target="_blank" rel="noopener" href="https://durirock.github.io/musicosmosonline/public/nutrir/?nodo=orquesta"><b>Nutrir el Sol Verde</b><span>Una vez o cada mes, desde Chile o fuera</span></a><a class="bt" target="_blank" rel="noopener" href="https://ko-fi.com/chamalnquimyst"><b>Ko-fi</b><span>Desde cualquier país</span></a><a class="bt" target="_blank" rel="noopener" href="https://chamalnquimyst.bandcamp.com"><b>Su música en Bandcamp</b><span>Los discos de Andrés</span></a></div></dialog>
+<dialog id="dg-bib"><form method="dialog"><h2>Biblioteca</h2><button class="ic x" aria-label="Cerrar">✕</button></form>
+  <button id="b-gua" class="pri ancho">Guardar esta obra</button><div id="obras"></div>
+  <h3>Usarla sin internet</h3><div id="sin"><p>Descarga la orquesta completa en un solo archivo. Se abre con doble clic en cualquier computador, sin instalar nada, con las obras de esta biblioteca adentro.</p><label>Qué orquesta llevar<select id="sin-o"><option value="una">Original, unos 22 MB</option><option value="dos">Las dos, unos 90 MB</option></select></label><div class="fila"><button id="sin-a" class="pri">Descargar para usar sin internet</button><button id="sin-g">Guardarla en este navegador</button></div><div id="sin-p" hidden><p></p><div><i></i></div></div></div>
+  <h3>Para tus juegos y universos</h3>
+  <p>Hay dos maneras. Para una escena fija, exporta MP3 o WAV. Para que la música no se repita nunca, conecta el motor vivo a la página: una línea de código, explicada en LEEME.txt dentro del .zip del sitio.</p>
+  <h3>El Vuelo del Fénix</h3>
+  <p>Cada vuelo es una obra entera, escrita por el mismo motor de las sinfonías del Surgente. Para cada uno, la app compone cuarenta y ocho versiones, las escucha con oído de director y toca solo la mejor. Un leitmotiv cruza todos los vuelos y cambia apenas en cada uno. Los ceros de la función zeta de Riemann deciden cuánto dura cada mundo y cuál viene después.</p>
+  <h3>De dónde viene este sonido</h3>
+  <p>Todo son grabaciones de instrumentos reales. Orquesta de concierto: cuerdas, metales, flautas, violín solista y coro de Sonatina Symphonic Orchestra, de Mattias Westlund y Peter Eastman (Creative Commons Sampling Plus 1.0); piano de cola Yamaha C5 Salamander, de Alexander Holm (Creative Commons Atribución 3.0); maderas, arpa, campanas y percusión de VSCO 2 Community Edition y Versilian Community Sample Library, de Versilian Studios (CC0). Orquesta original: VSCO 2 y VCSL, con coro FluidR3 (Creative Commons Atribución 3.0). Las muestras fueron recortadas, afinadas y convertidas. Notación con VexFlow.</p>
+  <p>Las esferas heredan la palabra de Fibonacci y los mundos armónicos de Sinfonía Gravitacional. Las órbitas usan la ley de El Surgente: la velocidad cae como el radio elevado a tres medios. El agujero negro es el de Sinfonía Gravitacional: cada rayo de luz se curva según Schwarzschild, y el disco gira con la música.</p>
+  <p class="ded">Para el que toca de madrugada.</p>
+  <p>Orquesta del Surgente, by Andrés Prado Ceroni. © 2026 Chamalnquimyst Labs.</p>
+</dialog>
+<dialog id="dg-en"><h2>Ensayo de orquesta</h2><p id="en-t"></p><div id="en-b"><i></i></div><button id="en-x">Quedarme con la mejor hasta ahora</button></dialog>
+<div id="aviso" role="status"></div>
+<script src="motor.js"></script>
+<script src="piano.js"></script>
+<script src="orquesta.js"></script>
+<script src="fenix.js"></script>
+<script src="toma.js"></script>
+<script src="sonido.js"></script>
+<script src="partitura.js"></script>
+<script src="obra.js"></script>
+<script src="escuela.js"></script>
+<script src="mipiano.js"></script>
+<script src="agujero.js"></script>
+<script src="ave.js"></script>
+<script src="concierto.js"></script>
+<script src="anatomia.js"></script>
+<script src="leer.js"></script>
+<script src="auroras.js"></script>
+<script src="viaja.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>

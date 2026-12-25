@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>La Música de las Esferas · núcleo</title>
+<script src="../motor.js"></script><script src="../piano.js"></script><script src="../orquesta.js"></script><script src="../sonido.js"></script>
+<script>
+/* El núcleo no se ve: vive dentro de cada universo y solo suena. Lo maneja esferas.js */
+'use strict';
+const S = Sonido, M = Motor; S.base = '../'; S.col = 'original';
+window.Nucleo = (ctx, salida, movil, avisa) => {
+  S.cuarto = movil ? 'madera' : 'concierto'; S.sala = .42; S.tope = movil ? 26 : 56; S.vol = .9; S.usa(ctx, salida); S.oyentes.push((e, t) => avisa('nota', e, t));
+  const O = new Worker('obrero.js'); let C = null, id = 0, prox = null, pide = 0, v0 = 0, vuelos = [], infinita = false; const N = {};
+  const nueva = (m, seg) => { prox = null; pide = 0; C = { ...m.C, vivo: null }; C.obra = false; M.mapaTiempo(C); vuelos = [{ v: m.vuelo, s: 0 }]; carga(C).then(() => { if (id !== m.id) return; const u = C.bars[C.bars.length - 1].e; S.play(C, seg > 0 && seg < u - 8 ? seg : 0, () => avisa('fin'), { bucle: !infinita, mas: infinita ? junta : null }); avisa('suena'); if (infinita) pedir(); }).catch(e => avisa('error', e)); };
+  const carga = async c => { if (infinita) c = { ...c, vivo: true }; await S.cargar(S.claves(c), (a, b) => avisa('carga', b ? a / b : 1)); }, pedir = () => { if (!pide && !prox) { pide = 1; O.postMessage({ que: 'mas', id }); } };
+  /* la obra que viene se cose a la que suena, sin costura */
+  const junta = () => { if (!prox) return pedir(); const q = prox; prox = null; const u = C.bars[C.bars.length - 1], T = u.t + u.len, s0 = C.secs.length, ah = S.seg(); q.bars.forEach(b => { b.t += T; b.sec += s0; C.bars.push(b); }); q.secs.forEach(s => C.secs.push({ ...s, t: s.t + T })); for (const k in q.parts) { const a = (C.parts[k] || []).filter(n => n.t + n.l > T - 400); q.parts[k].forEach(n => { n.t += T; a.push(n); }); C.parts[k] = a; } C.dur = T + q.dur; M.mapaTiempo(C); vuelos.push({ v: q.vuelo, s: C.bars.find(b => b.t === T).s }); carga(C).then(() => movil && S.soltar(S.claves({ ...C, vivo: true }))).catch(() => { }); setTimeout(pedir, 9000); };
+  O.onmessage = e => { const m = e.data; if (m.id !== id) return; if (m.error) return avisa('error', new Error(m.error)); if (pide) { pide = 0; prox = { ...m.C, vuelo: m.vuelo }; return; } nueva(m, v0); };
+  N.toca = (o, seg) => { S.parar(); id++; v0 = seg || 0; pide = 0; prox = null; infinita = !!(o.P && o.P.fenix && !o.P.toma); S.afin = o.P && o.P.estilo === 'esferas' ? 'justa' : 'temperada'; S.a4 = o.P && o.P.estilo === 'esferas' ? 432 : 440; if (infinita) O.postMessage({ que: 'fenix', id, seed: o.P.fenix.seed || 1, vuelo: o.vuelo || 0 }); else O.postMessage({ que: 'obra', id, P: o.P, partes: o.partes || null }); };
+  N.ajusta = c => { if (S.CUARTOS[c.cuarto]) S.cuarto = c.cuarto; if (c.sala != null) S.sala = c.sala; const f = { todo: [], intima: ['metal', 'percusion'], cuerdas: ['metal', 'percusion', 'madera', 'voz'] }[c.cuerpo] || []; M.INST.forEach(x => { S.mez[x.id].m = +f.includes(x.f); }); S.aplicar(); };
+  N.para = () => { id++; S.parar(); }; N.suena = () => S.suena(); N.donde = () => { if (!C) return null; const s = S.seg(), f = [...vuelos].reverse().find(x => x.s <= s + .01) || vuelos[0], b = C.bars.find(b => s < b.e) || C.bars[C.bars.length - 1], z = C.secs[b.sec] || {}; return { seg: s - f.s, vuelo: f.v, obra: z.obra || C.titulo, parte: z.n, fase: z.fase, bpm: b.bpm, ton: b.ton, modo: b.modo }; };
+  N.limpia = () => { S.parar(); O.terminate(); }; return N;
+};
+</script></html>
