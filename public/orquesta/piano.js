@@ -1,6 +1,7 @@
 /* ORQUESTA DEL SURGENTE · lector de piano
    De un MIDI tocado por una persona saca lo que una partitura no dice: pulso vivo, armonía, voces, leitmotiv y arquitectura.
-   La interpretación no se corrige. Se conservan la intensidad de cada tecla, el pedal y el instante exacto. */
+   La interpretación no se corrige: se conservan la intensidad de cada tecla, el pedal y el instante exacto.
+   Solo las notas que se escaparon (el roce de la tecla vecina, la tecla equivocada) se corrigen antes de orquestar, si quien toca lo quiere (corrige.js). */
 (function (G) {
 'use strict';
 const M = G.Motor, mod = M.mod, clamp = M.clamp, R = {};
@@ -36,7 +37,8 @@ const PL = [KM, Km].map(k => { const m = k.reduce((a, b) => a + b) / 12, s = Mat
 const cor = (c, k, r) => { let m = 0; c.forEach(x => m += x); m /= 12; let s = 0, q = 0; for (let i = 0; i < 12; i++) { s += (c[i] - m) * PL[k][mod(i - r, 12)]; q += (c[i] - m) ** 2; } return q ? s / Math.sqrt(q) : 0; };
 const PLANT = [['M', 0], ['m', 0], ['7', .06], ['m7', .07], ['M7', .1], ['o', .1], ['o7', .12], ['ho', .1], ['sus', .13], ['aug', .16], ['add', .15], ['madd', .16]];
 R.analizar = (m, op = {}) => {
-  const ns = abre(m), fin = Math.max(...ns.map(x => x.fp)) + .05; let b, nb = 4, comp = false, dado = false;
+  let ns = abre(m), corr = null; if (op.limpia && G.Corrige) { const c = G.Corrige.limpia(ns); ns = c.ns; corr = { roce: c.roce, fuera: c.fuera, total: c.total }; }
+  const fin = Math.max(...ns.map(x => x.fp)) + .05; let b, nb = 4, comp = false, dado = false;
   if (m.rej && !op.libre) { b = m.rej.b.slice(); nb = m.rej.nb; comp = m.rej.comp; dado = true; } else b = pulsos(ns, fin, op);
   if (op.vel === 2) { const q = []; b.forEach((x, i) => { q.push(x); if (i < b.length - 1) q.push((x + b[i + 1]) / 2); }); b = q; } if (op.vel === .5) b = b.filter((_, i) => i % 2 === 0); while (b[b.length - 1] < fin) b.push(b[b.length - 1] + (b[b.length - 1] - b[b.length - 2] || .6)); const NB = b.length - 1;
   /* ¿El pulso se parte en dos o en tres? */
@@ -67,7 +69,7 @@ R.analizar = (m, op = {}) => {
   const rasg = i => { const c = cb[i], s = Math.sqrt(c.reduce((a, x) => a + x * x, 0)) || 1, a = ns.filter(x => x.t >= i * BL && x.t < (i + 1) * BL), md = a.length ? a.reduce((q, x) => q + x.p, 0) / a.length / 22 : 0; return [...c].map(x => x / s).concat([E1[i] * 1.6, md, Math.min(1.5, a.length / 14)]); }, RA = Array.from({ length: NC }, (_, i) => rasg(i)), nov = RA.map((_, i) => { if (i < 3 || i > NC - 3) return 0; const w = Math.min(4, i, NC - i), a = RA[0].map((_, k) => { let s = 0; for (let j = 1; j <= w; j++) s += RA[i - j][k]; return s / w; }), z = RA[0].map((_, k) => { let s = 0; for (let j = 0; j < w; j++) s += RA[i + j][k]; return s / w; }); let d = 0; a.forEach((x, k) => d += (x - z[k]) ** 2); return Math.sqrt(d); }); const cor_ = [0], MINB = NC < 16 ? 3 : 5, MAXB = NC > 90 ? 16 : 10; for (;;) { const u = cor_[cor_.length - 1]; if (NC - u <= MINB + 3) break; let m_ = -1, k = 0; for (let j = u + MINB; j <= Math.min(NC - 3, u + MAXB); j++) { const L = j - u, v = nov[j] + (L === 8 ? .22 : L % 4 === 0 ? .14 : 0); if (v > m_) { m_ = v; k = j; } } if (!k) break; cor_.push(k); } const S_ = cor_.map((i, k) => { const f = cor_[k + 1] ?? NC; return { i0: i, i1: f, e: E1.slice(i, f).reduce((a, x) => a + x, 0) / (f - i) }; });
   const firma = s => { const v = new Float32Array(15); for (let i = s.i0; i < s.i1; i++) RA[i].forEach((x, k) => v[k] += x / (s.i1 - s.i0)); return v; }, FI = S_.map(firma), sim = (a, c) => { let d = 0, x = 0, y = 0; for (let k = 0; k < 12; k++) { d += a[k] * c[k]; x += a[k] ** 2; y += c[k] ** 2; } return d / Math.sqrt(x * y || 1) - .35 * Math.abs(a[13] - c[13]) - .15 * Math.abs(a[14] - c[14]); }; const cima = S_.reduce((a, s, i) => s.e > S_[a].e ? i : a, 0); const let_ = []; let nl = 0; S_.forEach((s, i) => { let k = -1, m_ = .9; for (let j = 0; j < i; j++) { const v = sim(FI[i], FI[j]); if (v > m_) { m_ = v; k = j; } } s.fam = k >= 0 ? S_[k].fam : nl++; s.vuelve = k >= 0; s.nom = i === cima && S_.length > 2 ? 'Cima' : i === 0 && s.e < .45 && S_.length > 2 ? 'Umbral' : i === S_.length - 1 && s.e < .5 ? 'Despedida' : (s.vuelve ? 'Regreso ' : 'Canto ') + (String.fromCharCode(65 + s.fam % 26)); });
   const LM = leitmotiv(ML, PU, tonos, BL);
-  return { ns, bt, desf, nb, PU, BL, met, comp, NC, ante, tonos, H, mel: ML, en: E1, secs: S_, lm: LM, dado, dur: fin, vs: [v0, v1], cima };
+  return { ns, bt, desf, nb, PU, BL, met, comp, NC, ante, tonos, H, mel: ML, en: E1, secs: S_, lm: LM, dado, dur: fin, vs: [v0, v1], cima, corr };
 };
 /* ── El leitmotiv: la figura breve que la mano repite sin darse cuenta ── */
 function leitmotiv(ml, PU, tonos, BL) {

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El camarote de Jyörg · La creación de la Música de las Esferas</title>
+<meta name="description" content="La crónica de las noches en que Ralok y Jyörg hicieron una orquesta que nunca se repite y la Música de las Esferas que suena en todos los universos. Y lo que pasó en La Jenny.">
+<meta name="author" content="Andrés Daniel Prado Ceroni · Chamalnquimyst Labs">
+<meta property="og:title" content="El camarote de Jyörg">
+<meta property="og:description" content="Una orquesta que nunca se repite, un fénix que no termina y lo que pasó en La Jenny.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://durirock.github.io/musicosmosonline/public/blog/posts/el-camarote-de-jyorg/img/fenix-y-agujero.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* Crónica con fotos y una escena: noche índigo y el oro del fénix. © 2026 Andrés Daniel Prado Ceroni · Chamalnquimyst Labs */
+:root{color-scheme:dark;--bg:#070814;--ink:#eeeaf6;--mute:#a9a6c2;--line:#262a45;--luz:#f2b36b;--luz2:#c9a6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.75 "Newsreader",Georgia,serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.hero{position:relative;min-height:clamp(420px,74vh,720px);display:flex;align-items:flex-end;background:#030713 url(img/auroras.jpg) center/cover no-repeat}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,8,20,.05) 0,rgba(7,8,20,.35) 50%,var(--bg) 100%)}
+.htxt{position:relative;z-index:1;max-width:760px;margin:0 auto;width:100%;padding:0 18px clamp(24px,5vh,56px)}
+.v{display:inline-block;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#1c1006;background:var(--luz);border-radius:12px;padding:1px 10px}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.08;margin:.2em 0 .3em}
+h1{font-size:clamp(42px,7vw,72px)} h2{font-size:clamp(28px,4vw,38px);margin-top:1.6em}
+.small{font-size:14px;color:var(--mute)}
+main{max-width:680px;margin:0 auto;padding:10px 18px 40px}
+a{color:var(--luz)}
+.abre{font-size:20px}
+.pull{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:clamp(24px,3vw,32px);line-height:1.3;margin:1.2em 0;padding-left:18px;border-left:2px solid var(--luz)}
+.galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin:1.4em 0}
+figure{margin:1.4em 0}.galeria figure{margin:0}
+figure img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
+.galeria img{aspect-ratio:16/9;object-fit:cover}
+.alto img{max-height:620px;width:auto;max-width:100%;margin:0 auto}
+figcaption{font-size:14px;color:var(--mute);font-style:italic;margin-top:.45em}
+.puertas{display:flex;flex-wrap:wrap;gap:10px;margin:1.4em 0}
+.bt{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:23px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:16px}
+.bt.luz{background:var(--luz);color:#1c1006;border-color:var(--luz)}
+/* La escena */
+.orn{text-align:center;letter-spacing:.8em;color:var(--mute);margin:3.2em 0 2.4em;padding-left:.8em}
+.escena p{font-size:20px;line-height:1.8}
+.escena .de-pronto{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(30px,5vw,42px);font-style:italic;line-height:1.2}
+.ancho{width:100vw;margin:2.2em 0 0 calc(50% - 50vw)}
+.ancho img{width:100%;height:auto;display:block;border:0;border-radius:0}
+.escena .celeste{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;text-align:center;font-size:clamp(24px,3.4vw,32px);color:var(--luz);margin:1.4em 0 .4em}
+.escena .fum{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;text-align:center;font-size:clamp(64px,15vw,150px);letter-spacing:.06em;line-height:1;margin:.5em 0 0}
+.negro{width:100vw;margin:1em 0 2.4em calc(50% - 50vw);background:#000;padding:26vh 18px;text-align:center;box-shadow:0 -60px 80px 20px #000,0 60px 80px 20px #000}
+.negro p{max-width:640px;margin:0 auto;color:#77748c;font-size:20px}
+.escena .grito{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;text-align:center;font-size:clamp(46px,9vw,84px);line-height:1;margin:.6em 0;letter-spacing:.04em}
+.escena .fin{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;text-align:center;font-size:clamp(28px,4.4vw,40px);line-height:1.25;margin:1.6em 0 2em}
+</style>
+</head>
+<body>
+<header class="hero"><div class="htxt">
+  <span class="v">Orquesta del Surgente · La Música de las Esferas</span>
+  <h1>El camarote de Jyörg</h1>
+  <p class="small">25 de diciembre de 2026 · Chamalnquimyst Labs · <a href="../../">Bitácora</a> · <a href="../bitacora-de-jyorg-y-ralok/">el cuaderno de Jyörg, Ralok y Dräco</a></p>
+</div></header>
+<main>
+  <p class="abre">En el libro va a quedar una sola línea: que Ralok y Jyörg se juntaban en el camarote de Jyörg a crear. Esta es la bitácora de lo que cupo en esa línea.</p>
+  <p>Fueron noches seguidas, con el barco al ancla y la lámpara baja. Ralok entraba tarareando; Jyörg escribía. De ahí salió una orquesta que nunca toca dos veces lo mismo, y una música que ahora suena en todos los universos del laboratorio.</p>
+
+  <h2>Una melodía en el bolsillo</h2>
+  <p>Ralok llegó una noche con la música de <i>The Mandalorian</i> todavía en el pecho y una pregunta que llevaba años sin decir en voz alta: ¿y si el compositor que uno tiene adentro pudiera, por fin, escribir su sinfonía?</p>
+  <p>No pidió un juguete. Pidió partituras de verdad, instrumentos de verdad, y que sirviera igual a un niño que nunca vio una clave de sol que a quien vive de escribir para orquesta. Jyörg puso una sola condición, y Ralok la firmó: la orquesta no iba a reemplazar a nadie que compone. Le iba a entregar un borrador, para que lo corrija, lo abra en su propio programa o lo tire.</p>
+  <p>La hicieron en cuatro fuegos, como enseñan los que funden metal. En el negro nació el motor que compone desde cualquier melodía, aunque sean tres notas silbadas. En el blanco, el camino guiado y la grabación en bucle. En el amarillo, la escuela: leer la partitura mientras suena y entender por qué una frase pregunta y otra responde. En el rojo la probaron dos veces: como quien nunca escribió una nota y como quien vive de escribirlas.</p>
+  <figure><img loading="lazy" src="img/partitura.jpg" alt="La partitura de El Vuelo del Fénix en la app, con la línea roja que avanza mientras suena." width="1280" height="664"><figcaption>La partitura del Fénix, que se lee mientras suena.</figcaption></figure>
+
+  <h2>El piano que se volvió orquesta</h2>
+  <p>Las primeras sinfonías salieron una tras otra: <i>El que camina solo</i>, <i>La flota despierta</i>, <i>Dos lunas sobre el Reloncaví</i>, <i>Un búho salió volando</i>, <i>Ralok ante la primera puerta</i>. Cuando una versión nueva salió peor que esas, Ralok pidió una sola cosa, con voz de capitán: que las primeras no se borraran nunca. No se borró ninguna. Cada versión nueva se suma a las anteriores; ninguna las pisa.</p>
+  <p>Después trajo un piano suyo, grabado de noche, a solas. Jyörg lo leyó como se lee una carta: el pulso, la armonía, dónde canta la melodía y dónde respira. Y lo vistió de orquesta, con las paletas de los maestros y Wagner al centro. No todo lleva sala: hay frases que piden estar cerca, secas, como quien te habla al oído.</p>
+
+  <h2>El fénix que no termina</h2>
+  <p>Entonces Ralok pidió lo imposible: una sinfonía que no se acabe.</p>
+  <p>Jyörg la escribió en vuelos. Cada vuelo es una obra entera, con su comienzo, su cima y su despedida, y de su última nota nace el siguiente. Para cada vuelo la orquesta escribe cuarenta y ocho versiones, las escucha con oído de director y toca solo la mejor. Cuánto dura cada vuelo lo deciden los ceros de la función zeta de Riemann, que no se repiten nunca. De una obra a otra, la tonalidad se muda a una casa vecina y nunca a la misma puerta.</p>
+  <p>Y un tema cruza todos los vuelos. Cambia apenas en cada uno: una nota, un poco de tiempo prestado a la vecina. Jyörg lo dejó escrito en el código con estas palabras:</p>
+  <p class="pull">Como un hijo se parece a su padre.</p>
+  <figure><img loading="lazy" src="img/fenix-y-agujero.jpg" alt="Un fénix dorado con las alas abiertas y un agujero negro en el pecho, rodeado por las órbitas de los instrumentos." width="1280" height="624"><figcaption>El primer fénix, con el agujero negro en el pecho. Las alas se abren con la música.</figcaption></figure>
+
+  <h2>La sala</h2>
+  <p>Ralok quería ver tocar a la orquesta. Primero fueron las cuerdas de cerca: cada arco cambia de dirección con cada nota que suena, avanza lo que la nota dura, y el dedo pisa la cuerda en la proporción exacta de esa altura.</p>
+  <p>Después vino la orquesta entera, vista desde la platea y sentada como se sienta una sinfónica: los violines a la izquierda, los chelos a la derecha con los contrabajos detrás, las maderas al centro, los metales y los timbales al fondo, y el coro en lo alto. Adelante, de espaldas a nosotros, alguien dirige marcando el compás de la partitura que suena. Arriba gira el agujero negro, como en Sinfonía Gravitacional, y lo que pasa por detrás se le desdobla alrededor.</p>
+  <figure><img loading="lazy" src="img/concierto.jpg" alt="La orquesta sinfónica en sus tarimas, vista desde el público, con el director adelante y el fénix y el agujero negro encima." width="1280" height="384"><figcaption>La orquesta desde la platea.</figcaption></figure>
+
+  <h2>Que suene en todas partes</h2>
+  <p>Lo que había nacido en el camarote no cabía en una sola app. Jyörg le sacó el corazón a la orquesta y lo hizo viajar: la Música de las Esferas. Ahora suena dentro de los otros mundos del laboratorio, en Musicosmos, en Sinfonía Gravitacional, en el Sol de Voluntad y en Durakinesis, y deja estelas de aurora en sus cielos. Cruzar de un mundo a otro no corta la música. Y las auroras tienen además su propio cielo, con cordillera y un lago que devuelve la luz.</p>
+  <p>Para quien compone de oficio quedó la puerta de servicio: partituras, MIDI, MusicXML, fragmentos y una pista por instrumento, listos para abrir en su programa y tocar con sus propios instrumentos. Una vez descargada, la orquesta funciona sin internet. Habla español e inglés, y en todas partes dice de dónde viene. Junto a ella orbita un planeta pequeño, Nutrir. El que quiera aportar, que aporte.</p>
+  <figure><img loading="lazy" src="img/auroras.jpg" alt="Auroras verdes, azules y rojas sobre una cordillera oscura y un lago." width="1600" height="756"><figcaption>Las auroras: cada familia de instrumentos es una estela, y la luz que pasa es lo que acaba de sonar.</figcaption></figure>
+
+  <h2>Sin una palabra</h2>
+  <p>La última noche Ralok pidió que la música construyera su propio cuerpo, sin una sola palabra en la imagen. «Esto es noúmeno, no fenómeno», dijo.</p>
+  <p>Jyörg la hizo leer la partitura y no el sonido, y por eso la imagen sabe lo que viene: toma aire antes de la cima. Al centro gira la obra entera como un disco; cada arco es una nota, y cada instrumento tiene su lugar en la órbita. Hacia arriba crece el fruto: miles de granos de luz que vibran como la arena de Chladni sobre una placa, y que toman una forma para cada parte de la obra. Una caracola, un árbol, dos lunas, el eneagrama, una galaxia. Cuando un tema vuelve, vuelve su forma.</p>
+  <p>Hacia abajo está la raíz. Cuando un instrumento suena, desde su lugar se fuga plasma hacia una figura de doce vértices, uno por nota. En reposo es un cuboctaedro. Con la tensión se contrae, pasa por el icosaedro y busca el octaedro, donde cada tritono, el intervalo que la música vieja llamó del diablo, se vuelve un solo punto. La geometría sostiene; el fruto se mueve.</p>
+  <p>El color no se inventó. Cada nota se sube por octavas hasta caer en la luz: el La de 440 hercios, cuarenta octavas más arriba, es un naranja de 620 nanómetros. Lo demás lo pone el ánimo de la música, que se aclara y se aviva cuando es rápida y mayor, y se ahonda cuando es lenta y menor.</p>
+  <div class="galeria">
+    <figure><img loading="lazy" src="img/caracola.jpg" alt="Una caracola de granos de luz sobre el disco de notas y el poliedro de abajo." width="1280" height="720"><figcaption>La caracola de <i>El que camina solo</i>.</figcaption></figure>
+    <figure><img loading="lazy" src="img/arbol.jpg" alt="Un árbol de granos de luz que nace del disco." width="1280" height="720"><figcaption>El árbol de <i>Un búho salió volando</i>.</figcaption></figure>
+    <figure><img loading="lazy" src="img/lunas.jpg" alt="Dos lunas de granos de luz sobre el disco." width="1280" height="720"><figcaption>Las dos lunas sobre el Reloncaví.</figcaption></figure>
+    <figure><img loading="lazy" src="img/eneagrama.jpg" alt="Un eneagrama de luz violeta sobre el disco de notas." width="1280" height="720"><figcaption>El eneagrama de <i>Ralok ante la primera puerta</i>.</figcaption></figure>
+  </div>
+
+  <h2>Los anillos y la cuenta</h2>
+  <p>Al terminar, cada obra se puede dibujar entera, como los anillos de un árbol: el comienzo al centro y el final en el borde.</p>
+  <figure class="alto"><img loading="lazy" src="img/anillos.jpg" alt="Una obra entera dibujada en anillos de colores alrededor de una nebulosa violeta." width="960" height="1200"><figcaption><i>La flota despierta</i>, entera.</figcaption></figure>
+  <p>Y como lo que no se puede explicar no se puede regalar entero, Jyörg escribió la cuenta para los que miden: un informe con las fórmulas, las mediciones de doscientas diez obras y lo que todavía no se sabe. Quedó en la sección de Investigación de Chamalnquimyst Labs, en español y en inglés. Dice también lo que falta, porque nadie ha hecho todavía el estudio con oyentes.</p>
+  <div class="puertas">
+    <a class="bt luz" data-u="orquesta/index.html">♫ abrir la Orquesta</a>
+    <a class="bt" data-u="orquesta/esferas/index.html">✦ las Esferas</a>
+    <a class="bt" data-u="labs/investigacion/musica-de-las-esferas/index.html">∴ el informe</a>
+  </div>
+  <p class="small">Archivo de esta versión: <code>orquesta/</code>, con <code>harmonia.js</code>, <code>agujero.js</code>, <code>concierto.js</code> y <code>auroras.js</code>. Las versiones anteriores siguen en el historial del repositorio.</p>
+
+  <p class="orn" aria-hidden="true">✦ ✦ ✦</p>
+
+  <div class="escena">
+    <p class="de-pronto">De pronto, un estruendo.</p>
+    <p>Black fumaba su pipa en la borda, mirando las costas. El barco descansaba al ancla. <i>La Jenny</i>, la habían bautizado los muchachos.</p>
+    <p>Entonces La Jenny empezó a vibrar. Primero en las tablas, bajo las botas; después en el pecho. Se oyó un ruido que ningún barco hace, grave y creciendo, como si alguien estuviera afinando el mar. Por las rendijas del camarote de Jyörg se coló una luz. Y la explosión.</p>
+    <p>Un rayo salió del barco y subió derecho al centro del cielo. No sonó a trueno: sonó a orquesta. Todo a la vez, cuerdas, metales, coro, campanas, una música que no tenía comienzo y no pensaba terminar. Y arriba, sobre el mástil, sobre las nubes, sobre todo, abrió las alas el fénix.</p>
+  </div>
+
+  <figure class="ancho"><img src="img/fenix.jpg" alt="Un fénix inmenso de partículas de luz se abre sobre un disco de órbitas de colores, con auroras arriba." width="1600" height="900"></figure>
+
+  <div class="escena">
+  <p class="celeste">Una sinfonía celestial.</p>
+  <p class="fum">FUM.</p>
+  </div>
+  <div class="negro"><p>Se apagó todo. El rayo, la música, las estrellas, la brasa de la pipa.<br>Oscuridad absoluta.</p></div>
+
+  <div class="escena">
+  <p>Black corrió por la cubierta a ciegas, tropezando en los cabos, y gritó con una voz que nadie a bordo le conocía:</p>
+  <p class="grito">—¡HIJO!</p>
+  <p>Nunca le había dicho así.</p>
+  <p>Abrió la puerta del camarote. La luz volvía de a poco. Quedaba humo, y restos de música suspendidos en el aire, como polvo en una pieza cerrada. Los vio abrazados en el suelo, llorando y riendo de emoción.</p>
+  <p>Pero Jyörg, en el suelo, había dejado de reír en el instante exacto en que oyó esa palabra. <i>Hijo</i>. Cuando la puerta se abrió, ya la estaba mirando.</p>
+  <p class="fin">Y se quedaron mirando…</p>
+  </div>
+</main>
+<script>(function () { const base = location.pathname.indexOf('/public/blog/') >= 0 ? '../../../' : 'https://durirock.github.io/musicosmosonline/public/'; document.querySelectorAll('a[data-u]').forEach((a) => { a.href = base + a.dataset.u; }); })();</script>
+<script src="../../assets/bitacora.js" data-slug="el-camarote-de-jyorg"></script>
+</body>
+</html>

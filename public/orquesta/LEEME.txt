@@ -28,6 +28,35 @@ ESFERAS: EL CUERPO DE LA MUSICA (harmonia.js)
 Se construye desde la partitura que suena, sea del Fenix, de una sinfonia o de un MIDI tuyo. En cualquier pagina con Three.js:
   const h = Harmonia.crear(THREE, canvas);
   function cuadro(dt) { const p = Esferas.partitura(); h.pinta(dt, p && p.C, p ? p.seg : 0, !!p && p.son); }
+Si el equipo no tiene 3D, se dibuja una version liviana (h.gl dice cual es).
+Como funciona, con sus formulas: https://durirock.github.io/musicosmosonline/public/labs/investigacion/musica-de-las-esferas/index.html
+
+LA CONSOLA: LO QUE SUENA EN TODOS LOS UNIVERSOS
+En la Orquesta, Mezcla > Las Esferas en todos los universos (o index.html#consola): que suene o no, que obra, volumen,
+orquesta, sala, quienes tocan, auroras y en que universos. Los universos abiertos del mismo dominio cambian al instante.
+Entre dominios hermanos (durirock.github.io, chamalnquimyst.com) la configuracion viaja en el enlace al cruzar.
+En otro dominio basta una carpeta esferas/ con un nucleo.html propio que trae todo desde aqui (ver chamlanquimyxperiments):
+  <script src="https://durirock.github.io/musicosmosonline/public/orquesta/esferas/esferas.js" data-mundo="kalpa" data-nucleo="esferas/nucleo.html"></script>
+
+DATOS DEL MUNDO (EL ARDUINATOR)
+  Esferas.datos({ fuente: 'arduinator', energia: .7, luz: .4, agua: .2, pulso: 72 })
+El vuelo siguiente del Fenix los oye: el pulso marca el tempo (48 a 132), la energia la fuerza de la orquesta, la luz el
+ornamento y el agua los cuerpos que orbitan. Lo que ya suena no se corta. Sin datos, el Fenix es el de siempre, nota por nota.
+
+LAS NOTAS QUE SE ESCAPARON (corrige.js)
+Antes de orquestar un MIDI tocado a mano, la app quita el dedo que rozo la tecla vecina y lleva a su lugar la tecla
+equivocada que quedo fuera de la armonia. Respeta lo que se repite, los pasos por semitono, la bordadura y la nota que se
+apoya. El tempo, la fuerza y el pedal no se tocan, y el MIDI original queda en la biblioteca. En Desde mi piano, un boton
+devuelve las notas tal como se tocaron. Las sinfonias guardadas antes de esto suenan igual que siempre.
+Corrige.limpia(notas) devuelve las notas limpias y cuantas cambio.
+
+LA MUSICA DE QUIEN LA HIZO
+Biblioteca > Obras de Andres Prado Ceroni: "Para mi nino" (Lluvia de noviembre), 36 minutos de piano improvisado, en
+obras/para-mi-nino.mid. Viene adentro tambien en el archivo sin internet. Su partitura lleva el nombre de su autor.
+
+TU BIBLIOTECA
+Cada MIDI que subes y cada obra que guardas quedan en este navegador (IndexedDB) y vuelven al entrar. Biblioteca > Tus MIDI.
+La base ya guarda un id y una fecha por cosa, para sincronizarla mas adelante con una cuenta (Firebase) usando tu correo.
 
 EN LA TELE Y EN YOUTUBE
 Tele: abre esferas/index.html en el navegador de la tele, o transmite la pestana desde Chrome, y pulsa Ver en grande.
@@ -65,3 +94,6 @@ snd2/  Concierto: Sonatina Symphonic Orchestra, de Mattias Westlund y Peter East
        piano Salamander, de Alexander Holm (CC BY 3.0); VSCO 2 CE y VCSL (CC0). Recortadas y afinadas.
        Sampling Plus no permite usar esas muestras en publicidad. Para un comercial o una app que vendas, elige la orquesta Original.
 VexFlow, jsPDF, svg2pdf.js y Three.js: MIT. lamejs: LGPL.
+
+Para todos los Homo sapiens amans (Maturana).
+Que todos los seres de todos los mundos seamos siempre felices.

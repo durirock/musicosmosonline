@@ -92,8 +92,8 @@ function percusion(X, K) {
 /* ═══ De un piano a una orquesta ═══ */
 const NR = ['I', 'bII', 'II', 'bIII', 'III', 'IV', '#IV', 'V', 'bVI', 'VI', 'bVII', 'VII'], SU = { M: '', m: '', o: 'o', o7: 'o7', ho: 'ø', aug: '+5', 7: '7', m7: '7', M7: '^', sus: 's', add: '+', madd: '+', 5: '5' };
 R.romano = (r, q) => (['m', 'm7', 'o', 'o7', 'ho', 'madd'].includes(q) ? NR[r].replace(/[IV]+/, x => x.toLowerCase()) : NR[r]) + SU[q];
-R.op = () => ({ pal: 'wagner', piano: 'dentro', exp: .6, ener: 1, perc: .8, so: 1, marco: 1, sec: {} });
-const cache = new WeakMap(); R.analisis = it => { const k = JSON.stringify([it.op.vel, it.op.sub, it.op.nb, it.op.corre, it.op.libre, it.op.ton, it.op.menor]); let c = cache.get(it.midi.n); if (!c || c.k !== k) { c = { k, A: G.Piano.analizar(it.midi, it.op) }; cache.set(it.midi.n, c); } return c.A; };
+R.op = () => ({ pal: 'wagner', piano: 'dentro', exp: .6, ener: 1, perc: .8, so: 1, marco: 1, sec: {}, limpia: 1 });
+const cache = new WeakMap(); R.analisis = it => { const k = JSON.stringify([it.op.vel, it.op.sub, it.op.nb, it.op.corre, it.op.libre, it.op.ton, it.op.menor, it.op.limpia]); let c = cache.get(it.midi.n); if (!c || c.k !== k) { c = { k, A: G.Piano.analizar(it.midi, it.op) }; cache.set(it.midi.n, c); } return c.A; };
 const ultT = C => C.bars.length ? C.bars[C.bars.length - 1].t + C.bars[C.bars.length - 1].len : 0;
 R.movimiento = (C, it, nm, rot) => {
   const A = R.analisis(it), o = it.op, P = {}, BL = A.BL, PU = A.PU, r = azar(o.so * 131 + 17), solo = o.piano === 'solo', marco = o.marco && !solo ? 1 : 0, T0 = ultT(C), i00 = C.bars.length, pre = marco ? 4 : 0, _p = (C.pre = C.pre || {})[C.secs.length ? 'm' + Object.keys(C.pre).length : 'm0'] = pre * A.BL, pos = marco ? 6 : 0; M.INST.forEach(x => P[x.id] = []);
