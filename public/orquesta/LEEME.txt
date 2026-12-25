@@ -28,6 +28,8 @@ ESFERAS: EL CUERPO DE LA MUSICA (harmonia.js)
 Se construye desde la partitura que suena, sea del Fenix, de una sinfonia o de un MIDI tuyo. En cualquier pagina con Three.js:
   const h = Harmonia.crear(THREE, canvas);
   function cuadro(dt) { const p = Esferas.partitura(); h.pinta(dt, p && p.C, p ? p.seg : 0, !!p && p.son); }
+Si el equipo no tiene 3D, se dibuja una version liviana (h.gl dice cual es).
+Como funciona, con sus formulas: https://durirock.github.io/musicosmosonline/public/labs/investigacion/musica-de-las-esferas/index.html
 
 EN LA TELE Y EN YOUTUBE
 Tele: abre esferas/index.html en el navegador de la tele, o transmite la pestana desde Chrome, y pulsa Ver en grande.

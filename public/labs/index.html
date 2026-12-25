@@ -52,7 +52,7 @@ html,body{margin:0;height:100%;background:#1a0f14;overflow:hidden}
 .minimizar{flex:none;min-height:44px;padding:0 18px;border-radius:999px;cursor:pointer;font:400 17px 'Cormorant Garamond',serif;
   color:var(--ink);background:var(--btn,rgba(255,255,255,.08));border:1px solid var(--line2)}
 .minimizar:focus-visible,.area summary:focus-visible,.area a:focus-visible{outline:1px solid rgba(255,240,220,.85);outline-offset:3px}
-.mapa{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0 10px;align-items:start;padding:clamp(10px,5vh,48px) 0 18px}
+.mapa{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0 10px;align-items:start;padding:clamp(10px,5vh,48px) 0 18px}
 .mapa::before{content:"";position:absolute;left:1%;right:1%;top:calc(clamp(10px,5vh,48px) + 31px);height:1px;
   background:linear-gradient(90deg,transparent,var(--rule) 12%,var(--rule) 88%,transparent)}
 .area summary{list-style:none;cursor:pointer;display:grid;justify-items:center;text-align:center;gap:4px;padding:8px 4px 10px;border-radius:18px;transition:background 1s ease}
@@ -533,7 +533,11 @@ const AREAS = [
     ['Eneagramator', 'Quests largas en nueve puntos', MU + 'kpweb/'],
     ['Micelator', 'Mapas miceliales: cada idea, un nodo', MU + 'micelator.html'],
     ['El Hermilaño', 'Editor de libros', MU + 'hermitano.html']]],
+  ['∴', 'Investigación', 'Cómo funciona, con sus fórmulas', [
+    ['La Música de las Esferas', 'Informe técnico: el motor sinfónico y su cuerpo visible', MU + 'labs/investigacion/musica-de-las-esferas/index.html'],
+    ['Todas las publicaciones', 'Español e inglés', MU + 'labs/investigacion/index.html']]],
   ['♪', 'Música', 'Piano, noche y naturaleza', [
+    ['Orquesta del Surgente', 'Compón una sinfonía y mírala nacer', MU + 'orquesta/index.html'],
     ['Bandcamp', 'Canciones nacidas de dibujos', 'https://chamalnquimyst.bandcamp.com/'],
     ['Radio Tagua Tagua', 'Una década de piano nocturno; suena en los universos', MU],
     ['Piano y naturaleza', 'Videos', '']]],

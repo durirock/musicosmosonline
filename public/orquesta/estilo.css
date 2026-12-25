@@ -129,3 +129,4 @@ details{margin-top:12px}summary{min-height:44px;display:flex;align-items:center;
 @media(max-width:600px){#mira{left:8px;right:8px;justify-content:space-between}#mira button{padding-left:8px;padding-right:8px;flex:1}#b-gr{top:180px;right:10px}}
 .puro #ahora,.puro #b-que{display:none}.puro #mira,.puro #b-gr,.puro #b-nut,.puro #repB,.puro #fx,.puro #pz{transition:opacity .8s}.puro.quieto #v-cosmos.on :is(#mira,#b-gr,#b-nut,#repB,#fx,#pz){opacity:0}.puro #repB{background:none}
 #repB{pointer-events:none}#firma{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center}#firma button{pointer-events:auto;background:none;min-height:36px;padding:4px 10px;color:var(--hi);text-decoration:underline;font-size:inherit}
+#lente,#frente{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}#lente[hidden],#frente[hidden]{display:none}
