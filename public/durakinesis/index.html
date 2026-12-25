@@ -1,8 +1,11 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-salto-color="#5FE3FF" data-salto-color2="#FF6DB4">
 <!-- © 2026 Andrés Daniel Prado Ceroni · Chamalnquimyst Labs. Durakinesis: tercer universo del Labs, un regalo a su comunidad. -->
 <head>
 <meta charset="utf-8">
+<!-- La Clara: el túnel entre mundos. Quien llega cruzando el portal sale de él frente al planeta -->
+<script src="../clara/salto.js"></script>
+<script>window.Salto && Salto.llegada.activa && Salto.retener();</script>
 <title>Durakinesis</title>
 <meta name="claude:search" content="Durakinesis: un mundo 3D zen, infinito y procedural donde el ki lo mueve todo. Desde el espacio se visitan cuatro satélites con la historia del sitio original; abajo se camina, se vuela, se practica zazen en grupo y bastón de aikido, y se encuentran joyas de enseñanza en dos hebras. Praderas, cordillera, mar de pilares y gente de blanco. Español e inglés.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
@@ -96,7 +99,9 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 <div id="panel" role="dialog" aria-modal="true" hidden><button id="px" class="ib"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div id="pc"></div></div>
 <form id="crear" hidden><input id="nom" maxlength="24" autocomplete="off" aria-label="Nombre"><div class="fs"></div><button id="cl"></button></form>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}</script>
-<script>window.DK_RUFFLE = "https://unpkg.com/@ruffle-rs/ruffle@0.8.0/";
+<script>/* volver al cosmos por el mismo túnel */
+addEventListener('DOMContentLoaded', () => { const b = document.getElementById('byC'), h = location.hostname; b.href = (/(^|\.)(chamalnquimyst|musicosmosonline)\.com$|^localhost$|^127\.0\.0\.1$/.test(h) ? location.origin + (/musicosmosonline/.test(h) ? '/chamalnquimyst.html' : '/') : 'https://chamalnquimyst.com/') + '?en=durakinesis'; if (!window.Salto) return; const pre = () => Salto.precargar(b.href, { desde: 'durakinesis' }); b.addEventListener('pointerenter', pre); b.addEventListener('click', (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); Salto.partir(b.href, { color: '#5FE3FF', color2: '#FF6DB4', desde: 'durakinesis', dur: 1500 }); }); });
+window.DK_RUFFLE = "https://unpkg.com/@ruffle-rs/ruffle@0.8.0/";
 /* estar con otros: la misma Manada de Lobos y Yemanyá. ?relay=ws://… la cambia */
 window.DK_MANADA = (() => { const q = new URLSearchParams(location.search).get('relay'); if (q && /^wss?:\/\//.test(q)) return q; const h = location.hostname; if (/musicosmosonline|chamalnquimyst|wildmedicine/.test(h) || /^(localhost$|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h)) return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host; return 'wss://musicosmosonline.com'; })();</script>
 <script src="../apps/instalar.js" data-nombre="Durakinesis" defer></script>

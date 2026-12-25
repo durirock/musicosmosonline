@@ -4109,38 +4109,54 @@ window._yemas = [];
   const GLSL = (window.Salto && Salto.GLSL) || 'vec3 kalpa(float t){return .5+.5*cos(6.28318*(t+vec3(0.,.33,.67)));}float sfb(vec3 p){return .5;}vec4 tunel(vec2 p,float Z,float T,float V,vec3 A,vec3 B){return vec4(A*.2,1.);}';
   const GUSANO_VS = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
   const GUSANO_FS = `uniform float uZ,uT,uV,uHover,uTime,uFade,uRim,uOrilla; uniform vec3 uC1,uC2; varying vec2 vUv;` + GLSL + `
-    vec3 orilla(vec2 sp,float t){                     // la otra orilla: un planeta de solo mar (o de solo bosque, uOrilla=1), al fondo del túnel
+    vec3 orilla(vec2 sp,float t){                     // la otra orilla: un planeta de solo mar (uOrilla=1: de solo bosque; uOrilla=2: el del ki, mitad día y mitad noche), al fondo del túnel
       float z=sqrt(max(0.,1.-dot(sp,sp))); vec3 n=vec3(sp,z); float ca=cos(t*.05),sa=sin(t*.05); vec3 q=vec3(n.x*ca-n.z*sa,n.y,n.x*sa+n.z*ca);
       float w=sfb(q*2.4+3.),reef=smoothstep(.6,.7,sfb(q*5.+1.)),cl=smoothstep(.56,.76,sfb(q*3.+vec3(0.,t*.02,0.)));
       vec3 sea=mix(vec3(.02,.16,.38),vec3(.12,.86,.82),smoothstep(.3,.7,w)); sea=mix(sea,vec3(.55,1.,.92),reef*.55);
       float brillo=1.;
-      if(uOrilla>.5){                                  // planeta bosque: bosques, estepas, lagos y cumbres nevadas
+      if(uOrilla>.5&&uOrilla<1.5){                                  // planeta bosque: bosques, estepas, lagos y cumbres nevadas
         float lago=1.-smoothstep(.33,.39,w),est=smoothstep(.56,.74,sfb(q*3.6+7.)),mt=sfb(q*1.7+11.),fo=sfb(q*9.+2.);
         vec3 tierra=mix(vec3(.04,.17,.07),vec3(.12,.33,.11),fo); tierra=mix(tierra,vec3(.5,.42,.2),est*.65); tierra=mix(tierra,vec3(.62,.3,.12),smoothstep(.7,.8,fo)*.35);
         tierra=mix(tierra,vec3(.36,.35,.32),smoothstep(.62,.74,mt)*.6); tierra=mix(tierra,vec3(.92,.94,.96),smoothstep(.76,.84,mt)*.85);
         sea=mix(tierra,vec3(.03,.16,.24),lago); brillo=lago; }
       vec3 L=normalize(vec3(-.5,.6,.65)); float dif=max(dot(n,L),0.)*.9+.12;
       vec3 c=mix(sea*dif,vec3(.95)*(dif+.05),cl*.8)+vec3(1.)*pow(max(dot(reflect(-L,n),vec3(0.,0.,1.)),0.),40.)*.5*(1.-cl)*brillo;
+      if(uOrilla>1.5){                                  // el mundo del ki: valles y mar de día; de noche, la red de luz de quienes practican
+        float al=sfb(q*2.1+5.),al2=sfb(q*6.+9.),ti=smoothstep(.47,.53,al+(al2-.5)*.25);
+        vec3 su=mix(vec3(.02,.10,.22),mix(mix(vec3(.05,.20,.10),vec3(.24,.30,.13),al2),vec3(.62,.60,.58),smoothstep(.62,.74,al+al2*.12)),ti);
+        float so=dot(n,normalize(vec3(-.75,.35,.45))),di=smoothstep(-.10,.30,so);
+        float nu=smoothstep(.50,.72,sfb(q*2.7+vec3(0.,t*.02,3.)));
+        float re=pow(1.-abs(sfb(q*5.5+2.)*2.-1.),16.)+.6*pow(1.-abs(sfb(q*11.+8.)*2.-1.),22.);
+        vec3 dc=mix(su*(max(so,0.)*1.15+.05),vec3(.80,.80,.79)*(max(so,0.)*.85+.05),nu*.8);
+        vec3 no=su*.05+mix(vec3(.15,.80,1.),vec3(1.,.30,.62),smoothstep(.40,.60,sfb(q*1.6+20.)))*re*ti*1.5*(1.-nu*.7);
+        return mix(no,dc,di)+vec3(1.,.55,.28)*exp(-pow((so-.05)*7.,2.))*.14+vec3(.35,.72,1.)*pow(1.-z,2.6)*(.25+.95*di); }
       return c+mix(vec3(.3,1.,.9),vec3(.5,1.,.55),uOrilla)*pow(1.-z,2.5)*.9; }
+    // el círculo de tinta del mundo del ki: dos hebras de luz que se trenzan y no se cierran
+    vec3 enso(vec2 sp,float t){
+      float r=length(sp),a=atan(sp.y,sp.x)+t*.05,k=fract((a+2.2)/6.28318),pu=smoothstep(0.,.05,k)*smoothstep(.93,.80,k);
+      float o=sin(a*7.+t*.5)*.055,gr=mix(75.,130.,k),h1=exp(-pow((r-1.30-o)*gr*.5,2.)),h2=exp(-pow((r-1.30+o)*gr*.5,2.));
+      float ce=.55+.45*sin(a*90.+t*2.),ha=exp(-pow((r-1.30)*9.,2.))*.13;
+      return (vec3(.35,.90,1.)*(h1*ce+ha)+vec3(1.,.36,.68)*(h2*(1.1-ce*.5)+ha))*pu*.72; }
     // la ventana: el espacio de la otra orilla visto a través de la boca, curvado cerca del borde como por una lente
     vec3 ventana(vec2 q,float t){
+      float oB=uOrilla>1.5?0.:uOrilla,oK=step(1.5,uOrilla);
       float r=length(q),a=atan(q.y,q.x);
       a+=pow(r,3.)*1.1+t*.015; float rr=r*(1.+.35*pow(r,5.));                   // la luz se arremolina hacia el borde
       vec2 w=vec2(cos(a),sin(a))*rr;
       vec3 p3=vec3(w*1.7,t*.015);
       float n1=sfb(p3+vec3(3.,1.,0.)),n2=sfb(p3*1.9+vec3(9.,4.,t*.01)),n3=sfb(p3*3.3+vec3(1.,7.,2.));
       vec3 c=vec3(.004,.01,.03);
-      c+=mix(vec3(.06,.62,.66),vec3(.08,.55,.3),uOrilla)*smoothstep(.42,.9,n1)*.55;     // nubes calipso (verdes, si es bosque)
-      c+=mix(vec3(.6,.2,.72),vec3(.1,.35,.75),uOrilla)*smoothstep(.5,.92,n2)*.5;        // nubes moradas (azules, si es bosque)
+      c+=mix(vec3(.06,.62,.66),vec3(.08,.55,.3),oB)*smoothstep(.42,.9,n1)*mix(.55,.38,oK);     // nubes calipso (verdes, si es bosque)
+      c+=mix(mix(vec3(.6,.2,.72),vec3(.1,.35,.75),oB),vec3(.85,.16,.50),oK)*smoothstep(.5,.92,n2)*.5;        // nubes moradas (azules, si es bosque)
       c+=vec3(.25,.15,.6)*smoothstep(.55,.95,n3)*.25*n1;                            // índigo
       for(int i=0;i<2;i++){ float k=50.+float(i)*70.; vec2 g=w*k,id=floor(g); float h=sh2(id+float(i)*31.);
         vec2 f=fract(g)-.5-(vec2(sh2(id+1.7),sh2(id+3.1))-.5)*.7;
         c+=vec3(.85,.95,1.)*step(.9,h)*exp(-dot(f,f)*(70.+float(i)*40.))*(.55+.45*sin(t*1.7+h*60.))*(1.2-float(i)*.5); }
-      vec2 pc=vec2(.06,-.03),sp=(w-pc)/.34; float d=length(sp);
+      vec2 pc=vec2(.06,-.03),sp=(w-pc)/mix(.34,.40,oK); float d=length(sp);
       c*=1.-.85*exp(-pow(max(d-1.,0.)*1.5,1.3))*step(1.,d)*0.;                     // (espacio libre alrededor)
-      c+=mix(vec3(.25,.95,.88),vec3(.45,.95,.5),uOrilla)*exp(-pow(max(d-1.,0.)*3.2,1.1))*.55*step(1.,d);          // atmósfera
+      c+=mix(mix(vec3(.25,.95,.88),vec3(.45,.95,.5),oB),vec3(.30,.62,1.),oK)*mix(1.,.55,oK)*exp(-pow(max(d-1.,0.)*3.2,1.1))*.55*step(1.,d);          // atmósfera
       c+=vec3(.7,.5,1.)*exp(-pow(max(d-1.,0.)*9.,1.))*.25*step(1.,d);
-      if(d<1.) c=orilla(sp,t);
+      if(d<1.) c=orilla(sp,t); else if(oK>.5) c+=enso(sp,t);
       return c;
     }
     void main(){ vec2 p=(vUv-.5)*2.; float r=length(p),boca=.62,a=atan(p.y,p.x);
@@ -4183,7 +4199,7 @@ window._yemas = [];
   const _q = new THREE.Quaternion(), _p = new THREE.Vector3();
   function crearYema(y) {
     const R = (y.radio || 7) * 2.6, c1 = new THREE.Color(y.color), c2 = new THREE.Color(y.color2 || y.color);
-    const u = { uZ: { value: 0 }, uT: { value: 0 }, uV: { value: 0 }, uTime: { value: 0 }, uHover: { value: 0 }, uFade: { value: 1 }, uRim: { value: 1 }, uOrilla: { value: y.orilla === 'bosque' ? 1 : 0 }, uC1: { value: c1 }, uC2: { value: c2 } };
+    const u = { uZ: { value: 0 }, uT: { value: 0 }, uV: { value: 0 }, uTime: { value: 0 }, uHover: { value: 0 }, uFade: { value: 1 }, uRim: { value: 1 }, uOrilla: { value: y.orilla === 'bosque' ? 1 : y.orilla === 'ki' ? 2 : 0 }, uC1: { value: c1 }, uC2: { value: c2 } };
     const m = new THREE.Mesh(new THREE.PlaneGeometry(R * 2, R * 2), new THREE.ShaderMaterial({ uniforms: u, vertexShader: GUSANO_VS, fragmentShader: GUSANO_FS, transparent: true, depthWrite: false }));
     m.position.set(y.coord[0], y.coord[1], y.coord[2]); m.renderOrder = 5;
     m.userData = { id: y.id, name: y.nombre, desc: y.descripcion || '', col: c1.getHex(), R, sz: R * .62 / 1.3, type: 'planet', clara: y, url: destinoDe(y), u, W: { V: 0, Vobj: 0 } };
@@ -4200,7 +4216,7 @@ window._yemas = [];
     if (!EN && RUTA === y.id) EN = y.id;
     if (POR_SALTO && DESDE === y.id) { emerger(m); vistos(y.id); }
     else if (DESDE === y.id || EN === y.id) { llegarDesde(m); vistos(y.id); }
-    EN = null;
+    if (EN === y.id) EN = null;                       // la dirección se cumple una sola vez, en su propia yema
     return m;
   }
   // vista de la boca desde el lado del Sol: el cosmos queda a la espalda, el abismo detrás de la boca
@@ -4311,7 +4327,8 @@ window._yemas = [];
   try { const x = new XMLHttpRequest(); x.open('GET', '/clara/clara.json', false); x.send(); if (x.status === 200 || (x.status === 0 && x.responseText)) reg = JSON.parse(x.responseText); } catch (_) {}
   if (!reg) try { const x = new XMLHttpRequest(); x.open('GET', 'clara/clara.json', false); x.send(); if (x.status === 200 || (x.status === 0 && x.responseText)) reg = JSON.parse(x.responseText); } catch (_) {}
   if (!reg) reg = { yemas: [{ id: 'yemanya', nombre: 'Yemanya · planeta mar', url: 'https://chamalnquimyst.com/yemanya/', coord: [640, 70, -720], radio: 7, color: '#3FE0D0', color2: '#B48CFF', descripcion: 'Un planeta de solo mar.' },
-    { id: 'lobos', nombre: 'Psicología Conjetural · el planeta de los Lobos', url: 'https://chamalnquimyst.com/lobos/', coord: [-680, 40, -760], radio: 7, color: '#7FD38A', color2: '#2F8FB8', orilla: 'bosque', descripcion: 'Un planeta de solo bosque.' }] };
+    { id: 'lobos', nombre: 'Psicología Conjetural · el planeta de los Lobos', url: 'https://chamalnquimyst.com/lobos/', coord: [-680, 40, -760], radio: 7, color: '#7FD38A', color2: '#2F8FB8', orilla: 'bosque', descripcion: 'Un planeta de solo bosque.' },
+    { id: 'durakinesis', nombre: 'Durakinesis · cultiva tu ki', url: 'https://chamalnquimyst.com/durakinesis/', coord: [40, 90, 980], radio: 7, color: '#5FE3FF', color2: '#FF6DB4', orilla: 'ki', descripcion: 'Un mundo zen e infinito.' }] };
   window._CLARA = reg;
   reg.yemas.filter((y) => y.id !== 'sol').forEach(crearYema);
   // la barra de direcciones acompaña al viajero: cerca de una yema dice ?en=<yema>; lejos, vuelve a limpiarse
