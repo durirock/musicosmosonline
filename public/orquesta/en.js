@@ -1400,4 +1400,9 @@
 "No pude abrir la obra. ¿Hay internet?":"I couldn't open the work. Is there an internet connection?",
 "Para todos los “Homo Sapiens Amans”*":"For all “Homo Sapiens Amans”*",
 "*“Homo Sapiens Amans”, término creado por Humberto Maturana R.":"*“Homo Sapiens Amans”, a term coined by Humberto Maturana R.",
-"Para todos los “Homo Sapiens Amans”*":"For all “Homo Sapiens Amans”*"};
+"Para todos los “Homo Sapiens Amans”*":"For all “Homo Sapiens Amans”*",
+"Para mis abuelos, que están en las estrellas":"For my grandparents, who are in the stars",
+"Marcelo, gran Suegrwhisky":"Marcelo, the great Suegrwhisky",
+"Y todos los niños y niñas del mundo…":"And all the children of the world…",
+"Lluvia de noviembre · Andrés Prado Ceroni":"Lluvia de noviembre · Andrés Prado Ceroni",
+"Leyendo la obra…":"Reading the work…"};
