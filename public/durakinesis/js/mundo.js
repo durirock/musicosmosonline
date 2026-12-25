@@ -62,6 +62,9 @@ function valle(x, z) {
 }
 export const AL = new Float32Array(N * N);
 export const hG = (x, z) => { const u = (x / W + .5) * N - .5, v = (z / W + .5) * N - .5, i = floor(u), j = floor(v), fx = u - i, fz = v - j, m = (a) => ((a % N) + N) % N, a = m(i), b = m(i + 1), c = m(j) * N, d = m(j + 1) * N; return mix(mix(AL[c + a], AL[c + b], fx), mix(AL[d + a], AL[d + b], fx), fz); };
+/* el radio verdadero de un pilar en esa dirección y a esa altura: el mismo dibujo que ve la cámara */
+const PCO = [.12, -.1, .05]; export function pilR(p, x, z, y) { const al = p.y + 30, yy = cl((y + 30) / al), cs = cos(p.s), sn = sin(p.s), of = (yy - .5) * PCO[p.v] * p.r, cx = p.x + of * cs, cz = p.z - of * sn, dx = x - cx, dz = z - cz, lx = dx * cs - dz * sn, lz = dx * sn + dz * cs, d = hypot(lx, lz) || .001, a = lx / d, b = lz / d, n3 = (X, Y, Z, q) => pn(X + 40 + q, Y + Z * .63 + 40, 4096, 3 + p.v) * .6 + pn(Z + 40, X * .7 - Y + 90 + q, 4096, 5 + p.v) * .5, ca = abs(n3(a * 2.2, yy * .5, b * 2.2, 9)), e = 1 + .42 * n3(a * .9, yy * .9, b * .9, 0) - .26 * exp(-ca * 14) + .13 * n3(a * 3.4, yy * 3.2, b * 3.4, 4), pf = mix(1.22, .80, pow(yy, .55)) * (yy > .84 ? sqrt(max(.02, 1 - ((yy - .84) / .165) ** 2 * .86)) : 1); return { r: p.r * e * pf, d, nx: dx / d, nz: dz / d, cx, cz }; }
+export const normal = (x, z, o) => { const a = (hG(x + 1.6, z) - hG(x - 1.6, z)) / 3.2, b = (hG(x, z + 1.6) - hG(x, z - 1.6)) / 3.2; return o.set(-a, 1, -b).normalize(); };
 export const pend = (x, z) => hypot(hG(x + 2, z) - hG(x - 2, z), hG(x, z + 2) - hG(x, z - 2)) / 4;
 export const suelo = (x, z, y = 1e9) => { let h = hG(x, z); pilaresCerca(x, z, 46, (p) => { const d = hypot(x - p.x, z - p.z); if (d < p.r * .8 && y > p.y - 3) h = max(h, p.y); }); return h; };
 
@@ -137,22 +140,28 @@ export function crearSuelo() {
 
 /* ═══ 3 · AGUA ═══ */
 export let agua;
+/* gotas: cada paso, brazada o caída deja un anillo en el agua. x, z, cuándo, fuerza (negativa: con luz de ki) */
+const NG = CAL.q ? 18 : 10; export const GOTAS = Array.from({ length: NG }, () => new THREE.Vector4()); let iG = 0; export const gota = (x, z, f) => { GOTAS[iG = (iG + 1) % NG].set(x, z, U.T.value, f); };
+export const olaY = (x, z) => { const T = U.T.value; return (.16 * sin(x * .11 + T * .8) * sin(z * .09 + T * .6) + .10 * sin(x * .23 - z * .19 + T * 1.1)) * ss(1, 14, -hG(x, z)); };
 export const ESP = { value: null }, RES = { value: new THREE.Vector2(1, 1) };
 export function crearAgua() {
   const g = new THREE.RingGeometry(.5, 1500, 64, 40); g.rotateX(-PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const r = hypot(p.getX(i), p.getZ(i)), k = (r / 1500) ** 1.7; p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); }
-  agua = malla(g, mat({ u: { ESP, RES }, op: { transparent: true },
+  agua = malla(g, mat({ u: { ESP, RES, ON: { value: GOTAS } }, op: { transparent: true },
     v: `void main(){vec3 w=position+vec3(P.x,0.,P.z);float d=length(position.xz);float pr=smoothstep(1.,14.,-hT(w.xz).x);w.y=(.16*sin(w.x*.11+T*.8)*sin(w.z*.09+T*.6)+.10*sin(w.x*.23-w.z*.19+T*1.1))*pr*smoothstep(420.,40.,d);fin(w);}`,
-    f: `uniform sampler2D ESP;uniform vec2 RES;void main(){vec3 w=vw;float d=w.y-hT(w.xz).x;if(d<-.25)discard;vec3 v=w-cameraPosition;float L=length(v);v/=L;
+    f: `uniform sampler2D ESP;uniform vec2 RES;uniform vec4 ON[${NG}];void main(){vec3 w=vw;float d=w.y-hT(w.xz).x;if(d<-.25)discard;vec3 v=w-cameraPosition;float L=length(v);v/=L;
      float mar=smoothstep(2.,16.,d),k=mix(.35,1.,mar)*smoothstep(900.,60.,L);vec2 q=w.xz;
      vec2 a=vec2(vn(q*.33+vec2(T*.32,0.)),vn(q*.33+vec2(7.,T*.29)))-.5,b=vec2(vn(q*1.15-T*.5),vn(q*1.15+vec2(T*.45,3.)))-.5,c=vec2(vn(q*3.6+T),vn(q*3.6-T*.9))-.5;
-     vec3 n=normalize(vec3((a*.20+b*.12+c*.05*smoothstep(50.,5.,L))*k,1.).xzy);
+     vec3 n=vec3((a*.20+b*.12+c*.05*smoothstep(50.,5.,L))*k,1.).xzy;float br=0.;
+     for(int i=0;i<${NG};i++){vec4 o=ON[i];float e=T-o.z;if(o.w==0.||e<0.||e>4.2)continue;vec2 r2=q-o.xy;float dd=length(r2),s=dd-(.12+e*1.45);if(s>.9||s<-2.6)continue;float am=abs(o.w)*exp(-e*.95)*smoothstep(4.2,3.,e)*smoothstep(0.,.12,e),en=exp(-s*s*(s>0.?9.:1.1));n.xz+=r2/max(dd,.05)*sin(s*(13.-e*1.6))*en*am*.75;if(o.w<0.){float cr=pow(.5+.5*cos(s*(13.-e*1.6)),6.);br+=cr*en*am;}}
+     if(LLU>0.){vec2 g=q*1.7,ce=floor(g);float t0=h1(ce),t=fract(T*.9+t0*7.);vec2 r2=fract(g)-.5-.3*(vec2(h1(ce+floor(T*.9+t0*7.)),h1(ce+9.+floor(T*.9+t0*7.)))-.5);float dd=length(r2),s=dd-t*.42;n.xz+=r2/max(dd,.02)*sin(s*60.)*exp(-s*s*420.)*(1.-t)*.55*LLU*step(h1(ce+3.),.35+.6*LLU)*smoothstep(45.,8.,L);}
+     n=normalize(n);
      if(AG>.5){vec3 r=refract(v,-n,1.33);float f=length(r)>.1?1.:0.;vec3 cc=mix(vec3(.01,.10,.13),cielo(vec3(v.x,abs(v.y),v.z)),f*.8);sal=vec4(niebla(cc,w),1.);return;}
      vec2 uv=gl_FragCoord.xy/RES+n.xz*vec2(.28,.42)*min(1.,24./L+.25);vec3 re=texture(ESP,clamp(uv,.002,.998)).rgb;
      float fr=.03+.97*pow(clamp(1.-dot(-v,n),0.,1.),5.);fr=mix(fr,1.,.12);
      float v2=solT(w);vec3 fo=mix(vec3(.10,.23,.19),vec3(.006,.055,.075),smoothstep(0.,9.,d))*(A1*1.5+SC*.55*v2);
      vec3 col=mix(fo,re,clamp(fr*1.15,0.,1.));vec3 r=reflect(v,n);col+=SC*v2*pow(max(dot(r,S),0.),220.)*2.2;
      float es=smoothstep(.55,.05,d+(vn(q*.8+T*.4)-.5)*.6+sin(T*.7+q.x*.05)*.12)*(.35+.65*vn(q*4.+T*.2));col=mix(col,(A1*1.4+SC*v2)*.75,es*.7);
-     vec3 kk=KP-w;col+=KC*.10/(1.+dot(kk,kk)*.12)*(.4+n.x*3.+n.z*3.);
+     vec3 kk=KP-w;col+=KC*.10/(1.+dot(kk,kk)*.12)*(.4+n.x*3.+n.z*3.);col+=mix(vec3(.05,.62,1.),vec3(.25,1.,.72),clamp(br*.7,0.,1.))*br*(.55+.5*NO);
      sal=vec4(niebla(col,w),clamp(smoothstep(-.02,.5,d)*.55+smoothstep(.3,3.5,d)*.45+fr*.3,0.,1.));}` }));
   agua.renderOrder = 2; return agua;
 }
@@ -162,10 +171,10 @@ export const matCielo = mat({ op: { depthWrite: false, depthTest: true },
   v: `void main(){vw=position;vec4 q=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position.x,position.y*MIR,position.z,1.);gl_Position=q.xyww;}`,
   f: `float cor(vec3 d,float s,float v){vec2 p=d.xz/(d.y+.3);float x=p.x*1.2+s+sin(p.y*1.1+s*3.+T*.04*v)*.7,r=vn(vec2(x*1.2+T*.02*v,s*9.)),k=vn(vec2(x*7.+T*.05,p.y*.5+s));float b=abs(p.y*.42+r*1.6-1.-s*.22);return exp(-b*b*8.)*(.35+.65*k)*smoothstep(.03,.28,d.y);}
   void main(){vec3 d=normalize(vw);if(d.y<0.)d.y*=-.2;d=normalize(d);vec3 c=cielo(d);float s=dot(d,S);
-   float es=step(.9965,h1(floor(d.xz/(d.y+.4)*190.)))*smoothstep(.05,.4,d.y);vec2 ep=fract(d.xz/(d.y+.4)*190.)-.5;c+=es*smoothstep(.35,.0,length(ep))*(.4+.6*sin(T*1.5+h1(floor(d.xz/(d.y+.4)*190.)+3.)*40.))*NO*1.4;
+   float es=step(.9965,h1(floor(d.xz/(d.y+.4)*190.)))*smoothstep(.05,.4,d.y);vec2 ep=fract(d.xz/(d.y+.4)*190.)-.5;c+=es*smoothstep(.35,.0,length(ep))*(.4+.6*sin(T*1.5+h1(floor(d.xz/(d.y+.4)*190.)+3.)*40.))*NO*1.4*(1.-NUB);
    vec3 L=normalize(vec3(-S.x,max(S.y,.25),-S.z));
-   c+=SC*smoothstep(.99965,.99985,s)*(NO>.5?5.:26.);
-   vec2 p=d.xz/(d.y+.16);float n=fbm(p*.75+vec2(T*.006,0.)),n2=fbm(p*.75+S.xz*.22+vec2(T*.006,0.));float cu=smoothstep(.50,.80,n)*smoothstep(.02,.22,d.y);
+   c+=SC*smoothstep(.99965,.99985,s)*(NO>.5?5.:26.)*(1.-NUB*.95);
+   vec2 p=d.xz/(d.y+.16);float n=fbm(p*.75+vec2(T*.006,0.)),n2=fbm(p*.75+S.xz*.22+vec2(T*.006,0.));float cu=smoothstep(.50-.50*NUB,.80-.42*NUB,n)*smoothstep(.02,.22-.12*NUB,d.y);
    float ci=pow(fbm(vec2(p.x*.5+T*.003,p.y*2.6)),2.2)*smoothstep(.06,.5,d.y);
    vec3 cn=Z1*.75+A1*.8+SC*(.32+1.1*clamp(n-n2+.12,0.,1.)*2.)+SC*pow(max(s,0.),10.)*.9;c=mix(c,cn,cu*.82);c+=(A1*.4+SC*.35)*ci*.5;
    if(NO>.02){vec3 a=vec3(.95,.12,.62)*cor(d,.2,1.)+vec3(.10,.95,.42)*cor(d,1.7,-1.)+vec3(.12,.72,1.)*cor(d,3.1,.8);c+=a*NO*.32*(1.-cu*.7);}
@@ -287,7 +296,7 @@ export function crearPasto() {
      float dt=length(b-vec2(40.,340.));s*=1.-smoothstep(215.,170.,dt)*.75;s*=smoothstep(3.2,7.,length(b-vec2(0.,0.)));
      float a=o.z*6.283,al=(.20+.42*o.w*o.w+.30*a0)*(1.+vi*.35)*s,an=mix(.0055,.0105,o.z)*(1.+d*.11);vec3 p=position;float t=p.y;
      vec2 dir=vec2(cos(a),sin(a));vec3 q=vec3(dir.x*p.x*an,t*al,dir.y*p.x*an);
-     float vv=vn(b*.07-T*.45),ra=.18+.75*vv;vec2 vi2=vec2(.8,.45)*ra*(.35+.2*sin(T*2.4+b.x*.7+b.y*.4));vec2 e=b-P.xz;vi2+=normalize(e+.001)*smoothstep(1.1,.1,length(e))*1.3*step(P.y-h.x,1.4);
+     float vv=vn(b*.07-T*.45),ra=(.18+.75*vv)*VIE;vec2 vi2=vec2(.8,.45)*ra*(.35+.2*sin(T*2.4+b.x*.7+b.y*.4));vec2 e=b-P.xz;vi2+=normalize(e+.001)*smoothstep(1.1,.1,length(e))*1.3*step(P.y-h.x,1.4);
      q.xz+=(vi2+vec2(-dir.y,dir.x)*(.2+.4*o.z))*t*t*al;q.y-=dot(vi2,vi2)*t*t*al*.25;
      vec3 c=mix(vec3(.036,.062,.030),vec3(.112,.142,.066),a0*.75+b0*.35);float pj=smoothstep(.46,.74,vn(b*.021+9.)*.65+vn(b*.09+3.)*.35);c=mix(c,vec3(.205,.178,.108),pj*.62*smoothstep(.1,.9,t));c=mix(c,vec3(.24,.27,.24),step(.90,o.z)*.5*t);c=mix(c,mix(vec3(.095,.175,.060),vec3(.225,.225,.095),b0),vi*.65);c*=mix(.36,1.62,t)*(.8+.4*o.z);
      vc=c;vq=vec4(h.y,h.z,t,1.);if(s<.02)q*=0.;q*=smoothstep(.7,2.4,distance(cameraPosition,vec3(b.x,h.x+al*.6,b.y)));fin(vec3(b.x,h.x-.02,b.y)+q);}`,
@@ -357,7 +366,7 @@ export function crearCasas() {
     for (let i = 0; i < nx; i++) { if (!(ab && i > 0 && i < nx - 1)) g.push(caja(-w / 2 + w * (i + .5) / nx, b + h * .37, d / 2, w / nx - .2, h * .72, .05, 2)); g.push(caja(-w / 2 + w * (i + .5) / nx, b + h * .37, -d / 2, w / nx - .2, h * .72, .06, i % 2 ? 0 : 2)); }
     for (let j = 0; j < nz; j++) for (const s of [-1, 1]) g.push(caja(s * w / 2, b + h * .37, -d / 2 + d * (j + .5) / nz, .06, h * .72, d / nz - .2, j % 2 ? 2 : 0));
     g.push(caja(0, b + .06, 0, w - .3, .06, d - .3, 4)); g.push(techo(w, d, b + h + .1, min(w, d) * .46, 1.5)); g.push(caja(0, b + h + .15 + min(w, d) * .46, 0, max(.6, w - d + .8), .3, .34, 0)); for (let i = 0; i < 3; i++) g.push(caja(0, b - .15 - i * .22, d / 2 + 1 + i * .34, 1.9, .16, .4, 3));
-    const m = malla(unir(g), matCasa); m.position.set(x, hG(x, z) - .1, z); m.rotation.y = ry; CASAS.push({ x, z, ry, w: w + 1.6, d: d + 1.6, y: m.position.y + b, m }); return m;
+    const m = malla(unir(g), matCasa); m.position.set(x, hG(x, z) - .1, z); m.rotation.y = ry; CASAS.push({ x, z, ry, w: w + 1.6, d: d + 1.6, y: m.position.y + b, h: h + .1, t: min(w, d) * .46, m }); return m;
   }; const round_ = Math.round, A = LUG.aldea;
   casa(A.x - 4, A.z - 22, .15, 13, 9, 3.1, 1); casa(A.x - 34, A.z + 6, 1.2, 6.4, 5, 2.5, 0); casa(A.x - 22, A.z + 34, 2.4, 7, 5, 2.5, 0); casa(A.x + 16, A.z + 34, -2.8, 6, 5, 2.5, 0); casa(A.x + 38, A.z + 10, -1.5, 6.6, 5, 2.5, 0); casa(LUG.playa.x - 14, LUG.playa.z + 8, 1.5, 6, 4.6, 2.4, 0); casa(LUG.bosque.x - 4, LUG.bosque.z - 6, .4, 5.4, 4.4, 2.3, 0);
 }
