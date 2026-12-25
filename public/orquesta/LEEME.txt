@@ -95,5 +95,6 @@ snd2/  Concierto: Sonatina Symphonic Orchestra, de Mattias Westlund y Peter East
        Sampling Plus no permite usar esas muestras en publicidad. Para un comercial o una app que vendas, elige la orquesta Original.
 VexFlow, jsPDF, svg2pdf.js y Three.js: MIT. lamejs: LGPL.
 
-Para todos los Homo sapiens amans (Maturana).
+Para todos los “Homo Sapiens Amans”*.
 Que todos los seres de todos los mundos seamos siempre felices.
+*“Homo Sapiens Amans”, término creado por Humberto Maturana R.
