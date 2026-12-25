@@ -4,7 +4,7 @@
    · En tu propio sitio, además, todo queda guardado en este navegador y la página abre sin señal. */
 (function () {
 'use strict';
-const JS = ['motor', 'en', 'idioma', 'piano', 'orquesta', 'fenix', 'toma', 'sonido', 'partitura', 'obra', 'escuela', 'mipiano', 'agujero', 'ave', 'concierto', 'anatomia', 'leer', 'auroras', 'harmonia', 'viaja', 'app'], LIB = ['vexflow-bravura.js', 'jspdf.umd.min.js', 'svg2pdf.umd.min.js', 'lame.min.js', 'three.min.js'], X = {}; window.Viaja = X;
+const JS = ['motor', 'biblio', 'en', 'idioma', 'piano', 'orquesta', 'fenix', 'toma', 'sonido', 'partitura', 'obra', 'escuela', 'mipiano', 'agujero', 'ave', 'concierto', 'anatomia', 'leer', 'auroras', 'harmonia', 'viaja', 'app', 'esferas/esferas', 'consola'], LIB = ['vexflow-bravura.js', 'jspdf.umd.min.js', 'svg2pdf.umd.min.js', 'lame.min.js', 'three.min.js'], X = {}; window.Viaja = X;
 const trae = async u => { const r = await fetch(u); if (!r.ok) throw new Error('No pude traer ' + u); return r; }, b64 = b => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result.slice(f.result.indexOf(',') + 1)); f.onerror = no; f.readAsDataURL(b); });
 const ESC = s => s.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
 /* qué grabaciones existen: los índices llevan el nombre de cada una */
@@ -15,7 +15,7 @@ X.archivo = async (dos, obras, pr) => {
   const son = await X.lista(dos), L = [...LIB.map(l => 'lib/' + l), 'surgente.webp', 'snd/index.json', ...(dos ? ['snd2/index.json'] : []), ...son]; let k = 0; const cola = L.slice(), res = {};
   await Promise.all([0, 1, 2, 3].map(async () => { while (cola.length) { const u = cola.shift(); res[u] = await b64(await (await trae(u)).blob()); pr('Guardando la orquesta…', ++k / L.length); } })); L.forEach(u => pon(u, res[u]));
   P.push(`<script>(${SIN.toString()})(${JSON.stringify(!!dos)},${ESC(JSON.stringify(obras || [])).replace(/</g, '\\u003c')})</script>\n`);
-  for (const f of JS) P.push('<script>', ESC(await (await trae(f + '.js')).text()), '</script>\n'); P.push('</body></html>'); return new Blob(P, { type: 'text/html' });
+  for (const f of JS) P.push(f === 'esferas/esferas' ? '<script data-mundo="consola" data-boton="no" data-auto="no" data-cede="no">' : '<script>', ESC(await (await trae(f + '.js')).text()), '</script>\n'); P.push('</body></html>'); return new Blob(P, { type: 'text/html' });
 };
 /* esto corre dentro del archivo: lo que la app pide por la red, sale de aquí mismo */
 function SIN(dos, obras) {
