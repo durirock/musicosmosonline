@@ -1397,4 +1397,7 @@
 "Las notas suenan tal como las tocaste.":"The notes sound exactly as you played them.",
 "Dejarlas como las tocaste":"Leave them as you played them",
 "Corregir las que se escaparon":"Fix the ones that slipped",
-"No pude abrir la obra. ¿Hay internet?":"I couldn't open the work. Is there an internet connection?"};
+"No pude abrir la obra. ¿Hay internet?":"I couldn't open the work. Is there an internet connection?",
+"Para todos los “Homo Sapiens Amans”*":"For all “Homo Sapiens Amans”*",
+"*“Homo Sapiens Amans”, término creado por Humberto Maturana R.":"*“Homo Sapiens Amans”, a term coined by Humberto Maturana R.",
+"Para todos los “Homo Sapiens Amans”*":"For all “Homo Sapiens Amans”*"};
