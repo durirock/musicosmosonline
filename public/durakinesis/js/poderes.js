@@ -8,7 +8,7 @@ export const POD = [
   p('esfera', 'z', 0, 0, 1, [], 8, .3, 'M12 7.500a4.500 4.500 0 1 0 .01 0M4 5c-1.500 5 0 10.500 4 14M20 5c1.500 5 0 10.500-4 14', 'Esfera', 'Sphere', 'Mantén para juntar ki entre las manos; suelta para lanzarlo.', 'Hold to gather ki between your hands; release to throw it.', { man: 1, gratis: 1 }),
   p('atraer', 'z', 1, 0, 2, [], 3, 0, 'M5 19c1-6 4-9 9-10M5 19c4-1 7-1 9-3M15.500 4.500l4.500 1.500-.500 4.500-4 1.500-2.500-3.500z', 'Atraer', 'Draw', 'Mantén: una piedra, o alguien, flota hacia donde miras.', 'Hold: a stone, or a person, floats where you look.', { man: 1 }),
   p('enjambre', 'z', 0, 1, 3, ['esfera'], 22, 5, 'M7 7a2.500 2.500 0 1 0 .01 0M16.500 5.500a2 2 0 1 0 .01 0M13 14a3 3 0 1 0 .01 0M5 17a1.500 1.500 0 1 0 .01 0', 'Enjambre', 'Swarm', 'Muchas esferas pequeñas que buscan su lugar.', 'Many small spheres that find their own way.'),
-  p('volar', 'z', 1, 1, 2, [], 0, .3, 'M12 21V8M12 8c-1-3-4-4.500-9-4 1 5 4 7.500 9 7.500M12 8c1-3 4-4.500 9-4-1 5-4 7.500-9 7.500', 'Volar', 'Fly', 'Suelta el suelo. Más hondo, más rápido.', 'Let go of the ground. The deeper, the faster.'),
+  p('volar', 'z', 1, 1, 1, [], 0, .3, 'M12 21V8M12 8c-1-3-4-4.500-9-4 1 5 4 7.500 9 7.500M12 8c1-3 4-4.500 9-4-1 5-4 7.500-9 7.500', 'Volar', 'Fly', 'El aire también sostiene. Volar gasta ki: cuanto más cultivas, más lejos llegas. En compañía se gasta la mitad.', 'Air holds you, too. Flying uses ki: the more you cultivate, the farther you go. In company it takes half.', { gratis: 1 }),
   p('ola', 'z', 0, 2, 5, ['enjambre'], 45, 9, 'M3 10l5-3v10l-5-3zM8 9h13M8 12h13M8 15h13', 'La gran ola', 'The great wave', 'Todo el ki en un solo rayo. Es la técnica que tantos quisimos hacer.', 'All your ki in a single beam. The technique so many of us longed to do.'),
   p('sol', 'z', 1, 2, 8, ['ola', 'volar'], 70, 24, 'M12 8a4 4 0 1 0 .01 0M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2', 'Pequeño sol', 'Little sun', 'Un sol nace sobre ti y despierta todo lo que toca.', 'A sun is born above you and wakes all it touches.'),
   // CUERPO Y BASTÓN (magenta): lo que se entrena
@@ -25,20 +25,20 @@ export const POD = [
   p('manto', 'v', 1, 1, 4, ['brote'], 26, 14, 'M12 3a9 9 0 1 0 .01 0M12 7a5 5 0 1 0 .01 0', 'Manto', 'Mantle', 'Una esfera de calma para ti y quien esté adentro.', 'A sphere of calm for you and whoever is inside.'),
   p('canto', 'v', 0, 2, 7, ['ascenso', 'manto'], 40, 25, 'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 8.500c2 2 2 5 0 7M18.500 6c3.300 3.300 3.300 8.700 0 12', 'Canto', 'Chant', 'Las cinco vocales. Quien escucha se llena.', 'The five vowels. Whoever hears is filled.'),
   // OTROS CUERPOS (blanco)
-  p('lobo', 'n', 0, 0, 3, [], 0, .8, 'M4 5l4 3h8l4-3-1 9-7 6-7-6zM9.500 12v.500M14.500 12v.500M10.500 16h3', 'Lobo', 'Wolf', 'Correr con cuatro patas.', 'Run on four legs.'),
-  p('mar', 'n', 1, 0, 3, [], 0, .8, 'M3 14c3-6 9-8 15-5l3-2-.500 5c-3 5-9 6-13 3l-2 3zM12 8l-1-4', 'Delfín', 'Dolphin', 'El mar por dentro.', 'The sea from within.'),
-  p('ave', 'n', 0, 1, 4, ['lobo'], 0, .8, 'M2 8c4-2 7-1 10 4 3-5 6-6 10-4-4 0-6 3-7.500 8L12 19l-2.500-3C8 11 6 8 2 8z', 'Cóndor', 'Condor', 'El aire también sostiene.', 'Air holds you, too.'),
+  p('lobo', 'n', 0, 0, 1, [], 0, .8, 'M4 5l4 3h8l4-3-1 9-7 6-7-6zM9.500 12v.500M14.500 12v.500M10.500 16h3', 'Lobo', 'Wolf', 'Correr con cuatro patas. Solo un niño recuerda cómo.', 'Run on four legs. Only a child remembers how.', { gratis: 1 }),
+  p('mar', 'n', 1, 0, 1, [], 0, .8, 'M3 14c3-6 9-8 15-5l3-2-.500 5c-3 5-9 6-13 3l-2 3zM12 8l-1-4', 'Delfín', 'Dolphin', 'El mar por dentro. Solo un niño recuerda cómo.', 'The sea from within. Only a child remembers how.', { gratis: 1 }),
+  p('ave', 'n', 0, 1, 1, [], 0, .8, 'M2 8c4-2 7-1 10 4 3-5 6-6 10-4-4 0-6 3-7.500 8L12 19l-2.500-3C8 11 6 8 2 8z', 'Cóndor', 'Condor', 'El cóndor no gasta ki: vuela con paciencia. Solo un niño recuerda cómo.', 'The condor uses no ki: it flies on patience. Only a child remembers how.', { gratis: 1 }),
 ];
 export const PID = Object.fromEntries(POD.map((q) => [q.id, q])); export const RAMAS = [['z', { es: 'Energía', en: 'Energy' }], ['a', { es: 'Cuerpo y bastón', en: 'Body and staff' }], ['v', { es: 'Cuidado', en: 'Care' }], ['n', { es: 'Otros cuerpos', en: 'Other bodies' }]];
 export const ico = (q) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${q.ic.replace(/(\d*\.\d*?)0+(?=\D|$)/g, (m, a) => a)}"/></svg>`;
 /* estado: rango por poder y casillas. ctx: {nivel(), usar(id, on), rango cambia → guardar()} */
-export const EP = { r: { esfera: 1, baston: 1, brote: 1, nino: 1, baculo: 1 }, c: ['esfera', 'baston', 'brote', 'nino', 'baculo', null, null, null], cd: {} };
+export const EP = { r: { esfera: 1, baston: 1, brote: 1, nino: 1, baculo: 1, volar: 1, lobo: 1, ave: 1, mar: 1 }, c: ['esfera', 'volar', 'nino', 'ave', 'brote', 'baston', 'baculo', 'lobo'], cd: {} };
 let X = null, sel = null; const $ = (i) => document.getElementById(i);
 export const rango = (id) => EP.r[id] || 0;
 export const semillas = () => { let g = 0; for (const k in EP.r) g += EP.r[k] - (PID[k] && PID[k].gratis ? 1 : 0); return Math.max(0, X.nivel() - 1 + X.extra() - g); };
 const tope = (q) => (q.r === 'n' || q.id === 'nino' || q.id === 'baculo' ? 1 : 3);
 export const abrible = (q) => X.nivel() >= q.niv && q.req.every((k) => rango(k)) && semillas() > 0 && rango(q.id) < tope(q);
-export function iniciar(ctx, g) { X = ctx; if (g && g.r) { for (const k in g.r) if (PID[k]) EP.r[k] = g.r[k]; if (Array.isArray(g.c)) EP.c = g.c.map((k) => (PID[k] ? k : null)).concat(Array(8).fill(null)).slice(0, 8); } barra(); }
+export function iniciar(ctx, g) { X = ctx; if (g && g.r) { for (const k in g.r) if (PID[k]) EP.r[k] = g.r[k]; if (Array.isArray(g.c)) EP.c = g.c.map((k) => (PID[k] ? k : null)).concat(Array(8).fill(null)).slice(0, 8); for (const k of ['volar', 'ave', 'lobo', 'mar']) if (!g.r[k]) { const v = EP.c.indexOf(null); if (v >= 0 && !EP.c.includes(k)) EP.c[v] = k; } } barra(); }
 export function barra() {
   const B = $('barra'); B.innerHTML = EP.c.map((k, i) => { const q = PID[k]; return `<button class="cas ${q ? q.r : 'va'}" data-i="${i}" ${q ? `title="${tx(q.n)}" aria-label="${tx(q.n)}"` : `aria-label="${i + 1}"`}>${q ? ico(q) : ''}<i></i><u>${i + 1}</u></button>`; }).join('');
   B.querySelectorAll('.cas').forEach((b) => { const i = +b.dataset.i; let on = false; const a = (e) => { e.preventDefault(); if (sel) { poner(sel, i); return; } on = true; try { b.setPointerCapture(e.pointerId); } catch (x) { } X.usar(EP.c[i], 1); }, f = () => { if (on) { on = false; X.usar(EP.c[i], 0); } }; b.addEventListener('pointerdown', a); b.addEventListener('pointerup', f); b.addEventListener('pointercancel', f); b.addEventListener('contextmenu', (e) => e.preventDefault()); });
