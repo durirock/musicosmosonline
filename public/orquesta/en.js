@@ -1405,4 +1405,11 @@
 "Marcelo, gran Suegrwhisky":"Marcelo, the great Suegrwhisky",
 "Y todos los niños y niñas del mundo…":"And all the children of the world…",
 "Lluvia de noviembre · Andrés Prado Ceroni":"Lluvia de noviembre · Andrés Prado Ceroni",
-"Leyendo la obra…":"Reading the work…"};
+"Leyendo la obra…":"Reading the work…",
+"Mis abuelos que están en las estrellas":"My grandparents who are in the stars",
+"Marcelo, Gran Suegrwhisky":"Marcelo, the Great Suegrwhisky",
+"y todos los niños y niñas del mundo":"and all the children of the world",
+"Crudo":"Raw",
+"Con arreglo":"Corrected",
+"Oírlo crudo":"Hear it raw",
+"Oírlo con arreglo":"Hear it corrected"};
