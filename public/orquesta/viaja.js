@@ -4,7 +4,7 @@
    · En tu propio sitio, además, todo queda guardado en este navegador y la página abre sin señal. */
 (function () {
 'use strict';
-const JS = ['motor', 'piano', 'orquesta', 'fenix', 'toma', 'sonido', 'partitura', 'obra', 'escuela', 'mipiano', 'agujero', 'ave', 'concierto', 'anatomia', 'leer', 'auroras', 'viaja', 'app'], LIB = ['vexflow-bravura.js', 'jspdf.umd.min.js', 'svg2pdf.umd.min.js', 'lame.min.js', 'three.min.js'], X = {}; window.Viaja = X;
+const JS = ['motor', 'en', 'idioma', 'piano', 'orquesta', 'fenix', 'toma', 'sonido', 'partitura', 'obra', 'escuela', 'mipiano', 'agujero', 'ave', 'concierto', 'anatomia', 'leer', 'auroras', 'harmonia', 'viaja', 'app'], LIB = ['vexflow-bravura.js', 'jspdf.umd.min.js', 'svg2pdf.umd.min.js', 'lame.min.js', 'three.min.js'], X = {}; window.Viaja = X;
 const trae = async u => { const r = await fetch(u); if (!r.ok) throw new Error('No pude traer ' + u); return r; }, b64 = b => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result.slice(f.result.indexOf(',') + 1)); f.onerror = no; f.readAsDataURL(b); });
 const ESC = s => s.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
 /* qué grabaciones existen: los índices llevan el nombre de cada una */

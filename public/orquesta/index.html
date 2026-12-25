@@ -27,12 +27,12 @@
     <canvas id="cielo" aria-label="El agujero negro y los instrumentos en órbita"></canvas>
     <div id="ahora"><b></b><span></span></div>
     <div id="astro" hidden><i></i><b></b><button data-a="m">Silenciar</button><button data-a="s">Solo</button><button data-a="p">Su partitura</button><button data-a="x" aria-label="Cerrar">✕</button></div>
-    <div id="mira" role="radiogroup" aria-label="Cómo mirar la música"><button data-m="cosmos" class="on">Cosmos</button><button data-m="concierto">Concierto</button><button data-m="auroras">Auroras</button></div>
+    <div id="mira" role="radiogroup" aria-label="Cómo mirar la música"><button data-m="esferas">Esferas</button><button data-m="cosmos" class="on">Cosmos</button><button data-m="concierto">Concierto</button><button data-m="auroras">Auroras</button></div>
     <button id="b-que" aria-label="Qué está pasando en la música">¿Qué pasa aquí?</button>
     <div id="fx" hidden><button data-f="r" class="rec" id="fx-r"><i></i><span>Grabar</span></button><button data-f="s">Otro Fénix</button><button data-f="v" class="sf">Volver al infinito</button><button data-f="p" class="ic" aria-label="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
     <div id="pz" hidden><button data-pz="solo">Solo piano</button><button data-pz="lider">Con orquesta</button><button data-pz="dentro">Sinfonía</button></div>
-    <button id="b-sal">Salir</button>
-    <div id="repB"><button id="b-rep" aria-haspopup="dialog"><span id="rep-n"></span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><p id="firma">by Andrés Prado Ceroni · Chamalnquimyst Labs</p></div><button id="b-nut" aria-label="Nutrir este universo"><i aria-hidden="true"></i><span>Nutrir</span></button>
+    <button id="b-sal">Salir</button><button id="b-gr" hidden aria-label="Ver en pantalla completa"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div id="vid" hidden role="status"><i aria-hidden="true"></i><span></span><button id="vid-f">Terminar video</button></div>
+    <div id="repB"><button id="b-rep" aria-haspopup="dialog"><span id="rep-n"></span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><p id="firma"><span translate="no">by Andrés Prado Ceroni · Chamalnquimyst Labs</span><button data-idioma translate="no">English</button></p></div><button id="b-nut" aria-label="Nutrir este universo"><i aria-hidden="true"></i><span>Nutrir</span></button>
   </section>
 
   <section id="v-obra"><div class="medio">
@@ -129,6 +129,10 @@
 <dialog id="dg-exp"><form method="dialog"><h2>Exportar</h2><button class="ic x" aria-label="Cerrar">✕</button></form>
   <label>Compositor<input id="autor" autocomplete="off"></label>
   <div class="exp">
+    <p id="ex-v" hidden>El Fénix no termina. Pulsa Grabar en el cielo para quedarte con un pedazo y sacarlo en todos los formatos. Su video sí puedes hacerlo ahora.</p><h3>Para mostrar</h3>
+    <button data-e="retrato"><b>Retrato de la obra</b><span>Una imagen para imprimir o para la portada: la obra entera como los anillos de un árbol</span></button>
+    <button data-e="video"><b>Video para YouTube o la tele</b><span>La vista Esferas con el sonido, en 1080p. Se graba mientras suena</span></button>
+    <label class="ex-q" id="ex-fl">Forma del video<select id="ex-f"><option value="h">Horizontal, 1920 × 1080</option><option value="v">Vertical, 1080 × 1920</option></select></label>
     <label class="ex-q">Qué exportar<select id="ex-q"></select></label><h3>Para leer</h3>
     <button data-e="viva"><b>Partitura viva</b><span>Música y partitura en un solo archivo</span></button>
     <button data-e="pdf"><b>Partitura completa</b><span>PDF en A3, lista para director</span></button>
@@ -163,6 +167,8 @@
 <dialog id="dg-en"><h2>Ensayo de orquesta</h2><p id="en-t"></p><div id="en-b"><i></i></div><button id="en-x">Quedarme con la mejor hasta ahora</button></dialog>
 <div id="aviso" role="status"></div>
 <script src="motor.js"></script>
+<script src="en.js"></script>
+<script src="idioma.js"></script>
 <script src="piano.js"></script>
 <script src="orquesta.js"></script>
 <script src="fenix.js"></script>
@@ -178,6 +184,7 @@
 <script src="anatomia.js"></script>
 <script src="leer.js"></script>
 <script src="auroras.js"></script>
+<script src="harmonia.js"></script>
 <script src="viaja.js"></script>
 <script src="app.js"></script>
 

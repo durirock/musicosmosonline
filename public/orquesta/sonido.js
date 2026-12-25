@@ -14,6 +14,7 @@ const CON = { pn: { sus: 'pn2', capas: CAPAS }, hn: { sus: 'hn', p: 'hn_p', stac
 ['v1', 'v2', 'va', 'vc'].forEach(k => CON[k] = { sus: k, stac: k + '_s', trem: k + '_t', pizz: k + '_z' }); ['tu', 'pic', 'ob', 'cl', 'bn', 'rec', 'vs', 'ch', 'hp', 'gk', 'pc'].forEach(k => CON[k] = { sus: k }); CON.rec.stac = null;
 const voz = x => S.col === 'concierto' && CON[x.id] ? { ...CON[x.id], c: 'c/' } : { sus: x.sus, p: x.p, ped: x.ped, stac: x.stac, trem: x.trem, pizz: x.pizz, c: '' };
 /* usa un AudioContext ajeno: así la orquesta suena dentro de otro universo */ S.usa = (ctx, salida) => { S.ctx = ctx; S.bus = cadena(ctx, salida || ctx.destination); };
+/* el sonido como corriente, para grabar video */ S.flujo = () => { const d = S.ctx.createMediaStreamDestination(); S.bus.fin.connect(d); return { s: d.stream, corta: () => { try { S.bus.fin.disconnect(d); } catch (e) { } } }; };
 S.contexto = () => { if (!S.ctx) { S.ctx = new (G.AudioContext || G.webkitAudioContext)({ latencyHint: MOVIL ? 'playback' : 'interactive' }); S.bus = cadena(S.ctx, S.ctx.destination); } if (S.ctx.state !== 'running') S.ctx.resume(); return S.ctx; };
 
 /* ── Carga: solo los instrumentos que la obra usa ── */

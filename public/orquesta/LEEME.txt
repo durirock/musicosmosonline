@@ -24,6 +24,17 @@ Para una escena:
   Esferas.pausar()  Esferas.iniciar()  Esferas.volumen(.4)  Esferas.ajusta({ cuarto: 'catedral', cuerpo: 'intima' })
 La pagina del nucleo, con su cielo y su configuracion: esferas/index.html
 
+ESFERAS: EL CUERPO DE LA MUSICA (harmonia.js)
+Se construye desde la partitura que suena, sea del Fenix, de una sinfonia o de un MIDI tuyo. En cualquier pagina con Three.js:
+  const h = Harmonia.crear(THREE, canvas);
+  function cuadro(dt) { const p = Esferas.partitura(); h.pinta(dt, p && p.C, p ? p.seg : 0, !!p && p.son); }
+
+EN LA TELE Y EN YOUTUBE
+Tele: abre esferas/index.html en el navegador de la tele, o transmite la pestana desde Chrome, y pulsa Ver en grande.
+Canal sin fin: en OBS, Fuentes > + > Navegador, 1920 x 1080, la direccion esferas/index.html?tv y marca "Controlar audio mediante OBS".
+En OBS, Ajustes > Emision > YouTube, con tu cuenta. Usa la orquesta Original: la de Concierto no se permite en publicidad.
+Un video: Exportar > Video para YouTube o la tele. Se graba mientras suena, horizontal o vertical.
+
 MUSICA FIJA PARA UNA ESCENA
 Graba el Fenix, o elige un fragmento en Exportar, y saca MP3 o WAV. En la web:
   const a = new Audio('escena.mp3'); a.loop = true; a.play();
@@ -34,10 +45,13 @@ Exportar > Paquete para compositores: partitura, MusicXML, MIDI completo, MIDI d
 Exportar > Pistas de audio separadas: un WAV por familia, alineados desde cero.
 Partitura viva: un solo .html con la musica y la partitura. MusicXML es el formato comun de los programas de notacion.
 
+IDIOMA
+La app abre en espanol o en ingles segun el equipo, y se cambia junto a la firma. Las traducciones estan en en.js.
+
 ARCHIVOS
 motor.js compositor   piano.js lector de MIDI   orquesta.js orquestador   fenix.js sinfonia infinita   toma.js grabar y recortar
 sonido.js muestras y salas   partitura.js notacion y exportacion   obra.js escuela.js leer.js anatomia.js aprender y componer
-agujero.js ave.js concierto.js auroras.js lo que se ve   viaja.js version sin internet   app.js interfaz
+agujero.js ave.js concierto.js auroras.js harmonia.js lo que se ve   viaja.js version sin internet   idioma.js en.js ingles   app.js interfaz
 esferas/ el nucleo para otros universos   snd/ snd2/ instrumentos   lib/ bibliotecas de terceros
 
 VST EN VIVO

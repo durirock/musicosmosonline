@@ -10,6 +10,12 @@ El núcleo sonoro de Chamalnquimyst. Una orquesta que compone sola (El Vuelo del
 - **[V]** `public/orquesta/esferas/esferas.js`: el conector. Una línea por página. API en la cabecera del archivo.
 - **[V]** `public/orquesta/esferas/nucleo.html`: el motor, en un marco oculto del mismo sitio. Compone en `obrero.js`, otro hilo.
 - **[V]** `public/orquesta/auroras.js`: las estelas. Una llamada de dibujo por escena; sirve de r128 a r180.
+- **[V]** `public/orquesta/harmonia.js`: la vista «Esferas». Lee la partitura (`C`) y el segundo que suena; no analiza audio. Disco de notas, cuerpo con las 12 notas en un icosaedro, formas por sección, cámara que lee por adelantado, retrato en PNG.
+- **[V]** `public/orquesta/esferas/index.html?tv`: para la tele o una fuente de navegador en OBS.
+- **[A]** No reemplaza a quienes componen: los realza.
+- **[A]** La visualización va sin ningún texto: ni títulos, ni nombres, ni explicaciones. Tiene que trascender el lenguaje.
+- **[A]** La app para componer va en español e inglés, siempre con «by Andrés Prado Ceroni · Chamalnquimyst Labs». Es un regalo: quien quiera aportar, aporta.
+- **[V]** `idioma.js` + `en.js`: el inglés se pone encima de los textos en español. Un texto nuevo sin traducir aparece en `Idioma.faltan`.
 - **[V]** Las grabaciones se guardan en la caché `surgente-muestras-v1`, aparte de las versiones del service worker.
 
 | Universo | Dónde está el gancho | Qué hace |
