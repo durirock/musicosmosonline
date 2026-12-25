@@ -289,13 +289,13 @@ canvas#c { position: fixed; inset: 0; z-index: 1; touch-action: none; }
 #btn-cfg {
   pointer-events: all; cursor: pointer;
   width: 36px; height: 36px; border-radius: 50%;
-  border: 1px solid rgba(255,255,255,.1);
-  background: rgba(255,255,255,.02);
-  color: rgba(255,255,255,.6);
-  font-size: .9rem; transition: all .3s ease;
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 0;
+  background: radial-gradient(circle, rgba(191,238,224,.11), rgba(191,238,224,0) 68%);
+  color: rgba(223,243,238,.55); text-shadow: 0 0 9px rgba(127,232,200,.55);
+  font-size: .95rem; transition: color .5s ease, background .5s ease, transform .6s ease;
 }
-#btn-cfg:hover { border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 15px rgba(0,240,255,.3); transform: rotate(90deg); }
+@media (max-width: 700px) { #esferas-boton { top: calc(72px + env(safe-area-inset-top)) !important; right: 92px !important; } }
+#btn-cfg:hover { color: #eafff8; background: radial-gradient(circle, rgba(191,238,224,.24), rgba(191,238,224,0) 70%); transform: rotate(60deg); }
 
 /* ── PANELES DE CRISTAL (ESTÉTICA GLOBAL) ── */
 .glass-panel {
@@ -902,7 +902,7 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
 <script src="nutrir/datos.js"></script>
 <script src="constelaciones-datos.js"></script>
 <!-- La Música de las Esferas: la orquesta infinita de fondo y sus auroras en el cielo -->
-<script src="orquesta/esferas/esferas.js" data-mundo="sol" data-boton="derecha:90"></script>
+<script src="orquesta/esferas/esferas.js" data-mundo="sol" data-boton="derecha:90" data-arriba="16" data-orilla="78"></script>
 <script type="importmap">
 {
   "imports": {
@@ -1057,7 +1057,10 @@ onResize();
   scene.background = cubeRT.texture;
   nebMat.dispose();
 }
-if (window.Esferas) Esferas.auroras(THREE, scene, { fuerza: .75, reposo: .07, alza: -.6 });
+/* la aurora es el cielo: vive arriba, sobre la copa del árbol del Buhito. Desde el Sol se ve al mirar hacia lo alto;
+   al subir hacia el árbol se abre, baja su orilla y lo corona */
+let _aurora = null; if (window.Esferas) Esferas.auroras(THREE, scene, { fuerza: 1.1, reposo: .15, alza: .5, alto: 1.25 }).then((a) => { _aurora = a; }).catch(() => {});
+function auroraCielo() { if (!_aurora) return; const k = THREE.MathUtils.smoothstep(camera.position.y, 180, 640), u = _aurora.uni; u.uAlza.value = .5 - .22 * k; u.uF.value = .85 - .2 * k; u.uB.value = .24 + .16 * k; u.uAlto.value = 1.25 + .35 * k; }
 
 /* ════ v5 · ESTRELLAS ════ */
 let starMat;
@@ -3891,6 +3894,7 @@ const constelFrame = (() => {
   sunU.uInt.value = coreMat.emissiveIntensity * (window._solBrightMul ?? 1) + _solPulso * 0.12;
   coreMesh.getWorldPosition(sunWorld.value);
   sunCorona.quaternion.copy(camera.quaternion);
+  auroraCielo();
   starMat.uniforms.uTime.value = t; if (window._cielo) window._cielo.position.copy(camera.position);   // el cielo queda en el infinito: fluye como en los Lobos
 
   if (muSol) {
