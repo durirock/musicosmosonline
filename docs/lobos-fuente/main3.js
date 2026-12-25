@@ -289,7 +289,8 @@ function olfatear() { const L0 = LOBO; if (L0.sniffT > 0 || L0.swim) return; L0.
   const COL = { huemul: '#ffb07a', guanaco: '#fff0a0', pudu: '#ff8fc8' };
   for (const t of ['huemul', 'guanaco', 'pudu']) { const a = FAUNA.animales.filter((q) => q.tipo === t && dist(q.pos) > 10).sort((x, y) => dist(x.pos) - dist(y.pos))[0]; if (a && dist(a.pos) < 420) metas.push({ x: a.pos.x, z: a.pos.z, c: COL[t], k: .85, msg: null }); }
   const jw = JA.m.find((w) => w.st !== 'lejos'); if (jw && dist(jw.pos) > 12) metas.push({ x: jw.pos.x, z: jw.pos.z, c: '#b8d0ff', k: .8, msg: null });
-  metas.push({ x: lugar.cabana.x, z: lugar.cabana.z + 6, c: '#ffd8a0', k: .55, msg: pend.length ? null : tt('olfatoCab') });
+  // la cabaña siempre tiene su rastro, en el único color que ningún otro olor usa (violeta), y el más visible
+  metas.push({ x: lugar.cabana.x, z: lugar.cabana.z + 6, c: '#a77bff', k: 1, msg: pend.length ? null : tt('olfatoCab') });
   RASTRO.hebras.forEach((h, i) => { const m = metas[i]; h.on = !!m; if (!m) return; const d = Math.hypot(m.x - P.x, m.z - P.z), lim = Math.min(d, 120), ux = (m.x - P.x) / Math.max(d, 1e-3), uz = (m.z - P.z) / Math.max(d, 1e-3), u = h.pts.material.uniforms;
     u.uA.value.set(P.x + ux * 1.2, P.z + uz * 1.2); u.uB.value.set(P.x + ux * lim, P.z + uz * lim); u.uC.value.set(m.c); h.kmax = m.k; h.pts.visible = true; });
   RASTRO.t = 14; const msgs = metas.map((m) => m.msg).filter(Boolean); msgs.slice(0, 2).forEach((m, i) => setTimeout(() => toast(m, 4500), 900 + i * 200)); if (metas.length > 2) setTimeout(() => toast(tt('olfatoColores'), 5500), 1600); }
