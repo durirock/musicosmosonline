@@ -36,12 +36,12 @@ const u = (v) => ({ value: v });
 export const U = {
   T: u(0), P: u(V()), S: u(V(0, 1, 0)), SC: u(V()), A1: u(V()), A2: u(V()), Z0: u(V()), Z1: u(V()),
   FG: u(new THREE.Vector4(.0009, .03, .02, 0)), NO: u(0), H: u(null), VD: u(null), SM: u(null), SH: u(null), SHM: u(new THREE.Matrix4()), SHT: u(1 / 1024),
-  MIR: u(1), KP: u(V(0, -999, 0)), KC: u(V()), AG: u(0), FLO: u(0),
+  MIR: u(1), KP: u(V(0, -999, 0)), KC: u(V()), AG: u(0), FLO: u(0), NUB: u(0), LLU: u(0), NIE: u(0), VIE: u(1),
 };
 
 export const COMUN = `
 precision highp float; precision highp sampler2D;
-uniform float T,NO,SHT,MIR,AG,FLO; uniform vec3 P,S,SC,A1,A2,Z0,Z1,KP,KC; uniform vec4 FG; uniform sampler2D H,VD,SM,SH; uniform mat4 SHM;
+uniform float T,NO,SHT,MIR,AG,FLO,NUB,LLU,NIE,VIE; uniform vec3 P,S,SC,A1,A2,Z0,Z1,KP,KC; uniform vec4 FG; uniform sampler2D H,VD,SM,SH; uniform mat4 SHM;
 float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,r=0.;for(int i=0;i<4;i++){r+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return r;}
