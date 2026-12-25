@@ -18061,6 +18061,27 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
     })();
     </script>
     <!-- Cosmos ordenado en el Constelador (constelador.html): púlsares sembrados, nebulosas, órbitas y carpeta de respaldo -->
+    <!-- ── La Música de las Esferas ── arriba, en el cielo: ya no es un planeta ni una estrella, son
+         estelas que fluyen con cada nota. La orquesta se aparta al acercarte a un púlsar o al poner una canción. -->
+    <script src="orquesta/esferas/esferas.js" data-mundo="musicosmos" data-cede="no" data-boton="derecha:90"></script>
+    <script>
+    (function () {
+        if (!window.Esferas) return;
+        const suena = (a) => { try { return !!a && !a.paused && !a.ended && !a.muted; } catch (e) { return false; } };
+        (function espera() {
+            if (typeof scene === 'undefined' || !scene || typeof avatarObject === 'undefined' || !avatarObject) return setTimeout(espera, 400);
+            Esferas.auroras(THREE, scene, { alza: .10, alto: 1.1, fuerza: 1 }).catch(() => { });
+            setInterval(() => {
+                let k = typeof playlistAudio !== 'undefined' && suena(playlistAudio) && playlistAudio.volume > .02 ? 0 : 1;
+                if (k && typeof gestorDePulsares !== 'undefined') for (const id in gestorDePulsares.activos) {
+                    const p = gestorDePulsares.activos[id], cuerpo = p && p.nebula && p.nebula.particlesObject;
+                    if (cuerpo && (suena(p.audio) || p.type === 'live')) k = Math.min(k, Math.max(0, Math.min(1, (cuerpo.position.distanceTo(avatarObject.position) - 120) / 420)));
+                }
+                Esferas.cede(k);
+            }, 500);
+        })();
+    })();
+    </script>
     <script src="cosmos-musicosmos.js"></script>
     <!-- Instrumentos reales en el XenoSynth: piano de cola y cuerdas sinfónicas (como Sinfonía Gravitacional) -->
     <script src="xeno-instrumentos.js"></script>
