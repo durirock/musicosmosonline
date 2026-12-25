@@ -43,6 +43,17 @@ DATOS DEL MUNDO (EL ARDUINATOR)
 El vuelo siguiente del Fenix los oye: el pulso marca el tempo (48 a 132), la energia la fuerza de la orquesta, la luz el
 ornamento y el agua los cuerpos que orbitan. Lo que ya suena no se corta. Sin datos, el Fenix es el de siempre, nota por nota.
 
+LAS NOTAS QUE SE ESCAPARON (corrige.js)
+Antes de orquestar un MIDI tocado a mano, la app quita el dedo que rozo la tecla vecina y lleva a su lugar la tecla
+equivocada que quedo fuera de la armonia. Respeta lo que se repite, los pasos por semitono, la bordadura y la nota que se
+apoya. El tempo, la fuerza y el pedal no se tocan, y el MIDI original queda en la biblioteca. En Desde mi piano, un boton
+devuelve las notas tal como se tocaron. Las sinfonias guardadas antes de esto suenan igual que siempre.
+Corrige.limpia(notas) devuelve las notas limpias y cuantas cambio.
+
+LA MUSICA DE QUIEN LA HIZO
+Biblioteca > Obras de Andres Prado Ceroni: "Para mi nino" (Lluvia de noviembre), 36 minutos de piano improvisado, en
+obras/para-mi-nino.mid. Viene adentro tambien en el archivo sin internet. Su partitura lleva el nombre de su autor.
+
 TU BIBLIOTECA
 Cada MIDI que subes y cada obra que guardas quedan en este navegador (IndexedDB) y vuelven al entrar. Biblioteca > Tus MIDI.
 La base ya guarda un id y una fecha por cosa, para sincronizarla mas adelante con una cuenta (Firebase) usando tu correo.
@@ -83,3 +94,6 @@ snd2/  Concierto: Sonatina Symphonic Orchestra, de Mattias Westlund y Peter East
        piano Salamander, de Alexander Holm (CC BY 3.0); VSCO 2 CE y VCSL (CC0). Recortadas y afinadas.
        Sampling Plus no permite usar esas muestras en publicidad. Para un comercial o una app que vendas, elige la orquesta Original.
 VexFlow, jsPDF, svg2pdf.js y Three.js: MIT. lamejs: LGPL.
+
+Para todos los Homo sapiens amans (Maturana).
+Que todos los seres de todos los mundos seamos siempre felices.
