@@ -36,6 +36,19 @@
       "color2": "#2F8FB8",
       "orilla": "bosque",
       "descripcion": "Un planeta de solo bosque. Entras como un lobo sigma; las piedras guardan la metáfora de «La última batalla de los Lobos»."
+    },
+    {
+      "id": "durakinesis",
+      "nombre": "Durakinesis · cultiva tu ki",
+      "autor": "Andrés Prado · para Wilux, Dante, Chico Bestia y todos los que hicieron esto posible",
+      "creado": "2026-12",
+      "url": "https://chamalnquimyst.com/durakinesis/",
+      "coord": [40, 90, 980],
+      "radio": 7,
+      "color": "#5FE3FF",
+      "color2": "#FF6DB4",
+      "orilla": "ki",
+      "descripcion": "Un mundo zen e infinito. Zazen bajo el gran árbol, volar acompañado, caminar sobre el agua."
     }
   ]
 }
