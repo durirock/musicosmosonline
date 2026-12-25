@@ -28,6 +28,24 @@ ESFERAS: EL CUERPO DE LA MUSICA (harmonia.js)
 Se construye desde la partitura que suena, sea del Fenix, de una sinfonia o de un MIDI tuyo. En cualquier pagina con Three.js:
   const h = Harmonia.crear(THREE, canvas);
   function cuadro(dt) { const p = Esferas.partitura(); h.pinta(dt, p && p.C, p ? p.seg : 0, !!p && p.son); }
+Si el equipo no tiene 3D, se dibuja una version liviana (h.gl dice cual es).
+Como funciona, con sus formulas: https://durirock.github.io/musicosmosonline/public/labs/investigacion/musica-de-las-esferas/index.html
+
+LA CONSOLA: LO QUE SUENA EN TODOS LOS UNIVERSOS
+En la Orquesta, Mezcla > Las Esferas en todos los universos (o index.html#consola): que suene o no, que obra, volumen,
+orquesta, sala, quienes tocan, auroras y en que universos. Los universos abiertos del mismo dominio cambian al instante.
+Entre dominios hermanos (durirock.github.io, chamalnquimyst.com) la configuracion viaja en el enlace al cruzar.
+En otro dominio basta una carpeta esferas/ con un nucleo.html propio que trae todo desde aqui (ver chamlanquimyxperiments):
+  <script src="https://durirock.github.io/musicosmosonline/public/orquesta/esferas/esferas.js" data-mundo="kalpa" data-nucleo="esferas/nucleo.html"></script>
+
+DATOS DEL MUNDO (EL ARDUINATOR)
+  Esferas.datos({ fuente: 'arduinator', energia: .7, luz: .4, agua: .2, pulso: 72 })
+El vuelo siguiente del Fenix los oye: el pulso marca el tempo (48 a 132), la energia la fuerza de la orquesta, la luz el
+ornamento y el agua los cuerpos que orbitan. Lo que ya suena no se corta. Sin datos, el Fenix es el de siempre, nota por nota.
+
+TU BIBLIOTECA
+Cada MIDI que subes y cada obra que guardas quedan en este navegador (IndexedDB) y vuelven al entrar. Biblioteca > Tus MIDI.
+La base ya guarda un id y una fecha por cosa, para sincronizarla mas adelante con una cuenta (Firebase) usando tu correo.
 
 EN LA TELE Y EN YOUTUBE
 Tele: abre esferas/index.html en el navegador de la tele, o transmite la pestana desde Chrome, y pulsa Ver en grande.

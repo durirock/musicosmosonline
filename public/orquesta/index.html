@@ -24,7 +24,7 @@
 </header>
 <main>
   <section id="v-cosmos" class="on">
-    <canvas id="cielo" aria-label="El agujero negro y los instrumentos en órbita"></canvas>
+    <canvas id="cielo" aria-label="El agujero negro y los instrumentos en órbita"></canvas><canvas id="lente" hidden aria-hidden="true"></canvas><canvas id="frente" hidden aria-hidden="true"></canvas>
     <div id="ahora"><b></b><span></span></div>
     <div id="astro" hidden><i></i><b></b><button data-a="m">Silenciar</button><button data-a="s">Solo</button><button data-a="p">Su partitura</button><button data-a="x" aria-label="Cerrar">✕</button></div>
     <div id="mira" role="radiogroup" aria-label="Cómo mirar la música"><button data-m="esferas">Esferas</button><button data-m="cosmos" class="on">Cosmos</button><button data-m="concierto">Concierto</button><button data-m="auroras">Auroras</button></div>
@@ -90,6 +90,29 @@
   </section>
 
   <section id="v-mezcla">
+    <div class="col" id="consola"><h2>Las Esferas en todos los universos</h2>
+      <p class="nota">Lo que elijas aquí suena en cada universo que lleva la Música de las Esferas. Los que estén abiertos cambian al instante. Los de chamalnquimyst.com lo reciben cuando llegas a ellos desde un enlace.</p>
+      <label class="f"><input type="checkbox" id="c-on"> Que suene en los universos</label>
+      <label>Qué suena<select id="c-que"></select></label>
+      <div class="fila cab"><button id="c-esta">Mandar la obra que tengo abierta</button><button id="c-otra">Que nazca otro Fénix</button></div>
+      <label>Volumen en los universos <input type="range" id="c-vol" min="0" max="1" step=".01"></label>
+      <label>Orquesta<select id="c-col"><option value="original">Original, la más liviana</option><option value="concierto">Concierto: secciones en estéreo y piano de cola</option></select></label>
+      <label>Dónde suena<select id="c-cuarto"></select></label>
+      <label>Reverberación <output id="o-c-sala"></output><input type="range" id="c-sala" min="0" max="1" step=".01"></label>
+      <label>Quiénes tocan<select id="c-cuerpo"><option value="todo">Toda la orquesta</option><option value="intima">Íntima, sin metales ni percusión</option><option value="cuerdas">Cuerdas, arpa y piano</option></select></label>
+      <div class="fila cab"><button id="c-aqui">Usar la sala y la orquesta de aquí</button></div>
+      <label class="f"><input type="checkbox" id="c-aur"> Auroras en los cielos</label>
+      <h3>En qué universos</h3><div id="c-mundos"></div>
+      <h3>Datos del mundo</h3><p class="nota" id="c-dat"></p>
+      <details id="c-pru"><summary>Probar sin el Arduinator</summary>
+        <label>Energía <input type="range" id="c-p-energia" min="0" max="1" step=".01" value=".5"></label>
+        <label>Luz <input type="range" id="c-p-luz" min="0" max="1" step=".01" value=".5"></label>
+        <label>Agua <input type="range" id="c-p-agua" min="0" max="1" step=".01" value=".3"></label>
+        <label>Pulso <output id="o-c-pulso">72</output><input type="range" id="c-p-pulso" min="48" max="132" step="1" value="72"></label>
+        <div class="fila cab"><button id="c-sin">Quitar los datos</button></div>
+      </details>
+      <p><a id="c-cham" class="bt" href="https://chamalnquimyst.com/">Ir a chamalnquimyst.com con esta configuración</a></p>
+    </div>
     <div class="col"><h2>Orquesta</h2><div class="fila cab"><span class="seg" id="mx-que"><button data-q="g" class="on">Volumen</button><button data-q="r">Reverberación</button></span></div><p class="nota" id="mx-n"></p><div id="canales"></div></div>
     <div class="col"><h2>Sala</h2>
       <label>Dónde suena<select id="m-cuarto"></select></label>
@@ -153,6 +176,8 @@
 <dialog id="dg-nut"><form method="dialog"><h2>Nutrir</h2><button class="ic x" aria-label="Cerrar">✕</button></form><p>Esta orquesta se abre y se usa libremente. Si te dio algo, puedes devolverle luz: sostiene a Chamalnquimyst Labs y una parte va al bosque de Pulmón Verde.</p><div class="exp"><a class="bt pri" target="_blank" rel="noopener" href="https://durirock.github.io/musicosmosonline/public/nutrir/?nodo=orquesta"><b>Nutrir el Sol Verde</b><span>Una vez o cada mes, desde Chile o fuera</span></a><a class="bt" target="_blank" rel="noopener" href="https://ko-fi.com/chamalnquimyst"><b>Ko-fi</b><span>Desde cualquier país</span></a><a class="bt" target="_blank" rel="noopener" href="https://chamalnquimyst.bandcamp.com"><b>Su música en Bandcamp</b><span>Los discos de Andrés</span></a></div></dialog>
 <dialog id="dg-bib"><form method="dialog"><h2>Biblioteca</h2><button class="ic x" aria-label="Cerrar">✕</button></form>
   <button id="b-gua" class="pri ancho">Guardar esta obra</button><div id="obras"></div>
+  <h3>Tus MIDI</h3><div id="midis"></div>
+  <h3>Instalarla como app</h3><div id="ins"><p id="ins-t">En el teléfono, la tablet o el computador queda con su ícono, como cualquier app, y abre sin internet.</p><button id="ins-b" class="pri" hidden>Instalar en este equipo</button></div>
   <h3>Usarla sin internet</h3><div id="sin"><p>Descarga la orquesta completa en un solo archivo. Se abre con doble clic en cualquier computador, sin instalar nada, con las obras de esta biblioteca adentro.</p><label>Qué orquesta llevar<select id="sin-o"><option value="una">Original, unos 22 MB</option><option value="dos">Las dos, unos 90 MB</option></select></label><div class="fila"><button id="sin-a" class="pri">Descargar para usar sin internet</button><button id="sin-g">Guardarla en este navegador</button></div><div id="sin-p" hidden><p></p><div><i></i></div></div></div>
   <h3>Para tus juegos y universos</h3>
   <p>Hay dos maneras. Para una escena fija, exporta MP3 o WAV. Para que la música no se repita nunca, conecta el motor vivo a la página: una línea de código, explicada en LEEME.txt dentro del .zip del sitio.</p>
@@ -162,11 +187,13 @@
   <p>Todo son grabaciones de instrumentos reales. Orquesta de concierto: cuerdas, metales, flautas, violín solista y coro de Sonatina Symphonic Orchestra, de Mattias Westlund y Peter Eastman (Creative Commons Sampling Plus 1.0); piano de cola Yamaha C5 Salamander, de Alexander Holm (Creative Commons Atribución 3.0); maderas, arpa, campanas y percusión de VSCO 2 Community Edition y Versilian Community Sample Library, de Versilian Studios (CC0). Orquesta original: VSCO 2 y VCSL, con coro FluidR3 (Creative Commons Atribución 3.0). Las muestras fueron recortadas, afinadas y convertidas. Notación con VexFlow.</p>
   <p>Las esferas heredan la palabra de Fibonacci y los mundos armónicos de Sinfonía Gravitacional. Las órbitas usan la ley de El Surgente: la velocidad cae como el radio elevado a tres medios. El agujero negro es el de Sinfonía Gravitacional: cada rayo de luz se curva según Schwarzschild, y el disco gira con la música.</p>
   <p class="ded">Para el que toca de madrugada.</p>
+  <p class="ded" lang="es">A mis abuelos que están en las estrellas<br>y para Marcelo…<br>Gracias… totales</p>
   <p>Orquesta del Surgente, by Andrés Prado Ceroni. © 2026 Chamalnquimyst Labs.</p>
 </dialog>
 <dialog id="dg-en"><h2>Ensayo de orquesta</h2><p id="en-t"></p><div id="en-b"><i></i></div><button id="en-x">Quedarme con la mejor hasta ahora</button></dialog>
 <div id="aviso" role="status"></div>
 <script src="motor.js"></script>
+<script src="biblio.js"></script>
 <script src="en.js"></script>
 <script src="idioma.js"></script>
 <script src="piano.js"></script>
@@ -187,6 +214,8 @@
 <script src="harmonia.js"></script>
 <script src="viaja.js"></script>
 <script src="app.js"></script>
+<script src="esferas/esferas.js" data-mundo="consola" data-boton="no" data-auto="no" data-cede="no"></script>
+<script src="consola.js"></script>
 
 </body>
 </html>

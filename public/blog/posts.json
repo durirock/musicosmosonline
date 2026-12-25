@@ -40,6 +40,25 @@
   ],
   "posts": [
     {
+      "slug": "el-camarote-de-jyorg",
+      "title": "El camarote de Jyörg",
+      "hook": "¿Qué se oye cuando un barco entero se pone a cantar?",
+      "deck": "La crónica de las noches en que Ralok y Jyörg hicieron una orquesta que nunca se repite y la Música de las Esferas que suena en todos los universos. Y lo que pasó en La Jenny.",
+      "date": "2026-12-25",
+      "mins": 8,
+      "tags": [
+        "Saga",
+        "Música de las Esferas",
+        "Orquesta del Surgente"
+      ],
+      "seccion": "chamalnquimyst-labs",
+      "version": {
+        "universo": "orquesta",
+        "v": "raíz y fruto"
+      },
+      "img": "posts/el-camarote-de-jyorg/img/fenix-y-agujero.jpg"
+    },
+    {
       "slug": "la-clara-a-la-vista",
       "title": "La Clara a la vista",
       "hook": "¿Y si todo lo pequeño que hiciste viviera en el cielo?",

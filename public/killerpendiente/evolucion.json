@@ -1247,6 +1247,73 @@
    ]
   },
   {
+   "id": "orquesta",
+   "nombre": "Orquesta del Surgente",
+   "simbolo": "♫",
+   "color": "#F2B36B",
+   "color2": "#C9A6FF",
+   "tipo": "laboratorio",
+   "conectado": false,
+   "url": "../orquesta/index.html",
+   "arquetipo": "El compositor interior",
+   "que_es": "Una orquesta que compone, toca y dibuja sinfonías desde una melodía o una semilla. Su núcleo, la Música de las Esferas, suena dentro de los demás universos.",
+   "psique": "El niño que tararea y el maestro que escribe, en la misma mesa. Nada se borra: cada versión se suma a las anteriores.",
+   "hitos": [
+    {
+     "v": "raíz y fruto",
+     "nombre": "La música construye su cuerpo",
+     "f": "diciembre 2026",
+     "color": "#F2B36B",
+     "plataformas": [
+      "web",
+      "celular"
+     ],
+     "puntos": [
+      "Esferas: formas de granos hacia arriba, poliedro de doce notas hacia abajo que se contrae con los tritonos, plasma desde cada instrumento",
+      "El color de cada nota sale de su frecuencia subida hasta la luz visible",
+      "El agujero negro gira y desdobla lo que pasa detrás; la orquesta se ve desde la platea",
+      "Versión liviana cuando el equipo no entrega 3D",
+      "Informe técnico en Labs › Investigación",
+      "Viene: la Orquesta como consola de las Esferas en todos los universos, y los datos del Arduinator"
+     ],
+     "archivo": "../orquesta/index.html",
+     "post": "../blog/posts/el-camarote-de-jyorg/"
+    },
+    {
+     "v": "las esferas",
+     "nombre": "El núcleo viaja",
+     "f": "diciembre 2026",
+     "plataformas": [
+      "web",
+      "celular"
+     ],
+     "puntos": [
+      "La Música de las Esferas suena en Musicosmos, Sinfonía Gravitacional, el Sol de Voluntad y Durakinesis, con auroras en sus cielos",
+      "Partituras, MIDI, MusicXML, fragmentos y pistas para quien compone",
+      "Funciona sin internet una vez descargada",
+      "Español e inglés"
+     ],
+     "archivo": "../orquesta/index.html"
+    },
+    {
+     "v": "el fénix",
+     "nombre": "La sinfonía que no termina",
+     "f": "diciembre 2026",
+     "plataformas": [
+      "web",
+      "celular"
+     ],
+     "puntos": [
+      "Las primeras sinfonías, que no se borran",
+      "Un piano propio, leído y vestido de orquesta",
+      "El Vuelo del Fénix: cuarenta y ocho versiones por vuelo y se toca la mejor",
+      "El agujero negro y las cuerdas que tocan cada nota"
+     ],
+     "archivo": "../orquesta/index.html"
+    }
+   ]
+  },
+  {
    "id": "arduinator",
    "nombre": "Arduinator",
    "simbolo": "⌬",
