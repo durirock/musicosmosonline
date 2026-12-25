@@ -176,6 +176,7 @@
 <dialog id="dg-nut"><form method="dialog"><h2>Nutrir</h2><button class="ic x" aria-label="Cerrar">✕</button></form><p>Esta orquesta se abre y se usa libremente. Si te dio algo, puedes devolverle luz: sostiene a Chamalnquimyst Labs y una parte va al bosque de Pulmón Verde.</p><div class="exp"><a class="bt pri" target="_blank" rel="noopener" href="https://durirock.github.io/musicosmosonline/public/nutrir/?nodo=orquesta"><b>Nutrir el Sol Verde</b><span>Una vez o cada mes, desde Chile o fuera</span></a><a class="bt" target="_blank" rel="noopener" href="https://ko-fi.com/chamalnquimyst"><b>Ko-fi</b><span>Desde cualquier país</span></a><a class="bt" target="_blank" rel="noopener" href="https://chamalnquimyst.bandcamp.com"><b>Su música en Bandcamp</b><span>Los discos de Andrés</span></a></div></dialog>
 <dialog id="dg-bib"><form method="dialog"><h2>Biblioteca</h2><button class="ic x" aria-label="Cerrar">✕</button></form>
   <button id="b-gua" class="pri ancho">Guardar esta obra</button><div id="obras"></div>
+  <h3>Obras de Andrés Prado Ceroni</h3><div id="autor-obras"></div>
   <h3>Tus MIDI</h3><div id="midis"></div>
   <h3>Instalarla como app</h3><div id="ins"><p id="ins-t">En el teléfono, la tablet o el computador queda con su ícono, como cualquier app, y abre sin internet.</p><button id="ins-b" class="pri" hidden>Instalar en este equipo</button></div>
   <h3>Usarla sin internet</h3><div id="sin"><p>Descarga la orquesta completa en un solo archivo. Se abre con doble clic en cualquier computador, sin instalar nada, con las obras de esta biblioteca adentro.</p><label>Qué orquesta llevar<select id="sin-o"><option value="una">Original, unos 22 MB</option><option value="dos">Las dos, unos 90 MB</option></select></label><div class="fila"><button id="sin-a" class="pri">Descargar para usar sin internet</button><button id="sin-g">Guardarla en este navegador</button></div><div id="sin-p" hidden><p></p><div><i></i></div></div></div>
@@ -192,11 +193,13 @@
 </dialog>
 <dialog id="dg-en"><h2>Ensayo de orquesta</h2><p id="en-t"></p><div id="en-b"><i></i></div><button id="en-x">Quedarme con la mejor hasta ahora</button></dialog>
 <div id="aviso" role="status"></div>
+<div id="amans" hidden role="dialog" aria-label="Dedicatoria"><p class="a">Para todos los <i lang="la" translate="no">Homo sapiens amans</i> <span translate="no">(Maturana)</span></p><p class="b">Que todos los seres de todos los mundos seamos siempre felices</p></div>
 <script src="motor.js"></script>
 <script src="biblio.js"></script>
 <script src="en.js"></script>
 <script src="idioma.js"></script>
 <script src="piano.js"></script>
+<script src="corrige.js"></script>
 <script src="orquesta.js"></script>
 <script src="fenix.js"></script>
 <script src="toma.js"></script>

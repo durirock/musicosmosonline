@@ -40,6 +40,25 @@
   ],
   "posts": [
     {
+      "slug": "para-mi-nino",
+      "title": "Para mi niño",
+      "hook": "¿Qué queda de una tarde de lluvia cuando alguien la toca al piano?",
+      "deck": "Treinta y seis minutos de piano improvisado mientras llovía en noviembre, convertidos en sinfonía. La primera obra que viene dentro de la Orquesta del Surgente.",
+      "date": "2026-12-25",
+      "mins": 3,
+      "tags": [
+        "Orquesta del Surgente",
+        "Música de las Esferas",
+        "Piano"
+      ],
+      "seccion": "chamalnquimyst-labs",
+      "version": {
+        "universo": "orquesta",
+        "v": "para mi niño"
+      },
+      "img": "posts/para-mi-nino/img/cima.jpg"
+    },
+    {
       "slug": "el-camarote-de-jyorg",
       "title": "El camarote de Jyörg",
       "hook": "¿Qué se oye cuando un barco entero se pone a cantar?",
