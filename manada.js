@@ -9,7 +9,7 @@
 const crypto = require('crypto');
 
 const CUPO = 16;                       // lobos por fogata: suficiente para un blues, poco para saturar
-const UNIVERSOS = new Set(['lobos', 'yemanya']);
+const UNIVERSOS = new Set(['lobos', 'yemanya', 'durakinesis']);
 const MAX_MSG = 900;                   // bytes por mensaje (las señales de voz, que llevan la descripción de la llamada, hasta MAX_RTC)
 const MAX_RTC = 12000;
 const RITMO = 24;                      // mensajes por segundo por persona, como máximo
