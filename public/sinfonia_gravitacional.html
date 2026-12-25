@@ -1027,6 +1027,8 @@
     <!-- Three.js and Dependencies via CDN -->
     <!-- ── PORTAL ── entrelazamiento de mundos (antes que los demás scripts) -->
     <script src="portal.js" data-mundo="sagitario"></script>
+    <!-- La Música de las Esferas: suena de fondo mientras no haya otra canción, y mueve el espacio-tiempo -->
+    <script src="orquesta/esferas/esferas.js" data-mundo="sagitario" data-boton="derecha:90"></script>
     <script src="kp-nube.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -4214,9 +4216,10 @@
             const targetMid  = Math.min(2.2, Math.pow(rawMid, 1.2)   + midiBoostMid);
             const targetHigh = Math.min(2.2, Math.pow(rawHigh, 1.3)  + midiBoostHigh);
 
-            smoothBass += (targetBass - smoothBass) * 0.14;
-            smoothMid  += (targetMid  - smoothMid)  * 0.12;
-            smoothHigh += (targetHigh - smoothHigh) * 0.18;
+            const esf = window.Esferas ? Esferas.nivel : null;   // la orquesta de fondo también curva el espacio
+            smoothBass += (Math.max(targetBass, esf ? esf.bajo * 0.75 : 0) - smoothBass) * 0.14;
+            smoothMid  += (Math.max(targetMid, esf ? esf.medio * 0.6 : 0) - smoothMid)  * 0.12;
+            smoothHigh += (Math.max(targetHigh, esf ? esf.agudo * 0.6 : 0) - smoothHigh) * 0.18;
             smoothVol   = (smoothBass * 0.45 + smoothMid * 0.35 + smoothHigh * 0.2);
 
             if (isLagrangeTrapped && smoothVol > 0.85) {
@@ -5257,6 +5260,7 @@
 
             scene = new THREE.Scene();
             scene.background = new THREE.Color(0x020204);
+            if (window.Esferas) Esferas.auroras(THREE, scene, { fuerza: .8, reposo: .08, alza: -.5 });
             scene.fog = new THREE.FogExp2(0x020204, 0.015);
 
             const ambientLight = new THREE.AmbientLight(0x151525);
