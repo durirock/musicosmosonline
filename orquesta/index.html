@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Orquesta del Surgente</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Componer, aprender y escuchar con una orquesta que nunca se repite.">
+<meta name="author" content="Andrés Daniel Prado Ceroni · Chamalnquimyst Labs">
+<meta name="theme-color" content="#0d080a">
+<link rel="icon" href="../public/orquesta/iconos/orquesta-192.png">
+<link rel="apple-touch-icon" href="../public/orquesta/iconos/orquesta-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- Vive fuera de public/ a propósito: las otras apps abarcan esa carpeta entera, y con una de ellas instalada Chrome creía que la Orquesta también lo estaba -->
+<style>
+html,body{margin:0;height:100%;background:#0d080a;overflow:hidden}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+#p{position:fixed;z-index:2;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:4px;max-width:92vw}
+#p[hidden],#g[hidden]{display:none}
+button{font:600 16px system-ui,sans-serif;min-height:46px;border-radius:23px;border:0;padding:0 20px;background:#f2b36b;color:#1c1006;cursor:pointer;white-space:nowrap}
+button.x{background:#1c1113;color:#f3e6d8;padding:0 16px}
+#g{position:fixed;inset:0;z-index:3;display:grid;place-items:center;background:#0009;padding:18px}
+#g div{max-width:400px;background:#1c1113;color:#f3e6d8;border-radius:20px;padding:22px;font:17px/1.55 system-ui,sans-serif}
+#g p{margin:0 0 18px}#g a{color:#f2b36b}
+</style>
+</head>
+<body>
+<iframe id="f" title="Orquesta del Surgente" allow="autoplay; fullscreen; microphone; midi; screen-wake-lock; clipboard-write; web-share"></iframe>
+<div id="p" hidden><button id="i">Instalar la Orquesta</button><button id="n" class="x" aria-label="Ahora no">✕</button></div>
+<div id="g" role="dialog" aria-modal="true" hidden><div><p id="t"></p><button id="c">Entendido</button></div></div>
+<script>
+(() => {
+  const $ = s => document.getElementById(s), ua = navigator.userAgent, en = !/^es/i.test(navigator.language || 'es'), T = (a, b) => en ? b : a;
+  const sola = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /Android/i.test(ua), dentro = /; wv\)|FBAN|FBAV|Instagram/i.test(ua);
+  let ev = null; $('i').textContent = T('Instalar la Orquesta', 'Install the Orchestra'); $('c').textContent = T('Entendido', 'Got it'); $('n').setAttribute('aria-label', T('Ahora no', 'Not now'));
+  const guia = () => { const t = $('t'); if (dentro && android) { t.innerHTML = T('Estás dentro de otra app, y desde aquí el teléfono no deja instalar. ', 'You are inside another app, and the phone does not allow installing from here. ') + '<a href="intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end">' + T('Ábrela en Chrome', 'Open it in Chrome') + '</a>.'; }
+    else t.textContent = ios ? T('En Safari, toca Compartir y luego «Agregar a inicio».', 'In Safari, tap Share, then “Add to Home Screen”.') : /SamsungBrowser/i.test(ua) ? T('En Samsung Internet, abre el menú ☰, toca «Agregar página a» y elige «Pantalla de inicio».', 'In Samsung Internet, open the ☰ menu, tap “Add page to” and choose “Home screen”.') : android ? T('En Chrome, abre el menú ⋮ de arriba a la derecha, toca «Agregar a la pantalla principal» y luego «Instalar».', 'In Chrome, open the ⋮ menu at the top right, tap “Add to Home screen”, then “Install”.') : T('En Chrome o Edge, toca el ícono de instalar en la barra de direcciones.', 'In Chrome or Edge, use the install icon in the address bar.');
+    $('g').hidden = false; $('c').focus(); };
+  const instala = async () => { if (!ev) return guia(); const e = ev; ev = null; e.prompt(); try { const r = await e.userChoice; if (r.outcome === 'accepted') $('p').hidden = true; } catch (x) { } };
+  window.instalarOrquesta = instala; instala.sola = sola;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; }); addEventListener('appinstalled', () => { $('p').hidden = true; });
+  $('i').onclick = instala; $('n').onclick = () => { $('p').hidden = true; }; $('c').onclick = () => { $('g').hidden = true; }; $('p').hidden = sola;
+  $('f').src = '../public/orquesta/index.html' + location.hash;
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => { }); navigator.serviceWorker.register('../public/universos-sw.js', { scope: '../public/' }).catch(() => { }); }
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { }
+})();
+</script>
+</body>
+</html>
