@@ -135,14 +135,14 @@ function encarga(m, fin) {
 }
 
 /* ══ 3 · LA PIEL QUE SE TRANSFORMA ═════════════════════════════════════════ */
-const GLD = `uniform vec2 uPil; uniform float uRad,uNace; varying vec2 vXZ; float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }\n`;
+const GLD = `uniform vec3 uBoca; uniform vec2 uPil; uniform float uRad,uNace; varying vec2 vXZ; float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }\n`;
 const LIE = 'uniform sampler2D uLi; uniform vec4 uLiC; vec4 lienzo(vec2 p){ vec2 l=(p-uLiC.xy)/uLiC.z, o=abs(l-.5); float w=uLiC.w*(1.-smoothstep(.44,.495,max(o.x,o.y))); return w>0.?vec4(texture2D(uLi,l).rgb,w):vec4(0.); }\n';
 function fino(s) {
   Object.assign(s.uniforms, U); s.vertexShader = 'attribute vec4 aMorf; attribute vec4 aNorL; float gY=0.; uniform vec2 uPil; uniform float uRad,uNace; uniform vec4 uFino; varying vec2 vXZ;\n' + s.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
     objectNormal=normalize(mix(objectNormal,aNorL.xyz,smoothstep(uRad-460.,uRad-185.,distance((modelMatrix*vec4(position,1.)).xz,uPil))));`).replace('#include <begin_vertex>', `#include <begin_vertex>
     { vec2 w=(modelMatrix*vec4(position,1.)).xz; vXZ=w; float d=distance(w,uPil), k=0.; if(aMorf.z>100.) k=smoothstep(uFino.x,uFino.y,d); else if(aMorf.z>50.) k=smoothstep(uFino.z,uFino.w,d);
       float cae=position.y; float y=mix(cae,aMorf.x,k); y=mix(y,aMorf.y,smoothstep(uRad-460.,uRad-185.,d)); gY=y-cae; transformed.y+=(y-cae)+(aMorf.w-cae)*(1.-uNace); }`);
-  s.fragmentShader = GLD + s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if(1.-smoothstep(uRad-160.,uRad-20.,distance(vXZ,uPil))<=ign(gl_FragCoord.xy)) discard;');
+  s.fragmentShader = GLD + s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if(1.-smoothstep(uRad-160.,uRad-20.,distance(vXZ,uPil))<=ign(gl_FragCoord.xy)) discard; if(distance(vXZ,uBoca.xy)<uBoca.z) discard;');
   s.fragmentShader = LIE + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
  { float kL=smoothstep(uRad-460.,uRad-185.,distance(vXZ,uPil)); if(kL>0.){ vec4 t=lienzo(vXZ); diffuseColor.rgb=mix(diffuseColor.rgb,t.rgb,t.a*kL); } }`);
 }
@@ -152,7 +152,7 @@ function orilla(s) {       // el agua de cerca se funde en la misma orilla
 }
 function lejos(s, agua) {        // el horizonte ocupa justo lo que el terreno fino deja, con los trazos pintados encima
   Object.assign(s.uniforms, U); s.vertexShader = 'attribute float aAntes; varying vec2 vXZ; uniform float uNace;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n vXZ=(modelMatrix*vec4(position,1.)).xz; transformed.y+=(aAntes-position.y)*(1.-uNace)${agua ? '' : '-.45'};`);
-  s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n ' + (agua ? 'if(1.-smoothstep(uRad-160.,uRad-20.,distance(vXZ,uPil))>ign(gl_FragCoord.xy)) discard;' : 'if(distance(vXZ,uPil)<uRad-163.) discard;'));
+  s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n ' + (agua ? 'if(1.-smoothstep(uRad-160.,uRad-20.,distance(vXZ,uPil))>ign(gl_FragCoord.xy)) discard;' : 'if(distance(vXZ,uPil)<uRad-163.||distance(vXZ,uBoca.xy)<uBoca.z) discard;'));
   if (agua) { s.fragmentShader = GLD + s.fragmentShader; if (window.PF) PF.agua(s, true); }
   else { s.fragmentShader = GLD + 'uniform sampler2D uLi; uniform vec4 uLiC; uniform float uTopoInk;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       float vInk=0.; { vec2 l=(vXZ-uLiC.xy)/uLiC.z; vec2 o=abs(l-.5); float w=uLiC.w*(1.-smoothstep(.44,.495,max(o.x,o.y))); if(w>0.){ vec4 t=texture2D(uLi,l); diffuseColor.rgb=mix(diffuseColor.rgb,t.rgb,w); vInk=t.a*w; } }
@@ -161,8 +161,8 @@ function lejos(s, agua) {        // el horizonte ocupa justo lo que el terreno f
   worldCurvatureShader.onBeforeCompile(s);
 }
 function hoja(s) {         // los árboles brotan con la distancia, cada uno a su turno
-  Object.assign(s.uniforms, U); s.vertexShader = 'uniform vec2 uPil; uniform float uRad;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-    { vec2 w=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xz; float t=fract(sin(dot(w,vec2(12.9898,78.233)))*43758.5453)*170.; float k=1.-smoothstep(uRad-560.+t,uRad-300.+t,distance(w,uPil)); transformed*=k; if(k<=0.) transformed.y-=2000.; }`);
+  Object.assign(s.uniforms, U); s.vertexShader = 'uniform vec3 uBoca; uniform vec2 uPil; uniform float uRad;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    { vec2 w=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xz; float t=fract(sin(dot(w,vec2(12.9898,78.233)))*43758.5453)*170.; float k=1.-smoothstep(uRad-560.+t,uRad-300.+t,distance(w,uPil)); if(distance(w,uBoca.xy)<uBoca.z+9.) k=0.; transformed*=k; if(k<=0.) transformed.y-=2000.; }`);
 }
 
 /* ══ 2 · ADELANTARSE ═══════════════════════════════════════════════════════ */
@@ -204,7 +204,7 @@ function cuadro(dt) {
   /* ponerse lo que ya llegó: poco por cuadro, para no tironear */
   const t0 = performance.now(), tope = chunks.size < 60 ? 9 : 3.2; llegados.sort((a, b) => (a.cx * S - FO.x) ** 2 + (a.cz * S - FO.y) ** 2 - (b.cx * S - FO.x) ** 2 - (b.cz * S - FO.y) ** 2);
   while (llegados.length && performance.now() - t0 < tope) { const p = llegados.shift(); pedidos.delete(p.k); if (p.vr !== ver) { if (p.por === 'dibujo' && lote && chunks.has(p.k)) pide(p.cx, p.cz, p.res, p.por); continue; } if (p.por === 'dibujo') { lote && lote.push(p); continue; } instala(p); huecos = null; }
-  if (!obreros.length && turnoLocal.length) { const [m, fin] = turnoLocal.shift(); fin(telar(m)); }
+  if (!obreros.length && turnoLocal.length) { const [m, fin] = turnoLocal.shift(); if (window.Hondo) Hondo.crudo = true; const r = telar(m); if (window.Hondo) Hondo.crudo = false; fin(r); }
   tP -= dt; const libre = obreros.length ? obreros.length * 3 - enCurso.size : turnoLocal.length ? 0 : 1; if (!alDia()) { orillaNueva(dt); return; }
   horizontePide();
   if (libre > 0 && (tP <= 0 || pend.n)) {

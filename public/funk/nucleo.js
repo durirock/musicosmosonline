@@ -12,6 +12,7 @@
      n.alGolpe = (quien, fuerza, evento) => {}
      n.fase()                      { paso, pulso, bpm, seccion, ritmo… } del instante que se oye
      n.mundo({ energia, altura })  0 a 1: lo que pasa en el planeta entra en la música
+     n.groove({ swing, peso, carne, quedar })   de quien escucha: recto o con vaivén, empujado o recostado, hueso o carne
      n.ir('uno')                   pasa a otro ritmo al terminar la frase
    ========================================================================== */
 (function (raiz) {
@@ -22,11 +23,13 @@ const LARGOS = new Set(['bajo', 'guit', 'solo', 'rhodes', 'trp', 'tbn', 'ten', '
 /* dónde cae cada mano respecto del reloj, en milisegundos: el bombo es el reloj, el bajo se recuesta,
    la caja llega un pelo tarde y la guitarra empuja. Ahí vive el groove */
 const RELOJ = { bombo: 0, caja: 7, hh: -3, bajo: 5, g1: -4, g2: -2, g3: 3, clav: -2, perc: 2, bronces: 9, solo: 13, organo: 2, rhodes: 5 };
+/* cuánto se deja caer hacia atrás cada mano cuando el groove se recuesta (ms); al revés, empujan */
+const CAIDA = { bombo: 0, hh: 6, caja: 24, aro: 24, bajo: 17, g1: 12, g2: 12, g3: 12, clav: 14, perc: 8, bronces: 22, solo: 26, organo: 16, rhodes: 20 };
 
 function crear(ctx, destino, op) {
   op = op || {}; const ligero = !!op.ligero, base = op.base || AQUI, SP = {}, golpes = [], cola = [];
   const comp = raiz.FunkCompositor.Compositor(op.semilla, { ritmo: op.ritmo });
-  let andando = false, tSig = 0, marca = [], reloj = null, listo = false, energia = .5, altura = 0, turno = {}, moog = null, silbo = null, az = raiz.FunkCompositor.Azar(op.semilla || 7);
+  let andando = false, tSig = 0, marca = [], reloj = null, listo = false, energia = .5, altura = 0, turno = {}, peso = 0, moog = null, silbo = null, az = raiz.FunkCompositor.Azar(op.semilla || 7);
 
   /* ── la mesa ─────────────────────────────────────────────────────────────── */
   const G = v => { const g = ctx.createGain(); g.gain.value = v; return g; };
@@ -108,6 +111,17 @@ function crear(ctx, destino, op) {
     s.connect(g); if (o.pan && ctx.createStereoPanner) { const p = P(o.pan); g.connect(p); p.connect(o.sal); } else g.connect(o.sal);
     s.start(o.t, Math.max(0, x.t + S.off), Math.min(x.d, (fin + .02) * rt * 1.5)); s.stop(o.t + fin + .03);
   }
+  function tuba(t, m, v, d) {                     // el bajo del paquidermo: cuerda, metal una octava bajo su registro, y la planta del pie
+    const J = canal.bajo.ent, dd = Math.min(d, 1.1); toca('bajo', { t, m, v, a: .74, sal: J, d: dd, rel: .07 }); const S = SP.tbn ? 'tbn' : SP.tbn_c ? 'tbn_c' : null; if (S) toca(S, { t: t + .004, m, v, capa: .9, a: .5, sal: J, d: dd, rel: .09, ata: .018, b: -.6 });
+    const s = ctx.createOscillator(), g = G(0), f = hz(m); s.frequency.setValueAtTime(f * 1.9, t); s.frequency.exponentialRampToValueAtTime(f, t + .055); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.34 * v, t + .005); g.gain.setTargetAtTime(0, t + .05, .06 + dd * .2); s.connect(g); g.connect(J); s.start(t); s.stop(t + dd + .6);
+  }
+  function barrita(t, m, v, d) {                  // el barrito: garganta áspera que sube, se sostiene y cae
+    const f = hz(m), w = ctx.createWaveShaper(), c = new Float32Array(257), am = G(.62), ao = ctx.createOscillator(), ag = G(.38), g = G(0), sal = G(1); for (let i = 0; i < 257; i++) c[i] = Math.tanh((i / 128 - 1) * 3.4); w.curve = c;
+    [1, 1.013, 2.02].forEach((r, i) => { const o = ctx.createOscillator(), q = G([.5, .4, .22][i]); o.type = 'sawtooth'; const F = o.frequency; F.setValueAtTime(f * r * .62, t); F.exponentialRampToValueAtTime(f * r * 1.32, t + d * .24); F.linearRampToValueAtTime(f * r * 1.22, t + d * .6); F.exponentialRampToValueAtTime(f * r * .7, t + d); o.connect(q); q.connect(w); o.start(t); o.stop(t + d + .05); });
+    ao.frequency.setValueAtTime(58, t); ao.frequency.linearRampToValueAtTime(83, t + d * .4); ao.frequency.linearRampToValueAtTime(44, t + d); hilo(ao, ag); ag.connect(am.gain); ao.start(t); ao.stop(t + d + .05); w.connect(am);
+    [[720, 3, 1], [1550, 4, .8], [2900, 4, .4]].forEach(([q, k, a]) => { const b = F('bandpass', q, k), n = G(a); b.frequency.setValueAtTime(q * .7, t); b.frequency.linearRampToValueAtTime(q * 1.15, t + d * .3); b.frequency.linearRampToValueAtTime(q * .75, t + d); hilo(am, b, n, g); });
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.30 * v, t + d * .12); g.gain.setValueAtTime(.30 * v, t + d * .62); g.gain.linearRampToValueAtTime(0, t + d); hilo(g, sal, canal.bronces.ent); g.connect(salaE);
+  }
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
   function bajoNave(t, m, v, d) {                 // el bajo de la nave: tres osciladores y un filtro que abre la boca
     const o = [['sawtooth', 1], ['sawtooth', 1.006], ['square', .5]], f = F('lowpass', 200, 7), f2 = F('lowpass', 200, .7), g = G(0), fr = hz(m), de = moog || fr; moog = fr;
@@ -138,6 +152,7 @@ function crear(ctx, destino, op) {
         if (e.a === 'x') { toca('bajo_x', { t, v: e.v, capa: .1, a: e.voz === 'slap' ? .95 : .75, sal: J.bajo.ent, filtro: x => x.v === 1, d: .11, rel: .03 }); break; }
         if (e.voz === 'moog') { bajoNave(t, e.m, e.v, d); break; }
         if (e.voz === 'slap') { const pop = e.a === 'pop'; toca('slap', { t, m: e.m, v: e.v, capa: pop ? .99 : 0, a: pop ? .68 : .74, sal: J.bajo.ent, d, rel: .04, b: e.b, filtro: x => x.v === (pop ? 3 : 2) }); toca('bajo', { t, m: e.m, v: e.v, capa: .99, a: pop ? .22 : .44, sal: J.bajo.ent, d, rel: .04, b: e.b }); break; }
+        if (e.voz === 'tuba') { tuba(t, e.m, e.v, d); break; }
         if (e.a === 'c' && d < .3) toca('bajo_c', { t, m: e.m, v: e.v, a: 1.0, sal: J.bajo.ent, d, rel: .035 }); else toca('bajo', { t, m: e.m, v: e.v, a: 1, sal: J.bajo.ent, d, rel: .045, b: e.b }); break;
       case 'g1':
         if (e.a === 'x') toca('guit_x', { t, v: e.v, capa: .5, a: .9, sal: J.g1.ent, d: .05, rel: .03, rt: e.up ? 1.12 : 1 });
@@ -148,6 +163,7 @@ function crear(ctx, destino, op) {
       case 'rhodes': e.ms.forEach((m, i) => toca('rhodes', { t: t + i * .004, m, v: e.v, a: .42, sal: J.rhodes.ent, d, rel: .12 })); break;
       case 'organo': giro.frequency.setTargetAtTime(e.sube || d < .3 ? 6.4 : .9, t, .7); e.ms.forEach(m => tubo(t, m, e.v, d)); break;
       case 'bronces': { const Q = ['trp', 'ten', 'tbn'], pan = [.22, -.05, -.28], c = e.a === 'c'; e.ms.forEach((m, i) => { const s = Q[i] || 'ten', k = c && SP[s + '_c'] ? s + '_c' : SP[s] ? s : s + '_c'; toca(k, { t: t + i * .003 + az() * .006, m: i === 0 && m < 62 ? m + 12 : m, v: e.v, capa: .9, a: .62, sal: J.bronces.ent, d, rel: c ? .04 : .1, pan: pan[i], cae: e.a === 'f', sube: e.a === 'd', crece: e.a === 'l', b: e.a === 'l' || e.a === 'f' ? -.7 : 0 }); }); break; }
+      case 'barrito': barrita(t, e.m, e.v, Math.min(1.7, d)); break;
       case 'solo': { const o = { t, m: e.m, v: e.v, d, b: e.b, vib: e.vib };
         if (e.voz === 'silbo') silba(t, e.m - 12, e.v, d, e.vib); else if (e.voz === 'organo') tubo(t, e.m, e.v * 2, d, e.b);
         else if (e.voz === 'solo') toca('solo', Object.assign(o, { a: .7, sal: J.solo_e.ent, rel: .06 })); else if (e.voz === 'rhodes') toca('rhodes', { t, m: e.m, v: e.v, a: .8, sal: J.solo_l.ent, d: d + .1, rel: .1 }); else if (e.voz === 'clav') toca('clav', { t, m: e.m, v: e.v, capa: 0, a: .9, sal: J.solo_l.ent, d, rel: .04, b: e.b });
@@ -161,7 +177,7 @@ function crear(ctx, destino, op) {
     const c = comp.compas(), st = 60 / c.bpm / 4, t0 = tSig; tSig += st * c.pasos;
     marca.push({ t0, st, c }); if (marca.length > 6) marca.shift();
     c.ev.forEach(e => { const mano = RELOJ[e.k] !== undefined ? RELOJ[e.k] : e.i === 'bat' ? RELOJ.hh : RELOJ[e.i] || 0, uno = e.s === 0 && (e.i === 'bajo' || e.k === 'bombo');
-      cola.push({ t: t0 + e.s * st + (e.s % 2 ? (c.sw * 2 - 1) * st : 0) + (uno ? mano * .4 : mano + gauss() * 3) / 1000, e, st }); });
+      cola.push({ t: t0 + e.s * st + (e.s % 2 ? (c.sw * 2 - 1) * st : 0) + ((uno ? mano * .4 : mano + gauss() * 3) + peso * (uno ? .35 : 1) * (CAIDA[e.k] !== undefined ? CAIDA[e.k] : e.i === 'bat' ? CAIDA.hh : CAIDA[e.i] || 0) * (peso < 0 ? .55 : 1)) / 1000, e, st }); });
     cola.sort((a, b) => a.t - b.t);
   }
   function tic() {
@@ -180,7 +196,8 @@ function crear(ctx, destino, op) {
     cuadro() { const a = ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0); while (golpes.length && golpes[0].t <= a) { const g = golpes.shift(); if (yo.alGolpe && a - g.t < .25) yo.alGolpe(g.e.i === 'bat' ? g.e.k : g.e.i, g.e.v, g.e); } },
     fase() { const a = ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0); if (!andando) return null; for (let i = marca.length - 1; i >= 0; i--) if (a >= marca[i].t0) { const m = marca[i], p = Math.min(m.c.pasos - .001, (a - m.t0) / m.st); return { paso: p, pulso: (p / 4) % 1, compas: m.c.n, bpm: m.c.bpm, ritmo: m.c.ritmo, ti: m.c.ti, seccion: m.c.seccion, k: m.c.k, de: m.c.de, energia: m.c.energia, solista: m.c.solista, gen: m.c.gen, c: m.c }; } return null; },
     mundo(o) { if (o.energia !== undefined) { energia = Math.max(0, Math.min(1, o.energia)); comp.mundo.energia = energia; } if (o.altura !== undefined && Math.abs(o.altura - altura) > .01) { altura = Math.max(0, Math.min(1, o.altura)); aire.frequency.setTargetAtTime(19000 * Math.pow(.4, altura), ctx.currentTime, .4); salaV.gain.setTargetAtTime(.9 + altura * 1.3, ctx.currentTime, .5); } },
-    ir: id => comp.ir(id), tempo: f => { comp.mundo.tempo = Math.max(.7, Math.min(1.3, f)); },
+    ir: id => comp.ir(id), tempo: f => { comp.mundo.tempo = Math.max(.5, Math.min(1.6, f)); },
+    groove(o) { const m = comp.mundo; if (o.swing !== undefined) m.swing = Math.max(-1, Math.min(1, o.swing)); if (o.peso !== undefined) peso = Math.max(-1, Math.min(1, o.peso)); if (o.carne !== undefined) m.carne = Math.max(.4, Math.min(1.7, o.carne)); if (o.quedar !== undefined) m.quedar = !!o.quedar; },
     abre(k, si) { (({ solo: ['solo_e', 'solo_l'], guit: ['g1', 'g2', 'g3'], teclas: ['clav', 'rhodes', 'organo'] })[k] || [k]).forEach(n => { if (!canal[n]) return; abierto[n] = si ? 1 : 0; canal[n].vol.gain.setTargetAtTime(si ? NIVEL[n] : 0, ctx.currentTime, .03); }); },
     abiertos: abierto, canal, NIVEL,
     /* sin reloj, para grabar o medir: escribe n compases y los deja puestos en un OfflineAudioContext */

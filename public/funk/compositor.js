@@ -15,7 +15,11 @@
       que todavía se le parece. Por eso cambia sin dejar de ser el mismo.
    3. EL ENTRETEJIDO: bombo desde los acentos del bajo; guitarra, clavinete y bronces ocupan
       los huecos que el bajo deja. Nadie toca encima de nadie.
-   4. EL VIAJE: ocho ritmos sobre el mismo planeta. Siete recorren la historia del funk; el octavo va más allá.
+   4. EL VIAJE: nueve ritmos sobre el mismo planeta. Siete recorren la historia del funk; el octavo va
+      más allá, y el noveno es el Paquidermo Funk: el funk al paso y con el peso de un elefante.
+   5. EL PAQUIDERMO: un elefante al paso apoya las cuatro patas de a una, repartidas parejo en la zancada
+      (atrás, adelante, atrás, adelante). A unos 65 pulsos por minuto esas pisadas caen en las corcheas:
+      ahí camina el tambor grave. La caja cae una sola vez por compás y el bajo suena doblado por una tuba.
    ========================================================================== */
 (function (raiz) {
 'use strict';
@@ -59,7 +63,7 @@ function sincopa(golpes, n) {          // golpes: Set de pasos con ataque; n: pa
   return s / (n / 16);
 }
 
-/* ── los ocho ritmos ───────────────────────────────────────────────────────────
+/* ── los nueve ritmos ───────────────────────────────────────────────────────────
    r  = probabilidad de ataque del bajo en cada semicorchea
    sin = síncopa buscada · den = ataques por compás · voz = quién lleva el bajo           */
 const RITMOS = [
@@ -88,7 +92,10 @@ const RITMOS = [
   { id: 'felino', glifo: 'felino', bpm: [96, 104], sw: .555, bajo: 'slap', den: 9, sin: 8.5, fant: .5, tipos: ['7#9', '7#11'], puente: '7#11',
     r: [1, .1, .3, .7, .1, .3, .75, .3, .3, .75, .3, .3, .7, .3, .5, .6],
     bat: 'lineal', cap: { clav: 1, g1: .8, g2: .7, bronces: .9, conga: 1, rhodes: .6, triangulo: .3 }, solos: ['solo', 'alto'], tonos: [4, 6, 1],
-    cruces: true }
+    cruces: true },
+  { id: 'paquidermo', glifo: 'paquidermo', bpm: [62, 69], sw: .60, bajo: 'tuba', den: 5, sin: 5, fant: .10, tipos: ['7#9', 'm7', '7#9'], puente: '9sus',
+    r: [1, 0, .08, .35, .05, .1, .75, .15, .55, .05, .3, .5, .05, .12, .8, .3],
+    bat: 'paso', cap: { bronces: 1, clav: .75, organo: .8, conga: .55, cabasa: .8, palmas: 1, g1: .5 }, solos: ['tbn', 'ten'], tonos: [4, 5, 7], grave: 1 }
 ];
 const IDX = {}; RITMOS.forEach((t, i) => IDX[t.id] = i);
 
@@ -200,6 +207,13 @@ function evolucionar(z, T, tipo, N, cb) {      // hijos con mutaciones; queda el
 function bateria(z, T, bajoCompas, cb, e, seccion, k) {
   const E = [], at = bajoCompas.filter(x => x.a !== 'x' && x.v > .62).map(x => x.s), hit = (i, s, v, a) => E.push({ i: 'bat', k: i, s, v, a });
   const B = new Set(), C = new Map(), est = T.bat, quiebre = seccion === 'quiebre';
+  if (est === 'paso') {              // las cuatro patas en el tambor de piso, el peso en el bombo, y una sola caja
+    [1, .4, .66, .44, 0, .46, .7, .5].forEach((v, i) => { if (v && i * 2 < cb) hit('tomb', i * 2, v * (quiebre ? .95 : .8) * z.entre(.9, 1.06)); });
+    [0, 6, 7, 10, 11, 14, 15].forEach(s => { if (s < cb && (s === 0 || at.includes(s) || z.si(.16))) hit('bombo', s, s ? z.entre(.72, .92) : 1); });
+    hit('caja', 8, 1); hit('toma', 8, .5); if (e > .5) [5, 7, 11, 13].forEach(s => z.si(.34) && hit('caja', s, z.entre(.13, .26)));
+    for (let s = 0; s < cb; s += quiebre ? 8 : e > .7 ? 2 : 4) hit(s === 4 && k % 2 && e > .5 ? 'hha' : seccion === 'solo' ? 'ride' : 'hh', s, s % 4 ? .34 : .62);
+    return E;
+  }
   B.add(0);
   if (est === 'espejo') for (let s = 0; s < cb; s += 4) B.add(s);
   else {
@@ -252,6 +266,7 @@ const RASGUEOS = {
   pulgar: [[2, 6, 14], [6, 10, 11], [3, 7, 14]],
   nave:   [[4, 7, 10], [2, 6, 7, 14]],
   espejo: [[0, 3, 6, 7, 10, 12, 14], [2, 3, 6, 8, 10, 11, 14], [0, 2, 5, 6, 10, 13, 14]],
+  paquidermo: [[8, 14], [6, 8], [3, 8, 11]],
   felino: [[3, 6, 9, 12], [2, 5, 10, 13], [3, 6, 11, 14]]
 };
 function rasgueo(z, T, bajo, cb) {              // la mano no para nunca: suena o rasca
@@ -286,7 +301,7 @@ function riffBronces(z, bajo, cb) {
 /* ══ EL SOLO ═══════════════════════════════════════════════════════════════════
    Frases de dos compases con respiración. Un motivo que vuelve cambiado; notas del acorde en los
    tiempos fuertes; bendings hacia la tercera, la quinta y la raíz; el punto más alto, a los 3/4.   */
-const REG = { solo: [57, 86], alto: [56, 80], ten: [50, 76], rhodes: [58, 84], organo: [58, 86], clav: [52, 76], silbo: [64, 92] };
+const REG = { solo: [57, 86], alto: [56, 80], ten: [50, 76], rhodes: [58, 84], organo: [58, 86], clav: [52, 76], silbo: [64, 92], tbn: [41, 65] };
 function Solista(z, quien, cb) {
   const [lo, hi] = REG[quien]; let mot = null, pos = 0;
   const motivo = () => { const m = []; let s = z.uno([0, 1, 2, 2, 3]); const n = z.ent(3, 6); for (let i = 0; i < n; i++) { m.push({ s, g: i ? z.uno([-2, -1, -1, 1, 1, 2, 3]) : 0 }); s += z.uno([1, 1, 2, 2, 3]); } return m; };
@@ -332,7 +347,7 @@ function percusion(z, T, cap, cb, k, e) {
   if (cap.pandero) (T.id === 'espejo' ? [0, 2, 4, 6, 8, 10, 12, 14] : [4, 12]).forEach(s => h('pandero', s, s % 8 === 4 ? .7 : .35));
   if (cap.cencerro) (T.id === 'raiz' ? [0, 3, 6, 8, 11, 14] : [0, 4, 8, 12]).forEach(s => h('cencerro', s, s ? .5 : .65));
   if (cap.claves) (k % 2 ? [4, 8] : [0, 6, 12]).forEach(s => h('claves', s, .55));        // son 3-2, estirada en dos compases
-  if (cap.palmas && e > .55) [4, 12].forEach(s => h('palmas', s, .75));
+  if (cap.palmas && e > .55) [4, 12].filter(s => !T.grave || s === 4).forEach(s => h('palmas', T.grave ? 8 : s, .75));
   if (cap.triangulo && k % 2 === 0) h('triangulo', 0, .4);
   return E;
 }
@@ -341,10 +356,12 @@ function percusion(z, T, cap, cb, k, e) {
 function Compositor(semilla, op) {
   op = op || {}; const z = Azar(semilla || (Date.now() & 0x7fffffff));
   let ti = op.ritmo !== undefined ? (IDX[op.ritmo] || 0) : 1, pedida = null, sec = 0, k = 0, total = 0, T, est, bpm = 0, tono = 4, visit = [];
-  const mundo = { energia: .5, tempo: 1 };
+  const mundo = { energia: .5, tempo: 1, swing: 0, carne: 1, quedar: false };      // swing −1 a 1 · carne: cuántas notas (.4 a 1.7) · quedar: no cambiar de ritmo
+  let carne = 1;
+  const viste = () => { const B = RITMOS[ti], c = carne = mundo.carne; T = Object.assign({}, B, { den: lim(B.den * c, 2.5, 12), sin: Math.max(2.5, B.sin * (.55 + .45 * c)), fant: lim(B.fant * c * c, 0, .8) }); };
 
   function abrir(i) {                    // llegar a un ritmo: tono, tempo, riff, quién toca
-    ti = i; T = RITMOS[i]; visit.push(i); if (visit.length > 5) visit.shift(); sec = 0; k = 0;
+    ti = i; viste(); visit.push(i); if (visit.length > 5) visit.shift(); sec = 0; k = 0;
     tono = z.uno(T.tonos); const tipo = z.uno(T.tipos), cap = {};
     for (const n in T.cap) if (z.si(T.cap[n])) cap[n] = 1;
     const meta = z.entre(T.bpm[0], T.bpm[1]);
@@ -368,7 +385,8 @@ function Compositor(semilla, op) {
   }
 
   function compas() {
-    const F = FORMA[sec], ult = k === F.n - 1, cap = est.cap, Ev = [], e = lim(F.e * (.75 + mundo.energia * .5), .15, 1);
+    const F = FORMA[sec], ult = k === F.n - 1, cap = est.cap, Ev = [], e = lim(F.e * (.75 + mundo.energia * .5) * (.55 + .45 * mundo.carne), .15, 1);
+    if (carne !== mundo.carne && k % 2 === 0) { viste(); for (let i = 0; i < 4; i++) est.riff = evolucionar(z, T, est.tipo, est.riff, 16); if (est.riffP) est.riffP = evolucionar(z, T, T.puente, est.riffP, 16); est.gen++; }
     if (F.id === 'freno') bpm += (est.meta - bpm) * .5; else bpm += (est.meta - bpm) * .34;
     const cb = T.cruces && F.id === 'vamp' && k % 4 === 3 ? 14 : 16;       // el ritmo felino a veces salta un compás de 7
     const A = acorde(), base = A.r + 24 + (A.r < 4 ? 12 : 0);              // el bajo vive entre Mi1 y Re#2 de raíz
@@ -432,10 +450,11 @@ function Compositor(semilla, op) {
     }
     /* bronces: contestan */
     if (cap.bronces && !freno && (F.id === 'coro' || F.id === 'vamp' || F.id === 'puente' || (F.id === 'verso' && sec > 2 && k % 4 === 3) || (F.id === 'solo' && k > 7 && k % 4 === 3))) {
-      const v = voces(A.t, A.r, 66, null), arr = [v[v.length - 1], v[v.length - 2], v[0] - 12 < 46 ? v[0] : v[0] - 12];
+      const v = voces(A.t, A.r, T.grave ? 55 : 66, null), arr = [v[v.length - 1], v[v.length - 2], v[0] - 12 < 46 ? v[0] : v[0] - 12];
       est.br.filter(x => x.b === k % 4 && x.s < cb).forEach(x => { const sub = [0, 2, 3, 5][x.c]; Ev.push({ i: 'bronces', s: x.s, ms: arr.map(m => { let q = m + sub; const pc = ((q - A.r) % 12 + 12) % 12; if (!ACORDES[A.t].esc.includes(pc)) q--; return q; }), v: .7 + e * .3, d: x.d, a: x.a }); });
       if (ult && F.id !== 'solo') Ev.push({ i: 'bronces', s: cb - 6, ms: arr, v: .8, d: 5.4, a: 'l' });
     }
+    if (T.grave && !freno && (F.id === 'quiebre' ? k % 2 === 1 : k === F.n - 1 || F.id === 'vamp' && k % 4 === 1)) Ev.push({ i: 'barrito', s: z.uno([2, 10]), v: .55 + e * .35, d: z.entre(4, 6), m: A.r + 60 });
     /* solo */
     if (F.id === 'solo') {
       if (!est.solista || k === 8 && z.si(.6)) { if (k === 8) est.quien = z.uno(T.solos); est.solista = Solista(z, est.quien, 16); }
@@ -448,9 +467,9 @@ function Compositor(semilla, op) {
       else { Ev.push({ i: 'bat', k: 'caja', s: 0, v: .3 }); Ev.push(...redoble(z, cb, 6, 1)); if (z.si(.5)) Ev.push({ i: 'perc', k: z.uno(['vibraslap', 'silbato', 'arbol']), s: 0, v: .6 }); [-5, -2, -1].forEach((h, i) => Ev.push({ i: 'bajo', voz: T.bajo, s: cb - 3 + i, m: alt(h, 28), v: .85, d: .9, a: T.bajo === 'slap' ? 'pulgar' : 'n' })); }
     }
 
-    const out = { n: total, pasos: cb, bpm: bpm * mundo.tempo, sw: T.sw, ritmo: T.id, ti, seccion: F.id, k, de: F.n, energia: e, acorde: A, gen: est.gen, solista: F.id === 'solo' ? est.quien : '', ev: uno(Ev, cb) };
+    const out = { n: total, pasos: cb, bpm: bpm * mundo.tempo, sw: lim(T.sw + mundo.swing * (mundo.swing > 0 ? .69 - T.sw : T.sw - .5), .5, .69), ritmo: T.id, ti, seccion: F.id, k, de: F.n, energia: e, acorde: A, gen: est.gen, solista: F.id === 'solo' ? est.quien : '', ev: uno(Ev, cb) };
     total++; total16 += cb; k++;
-    if (k >= F.n) { k = 0; sec++; if (sec >= FORMA.length) { let sg = pedida; pedida = null; if (sg === null) { const l = RITMOS.map((_, i) => i).filter(i => !visit.includes(i)); sg = z.uno(l); } abrir(sg); } else if (pedida !== null && sec < FORMA.length - 1) { sec = FORMA.length - 1; } }
+    if (k >= F.n) { k = 0; sec++; if (sec >= FORMA.length) { if (mundo.quedar && pedida === null) { sec = 1; est.solista = null; est.quien = z.uno(T.solos); return out; } let sg = pedida; pedida = null; if (sg === null) { const l = RITMOS.map((_, i) => i).filter(i => !visit.includes(i)); sg = z.uno(l); } abrir(sg); } else if (pedida !== null && sec < FORMA.length - 1) { sec = FORMA.length - 1; } }
     else if (pedida !== null && sec < FORMA.length - 1 && k % 2 === 0) { sec = FORMA.length - 1; k = 0; }
     return out;
   }
