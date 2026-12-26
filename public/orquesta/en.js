@@ -1453,4 +1453,6 @@
 "Las dos hebras":"The two strands",
 "Agua que sube, fuego que canta":"Water that rises, fire that sings",
 "El cerro que salvó a la gente":"The hill that saved the people",
-"Donde se abrazan los océanos":"Where the oceans embrace"};
+"Donde se abrazan los océanos":"Where the oceans embrace",
+"Con su ícono, y sin internet":"With its own icon, and offline",
+"Para instalarla, abre esta página en Chrome:":"To install it, open this page in Chrome:"};

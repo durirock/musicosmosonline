@@ -103,3 +103,7 @@ TRES SERES INFINITOS (26 de diciembre de 2026)
   El Vuelo del Fénix, El Vuelo de la Dragona y El Hijo de los dos cielos. En las Esferas: Esferas.cambia('fenix' | 'dragon' | 'hijo').
   Sinfonías nuevas: El paso de los reinos, Viento entre los bambúes, Kai Kai y Treng Treng, Isa la dragona blanca.
   Las tomas y los Fénix guardados antes de hoy suenan igual que siempre.
+
+CON LA PANTALLA APAGADA
+  fondo.js presenta la orquesta como reproductor de música: sigue sonando con el teléfono bloqueado y se pausa desde ahí.
+  Para instalarla como app: durirock.github.io/musicosmosonline/orquesta/

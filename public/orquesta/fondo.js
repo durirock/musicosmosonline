@@ -1,0 +1,13 @@
+/* ORQUESTA DEL SURGENTE · Que siga sonando con la pantalla apagada
+   El teléfono solo respeta a quien se presenta como reproductor de música: una pista casi muda sostiene la sesión,
+   y los controles (pausar, seguir, desde el comienzo) aparecen en la pantalla bloqueada. Chamalnquimyst Labs */
+(() => {
+  'use strict';
+  const F = {}; window.Fondo = F; const MOV = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), yo = document.currentScript, B = yo && yo.src ? yo.src.replace(/[^/]*(\?.*)?$/, '') : ''; let a = null, quiere = false, o = {};
+  /* doce segundos a un nivel que nadie oye: con menos de cinco, Android no la cuenta como música */
+  const pista = () => { const f = 8000, n = f * 12, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), t = (p, s) => [...s].forEach((c, i) => v.setUint8(p + i, c.charCodeAt(0))); t(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); t(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, f, true); v.setUint32(28, f * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); t(36, 'data'); v.setUint32(40, n * 2, true); for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.round(Math.random() * 2 - 1), true); return URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); };
+  const ms = navigator.mediaSession, mando = (k, f) => { try { ms.setActionHandler(k, f); } catch (e) { } };
+  /* o = { titulo, toca, pausa, inicio } */
+  F.pon = (si, op) => { if (op) o = op; if (!MOV) return ficha(si); try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { } if (si) { quiere = true; if (!a) { a = new Audio(pista()); a.loop = true; a.setAttribute('playsinline', ''); /* una llamada, los audífonos que se sueltan: el sistema pausa y la orquesta lo respeta */ a.addEventListener('pause', () => { if (quiere && a.paused) { quiere = false; o.pausa && o.pausa(); } }); } if (a.paused) a.play().catch(() => { }); } else { quiere = false; if (a && !a.paused) a.pause(); } ficha(si); };
+  function ficha(si) { if (!ms) return; try { if (o.titulo && window.MediaMetadata) ms.metadata = new MediaMetadata({ title: o.titulo, artist: 'Andrés Prado Ceroni · Chamalnquimyst Labs', album: 'Orquesta del Surgente', artwork: [{ src: new URL(B + 'surgente.webp', location.href).href, type: 'image/webp' }] }); ms.playbackState = si ? 'playing' : 'paused'; } catch (e) { } mando('play', () => o.toca && o.toca()); mando('pause', () => o.pausa && o.pausa()); mando('stop', () => o.pausa && o.pausa()); mando('previoustrack', o.inicio ? () => o.inicio() : null); }
+})();
