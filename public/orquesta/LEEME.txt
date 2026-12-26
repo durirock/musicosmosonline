@@ -107,3 +107,7 @@ TRES SERES INFINITOS (26 de diciembre de 2026)
 CON LA PANTALLA APAGADA
   fondo.js presenta la orquesta como reproductor de música: sigue sonando con el teléfono bloqueado y se pausa desde ahí.
   Para instalarla como app: durirock.github.io/musicosmosonline/orquesta/
+
+DIRIGIR LA ORQUESTA · EL LOBO (26 de diciembre de 2026)
+  Aprender, Dirigir la orquesta (director.js): un podio que lee el gesto, y qué hace quien dirige, en la música y en la vida.
+  El Hijo de los dos cielos se recoge en un lobo al final de cada vuelo.
