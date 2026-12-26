@@ -5,12 +5,16 @@
     <meta name="author" content="Andrés Daniel Prado Ceroni · Chamalnquimyst Labs">
 <meta name="copyright" content="© 2026 Andrés Daniel Prado Ceroni · Chamalnquimyst Labs">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>AeroCosmos Cartógrafo</title>
+    <title>Planeta Funk · AeroCosmos</title>
     <!-- ── PORTAL ── entrelazamiento de mundos (antes que los demás scripts) -->
     <script src="portal.js" data-mundo="planetafunk" data-listo="manual"></script>
     <script src="kp-nube.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- ── PLANETA FUNK 2 ── la banda y los felinos (la versión anterior queda en aerocosmos-v1.html) -->
+    <script src="funk/compositor.js"></script>
+    <script src="funk/nucleo.js"></script>
+    <script src="funk/felino.js"></script>
     <style>
         body { margin: 0; overflow: hidden; background-color: #000; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
         canvas { display: block; cursor: crosshair; }
@@ -128,8 +132,17 @@
             background: rgba(9,13,22,.56); border: 1px solid rgba(255,255,255,.17); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
         .mb.wide { color: #fde68a; border-color: rgba(251,191,36,.5); }
         .mb:active { background: rgba(28,38,60,.78); }
-        .mb.fly-only { display: none; }
-        body[data-mode=fly] .mb.fly-only { display: flex; }
+        .mb.fly-only, .mb.walk-only { display: none; }
+        body[data-mode=fly] .mb.fly-only, body[data-mode=walk] .mb.walk-only { display: flex; }
+        /* PLANETA FUNK 2: la rueda de la banda */
+        #pf-rueda { margin: 0 0 12px; text-align: center; }
+        #pf-rueda canvas { width: 220px; height: 220px; cursor: pointer; }
+        #pf-rueda .pf-t { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 4px; }
+        #pf-rueda button { width: 44px; height: 38px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04); cursor: pointer; padding: 5px; }
+        #pf-rueda svg { width: 100%; height: 100%; fill: none; stroke: #cbd5e1; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+        #pf-rueda button.es { border-color: #ffc23d; background: rgba(255,194,61,.16); } #pf-rueda button.es svg { stroke: #ffd98a; }
+        #pf-rueda button.va { border-color: #7dd3fc; border-style: dashed; }
+        .pf-antes { display: inline-block; margin-top: 12px; font-size: 11px; color: #cbd5e1; text-decoration: underline; }
         body[data-mode=fly] #mb-up, body[data-mode=fly] #mb-down, body[data-mode=fly] #mb-walk,
         body[data-mode=walk] #mb-down, body[data-mode=walk] #mb-walk { display: none; }
         body.movil #mob-inst { position: absolute; top: 34px; left: 50%; transform: translateX(-50%); z-index: 15; font: 600 11px monospace; color: #e0f2fe;
@@ -269,7 +282,7 @@
     </div>
 
     <div class="ui-overlay">
-        <h1 class="text-4xl font-black tracking-tighter uppercase text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-green-300 drop-shadow-md">AeroCosmos</h1><span class="pn-tog" id="info-tog">ocultar información</span>
+        <h1 class="text-4xl font-black tracking-tighter uppercase text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-green-300 drop-shadow-md">Planeta Funk</h1><span class="pn-tog" id="info-tog">ocultar información</span>
         <p class="text-[11px] uppercase tracking-widest text-amber-300 font-bold">Cartógrafo · un mundo hecho solo de tus dibujos</p>
         <p class="text-[10px] opacity-70 font-mono" id="tinta-load"></p>
         <p class="text-xs opacity-90 mt-1 font-mono" id="coords">Lat: 0 | Lon: 0</p>
@@ -347,6 +360,7 @@
             <input type="range" id="cfg-ink" min="0" max="100" step="1" value="6">
         </div>
         <button class="btn-start-music" id="btn-reset-settings" style="margin-top:6px;">Restablecer</button>
+        <a class="pf-antes" href="aerocosmos-v1.html" title="Máquina del tiempo · Time machine">◷ Volver a la versión anterior · Back to the previous version</a>
     </div>
 
     <div id="music-panel">
@@ -358,14 +372,14 @@
                 <input type="range" id="vol-master" min="0" max="1" step="0.05" value="0.75">
             </div>
             <div class="control-group">
-                <label>Tempo global: <span id="bpm-val">90</span> BPM</label>
-                <input type="range" id="tempo-slider" min="70" max="110" value="90">
+                <label>Tempo · <span id="bpm-val">100</span>%</label>
+                <input type="range" id="tempo-slider" min="80" max="120" value="100">
             </div>
             <div class="control-group">
                 <label>Reactividad de nebulosas</label>
                 <input type="range" id="nebula-react" min="0" max="1" step="0.05" value="0.7">
             </div>
-            <p class="phase-tag">Fase: <span id="phase-val">—</span></p>
+            <p class="phase-tag"><span id="phase-val">—</span></p>
         </div>
     </div>
 
@@ -443,8 +457,9 @@
     <div id="mob-actions">
         <div class="mb" id="mb-up">Subir</div><div class="mb" id="mb-down">Bajar</div>
         <div class="mb fly-only" id="mb-ears">Orejas</div><div class="mb fly-only" id="mb-spiral">Espiral</div>
+        <div class="mb walk-only" id="mb-ruge">Rugir</div><div class="mb walk-only" id="mb-piel">Piel</div>
         <div class="mb wide" id="mb-fly">Volar</div>
-        <div class="mb wide" id="mb-walk">A pie</div>
+        <div class="mb wide" id="mb-walk">Tierra</div>
         <div class="mb" id="mb-view">Vista</div><div class="mb" id="mb-pet">Cariño</div>
     </div>
 
@@ -1155,6 +1170,7 @@
                     // Trazo original del dibujo
                     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.07, 0.055, 0.045), clamp(vInk, 0.0, 1.0) * uTopoInk);
                 }`);
+            if (window.PF) PF.terreno(shader);   // PF2: detalle del suelo y la tinta que vibra con el bajo
         };
 
         // AGUA
@@ -1173,7 +1189,7 @@
             transparent: true, opacity: 0.5, depthWrite: false,   // CARTÓGRAFO: agua translúcida, deja ver la batimetría
             polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1
         });
-        globalWaterMat.onBeforeCompile = worldCurvatureShader.onBeforeCompile;
+        globalWaterMat.onBeforeCompile = s => { worldCurvatureShader.onBeforeCompile(s); if (window.PF) PF.agua(s); };
 
         const globalTrunkGeo = new THREE.CylinderGeometry(0.2, 0.6, 4, 5);
         const globalLeafGeo = new THREE.ConeGeometry(2.5, 9, 6);
@@ -1227,7 +1243,8 @@
 
             renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
             renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, (window.matchMedia && matchMedia('(pointer: coarse)').matches) ? 1.25 : 1.5));
+            if (window.Caudal) Caudal.reconocer(renderer.getContext());   // PF2: qué equipo es este
+            renderer.setPixelRatio(window.Caudal ? Caudal.EQ.pr : Math.min(window.devicePixelRatio, (window.matchMedia && matchMedia('(pointer: coarse)').matches) ? 1.25 : 1.5));
             // BUG ENCONTRADO ("muy saturado, la tierra se ve blanca"): sin tone mapping,
             // r128 recorta a blanco puro cualquier fragmento iluminado que pase de 1.0 —
             // pasaba fácil con sunLight(1.2) + ambient sumados sobre terreno claro (arena).
@@ -1271,6 +1288,7 @@
             moonMesh.scale.setScalar(moonBaseScale);
             scene.add(moonMesh);
             nucInit();
+            if (window.PF) PF.lista();   // PF2: cielo, árboles, sombras, felino y la rueda de la banda
 
             createCosmos();
             createWindVFX();
@@ -1287,6 +1305,7 @@
 
             document.getElementById('btn-paraglider').addEventListener('click', () => modeKeyT());
             initCartografo();
+            if (window.Caudal) Caudal.abre();
 
             const musicBtn = document.getElementById('btn-music');
             const musicPanel = document.getElementById('music-panel');
@@ -1514,7 +1533,7 @@
         function spawnCloudPuffs(cloudGroup, mat, baseScale, numPuffs, spread, heightSpread) {
             const geos = [];
             for (let i = 0; i < numPuffs; i++) {
-                const geo = new THREE.SphereGeometry(baseScale * (0.75 + Math.random() * 0.6), 8, 8);
+                const geo = new THREE.SphereGeometry(baseScale * (0.95 + Math.random() * 0.75), 14, 10);
                 const puff = new THREE.Mesh(geo, mat);
                 puff.position.set(
                     (Math.random() - 0.5) * spread,
@@ -1566,6 +1585,7 @@
                 transparent: true, opacity: isStorm ? 0.82 : 0.6, roughness: 1.0
             });
             cloudMat.onBeforeCompile = worldCurvatureShader.onBeforeCompile;
+            if (window.PF) PF.nube(cloudMat);
 
             const baseScale = isStorm ? 14 + Math.random() * 14 : 8 + Math.random() * 12;
             let numPuffs = isStorm ? 7 + Math.floor(Math.random() * 6) : 4 + Math.floor(Math.random() * 5);
@@ -1763,7 +1783,8 @@
             return { mesh: group, terrainGeo, ready: false, key: chunkKey, res, ink, trees };
         }
 
-        function updateChunks() {
+        function updateChunks(dt) {
+            if (window.Caudal && Caudal.activo) return Caudal.cuadro(dt || 0);   // PF2: el terreno se teje aparte y se adelanta
             const px = Math.round(VIEW.focusX / CHUNK_SIZE);   // CARTÓGRAFO: foco = piloto, o el dibujo en vista de ave
             const pz = Math.round(VIEW.focusZ / CHUNK_SIZE);
 
@@ -1834,6 +1855,7 @@
         }
 
         function processChunkQueue() {
+            if (window.Caudal && Caudal.activo) return;
             // EDITOR: chunks a rehacer tras editar un mapa (2 por frame, los más cercanos primero)
             if (regenQueue.length) {
                 const fx = VIEW.focusX / CHUNK_SIZE, fz = VIEW.focusZ / CHUNK_SIZE;
@@ -2156,7 +2178,7 @@
                 const water = gNow <= SEA_LEVEL + 0.01;
                 const [tt, tx, col] = water ? ['Amerizaje', 'Estás nadando. Busca la orilla y sube un cerro para volver a volar.', '#5ce6ff']
                     : (hit > 4.2 || gs > 14) ? ['Aterrizaje duro', 'Pikitipu rebota. Camina hasta una ladera para despegar de nuevo.', '#f87171']
-                    : ['Aterrizaje', 'A pie. Sube un cerro y despega de cara al viento (T).', '#63f5a1'];
+                    : ['Tierra', 'El vuelo se vuelve garras. Corre, trepa y vuelve a volar desde una ladera (T).', '#63f5a1'];
                 pkToast && pkToast(tt, tx, col);
                 if (!water && hit > 4.2 && AV.piki) AV.piki.squish = .26;
                 if (water) { enterWalk(); return; }
@@ -2216,10 +2238,10 @@
             masterGain.gain.value = document.getElementById('vol-master').value;
 
             compressor = audioCtx.createDynamicsCompressor();
-            compressor.threshold.setValueAtTime(-12, audioCtx.currentTime);
+            compressor.threshold.setValueAtTime(-9, audioCtx.currentTime);   // PF2: la mezcla ya viene hecha; esto solo pega y cuida los picos
             compressor.knee.setValueAtTime(10, audioCtx.currentTime);
-            compressor.ratio.setValueAtTime(6, audioCtx.currentTime);
-            compressor.attack.setValueAtTime(0.003, audioCtx.currentTime);
+            compressor.ratio.setValueAtTime(3.5, audioCtx.currentTime);
+            compressor.attack.setValueAtTime(0.006, audioCtx.currentTime);
             compressor.release.setValueAtTime(0.2, audioCtx.currentTime);
 
             masterGain.connect(compressor);
@@ -2408,7 +2430,7 @@
             if (masterGain) masterGain.gain.setValueAtTime(parseFloat(e.target.value), audioCtx.currentTime);
         });
         document.getElementById('tempo-slider').addEventListener('input', e => {
-            params.tempo = parseFloat(e.target.value);
+            params.tempo = 0.9 * parseFloat(e.target.value); if (window.PF) PF.tempo(parseFloat(e.target.value) / 100);
             document.getElementById('bpm-val').innerText = e.target.value;
         });
 
@@ -2719,6 +2741,7 @@
         // --- regenerar solo los chunks que tocan ese dibujo ---
         let regenQueue = [];
         function terrRegen(file) {
+            if (window.Caudal && Caudal.activo) Caudal.cartaNueva(file);
             for (const [key, ch] of chunks) {
                 const [cx, cz] = key.split(',').map(Number);
                 const x = cx * CHUNK_SIZE, z = cz * CHUNK_SIZE;
@@ -3077,6 +3100,7 @@
             if (_vs.eye3.y < g3 + 4) _vs.eye3.y = g3 + 4;
             const lookAhead = Math.max(0, Math.cos(VIEW.oYaw)) * (isParagliding ? 10 : 0);   // detrás: mira algo adelante
             _vs.tgt.copy(P).addScaledVector(_vs.fwd, lookAhead); _vs.tgt.y += 0.5;
+            if (isWalking && window.PF && PF.gato) PF.camara(P, yaw);   // PF2: detrás del felino
             _vs.m.lookAt(_vs.eye3, _vs.tgt, _vs.yUp);
             _vs.q3.setFromRotationMatrix(_vs.m);
 
@@ -3113,7 +3137,7 @@
 
             // --- el mundo se adapta a la altura de la mirada ---
             const eDist = (bird > eg ? 0 : eg * VIEW.eR);
-            const vdBase = IS_MOBILE ? 7 : 10;
+            const vdBase = window.Caudal ? Caudal.vd : IS_MOBILE ? 7 : 10;
             VIEW_DISTANCE = bird > 0.4 ? vdBase + 5 : THREE.MathUtils.clamp(Math.ceil(eDist * 1.25 / CHUNK_SIZE), vdBase, vdBase + 6);
             const eFar = Math.hypot(eDist, (VIEW_DISTANCE + 0.4) * CHUNK_SIZE);
             // el borde de lo cargado se funde con el mar (antes se veía escalonado)
@@ -3144,6 +3168,7 @@
 
             camera.position.copy(_vs.eye); camera.quaternion.copy(_vs.q);
             if (PET.check) petRaycast();
+            if (window.PF) PF.antesDeDibujar(_vs.eye, adapt);
             renderer.render(scene, camera);
             camera.position.copy(P); camera.quaternion.copy(_vs.quat);   // de vuelta al piloto
 
@@ -4099,7 +4124,8 @@ void main(){
             pkEvoUpdate(dt);
             // la vela existe solo en modo parapente; si no, Pikitipu flota y respira en el aire
             AV.wing.visible = isParagliding && AV.pikiHolder.visible && (PK.evoPhase !== 'materialize' || PK.evoTimer < 1.0);
-            AV.pikiHolder.position.y = isParagliding ? (LAND.on ? 1.15 * smoothstep(0, 0.6, LAND.k) : 0) : isWalking ? 1.15 + WALK.hop : 0.6;
+            AV.pikiHolder.position.y = isParagliding ? (LAND.on ? 1.15 * smoothstep(0, 0.6, LAND.k) : 0) : isWalking ? (window.PF && PF.gato ? 0.83 + PF.gato.S.cae + Math.abs(Math.sin(PF.gato.S.f * 6.283)) * 0.05 * Math.min(1, PF.GA.v / 5) + (PF.GA.y - PF.GA.camY) : 1.15 + WALK.hop) : 0.6;
+            AV.pikiHolder.scale.setScalar(isWalking && window.PF && PF.gato && PK.evoPhase === 'idle' ? 0.062 : AV.pikiHolder.scale.x === 0.062 ? PIKI_SCALE : AV.pikiHolder.scale.x);   // PF2: Pikitipu va montado en el lomo
             const wk = LAND.on ? smoothstep(0.05, 1, LAND.k) : 0;              // la vela pierde presión y cae hacia atrás
             AV.wing.position.set(0, -2.6 * wk, 5.5 * wk); AV.wing.rotation.x = -1.35 * wk;
 
@@ -4137,6 +4163,7 @@ void main(){
             U: { uPilot: { value: new THREE.Vector2() }, uNearR: { value: 1500 } }
         };
         function hzShader(shader) {
+            if (window.Caudal) return Caudal.lejos(shader);
             shader.uniforms.uPilot = HZ.U.uPilot; shader.uniforms.uNearR = HZ.U.uNearR;
             shader.vertexShader = 'uniform vec2 uPilot;\nuniform float uNearR;\n' + shader.vertexShader.replace('#include <begin_vertex>',
                 `#include <begin_vertex>
@@ -4159,6 +4186,7 @@ void main(){
         }
         // reconstrucción repartida en varios cuadros (filas por cuadro) para no cortar la fluidez
         function hzUpdate(P) {
+            if (window.Caudal && Caudal.activo) return;
             HZ.U.uPilot.value.set(P.x, P.z);
             HZ.U.uNearR.value = (VIEW_DISTANCE - 0.6) * CHUNK_SIZE;
             if (!HZ.job && Math.hypot(P.x - HZ.cx, P.z - HZ.cz) > 1200) {
@@ -4192,7 +4220,7 @@ void main(){
             HZ.mesh.visible = HZ.water.visible = true;
         }
         // un dibujo nuevo o un cambio de modo/editor: rehacer el horizonte
-        function hzInvalidate() { HZ.cx = 1e9; HZ.job = null; }
+        function hzInvalidate() { if (window.Caudal && Caudal.activo) return Caudal.invalida(); HZ.cx = 1e9; HZ.job = null; }
 
         // =====================================================================
         // OFRENDAS — cada pendiente lograda deja algo vivo en el mundo
@@ -4438,12 +4466,13 @@ void main(){
                 const out = noiseBuffer.getChannelData(0);
                 for (let i = 0; i < bufferSize; i++) out[i] = Math.random() * 2 - 1;
             }
-            if (!isAudioPlaying) { isAudioPlaying = true; runDirectorLogic(); scheduler(); }
+            if (!isAudioPlaying) { isAudioPlaying = true; if (window.PF) PF.sonar(); else { runDirectorLogic(); scheduler(); } }
             try { localStorage.setItem(FUNK_PREF, 'on'); } catch (_) {}
             funkUI();
         }
         function funkStop() {
             isAudioPlaying = false;                       // el secuenciador se detiene en el próximo paso
+            if (window.PF) PF.callar();
             try { localStorage.setItem(FUNK_PREF, 'off'); } catch (_) {}
             funkUI();
         }
@@ -4650,6 +4679,7 @@ void main(){
             cameraRotX = Math.max(-0.4, Math.min(0.2, cameraRotX));
             if (VIEW.target < 1) VIEW.target = 2;
             setModeUI('walk');
+            if (window.PF) PF.despierta();   // PF2: al tocar tierra, el felino
         }
         // ¿se puede despegar aquí? pendiente hacia abajo delante, relieve suficiente y viento no de cola
         function launchCheck() {
@@ -4671,6 +4701,7 @@ void main(){
             isWalking = false; toggleParagliderMode(true);
         }
         function updateWalk(dt) {
+            if (window.PF && PF.andar(dt)) return;
             const P = camera.position;
             camera.rotation.order = 'YXZ';
             camera.rotation.y = cameraRotY; camera.rotation.x = cameraRotX; camera.rotation.z = 0;
@@ -4728,14 +4759,15 @@ void main(){
                    <p><strong>Arrastrar:</strong> cámara en torno a Pikitipu · <strong>Shift + arrastrar:</strong> pilotar</p>
                    <p><strong>B:</strong> vario sonoro · <strong>T:</strong> soltar la vela</p>
                    <p class="opacity-70">Gira dentro de las térmicas (bajo los cúmulos) y vuela delante de las laderas de cara al viento. Evita el sotavento.</p>`,
-            walk: `<p><strong>WASD:</strong> caminar · <strong>Shift:</strong> correr · <strong>Espacio:</strong> saltar · <strong>Arrastrar:</strong> mirar</p>
+            walk: `<p><strong>WASD:</strong> andar · <strong>Shift:</strong> galopar · <strong>Espacio:</strong> saltar · <strong>X:</strong> sigilo</p>
+                   <p><strong>R:</strong> rugir · <strong>F:</strong> pantera, jaguar o puma · <strong>Arrastrar:</strong> mirar</p>
                    <p><strong>T:</strong> despegar desde una ladera, de cara al viento</p>`
         };
         const COMMON_HINT = `<p><strong>Rueda / V:</strong> ave, 3ª o 1ª persona · <strong>5:</strong> águila · <strong>M:</strong> mapa · <strong>E:</strong> editor</p>
                    <p><strong>H:</strong> acariciar · <strong>N:</strong> groove on/off</p>`;
         function setModeUI(mode) {
-            document.getElementById('controls-body').innerHTML = MODE_HINTS[mode] + COMMON_HINT;
-            document.getElementById('mode-status').innerText = { free: 'Modo: exploración libre', fly: 'Modo: piloto de parapente', walk: 'Modo: a pie' }[mode];
+            document.getElementById('controls-body').innerHTML = MODE_HINTS[mode] + COMMON_HINT + (window.Caudal && Caudal.EQ.touchpad ? '<p><strong>Touchpad:</strong> dos dedos miran · pellizcar acerca</p>' : '');
+            document.getElementById('mode-status').innerText = { free: 'Modo: exploración libre', fly: 'Modo: piloto de parapente', walk: 'Modo: felino' }[mode];
             document.getElementById('launch-chip').style.display = mode === 'walk' ? 'block' : 'none';
             document.body.dataset.mode = mode;
             const fb = document.getElementById('mb-fly'); if (fb) fb.textContent = { free: 'Volar', fly: 'Soltar', walk: 'Despegar' }[mode];
@@ -4872,7 +4904,7 @@ void main(){
         }
         // C: bajar a caminar (desde exploración libre)
         function modeKeyC() {
-            if (!isParagliding && !isWalking) { enterWalk(); pkToast && pkToast('A pie', 'Para volar: sube a un cerro, mira hacia la pendiente y presiona T.', '#63f5a1'); }
+            if (!isParagliding && !isWalking) { enterWalk(); pkToast && pkToast('Tierra', 'Para volar: trepa un cerro, mira hacia la pendiente y presiona T.', '#63f5a1'); }
         }
 
         // =====================================================================
@@ -5170,6 +5202,7 @@ void main(){
         let frameCounter = 0;
         function animate() {
             requestAnimationFrame(animate);
+            if (window.Caudal) { const ah = performance.now(); if (animate.antes) Caudal.gobierna(ah - animate.antes); animate.antes = ah; }   // PF2
             const dt = Math.min(clock.getDelta(), 0.1);
 
             updateAtmosphere(dt);
@@ -5263,7 +5296,7 @@ void main(){
                 }
             });
 
-            updateChunks();
+            updateChunks(dt);
             processChunkQueue();
 
             frameCounter++;
@@ -5272,11 +5305,15 @@ void main(){
                     `Lat: ${Math.round(camera.position.x)} | Lon: ${Math.round(camera.position.z)}` + tintaLabel(camera.position.x, camera.position.z);
             }
 
+            if (window.PF) PF.cuadro(dt);
             renderViewRig(dt);   // CARTÓGRAFO: render desde la vista elegida (ave · 3ª · 1ª)
         }
 
         window.onload = () => tintaInit().then(() => { init(); tintaSpawn(); if (window.PlanetaFunkPortal) PlanetaFunkPortal(); });   // ── PORTAL ──
     </script>
+    <!-- ── PLANETA FUNK 2 ── -->
+    <script src="funk/caudal.js"></script>
+    <script src="funk/planeta.js"></script>
     <!-- ── PORTAL ── Planeta Funk en el viaje ────────────────────────────────
          · Si llegas por Kalpa, bajas desde lo alto de la atmósfera hacia tus dibujos
            (cualquier tecla de vuelo te devuelve el control).
@@ -5338,7 +5375,7 @@ void main(){
                 if (document.prerendering) { VIEW.focusX = camera.position.x; VIEW.focusZ = camera.position.z; }
                 updateChunks(); processChunkQueue();
             } catch (_) {}
-            if (chunkQueue.length && ++vueltas < 600) { setTimeout(calentar, document.prerendering ? 0 : 40); return; }
+            if ((chunkQueue.length || (window.Caudal && Caudal.pendientes)) && ++vueltas < 600) { setTimeout(calentar, document.prerendering ? 0 : 40); return; }
             try { renderer.compile(scene, camera); } catch (_) {}
             const loader = document.getElementById('loading');
             if (loader) loader.style.display = 'none';
