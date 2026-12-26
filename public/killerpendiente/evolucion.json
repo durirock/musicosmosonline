@@ -599,6 +599,19 @@
    "psique": "Volar en parapente sobre un mundo que respira con la música: el cuerpo, el ritmo y el juego. Cuando cumples pendientes, el ecosistema florece bajo tus alas.",
    "hitos": [
     {
+     "v": "bronces",
+     "nombre": "La fila de bronces",
+     "f": "diciembre 2026",
+     "puntos": [
+      "Trompeta, trombón, saxo tenor, saxo barítono y tuba con 446 tomas grabadas: varias intensidades, varias tomas por nota y caídas de vara reales",
+      "Los solos ligan las notas, y a ratos toda la fila toca la misma línea en octavas",
+      "El barrito del Paquidermo ahora lo hacen un trombón y un saxo barítono",
+      "Corregida la afinación de las notas que se deslizan, también en guitarras y bajo"
+     ],
+     "archivo": "../aerocosmos.html",
+     "post": "../blog/posts/bitacora-de-jyorg-y-ralok/"
+    },
+    {
      "v": "núcleo",
      "nombre": "Viaje al núcleo",
      "f": "diciembre 2026",
@@ -607,7 +620,7 @@
       "Paquidermo Funk: el noveno ritmo, al paso y con el peso de los elefantes",
       "Mandos para la velocidad, el ritmo y el groove: recto o con vaivén, empujado o recostado, pocas o muchas notas"
      ],
-     "archivo": "../aerocosmos.html",
+     "archivo": "../aerocosmos-v3.html",
      "post": "../blog/posts/bitacora-del-capitan/"
     },
     {

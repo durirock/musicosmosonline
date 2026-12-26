@@ -190,8 +190,16 @@
       "v": "núcleo",
       "nombre": "Planeta Funk · viaje al núcleo, Paquidermo Funk y los mandos del groove",
       "fecha": "2026-12-26",
-      "archivo": "aerocosmos.html",
+      "archivo": "aerocosmos-v3.html",
       "post": "bitacora-del-capitan"
+    },
+    {
+      "universo": "planetafunk",
+      "v": "bronces",
+      "nombre": "Planeta Funk · la fila de bronces: trompeta, trombón, saxos y tuba grabados",
+      "fecha": "2026-12-26",
+      "archivo": "aerocosmos.html",
+      "post": "bitacora-de-jyorg-y-ralok"
     }
   ]
 }

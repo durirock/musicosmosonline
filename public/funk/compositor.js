@@ -371,7 +371,7 @@ function Compositor(semilla, op) {
     const men = tipo[0] === 'm' && tipo !== 'maj9', pen = men ? [[0, 3, 5, 7], [7, 10, 12, 15], [10, 12, 15, 12]] : [[0, 3, 4, 7], [7, 10, 12, 9], [10, 12, 10, 7]];
     est.g2 = ostinato(z, null, T.cruces ? 10 : 16, .42, pen); est.g3 = ostinato(z, null, T.id === 'tambor' ? 12 : 16, .4, pen);
     est.cl = ostinato(z, null, T.cruces ? 14 : 16, .5, [[0, 10, 12, 3], [7, 10, 12, 15], [0, 7, 10, 12]]);
-    est.br = riffBronces(z, est.riff, 16);
+    est.br = riffBronces(z, est.riff, 16); est.un = z.si(T.grave ? .65 : .45) ? 1 : 0;      // a veces toda la fila toca la misma línea en octavas
   }
   abrir(ti);
 
@@ -451,7 +451,7 @@ function Compositor(semilla, op) {
     /* bronces: contestan */
     if (cap.bronces && !freno && (F.id === 'coro' || F.id === 'vamp' || F.id === 'puente' || (F.id === 'verso' && sec > 2 && k % 4 === 3) || (F.id === 'solo' && k > 7 && k % 4 === 3))) {
       const v = voces(A.t, A.r, T.grave ? 55 : 66, null), arr = [v[v.length - 1], v[v.length - 2], v[0] - 12 < 46 ? v[0] : v[0] - 12];
-      est.br.filter(x => x.b === k % 4 && x.s < cb).forEach(x => { const sub = [0, 2, 3, 5][x.c]; Ev.push({ i: 'bronces', s: x.s, ms: arr.map(m => { let q = m + sub; const pc = ((q - A.r) % 12 + 12) % 12; if (!ACORDES[A.t].esc.includes(pc)) q--; return q; }), v: .7 + e * .3, d: x.d, a: x.a }); });
+      est.br.filter(x => x.b === k % 4 && x.s < cb).forEach(x => { const sub = [0, 2, 3, 5][x.c]; Ev.push({ i: 'bronces', un: est.un, grave: T.grave, s: x.s, ms: arr.map(m => { let q = m + sub; const pc = ((q - A.r) % 12 + 12) % 12; if (!ACORDES[A.t].esc.includes(pc)) q--; return q; }), v: .7 + e * .3, d: x.d, a: x.a }); });
       if (ult && F.id !== 'solo') Ev.push({ i: 'bronces', s: cb - 6, ms: arr, v: .8, d: 5.4, a: 'l' });
     }
     if (T.grave && !freno && (F.id === 'quiebre' ? k % 2 === 1 : k === F.n - 1 || F.id === 'vamp' && k % 4 === 1)) Ev.push({ i: 'barrito', s: z.uno([2, 10]), v: .55 + e * .35, d: z.entre(4, 6), m: A.r + 60 });

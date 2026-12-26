@@ -18,8 +18,10 @@
 (function (raiz) {
 'use strict';
 const AQUI = (() => { try { return document.currentScript.src.replace(/[^/]*$/, ''); } catch (_) { return 'funk/'; } })();
-const PRIMERO = ['bat', 'bajo_c', 'bajo_x', 'bajo', 'guit_c', 'guit_x', 'perc', 'slap', 'clav'], DESPUES = ['trp_c', 'tbn_c', 'ten_c', 'guit', 'rhodes', 'solo', 'trp', 'tbn', 'ten', 'alto'];
-const LARGOS = new Set(['bajo', 'guit', 'solo', 'rhodes', 'trp', 'tbn', 'ten', 'alto', 'clav']);
+const PRIMERO = ['bat', 'bajo_c', 'bajo_x', 'bajo', 'guit_c', 'guit_x', 'perc', 'slap', 'clav'], DESPUES = ['trq', 'tbo', 'tes', 'bar', 'tub', 'guit', 'rhodes', 'tbo_c', 'trq_l', 'tbo_l', 'tes_l', 'solo', 'tub_l', 'bar_l', 'alto', 'tbo_g'];
+const LARGOS = new Set(['bajo', 'guit', 'solo', 'rhodes', 'alto', 'clav', 'trq', 'trq_l', 'tbo', 'tbo_l', 'tbo_c', 'tbo_g', 'tes', 'tes_l', 'bar', 'bar_l', 'tub', 'tub_l']);
+/* la fila de bronces: cada músico tiene su registro, su lugar, su atraso (ms) y una afinación apenas propia (centésimas) */
+const FILA = { trq: { lo: 53, hi: 86, pan: .30, tarde: 0, cen: 4, a: .50 }, tr2: { de: 'trq', lo: 53, hi: 86, pan: .12, tarde: 9, cen: -8, a: .36 }, tes: { lo: 45, hi: 86, pan: -.08, tarde: 5, cen: -3, a: .50 }, tbo: { lo: 40, hi: 67, pan: -.32, tarde: 8, cen: 5, a: .58 }, bar: { lo: 36, hi: 68, pan: -.18, tarde: 6, cen: -5, a: .46 } };
 /* dónde cae cada mano respecto del reloj, en milisegundos: el bombo es el reloj, el bajo se recuesta,
    la caja llega un pelo tarde y la guitarra empuja. Ahí vive el groove */
 const RELOJ = { bombo: 0, caja: 7, hh: -3, bajo: 5, g1: -4, g2: -2, g3: 3, clav: -2, perc: 2, bronces: 9, solo: 13, organo: 2, rhodes: 5 };
@@ -65,7 +67,9 @@ function crear(ctx, destino, op) {
   let giro;
   { const e = G(1), d = ctx.createDelay(.05), lg = G(.0011), am = G(1), ag = G(.16); d.delayTime.value = .006; giro = ctx.createOscillator(); giro.frequency.value = .9; hilo(giro, lg); lg.connect(d.delayTime); hilo(giro, ag); ag.connect(am.gain); giro.start();
     hilo(e, tibia(1.7, .08), F('highpass', 160), d, am, F('lowpass', 5200)); const fin = F('peaking', 900, .8, 2); am.disconnect(); hilo(am, F('lowpass', 5200), fin); tira('organo', e, fin, -.2, .2); }
-  { const e = G(1), c = C(-18, 3, .012, .16); hilo(e, F('highpass', 170), F('peaking', 2800, .8, 3), c); tira('bronces', e, c, 0, .2); }
+  { // los bronces: en una sala chica, con las primeras paredes a cada lado y la cinta apenas pasada
+    const e = G(1), s = G(1), c = C(-19, 2.6, .018, .17); hilo(e, F('highpass', 75), F('peaking', 330, .9, -2), F('peaking', 1700, .8, 2), F('highshelf', 4200, 0, 4), c, tibia(1.25, .08), s);
+    [[.0113, -.8, .20], [.0171, .8, .18], [.0289, -.4, .12]].forEach(([r, p, g]) => { const dl = ctx.createDelay(.05); dl.delayTime.value = r; hilo(c, dl, F('lowpass', 4200), G(g), P(p), s); }); tira('bronces', e, s, 0, .24); }
   { const e = G(1), s = G(1), pre = G(2.6); hilo(e, F('highpass', 220), F('peaking', 850, .8, 4), pre, tibia(5, .1), F('peaking', 2600, 1, 3), F('lowpass', 4300, .7), G(.5), s); tira('solo_e', e, s, .1, .22, .3); }   // guitarra solista, con el ampli arriba
   { const e = G(1), s = C(-20, 3, .01, .15); hilo(e, F('highpass', 150), F('peaking', 3000, .8, 2), s); tira('solo_l', e, s, .08, .26, .16); }
   // equilibrio de la mezcla, medido con la banda sonando
@@ -98,29 +102,47 @@ function crear(ctx, destino, op) {
   }
   function toca(sp, o) {      // o: t, m, v, d, a(ganancia), sal, b(bend), vib, cae, sube, filtro, ata, rel, capa
     const r = busca(sp, o.m, o.capa === undefined ? o.v : o.capa, o.filtro); if (!r) return; const { S, x } = r;
-    if (x.o) o.t = Math.max(ctx.currentTime, o.t - x.o);          // el dedo toca la cuerda antes de que la nota hable: se adelanta justo eso
-    const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = S.b; const rt = o.m === undefined ? (o.rt || 1) : Math.pow(2, (o.m - x.m) / 12), max = x.d / rt * .985;
+    if (x.o && !o.desde) o.t = Math.max(ctx.currentTime, o.t - x.o);          // el dedo toca la cuerda antes de que la nota hable: se adelanta justo eso
+    const de = Math.min(o.desde || 0, x.d * .4), s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = S.b; const rt = o.m === undefined ? (o.rt || 1) : Math.pow(2, (o.m + (o.cen || 0) / 100 - x.m) / 12), max = (x.d - de) / rt * (o.curva ? .74 : .985);
     const d = Math.min(o.d === undefined ? max : o.d, max), rel = o.rel === undefined ? .05 : o.rel, fin = Math.min(d + rel, max), a = o.a * Math.pow(o.v === undefined ? 1 : o.v, 1.35), at = o.ata || .0015;
-    if (o.b || o.vib || o.cae || o.sube) {
+    if (o.b || o.vib || o.cae || o.sube || o.curva) {
       const n = Math.max(8, Math.ceil(fin * 80)), c = new Float32Array(n);
       for (let i = 0; i < n; i++) { const t = i / (n - 1) * fin; let p = o.b ? o.b * Math.exp(-Math.pow(t / (.055 + Math.min(.09, d * .1)), 2)) : 0;
-        if (o.vib && t > .22) p += Math.sin((t - .22) * 6.283 * 5.6) * .32 * Math.min(1, (t - .22) / .35); if (o.cae && t > d * .45) p -= Math.pow((t - d * .45) / (fin - d * .45), 1.7) * 7; if (o.sube && t > d * .3) p += Math.pow((t - d * .3) / (fin - d * .3), 2) * 3.5; c[i] = rt * Math.pow(2, p / 12); }
-      s.playbackRate.setValueAtTime(c[0], o.t); s.playbackRate.setValueCurveAtTime(c, o.t, fin);
+        if (o.vib && t > .22) p += Math.sin((t - .22) * 6.283 * 5.6) * .32 * Math.min(1, (t - .22) / .35); if (o.cae && t > d * .45) p -= Math.pow((t - d * .45) / (fin - d * .45), 1.7) * 7; if (o.sube && t > d * .3) p += Math.pow((t - d * .3) / (fin - d * .3), 2) * 3.5; if (o.curva) p += o.curva(i / (n - 1), t); c[i] = rt * Math.pow(2, p / 12); }
+      s.playbackRate.value = c[0]; s.playbackRate.setValueCurveAtTime(c, o.t, fin);
     } else s.playbackRate.value = rt;
     g.gain.setValueAtTime(0, o.t); g.gain.linearRampToValueAtTime(a, o.t + at); if (o.crece) { g.gain.setValueAtTime(a * .8, o.t + .09); g.gain.linearRampToValueAtTime(a * .3, o.t + .2); g.gain.linearRampToValueAtTime(a * 1.05, o.t + d); } else g.gain.setValueAtTime(a, o.t + Math.max(at, d)); g.gain.linearRampToValueAtTime(0, o.t + fin + .002);
-    s.connect(g); if (o.pan && ctx.createStereoPanner) { const p = P(o.pan); g.connect(p); p.connect(o.sal); } else g.connect(o.sal);
-    s.start(o.t, Math.max(0, x.t + S.off), Math.min(x.d, (fin + .02) * rt * 1.5)); s.stop(o.t + fin + .03);
+    if (o.brilla) { const f = F('lowpass', o.brilla[0], .5); f.frequency.setValueAtTime(o.brilla[0], o.t); f.frequency.exponentialRampToValueAtTime(o.brilla[1], o.t + Math.max(.05, d * .92)); s.connect(f); f.connect(g); } else s.connect(g); if (o.pan && ctx.createStereoPanner) { const p = P(o.pan); g.connect(p); p.connect(o.sal); } else g.connect(o.sal);
+    s.start(o.t, Math.max(0, x.t + S.off + de), Math.min(x.d - de, (fin + .02) * rt * 1.5)); s.stop(o.t + fin + .03);
   }
   function tuba(t, m, v, d) {                     // el bajo del paquidermo: cuerda, metal una octava bajo su registro, y la planta del pie
-    const J = canal.bajo.ent, dd = Math.min(d, 1.1); toca('bajo', { t, m, v, a: .74, sal: J, d: dd, rel: .07 }); const S = SP.tbn ? 'tbn' : SP.tbn_c ? 'tbn_c' : null; if (S) toca(S, { t: t + .004, m, v, capa: .9, a: .5, sal: J, d: dd, rel: .09, ata: .018, b: -.6 });
-    const s = ctx.createOscillator(), g = G(0), f = hz(m); s.frequency.setValueAtTime(f * 1.9, t); s.frequency.exponentialRampToValueAtTime(f, t + .055); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.34 * v, t + .005); g.gain.setTargetAtTime(0, t + .05, .06 + dd * .2); s.connect(g); g.connect(J); s.start(t); s.stop(t + dd + .6);
+    const J = canal.bajo.ent, dd = Math.min(d, 1.1); toca('bajo', { t, m, v, a: .74, sal: J, d: dd, rel: .07 }); const S = d < .34 && SP.tub ? 'tub' : SP.tub_l ? 'tub_l' : SP.tub ? 'tub' : null; if (S) toca(S, { t: t + .003, m, v, capa: v, a: .62, sal: J, d: dd, rel: .10, ata: .006 });
+    const s = ctx.createOscillator(), g = G(0), f = hz(m); s.frequency.setValueAtTime(f * 1.9, t); s.frequency.exponentialRampToValueAtTime(f, t + .055); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.24 * v, t + .005); g.gain.setTargetAtTime(0, t + .05, .06 + dd * .2); s.connect(g); g.connect(J); s.start(t); s.stop(t + dd + .6);
   }
-  function barrita(t, m, v, d) {                  // el barrito: garganta áspera que sube, se sostiene y cae
-    const f = hz(m), w = ctx.createWaveShaper(), c = new Float32Array(257), am = G(.62), ao = ctx.createOscillator(), ag = G(.38), g = G(0), sal = G(1); for (let i = 0; i < 257; i++) c[i] = Math.tanh((i / 128 - 1) * 3.4); w.curve = c;
-    [1, 1.013, 2.02].forEach((r, i) => { const o = ctx.createOscillator(), q = G([.5, .4, .22][i]); o.type = 'sawtooth'; const F = o.frequency; F.setValueAtTime(f * r * .62, t); F.exponentialRampToValueAtTime(f * r * 1.32, t + d * .24); F.linearRampToValueAtTime(f * r * 1.22, t + d * .6); F.exponentialRampToValueAtTime(f * r * .7, t + d); o.connect(q); q.connect(w); o.start(t); o.stop(t + d + .05); });
-    ao.frequency.setValueAtTime(58, t); ao.frequency.linearRampToValueAtTime(83, t + d * .4); ao.frequency.linearRampToValueAtTime(44, t + d); hilo(ao, ag); ag.connect(am.gain); ao.start(t); ao.stop(t + d + .05); w.connect(am);
-    [[720, 3, 1], [1550, 4, .8], [2900, 4, .4]].forEach(([q, k, a]) => { const b = F('bandpass', q, k), n = G(a); b.frequency.setValueAtTime(q * .7, t); b.frequency.linearRampToValueAtTime(q * 1.15, t + d * .3); b.frequency.linearRampToValueAtTime(q * .75, t + d); hilo(am, b, n, g); });
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.30 * v, t + d * .12); g.gain.setValueAtTime(.30 * v, t + d * .62); g.gain.linearRampToValueAtTime(0, t + d); hilo(g, sal, canal.bronces.ent); g.connect(salaE);
+  /* un músico de la fila. c: corta · f: larga que cae · l: larga que crece · d: larga que sube al final */
+  function metal(q, t, m, v, d, art, sal, gan) {
+    const M = FILA[q], n = M.de || q; if (!SP[n] && !SP[n + '_l']) return; while (m > M.hi) m -= 12; while (m < M.lo) m += 12;
+    const o = { t: t + (M.tarde + gauss() * 4) / 1000, m, v, capa: lim01(v * v * 1.05 + (az() - .5) * .22), cen: M.cen + (az() - .5) * 9, a: M.a * gan, sal, pan: M.pan };
+    if ((art === 'c' && d < .42 || !SP[n + '_l']) && SP[n]) { toca(n, Object.assign(o, { d: Math.max(.085, d * 1.12), rel: .055, b: az() < .22 ? -.4 : 0 })); return; }
+    if (art === 'f' && n === 'tbo' && SP.tbo_c && m > 41 && m < 61) { toca('tbo_c', Object.assign(o, { capa: .9, rel: .08 })); return; }      // la caída de vara, tal como se grabó
+    const L = n + '_l'; Object.assign(o, { capa: .95, d, rel: art === 'c' ? .07 : .13, b: -(.35 + az() * .5) });
+    if (art === 'f') { o.cae = 1; o.d = Math.max(d, .42); } else if (art === 'd') o.sube = 1; else if (art === 'l') { o.crece = 1; o.brilla = [700 + v * 500, 9500]; }
+    toca(L, o);
+  }
+  const lim01 = x => Math.max(0, Math.min(.999, x));
+  let ulSolo = { voz: '', fin: -9, m: 0 };
+  function canta(t, e, d) {                       // el solista: ataca, liga, y solo vibra en las notas que lo piden
+    const n = { ten: 'tes', tbn: 'tbo' }[e.voz], hueco = t - ulSolo.fin, liga = ulSolo.voz === n && hueco < .06 && hueco > -.12 && Math.abs(e.m - ulSolo.m) <= 7 && e.m !== ulSolo.m, larga = SP[n + '_l'], pr = ulSolo.m; ulSolo = { voz: n, fin: t + d, m: e.m };
+    if (!liga && d < .24 && SP[n]) { toca(n, { t, m: e.m, v: e.v, capa: lim01(e.v), a: .74, sal: canal.solo_l.ent, d: d * 1.1, rel: .05, cen: (az() - .5) * 8, b: e.b || 0 }); return; } if (!larga) return;
+    toca(n + '_l', { t, m: e.m, v: e.v, capa: n === 'tes' && d > .7 ? 0 : .95, a: .72, sal: canal.solo_l.ent, d, rel: .085, cen: (az() - .5) * 8, desde: liga ? .11 : 0, ata: liga ? .028 : .005, b: liga ? lim2(pr - e.m) : e.b || (d > .3 ? -.45 : 0), vib: n === 'tbo' && d > .7 ? 1 : 0, brilla: d > .5 ? [2600 + e.v * 2500, 8500] : 0 });
+  }
+  const lim2 = x => Math.max(-3, Math.min(3, x));
+  /* el barrito: trombón y saxo barítono con la garganta abierta. Sube, tiembla y se derrumba, como lo hacen los trombonistas */
+  function barrita(t, m, v, d) {
+    const am = G(.66), ao = ctx.createOscillator(), ag = G(.34), sal = G(.9); ao.frequency.setValueAtTime(23, t); ao.frequency.linearRampToValueAtTime(31, t + d * .4); ao.frequency.linearRampToValueAtTime(19, t + d); hilo(ao, ag); ag.connect(am.gain); ao.start(t); ao.stop(t + d + .3); hilo(am, tibia(2.6, .1), F('peaking', 1250, 1, 5), sal, canal.bronces.ent); { const e = G(.5); sal.connect(e); e.connect(salaE); }
+    const grito = (alto, tiembla) => (u, s) => (u < .24 ? -9 + (9 + alto) * Math.sin(u / .24 * 1.571) : u < .62 ? alto - (u - .24) * 2.4 : alto - .9 - Math.pow((u - .62) / .38, 1.5) * 13) + Math.sin(s * 41) * tiembla; let k = m; while (k > 65) k -= 12;
+    if (SP.tbo_l) { toca('tbo_l', { t, m: k, v, capa: .99, a: .8, sal: am, d, rel: .12, ata: .02, curva: grito(5, .35) }); toca('tbo_l', { t: t + .022, m: k - 5, v, capa: .99, a: .5, sal: am, d: d * .94, rel: .12, ata: .03, cen: 14, curva: grito(4, .5) }); }
+    if (SP.tbo_g) toca('tbo_g', { t: t + .01, m: Math.min(60, k), v, capa: .9, a: .34, sal: am, d: d * .9, rel: .1, ata: .02, curva: grito(4, .2) }); if (SP.bar_l) toca('bar_l', { t: t + .03, m: k - 12, v, capa: .9, a: .4, sal: am, d, rel: .16, ata: .04, curva: grito(3, .3) });
   }
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
   function bajoNave(t, m, v, d) {                 // el bajo de la nave: tres osciladores y un filtro que abre la boca
@@ -162,12 +184,15 @@ function crear(ctx, destino, op) {
       case 'clav': { const w = wahC.frequency; w.setTargetAtTime(500 + e.v * 2100, t, .012); w.setTargetAtTime(480, t + .04, .09); toca('clav', { t, m: e.m, v: e.v, capa: 0, a: .8, sal: J.clav.ent, d: Math.min(d, .22), rel: .025 }); break; }
       case 'rhodes': e.ms.forEach((m, i) => toca('rhodes', { t: t + i * .004, m, v: e.v, a: .42, sal: J.rhodes.ent, d, rel: .12 })); break;
       case 'organo': giro.frequency.setTargetAtTime(e.sube || d < .3 ? 6.4 : .9, t, .7); e.ms.forEach(m => tubo(t, m, e.v, d)); break;
-      case 'bronces': { const Q = ['trp', 'ten', 'tbn'], pan = [.22, -.05, -.28], c = e.a === 'c'; e.ms.forEach((m, i) => { const s = Q[i] || 'ten', k = c && SP[s + '_c'] ? s + '_c' : SP[s] ? s : s + '_c'; toca(k, { t: t + i * .003 + az() * .006, m: i === 0 && m < 62 ? m + 12 : m, v: e.v, capa: .9, a: .62, sal: J.bronces.ent, d, rel: c ? .04 : .1, pan: pan[i], cae: e.a === 'f', sube: e.a === 'd', crece: e.a === 'l', b: e.a === 'l' || e.a === 'f' ? -.7 : 0 }); }); break; }
+      case 'bronces': { const J1 = J.bronces.ent, [A1, B1, C1] = [e.ms[0], e.ms[1] || e.ms[0], e.ms[2] || e.ms[1] || e.ms[0]], alto = A1 < 60 && !e.grave ? A1 + 12 : A1, v = lim01(e.v * (.88 + az() * .16));
+        if (e.un) { metal('trq', t, alto, v, d, e.a, J1, 1); metal('tes', t, alto - 12, v, d, e.a, J1, 1.1); metal('tbo', t, alto - 12, v, d, e.a, J1, 1.1); metal('bar', t, alto - 24, v, d, e.a, J1, 1.15); }      // todos la misma línea, en octavas
+        else { metal('trq', t, alto, v, d, e.a, J1, 1); metal('tes', t, B1, v, d, e.a, J1, 1); metal('tbo', t, C1, v, d, e.a, J1, 1); metal('bar', t, C1 - 12, v, d, e.a, J1, .95); }
+        if (!ligero) metal('tr2', t, e.un ? alto : B1 < 60 ? B1 + 12 : B1, v, d, e.a, J1, 1); break; }
       case 'barrito': barrita(t, e.m, e.v, Math.min(1.7, d)); break;
       case 'solo': { const o = { t, m: e.m, v: e.v, d, b: e.b, vib: e.vib };
         if (e.voz === 'silbo') silba(t, e.m - 12, e.v, d, e.vib); else if (e.voz === 'organo') tubo(t, e.m, e.v * 2, d, e.b);
         else if (e.voz === 'solo') toca('solo', Object.assign(o, { a: .7, sal: J.solo_e.ent, rel: .06 })); else if (e.voz === 'rhodes') toca('rhodes', { t, m: e.m, v: e.v, a: .8, sal: J.solo_l.ent, d: d + .1, rel: .1 }); else if (e.voz === 'clav') toca('clav', { t, m: e.m, v: e.v, capa: 0, a: .9, sal: J.solo_l.ent, d, rel: .04, b: e.b });
-        else toca(e.voz === 'ten' && d < .2 && SP.ten_c ? 'ten_c' : e.voz, Object.assign(o, { a: .8, capa: .9, sal: J.solo_l.ent, rel: .07, ata: .006, b: e.b || (d > .3 ? -.35 : 0) })); break; }
+        else if (e.voz === 'ten' || e.voz === 'tbn') canta(t, e, d); else toca(e.voz, Object.assign(o, { a: .8, capa: .9, sal: J.solo_l.ent, rel: .07, ata: .006, b: e.b || (d > .3 ? -.35 : 0) })); break; }
     }
   }
 
