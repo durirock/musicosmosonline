@@ -40,6 +40,25 @@
   ],
   "posts": [
     {
+      "slug": "los-tres-vuelos",
+      "title": "Los tres vuelos",
+      "hook": "¿Qué nace cuando el Fénix del sur vuela con la dragona de Oriente?",
+      "deck": "La Orquesta del Surgente aprende las escalas de Oriente: la dragona blanca, Kai Kai y Treng Treng trenzados, y un hijo de los dos cielos.",
+      "date": "2026-12-26",
+      "mins": 2,
+      "tags": [
+        "Orquesta del Surgente",
+        "Música de las Esferas",
+        "Kai Kai y Treng Treng"
+      ],
+      "seccion": "chamalnquimyst-labs",
+      "version": {
+        "universo": "orquesta",
+        "v": "tres vuelos"
+      },
+      "img": "posts/los-tres-vuelos/img/hijo.jpg"
+    },
+    {
       "slug": "para-mi-nino",
       "title": "Para mi niño",
       "hook": "¿Qué queda de una tarde de lluvia cuando alguien la toca al piano?",

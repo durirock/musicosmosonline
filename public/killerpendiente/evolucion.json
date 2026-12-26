@@ -1260,6 +1260,24 @@
    "psique": "El niño que tararea y el maestro que escribe, en la misma mesa. Nada se borra: cada versión se suma a las anteriores.",
    "hitos": [
     {
+     "v": "tres vuelos",
+     "nombre": "El Fénix, la Dragona y el Hijo",
+     "f": "diciembre 2026",
+     "color": "#6FC3FF",
+     "plataformas": [
+      "web",
+      "celular"
+     ],
+     "puntos": [
+      "Dos sinfonías infinitas más: el Vuelo de la Dragona, en las escalas de Oriente, y el Hijo de los dos cielos, que mezcla a ambos",
+      "Cuatro sinfonías nuevas: la gesta de los reinos, el viento entre los bambúes, Kai Kai y Treng Treng, Isa",
+      "Las serpientes de agua y fuego suben trenzadas alrededor del Fénix",
+      "La energía azul en las órbitas; el disco se hunde con los graves como un parlante"
+     ],
+     "archivo": "../orquesta/index.html",
+     "post": "../blog/posts/los-tres-vuelos/"
+    },
+    {
      "v": "para mi niño",
      "nombre": "La música de quien la hizo",
      "f": "diciembre 2026",
