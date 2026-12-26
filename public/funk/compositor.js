@@ -15,7 +15,7 @@
       que todavía se le parece. Por eso cambia sin dejar de ser el mismo.
    3. EL ENTRETEJIDO: bombo desde los acentos del bajo; guitarra, clavinete y bronces ocupan
       los huecos que el bajo deja. Nadie toca encima de nadie.
-   4. EL VIAJE: ocho tierras. Siete recorren la historia del funk; la octava va más allá.
+   4. EL VIAJE: ocho ritmos sobre el mismo planeta. Siete recorren la historia del funk; el octavo va más allá.
    ========================================================================== */
 (function (raiz) {
 'use strict';
@@ -59,10 +59,10 @@ function sincopa(golpes, n) {          // golpes: Set de pasos con ataque; n: pa
   return s / (n / 16);
 }
 
-/* ── las ocho tierras ───────────────────────────────────────────────────────────
+/* ── los ocho ritmos ───────────────────────────────────────────────────────────
    r  = probabilidad de ataque del bajo en cada semicorchea
    sin = síncopa buscada · den = ataques por compás · voz = quién lleva el bajo           */
-const TIERRAS = [
+const RITMOS = [
   { id: 'raiz', glifo: 'raiz', bpm: [88, 96], sw: .60, bajo: 'dedo', den: 7, sin: 6, fant: .30, tipos: ['9', '7#9'], puente: '9',
     r: [1, .1, .3, .75, .05, .1, .7, .3, .35, .1, .7, .3, .05, .3, .6, .3],
     bat: 'segunda', cap: { g2: 1, organo: .8, cencerro: .9, pandero: .6, conga: .3 }, solos: ['organo', 'solo'], tonos: [5, 7, 0] },
@@ -90,7 +90,7 @@ const TIERRAS = [
     bat: 'lineal', cap: { clav: 1, g1: .8, g2: .7, bronces: .9, conga: 1, rhodes: .6, triangulo: .3 }, solos: ['solo', 'alto'], tonos: [4, 6, 1],
     cruces: true }
 ];
-const IDX = {}; TIERRAS.forEach((t, i) => IDX[t.id] = i);
+const IDX = {}; RITMOS.forEach((t, i) => IDX[t.id] = i);
 
 /* La forma: quién entra, cuánto dura y cuánta fuerza lleva */
 const FORMA = [
@@ -208,7 +208,7 @@ function bateria(z, T, bajoCompas, cb, e, seccion, k) {
     if (est === 'tambor') [6, 8, 14].forEach(s => z.si(.6) && B.add(s));
     if (B.size < 3) B.add(z.uno([6, 7, 10]));
   }
-  // la caja: 2 y 4; en algunas tierras el segundo golpe se corre y todo se inclina
+  // la caja: 2 y 4; en algunos ritmos el segundo golpe se corre y todo se inclina
   const corr = (est === 'segunda' && k % 2) || (est === 'uno' && k % 4 === 3) || (est === 'lineal' && k % 2);
   C.set(4, .95); C.set(corr && cb === 16 ? (est === 'segunda' ? 13 : 14) : Math.min(12, cb - 2), .95);
   if (est === 'tambor') { C.clear(); C.set(4, .8); C.set(11, .55); C.set(12, .75); }
@@ -340,11 +340,11 @@ function percusion(z, T, cap, cb, k, e) {
 /* ══ EL VIAJE ══════════════════════════════════════════════════════════════════ */
 function Compositor(semilla, op) {
   op = op || {}; const z = Azar(semilla || (Date.now() & 0x7fffffff));
-  let ti = op.tierra !== undefined ? (IDX[op.tierra] || 0) : 1, pedida = null, sec = 0, k = 0, total = 0, T, est, bpm = 0, tono = 4, visit = [];
+  let ti = op.ritmo !== undefined ? (IDX[op.ritmo] || 0) : 1, pedida = null, sec = 0, k = 0, total = 0, T, est, bpm = 0, tono = 4, visit = [];
   const mundo = { energia: .5, tempo: 1 };
 
-  function abrir(i) {                    // llegar a una tierra: tono, tempo, riff, quién toca
-    ti = i; T = TIERRAS[i]; visit.push(i); if (visit.length > 5) visit.shift(); sec = 0; k = 0;
+  function abrir(i) {                    // llegar a un ritmo: tono, tempo, riff, quién toca
+    ti = i; T = RITMOS[i]; visit.push(i); if (visit.length > 5) visit.shift(); sec = 0; k = 0;
     tono = z.uno(T.tonos); const tipo = z.uno(T.tipos), cap = {};
     for (const n in T.cap) if (z.si(T.cap[n])) cap[n] = 1;
     const meta = z.entre(T.bpm[0], T.bpm[1]);
@@ -370,7 +370,7 @@ function Compositor(semilla, op) {
   function compas() {
     const F = FORMA[sec], ult = k === F.n - 1, cap = est.cap, Ev = [], e = lim(F.e * (.75 + mundo.energia * .5), .15, 1);
     if (F.id === 'freno') bpm += (est.meta - bpm) * .5; else bpm += (est.meta - bpm) * .34;
-    const cb = T.cruces && F.id === 'vamp' && k % 4 === 3 ? 14 : 16;       // la tierra felina a veces salta un compás de 7
+    const cb = T.cruces && F.id === 'vamp' && k % 4 === 3 ? 14 : 16;       // el ritmo felino a veces salta un compás de 7
     const A = acorde(), base = A.r + 24 + (A.r < 4 ? 12 : 0);              // el bajo vive entre Mi1 y Re#2 de raíz
     const alt = (h, lo) => { let m = base + h; while (m < lo) m += 12; return m; };
 
@@ -448,9 +448,9 @@ function Compositor(semilla, op) {
       else { Ev.push({ i: 'bat', k: 'caja', s: 0, v: .3 }); Ev.push(...redoble(z, cb, 6, 1)); if (z.si(.5)) Ev.push({ i: 'perc', k: z.uno(['vibraslap', 'silbato', 'arbol']), s: 0, v: .6 }); [-5, -2, -1].forEach((h, i) => Ev.push({ i: 'bajo', voz: T.bajo, s: cb - 3 + i, m: alt(h, 28), v: .85, d: .9, a: T.bajo === 'slap' ? 'pulgar' : 'n' })); }
     }
 
-    const out = { n: total, pasos: cb, bpm: bpm * mundo.tempo, sw: T.sw, tierra: T.id, ti, seccion: F.id, k, de: F.n, energia: e, acorde: A, gen: est.gen, solista: F.id === 'solo' ? est.quien : '', ev: uno(Ev, cb) };
+    const out = { n: total, pasos: cb, bpm: bpm * mundo.tempo, sw: T.sw, ritmo: T.id, ti, seccion: F.id, k, de: F.n, energia: e, acorde: A, gen: est.gen, solista: F.id === 'solo' ? est.quien : '', ev: uno(Ev, cb) };
     total++; total16 += cb; k++;
-    if (k >= F.n) { k = 0; sec++; if (sec >= FORMA.length) { let sg = pedida; pedida = null; if (sg === null) { const l = TIERRAS.map((_, i) => i).filter(i => !visit.includes(i)); sg = z.uno(l); } abrir(sg); } else if (pedida !== null && sec < FORMA.length - 1) { sec = FORMA.length - 1; } }
+    if (k >= F.n) { k = 0; sec++; if (sec >= FORMA.length) { let sg = pedida; pedida = null; if (sg === null) { const l = RITMOS.map((_, i) => i).filter(i => !visit.includes(i)); sg = z.uno(l); } abrir(sg); } else if (pedida !== null && sec < FORMA.length - 1) { sec = FORMA.length - 1; } }
     else if (pedida !== null && sec < FORMA.length - 1 && k % 2 === 0) { sec = FORMA.length - 1; k = 0; }
     return out;
   }
@@ -461,9 +461,9 @@ function Compositor(semilla, op) {
     const B = Object.values(b).sort((p, q) => p.s - q.s); B.forEach((x, i) => { if (i + 1 < B.length) x.d = Math.min(x.d, B[i + 1].s - x.s); });
     return B.concat(o);
   }
-  return { compas, mundo, ir: id => { const i = typeof id === 'number' ? id : IDX[id]; if (i !== undefined && TIERRAS[i]) pedida = i; }, estado: () => ({ T, sec, k, tono, bpm, est }), tierras: TIERRAS };
+  return { compas, mundo, ir: id => { const i = typeof id === 'number' ? id : IDX[id]; if (i !== undefined && RITMOS[i]) pedida = i; }, estado: () => ({ T, sec, k, tono, bpm, est }), ritmos: RITMOS };
 }
 
-const API = { Compositor, TIERRAS, FORMA, sincopa, notaDe, Azar, ACORDES };
+const API = { Compositor, RITMOS, FORMA, sincopa, notaDe, Azar, ACORDES };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else raiz.FunkCompositor = API;
 })(typeof window !== 'undefined' ? window : globalThis);

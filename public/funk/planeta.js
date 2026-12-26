@@ -16,7 +16,7 @@ const M = THREE.MathUtils, lim = M.clamp, MOV = IS_MOBILE, V3 = (x, y, z) => new
 const leer = (k, d) => { try { return localStorage.getItem(k) || d; } catch (_) { return d; } }, guardar = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
 
 /* ══ 1 · LA BANDA ══════════════════════════════════════════════════════════ */
-const TIERRAS = {        // nombre en los dos idiomas, dos colores y un dibujo de trazo
+const RITMOS = {        // nombre en los dos idiomas, dos colores y un dibujo de trazo
   raiz:   { n: 'Raíz · Roots', c: [0xffb347, 0x7b4dff], d: 'M12 3v8M12 11c-3 2-5 4-6 10M12 11c3 2 5 4 6 10M12 11c0 4 0 6 0 10M12 6c-2-2-4-2-5-1M12 6c2-2 4-2 5-1' },
   uno:    { n: 'El Uno · The One', c: [0xff3d6e, 0xffc23d], d: 'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 12m-2.4 0a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0M12 3v4' },
   pulgar: { n: 'El pulgar · The thumb', c: [0xff7a1a, 0x18e0d0], d: 'M4 4v16M20 4v16M4 12c3-7 5-7 8 0s5 7 8 0' },
@@ -26,7 +26,7 @@ const TIERRAS = {        // nombre en los dos idiomas, dos colores y un dibujo d
   espejo: { n: 'El espejo · The mirror', c: [0xff6bd6, 0x8ad8ff], d: 'M12 14m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M12 7V2M5 14h14M12 7c-3 2-4 4.500-4 7s1 5 4 7c3-2 4-4.500 4-7s-1-5-4-7' },
   felino: { n: 'El felino · The feline', c: [0xff4fd8, 0x9dff3d], d: 'M2 12c3-5 6.500-7 10-7s7 2 10 7c-3 5-6.500 7-10 7s-7-2-10-7zM12 6.500c-2 3-2 8 0 11c2-3 2-8 0-11' }
 };
-let N = null, falla = false, colA = new THREE.Color(0xff3d6e), colB = new THREE.Color(0xffc23d), tierra = '', metaA = colA.clone(), metaB = colB.clone();
+let N = null, falla = false, colA = new THREE.Color(0xff3d6e), colB = new THREE.Color(0xffc23d), ritmo = '', metaA = colA.clone(), metaB = colB.clone();
 const nivel = { bajo: 0, golpe: 0, brillo: 0, solo: 0 };                    // lo que la música mueve en el mundo, de 0 a 1
 const QUIEN = { bombo: ['kick', 0xff0055, 1], caja: ['snare', 0x00ffff, .6], aro: ['snare', 0x00ffff, .7], bajo: ['bass', 0xffaa00, .55], clav: ['keys', 0x00ff66, .35], rhodes: ['keys', 0x00ff66, .45], organo: ['keys', 0x44ffaa, .5],
   g1: ['scratch', 0xffcc00, .28], g2: ['scratch', 0xffcc00, .25], g3: ['scratch', 0xffcc00, .25], bronces: ['horns', 0xffffff, .9], solo: ['horns', 0xff9ae0, .5] };
@@ -38,7 +38,7 @@ function golpe(q, v, e) {
 }
 function sonar() {           // reemplaza al secuenciador antiguo; si el nuevo no llega, vuelve el antiguo
   if (falla || !window.NucleoFunk) { runDirectorLogic(); scheduler(); return; }
-  if (!N) { N = NucleoFunk.crear(audioCtx, masterGain, { semilla: (Date.now() ^ (Math.random() * 1e9)) & 0x7fffffff, tierra: leer('planetafunk.tierra', 'uno'), ligero: MOV }); N.alGolpe = golpe; N.tempo(parseFloat($('tempo-slider').value) / 100); }
+  if (!N) { N = NucleoFunk.crear(audioCtx, masterGain, { semilla: (Date.now() ^ (Math.random() * 1e9)) & 0x7fffffff, ritmo: leer('planetafunk.ritmo', 'uno'), ligero: MOV }); N.alGolpe = golpe; N.tempo(parseFloat($('tempo-slider').value) / 100); }
   $('phase-val').textContent = '…';
   N.cargar().then(() => { if (isAudioPlaying) N.iniciar(); }, () => { falla = true; if (isAudioPlaying) { runDirectorLogic(); scheduler(); } });
 }
@@ -52,7 +52,7 @@ const rueda = (function () {
   function monta() {
     const caja = document.createElement('div'); caja.id = 'pf-rueda'; caja.innerHTML = '<canvas width="440" height="440" title="Cada anillo es un músico: toca uno para callarlo o despertarlo · Each ring is a player: tap to mute or wake"></canvas><div class="pf-t"></div>'; $('music-controls').prepend(caja);
     cv = caja.firstChild; g = cv.getContext('2d'); const T = caja.lastChild;
-    for (const k in TIERRAS) { const b = document.createElement('button'); b.title = TIERRAS[k].n; b.setAttribute('aria-label', TIERRAS[k].n); b.dataset.t = k; b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${TIERRAS[k].d}"/></svg>`; b.onclick = ev => { ev.stopPropagation(); if (N) { N.ir(k); T.querySelectorAll('button').forEach(x => x.classList.toggle('va', x === b)); } guardar('planetafunk.tierra', k); }; T.append(b); }
+    for (const k in RITMOS) { const b = document.createElement('button'); b.title = RITMOS[k].n; b.setAttribute('aria-label', RITMOS[k].n); b.dataset.t = k; b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${RITMOS[k].d}"/></svg>`; b.onclick = ev => { ev.stopPropagation(); if (N) { N.ir(k); T.querySelectorAll('button').forEach(x => x.classList.toggle('va', x === b)); } guardar('planetafunk.ritmo', k); }; T.append(b); }
     cv.onclick = ev => { const r = cv.getBoundingClientRect(), d = Math.hypot(ev.clientX - r.left - r.width / 2, ev.clientY - r.top - r.height / 2) / (r.width / 2) * 220; const i = Math.round((d - 62) / 22); if (i < 0 || i >= AN.length) return; const k = AN[i][0]; vivo[k] = !vivo[k]; if (N) { N.abre(k, vivo[k]); if (k === 'bat') N.abre('perc', vivo.perc); } };
     cv.onmousemove = ev => { const r = cv.getBoundingClientRect(), d = Math.hypot(ev.clientX - r.left - r.width / 2, ev.clientY - r.top - r.height / 2) / (r.width / 2) * 220, i = Math.round((d - 62) / 22); cv.title = AN[i] ? AN[i][1] : ''; };
   }
@@ -68,10 +68,10 @@ const rueda = (function () {
   }
   return { monta, pinta, toca(q) { const k = DE[q] || 'bat'; luz[k] = 1; } };
 })();
-function alCambiar(t) { tierra = t; const T = TIERRAS[t]; if (!T) return; metaA.setHex(T.c[0]); metaB.setHex(T.c[1]); const b = $('pf-rueda'); if (b) b.querySelectorAll('button').forEach(x => { x.classList.toggle('es', x.dataset.t === t); x.classList.remove('va'); }); $('phase-val').textContent = T.n; }
+function alCambiar(t) { ritmo = t; const T = RITMOS[t]; if (!T) return; metaA.setHex(T.c[0]); metaB.setHex(T.c[1]); const b = $('pf-rueda'); if (b) b.querySelectorAll('button').forEach(x => { x.classList.toggle('es', x.dataset.t === t); x.classList.remove('va'); }); $('phase-val').textContent = T.n; }
 
 /* ══ 2 · LA TIERRA ═════════════════════════════════════════════════════════ */
-const NO = 5, W = { uT: { value: 0 }, uBajo: { value: 0 }, uNoche: { value: 0 }, uCA: { value: colA }, uCB: { value: colB }, uOndas: { value: Array.from({ length: NO }, () => new THREE.Vector4(0, 0, -99, 0)) }, uGato: { value: V3(0, -999, 0) }, uSol: { value: V3(0, 1, 0) }, uDet: { value: 1 } };
+const NO = 5, W = { uT: { value: 0 }, uBajo: { value: 0 }, uNoche: { value: 0 }, uCA: { value: colA }, uCB: { value: colB }, uOndas: { value: Array.from({ length: NO }, () => new THREE.Vector4(0, 0, -99, 0)) }, uGato: { value: V3(0, -999, 0) }, uSol: { value: V3(0, 1, 0) }, uDet: { value: 1 }, uNubR: { value: 1500 } };
 let io = 0, tOnda = -9;
 function onda(v) { if (W.uT.value - tOnda < .16) return; tOnda = W.uT.value; const P = camera.position; W.uOndas.value[io = (io + 1) % NO].set(P.x, P.z, W.uT.value, v); }
 const RUI = `
@@ -79,11 +79,12 @@ float h21(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fr
 float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
 float fb(vec2 p){ return vn(p)*.55+vn(p*2.13+7.1)*.28+vn(p*4.31+3.7)*.17; }
 `;
-function terreno(s) {
+function terreno(s, lejos) {
+  const fin = () => lejos || Caudal.fino(s); if (lejos) { s.uniforms.uTopoSea = TOPO_U.uTopoSea; s.fragmentShader = 'uniform float uTopoSea;\n' + s.fragmentShader; }
   Object.assign(s.uniforms, W);
-  s.vertexShader = 'varying vec3 vMu; varying vec3 vNm;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vMu=(modelMatrix*vec4(position,1.)).xyz; vNm=normal;');
+  s.vertexShader = 'varying vec3 vMu; varying vec3 vNm;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vMu=(modelMatrix*vec4(position,1.)).xyz; vNm=objectNormal;' + (lejos ? '' : ' vMu.y+=gY;'));
   s.fragmentShader = `varying vec3 vMu; varying vec3 vNm; uniform float uT,uBajo,uNoche,uDet; uniform vec3 uCA,uCB; uniform vec4 uOndas[${NO}];\n${RUI}` + s.fragmentShader
-    .replace('#include <color_fragment>', `#include <color_fragment>
+    .replace(lejos ? '#include <suelo>' : '#include <color_fragment>', `${lejos ? '' : '#include <color_fragment>'}
       { // el suelo de cerca: manchas grandes, grano fino, roca donde empina, brillo en la nieve
         float di=length(vViewPosition), ce=exp(-di*.0042)*uDet, e=vMu.y-uTopoSea; float pend=1.-normalize(vNm).y;
         float g1=fb(vMu.xz*.013), g2=fb(vMu.xz*.17+g1*3.), g3=vn(mat2(.87,.5,-.5,.87)*vMu.xz*2.9);
@@ -101,8 +102,9 @@ function terreno(s) {
         float hil=.5+.5*sin(vMu.x*.031+vMu.z*.027+uT*.5); vec3 co=mix(uCA,uCB,hil);
         totalEmissiveRadiance+=co*tin*(lu*(.34+2.1*uNoche)+uBajo*.05*uNoche+.055*uNoche);
       }`);
+  fin();
 }
-function agua(s) {
+function agua(s, lejos) {
   Object.assign(s.uniforms, W);
   s.vertexShader = 'varying vec3 vMu;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vMu=(modelMatrix*vec4(position,1.)).xyz;');
   s.fragmentShader = `varying vec3 vMu; uniform float uT,uNoche,uBajo; uniform vec3 uCA;\n${RUI}` + s.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -111,25 +113,27 @@ function agua(s) {
       float a0=vn(q1)+vn(q2)*.5, ax=vn(q1+vec2(eA,0.))+vn(q2+vec2(eA,0.))*.5, az=vn(q1+vec2(0.,eA))+vn(q2+vec2(0.,eA))*.5;
       vec3 nM=normalize(vec3((a0-ax)*.62*kA,1.,(a0-az)*.62*kA)); normal=normalize((viewMatrix*vec4(nM,0.)).xyz);
       { vec3 vd=normalize(vViewPosition); float fr=pow(1.-clamp(dot(normal,vd),0.,1.),3.); diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.72,.95,.98),vec3(.70,.84,.95)*(1.-uNoche*.72),fr*.7); diffuseColor.a=clamp(diffuseColor.a+fr*.42,0.,.95); }`);
+  if (!lejos) Caudal.orilla(s);
 }
 /* nubes: las mismas esferas, pero ahora de vapor */
 function nube(m) {
   m.depthWrite = false; m.onBeforeCompile = s => {
     worldCurvatureShader.onBeforeCompile(s); Object.assign(s.uniforms, W);
     s.vertexShader = 'varying vec3 vMu; varying vec3 vNu;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vMu=(modelMatrix*vec4(position,1.)).xyz; vNu=normalize(mat3(modelMatrix)*normal);');
-    s.fragmentShader = `varying vec3 vMu; varying vec3 vNu; uniform float uT,uNoche,uBajo; uniform vec3 uSol,uCA;\n${RUI}` + s.fragmentShader.replace('#include <fog_fragment>', `
+    s.fragmentShader = `varying vec3 vMu; varying vec3 vNu; uniform float uT,uNoche,uBajo,uNubR; uniform vec3 uSol,uCA;\n${RUI}` + s.fragmentShader.replace('#include <fog_fragment>', `
       { float fa=clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.); float er=fb(vMu.xz*.055+vMu.y*.045+uT*.012)*.62+fb(vMu.zy*.13)*.38;
         float al=smoothstep(.22,1.02,fa+(er-.5)*1.0); float lu=clamp(dot(vNu,uSol)*.5+.5,0.,1.), bor=pow(1.-fa,2.)*clamp(dot(normalize(vMu-cameraPosition),uSol),0.,1.);
         vec3 ba=diffuse*.74+vec3(.23,.24,.27)*(1.-.62*uNoche); vec3 co=mix(ba*vec3(.60,.66,.80),ba*vec3(1.10,1.06,1.0),lu*lu*(1.-uNoche)+.25*uNoche)+vec3(1.,.72,.42)*bor*.55*(1.-uNoche); co+=uCA*uNoche*.05*(.4+uBajo);
-        gl_FragColor=vec4(co*(.86+.28*er),opacity*al*.82); }
+        al*=1.-smoothstep(uNubR-420.,uNubR,distance(vMu.xz,cameraPosition.xz)); gl_FragColor=vec4(co*(.86+.28*er),opacity*al*.82); }
       #include <fog_fragment>`);
   };
   m.customProgramCacheKey = () => 'nube-funk';
 }
 /* pasto alrededor de quien camina */
 const pasto = (function () {
-  const L = MOV ? 44 : 112, PA = MOV ? .80 : .56, CU = 5; let m = null, ct = null, lx = 1e9, lz = 1e9, cola = [], vis = 0; const D = new THREE.Object3D(), C = new THREE.Color(), U = { uVis: { value: 0 } };
+  let L = MOV ? 44 : 112; const PA = MOV ? .80 : .56, CU = 5; let m = null, ct = null, lx = 1e9, lz = 1e9, cola = [], vis = 0; const D = new THREE.Object3D(), C = new THREE.Color(), U = { uVis: { value: 0 } };
   function crea() {
+    if (m) return; L = Math.round(L * Math.sqrt(Caudal.NIV[Caudal.EQ.nivel].pasto)) & ~1;
     const p = [], n = [], u = [], r = NucleoSem(9); for (let i = 0; i < 8; i++) { const a = r() * 6.283, R = r() * .36, x = Math.cos(a) * R, z = Math.sin(a) * R, h = .20 + r() * .30, w = .011 + r() * .008, b = r() * 6.283, dx = Math.cos(b) * w, dz = Math.sin(b) * w, cx = Math.cos(a) * h * .34, cz = Math.sin(a) * h * .34;
       p.push(x - dx, 0, z - dz, x + dx, 0, z + dz, x + cx * .4 + dx * .7, h * .6, z + cz * .4 + dz * .7, x - dx, 0, z - dz, x + cx * .4 + dx * .7, h * .6, z + cz * .4 + dz * .7, x + cx * .4 - dx * .7, h * .6, z + cz * .4 - dz * .7, x + cx * .4 - dx * .7, h * .6, z + cz * .4 - dz * .7, x + cx * .4 + dx * .7, h * .6, z + cz * .4 + dz * .7, x + cx, h, z + cz); for (let k = 0; k < 9; k++) n.push(0, 1, 0); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
@@ -153,7 +157,7 @@ const pasto = (function () {
       else for (let i = -R + 1; i < R; i++) for (let j = -R + 1; j < R; j++) { const ax = gx + i, az = gz + j; if (Math.abs(ax - lx) >= R || Math.abs(az - lz) >= R) cola.push(ax, az); } lx = gx; lz = gz; }
     let n = Math.min(cola.length / 2, MOV ? 110 : 420); if (n) { for (let k = 0; k < n; k++) planta(cola[k * 2], cola[k * 2 + 1]); cola.splice(0, n * 2); m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
   }
-  return { cuadro };
+  return { cuadro, crea };
 })();
 function NucleoSem(s) { return window.FunkCompositor ? FunkCompositor.Azar(s) : Math.random; }
 function arboles() {                 // una conífera de cuatro faldas en lugar del cono solo
@@ -162,7 +166,9 @@ function arboles() {                 // una conífera de cuatro faldas en lugar 
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); const n = g.attributes.normal; for (let i = 0; i < n.count; i++) { const v = V3(n.getX(i), n.getY(i) + .35, n.getZ(i)).normalize(); n.setXYZ(i, v.x, v.y, v.z); }
   globalLeafGeo.copy(g); globalLeafGeo.deleteAttribute('uv');
   globalLeafMat.onBeforeCompile = s => { worldCurvatureShader.onBeforeCompile(s); Object.assign(s.uniforms, W); s.vertexShader = 'uniform float uT,uBajo; varying float vAl; varying float vTo;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vAl=length(position.xz); vTo=fract(sin(instanceMatrix[3][0]*12.9+instanceMatrix[3][2]*7.3)*437.5); { float k=(position.y+4.5)*.012; transformed.x+=sin(uT*1.1+instanceMatrix[3][0]*.05)*k*(1.+uBajo*2.5); transformed.z+=cos(uT*.9+instanceMatrix[3][2]*.05)*k; }');
-    s.fragmentShader = 'varying float vAl; varying float vTo;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb*vec3(1.5,1.25,.75),diffuseColor.rgb*vec3(.8,1.05,1.25),vTo)*(.55+vAl*.42);'); };
+    s.fragmentShader = 'varying float vAl; varying float vTo;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb*vec3(1.5,1.25,.75),diffuseColor.rgb*vec3(.8,1.05,1.25),vTo)*(.55+vAl*.42);'); Caudal.hoja(s); };
+  globalTrunkMat.onBeforeCompile = s => { worldCurvatureShader.onBeforeCompile(s); Caudal.hoja(s); };
+  globalSkirtMat.onBeforeCompile = s => { worldCurvatureShader.onBeforeCompile(s); Caudal.fino(s); };
 }
 
 /* ══ 3 · EL CIELO ══════════════════════════════════════════════════════════ */
@@ -194,12 +200,14 @@ function luciernagas() { const n = MOV ? 70 : 170, p = new Float32Array(n * 3), 
 let G = null, sombra = null, anillo = null, quien = 'pantera', elegido = false; const GA = { yaw: 0, v: 0, vy: 0, y: 0, aire: false, giro: 0, tq: 0, camY: 0, yv: 0, cam: 5, yp: 0, coy: 0, ron: null };
 fetch('funk/felino.bin').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => { GA.piel = b; if (GA.lista) nace(); }).catch(() => console.warn('Planeta Funk: el felino no llegó; se camina como antes'));
 function nace() {
-  if (G || !GA.piel || !window.Felino) return; G = Felino.crear(THREE, GA.piel, { ligero: MOV }); GA.piel = null; G.grupo.visible = false; scene.add(G.grupo); G.alPisar((i, v, del) => { if (!GA.agua) pisada(v, del); });
+  if (G || !GA.piel || !window.Felino) return; G = Felino.crear(THREE, GA.piel, { ligero: MOV }); GA.piel = null; equipo(Caudal.NIV[Caudal.EQ.nivel]); G.grupo.visible = false; scene.add(G.grupo); G.alPisar((i, v, del) => { if (!GA.agua) pisada(v, del); });
   const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(0,0,0,.62)'); gr.addColorStop(.5, 'rgba(0,0,0,.34)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
   const pg = new THREE.PlaneGeometry(1.15, 2.1); pg.rotateX(-Math.PI / 2); sombra = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); sombra.visible = false; scene.add(sombra);
   const ag = new THREE.RingGeometry(.975, 1, 96); ag.rotateX(-Math.PI / 2); anillo = new THREE.Mesh(ag, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); anillo.visible = false; scene.add(anillo);
+  try { renderer.compile(scene, camera); } catch (_) {}      // todo listo antes de tocar tierra: sin tirón al transformarse
   if (isWalking) { despierta(); }
 }
+function equipo(n) { if (G) G.pelo(n.pelo); }
 const segun = () => sunElevation < .02 ? 'pantera' : camera.position.y > 210 ? 'puma' : 'jaguar';
 function viste(k) { quien = k; G.especie(k); destello(); }
 function destello() { GA.des = 1; if (anillo) { anillo.visible = true; anillo.position.copy(camera.position); anillo.position.y = GA.y + .25; } }
@@ -255,20 +263,21 @@ function pisada(v, del) { if (!con()) return; const t = audioCtx.currentTime, s 
 
 /* sombras del sol: solo cerca y solo cuando se camina */
 let sombras = false;
-function sombrasInit() { if (MOV) return; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; sunLight.castShadow = true; const s = sunLight.shadow, c = s.camera; s.mapSize.set(2048, 2048); c.left = c.bottom = -34; c.right = c.top = 34; c.near = ORBIT_RADIUS - 260; c.far = ORBIT_RADIUS + 260; s.bias = -.0004; s.normalBias = .05; sombras = true; }
+function sombrasInit() { const px = Caudal.NIV[Caudal.EQ.nivel].som; if (!px) return; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; sunLight.castShadow = true; const s = sunLight.shadow, c = s.camera; s.mapSize.set(px, px); c.left = c.bottom = -34; c.right = c.top = 34; c.near = ORBIT_RADIUS - 260; c.far = ORBIT_RADIUS + 260; s.bias = -.0004; s.normalBias = .05; sombras = true; }
 let tS = 0;
 function sombrasCuadro(dt) { if (!sombras) return; const si = isWalking && G && sunElevation > .02; renderer.shadowMap.needsUpdate = si || GA.ultS; GA.ultS = si; tS -= dt; if (tS > 0) return; tS = .5; const cx = Math.round(camera.position.x / CHUNK_SIZE), cz = Math.round(camera.position.z / CHUNK_SIZE); chunks.forEach((c, k) => { const [x, z] = k.split(',').map(Number), ce = si && Math.abs(x - cx) < 2 && Math.abs(z - cz) < 2; if (c.som === ce && c.somT === c.trees) return; c.som = ce; c.somT = c.trees; c.mesh.children.forEach(o => { if (o.isInstancedMesh) o.castShadow = ce; else if (o.material === globalTerrainMat) o.receiveShadow = ce; }); }); }
 
 /* ══ cuadro a cuadro ═══════════════════════════════════════════════════════ */
 function lista() {
-  GA.lista = true; arboles(); cielo(); luciernagas(); sombrasInit(); rueda.monta(); nace();
+  GA.lista = true; arboles(); cielo(); luciernagas(); sombrasInit(); rueda.monta(); pasto.crea(); nace();
   window.addEventListener('keydown', e => { if (e.repeat || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; if (e.code === 'KeyF') cambia(); if (e.code === 'KeyR' && isWalking && G) voz(); if (e.code === 'Space' && isWalking) e.preventDefault(); });
   if (MOV) { holdBtn('mb-ruge', () => isWalking && G && voz(), null); holdBtn('mb-piel', cambia, null); }
 }
-let ultimaTierra = '';
+let ultimoRitmo = '';
 function cuadro(dt) {
-  W.uT.value += dt; if (N && isAudioPlaying) { N.cuadro(); const f = N.fase(); if (f && f.tierra !== ultimaTierra) { ultimaTierra = f.tierra; alCambiar(f.tierra); }
+  W.uT.value += dt; if (N && isAudioPlaying) { N.cuadro(); const f = N.fase(); if (f && f.ritmo !== ultimoRitmo) { ultimoRitmo = f.ritmo; alCambiar(f.ritmo); }
     if (frameCounter % 12 === 0) { const h = isWalking ? 0 : Math.max(0, camera.position.y - noise.get(camera.position.x, camera.position.z)); N.mundo({ energia: isWalking ? .28 + GA.v / 22 + (GA.aire ? .2 : 0) : isParagliding ? .45 + Math.abs(PGX.vz) * .06 + PGX.spiral * .3 : .5, altura: (h - 150) / 900 }); } }
+  for (const c of activeClouds) if (c.edad !== undefined && c.edad < 4) { c.edad += dt; c.mat.opacity *= Math.min(1, c.edad / 4); }
   const con_ = radioConnected; nivel.bajo = Math.max(nivel.bajo * Math.exp(-dt * 5), con_ ? radioBand.bass * .8 : 0); nivel.golpe *= Math.exp(-dt * 7); nivel.brillo = Math.max(nivel.brillo * Math.exp(-dt * 4), con_ ? radioBand.mid * .7 : 0); nivel.solo *= Math.exp(-dt * 2);
   if (con_ && radioBand.bass > .55) onda(radioBand.bass * .8);
   colA.lerp(metaA, Math.min(1, dt)); colB.lerp(metaB, Math.min(1, dt)); W.uBajo.value += (nivel.bajo - W.uBajo.value) * Math.min(1, dt * 18); W.uNoche.value = 1 - smoothstep(-.10, .14, sunElevation); W.uDet.value = 1 - VIEW.birdness * .85;
@@ -282,6 +291,6 @@ function cuadro(dt) {
   sombrasCuadro(dt); rueda.pinta();
 }
 /* dentro de renderViewRig, con la cámara ya decidida */
-function antesDeDibujar(ojo, mapa) { domo.position.copy(ojo); CU.uVer.value = 1 - mapa; CU.uFondo.value.copy(scene.background); domo.visible = mapa < .98; if (isWalking && G) { const n = Math.min(.12, camera.near); if (camera.near !== n) { camera.near = n; camera.updateProjectionMatrix(); } } }
-return { sonar, callar, terreno, agua, nube, lista, cuadro, andar, camara, antesDeDibujar, despierta, get gato() { return G; }, get nucleo() { return N; }, GA, nivel, W, cambia, voz, viste: k => { elegido = true; viste(k); }, tempo: f => N && N.tempo(f) };
+function antesDeDibujar(ojo, mapa) { domo.position.copy(ojo); CU.uVer.value = 1 - mapa; CU.uFondo.value.copy(scene.background); domo.visible = mapa < .98; if (isWalking && G && mapa < .002) { const n = Math.min(.12, camera.near); if (camera.near !== n) { camera.near = n; camera.updateProjectionMatrix(); } } }
+return { equipo, sonar, callar, terreno, agua, nube, lista, cuadro, andar, camara, antesDeDibujar, despierta, get gato() { return G; }, get nucleo() { return N; }, GA, nivel, W, cambia, voz, viste: k => { elegido = true; viste(k); }, tempo: f => N && N.tempo(f) };
 })();

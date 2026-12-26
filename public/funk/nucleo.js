@@ -10,9 +10,9 @@
      await n.cargar();  n.iniciar();
      n.cuadro(dt)                  en cada cuadro: entrega los golpes justo cuando suenan
      n.alGolpe = (quien, fuerza, evento) => {}
-     n.fase()                      { paso, pulso, bpm, seccion, tierra… } del instante que se oye
+     n.fase()                      { paso, pulso, bpm, seccion, ritmo… } del instante que se oye
      n.mundo({ energia, altura })  0 a 1: lo que pasa en el planeta entra en la música
-     n.ir('uno')                   viaja a otra tierra al terminar la frase
+     n.ir('uno')                   pasa a otro ritmo al terminar la frase
    ========================================================================== */
 (function (raiz) {
 'use strict';
@@ -25,7 +25,7 @@ const RELOJ = { bombo: 0, caja: 7, hh: -3, bajo: 5, g1: -4, g2: -2, g3: 3, clav:
 
 function crear(ctx, destino, op) {
   op = op || {}; const ligero = !!op.ligero, base = op.base || AQUI, SP = {}, golpes = [], cola = [];
-  const comp = raiz.FunkCompositor.Compositor(op.semilla, { tierra: op.tierra });
+  const comp = raiz.FunkCompositor.Compositor(op.semilla, { ritmo: op.ritmo });
   let andando = false, tSig = 0, marca = [], reloj = null, listo = false, energia = .5, altura = 0, turno = {}, moog = null, silbo = null, az = raiz.FunkCompositor.Azar(op.semilla || 7);
 
   /* ── la mesa ─────────────────────────────────────────────────────────────── */
@@ -173,12 +173,12 @@ function crear(ctx, destino, op) {
     reloj = setTimeout(tic, oculto ? 500 : 45);
   }
   const yo = {
-    ctx, salida, comp, alGolpe: null, tierras: comp.tierras,
+    ctx, salida, comp, alGolpe: null, ritmos: comp.ritmos,
     cargar, get listo() { return listo; }, get avance() { return avance; }, get andando() { return andando; },
     iniciar() { if (andando) return; andando = true; tSig = ctx.currentTime + .12; cola.length = golpes.length = marca.length = 0; salida.gain.cancelScheduledValues(ctx.currentTime); salida.gain.setValueAtTime(1, ctx.currentTime); tic(); },
     parar() { andando = false; clearTimeout(reloj); cola.length = golpes.length = marca.length = 0; salida.gain.setTargetAtTime(0, ctx.currentTime, .05); },
     cuadro() { const a = ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0); while (golpes.length && golpes[0].t <= a) { const g = golpes.shift(); if (yo.alGolpe && a - g.t < .25) yo.alGolpe(g.e.i === 'bat' ? g.e.k : g.e.i, g.e.v, g.e); } },
-    fase() { const a = ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0); if (!andando) return null; for (let i = marca.length - 1; i >= 0; i--) if (a >= marca[i].t0) { const m = marca[i], p = Math.min(m.c.pasos - .001, (a - m.t0) / m.st); return { paso: p, pulso: (p / 4) % 1, compas: m.c.n, bpm: m.c.bpm, tierra: m.c.tierra, ti: m.c.ti, seccion: m.c.seccion, k: m.c.k, de: m.c.de, energia: m.c.energia, solista: m.c.solista, gen: m.c.gen, c: m.c }; } return null; },
+    fase() { const a = ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0); if (!andando) return null; for (let i = marca.length - 1; i >= 0; i--) if (a >= marca[i].t0) { const m = marca[i], p = Math.min(m.c.pasos - .001, (a - m.t0) / m.st); return { paso: p, pulso: (p / 4) % 1, compas: m.c.n, bpm: m.c.bpm, ritmo: m.c.ritmo, ti: m.c.ti, seccion: m.c.seccion, k: m.c.k, de: m.c.de, energia: m.c.energia, solista: m.c.solista, gen: m.c.gen, c: m.c }; } return null; },
     mundo(o) { if (o.energia !== undefined) { energia = Math.max(0, Math.min(1, o.energia)); comp.mundo.energia = energia; } if (o.altura !== undefined && Math.abs(o.altura - altura) > .01) { altura = Math.max(0, Math.min(1, o.altura)); aire.frequency.setTargetAtTime(19000 * Math.pow(.4, altura), ctx.currentTime, .4); salaV.gain.setTargetAtTime(.9 + altura * 1.3, ctx.currentTime, .5); } },
     ir: id => comp.ir(id), tempo: f => { comp.mundo.tempo = Math.max(.7, Math.min(1.3, f)); },
     abre(k, si) { (({ solo: ['solo_e', 'solo_l'], guit: ['g1', 'g2', 'g3'], teclas: ['clav', 'rhodes', 'organo'] })[k] || [k]).forEach(n => { if (!canal[n]) return; abierto[n] = si ? 1 : 0; canal[n].vol.gain.setTargetAtTime(si ? NIVEL[n] : 0, ctx.currentTime, .03); }); },

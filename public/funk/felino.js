@@ -122,7 +122,7 @@ function crear(THREE, buf, op) {
   const LEN = {}; const dist = (a, b) => J[a].distanceTo(J[b]); ['i', 'd'].forEach(k => { LEN['f' + k] = [dist('hom' + k, 'cod' + k), dist('cod' + k, 'mun' + k)]; LEN['h' + k] = [dist('cad' + k, 'rod' + k), dist('rod' + k, 'tar' + k)]; });
   const S = { f: 0, vv: 0, pit: 0, rol: 0, y: null, agacha: 0, cae: 0, caeV: 0, aire: 0, mira: 0, pest: 3, t: 0, giro: 0, suelos: [0, 0, 0, 0], pisa: [0, 0, 0, 0], ruge: 0, curva: 0, hp: 0, ht: 0 };
   const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4(), RB = new THREE.Matrix4(), centro = v3(0, .60, .05), lum = J.lumbar, tor = J.torax, T = {};
-  let fl = 0, ff = 0, alza = 0, curv = 0;
+  let topePelo = CAPAS, fl = 0, ff = 0, alza = 0, curv = 0;
   function rotX(p, c, a) { const y = p.y - c.y, z = p.z - c.z, k = Math.cos(a), s = Math.sin(a); p.y = c.y + y * k - z * s; p.z = c.z + y * s + z * k; return p; }
   function tronco(p) {                       // un punto del cuerpo en reposo → dónde está ahora
     const r = p.clone(); if (r.z > lum.z) rotX(r, lum, fl * sua(lum.z, .40, r.z)); else if (r.z < tor.z + .1) rotX(r, tor, ff * sua(tor.z + .1, -.40, r.z));
@@ -199,9 +199,9 @@ function crear(THREE, buf, op) {
     S.pest -= dt; if (S.pest < 0) S.pest = 2.5 + Math.random() * 4; ojoU.uPar.value = S.pest < .13 ? Math.sin(S.pest / .13 * Math.PI) * .45 : S.agacha * .12 + quieto * .03;
     U.uAire.value.set(-S.giro * .06, Math.sin(S.t * 5) * .05, lim(v * .03, 0, .5));
     grupo.position.set(s.x, y0, s.z); grupo.rotation.set(0, s.yaw, 0); grupo.scale.setScalar(esc);
-    const lejos = s.cam ? s.cam.distanceTo(grupo.position) : 5; mallas.forEach((m, i) => { m.visible = i === 0 || lejos < (ligero ? 7 : 11) || (lejos < 20 && i < 3); });
+    const maxC = topePelo, lejos = s.cam ? s.cam.distanceTo(grupo.position) : 5; mallas.forEach((m, i) => { m.visible = i === 0 || (i <= maxC && (lejos < (ligero ? 7 : 11) || (lejos < 20 && i < 3))); });
   }
-  return { grupo, cuadro, especie, get nombre() { return nomE; }, get voz() { return E.voz; }, U, ojoU, S, alPisar: f => cuadro.alPisar = f, rugir: () => { S.ruge = 1; }, ESPECIES };
+  return { grupo, cuadro, especie, pelo: n => { topePelo = n; }, get nombre() { return nomE; }, get voz() { return E.voz; }, U, ojoU, S, alPisar: f => cuadro.alPisar = f, rugir: () => { S.ruge = 1; }, ESPECIES };
 }
 raiz.Felino = { crear, ESPECIES };
 })(window);
