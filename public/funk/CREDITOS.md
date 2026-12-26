@@ -15,6 +15,11 @@ Son grabaciones de instrumentos reales, recortadas, afinadas y empacadas para la
 | `bat`, `perc` | batería y percusión (toca Austin McMahon) | Virtuosity Drums, Versilian Studios; palmas de VCSL | CC0 |
 | `clav` | clavinete | FluidR3 GM, Frank Wen | CC BY 3.0 |
 | `rhodes` | Rhodes Mark I de 1977 | jRhodes3d, Jeff Learman (github.com/sfzinstruments/jlearman.jRhodes3d) | CC BY 4.0 |
+| `trq`, `trq_l` | trompeta, tomas cortas y largas | VSCO 2 Community Edition, Versilian Studios | CC0 |
+| `tbo`, `tbo_l`, `tbo_c`, `tbo_g` | trombón antiguo: cortas, largas, caídas y gruñido | VSCO 2 Community Edition, Versilian Studios | CC0 |
+| `tes`, `tes_l` | saxo tenor | VCSL, Versilian Studios | CC0 |
+| `bar`, `bar_l` | saxo barítono Conn de 1926 | Bear Sax, Karoryfer Samples | libre, sin regalías |
+| `tub`, `tub_l` | tuba | VSCO 2 Community Edition, Versilian Studios | CC0 |
 | `trp`, `trp_c`, `tbn`, `tbn_c` | trompeta y trombón | VSCO 2 Community Edition, Versilian Studios | CC0 |
 | `ten`, `ten_c` | saxo tenor | VCSL, Versilian Studios | CC0 |
 | `alto` | saxo alto | Weresax, Karoryfer Samples | CC0 |
