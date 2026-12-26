@@ -172,9 +172,9 @@
     {
       "universo": "planetafunk",
       "v": "felino",
-      "nombre": "Planeta Funk · la banda de verdad, la tinta que suena, los tres felinos y el viaje al núcleo",
+      "nombre": "Planeta Funk · la banda de verdad, la tinta que suena y los tres felinos",
       "fecha": "2026-12-26",
-      "archivo": "aerocosmos.html",
+      "archivo": "aerocosmos-v2.html",
       "post": "bitacora-del-capitan"
     },
     {
@@ -184,6 +184,14 @@
       "fecha": "2026-12-26",
       "archivo": "orquesta/index.html",
       "post": "los-tres-vuelos"
+    },
+    {
+      "universo": "planetafunk",
+      "v": "núcleo",
+      "nombre": "Planeta Funk · viaje al núcleo, Paquidermo Funk y los mandos del groove",
+      "fecha": "2026-12-26",
+      "archivo": "aerocosmos.html",
+      "post": "bitacora-del-capitan"
     }
   ]
 }
