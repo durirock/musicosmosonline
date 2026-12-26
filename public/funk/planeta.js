@@ -24,12 +24,13 @@ const RITMOS = {        // nombre en los dos idiomas, dos colores y un dibujo de
   caza:   { n: 'La caza · The hunt', c: [0x3dc8ff, 0xff9a3d], d: 'M5 19C16 18 19 11 19 4M5 19L19 5M19 5h-5M19 5v5M5 19L4 13M5 19l6 1' },
   tambor: { n: 'El tambor · The drum', c: [0x3dff8a, 0xffd23d], d: 'M4 7c0-1.700 3.600-3 8-3s8 1.300 8 3-3.600 3-8 3-8-1.300-8-3zM4 7v9c0 1.700 3.600 3 8 3s8-1.300 8-3V7M4 8l5 10M20 8l-5 10M12 10v9' },
   espejo: { n: 'El espejo · The mirror', c: [0xff6bd6, 0x8ad8ff], d: 'M12 14m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M12 7V2M5 14h14M12 7c-3 2-4 4.500-4 7s1 5 4 7c3-2 4-4.500 4-7s-1-5-4-7' },
-  felino: { n: 'El felino · The feline', c: [0xff4fd8, 0x9dff3d], d: 'M2 12c3-5 6.500-7 10-7s7 2 10 7c-3 5-6.500 7-10 7s-7-2-10-7zM12 6.500c-2 3-2 8 0 11c2-3 2-8 0-11' }
+  felino: { n: 'El felino · The feline', c: [0xff4fd8, 0x9dff3d], d: 'M2 12c3-5 6.500-7 10-7s7 2 10 7c-3 5-6.500 7-10 7s-7-2-10-7zM12 6.500c-2 3-2 8 0 11c2-3 2-8 0-11' },
+  paquidermo: { n: 'Paquidermo Funk · Pachyderm Funk', c: [0xff8a2b, 0x5b7cff], d: 'M3 20v-7c0-5 3-8 8-8h2c4 0 6 2.500 6 6v4c0 2 .5 3 2 3M7 20v-4h6v4M16 20v-6M10 7c-3 1-3 6 0 6.500c2 0 3-1.500 3-3.500M16 11v.1M16 14c0 2-1 3-2.500 3' }
 };
 let N = null, falla = false, colA = new THREE.Color(0xff3d6e), colB = new THREE.Color(0xffc23d), ritmo = '', metaA = colA.clone(), metaB = colB.clone();
 const nivel = { bajo: 0, golpe: 0, brillo: 0, solo: 0 };                    // lo que la música mueve en el mundo, de 0 a 1
 const QUIEN = { bombo: ['kick', 0xff0055, 1], caja: ['snare', 0x00ffff, .6], aro: ['snare', 0x00ffff, .7], bajo: ['bass', 0xffaa00, .55], clav: ['keys', 0x00ff66, .35], rhodes: ['keys', 0x00ff66, .45], organo: ['keys', 0x44ffaa, .5],
-  g1: ['scratch', 0xffcc00, .28], g2: ['scratch', 0xffcc00, .25], g3: ['scratch', 0xffcc00, .25], bronces: ['horns', 0xffffff, .9], solo: ['horns', 0xff9ae0, .5] };
+  g1: ['scratch', 0xffcc00, .28], g2: ['scratch', 0xffcc00, .25], g3: ['scratch', 0xffcc00, .25], bronces: ['horns', 0xffffff, .9], barrito: ['horns', 0xffa25c, 1], solo: ['horns', 0xff9ae0, .5] };
 function golpe(q, v, e) {
   const k = QUIEN[q]; if (k && !(e.a === 'x' && q !== 'bajo')) pulseCosmos(v * k[2], k[1], k[2], k[0]);
   if (q === 'bajo') { if (e.a !== 'x') { nivel.bajo = Math.max(nivel.bajo, v); onda(v, e.m); } }
@@ -38,7 +39,7 @@ function golpe(q, v, e) {
 }
 function sonar() {           // reemplaza al secuenciador antiguo; si el nuevo no llega, vuelve el antiguo
   if (falla || !window.NucleoFunk) { runDirectorLogic(); scheduler(); return; }
-  if (!N) { N = NucleoFunk.crear(audioCtx, masterGain, { semilla: (Date.now() ^ (Math.random() * 1e9)) & 0x7fffffff, ritmo: leer('planetafunk.ritmo', 'uno'), ligero: MOV }); N.alGolpe = golpe; N.tempo(parseFloat($('tempo-slider').value) / 100); }
+  if (!N) { N = NucleoFunk.crear(audioCtx, masterGain, { semilla: (Date.now() ^ (Math.random() * 1e9)) & 0x7fffffff, ritmo: leer('planetafunk.ritmo', 'uno'), ligero: MOV }); N.alGolpe = golpe; N.tempo(parseFloat($('tempo-slider').value) / 100); rueda.manda(); }
   $('phase-val').textContent = '…';
   N.cargar().then(() => { if (isAudioPlaying) N.iniciar(); }, () => { falla = true; if (isAudioPlaying) { runDirectorLogic(); scheduler(); } });
 }
@@ -47,17 +48,37 @@ function callar() { if (N) N.parar(); }
 /* la rueda: cada anillo es un músico y arriba está el Uno. Tocar un anillo lo calla o lo despierta */
 const rueda = (function () {
   const AN = [['bajo', 'Bajo · Bass', '#ffb03d'], ['bat', 'Batería · Drums', '#ff4d7d'], ['perc', 'Percusión · Percussion', '#ff8a5c'], ['guit', 'Guitarras · Guitars', '#ffe14d'], ['teclas', 'Teclas · Keys', '#4dffa6'], ['bronces', 'Bronces · Horns', '#ffffff'], ['solo', 'Solo', '#ff8ae6']];
-  const DE = { g1: 'guit', g2: 'guit', g3: 'guit', clav: 'teclas', rhodes: 'teclas', organo: 'teclas', bajo: 'bajo', perc: 'perc', bronces: 'bronces', solo: 'solo' }, vivo = {}, luz = {}; AN.forEach(a => { vivo[a[0]] = true; luz[a[0]] = 0; });
-  let cv = null, g = null;
+  const DE = { g1: 'guit', g2: 'guit', g3: 'guit', clav: 'teclas', rhodes: 'teclas', organo: 'teclas', bajo: 'bajo', perc: 'perc', bronces: 'bronces', barrito: 'bronces', solo: 'solo' }, vivo = {}, luz = {}; AN.forEach(a => { vivo[a[0]] = true; luz[a[0]] = 0; });
+  let cv = null, g = null, pad = null, pg2 = null;
+  /* el groove de quien escucha: vaivén (recto ↔ balanceado), peso (empuja ↔ se recuesta), carne (pocas ↔ muchas notas) y quedarse en un ritmo */
+  const GR = Object.assign({ swing: 0, peso: 0, carne: 1, quedar: false }, (() => { try { return JSON.parse(leer('planetafunk.groove', '{}')); } catch (_) { return {}; } })());
+  const manda = () => { if (N) N.groove(GR); guardar('planetafunk.groove', JSON.stringify(GR)); };
+  function mandos(caja) {
+    const v = $('tempo-slider').closest('.control-group'), ic = d => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`; v.querySelector('label').innerHTML = '<span id="bpm-val">100</span>% · <span id="pf-bpm">—</span>'; const sl = $('tempo-slider'); sl.min = 50; sl.max = 160;
+    v.classList.add('pf-fila'); v.title = 'Velocidad · Speed (doble clic: normal)'; sl.insertAdjacentHTML('beforebegin', ic('M3 18h15c2 0 3-1 3-3V9M8 18a5 5 0 1 1 5-5a3 3 0 1 1-3-3M21 9l-1-3M21 9l1.500-2.500')); sl.insertAdjacentHTML('afterend', ic('M4 17c2-5 6-6 10-5l4-1c2 0 3 1 3 2.500c0 1-1 1.500-3 1.500l-3 1l3 3M8 13l-4 5M15 11L11 4c3 0 5 3 6 7M9 16l-2 4')); sl.setAttribute('aria-label', 'Velocidad · Speed'); sl.ondblclick = () => { sl.value = 100; sl.dispatchEvent(new Event('input', { bubbles: true })); };
+    const d = document.createElement('div'); d.id = 'pf-groove'; d.innerHTML = `<canvas width="480" height="250" tabindex="0" role="slider" aria-label="Groove: vaivén y peso · swing and weight" title="Groove · izquierda recto, derecha con vaivén; arriba empuja, abajo se recuesta (doble clic: natural) · left straight, right swung; up pushes, down lays back"></canvas>
+      <div class="pf-fila" title="Pocas o muchas notas · Sparse or busy">${ic('M12 12h.1')}<input type="range" min="40" max="170" value="${GR.carne * 100}" aria-label="Pocas o muchas notas · Sparse or busy">${ic('M5 6h.1M12 5h.1M19 7h.1M6 12h.1M12 12h.1M18 13h.1M5 18h.1M11 19h.1M18 19h.1')}<button class="${GR.quedar ? 'es' : ''}" aria-pressed="${GR.quedar}" aria-label="Quedarse en este ritmo · Stay on this rhythm" title="Quedarse en este ritmo · Stay on this rhythm">${ic('M5 12a7 7 0 0 1 12-5l2 2M19 4v5h-5M19 12a7 7 0 0 1-12 5l-2-2M5 20v-5h5')}</button></div>`;
+    caja.after(d); d.after(v); pad = d.firstChild; pg2 = pad.getContext('2d'); const den = d.querySelector('input'), q = d.querySelector('button');
+    const pon = e => { const r = pad.getBoundingClientRect(); GR.swing = lim((e.clientX - r.left) / r.width * 2 - 1, -1, 1); GR.peso = lim((e.clientY - r.top) / r.height * 2 - 1, -1, 1); if (Math.hypot(GR.swing, GR.peso) < .10) GR.swing = GR.peso = 0; if (N) N.groove(GR); };
+    pad.addEventListener('pointerdown', e => { try { pad.setPointerCapture(e.pointerId); } catch (_) {} pad.dataset.m = 1; pon(e); }); pad.addEventListener('pointermove', e => { if (pad.dataset.m) pon(e); }); ['pointerup', 'pointercancel'].forEach(n => pad.addEventListener(n, () => { delete pad.dataset.m; manda(); })); pad.addEventListener('dblclick', () => { GR.swing = GR.peso = 0; manda(); });
+    pad.addEventListener('keydown', e => { const k = { ArrowLeft: [-.1, 0], ArrowRight: [.1, 0], ArrowUp: [0, -.1], ArrowDown: [0, .1] }[e.key]; if (!k) return; e.preventDefault(); e.stopPropagation(); GR.swing = lim(GR.swing + k[0], -1, 1); GR.peso = lim(GR.peso + k[1], -1, 1); manda(); });
+    den.oninput = () => { GR.carne = den.value / 100; manda(); }; den.ondblclick = () => { den.value = 100; den.oninput(); }; q.onclick = e => { e.stopPropagation(); GR.quedar = !GR.quedar; q.classList.toggle('es', GR.quedar); q.setAttribute('aria-pressed', GR.quedar); manda(); };
+  }
+  function pintaPad(f) {        // dieciséis pisadas: se corren y se hunden igual que las notas
+    const c = pg2, w = 480, h = 250; c.clearRect(0, 0, w, h); c.strokeStyle = 'rgba(255,255,255,.10)'; c.lineWidth = 1; c.beginPath(); c.moveTo(w / 2, 14); c.lineTo(w / 2, h - 14); c.moveTo(14, h / 2); c.lineTo(w - 14, h / 2); c.stroke();
+    const A = '#' + metaA.getHexString(), B = '#' + metaB.getHexString(), p = f ? f.paso % 16 : -9; for (let i = 0; i < 16; i++) { const vi = i % 2 ? GR.swing * 11 : 0, x = 30 + i * 28 + vi, y = h / 2 + (i % 8 === 4 ? 1 : i % 4 ? .5 : .12) * GR.peso * 46, l = Math.max(0, 1 - Math.abs(p - i) / 1.5); c.fillStyle = i % 4 ? B : A; c.globalAlpha = .35 + l * .65; c.beginPath(); c.arc(x, y, (i % 4 ? 5 : 8) + l * 7, 0, 7); c.fill(); }
+    c.globalAlpha = 1; const x = w / 2 + GR.swing * (w / 2 - 22), y = h / 2 + GR.peso * (h / 2 - 22); c.strokeStyle = A; c.lineWidth = 4; c.beginPath(); c.arc(x, y, 15 + nivel.bajo * 6, 0, 7); c.stroke(); c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.arc(x, y, 4, 0, 7); c.fill(); if (f) $('pf-bpm').textContent = Math.round(f.bpm) + ' bpm';
+  }
   function monta() {
     const caja = document.createElement('div'); caja.id = 'pf-rueda'; caja.innerHTML = '<canvas width="440" height="440" title="Cada anillo es un músico: toca uno para callarlo o despertarlo · Each ring is a player: tap to mute or wake"></canvas><div class="pf-t"></div>'; $('music-controls').prepend(caja);
     cv = caja.firstChild; g = cv.getContext('2d'); const T = caja.lastChild;
     for (const k in RITMOS) { const b = document.createElement('button'); b.title = RITMOS[k].n; b.setAttribute('aria-label', RITMOS[k].n); b.dataset.t = k; b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${RITMOS[k].d}"/></svg>`; b.onclick = ev => { ev.stopPropagation(); if (N) { N.ir(k); T.querySelectorAll('button').forEach(x => x.classList.toggle('va', x === b)); } guardar('planetafunk.ritmo', k); }; T.append(b); }
+    mandos(caja);
     cv.onclick = ev => { const r = cv.getBoundingClientRect(), d = Math.hypot(ev.clientX - r.left - r.width / 2, ev.clientY - r.top - r.height / 2) / (r.width / 2) * 220; const i = Math.round((d - 62) / 22); if (i < 0 || i >= AN.length) return; const k = AN[i][0]; vivo[k] = !vivo[k]; if (N) { N.abre(k, vivo[k]); if (k === 'bat') N.abre('perc', vivo.perc); } };
     cv.onmousemove = ev => { const r = cv.getBoundingClientRect(), d = Math.hypot(ev.clientX - r.left - r.width / 2, ev.clientY - r.top - r.height / 2) / (r.width / 2) * 220, i = Math.round((d - 62) / 22); cv.title = AN[i] ? AN[i][1] : ''; };
   }
   function pinta() {
-    if (!cv || $('music-panel').style.display !== 'block') return; const f = N && N.fase(); g.clearRect(0, 0, 440, 440); g.save(); g.translate(220, 220); g.rotate(-Math.PI / 2);
+    if (!cv || $('music-panel').style.display !== 'block') return; const f = N && N.fase(); if (pad) pintaPad(f); g.clearRect(0, 0, 440, 440); g.save(); g.translate(220, 220); g.rotate(-Math.PI / 2);
     const n = f ? f.c.pasos : 16, p = f ? f.paso : 0;
     for (let s = 0; s < n; s += 4) { const a = s / n * Math.PI * 2; g.strokeStyle = s ? 'rgba(255,255,255,.10)' : 'rgba(255,255,255,.5)'; g.lineWidth = s ? 1 : 3; g.beginPath(); g.moveTo(Math.cos(a) * 50, Math.sin(a) * 50); g.lineTo(Math.cos(a) * 208, Math.sin(a) * 208); g.stroke(); }
     AN.forEach(([k, , c], i) => { const R = 62 + i * 22; luz[k] *= .88; g.strokeStyle = vivo[k] ? `rgba(255,255,255,${.10 + luz[k] * .5})` : 'rgba(255,255,255,.04)'; g.lineWidth = 1.5 + luz[k] * 4; g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke(); if (!f) return;
@@ -66,14 +87,14 @@ const rueda = (function () {
       g.fillStyle = '#' + metaA.getHexString(); const r = 24 + nivel.bajo * 15; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.strokeStyle = '#' + metaB.getHexString(); g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 42, 0, (f.k + p / n) / f.de * Math.PI * 2); g.stroke(); }
     g.restore();
   }
-  return { monta, pinta, toca(q) { const k = DE[q] || 'bat'; luz[k] = 1; } };
+  return { monta, pinta, manda, toca(q) { const k = DE[q] || 'bat'; luz[k] = 1; } };
 })();
 function alCambiar(t) { ritmo = t; const T = RITMOS[t]; if (!T) return; metaA.setHex(T.c[0]); metaB.setHex(T.c[1]); const b = $('pf-rueda'); if (b) b.querySelectorAll('button').forEach(x => { x.classList.toggle('es', x.dataset.t === t); x.classList.remove('va'); }); $('phase-val').textContent = T.n; }
 
 /* ══ 2 · LA TIERRA ═════════════════════════════════════════════════════════ */
-const NO = 5, W = { uT: { value: 0 }, uBajo: { value: 0 }, uNoche: { value: 0 }, uCA: { value: colA }, uCB: { value: colB }, uOndas: { value: Array.from({ length: NO }, () => new THREE.Vector4(0, 0, -99, 0)) }, uGato: { value: V3(0, -999, 0) }, uSol: { value: V3(0, 1, 0) }, uDet: { value: 1 }, uNubR: { value: 1500 } };
+const NO = 5, W = { uT: { value: 0 }, uBajo: { value: 0 }, uNoche: { value: 0 }, uCA: { value: colA }, uCB: { value: colB }, uOndas: { value: Array.from({ length: NO }, () => new THREE.Vector4(0, 0, -99, 0)) }, uGato: { value: V3(0, -999, 0) }, uSol: { value: V3(0, 1, 0) }, uDet: { value: 1 }, uNubR: { value: 1500 }, uBoca: Caudal.U.uBoca || (Caudal.U.uBoca = { value: V3(0, 0, 0) }) };
 let io = 0, tOnda = -9;
-function onda(v) { if (W.uT.value - tOnda < .16) return; tOnda = W.uT.value; const P = camera.position; W.uOndas.value[io = (io + 1) % NO].set(P.x, P.z, W.uT.value, v); }
+function onda(v) { if (window.Hondo) Hondo.pulso(v); if (W.uT.value - tOnda < .16) return; tOnda = W.uT.value; const P = camera.position; W.uOndas.value[io = (io + 1) % NO].set(P.x, P.z, W.uT.value, v); }
 const RUI = `
 float h21(vec2 p){ p=fract(p*vec2(123.34,345.45)); p+=dot(p,p+34.345); return fract(p.x*p.y); }
 float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
@@ -138,9 +159,9 @@ const pasto = (function () {
       p.push(x - dx, 0, z - dz, x + dx, 0, z + dz, x + cx * .4 + dx * .7, h * .6, z + cz * .4 + dz * .7, x - dx, 0, z - dz, x + cx * .4 + dx * .7, h * .6, z + cz * .4 + dz * .7, x + cx * .4 - dx * .7, h * .6, z + cz * .4 - dz * .7, x + cx * .4 - dx * .7, h * .6, z + cz * .4 - dz * .7, x + cx * .4 + dx * .7, h * .6, z + cz * .4 + dz * .7, x + cx, h, z + cz); for (let k = 0; k < 9; k++) n.push(0, 1, 0); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
     const mt = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide }); mt.onBeforeCompile = s => { Object.assign(s.uniforms, W, U);
-      s.vertexShader = 'uniform float uT,uBajo,uVis; uniform vec3 uGato; varying float vH;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      s.vertexShader = 'uniform float uT,uBajo,uVis; uniform vec3 uGato; uniform vec3 uBoca; varying float vH;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
         vec3 b0=(instanceMatrix*vec4(0.,0.,0.,1.)).xyz; float al=transformed.y; vH=al; vec2 dg=b0.xz-uGato.xz; float dc=length(b0.xz-cameraPosition.xz);
-        float cr=(1.-smoothstep(${(L * PA * .5 * .72).toFixed(1)},${(L * PA * .5 * .98).toFixed(1)},length(b0.xz-uGato.xz)))*uVis; transformed*=vec3(cr,cr*(1.+uBajo*.16*sin(b0.x*3.+b0.z*2.)),cr);
+        float cr=(1.-smoothstep(${(L * PA * .5 * .72).toFixed(1)},${(L * PA * .5 * .98).toFixed(1)},length(b0.xz-uGato.xz)))*uVis*step(uBoca.z+1.,distance(b0.xz,uBoca.xy)); transformed*=vec3(cr,cr*(1.+uBajo*.16*sin(b0.x*3.+b0.z*2.)),cr);
         float vi=sin(uT*1.7+b0.x*.24+b0.z*.19)+.5*sin(uT*3.9+b0.x*.7); transformed.x+=vi*.16*al*al; transformed.z+=vi*.09*al*al;
         float pi=exp(-dot(dg,dg)*1.9); transformed.xz+=normalize(dg+.001)*pi*al*.8; transformed.y*=1.-pi*.55;`);
       s.fragmentShader = 'varying float vH;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb*=.86+vH*1.15;'); };
@@ -214,13 +235,13 @@ function destello() { GA.des = 1; if (anillo) { anillo.visible = true; anillo.po
 function despierta() {           // tocar tierra: el vuelo se vuelve garras
   if (!G) return; GA.yaw = cameraRotY; GA.v = Math.min(9, LAND.v || 0); GA.vy = 0; GA.aire = false; GA.y = suelo(camera.position.x, camera.position.z); GA.camY = GA.y; GA.yp = GA.y; GA.yv = 0; G.S.y = null; elegido = false; viste(segun()); G.S.caeV = -1.6; G.grupo.visible = true; VIEW.target = 1; VIEW.oYaw = VIEW.oPitch = 0; cameraRotX = -.10; setTimeout(() => isWalking && voz(), 350);
 }
-const suelo = (x, z) => Math.max(noise.get(x, z), SEA_LEVEL - .52);
+const bajo = () => window.Hondo && Hondo.dentro, suelo = (x, z) => bajo() ? Hondo.suelo(x, z) : Math.max(noise.get(x, z), SEA_LEVEL - .52), alto = (x, z) => bajo() ? Hondo.suelo(x, z) : noise.get(x, z);
 function cambia() { if (!G || !isWalking) return; elegido = true; const l = ['pantera', 'jaguar', 'puma']; viste(l[(l.indexOf(quien) + 1) % 3]); voz(); }
 function andar(dt) {              // devuelve false si no hay felino: entonces camina la persona de siempre
   if (!G) return false; const P = camera.position; camera.rotation.order = 'YXZ'; camera.rotation.set(cameraRotX, cameraRotY, 0);
   if (Math.abs(P.y - GA.camY - 1) > 60 || Math.hypot(P.x - (GA.x === undefined ? P.x : GA.x), P.z - (GA.z === undefined ? P.z : GA.z)) > 60) { GA.y = suelo(P.x, P.z); GA.yp = GA.y; GA.camY = GA.y; GA.aire = false; GA.vy = 0; G.S.y = null; }
   let mx = 0, mz = 0; if (keys.KeyW || keys.ArrowUp) mz--; if (keys.KeyS || keys.ArrowDown) mz++; if (keys.KeyA || keys.ArrowLeft) mx--; if (keys.KeyD || keys.ArrowRight) mx++; if (JOY.la) { mx += JOY.lx; mz += JOY.ly; }
-  const mag = Math.min(1, Math.hypot(mx, mz)), sigilo = !!keys.KeyX && !GA.aire, corre = keys.ShiftLeft || keys.ShiftRight || (JOY.la && Math.hypot(JOY.lx, JOY.ly) > .92), g = suelo(P.x, P.z), agua = GA.agua = noise.get(P.x, P.z) < SEA_LEVEL - .5;
+  const mag = Math.min(1, Math.hypot(mx, mz)), sigilo = !!keys.KeyX && !GA.aire, corre = keys.ShiftLeft || keys.ShiftRight || (JOY.la && Math.hypot(JOY.lx, JOY.ly) > .92), g = suelo(P.x, P.z), agua = GA.agua = !bajo() && noise.get(P.x, P.z) < SEA_LEVEL - .5;
   let meta = mag < .05 ? 0 : agua ? 3.4 * mag : sigilo ? 1.5 : corre ? 17 : 6.4 * Math.max(.3, mag);
   if (mag > .05) { const q = Math.atan2(-mx, -mz) + cameraRotY; let d = ((q - GA.yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; const mxg = GA.aire ? 1.2 : M.lerp(6.5, 2.7, lim(GA.v / 15, 0, 1)); GA.tq = lim(d * 6, -mxg, mxg); if (Math.abs(d) > 1.9 && GA.v > 6) meta *= .35; } else GA.tq = 0;
   GA.giro += (GA.tq - GA.giro) * Math.min(1, dt * 10); GA.yaw += GA.giro * dt; const fx = -Math.sin(GA.yaw), fz = -Math.cos(GA.yaw);
@@ -235,17 +256,17 @@ function andar(dt) {              // devuelve false si no hay felino: entonces c
   } else { GA.vy -= 12.5 * dt; GA.y += GA.vy * dt; if (GA.y <= g2) { GA.aire = false; GA.y = g2; GA.yp = g2; GA.yv = 0; G.S.y = g2; G.cuadro(1e-4, est({ cae: -GA.vy })); pisada(4 - GA.vy, 1); if (GA.vy < -11) onda(1); } }
   if (!keys.Space && !JOY.jump) GA.salto = false; GA.x = P.x; GA.z = P.z;
   GA.camY += (GA.y - GA.camY) * Math.min(1, dt * 9); P.y = GA.camY + 1.0;
-  if (!elegido) { const q = segun(); if (q !== quien) { GA.duda = (GA.duda || 0) + dt; if (GA.duda > 3) { GA.duda = 0; viste(q); } } else GA.duda = 0; }
-  WALK.checkT -= dt; if (WALK.checkT <= 0) { WALK.checkT = .4; const L = WALK.launch = launchCheck(), el = $('launch-chip'); el.textContent = L.why; el.classList.toggle('ok', L.ok); el.style.display = L.ok || GA.v < .3 ? 'block' : 'none'; }
+  if (!elegido && !bajo()) { const q = segun(); if (q !== quien) { GA.duda = (GA.duda || 0) + dt; if (GA.duda > 3) { GA.duda = 0; viste(q); } } else GA.duda = 0; }
+  WALK.checkT -= dt; if (WALK.checkT <= 0 && !bajo()) { WALK.checkT = .4; const L = WALK.launch = launchCheck(), el = $('launch-chip'); el.textContent = L.why; el.classList.toggle('ok', L.ok); el.style.display = L.ok || GA.v < .3 ? 'block' : 'none'; }
   G.cuadro(dt, est({ sigilo })); const p = G.grupo.position;
-  sombra.visible = true; const no = getTerrainNormal(P.x, P.z), al = lim(1 - (GA.y - g2) / 5, .15, 1); sombra.position.set(P.x, g2 + .03, P.z); sombra.quaternion.setFromUnitVectors(V3(0, 1, 0), no).multiply(new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), GA.yaw)); sombra.scale.setScalar(1.6 - al * .6); sombra.material.opacity = al * (agua ? 0 : .85);
+  sombra.visible = true; const no = bajo() ? V3(0, 1, 0) : getTerrainNormal(P.x, P.z), al = lim(1 - (GA.y - g2) / 5, .15, 1); sombra.position.set(P.x, g2 + .03, P.z); sombra.quaternion.setFromUnitVectors(V3(0, 1, 0), no).multiply(new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), GA.yaw)); sombra.scale.setScalar(1.6 - al * .6); sombra.material.opacity = al * (agua ? 0 : .85);
   ronronea(quien === 'puma' && GA.v < .1); return true;
 }
 const est = o => Object.assign({ x: camera.position.x, z: camera.position.z, yaw: GA.yaw, v: GA.v, giro: GA.giro, suelo, y: GA.y, aire: GA.aire, vy: GA.vy, mira: lim((((cameraRotY - GA.yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI) * .7, -1, 1), fase: N && N.fase(), cam: _vs.eye }, o);
 /* la cámara va detrás, a la altura del lomo, y se aleja con la carrera */
 function camara(P, yaw) {
   GA.cam += ((2.9 + GA.v * .085) - GA.cam) * .06; const op = lim(.17 - cameraRotX * .95, -.10, 1.35), b = GA.cam, e = _vs.eye3; e.set(P.x + Math.sin(yaw) * Math.cos(op) * b, P.y + .05 + Math.sin(op) * b, P.z + Math.cos(yaw) * Math.cos(op) * b);
-  for (let t = .35; t <= 1.01; t += .22) { const x = P.x + (e.x - P.x) * t, z = P.z + (e.z - P.z) * t, h = noise.get(x, z) + .45, y = P.y + (e.y - P.y) * t; if (y < h) e.y += (h - y) / t; } if (e.y < SEA_LEVEL + .4) e.y = SEA_LEVEL + .4;
+  for (let t = .35; t <= 1.01; t += .22) { const x = P.x + (e.x - P.x) * t, z = P.z + (e.z - P.z) * t, h = alto(x, z) + .45, y = P.y + (e.y - P.y) * t; if (y < h) e.y += (h - y) / t; } if (!bajo() && e.y < SEA_LEVEL + .4) e.y = SEA_LEVEL + .4;
   _vs.tgt.set(P.x - Math.sin(yaw) * .8, P.y - .12 + Math.min(.4, Math.max(0, cameraRotX) * .8), P.z - Math.cos(yaw) * .8);
 }
 /* voces: rugido de pantera y jaguar (serrucho grave que se abre), y ronroneo de puma */
@@ -276,7 +297,7 @@ function lista() {
 let ultimoRitmo = '';
 function cuadro(dt) {
   W.uT.value += dt; if (N && isAudioPlaying) { N.cuadro(); const f = N.fase(); if (f && f.ritmo !== ultimoRitmo) { ultimoRitmo = f.ritmo; alCambiar(f.ritmo); }
-    if (frameCounter % 12 === 0) { const h = isWalking ? 0 : Math.max(0, camera.position.y - noise.get(camera.position.x, camera.position.z)); N.mundo({ energia: isWalking ? .28 + GA.v / 22 + (GA.aire ? .2 : 0) : isParagliding ? .45 + Math.abs(PGX.vz) * .06 + PGX.spiral * .3 : .5, altura: (h - 150) / 900 }); } }
+    if (frameCounter % 12 === 0 && bajo()) N.mundo({ energia: .45 + .4 * (1 - Hondo.lejania), altura: Hondo.lejania * .75 }); else if (frameCounter % 12 === 0) { const h = isWalking ? 0 : Math.max(0, camera.position.y - noise.get(camera.position.x, camera.position.z)); N.mundo({ energia: isWalking ? .28 + GA.v / 22 + (GA.aire ? .2 : 0) : isParagliding ? .45 + Math.abs(PGX.vz) * .06 + PGX.spiral * .3 : .5, altura: (h - 150) / 900 }); } }
   for (const c of activeClouds) if (c.edad !== undefined && c.edad < 4) { c.edad += dt; c.mat.opacity *= Math.min(1, c.edad / 4); }
   const con_ = radioConnected; nivel.bajo = Math.max(nivel.bajo * Math.exp(-dt * 5), con_ ? radioBand.bass * .8 : 0); nivel.golpe *= Math.exp(-dt * 7); nivel.brillo = Math.max(nivel.brillo * Math.exp(-dt * 4), con_ ? radioBand.mid * .7 : 0); nivel.solo *= Math.exp(-dt * 2);
   if (con_ && radioBand.bass > .55) onda(radioBand.bass * .8);
@@ -291,6 +312,6 @@ function cuadro(dt) {
   sombrasCuadro(dt); rueda.pinta();
 }
 /* dentro de renderViewRig, con la cámara ya decidida */
-function antesDeDibujar(ojo, mapa) { domo.position.copy(ojo); CU.uVer.value = 1 - mapa; CU.uFondo.value.copy(scene.background); domo.visible = mapa < .98; if (isWalking && G && mapa < .002) { const n = Math.min(.12, camera.near); if (camera.near !== n) { camera.near = n; camera.updateProjectionMatrix(); } } }
-return { equipo, sonar, callar, terreno, agua, nube, lista, cuadro, andar, camara, antesDeDibujar, despierta, get gato() { return G; }, get nucleo() { return N; }, GA, nivel, W, cambia, voz, viste: k => { elegido = true; viste(k); }, tempo: f => N && N.tempo(f) };
+function antesDeDibujar(ojo, mapa) { domo.position.copy(ojo); CU.uVer.value = 1 - mapa; CU.uFondo.value.copy(scene.background); domo.visible = mapa < .98; if (window.Hondo && !bajo()) Hondo.superficie(ojo); if (isWalking && G && mapa < .002) { const n = Math.min(.12, camera.near); if (camera.near !== n) { camera.near = n; camera.updateProjectionMatrix(); } } }
+return { gatoEnAire: dt => G.cuadro(dt, est({ aire: true })), alSuelo: () => [sombra, anillo], equipo, sonar, callar, terreno, agua, nube, lista, cuadro, andar, camara, antesDeDibujar, despierta, get gato() { return G; }, get nucleo() { return N; }, GA, nivel, W, cambia, voz, viste: k => { elegido = true; viste(k); }, tempo: f => N && N.tempo(f) };
 })();

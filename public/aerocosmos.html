@@ -11,7 +11,7 @@
     <script src="kp-nube.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- ── PLANETA FUNK 2 ── la banda y los felinos (la versión anterior queda en aerocosmos-v1.html) -->
+    <!-- ── PLANETA FUNK 2 ── la banda y los felinos (versiones anteriores: aerocosmos-v2.html y aerocosmos-v1.html) -->
     <script src="funk/compositor.js"></script>
     <script src="funk/nucleo.js"></script>
     <script src="funk/felino.js"></script>
@@ -63,7 +63,7 @@
         #music-panel {
             position: absolute; top: 75px; right: 20px; background: rgba(10, 5, 0, 0.9);
             padding: 20px; border-radius: 12px; border: 1px solid #ff4400;
-            box-shadow: 0 0 25px rgba(255, 68, 0, 0.4); width: 280px; z-index: 10;
+            box-shadow: 0 0 25px rgba(255, 68, 0, 0.4); width: 280px; z-index: 40; max-height: calc(100vh - 140px); overflow-y: auto;
             display: none; color: white; backdrop-filter: blur(10px);
         }
         #music-panel h2 { margin: 0 0 15px 0; font-size: 14px; color: #ff4400; letter-spacing: 2px; border-bottom: 1px solid #ff4400; padding-bottom: 8px; text-transform: uppercase;}
@@ -141,6 +141,10 @@
         #pf-rueda button { width: 44px; height: 38px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04); cursor: pointer; padding: 5px; }
         #pf-rueda svg { width: 100%; height: 100%; fill: none; stroke: #cbd5e1; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
         #pf-rueda button.es { border-color: #ffc23d; background: rgba(255,194,61,.16); } #pf-rueda button.es svg { stroke: #ffd98a; }
+        #pf-groove { margin: 4px 0 14px; } #pf-groove canvas { width: 100%; max-width: 300px; margin-left: auto; margin-right: auto; height: auto; border: 1px solid rgba(255,255,255,.14); border-radius: 12px; background: rgba(255,255,255,.03); cursor: crosshair; touch-action: none; display: block; margin-bottom: 10px; }
+        #pf-groove canvas:focus-visible { outline: 2px solid #7dd3fc; }
+        .pf-fila { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; } .pf-fila label { flex: 0 0 100%; } .pf-fila input[type=range] { flex: 1; min-width: 0; width: auto; } .pf-fila svg { width: 22px; height: 22px; flex: none; fill: none; stroke: #cbd5e1; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+        .pf-fila button { width: 40px; height: 34px; padding: 5px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04); cursor: pointer; } .pf-fila button.es { border-color: #ffc23d; background: rgba(255,194,61,.16); }
         #pf-rueda button.va { border-color: #7dd3fc; border-style: dashed; }
         .pf-antes { display: inline-block; margin-top: 12px; font-size: 11px; color: #cbd5e1; text-decoration: underline; }
         body[data-mode=fly] #mb-up, body[data-mode=fly] #mb-down, body[data-mode=fly] #mb-walk,
@@ -296,6 +300,7 @@
         <div class="icon-btn" id="btn-view" title="Cambiar vista: ave, 3ª o 1ª persona (V o rueda)">Vista</div>
         <div class="icon-btn" id="btn-editor" title="Editor de terrenos (E)">Editor</div>
         <div class="icon-btn" id="btn-map" title="Vista de águila sobre el mapa (5)">Águila</div>
+        <div class="icon-btn" id="btn-hondo" role="button" aria-label="Llévame al núcleo · Take me to the core" title="Llévame al núcleo (G) · Take me to the core"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="14" r="7.500"/><circle cx="12" cy="14" r="2.200" fill="currentColor"/><path d="M12 1v7M9.500 6L12 8.500 14.500 6"/></svg></div>
         <div class="icon-btn" id="btn-funk" title="Groove funk: encender o apagar (N)">Groove</div>
         <div class="icon-btn" id="btn-music" title="Núcleo funk">Música</div>
         <div class="icon-btn" id="btn-radio" title="Radio Tagua Tagua">Radio</div>
@@ -360,7 +365,7 @@
             <input type="range" id="cfg-ink" min="0" max="100" step="1" value="6">
         </div>
         <button class="btn-start-music" id="btn-reset-settings" style="margin-top:6px;">Restablecer</button>
-        <a class="pf-antes" href="aerocosmos-v1.html" title="Máquina del tiempo · Time machine">◷ Volver a la versión anterior · Back to the previous version</a>
+        <a class="pf-antes" href="aerocosmos-v2.html" title="Máquina del tiempo · Time machine">◷ Volver a la versión anterior · Back to the previous version</a>
     </div>
 
     <div id="music-panel">
@@ -417,6 +422,7 @@
         <p><strong>Z / X:</strong> subir / bajar</p>
         <p><strong>Rueda / V:</strong> ave, 3ª o 1ª persona</p>
                     <p><strong>5:</strong> águila · <strong>M:</strong> mapa · <strong>E:</strong> editor</p>
+                   <p><strong>G:</strong> llévame al núcleo · las columnas de luz marcan las bocas. Abajo, <strong>T</strong> cambia entre volar y correr</p>
                     <p><strong>Vista de ave:</strong> arrastra o WASD para recorrer · <strong>H:</strong> acariciar</p>
                     <p><strong>En parapente:</strong> arrastrar gira la cámara en torno a Pikitipu · <strong>N:</strong> groove on/off</p>
         </div>
@@ -460,6 +466,7 @@
         <div class="mb walk-only" id="mb-ruge">Rugir</div><div class="mb walk-only" id="mb-piel">Piel</div>
         <div class="mb wide" id="mb-fly">Volar</div>
         <div class="mb wide" id="mb-walk">Tierra</div>
+        <div class="mb" id="mb-hondo">Núcleo</div>
         <div class="mb" id="mb-view">Vista</div><div class="mb" id="mb-pet">Cariño</div>
     </div>
 
@@ -1306,6 +1313,7 @@
             document.getElementById('btn-paraglider').addEventListener('click', () => modeKeyT());
             initCartografo();
             if (window.Caudal) Caudal.abre();
+            if (window.Hondo) Hondo.abre();   // PF2: bocas, túneles y núcleo
 
             const musicBtn = document.getElementById('btn-music');
             const musicPanel = document.getElementById('music-panel');
@@ -3056,6 +3064,7 @@
         }
 
         function renderViewRig(dt) {
+            if (window.Hondo && Hondo.dentro) { Hondo.dibuja(dt); return; }   // PF2
             VIEW.b += (VIEW.target - VIEW.b) * Math.min(1, dt * 3.0);
             const b = VIEW.b;
             const bird = VIEW.birdness = 1 - smoothstep(0.0, 0.92, b);
@@ -4812,7 +4821,7 @@ void main(){
         }
         // cada cuadro: la palanca derecha mira / orbita / acerca según el modo
         function joyFrame(dt) {
-            if (JOY.la && !isParagliding && !isWalking && !(VIEW.birdness > 0.5 && !VIEW.eagle)) {
+            if (JOY.la && !isParagliding && !isWalking && !(window.Hondo && Hondo.dentro) && !(VIEW.birdness > 0.5 && !VIEW.eagle)) {
                 const sp = (keys['ShiftLeft'] ? 300 : 100) * dt * Math.min(1, Math.hypot(JOY.lx, JOY.ly) * 1.2);
                 const f = new THREE.Vector3(JOY.lx, 0, JOY.ly).applyQuaternion(camera.quaternion); f.y = 0;
                 if (f.lengthSq() > 1e-6) camera.position.addScaledVector(f.normalize(), sp);
@@ -4899,11 +4908,13 @@ void main(){
         }
         // T: parapente (desde exploración libre en el aire; a pie, solo desde una ladera)
         function modeKeyT() {
+            if (window.Hondo && Hondo.dentro) { Hondo.tecla(); return; }
             if (isWalking) { tryLaunch(); return; }
             toggleParagliderMode();
         }
         // C: bajar a caminar (desde exploración libre)
         function modeKeyC() {
+            if (window.Hondo && Hondo.dentro) { Hondo.tecla(); return; }
             if (!isParagliding && !isWalking) { enterWalk(); pkToast && pkToast('Tierra', 'Para volar: trepa un cerro, mira hacia la pendiente y presiona T.', '#63f5a1'); }
         }
 
@@ -5209,7 +5220,9 @@ void main(){
             updateRadioSpectrum(dt);
             joyFrame(dt);
 
-            if (isParagliding) {
+            if (window.Hondo && Hondo.mueve(dt)) {   // PF2: bajo tierra, o yendo a una boca
+                if (!isParagliding && !Hondo.dentro) airUpdate(dt, camera.position);
+            } else if (isParagliding) {
                 updateParaglider(dt);
             } else if (isWalking) {
                 updateWalk(dt);
@@ -5314,6 +5327,7 @@ void main(){
     <!-- ── PLANETA FUNK 2 ── -->
     <script src="funk/caudal.js"></script>
     <script src="funk/planeta.js"></script>
+    <script src="funk/hondo.js"></script>
     <!-- ── PORTAL ── Planeta Funk en el viaje ────────────────────────────────
          · Si llegas por Kalpa, bajas desde lo alto de la atmósfera hacia tus dibujos
            (cualquier tecla de vuelo te devuelve el control).

@@ -599,6 +599,18 @@
    "psique": "Volar en parapente sobre un mundo que respira con la música: el cuerpo, el ritmo y el juego. Cuando cumples pendientes, el ecosistema florece bajo tus alas.",
    "hitos": [
     {
+     "v": "núcleo",
+     "nombre": "Viaje al núcleo",
+     "f": "diciembre 2026",
+     "puntos": [
+      "Bocas y túneles que bajan al centro del planeta, donde late el núcleo funk; del centro salen nueve galerías, una por ritmo, hacia otros lugares",
+      "Paquidermo Funk: el noveno ritmo, al paso y con el peso de los elefantes",
+      "Mandos para la velocidad, el ritmo y el groove: recto o con vaivén, empujado o recostado, pocas o muchas notas"
+     ],
+     "archivo": "../aerocosmos.html",
+     "post": "../blog/posts/bitacora-del-capitan/"
+    },
+    {
      "v": "felino",
      "nombre": "La banda y el felino",
      "f": "diciembre 2026",
@@ -610,7 +622,7 @@
       "El Caudal: un solo planeta, tejido desde los dibujos, que se adelanta a quien lo recorre; lo lejano ya lleva los trazos y nada aparece de golpe",
       "Reconoce teléfono, computador, tarjeta gráfica y touchpad, y ajusta el detalle midiendo la fluidez"
      ],
-     "archivo": "../aerocosmos.html",
+     "archivo": "../aerocosmos-v2.html",
      "post": "../blog/posts/bitacora-del-capitan/"
     },
     {
