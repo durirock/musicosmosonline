@@ -595,9 +595,22 @@
    "conectado": true,
    "url": "../aerocosmos.html",
    "arquetipo": "El cuerpo en vuelo",
-   "que_es": "Simulador de parapente sobre un planeta procedural: corrientes que suben y bajan, ciclo de día y noche, nubes y nebulosas que laten con un groove funk o con Radio Tagua Tagua.",
+   "que_es": "Un planeta hecho con los dibujos de Andrés. Se vuela en parapente entre corrientes reales y, al tocar tierra, el vuelo se vuelve pantera, jaguar o puma. Una banda de funk con instrumentos reales improvisa sin repetirse y cada nota del bajo enciende los trazos.",
    "psique": "Volar en parapente sobre un mundo que respira con la música: el cuerpo, el ritmo y el juego. Cuando cumples pendientes, el ecosistema florece bajo tus alas.",
    "hitos": [
+    {
+     "v": "felino",
+     "nombre": "La banda y el felino",
+     "f": "diciembre 2026",
+     "puntos": [
+      "Núcleo funk nuevo: instrumentos grabados de verdad, con el bajo como corazón, y ocho tierras que recorren la historia del funk y van más allá",
+      "Al aterrizar: pantera de noche, jaguar en lo verde, puma en lo alto; la zancada va prendida al pulso",
+      "La tinta de los trazos se enciende con cada nota del bajo",
+      "Cielo, auroras, nubes, pasto, bosque y agua nuevos"
+     ],
+     "archivo": "../aerocosmos.html",
+     "post": "../blog/posts/bitacora-del-capitan/"
+    },
     {
      "v": "Cartógrafo",
      "nombre": "AeroCosmos Cartógrafo",
@@ -605,7 +618,8 @@
      "puntos": [
       "Entra a la red de portales, precalentado para entrar sin espera",
       "Conectado a la nube"
-     ]
+     ],
+     "archivo": "../aerocosmos-v1.html"
     },
     {
      "v": "funk mastered",
@@ -631,7 +645,8 @@
      "f": "marzo 2026",
      "puntos": [
       "Terreno procedural y núcleo funk que reacciona al audio"
-     ]
+     ],
+     "archivo": "../planetafunk.html"
     }
    ]
   },

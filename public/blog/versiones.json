@@ -152,6 +152,30 @@
       "fecha": "2026-12-25",
       "archivo": "orquesta/index.html",
       "post": "para-mi-nino"
+    },
+    {
+      "universo": "planetafunk",
+      "v": "1.0",
+      "nombre": "Planeta Funk · un planeta que baila",
+      "fecha": "2026-03",
+      "archivo": "planetafunk.html",
+      "post": null
+    },
+    {
+      "universo": "planetafunk",
+      "v": "Cartógrafo",
+      "nombre": "Planeta Funk · AeroCosmos Cartógrafo, el vuelo sobre los dibujos",
+      "fecha": "2026-11",
+      "archivo": "aerocosmos-v1.html",
+      "post": null
+    },
+    {
+      "universo": "planetafunk",
+      "v": "felino",
+      "nombre": "Planeta Funk · la banda de verdad, la tinta que suena y los tres felinos",
+      "fecha": "2026-12-26",
+      "archivo": "aerocosmos.html",
+      "post": "bitacora-del-capitan"
     }
   ]
 }
