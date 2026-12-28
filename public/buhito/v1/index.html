@@ -93,7 +93,7 @@ button:focus-visible{outline:2px solid #3df2ff;outline-offset:2px}
 <div id="title">una noche muy oscura…</div>
 <div id="guide">inhala</div>
 <div id="ctl">
-  <button id="bRitmo" type="button">ritmo 4 · 6</button>
+  <button id="bRitmo" type="button">ritmo 6 · 8</button>
   <button id="bSon" type="button">sonido</button>
   <button id="bGuia" type="button">ocultar guía</button>
 </div>
@@ -160,7 +160,7 @@ const spores=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:.6+M
 const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
 
 /* respiración */
-const rhythms=[[4,6],[5,7],[3.5,5]];let ri=0;let ph=0;let last=performance.now();let b=0;
+const rhythms=[[6,8],[5,7],[4,6]];let ri=0;let ph=0;let last=performance.now();let b=0;
 const bmr=document.getElementById('bmr'),owl=document.getElementById('owl'),inner=document.getElementById('inner'),guide=document.getElementById('guide');
 let showGuide=true;
 const breath=(p,I,E)=>{const T=I+E,t=p*T;return t<I?{v:.5-.5*Math.cos(Math.PI*t/I),inh:true,k:t/I}:{v:.5+.5*Math.cos(Math.PI*(t-I)/E),inh:false,k:(t-I)/E}};
