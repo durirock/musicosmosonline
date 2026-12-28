@@ -900,6 +900,7 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
 <script src="kp-nube.js"></script>
 <script src="nutrir/config.js"></script>
 <script src="nutrir/datos.js"></script>
+<script src="nutrir.js" data-nodo="sol" data-orbe="no" defer></script>
 <script src="constelaciones-datos.js"></script>
 <!-- La Música de las Esferas: la orquesta infinita de fondo y sus auroras en el cielo -->
 <script src="orquesta/esferas/esferas.js" data-mundo="sol" data-boton="derecha:90" data-arriba="16" data-orilla="78"></script>
@@ -1343,18 +1344,59 @@ function buildMuStar(totalMu) {
 // Gemelo de la Estrella de Mu, al otro lado del Sol. Cada persona que nutre es una luz que lo orbita.
 const solVerde = crearSolVerde(THREE, { escala: 4.4, calidad: IS_TOUCH ? 'media' : 'alta' });
 solVerde.grupo.position.set(-125, 22, -270);
-solVerde.nucleo.userData = { type: 'sol_verde', name: 'Sol Verde · Nutrir', sz: 7 };
+solVerde.nucleo.userData = { type: 'sol_verde', name: 'Sol Verde · Nutrir', sz: 7, orbSz: 27 };
 scene.add(solVerde.grupo);
 window._solVerde = solVerde;
+/* Cada persona que nutre orbita también el Sol central: un cinturón de luces, un solo dibujo para todas.
+   La tuya es dorada y lleva un anillo; crece con lo que aportas. Mientras se confirma, late: está naciendo. */
+const CINT = (() => {
+  const N = 600, g = new THREE.BufferGeometry(), at = (k) => new THREE.BufferAttribute(new Float32Array(N * k), k), u = { uT: { value: 0 }, uV: { value: 0 }, uPR: { value: Math.min(2, devicePixelRatio || 1) }, uE: { value: 1 } };
+  g.setAttribute('position', at(3)); g.setAttribute('aO', at(4)); g.setAttribute('aL', at(4)); g.setDrawRange(0, 0);
+  const pts = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `attribute vec4 aO,aL;uniform float uT,uV,uPR,uE;varying vec3 vC;varying float vYo;   // aO: radio, inclinación, nodo, fase · aL: tamaño, velocidad, tono, mía
+      vec3 hsl(float h,float s,float l){vec3 k=clamp(abs(mod(h*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);return l+s*(k-.5)*(1.-abs(2.*l-1.));}
+      void main(){float a=aO.w+uT*aL.y;vec3 p=vec3(cos(a),0.,sin(a))*aO.x*uE;float ci=cos(aO.y),si=sin(aO.y),cn=cos(aO.z),sn=sin(aO.z);
+      p=vec3(p.x,p.y*ci-p.z*si,p.y*si+p.z*ci);p=vec3(p.x*cn+p.z*sn,p.y,-p.x*sn+p.z*cn);vYo=aL.w;
+      vC=mix(hsl(aL.z,aL.y>0.?.95:.2,aL.y>0.?.6:.42),vec3(1.,.82,.4),aL.w);float la=1.+(.12+.5*uV)*sin(uT*2.+aO.w*7.)+uV*.5+aL.w*.25;
+      vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=clamp(aL.x*la*uPR*620./-mv.z,2.5*uPR+aL.w*5.*uPR,64.*uPR)*(1.+aL.w*.9);gl_Position=projectionMatrix*mv;}`,
+    fragmentShader: `varying vec3 vC;varying float vYo;void main(){float r=length(gl_PointCoord-.5)*(1.+vYo*.9),a=exp(-r*r*34.),n=exp(-r*r*190.);float an=vYo*exp(-pow((r-.7)*26.,2.))*.7;gl_FragColor=vec4(vC*(a+an)+vec3(1.,1.,.95)*n,1.);}` }));
+  pts.frustumCulled = false; pts.raycast = () => {}; universeGroup.add(pts);
+  const mia = () => { try { return localStorage.getItem('nutrir_mia'); } catch (_) { return null; } }, naciendo = () => { try { return Date.now() - (+localStorage.getItem('nutrir_naciendo') || 0) < 864e5; } catch (_) { return false; } };
+  let lista = [];
+  function poner(l) {
+    lista = l || lista; const D = window.NutrirDatos; if (!D) return; const yo = mia(), orden = [...lista].sort((a, b) => (b.id === yo) - (a.id === yo)).slice(0, N - 1), o = g.attributes.aO, k = g.attributes.aL;
+    if (naciendo() && !orden.some((n) => n.id === yo)) orden.unshift({ id: 'naciendo', total: 1000, ultimo: Date.now(), nueva: true });
+    orden.forEach((n, i) => { const s = D.semilla(n.id), s2 = D.semilla(n.id + 'i'), s3 = D.semilla(n.id + 'n'), v = D.vivo(n), yoS = n.id === yo || n.nueva ? 1 : 0;
+      const r = 16.5 + s * 6.5; o.setXYZW(i, r, (s2 - .5) * .75, s3 * 6.283, s * 7919.3 % 6.283 + (v ? 0 : (n.ultimo || 0) / 864e5 * .2)); k.setXYZW(i, D.tamano(n.total) * (yoS ? 1.35 : 1), v ? .22 * Math.pow(17 / r, 1.5) : 0, .22 + s * .26, yoS); });
+    o.needsUpdate = k.needsUpdate = true; g.setDrawRange(0, orden.length);
+  }
+  return { poner, u, animar(dt, t) { u.uT.value = t; u.uV.value = Math.max(0, u.uV.value - dt * .25); u.uE.value = 1 + Math.max(0, (solEscala - 1.6) * .35); }, get n() { return g.drawRange.count; } };
+})();
+window._cinturon = CINT;
+// con la tarjeta abierta, el Sol Verde y sus luces se corren a un lado (en el celular, hacia arriba) para que se vean enteros
+let _corre = 0;
+function correrMirada(dt) {
+  const si = window.Nutrir && window.Nutrir.abierta && _flyTarget === solVerde.nucleo ? 1 : 0; if (!si && _corre === 0) return;
+  _corre += (si - _corre) * damp(2.6, dt); if (!si && _corre < .004) { _corre = 0; camera.clearViewOffset(); return; }
+  const W = innerWidth, H = innerHeight, alto = W <= 760; camera.setViewOffset(W, H, alto ? 0 : W * .13 * _corre, alto ? H * .23 * _corre : 0, W, H);
+}
+function ponerNutridores(d) { solVerde.ponerLuces(d.nutridores || [], d.resumen || {}); CINT.poner(d.nutridores || []); }
 function cargarSolVerde() {
   if (!window.NutrirDatos) return;
-  window.NutrirDatos.cargar(true).then((d) => solVerde.ponerLuces(d.nutridores || [], d.resumen || {})).catch(() => {});
+  window.NutrirDatos.cargar(true).then(ponerNutridores).catch(() => {});
 }
-cargarSolVerde(); setInterval(() => { if (!document.hidden) cargarSolVerde(); }, 5 * 60e3);
+cargarSolVerde(); setInterval(() => { if (!document.hidden && !HIB.modo) cargarSolVerde(); }, 5 * 60e3);
+// Nutrir no saca a nadie del cosmos: la nave se acerca al Sol Verde, sus luces se encienden y la tarjeta ya está ahí
 function abrirNutrir() {
-  solVerde.uniforms.uVida.value = 1;
-  setTimeout(() => { location.href = 'nutrir/?desde=sol'; }, 350);
+  solVerde.uniforms.uVida.value = 1; CINT.u.uV.value = 1;
+  if (!window.Nutrir) { window.open('nutrir/?desde=sol', '_blank', 'noopener'); return; }
+  if (_flyTarget !== solVerde.nucleo) { if (_isOrbiting) hideOrbitOverlay(); if (window._buho) window._buho.soltar(); if (window.Constelaciones) window.Constelaciones.soltar(); if (VUELO.on) vueloDetener(); enterOrbit(solVerde.nucleo); }
+  window.Nutrir.abrir();
 }
+addEventListener('nutrir:vista', (e) => solVerde.vistaPrevia(e.detail.monto, e.detail.ritmo));
+addEventListener('nutrir:luces', (e) => ponerNutridores(e.detail));
+addEventListener('nutrir:nace', () => { solVerde.uniforms.uVida.value = 1; CINT.u.uV.value = 1; solVerde.vistaPrevia(0); CINT.poner(); });
+addEventListener('nutrir:tarjeta', (e) => { VUELO.idle = 0; if (!e.detail.abierta) solVerde.vistaPrevia(0); });
 window.abrirNutrir = abrirNutrir;
 
 const PLANETS = [
@@ -1374,7 +1416,8 @@ const PLANETS = [
   { id: 'pulmonverde', name: 'Pulmón Verde', url: 'pulmonverde/index.html', col: 0x5dffa0, orbitR: 152.5, spd: 0.0004, sz: 4.4, detail: 6, incl: 0.1, desc: 'Tres bosques del sur de Chile unidos por una sola raíz. Territorios, revista y noticias.' },
   { id: 'organismo', name: 'Organismo Mayor', url: 'organismo.html', col: 0xff6a5a, orbitR: 162, spd: 0.00035, sz: 3.8, detail: 5, incl: 0.1, desc: 'Alsinea, el felino y la ribera: el ecosistema visto como un solo ser. Responde al piano y a Killer Pendiente.' },
   { id: 'arduinator', name: 'Arduinator', url: 'arduinator.html?modo=esferas', col: 0x34d399, orbitR: 171.5, spd: 0.0003, sz: 3.2, detail: 5, incl: -0.16, isArduinator: true, desc: 'La sinfonía de la naturaleza: el invernadero y sus sensores (ESP32, BME280, BH1750, suelo, AD8232) convertidos en orquesta en afinación justa y nebulosa viva. Hoy en simulación; mañana con datos reales. Su satélite lleva a la web completa del Arduinator.' },
-  { id: 'labs', name: 'Chamalnquimyst Labs', url: 'labs/index.html', col: 0x7fe0ff, orbitR: 180.5, spd: 0.00027, sz: 2.4, detail: 4, incl: 0.18, desc: 'La piedra que hace patitos sobre el agua cristalina: la casa del laboratorio.' }
+  { id: 'labs', name: 'Chamalnquimyst Labs', url: 'labs/index.html', col: 0x7fe0ff, orbitR: 180.5, spd: 0.00027, sz: 2.4, detail: 4, incl: 0.18, desc: 'La piedra que hace patitos sobre el agua cristalina: la casa del laboratorio.' },
+  { id: 'durakinesis', name: 'Durakinesis', url: 'durakinesis/?dentro=1', col: 0x5fe3ff, orbitR: 191, spd: 0.00032, sz: 4.2, detail: 6, incl: -0.07, directo: true, color2: '#FF6DB4', desc: 'Cultiva tu ki: un mundo zen e infinito. Un clic y ya estás dentro. · Grow your ki.' }
 ];
 window._PLANETS = PLANETS;   // para el mapa 2D
 
@@ -1547,7 +1590,7 @@ DEEP_SWF_PANELS.forEach((cfg, idx) => {
 });
 
 /* ════ v5 · CADA PLANETA CON IDENTIDAD PROPIA ════ */
-const PLANET_STYLE = { musicosmos: 0, kalpa: 1, archhtml: 2, pfunk: 3, wildmedicine: 4, kp: 5, bitacora: 6, botica: 7, pikitipu: 8, kairos: 9, pulmonverde: 10, arduinator: 10 };
+const PLANET_STYLE = { musicosmos: 0, kalpa: 1, archhtml: 2, pfunk: 3, wildmedicine: 4, kp: 5, bitacora: 6, botica: 7, pikitipu: 8, kairos: 9, pulmonverde: 10, arduinator: 10, durakinesis: 11 };
 const sunWorld = { value: new THREE.Vector3() };
 
 const PLANET_VS = `varying vec3 vObj; varying vec3 vWN; varying vec3 vWP;
@@ -1618,6 +1661,14 @@ const PLANET_FS = GLSL_NOISE + `
       float hand = smoothstep(0.985, 1.0, cos(lon - t * 0.2)) * step(0.0, p.y);
       base = mix(vec3(0.05, 0.11, 0.19), c * 0.6, fbm(p * 3.0));
       emis = c * (rings * 0.7 + hand * 1.3); spec = 0.6;
+    } else if (uStyle > 10.5) {                       // Durakinesis: de día, valles y mar; de noche, la red de ki de quienes practican
+      float h = fbm(p * 2.1 + 5.0), h2 = fbm(p * 6.0 + 9.0); float ti = smoothstep(0.47, 0.53, h + (h2 - 0.5) * 0.25);
+      base = mix(vec3(0.03, 0.15, 0.30), mix(mix(vec3(0.07, 0.28, 0.14), vec3(0.36, 0.42, 0.18), h2), vec3(0.78, 0.76, 0.74), smoothstep(0.62, 0.74, h + h2 * 0.12)), ti);
+      float nu = smoothstep(0.50, 0.72, fbm(p * 2.7 + vec3(0.0, t * 0.02, 3.0)));
+      base = mix(base, vec3(0.92, 0.93, 0.95), nu * 0.75);
+      float noche = 1.0 - smoothstep(-0.15, 0.22, dot(N, L));
+      float red = pow(1.0 - abs(fbm(p * 5.5 + 2.0) * 2.0 - 1.0), 16.0) + 0.6 * pow(1.0 - abs(fbm(p * 11.0 + 8.0) * 2.0 - 1.0), 22.0);
+      emis = mix(vec3(0.15, 0.80, 1.0), vec3(1.0, 0.30, 0.62), smoothstep(0.40, 0.60, fbm(p * 1.6 + 20.0))) * red * (0.35 + 0.65 * ti) * (1.0 - nu * 0.6) * noche * (0.62 + 0.16 * sin(t * 1.1)); spec = 0.5 * (1.0 - ti);
     } else {
       float h = fbm(p * 2.3 + fbm(p * 4.0) * 0.7);
       vec3 agua = mix(vec3(0.0, 0.07, 0.09), vec3(0.02, 0.27, 0.25), smoothstep(0.35, 0.5, h));
@@ -2224,12 +2275,14 @@ window.addEventListener('click', e => {
       soltarSeleccion();
       if (obj === coreMesh && !window._CEGG) document.getElementById('cegg-file').click();
       else if (obj === coreMesh && window._CEGG) window.showSelfPanel();
+      else if (obj.userData.directo) navigateToUniverse(obj.userData);
       else if (obj.userData.type === 'planet') window.openPP(obj.userData);
       else if (obj.userData.type === 'aspect') window.showAspectPanel(obj.userData.arq.nombre);
       else if (obj.userData.type === 'mu_star') window.showMuPanel();
       return;
     }
     if (isDbl && IS_TOUCH) soltarSeleccion();
+    if (obj.userData.directo) { navigateToUniverse(obj.userData); return; }   // un clic y adentro
 
     if (isDbl) {
       if (obj.userData.type === 'planet' || obj.userData.type === 'aspect' || obj.userData.type === 'mu_star') {
@@ -2432,6 +2485,8 @@ function releaseSwfDock() {
 }
 
 function returnToCenter() {
+  if (window._buho) window._buho.soltar();
+  if (window.Constelaciones) window.Constelaciones.soltar();
   cerrarSwfPlano(true);
   hideOrbitOverlay();
   _diveAnim = null;
@@ -2466,6 +2521,7 @@ function enterOrbit(objMesh) {
   let sz = objMesh.userData.sz || 3;
   if(objMesh === coreMesh) sz = 5;
   if(objMesh.userData.type === 'aspect') sz = 1.5;
+  if(objMesh.userData.orbSz) sz = objMesh.userData.orbSz;      // cuánto espacio se le deja al orbitarlo
 
   if (objMesh.userData.isBlackHole) sz = objMesh.userData.sz * 1.6;
   const wpos = new THREE.Vector3(); objMesh.getWorldPosition(wpos);
@@ -2488,6 +2544,8 @@ function exitOrbit() {
 function navigateToUniverse(pd) {
   if (!pd.url || pd.url === '#') return;
   // ── LA CLARA ── las yemas lejanas se alcanzan con el salto hiperespacial
+  // el planeta de Durakinesis no se detiene en la puerta: el salto termina dentro de su mundo
+  if (pd.directo && window.Salto) { Salto.partir(pd.url, { color: '#' + pd.col.toString(16).padStart(6, '0'), color2: pd.color2, desde: 'sol' }); return; }
   if (pd.clara && window.cruzarYema) { window.cruzarYema(pd.id); return; }
   if (pd.clara && window.Salto) { Salto.partir(pd.url, { color: pd.clara.color, color2: pd.clara.color2, desde: 'sol' }); return; }
   const anchor = { planetId: pd.id, camPos: { x: _lastCamPos.x, y: _lastCamPos.y, z: _lastCamPos.z }, camYaw: camYaw, camPitch: camPitch, camRadius: camRadius, camTarget: { x: camTarget.x, y: camTarget.y, z: camTarget.z }, timestamp: Date.now() };
@@ -2601,6 +2659,7 @@ window._TA = TA;
 const damp = (k, dt) => 1 - Math.exp(-k * dt);
 
 function updateCamera(dt) {
+  if (window._buho && window._buho.manda()) return;                  // la cámara son los ojos del buhito
   const sp = (KEYS.shift || KEYS.space || TA.boost ? CAM_FAST : CAM_SPEED) * dt;
   const aFwd = (KEYS.w - KEYS.s) + TA.fwd, aStr = (KEYS.d - KEYS.a) + TA.strafe, aVer = (KEYS.z - KEYS.x) + TA.vert, aYaw = (KEYS.q - KEYS.e) - TA.yaw;
   const movingAll = Math.abs(aFwd) + Math.abs(aStr) + Math.abs(aVer) + Math.abs(aYaw) > 0.05;
@@ -3128,7 +3187,7 @@ function vueloIrA(sc) {
 }
 
 function vueloPuedeVolar() {
-  if (INTRO.on || SOLORB.on || _isOrbiting || _isTransitioning || _dockedSwfEntry || _diveAnim || document.hidden) return false;
+  if ((window._buho && window._buho.manda()) || (window.Nutrir && window.Nutrir.abierta) || INTRO.on || SOLORB.on || _isOrbiting || _isTransitioning || _dockedSwfEntry || _diveAnim || document.hidden) return false;
   const dp = document.getElementById('data-panel'), sp = document.getElementById('stat-popup');
   return !((dp && dp.classList.contains('visible')) || (sp && sp.classList.contains('visible')));
 }
@@ -3225,11 +3284,12 @@ vueloUI();
 /* ════ BUHITO · EL ÁRBOL QUE CORONA EL UNIVERSO ════
    Isla flotante sobre el Cenit (y≈690): tronco-colmena con glifos ancestrales, raíces colgantes y
    una copa geodésica. Dentro duerme el buhito; desde abajo se le ve por el óculo del nido.
-   Respira solo (4 · 6): al inhalar sube la luz ultravioleta, al exhalar vuelve el bosque profundo.
-   B o el botón ⬆ BUHITO: primero lo miras desde abajo, luego entras a acompañarlo.
+   Respira solo (6 · 8): al inhalar sube la luz ultravioleta, al exhalar vuelve el bosque profundo.
+   B o el botón ⬆ BUHITO: lo miras, entras a acompañarlo, lo habitas (sus ojos son los tuyos) y sales volando.
+   Al soltarlo, el buhito vuelve solo a su árbol y tú sigues donde estás.
    Panel embebido con el Buhito 1.0 que solo carga cuando estás cerca. */
 const buhitoFrame = (() => {
-  const P = new THREE.Vector3(0, 690, 0), S = 6;
+  const P = new THREE.Vector3(0, 690, 0), S = 6, INHALA = 6, EXHALA = 8;
   const G = new THREE.Group(); G.position.copy(P); G.scale.setScalar(S); scene.add(G);
   const U = { uB: { value: 0 }, uT: { value: 0 }, uFogC: { value: new THREE.Color(0x020006) }, uFogD: { value: 0 }, uG: { value: .5 } };
   const GL = `
@@ -3254,7 +3314,7 @@ void main(){
  vec3 col=vec3(.012,.024,.017)*(.6+.7*fib);
  vec4 hc=hexC(vec2(a/6.2831853*44.,y*1.25));float r=h21(hc.zw);
  float hl=smoothstep(.06,0.,hc.x);
- float rv=1.-smoothstep(uFill-2.,uFill+2.,y);
+ float rv=1.-smoothstep(uFill-9.,uFill+9.,y);
  vec3 uc=uvPal(r),fc=fPal(r);
  float band=fract(y/3.2),u=fract(a/6.2831853*24.)-.5,vv=band/.3-.5,row=floor(y/3.2);
  float dia=smoothstep(.05,0.,abs(abs(u)+abs(vv)*.9-.32)),circ=smoothstep(.05,0.,abs(length(vec2(u,vv))-.28));
@@ -3288,7 +3348,7 @@ void main(){float d=length(vP.xz);if(d<5.7)discard;float ang=atan(vP.z,vP.x);
  vec2 g=vP.xz*1.2,id=floor(g),f=fract(g)-.5;float r=h21(id);vec2 off=(vec2(h21(id+3.),h21(id+7.))-.5)*.6;
  float dv=smoothstep(.09,0.,length(f-off))*step(.72,r);
  float q=fract(ang*18./6.2831853+sin(d*.35)*.3);float th=smoothstep(.04,0.,abs(q-.5))*step(6.,d);
- float rv=1.-smoothstep(uFill-3.,uFill+3.,d);
+ float rv=1.-smoothstep(uFill-5.,uFill+5.,d);
  vec3 col=vec3(.008,.016,.012)+mix(fPal(r)*.35,uvPal(r)*.9,rv)*dv*(.5+rv)+mix(vec3(.04,.1,.07),vec3(.45,.22,.75),rv)*th*(.3+.7*rv);
  gl_FragColor=vec4(col,1.);}`, { uFill: groundFill })));
   // pozo del óculo: anillos de luz que miran hacia abajo, hacia el universo
@@ -3335,19 +3395,20 @@ void main(){float d=length(vP.xz);if(d<5.7)discard;float ang=atan(vP.z,vP.x);
     G.add(new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: { uB: U.uB, uT: U.uT, uG: U.uG, uFill: follajeFill, uPR: { value: renderer.getPixelRatio() } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       vertexShader: `uniform float uT,uFill,uPR;attribute float aS;varying float vS,vL;
       void main(){vec3 p=position+vec3(sin(uT*.35+aS*40.),sin(uT*.27+aS*13.)*.6,cos(uT*.31+aS*21.))*.35;vec4 mv=modelViewMatrix*vec4(p,1.);vS=aS;
-      vL=1.-smoothstep(uFill-3.,uFill+3.,position.y);
+      vL=1.-smoothstep(uFill-9.,uFill+9.,position.y);
       gl_PointSize=min((1.6+aS*2.6)*(1.+vL*.7)*uPR*(150./max(-mv.z,.1)),36.);gl_Position=projectionMatrix*mv;}`,
       fragmentShader: `uniform float uB,uG;varying float vS,vL;void main(){float a=smoothstep(.5,0.,length(gl_PointCoord-.5));
       vec3 hoja=mix(vec3(.06,.2,.12),vec3(.12,.3,.16),vS),uv=vS<.25?vec3(.77,.36,1.):vS<.5?vec3(.24,.95,1.):vS<.75?vec3(1.,.31,.85):vec3(.5,.42,1.);
       gl_FragColor=vec4(mix(hoja,uv,vL)*a*(.35+.9*vL)*(uG*2.),1.);}` }))); }
 
   // la cámara-colmena
-  G.add(new THREE.Mesh((() => { const g = new THREE.SphereGeometry(5.4, 96, 64); g.translate(0, 2, 0); return g; })(), mat(`uniform float uFill;
+  const interior = []; const adentroDe = (o) => { interior.push(o); G.add(o); return o; };
+  adentroDe(new THREE.Mesh((() => { const g = new THREE.SphereGeometry(5.4, 96, 64); g.translate(0, 2, 0); return g; })(), mat(`uniform float uFill;
 void main(){
  if(vP.z>3.&&pow(vP.x/1.5,2.)+pow((vP.y-3.)/2.,2.)<1.)discard;
  if(vP.y<-2.8&&length(vP.xz)<1.4)discard;
  vec4 hc=hexC(vUv*vec2(36.,16.));float r=h21(hc.zw);
- float rv=1.-smoothstep(uFill-1.,uFill+1.,vP.y);
+ float rv=1.-smoothstep(uFill-4.,uFill+4.,vP.y);
  vec3 uc=uvPal(r),fc=fPal(r);
  float edge=smoothstep(.07,0.,hc.x),ring=smoothstep(.035,0.,abs(hc.x-.27))*step(.45,r),core=smoothstep(.36,.5,hc.x)*step(.78,r);
  float pulse=.6+.4*sin(uT*(.8+r)+r*12.);
@@ -3387,9 +3448,9 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
   });
   const bk = new THREE.Mesh(new THREE.ConeGeometry(.06, .16, 12), basic('#e3ab5c')); bk.position.set(0, -.13, .55); bk.rotation.x = Math.PI * .75; head.add(bk);
   head.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.06, -.26, .5), new THREE.Vector3(0, -.3, .53), new THREE.Vector3(.06, -.26, .5)), 12, .012, 6), basic('#efe3ff')));
-  const nest = new THREE.Mesh(new THREE.TorusGeometry(.85, .2, 14, 60), om('#0f2a1f', 1.3)); nest.rotation.x = Math.PI / 2; nest.position.set(0, -2.85, .25); G.add(nest);
+  const nest = new THREE.Mesh(new THREE.TorusGeometry(.85, .2, 14, 60), om('#0f2a1f', 1.3)); nest.rotation.x = Math.PI / 2; nest.position.set(0, -2.85, .25); adentroDe(nest);
   const haloM = new THREE.MeshBasicMaterial({ color: 0x2f6b4f, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
-  const halo = new THREE.Group(); halo.position.set(0, -.4, .25); G.add(halo);
+  const halo = new THREE.Group(); halo.position.set(0, -.4, .25); adentroDe(halo);
   for (let i = 0; i < 7; i++) { const h = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .03, 6), haloM), a = i / 7 * 6.283;
     h.position.set(Math.cos(a) * 1.15, Math.sin(a * 2) * .08, Math.sin(a) * 1.15); h.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(Math.cos(a), 0, Math.sin(a))); halo.add(h); }
   const filM = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .2, toneMapped: false });
@@ -3398,7 +3459,7 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
       if (s.z > 2.5 && Math.abs(s.x) < 2.2) continue; n++; const a = Math.random() * 6.283, e = new THREE.Vector3(Math.cos(a) * .85, -2.8, Math.sin(a) * .85 + .25);
       const c = new THREE.QuadraticBezierCurve3(s, new THREE.Vector3(s.x * .3, 1.5, s.z * .3), e).getPoints(24), p = pal[n % 4];
       for (let i = 0; i < 24; i++) { pos.push(c[i].x, c[i].y, c[i].z, c[i + 1].x, c[i + 1].y, c[i + 1].z); col.push(...p, ...p); } }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); G.add(new THREE.LineSegments(g, filM)); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); adentroDe(new THREE.LineSegments(g, filM)); }
   // esporas alrededor de la isla
   { const n = 700, p = new Float32Array(n * 3), s = new Float32Array(n);
     for (let i = 0; i < n; i++) { const d = new THREE.Vector3().randomDirection().multiplyScalar(9 + Math.random() * 26); p.set([d.x, d.y * .8 + 8, d.z], i * 3); s[i] = Math.random(); }
@@ -3422,7 +3483,7 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
     <div style="flex:1;min-height:0;background:#030a07;position:relative"><iframe title="Buhito 1.0" style="width:100%;height:100%;border:0;display:block" loading="lazy"></iframe></div>`;
   const ifr = el.querySelector('iframe');
   ['pointerdown', 'mousedown', 'wheel', 'touchstart', 'click', 'dblclick'].forEach(ev => el.addEventListener(ev, e => e.stopPropagation(), { passive: ev === 'wheel' || ev === 'touchstart' }));
-  el.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; if (b.dataset.b === 'sol') { BH.anim = null; BH.ruta = null; returnToCenter(); } else ir(b.dataset.b); });
+  el.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; if (b.dataset.b === 'sol') salirAlSol(); else ir(b.dataset.b); });
   const panel = new CSS3DObject(el); panel.scale.setScalar(.1); cssScene.add(panel);
   const PANEL_POS = P.clone().add(new THREE.Vector3(150, 30, 70)), panelV = new THREE.Vector3();   // al lado del tronco, fuera de la copa y de las raíces
   panel.scale.setScalar(.08); panel.position.copy(PANEL_POS);
@@ -3433,6 +3494,11 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
   btn.style.cssText = "position:fixed;right:20px;bottom:180px;z-index:100;padding:12px 20px;background:rgba(196,91,255,.04);border:1px solid rgba(196,91,255,.35);border-radius:30px;color:rgba(230,210,255,.85);font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:.15em;cursor:pointer;backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px)";
   if (document.body.classList.contains('touch')) { btn.style.bottom = 'auto'; btn.style.top = '210px'; btn.style.padding = '9px 14px'; btn.style.fontSize = '.45rem'; }
   document.body.appendChild(btn);
+  // soltar y volver al Sol, siempre a mano mientras se está con el buhito
+  const btnSol = document.createElement('button');
+  btnSol.id = 'btn-buhito-sol'; btnSol.type = 'button'; btnSol.textContent = '↩\uFE0E'; btnSol.title = 'Sol · Sun'; btnSol.setAttribute('aria-label', 'volver al Sol · back to the Sun');
+  btnSol.style.cssText = btn.style.cssText + ';display:none;padding:0;width:34px;height:34px;right:20px;' + (document.body.classList.contains('touch') ? 'top:248px' : 'bottom:222px');
+  document.body.appendChild(btnSol);
 
   const BH = { anim: null, stage: 0, b: 0, ph: 0 };
   const owlW = new THREE.Vector3(), tmpPos = new THREE.Vector3();
@@ -3483,25 +3549,172 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
     _isFlyingTo = false; _flyTarget = null; _isTransitioning = false; BH.anim = null;
     const c = new THREE.CatmullRomCurve3(r.pts.map(aMundo), false, 'centripetal');
     BH.ruta = { c, k: 0, dur: Math.min(9, 3.2 + c.getLength() / 90), alFin, mira: aMundo(BUHO_MIRA), q: camera.quaternion.clone() };
+    BH.saliendo = r.por === 'salida';
   }
   function ir(v) {
-    if (v === 'dentro') { recorrer(rutaEntrar()); BH.stage = 2; btn.textContent = '↩ SOL · B'; return; }
+    if (v === 'dentro') { recorrer(rutaEntrar()); etapa(2); return; }
     if (_dockedSwfEntry) releaseSwfDock();
     if (_isOrbiting) exitOrbit();
     vueloDetener(); VUELO.idle = 0;
     _isFlyingTo = false; _flyTarget = null; _isTransitioning = false;
     owl.getWorldPosition(owlW);
     BH.anim = { ...VISTAS[v](), k: 0 };
-    BH.stage = v === 'dentro' ? 2 : 1;
-    btn.textContent = BH.stage === 1 ? '⬆ ENTRAR · B' : '↩ SOL · B';
+    etapa(1);
   }
-  function salirAlSol() { BH.anim = null; BH.stage = 0; btn.textContent = '⬆ BUHITO · B'; returnToCenter(); }
+  const enCamara = () => { aLocal(camera.position, L); return Math.hypot(L.x, L.y - 2, L.z) < 5.2; };
+  const BOTON = ['⬆ BUHITO · B', '⬆ ENTRAR · B', '◉ HABITAR · B', '➶ VOLAR · B', '↩ SOLTAR · B'];
+  function etapa(n) { BH.stage = n; btn.textContent = BOTON[n].replace(/[⬆◉➶↩]/, '$&\uFE0E'); btnSol.style.display = n > 0 && n < 4 ? 'block' : 'none'; }
+  function salirAlSol() { BH.anim = null; BH.ruta = null; etapa(0); returnToCenter(); }
+  function irAlSol() { if (BH.stage === 3) { VB.hab = null; posar(); } if (enCamara()) { etapa(2); recorrer(rutaSalir(), salirAlSol); } else salirAlSol(); }   // desde adentro sale por el frente
   function siguiente() {
     if (BH.stage === 0) ir('lado'); else if (BH.stage === 1) ir('dentro');
-    else { aLocal(camera.position, L); if (Math.hypot(L.x, L.y - 2, L.z) < 5.2) recorrer(rutaSalir(), salirAlSol); else salirAlSol(); }   // desde adentro sale por el frente
+    else if (BH.stage === 2) { if (BH.ruta) return; if (enCamara()) habitar(); else ir('dentro'); }
+    else if (BH.stage === 3) volar(); else soltarBuho();
+  }
+
+  /* ══ SER EL BUHITO ══  «Una noche muy obscura un buho salió volando»: el primer libro de Andrés, en primero básico.
+     Habitarlo es respirar detrás de sus párpados; volar es salir por el túnel con sus ojos y, ya afuera, verlo abrir las alas.
+     Al soltarlo regresa solo a su nido y la cámara se queda exactamente donde estaba. */
+  const VB = { hab: null, modo: '', esc: .8, vel: 0, giro: 0, atras: 0, t: 0, p: new THREE.Vector3(), q: new THREE.Quaternion(), ida: null, vuelta: null, aleteo: 0, plegado: 1, visto: 0 };
+  const OJO = new THREE.Vector3(0, -1.1, .5), EU = new THREE.Euler(0, 0, 0, 'YXZ'), _f = new THREE.Vector3(), _u = new THREE.Vector3(), _w = new THREE.Vector3(), _z3 = new THREE.Vector3(0, 0, 1);
+  // el ave: el mismo buhito, tendido, con alas de plumas de luz y los ojos abiertos
+  const ave = new THREE.Group(); ave.visible = false; scene.add(ave);
+  const cuerpo = owl.clone(true); cuerpo.position.set(0, 0, 0); cuerpo.rotation.x = .95; ave.add(cuerpo);
+  { const c = cuerpo.children[0], h = c.children.find((o) => o.type === 'Group'); c.position.set(0, 0, 0); h.rotation.x = -.85; h.position.set(0, .84, .1);
+    [-1, 1].forEach((sx) => { part(h, basic('#ffd36b'), .13, [sx * .2, -.01, .5], [1, 1, .45]); part(h, basic('#0a0614'), .07, [sx * .2, -.01, .555], [1, 1, .45]); });
+    c.children.filter((o) => o.isMesh && Math.abs(o.position.x) > .5).forEach((o) => { o.visible = false; }); }          // las alas plegadas del que duerme
+  const alaM = new THREE.ShaderMaterial({ uniforms: { uB: U.uB, uT: U.uT }, side: THREE.DoubleSide, vertexShader: VSO,
+    fragmentShader: `uniform float uB,uT;varying vec3 vL,vView,vN;void main(){float pl=fract(vL.x*5.5+vL.z*.7),ra=smoothstep(.07,0.,abs(pl-.5)),pu=smoothstep(-.35,-1.15,vL.z);
+      float bar=smoothstep(.12,0.,abs(fract(vL.z*2.6+sin(vL.x*4.)*.08)-.5));
+      vec3 uv=mix(vec3(.77,.36,1.),vec3(.24,.95,1.),.5+.5*sin(vL.x*3.-uT*.8));
+      float fr=pow(1.-abs(dot(normalize(vN),normalize(-vView))),2.);
+      vec3 c=mix(vec3(.10,.16,.27),vec3(.17,.27,.45),pl)*(.75+.25*bar)+mix(vec3(.16,.36,.34),uv,.35+.65*uB)*(ra*.35+pu*.45+bar*.12)+uv*fr*.25;gl_FragColor=vec4(c*.8,1.);}` });
+  // una pluma tras otra: el borde de fuga termina en dedos, como el de los búhos
+  function ala(x0, x1, c0, c1, dedos) { const s = new THREE.Shape(), n = dedos; s.moveTo(x0, .32); s.quadraticCurveTo((x0 + x1) / 2, .46, x1, c1 * .25);
+    for (let i = n; i > 0; i--) { const a = x0 + (x1 - x0) * i / n, b = x0 + (x1 - x0) * (i - 1) / n, ca = c1 + (c0 - c1) * (1 - i / n), cb = c1 + (c0 - c1) * (1 - (i - 1) / n); s.quadraticCurveTo(a - (a - b) * .15, -(ca + .2), (a + b) / 2, -(ca + cb) / 2 - .16); s.quadraticCurveTo(b + (a - b) * .1, -cb - .1, b, -cb + (i > 1 ? .12 : 0)); }
+    const g = new THREE.ShapeGeometry(s, 6); g.rotateX(Math.PI / 2); g.computeVertexNormals(); return g; }
+  const ALAS = [-1, 1].map((sx) => { const h = new THREE.Group(); h.position.set(sx * .34, .2, .28); h.scale.x = sx; ave.add(h);
+    const a = new THREE.Mesh(ala(0, 1.15, .95, 1.05, 5), alaM); h.add(a); const c = new THREE.Group(); c.position.x = 1.13; h.add(c); c.add(new THREE.Mesh(ala(0, 1.45, 1.05, .38, 6), alaM)); return { h, c }; });
+  const cola = new THREE.Mesh(ala(-.42, .42, .6, .6, 5), alaM); cola.position.set(0, -.12, -.45); ave.add(cola);
+  ave.traverse((o) => { o.raycast = () => {}; });
+
+  // los párpados: el mundo se ve a través de su respiración
+  const ojos = document.createElement('div'); ojos.style.cssText = 'position:fixed;inset:0;z-index:40;pointer-events:none;display:none'; document.body.appendChild(ojos);
+  const frase = document.createElement('div'); frase.style.cssText = 'position:fixed;left:50%;top:21vh;transform:translateX(-50%);z-index:60;pointer-events:none;opacity:0;transition:opacity 2.2s;text-align:center;color:#efe6ff;font:italic 21px/1.5 "Cormorant Garamond",Georgia,serif;text-shadow:0 0 10px #000,0 0 26px rgba(160,90,255,.7);width:min(90vw,520px)'; document.body.appendChild(frase);
+  const ES = () => { try { return (localStorage.getItem('cml_idioma') || ((navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en')) === 'es'; } catch (_) { return true; } };
+  function parpados(a, b, tinte) { const r = a * 74 + 6 * b; ojos.style.background = `radial-gradient(ellipse 78% 70% at 50% 50%,transparent ${r.toFixed(1)}%,rgba(${Math.round(30 + 60 * b)},${Math.round(16 + 24 * b)},${Math.round(40 + 90 * b)},${(tinte * .55).toFixed(2)}) ${(r + 22).toFixed(1)}%,rgba(2,3,9,.97) ${(r + 48).toFixed(1)}%)`; }
+
+  function habitar() {
+    terminarVuelta(); BH.anim = null; vueloDetener(); VUELO.idle = 0; if (_isOrbiting) exitOrbit(); _isTransitioning = false;
+    VB.hab = { k: 0, p0: camera.position.clone(), q0: camera.quaternion.clone() }; ojos.style.display = 'block'; etapa(3);
+  }
+  function volar() {
+    if (VB.hab && VB.hab.k < 1) return; VB.hab = null;
+    const pts = [aLocal(camera.position, new THREE.Vector3()), new THREE.Vector3(0, 1.5, 4.1), new THREE.Vector3(0, 3, 6), new THREE.Vector3(0, 3, 8.6), new THREE.Vector3(0, 3.6, 16), new THREE.Vector3(0, 6, 32)];
+    VB.ida = { c: new THREE.CatmullRomCurve3(pts.map(aMundo), false, 'centripetal'), k: 0, q: camera.quaternion.clone() };
+    VB.t = 0; VB.vel = 30; VB.giro = 0; VB.atras = 0; VB.aleteo = 0; camRadius = 90; owl.visible = false; etapa(4);
+    frase.innerHTML = ES() ? 'Una noche muy obscura<br>un buho salió volando' : 'One very dark night<br>an owl flew away'; setTimeout(() => { frase.style.opacity = 1; }, 900); setTimeout(() => { frase.style.opacity = 0; }, 8200);
+  }
+  function posar() { VB.hab = null; VB.ida = null; ojos.style.display = 'none'; owl.visible = true; }                     // el que duerme vuelve a verse en su nido
+  function terminarVuelta() { if (!VB.vuelta) return; VB.vuelta = null; ave.visible = false; owl.visible = true; }
+  // el camino a casa: rodea el árbol si hace falta y entra siempre por el túnel del frente
+  function soltarBuho(tomada) {
+    if (BH.stage !== 4 && BH.stage !== 3) return;
+    const volando = BH.stage === 4 && !VB.ida; ojos.style.display = 'none'; frase.style.opacity = 0;
+    if (!volando) { posar(); if (!tomada) { if (enCamara()) { etapa(2); entregar(); } else { etapa(0); entregar(); } } else etapa(0); return; }
+    const l = aLocal(VB.p, new THREE.Vector3()), pts = [l.clone()], ad = _f.set(0, 0, 1).applyQuaternion(ave.quaternion);
+    pts.push(l.clone().addScaledVector(ad, 3).add(new THREE.Vector3(0, .8, 0)));
+    let a = Math.atan2(l.x, l.z); const R0 = Math.max(34, Math.min(60, Math.hypot(l.x, l.z)));
+    if (Math.abs(a) > .7 && Math.hypot(l.x, l.z) < 70) for (let k = 1; k <= 4; k++) { const ak = a * (1 - k / 5), y = l.y + (6 - l.y) * k / 4; pts.push(new THREE.Vector3(Math.sin(ak) * R0, y, Math.cos(ak) * R0)); }
+    else pts.push(new THREE.Vector3(Math.sin(a * .4) * 46, 2, Math.cos(a * .4) * 46));
+    pts.push(new THREE.Vector3(0, 6, 30), new THREE.Vector3(0, 3.4, 15), new THREE.Vector3(0, 3, 8.6), new THREE.Vector3(0, 3, 6), new THREE.Vector3(0, .6, 3), new THREE.Vector3(0, -2.05, .25));
+    const c = new THREE.CatmullRomCurve3(pts.map(aMundo), false, 'centripetal'); ave.visible = true;
+    VB.vuelta = { c, k: 0, dur: Math.max(9, Math.min(30, 6 + c.getLength() / 42)) }; etapa(0);
+    if (!tomada) entregar();
+  }
+  // la cámara queda donde está, mirando a donde miraba: modo conciencia
+  function entregar() {
+    EU.setFromQuaternion(camera.quaternion, 'YXZ'); camYaw = EU.y; camPitch = THREE.MathUtils.clamp(EU.x, -1.45, 1.45); BH.alabeo = EU.z;
+    camera.quaternion.setFromEuler(EU.set(camPitch, camYaw, 0, 'YXZ')); camera.getWorldDirection(_f);
+    camRadius = 40; camTarget.copy(camera.position).addScaledVector(_f, 40); BH.prev = camera.position.clone();
+    _lastCamPos.copy(camera.position); _lastCamQuat.copy(camera.quaternion); VUELO.idle = 0;
+  }
+  const otroManda = () => _isOrbiting || _isFlyingTo || _isTransitioning || _dockedSwfEntry || _diveAnim || SOLORB.on || VUELO.on;
+  const panelAbierto = () => !!document.querySelector('#planet-panel.open,#data-panel.visible,#cst-visor.si,#mapa2d.vis');
+  function batir(dt, t, empuje) {                    // las alas: aletea al esforzarse, planea al soltar
+    const f = 2.2 + 4.2 * empuje; VB.aleteo += dt * f; const pl = VB.plegado, am = (.16 + .55 * empuje) * (1 - pl), s = Math.sin(VB.aleteo), s2 = Math.sin(VB.aleteo - .9);
+    ALAS.forEach(({ h, c }, i) => { const g = i ? 1 : -1; h.rotation.set(0, -g * pl * 1.25, g * (.1 + am * s + VB.giro * g * .12)); c.rotation.set(0, -pl * 1.1, -.12 + am * .8 * s2); });
+    cola.rotation.set(-.08 - VB.giro * 0, 0, VB.giro * .35); cola.scale.setScalar(1 - pl * .5);
+    cuerpo.position.y = -am * s * .09;
+  }
+  function serBuho(dt, t, b) {
+    VUELO.idle = 0;
+    if (BH.stage === 3) {
+      const H = VB.hab; aMundo(OJO, _w);
+      if (H && H.k < 1) {                              // cierra los ojos afuera y los abre adentro
+        H.k = Math.min(1, H.k + dt / 5.2); const e = _vsmooth(H.k / .5), ab = H.k < .5 ? 1 - e : _vsmooth((H.k - .55) / .45);
+        parpados(ab * 1.0 - .66 * (1 - ab), b, ab);
+        if (H.k < .5) { camera.position.copy(H.p0).lerp(aMundo(OJO).add(_f.set(0, 0, 7)), e * .8); camera.quaternion.copy(H.q0); return; }
+        if (!H.girado) { H.girado = true; owl.visible = false; camYaw = Math.PI; camPitch = .22; }
+      } else parpados(.72 + .28 * b, b, 1);
+      if (Math.abs(KEYS.w + TA.fwd) > .4 && H && H.k >= 1) { volar(); return; }
+      const lim = 2.36; camYaw = Math.PI + THREE.MathUtils.clamp(angDiff(Math.PI, camYaw), -lim, lim); camPitch = THREE.MathUtils.clamp(camPitch, -.9, 1.2);
+      camera.position.copy(aMundo(OJO)); camera.position.y += .35 * b * S * .1;
+      camera.quaternion.setFromEuler(EU.set(camPitch + .012 * Math.sin(t * .4), camYaw, 0, 'YXZ'));
+      _lastCamPos.copy(camera.position); _lastCamQuat.copy(camera.quaternion); return;
+    }
+    VB.t += dt; const I = VB.ida;
+    if (I) {                                           // el túnel, con sus ojos
+      I.k = Math.min(1, I.k + dt / 6.5); const e = I.k * I.k * (1.6 - .6 * I.k), ab = 1 - _vsmooth(I.k * 1.4); if (ab > .01) parpados(.72 + .28 * b + (1 - ab) * .6, b, ab); else ojos.style.display = 'none';
+      I.c.getPointAt(e, camera.position); I.c.getPointAt(Math.min(1, e + .05), _mt); if (e > .94) I.c.getTangentAt(1, _mt).add(camera.position);
+      if (_mt.distanceToSquared(camera.position) > 1e-5) { _mm.lookAt(camera.position, _mt, _ejeY); _mq.setFromRotationMatrix(_mm); I.q.slerp(_mq, Math.min(1, dt * 4)); }
+      camera.quaternion.copy(I.q); _lastCamPos.copy(camera.position); _lastCamQuat.copy(camera.quaternion);
+      if (I.k >= 1) { VB.ida = null; VB.p.copy(camera.position); EU.setFromQuaternion(I.q, 'YXZ'); camYaw = EU.y; camPitch = EU.x; VB.yawC = camYaw; VB.pitC = camPitch; VB.vel = 40; VB.plegado = 1; VB.guia = { y: camYaw, p: camPitch }; ojos.style.display = 'none'; }
+      return;
+    }
+    // planeo libre: adelante/atrás, girar, subir; arrastrar mira y dirige
+    const quieto = panelAbierto(), ad = quieto ? 0 : KEYS.w - KEYS.s + TA.fwd, gi = quieto ? 0 : (KEYS.a - KEYS.d) + (KEYS.q - KEYS.e) - TA.strafe - TA.yaw, su = quieto ? 0 : (KEYS.z - KEYS.x) + TA.vert, rap = KEYS.shift || KEYS.space || TA.boost;
+    const GU = VB.guia;                                // recién salido planea solo hacia los planetas; el primer gesto le entrega las alas
+    if (GU) {
+      _w.copy(sunWorld.value).sub(VB.p); const lej = _w.length(); _w.y += 14;
+      if (ad || gi || su || lej < 230 || Math.abs(camYaw - GU.y) + Math.abs(camPitch - GU.p) > .004) VB.guia = null;
+      else if (!quieto) { const cer = VB.p.y > 250 && Math.hypot(VB.p.x, VB.p.z) < 210 ? .25 : 1, k = damp(.55, dt) * cer; camYaw += angDiff(camYaw, Math.atan2(-_w.x, -_w.z)) * k; camPitch += (Math.asin(_w.y / Math.max(1, _w.length())) - camPitch) * k; GU.y = camYaw; GU.p = camPitch; }
+    }
+    camYaw += gi * 1.15 * dt; camPitch = THREE.MathUtils.clamp(camPitch, -1.4, 1.4);
+    const meta = quieto ? 0 : ad < -.1 ? -16 * -ad : VB.guia ? 74 : 13 + (rap ? 150 : 46) * Math.max(0, ad); VB.vel += (meta - VB.vel) * damp(ad ? 1.5 : .7, dt);
+    const dy = angDiff(VB.yawC, camYaw); VB.giro += (THREE.MathUtils.clamp(dy * 1.5 + gi * .35, -.95, .95) - VB.giro) * damp(3, dt);
+    VB.yawC += dy * damp(3.2, dt); VB.pitC += (camPitch - VB.pitC) * damp(3.2, dt);
+    _f.set(-Math.sin(camYaw) * Math.cos(camPitch), Math.sin(camPitch), -Math.cos(camYaw) * Math.cos(camPitch));
+    _w.copy(VB.p).addScaledVector(_f, VB.vel * dt); _w.y += su * (rap ? 60 : 26) * dt;
+    if (_w.distanceTo(P) < 60 * S && !libre(aLocal(_w, Lp))) { aLocal(VB.p, L); const ok = ['x', 'y', 'z'].reduce((v, ax) => { const q = v.clone(); q[ax] = Lp[ax]; return libre(q) ? q : v; }, L.clone()); _w.copy(aMundo(ok)); VB.vel *= .9; }
+    const ds = _w.distanceTo(sunWorld.value), rs = 5.2 * solEscala + 3; if (ds < rs) _w.sub(sunWorld.value).setLength(rs).add(sunWorld.value);   // al Sol se lo rodea
+    VB.p.copy(_w);
+    // la cámara sale de sus ojos y se queda atrás; la rueda o el pellizco la acercan hasta volver a mirar con ellos
+    const zoom = THREE.MathUtils.clamp((camRadius - 15) / 75, 0, 3.2); VB.atras += ((zoom < .12 ? 0 : 7.2 * VB.esc * (camera.aspect < .8 ? 1.5 : 1) * (.35 + .65 * zoom)) * (1 + VB.vel * .0016) - VB.atras) * damp(1.3, dt);
+    VB.plegado += (0 - VB.plegado) * damp(1.6, dt);
+    EU.set(VB.pitC, VB.yawC, VB.giro * .22, 'YXZ'); camera.quaternion.setFromEuler(EU); _u.set(0, 1, 0).applyQuaternion(camera.quaternion); camera.getWorldDirection(_f);
+    camera.position.copy(VB.p).addScaledVector(_f, -VB.atras).addScaledVector(_u, VB.atras * .22);
+    if (camera.position.distanceTo(P) < 60 * S && !libre(aLocal(camera.position, Lp))) camera.position.copy(VB.p).addScaledVector(_f, -1.7);
+    ave.visible = VB.atras > 1.5; ave.position.copy(VB.p); ave.scale.setScalar(VB.esc);
+    ave.quaternion.setFromEuler(EU.set(-camPitch * .85, camYaw + Math.PI, -VB.giro * .9, 'YXZ'));
+    batir(dt, t, THREE.MathUtils.clamp(Math.max(ad, su) * .8 + (rap && ad ? .3 : 0) + (VB.t < 3 ? .5 : 0), 0, 1));
+    _lastCamPos.copy(camera.position); _lastCamQuat.copy(camera.quaternion);
+  }
+  function volverAlNido(dt, t) {
+    const N = VB.vuelta; N.k = Math.min(1, N.k + dt / N.dur); const e = N.k * N.k * (3 - 2 * N.k);
+    N.c.getPointAt(e, ave.position); N.c.getPointAt(Math.min(1, e + .012), _mt);
+    _f.copy(_mt).sub(ave.position); if (e < .975 && _f.lengthSq() > 1e-7) { _f.normalize(); EU.set(-Math.asin(_f.y) * .8, Math.atan2(_f.x, _f.z), 0, 'YXZ'); _mq.setFromEuler(EU); const antes = ave.rotation.y; ave.quaternion.slerp(_mq, damp(4, dt)); VB.giro += (THREE.MathUtils.clamp(-angDiff(antes, EU.y) * .8, -.8, .8) - VB.giro) * damp(3, dt); }
+    ave.scale.setScalar(VB.esc + (S * .97 - VB.esc) * THREE.MathUtils.smoothstep(e, .35, .93));                      // al llegar vuelve a ser del tamaño de su árbol
+    VB.plegado = THREE.MathUtils.smoothstep(e, .78, .88); batir(dt, t, .75 * (1 - THREE.MathUtils.smoothstep(e, .6, .8)) + .1);
+    if (N.k >= 1) terminarVuelta();
   }
   btn.addEventListener('pointerdown', e => e.stopPropagation(), true);
   btn.addEventListener('click', e => { e.stopPropagation(); btn.blur(); siguiente(); });
+  btnSol.addEventListener('pointerdown', e => e.stopPropagation(), true);
+  btnSol.addEventListener('click', e => { e.stopPropagation(); btnSol.blur(); irAlSol(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && BH.stage > 2 && !panelAbierto()) { soltarBuho(); e.stopImmediatePropagation(); } }, true);
+  // quien toma la cámara (Sol, teletransporte, vuelo) suelta al buhito; él sabe volver
+  window._buho = { BH, VB, manda: () => BH.stage > 2, soltar: () => { BH.anim = null; BH.ruta = null; if (BH.stage > 2) soltarBuho(true); etapa(0); }, dentro: () => BH.in > .97 && !VB.ida && !BH.ruta && enCamara() };
   addEventListener('keydown', e => {
     if (e.key !== 'b' && e.key !== 'B') return;
     const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
@@ -3512,7 +3725,7 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
   const _mq = new THREE.Quaternion(), _mm = new THREE.Matrix4(), _mt = new THREE.Vector3();
   const angDiff = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 
-  addEventListener('keydown', e => { if (BH.ruta && /^[wasdzxqe]$/i.test(e.key)) BH.ruta = null; });
+  addEventListener('keydown', e => { if (BH.ruta && /^[wasdzxqe]$/i.test(e.key)) { const salia = BH.ruta.alFin; BH.ruta = null; if (salia) etapa(0); } });
   /* ── el sonido del árbol: la Música de las Esferas (el mismo motor de Sinfonía Gravitacional), en canción de cuna ──
      Mundos en afinación justa, ritmo de la palabra de Fibonacci, frases de 8 ↔ 13 notas, mundos de 34 ↔ 55,
      modulación por nota pivote, La = 216 Hz. La melodía sigue a la luz: sube al inhalar y baja al exhalar.
@@ -3621,11 +3834,12 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
   }
 
   return function (dt, t) {
-    // respiración propia del árbol (4 · 6)
-    BH.ph = (BH.ph + dt / 10) % 1; const tt = BH.ph * 10, inh = tt < 4, k = inh ? tt / 4 : (tt - 4) / 6;
+    // respiración propia del árbol: inhala 6, exhala 8
+    BH.ph = (BH.ph + dt / (INHALA + EXHALA)) % 1; const tt = BH.ph * (INHALA + EXHALA), inh = tt < INHALA, k = inh ? tt / INHALA : (tt - INHALA) / EXHALA;
     const b = inh ? .5 - .5 * Math.cos(Math.PI * k) : .5 + .5 * Math.cos(Math.PI * k); BH.b = b;
     const dist = camera.position.distanceTo(P);
-    G.visible = dist < 2600;
+    camera.getWorldDirection(HIB.f); G.visible = dist < 340 || (dist < 2600 && hibMira(P, 330));
+    const cercaA = dist < 420; if (BH.det !== cercaA) { BH.det = cercaA; interior.forEach((o) => { o.visible = cercaA; }); }   // lo de adentro solo existe de cerca
     sonidoFrame(dt, b, inh, dist);
     const adentro = camera.position.distanceTo(tmpPos.set(P.x, P.y + 12, P.z)) < 34;
     BH.in = (BH.in || 0) + ((adentro ? 1 : 0) - (BH.in || 0)) * damp(2, dt);
@@ -3634,8 +3848,8 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
     bloom.strength = BH.bloom0 * (1 - .65 * BH.in);
     if (G.visible) {
       U.uB.value = b; U.uT.value = t;
-      const F = -56 + (COPA_Y + 32 + 56) * b;            // un solo frente: de la punta de las raíces a lo alto de la copa
-      trunkFill.value = F; islaFill.value = F; follajeFill.value = F; chamberFill.value = Math.min(8, F); groundFill.value = 16 * THREE.MathUtils.clamp((F + 2) / 10, 0, 1);
+      const F = -66 + (COPA_Y + 42 + 66) * b;            // un solo frente, de borde ancho: de la punta de las raíces a lo alto de la copa
+      trunkFill.value = F; islaFill.value = F; follajeFill.value = F; chamberFill.value = -8 + 20 * b; groundFill.value = 22 * b;   // adentro la luz tarda toda la respiración en recorrer la cámara
       owl.scale.set(1 + .03 * b, 1 + .05 * b, 1 + .03 * b); head.rotation.z = Math.sin(t * .3) * .05; head.rotation.x = -.04 * b;
       halo.rotation.y = t * .12; copa.rotation.y = t * .015; copa2.rotation.y = -t * .02;
       const c = rimM.color.setRGB(.18 + .59 * b, .42 - .06 * b, .31 + .69 * b); haloM.color.copy(c).multiplyScalar(.45); ocuM.color.copy(c); copaM.color.setRGB(.18 + .06 * b, .42 + .53 * b, .31 + .69 * b);
@@ -3650,6 +3864,12 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
     if (BH.pv > .02) panel.lookAt(camera.position);
     if (BH.pv > .5 && !ifr.src) ifr.src = BUHITO_URL + 'v1/';
     else if (BH.pv < .03 && ifr.src) ifr.removeAttribute('src');
+    // el buhito vuelve solo a su árbol
+    if (VB.vuelta) volverAlNido(dt, t);
+    if (BH.alabeo) { BH.alabeo *= 1 - damp(2.4, dt); if (Math.abs(BH.alabeo) < .002 || otroManda()) BH.alabeo = 0; else camera.rotateZ(BH.alabeo); }
+    // ser el buhito: mientras se lo habita, sus ojos son la cámara
+    if (BH.stage > 2) { if (otroManda()) soltarBuho(true); else { serBuho(dt, t, b); return; } }
+    else if (BH.stage && !BH.anim && !BH.ruta && dist > 900) etapa(0);                                                  // se fue lejos: el botón vuelve a empezar
     // entrar (o salir) recorriendo la ruta: por el agujero caudal o por el del frente
     const RT = BH.ruta;
     if (RT) {
@@ -3697,10 +3917,31 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
   };
 })();
 
+/* ════ HIBERNACIÓN · el universo despierta un poco antes de que lo mires ════
+   mira(punto, radio): ¿está (o está por entrar) en el cono de la mirada? El margen de sobra es lo que
+   alcanza a girar la nave mientras algo despierta. HIB.modo: '' todo vivo · 'arbol' solo el buhito · 'app' una app cubre el cosmos. */
+const HIB = { modo: '', f: new THREE.Vector3(), v: new THREE.Vector3(), semi: 1, app: false };
+window._HIB = HIB;
+function hibMirada() {
+  camera.getWorldDirection(HIB.f); const a = Math.tan(camera.fov * Math.PI / 360);
+  HIB.semi = Math.atan(a * Math.hypot(1, camera.aspect));
+  HIB.modo = HIB.app ? 'app' : (window._buho && window._buho.dentro()) ? 'arbol' : '';
+}
+function hibMira(pto, radio, margen = .45) {
+  HIB.v.copy(pto).sub(camera.position); const d = HIB.v.length(); if (d < radio * 1.5) return true;
+  return Math.acos(THREE.MathUtils.clamp(HIB.v.dot(HIB.f) / d, -1, 1)) < HIB.semi + margen + Math.asin(Math.min(1, radio / d));
+}
+function hibArbol(si) {                               // dentro del árbol, el resto del cosmos duerme; despierta apenas se inicia la salida
+  if (HIB.arbol === si) return; HIB.arbol = si;
+  universeGroup.visible = !si; solVerde.grupo.visible = !si; if (muSol) muSol.grupo.visible = !si;
+  if (window._constelGrupo) window._constelGrupo.visible = !si;
+}
+
 /* ════ CONSTELACIONES · las aplicaciones 2D alrededor del Sol ════
    © 2026 Andrés Daniel Prado Ceroni · Chamalnquimyst Labs
-   Seis figuras en una corona sobre el plano de los planetas. Datos: constelaciones-datos.js.
-   Un toque en una constelación: la nave se acerca y aparecen sus nombres. Un toque en una estrella: se abre la app.
+   Seis figuras al fondo del cielo, lejos y tenues: los planetas mandan. Datos: constelaciones-datos.js.
+   Pasar por una estrella: su nombre, qué es y una imagen. Un toque: la nave se acerca y la app se abre ahí mismo,
+   a pantalla completa (⛶) o en su propia ventana (↗). Mientras una app está abierta, el cosmos hiberna.
    Las versiones anteriores de cada app quedan como estrellas tenues unidas a ella. */
 const constelFrame = (() => {
   const DATA = window.CONSTELACIONES || []; if (!DATA.length) return () => {};
@@ -3708,25 +3949,25 @@ const constelFrame = (() => {
   const L = () => { try { return localStorage.getItem('cml_idioma') || ((navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en'); } catch (_) { return 'es'; } };
   const tx = (o) => (o && typeof o === 'object') ? (o[L()] || o.es) : (o || '');
   const VS = '\uFE0E';   // los símbolos, como texto (nunca emoji)
-  const ANILLO = 158, ALTO = 96, ESC = 2.1;
+  const ANILLO = 760, ALTO = 300, ESC = 5, TAM = 2.2;
   function textura(dib, n = 128) { const c = document.createElement('canvas'); c.width = c.height = n; dib(c.getContext('2d'), n); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
   const BRILLO = textura((g, n) => { const r = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.12, 'rgba(255,255,255,.9)'); r.addColorStop(.35, 'rgba(255,255,255,.22)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, n, n); });
   const simbolo = (ch) => textura((g, n) => { g.fillStyle = '#fff'; g.font = `${n * .62}px "Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = '#fff'; g.shadowBlur = n * .08; g.fillText(ch + VS, n / 2, n / 2 + n * .03); }, 128);
-  const grupo = new THREE.Group(); scene.add(grupo);
+  const grupo = new THREE.Group(); scene.add(grupo); window._constelGrupo = grupo;
   const tocables = [], C = [];
   DATA.forEach((d, i) => {
-    const a = i / DATA.length * Math.PI * 2 + .35, centro = new THREE.Vector3(Math.sin(a) * ANILLO, ALTO + Math.sin(i * 2.1) * 14, Math.cos(a) * ANILLO);
+    const a = i / DATA.length * Math.PI * 2 + .87, centro = new THREE.Vector3(Math.sin(a) * ANILLO, ALTO + Math.sin(i * 2.1) * 46, Math.cos(a) * ANILLO);
     const g = new THREE.Group(); g.position.copy(centro); g.lookAt(0, ALTO * .55, 0); grupo.add(g);      // la figura mira al Sol
     const col = new THREE.Color(d.col);
     const est = d.estrellas.map((e, k) => {
       const [x, y] = d.forma[k] || [0, 0], p = new THREE.Vector3(x * ESC, y * ESC, 0);
       const m = new THREE.SpriteMaterial({ map: BRILLO, color: col.clone().lerp(new THREE.Color(1, 1, 1), .35), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .9 });
-      const sp = new THREE.Sprite(m); sp.position.copy(p); sp.scale.setScalar(k === 0 ? 7 : 5.5); g.add(sp);
-      sp.userData = { cons: i, est: k, base: k === 0 ? 7 : 5.5, fase: Math.random() * 6.28 }; tocables.push(sp);
+      const sp = new THREE.Sprite(m); sp.position.copy(p); g.add(sp);
+      sp.userData = { cons: i, est: k, base: (k === 0 ? 7 : 5.5) * TAM, fase: Math.random() * 6.28 }; tocables.push(sp);
       (e.viejas || []).forEach((v, j) => {   // las versiones anteriores: tenues, unidas por una hebra
-        const q = p.clone().add(new THREE.Vector3(Math.cos(j * 2.2 + k) * 4.2, Math.sin(j * 2.2 + k) * 4.2 - 1, -1));
+        const q = p.clone().add(new THREE.Vector3(Math.cos(j * 2.2 + k) * 10, Math.sin(j * 2.2 + k) * 10 - 2.4, -2));
         const vm = new THREE.Sprite(new THREE.SpriteMaterial({ map: BRILLO, color: col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .35 }));
-        vm.position.copy(q); vm.scale.setScalar(2.6); g.add(vm); vm.userData = { cons: i, est: k, vieja: j, base: 2.6, fase: Math.random() * 6.28 }; tocables.push(vm);
+        vm.position.copy(q); vm.scale.setScalar(2.6 * TAM); g.add(vm); vm.userData = { cons: i, est: k, vieja: j, base: 2.6 * TAM, fase: Math.random() * 6.28 }; tocables.push(vm);
         g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([p, q]), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .18, depthWrite: false, blending: THREE.AdditiveBlending })));
       });
       return sp;
@@ -3739,7 +3980,7 @@ const constelFrame = (() => {
       g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(cp), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .12, depthWrite: false })));
     }
     const glifo = new THREE.Sprite(new THREE.SpriteMaterial({ map: simbolo(d.sim), color: col, transparent: true, depthWrite: false, opacity: .8 }));
-    glifo.position.set(0, -27 * ESC, 0); glifo.scale.setScalar(10); g.add(glifo); glifo.userData = { cons: i, glifo: true, base: 10, fase: 0 }; tocables.push(glifo);
+    glifo.position.set(0, -27 * ESC, 0); glifo.scale.setScalar(10 * TAM); g.add(glifo); glifo.userData = { cons: i, glifo: true, base: 10 * TAM, fase: 0 }; tocables.push(glifo);
     C.push({ d, g, est, lm, glifo, centro, a });
   });
 
@@ -3747,14 +3988,22 @@ const constelFrame = (() => {
   const css = document.createElement('style');
   css.textContent = `.cst-et{position:fixed;left:0;top:0;z-index:58;pointer-events:none;transform:translate(-50%,14px);white-space:nowrap;font:italic 15px "Cormorant Garamond",Georgia,serif;color:#f4efff;text-shadow:0 0 6px #000,0 0 14px rgba(0,0,0,.9);opacity:0;transition:opacity .4s}
   .cst-et.si{opacity:1}.cst-et i{font-style:normal;opacity:.75;margin-right:5px}
-  #cst-visor{position:fixed;inset:0;z-index:2147470000;display:none;align-items:center;justify-content:center;background:rgba(2,3,10,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-  #cst-visor.si{display:flex}
+  #cst-ficha{position:fixed;left:0;top:0;z-index:59;pointer-events:none;width:236px;border-radius:14px;overflow:hidden;background:rgba(5,6,16,.86);border:1px solid color-mix(in srgb,var(--cc,#c9a6ff) 55%,transparent);box-shadow:0 0 26px color-mix(in srgb,var(--cc,#c9a6ff) 22%,transparent);opacity:0;transform:translateY(6px);transition:opacity .18s,transform .18s}
+  #cst-ficha.si{opacity:1;transform:none}#cst-ficha .im{height:134px;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--cc,#c9a6ff) 35%,transparent),transparent 70%);display:grid;place-items:center;font:40px serif;color:var(--cc)}
+  #cst-ficha .im.con{background-size:cover;background-position:center top}#cst-ficha .im.con span{display:none}
+  #cst-ficha b{display:block;padding:9px 12px 0;font:600 18px/1.15 "Cormorant Garamond",Georgia,serif;color:var(--cc,#fff)}#cst-ficha p{margin:3px 12px 11px;font:14px/1.35 "Cormorant Garamond",Georgia,serif;color:#e9e4f5}
+  #cst-visor{position:fixed;inset:0;z-index:2147470000;display:none;align-items:center;justify-content:center;background:rgba(2,3,10,.6)}
+  #cst-visor.si{display:flex;animation:cstv .4s ease}#cst-visor.si .caja{animation:cstz .55s cubic-bezier(.16,.9,.3,1)}
+  @keyframes cstv{from{background:rgba(2,3,10,0)}}@keyframes cstz{from{transform:translate(var(--ox,0),var(--oy,0)) scale(.04);opacity:.2}}
+  #cst-visor.lleno .caja{width:100vw;height:100dvh;border-radius:0;border:0}
+  #cst-visor .caja:fullscreen{width:100vw;height:100vh;border-radius:0;border:0}
   #cst-visor .caja{width:min(1100px,96vw);height:min(760px,90dvh);display:flex;flex-direction:column;border-radius:18px;overflow:hidden;border:1px solid var(--cc,#c9a6ff);box-shadow:0 0 40px rgba(0,0,0,.6),0 0 30px color-mix(in srgb,var(--cc,#c9a6ff) 30%,transparent);background:#05060d}
   #cst-visor .barra{display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(8,8,20,.92);color:#eee;font:13px "Space Mono",monospace}
   #cst-visor .barra b{font:500 18px "Cormorant Garamond",Georgia,serif;color:var(--cc,#fff);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #cst-visor .barra small{opacity:.6;font:italic 14px Georgia,serif;margin-left:6px}
   #cst-visor button,#cst-visor a{min-width:38px;height:36px;border-radius:18px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:#eee;font:15px/34px sans-serif;text-align:center;text-decoration:none;cursor:pointer;padding:0 8px}
   #cst-visor .vers{display:flex;gap:4px}#cst-visor .vers button{min-width:30px;height:28px;line-height:26px;font-size:11px;opacity:.7}
+  @media (max-width:640px){#cst-visor .barra{flex-wrap:wrap;justify-content:space-between}#cst-visor .barra b{flex:1 0 100%;order:-1}#cst-visor .barra .vers:empty{display:none}}
   #cst-visor iframe{flex:1;border:0;width:100%;background:#000}`;
   document.head.appendChild(css);
   const capa = document.createElement('div'); document.body.appendChild(capa);
@@ -3764,23 +4013,31 @@ const constelFrame = (() => {
   // ── visor: la app se abre sobre el cosmos ──
   const V = document.createElement('div'); V.id = 'cst-visor'; V.setAttribute('role', 'dialog');
   V.innerHTML = `<div class="caja"><div class="barra"><button data-v="ant" aria-label="anterior">◀</button><b></b><span class="vers"></span><button data-v="sig" aria-label="siguiente">▶</button>
-    <button data-v="idioma" aria-label="idioma">ES·EN</button><a data-v="fuera" target="_blank" rel="noopener" aria-label="abrir aparte">↗</a><button data-v="cerrar" aria-label="cerrar">✕</button></div><iframe allow="autoplay; microphone; fullscreen; clipboard-write" loading="lazy"></iframe></div>`;
+    <button data-v="idioma" aria-label="idioma">ES·EN</button><button data-v="lleno" title="Pantalla completa · Full screen" aria-label="pantalla completa">⛶</button><a data-v="fuera" target="_blank" rel="noopener" title="En su propia ventana · In its own window" aria-label="en su propia ventana">↗</a><button data-v="cerrar" aria-label="cerrar">✕</button></div><iframe allow="autoplay; microphone; fullscreen; clipboard-write" loading="lazy"></iframe></div>`;
   document.body.appendChild(V);
   ['pointerdown', 'pointerup', 'click', 'wheel', 'touchstart', 'keydown'].forEach(ev => V.addEventListener(ev, e => e.stopPropagation(), { passive: ev === 'wheel' || ev === 'touchstart' }));
   const vf = V.querySelector('iframe'), vb = V.querySelector('b'), vv = V.querySelector('.vers'), va = V.querySelector('[data-v="fuera"]');
-  let abierta = null;
+  let abierta = null, dormirT = 0;
+  const caja = V.querySelector('.caja');
   function abrir(ci, k, url) {
-    const c = C[ci], e = c.d.estrellas[k]; abierta = { ci, k };
+    const c = C[ci], e = c.d.estrellas[k], ya = abierta; abierta = { ci, k }; ocultarFicha();
+    if (!ya) {                                       // la ventana nace de la estrella que se tocó
+      c.est[k].getWorldPosition(v3).project(camera); const x = v3.z < 1 ? v3.x : 0, y = v3.z < 1 ? v3.y : 0;
+      caja.style.setProperty('--ox', (THREE.MathUtils.clamp(x, -1, 1) * innerWidth / 2) + 'px'); caja.style.setProperty('--oy', (-THREE.MathUtils.clamp(y, -1, 1) * innerHeight / 2) + 'px');
+      clearTimeout(dormirT); dormirT = setTimeout(() => { if (abierta) { HIB.app = true; vf.focus(); } }, 1700);   // termina de acercarse y el cosmos hiberna
+    }
     V.style.setProperty('--cc', '#' + new THREE.Color(c.d.col).getHexString());
     vb.innerHTML = `${e.para === 'profesionales' ? '✚' : c.d.sim + VS} ${tx(e.t)}<small>${tx(e.d)}</small>`;
     vv.innerHTML = (e.viejas || []).map((v, j) => `<button data-vieja="${j}" title="${v.t}">◌ ${v.t}</button>`).join('');
     const u = url || e.url; vf.src = u; va.href = u; V.classList.add('si');
   }
-  function cerrarVisor() { V.classList.remove('si'); vf.removeAttribute('src'); abierta = null; }
+  function cerrarVisor() { clearTimeout(dormirT); HIB.app = false; clock.getDelta(); VUELO.idle = 0; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); V.classList.remove('si', 'lleno'); vf.removeAttribute('src'); abierta = null; }
   V.addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-v],[data-vieja]'); if (!b) { if (ev.target === V) cerrarVisor(); return; }
     if (b.dataset.vieja !== undefined) { const e = C[abierta.ci].d.estrellas[abierta.k]; const v = e.viejas[+b.dataset.vieja]; vf.src = v.url; va.href = v.url; return; }
     const v = b.dataset.v; if (v === 'cerrar') cerrarVisor();
+    else if (v === 'lleno') { const l = V.classList.toggle('lleno'); if (l && caja.requestFullscreen) caja.requestFullscreen().catch(() => {}); else if (!l && document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+    else if (v === 'fuera') { ev.preventDefault(); window.open(va.href, '_blank', 'noopener'); cerrarVisor(); }          // la app sigue en su ventana; aquí se suelta
     else if (v === 'idioma') { try { localStorage.setItem('cml_idioma', L() === 'es' ? 'en' : 'es'); } catch (_) {} C.forEach((c) => { c.et.forEach((e, k) => { e.innerHTML = `<i>${c.d.estrellas[k].para === 'profesionales' ? '✚' : c.d.sim + VS}</i>${tx(c.d.estrellas[k].t)}`; }); c.etG.querySelector('b').textContent = tx(c.d.nombre); }); abrir(abierta.ci, abierta.k); }
     else if (v === 'ant' || v === 'sig') { const n = C[abierta.ci].d.estrellas.length; abrir(abierta.ci, (abierta.k + (v === 'sig' ? 1 : n - 1)) % n); enfocar(abierta.ci, false); }
   });
@@ -3788,61 +4045,91 @@ const constelFrame = (() => {
 
   // ── enfocar: la nave se pone dentro de la corona, mirando la figura contra el cielo ──
   let foco = null, anim = null, sobre = null;
-  function enfocar(ci, volar = true) {
-    foco = ci; if (!volar) return;
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) V.classList.remove('lleno'); });
+  function enfocar(ci, volar = true, estrella) {
+    foco = ci; precargarFotos(ci); if (!volar) return; if (window._buho && window._buho.manda()) window._buho.soltar();
     if (_dockedSwfEntry) releaseSwfDock(); if (_isOrbiting) exitOrbit(); vueloDetener(); VUELO.idle = 0;
     _isFlyingTo = false; _flyTarget = null; _isTransitioning = false;
-    const c = C[ci], tgt = c.g.getWorldPosition(new THREE.Vector3());
+    const c = C[ci], tgt = (estrella === undefined ? c.g : c.est[estrella]).getWorldPosition(new THREE.Vector3());
     // la cámara del lado del Sol: yaw apunta desde el centro de la figura hacia el Sol
-    anim = { tgt, r: 64, pitch: -.1, yaw: Math.atan2(-tgt.x, -tgt.z), k: 0 };
+    anim = { tgt, r: estrella === undefined ? 215 : 90, pitch: .16, yaw: Math.atan2(-tgt.x, -tgt.z), k: 0, dur: estrella === undefined ? 2.6 : 1.6 };
   }
   function soltar() { foco = null; anim = null; }
   // ── tocar ──
-  const ray = new THREE.Raycaster(), nd = new THREE.Vector2(); let abajo = null;
-  function golpe(ev) {
-    const rc = renderer.domElement.getBoundingClientRect(); nd.set((ev.clientX - rc.left) / rc.width * 2 - 1, -((ev.clientY - rc.top) / rc.height) * 2 + 1);
-    ray.setFromCamera(nd, camera); const h = ray.intersectObjects(tocables, false);
-    // los sprites son cuadrados: solo cuenta si el toque cae cerca del centro de la estrella
-    for (const x of h) { const w = x.object.getWorldPosition(new THREE.Vector3()); if (x.point.distanceTo(w) < x.object.scale.x * .32) return x.object; }
-    return null;
+  const ray = new THREE.Raycaster(), nd = new THREE.Vector2(), gv = new THREE.Vector3(), gd = new THREE.Vector3(); let abajo = null;
+  // la estrella más cercana al dedo, medida en la pantalla (están lejos: así el blanco nunca es más chico que una yema)
+  function golpe(ev, dedo) {
+    if (HIB.modo) return null; camera.getWorldDirection(gd); let mejor = null, d0 = 1e9;
+    for (const o of tocables) {
+      o.getWorldPosition(gv); const w = gv.sub(camera.position), z = w.dot(gd); if (z <= 1) continue;
+      const rp = o.scale.x * .3 / z / Math.tan(camera.fov * Math.PI / 360) * innerHeight / 2; gv.add(camera.position).project(camera);
+      const d = Math.hypot((gv.x * .5 + .5) * innerWidth - ev.clientX, (-gv.y * .5 + .5) * innerHeight - ev.clientY), lim = Math.max(rp, o.userData.vieja !== undefined ? (foco === o.userData.cons ? 12 : 0) : dedo ? 24 : 15);
+      if (d < lim && d < d0) { d0 = d; mejor = o; }
+    }
+    if (!mejor) return null;
+    nd.set(ev.clientX / innerWidth * 2 - 1, -(ev.clientY / innerHeight) * 2 + 1); ray.setFromCamera(nd, camera);           // un planeta por delante manda
+    const h = ray.intersectObjects([coreMesh, ...planetMeshes, solVerde.nucleo, ...(muMesh ? [muMesh] : [])], false)[0];
+    return h ? null : mejor;
   }
+  // ── ficha: nombre, qué es y cómo se ve ──
+  const F = document.createElement('div'); F.id = 'cst-ficha'; F.innerHTML = '<div class="im"><span></span></div><b></b><p></p>'; document.body.appendChild(F);
+  const fotos = {}, foto = (ci, k) => { const u = `constelaciones/${C[ci].d.id}-${k}.jpg`; if (!fotos[u]) { const i = fotos[u] = new Image(); i.onload = () => { i.lista = true; if (F.dataset.u === u) pintarFoto(u); }; i.src = u; } return u; };
+  const pintarFoto = (u) => { const im = F.firstChild, si = fotos[u] && fotos[u].lista; im.classList.toggle('con', !!si); im.style.backgroundImage = si ? `url("${u}")` : ''; };
+  function precargarFotos(ci) { C[ci].d.estrellas.forEach((_, k) => foto(ci, k)); }
+  function mostrarFicha(o, x, y) {
+    const u = o.userData, c = C[u.cons]; if (u.glifo) { ocultarFicha(); return; }
+    const e = c.d.estrellas[u.est], v = u.vieja !== undefined ? e.viejas[u.vieja] : null;
+    F.style.setProperty('--cc', '#' + new THREE.Color(c.d.col).lerp(new THREE.Color(1, 1, 1), .25).getHexString());
+    F.querySelector('span').textContent = c.d.sim + VS; F.querySelector('b').textContent = v ? v.t : tx(e.t); F.querySelector('p').textContent = tx(e.d);
+    F.dataset.u = foto(u.cons, u.est); pintarFoto(F.dataset.u);
+    const w = 236, h = 214; F.style.left = Math.max(8, Math.min(innerWidth - w - 8, x + 22)) + 'px'; F.style.top = Math.max(8, Math.min(innerHeight - h - 8, y - h / 2)) + 'px'; F.classList.add('si');
+  }
+  function ocultarFicha() { F.classList.remove('si'); }
   addEventListener('pointerdown', (e) => { abajo = e.target === renderer.domElement ? { x: e.clientX, y: e.clientY } : null; }, true);
   addEventListener('pointerup', (e) => {
     if (!abajo || e.target !== renderer.domElement) { abajo = null; return; }
     const lejos = Math.hypot(e.clientX - abajo.x, e.clientY - abajo.y) > 9; abajo = null; if (lejos) return;
-    const o = golpe(e); if (!o) return;
+    const o = golpe(e, e.pointerType !== 'mouse'); if (!o) { ocultarFicha(); return; }
     e.stopImmediatePropagation(); cTrago = performance.now();
     const u = o.userData;
-    if (u.glifo || foco !== u.cons) { enfocar(u.cons); return; }                  // primer toque: acercarse a la figura
+    if (u.glifo) { enfocar(u.cons); return; }                                      // el símbolo: acercarse a la figura entera
+    const cerca = foco === u.cons && camera.position.distanceTo(C[u.cons].centro) < 300; if (!cerca) enfocar(u.cons, true, u.est); else foco = u.cons;   // una estrella: zoom y su app, de inmediato
     if (u.vieja !== undefined) abrir(u.cons, u.est, C[u.cons].d.estrellas[u.est].viejas[u.vieja].url); else abrir(u.cons, u.est);
   }, true);
   let cTrago = 0;
   ['click', 'dblclick'].forEach(ev => addEventListener(ev, (e) => { if (performance.now() - cTrago < 450) e.stopImmediatePropagation(); }, true));
-  addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || e.target !== renderer.domElement) return; const o = golpe(e); sobre = o; if (o) document.body.style.cursor = 'pointer'; }, { passive: true });
+  let movT = 0;
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return; if (e.target !== renderer.domElement || e.buttons) { sobre = null; ocultarFicha(); return; }
+    const n = performance.now(); if (n - movT < 40) return; movT = n;
+    const o = golpe(e); sobre = o; if (o) { document.body.style.cursor = 'pointer'; mostrarFicha(o, e.clientX, e.clientY); } else ocultarFicha();
+  }, { passive: true });
 
   window.Constelaciones = { enfocar, abrir, soltar, lista: C.map((c) => c.d.id), estado: () => ({ foco, anim: !!anim, cam: camera.position.toArray().map(Math.round), r: Math.round(camRadius) }) };
   const v3 = new THREE.Vector3(), dir = new THREE.Vector3();
   return function (dt, t) {
     // a lo lejos son un cielo tenue; de cerca, laten
-    camera.getWorldDirection(dir);
+    camera.getWorldDirection(dir); if (foco !== null && !anim && !abierta && camera.position.distanceTo(C[foco].centro) > 520) foco = null;
     C.forEach((c, i) => {
-      const dc = camera.position.distanceTo(c.centro), cerca = THREE.MathUtils.clamp(1 - (dc - 90) / 420, .25, 1), enf = foco === i;
-      c.lm.opacity = (.18 + .3 * cerca) * (enf ? 1.5 : 1);
-      c.est.forEach((sp, k) => { const b = sp.userData; sp.scale.setScalar(b.base * (1 + .1 * Math.sin(t * 1.3 + b.fase)) * (sobre === sp ? 1.35 : 1)); sp.material.opacity = .55 + .45 * cerca; });
-      c.glifo.material.opacity = .45 + .45 * cerca;
+      const dc = camera.position.distanceTo(c.centro), cerca = THREE.MathUtils.clamp(1 - (dc - 220) / 460, 0, 1), enf = foco === i, viva = hibMira(c.centro, 110, .3);
+      if (!viva) { if (c.g.visible) { c.g.visible = false; c.et.forEach((e) => e.classList.remove('si')); c.etG.classList.remove('si'); } return; } c.g.visible = true;
+      const senal = sobre && sobre.userData.cons === i ? 1 : 0; c.luz = (c.luz || 0) + (Math.max(cerca, senal * .7) - (c.luz || 0)) * damp(5, dt);
+      c.lm.opacity = (.09 + .4 * c.luz) * (enf ? 1.3 : 1);
+      c.est.forEach((sp, k) => { const b = sp.userData; sp.scale.setScalar(b.base * (1 + .1 * Math.sin(t * 1.3 + b.fase)) * (sobre === sp ? 1.35 : 1)); sp.material.opacity = .42 + .55 * c.luz; });
+      c.glifo.material.opacity = .08 + .8 * c.luz;
       // etiquetas
       const mostrar = (e, obj, si) => {
         if (!si) { e.classList.remove('si'); return; }
         obj.getWorldPosition(v3); const dd = v3.clone().sub(camera.position); if (dd.dot(dir) <= 0) { e.classList.remove('si'); return; }
         v3.project(camera); e.style.left = ((v3.x * .5 + .5) * innerWidth) + 'px'; e.style.top = ((-v3.y * .5 + .5) * innerHeight) + 'px'; e.classList.add('si');
       };
-      c.est.forEach((sp, k) => mostrar(c.et[k], sp, enf || sobre === sp));
-      mostrar(c.etG, c.glifo, enf || sobre === c.glifo || (dc < 220 && foco === null));
+      c.est.forEach((sp, k) => mostrar(c.et[k], sp, enf && cerca > .35 && sobre !== sp));
+      mostrar(c.etG, c.glifo, enf || sobre === c.glifo || (dc < 420 && foco === null));
     });
     // vuelo hacia la constelación (mismo andar que el del Buhito)
     const A = anim; if (!A) return;
     if (KEYS.w || KEYS.a || KEYS.s || KEYS.d || KEYS.z || KEYS.x || KEYS.q || KEYS.e) { anim = null; return; }
-    A.k = Math.min(1, A.k + dt / 3.2); const kk = damp(.6 + 3 * A.k, dt);
+    A.k = Math.min(1, A.k + dt / A.dur); const kk = damp((.6 + 3 * A.k) * 4.2 / A.dur, dt);
     if (window._CEGG) {
       v3.set(A.tgt.x + A.r * Math.sin(A.yaw) * Math.cos(A.pitch), A.tgt.y - A.r * Math.sin(A.pitch), A.tgt.z + A.r * Math.cos(A.yaw) * Math.cos(A.pitch));
       camera.position.lerp(v3, kk); camera.lookAt(A.tgt);
@@ -3855,6 +4142,7 @@ const constelFrame = (() => {
 (function animate() {
   requestAnimationFrame(animate); const dt = Math.min(clock.getDelta(), 0.05); const t = clock.getElapsedTime();
 
+  if (HIB.app) return;                                                    // una app cubre el cosmos: todo lo demás hiberna
   introFrame(dt);
   vueloFrame(dt);
   planoFrame(dt);
@@ -3864,8 +4152,14 @@ const constelFrame = (() => {
   else updateCamera(dt);
   etiquetasFrame();
   buhitoFrame(dt, t);
+  hibMirada(); hibArbol(HIB.modo === 'arbol');
+  if (HIB.modo === 'arbol') {                                             // toda la fuerza para el buhito
+    starMat.uniforms.uTime.value = t; if (window._cielo) window._cielo.position.copy(camera.position);
+    lensPass.uniforms.uOn.value = 0; _pulsePhase += dt * window._pulseSpeed;
+    composer.render(); cssRenderer.render(cssScene, camera); return;
+  }
   constelFrame(dt, t);
-  if (!_isOrbiting && !_dockedSwfEntry && !_diveAnim) {
+  if (!_isOrbiting && !_dockedSwfEntry && !_diveAnim && !window._buho.manda()) {
     camera.position.x += Math.sin(t * 0.04) * 0.008;
     camera.position.y += Math.sin(t * 0.05) * 0.006;
   }
@@ -3898,10 +4192,12 @@ const constelFrame = (() => {
   starMat.uniforms.uTime.value = t; if (window._cielo) window._cielo.position.copy(camera.position);   // el cielo queda en el infinito: fluye como en los Lobos
 
   if (muSol) {
-    muSol.animar(dt, camera);
+    if (hibMira(muSol.grupo.position, 60)) muSol.animar(dt, camera);
     if(muMesh.userData.cloud) muMesh.userData.cloud.rotation.y = -t * 0.05;
   }
-  solVerde.animar(dt, camera);
+  if (hibMira(solVerde.grupo.position, 60)) solVerde.animar(dt, camera);
+  if (CINT.n) CINT.animar(dt, t);
+  correrMirada(dt);
 
   // ── PANELES FLOTANTES SWF EN CENIT (ARRIBA) Y NADIR (ABAJO) ──
   camera.getWorldDirection(_camFwd);
@@ -4193,6 +4489,24 @@ window._yemas = [];
       vec4 mv=modelViewMatrix*vec4(pos,1.); gl_PointSize=clamp((.8+1.8*aS.z)*(260./-mv.z),1.,6.); gl_Position=projectionMatrix*mv; }`;
   const ACR_FS = `varying float vA; varying vec3 vC; uniform float uFade; void main(){ vec2 c=gl_PointCoord-.5; float d=dot(c,c); if(d>.25) discard;
     gl_FragColor=vec4(vC*vA*exp(-d*14.)*uFade,1.); }`;
+  // la firma de cada mundo, vista a la distancia: Yemanya respira mareas, los Lobos llaman bajo su luna y su aurora, Durakinesis trenza dos hebras de ki
+  const SENAL_FS = `uniform float uTime,uL,uOrilla; uniform vec3 uC1,uC2; varying vec2 vUv;
+    float h1(float n){return fract(sin(n)*43758.5453);} float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}
+    void main(){ if(uL<.004) discard; vec2 p=(vUv-.5)*2.; float r=length(p),a=atan(p.y,p.x),t=uTime; vec3 c=vec3(0.);
+      float borde=smoothstep(1.,.62,r); c+=mix(uC1,uC2,r)*exp(-r*r*16.)*.5;
+      if(uOrilla<.5){                                      // mareas: anillos que nacen en la boca y se van abriendo
+        float tibio=.5+.5*sin(t*.45); for(int i=0;i<4;i++){ float k=fract(t*.055+float(i)*.25),ro=.2+.78*k; ro+=.018*sin(a*6.+t*.8+float(i)*2.)*k; float an=mix(90.,26.,k); c+=mix(uC1,vec3(.75,1.,.97),.35*(1.-k))*exp(-pow((r-ro)*an*.5,2.))*(1.-k)*smoothstep(0.,.12,k)*.95; }
+        c+=uC2*exp(-pow((p.y+.02*sin(p.x*9.+t))*13.,2.))*exp(-p.x*p.x*3.2)*.42*(.7+.3*tibio);
+      } else if(uOrilla<1.5){                              // aurora que cae como cortina, y la luna
+        float x=p.x*2.4,ola=.16*sin(x*1.6+t*.22)+.09*sin(x*3.7-t*.31); float y=p.y-.12-ola; float cor=smoothstep(-.03,.02,y)*exp(-max(y,0.)*3.1);
+        float ray=.35+.65*n1(p.x*34.+sin(t*.2)*3.+ola*20.); c+=mix(uC1,mix(uC2,vec3(.6,.3,.9),.5),smoothstep(.1,.75,y))*cor*ray*exp(-p.x*p.x*2.6)*.95;
+        vec2 l=p-vec2(.47,.44); float dl=length(l),lu=smoothstep(.085,.075,dl),so=smoothstep(.09,.07,length(l-vec2(-.042,.022))); c+=vec3(.93,.96,1.)*max(0.,lu-so*.93)*.95+vec3(.6,.75,.9)*exp(-dl*dl*46.)*.2;
+      } else {                                             // dos hebras de ki que se trenzan sin cerrarse
+        float g=a+t*.16,k=fract((g+2.2)/6.28318),pu=smoothstep(0.,.07,k)*smoothstep(1.,.74,k),o=sin(g*5.+t*.7)*.062,R0=.52;
+        float w1=exp(-pow((r-R0-o)*58.,2.)),w2=exp(-pow((r-R0+o)*58.,2.)),ha=exp(-pow((r-R0)*8.,2.))*.17; float ch=.6+.4*sin(g*26.-t*3.);
+        c+=(uC1*(w1*ch*1.3+ha)+uC2*(w2*(1.5-ch)*1.2+ha))*pu;
+        for(int i=0;i<5;i++){ float q=float(i),ph=q*1.2566+t*(.1+.02*q); vec2 e=vec2(cos(ph),sin(ph))*(.74+.06*sin(t*.5+q*2.)); float d=length(p-e); c+=mix(uC1,uC2,mod(q,2.))*exp(-d*d*1500.)*(.7+.3*sin(t*2.+q)); } }
+      gl_FragColor=vec4(c*borde*uL,1.); }`;
   const destinoDe = (y) => {
     const h = location.hostname;
     if (h.endsWith('chamalnquimyst.com') || h.endsWith('musicosmosonline.com') || h === 'localhost' || h === '127.0.0.1') return location.origin + '/' + y.id + '/';
@@ -4213,9 +4527,12 @@ window._yemas = [];
     const ua = { uTime: u.uTime, uV: u.uV, uFade: u.uFade, uC1: u.uC1, uC2: u.uC2, uR: { value: R * .62 } };
     const acr = new THREE.Points(ga, new THREE.ShaderMaterial({ uniforms: ua, vertexShader: ACR_VS, fragmentShader: ACR_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
     acr.frustumCulled = false; acr.renderOrder = 6; m.add(acr);
+    const us = { uTime: u.uTime, uL: { value: 0 }, uOrilla: u.uOrilla, uC1: u.uC1, uC2: u.uC2 };
+    const senal = new THREE.Mesh(new THREE.PlaneGeometry(R * 10, R * 10), new THREE.ShaderMaterial({ uniforms: us, vertexShader: GUSANO_VS, fragmentShader: SENAL_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    senal.renderOrder = 4; senal.raycast = () => {}; m.add(senal); Object.assign(m.userData, { senal, acr });
     universeGroup.add(m); window._yemas.push(m);
-    m.updateMatrixWorld(true); m.getWorldPosition(_p);
-    setTimeout(() => window.registrarContacto && window.registrarContacto({ id: 'yema_' + y.id, name: y.nombre, desc: (y.descripcion || '') + ' · doble clic para cruzar', col: c1.getHex(), pos: { x: _p.x, y: _p.y, z: _p.z }, gusano: true,
+    m.updateMatrixWorld(true); const pos0 = m.getWorldPosition(new THREE.Vector3());   // su propia coordenada (compartirla ponía a las tres yemas en el mismo punto del radar)
+    setTimeout(() => window.registrarContacto && window.registrarContacto({ id: 'yema_' + y.id, name: y.nombre, desc: (y.descripcion || '') + '', col: c1.getHex(), pos: { x: pos0.x, y: pos0.y, z: pos0.z }, gusano: true, orilla: u.uOrilla.value, corto: y.orilla === 'bosque' ? 'Lobos' : y.nombre.split('·')[0].trim(),
       ir: () => teletransportar(m), entrar: () => (camera.position.distanceTo(m.getWorldPosition(new THREE.Vector3())) > R * 14 ? teletransportar(m) : cruzar(m)) }), 0);
     if (!EN && RUTA === y.id) EN = y.id;
     if (POR_SALTO && DESDE === y.id) { emerger(m); vistos(y.id); }
@@ -4228,6 +4545,7 @@ window._yemas = [];
   function soltarOrbita() { if (_isOrbiting || _isFlyingTo) { hideOrbitOverlay(); _isOrbiting = _isFlyingTo = _isTransitioning = false; _flyTarget = null; } }
   function encuadrar(m, radio) {
     INTRO.on = false; try { sessionStorage.removeItem('cml_anchor'); } catch (_) {}
+    if (window._buho) window._buho.soltar();
     soltarOrbita();
     if (VUELO.on) vueloDetener(); VUELO.idle = 0;                       // quedarse frente a la boca: el vuelo automático espera
     const p = m.getWorldPosition(new THREE.Vector3());
@@ -4303,7 +4621,7 @@ window._yemas = [];
   function golpe(ev) {
     const cv = renderer.domElement, rc = cv.getBoundingClientRect(); nd.set((ev.clientX - rc.left) / rc.width * 2 - 1, -((ev.clientY - rc.top) / rc.height) * 2 + 1);
     ray.setFromCamera(nd, camera); const h = ray.intersectObjects(window._yemas, false)[0]; if (!h) return null;
-    const m = h.object, c = m.getWorldPosition(new THREE.Vector3()); return h.point.distanceTo(c) < m.userData.R * .7 ? m : null;
+    const m = h.object, c = m.getWorldPosition(new THREE.Vector3()); return h.point.distanceTo(c) < m.userData.R * .7 * m.scale.x * (m.scale.x > 1.3 ? 1.35 : 1) ? m : null;   // de lejos, un blanco más generoso
   }
   let abajo = null, ultimo = { m: null, t: 0 }, sobre = null, hovT = 0, asomarT = 0;
   // asomarse: la misma órbita de los planetas del Sol — la cámara se dispone frente a la boca y en ella se abre el mundo vivo
@@ -4347,8 +4665,10 @@ window._yemas = [];
   let tPrev = performance.now(); const tIni = tPrev;
   (function vivir(ahora) {
     const dt = Math.min(.05, (ahora - tPrev) / 1000); tPrev = ahora;
-    window._yemas.forEach((m) => {
-      const u = m.userData.u, W = m.userData.W;
+    if (!HIB.modo && !(PLANO.on && PLANO.k >= 1)) window._yemas.forEach((m) => {
+      const u = m.userData.u, W = m.userData.W, dl = camera.position.distanceTo(m.getWorldPosition(_p));
+      const despierta = W.emerge || cruzando || hibMira(_p, 170); m.visible = despierta; if (!despierta) { if (dl > m.userData.R * 9) m.userData.asomado = false; return; }
+      const lejos = THREE.MathUtils.smoothstep(dl, 170, 620); m.scale.setScalar(cruzando ? 1 : 1 + 1.15 * lejos * Math.max(1, dl / 1000)); m.userData.senal.material.uniforms.uL.value = lejos * .95; m.userData.senal.visible = lejos > .01; m.userData.acr.visible = dl < 700;
       m.parent.getWorldQuaternion(_q); m.quaternion.copy(_q.invert().multiply(camera.quaternion));
       if (m.userData.E && m.userData.E.paso && (m.userData.E.fase === 'pausa' || m.userData.E.fase === 'giro')) m.userData.E.paso(dt);
       if (!W.emerge || (m.userData.E && m.userData.E.fase !== 'tunel')) { W.V += (W.Vobj - W.V) * Math.min(1, dt * 2.2); u.uZ.value += W.V * dt * 1.1; u.uT.value += dt; }
@@ -4464,7 +4784,7 @@ if (IS_TOUCH) {
 /* ════ RADAR · los universos orbitando en tiempo real, en la esquina ════
    Muestra los planetas donde están de verdad (se mueven con su órbita), tu nave con su cono de mirada
    y los contactos que van apareciendo al acercarte (Durakinesis y lo que venga).
-   Cuatro niveles de zoom. Un toque elige, "Volar" te lleva, "Entrar" abre el universo.
+   Los portales a otros mundos se ven siempre, con su símbolo. Un toque en cualquier punto y viajas hacia él; ◈ entra.
    Si cuesta alcanzar algo, el radar invita a agrandarse en el mapa grande (⤢ o tecla M). Tecla R lo pliega. */
 (function () {
   const ZOOMS = [{ r: 1250, n: 'LA CLARA', c: 'sol' }, { r: 560, n: 'VECINDAD', c: 'sol' }, { r: 240, n: 'SISTEMA', c: 'sol' }, { r: 120, n: 'INTERIOR', c: 'sol' }, { r: 55, n: 'CERCA', c: 'foco' }, { r: 24, n: 'NAVE', c: 'foco' }];
@@ -4495,6 +4815,7 @@ if (IS_TOUCH) {
   function dibujar(now) {
     if (!R.open) return;
     R.raf = requestAnimationFrame(dibujar);
+    if (HIB.app || (HIB.modo && now - (R.uso || 0) < 250) || now - (R.uso || 0) < 30) return; R.uso = now;      // 30 cuadros bastan; con el buhito, apenas late
     if (document.hidden || (window._PLANO && (window._PLANO.on || window._PLANO.k > 0.98))) return;   // en primer plano (y mientras crece) el radar descansa
     const cv = $('radar-lienzo'), dpr = Math.min(2, devicePixelRatio || 1), S = cv.clientWidth;
     if (!S) return;
@@ -4534,7 +4855,8 @@ if (IS_TOUCH) {
       const gl = g.createRadialGradient(x, y, 0, x, y, rad * 2.4); gl.addColorStop(0, hex(col)); gl.addColorStop(1, 'rgba(0,0,0,0)');
       g.globalAlpha = .55; g.fillStyle = gl; g.beginPath(); g.arc(x, y, rad * 2.4, 0, TAU); g.fill(); g.globalAlpha = 1;
       g.fillStyle = hex(col);
-      if (forma === 'rombo') { g.beginPath(); g.moveTo(x, y - rad - 1); g.lineTo(x + rad + 1, y); g.lineTo(x, y + rad + 1); g.lineTo(x - rad - 1, y); g.closePath(); g.fill(); }
+      if (forma === 'portal') { /* ya dibujado con su símbolo */ }
+      else if (forma === 'rombo') { g.beginPath(); g.moveTo(x, y - rad - 1); g.lineTo(x + rad + 1, y); g.lineTo(x, y + rad + 1); g.lineTo(x - rad - 1, y); g.closePath(); g.fill(); }
       else if (forma === 'arriba' || forma === 'abajo') { const k = forma === 'arriba' ? -1 : 1; g.beginPath(); g.moveTo(x, y + k * (rad + 2)); g.lineTo(x + rad + 1, y - k * (rad - 1)); g.lineTo(x - rad - 1, y - k * (rad - 1)); g.closePath(); g.fill(); }
       else { g.beginPath(); g.arc(x, y, rad, 0, TAU); g.fill(); }
       if (sob || (sel && IS_TOUCH)) {   // el nombre aparece solo al pasar por encima (en celular, al elegirlo)
@@ -4561,13 +4883,10 @@ if (IS_TOUCH) {
         x = cx + ((arriba ? nArr++ : nAba++) - 0) * 20 - 0; y = cy + (arriba ? -1 : 1) * (Rd - 14);
       } else {
         const dd = Math.hypot(x - cx, y - cy);
-        if (dd > Rd - 8) { x = cx + (x - cx) / dd * (Rd - 8); y = cy + (y - cy) / dd * (Rd - 8); }
+        const bo = c.gusano ? 13 : 8; if (dd > Rd - bo) { x = cx + (x - cx) / dd * (Rd - bo); y = cy + (y - cy) / dd * (Rd - bo); }
       }
-      marca({ id: c.id, tipo: 'contacto', c }, x, y, 4.2, c.col, c.name, forma);
-      if (c.gusano) {   // un agujero: anillo que gira y respira alrededor de la marca
-        g.strokeStyle = hex(c.col); g.lineWidth = 1.3; g.globalAlpha = .7 + Math.sin(t * 2.2) * .2;
-        g.beginPath(); g.arc(x, y, 7.5 + Math.sin(t * 2.2) * 1.2, t * 1.4, t * 1.4 + Math.PI * 1.5); g.stroke(); g.globalAlpha = 1; g.lineWidth = 1;
-      }
+      if (c.gusano) portal(g, c, x, y, t);
+      marca({ id: c.id, tipo: 'contacto', c }, x, y, c.gusano ? 7 : 4.2, c.col, c.corto || c.name, c.gusano ? 'portal' : forma);
     });
     // la nave y su cono de mirada
     const cam = camera.position; camera.getWorldDirection(_d);
@@ -4584,6 +4903,20 @@ if (IS_TOUCH) {
     g.strokeStyle = 'rgba(0,240,255,.4)'; g.lineWidth = 1.2; g.beginPath(); g.arc(cx, cy, Rd, 0, TAU); g.stroke();
   }
 
+  // un portal a otro mundo: disco oscuro con su símbolo (olas, luna, dos hebras) y un anillo que respira
+  function portal(g, c, x, y, t) {
+    const h = hex(c.col), r = 8.5 + Math.sin(t * 2.2) * .6; g.save(); g.lineCap = 'round';
+    g.fillStyle = 'rgba(2,8,14,.92)'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = h; g.lineWidth = 1.6; g.beginPath(); g.arc(x, y, r + 1, t * 1.2, t * 1.2 + 5); g.stroke();
+    if (c.orilla === 1) { g.fillStyle = h; g.beginPath(); g.arc(x, y, 5, -1.9, 1.9, false); g.arc(x - 2.4, y, 4.8, 1.35, -1.35, true); g.fill(); }
+    else if (c.orilla === 2) { g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 4.6, .5, 3.5); g.stroke(); g.strokeStyle = '#ff6db4'; g.beginPath(); g.arc(x, y, 4.6, 3.8, 6.6); g.stroke(); }
+    else { g.lineWidth = 1.5; for (const k of [-2.6, .4, 3.4]) { g.beginPath(); for (let i = -5; i <= 5; i++) { const yy = y + k + Math.sin(i * 1.2 + t * 2) * 1.1; i === -5 ? g.moveTo(x + i, yy) : g.lineTo(x + i, yy); } g.stroke(); } }
+    g.restore();
+  }
+  // un toque en un punto del radar y ya estás viajando hacia allá, como en Musicosmos
+  function viajar(it) {
+    if (it.tipo === 'planeta') { const m = planetMeshes.find((q) => q.userData.id === it.d.id); if (m) { if (window._buho) window._buho.soltar(); if (window.Constelaciones) window.Constelaciones.soltar(); enterOrbit(m); } }
+    else { if (window.Constelaciones) window.Constelaciones.soltar(); it.c.ir(); }
+  }
   function ficha(it, extra) {
     const f = $('radar-ficha');
     if (!it) { f.innerHTML = extra ? '<div class="f-in solo-tx"><div class="f-tx">' + extra + '</div></div>' : ''; return; }
@@ -4592,7 +4925,7 @@ if (IS_TOUCH) {
     const tx = String(d.desc || '').slice(0, 110);
     f.innerHTML = '<div class="f-in" style="--c:' + hex(d.col) + '"><b>' + d.name + '</b><div class="f-tx">' + tx + (extra ? '<br>' + extra : '') + '</div><div class="f-bt">' +
       '<button id="radar-volar" title="Volar · Fly">➜</button>' + (url ? '<button id="radar-entrar" class="sec" title="Entrar · Enter">◈</button>' : '') + '</div></div>';
-    $('radar-volar').onclick = () => { if (esP) { const m = planetMeshes.find((q) => q.userData.id === d.id); if (m) enterOrbit(m); } else d.ir(); };
+    $('radar-volar').onclick = () => viajar(it);
     const e = $('radar-entrar'); if (e) e.onclick = () => (esP ? window.navigateToUniverse(d) : d.entrar());
   }
   function cual(ev) {
@@ -4615,7 +4948,8 @@ if (IS_TOUCH) {
       if (R.fallos.length >= 3) { R.fallos = []; invitar(); }
       return;
     }
-    R.fallos = []; R.sel = it.id; ficha(it);
+    R.fallos = []; R.sel = it.id; ficha(it); viajar(it);
+    clearTimeout(R.tFicha); R.tFicha = setTimeout(() => { if (R.sel === it.id) { R.sel = null; ficha(null); } }, 7000);
   }
   function mover(ev) {
     if (ev.pointerType && ev.pointerType !== 'mouse') return;
@@ -4635,7 +4969,7 @@ if (IS_TOUCH) {
       R.raf = requestAnimationFrame(dibujar);
     }
   }
-  window.radarAbrir = abrir;
+  window.radarAbrir = abrir; window._portalMapa = portal;
 
   /* Sueño del HUD: el radar y el botón de vuelo se desvanecen a los 5 s sin uso y despiertan al pasar
      por encima. En pantalla táctil, el primer toque sobre algo dormido solo lo despierta. */
@@ -5420,6 +5754,15 @@ async function loadPublic() {
       g.fillText(p.name, x, y - s * 2.4 - 4);
       M.pos.push({ p, x, y, r: Math.max(24, s * 2.6) });
     });
+    // los portales a otros mundos: en el borde del mapa, hacia donde quedan de verdad
+    yemas().forEach((p) => {
+      const [dx, dz] = p.dir, ux = W / 2 - 58, uy = H / 2 - 50; let k = Math.min(ux / Math.max(.001, Math.abs(dx)), uy / Math.max(.001, Math.abs(dz))), x = dx * k, y = dz * k; const min = Rmax + 40;
+      if (Math.hypot(x, y) < min) { if (W > H) x = (Math.sign(dx) || 1) * Math.min(ux, Math.sqrt(Math.max(0, min * min - y * y))); else y = (Math.sign(dz) || 1) * Math.min(uy, Math.sqrt(Math.max(0, min * min - x * x))); }
+      x += cx; y += cy; const elegido = M.sel === p.id, sobre = M.hov === p.id, meta = elegido ? 1.28 : sobre ? 1.12 : 1; M.esc[p.id] = (M.esc[p.id] || 1) + (meta - (M.esc[p.id] || 1)) * Math.min(1, dt * 9);
+      g.save(); g.translate(x, y); g.scale(1.9 * M.esc[p.id], 1.9 * M.esc[p.id]); window._portalMapa && window._portalMapa(g, p.c, 0, 0, t); g.restore();
+      g.fillStyle = elegido ? hex(p.col) : 'rgba(255,255,255,.85)'; g.font = '600 12px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(p.c.corto, x, y + 34);
+      M.pos.push({ p, x, y, r: 30 });
+    });
     // onda de selección: se expande y se apaga
     if (M.onda) {
       const o = M.onda, f = (now - o.t0) / 650;
@@ -5431,6 +5774,7 @@ async function loadPublic() {
       }
     }
   }
+  const yemas = () => M.yem && M.yem.length ? M.yem : (M.yem = (window._CONTACTOS || []).filter((c) => c.gusano).map((c) => { const n = Math.hypot(c.pos.x, c.pos.z) || 1; return { id: c.id, yema: c.id.replace('yema_', ''), c, name: c.corto, desc: c.desc, col: c.col, url: 'yema', dir: [c.pos.x / n, c.pos.z / n] }; }));
   function ficha(p) {
     const f = document.getElementById('mapa2d-ficha');
     if (!p) { f.innerHTML = ''; return; }
@@ -5439,7 +5783,7 @@ async function loadPublic() {
       ${sinUrl ? '<div style="opacity:.6;margin-top:8px">Próximamente</div>' : '<button id="mapa2d-entrar">◈ Entrar a ' + p.name + '</button>'}</div>`;
     const b = document.getElementById('mapa2d-entrar'); if (b) b.onclick = () => entrar(p);
   }
-  function entrar(p) { cerrar(); if (window.navigateToUniverse) window.navigateToUniverse(p); }
+  function entrar(p) { cerrar(); if (p.yema) { window.teletransportarYema(p.yema); return; } if (window.navigateToUniverse) window.navigateToUniverse(p); }
   function cual(e) {
     const rc = e.currentTarget.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top;
     let mejor = null, d0 = 1e9;

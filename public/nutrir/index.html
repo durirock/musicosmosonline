@@ -292,6 +292,8 @@ body{overflow-x:hidden}
   // gracias
   if (q.has('gracias') || q.get('status') === 'approved' || q.get('collection_status') === 'approved' || q.has('preapproval_id')) {
     $('gracias').classList.add('si');
+    // si el pago se abrió desde un universo, se le avisa y esta ventana se despide: allá la luz ya está naciendo
+    try { new BroadcastChannel('nutrir').postMessage({ q: 'gracias' }); if (window.opener || window.name === 'nutrir_pago') setTimeout(() => window.close(), 1600); } catch (e) { }
     if (q.get('status') === 'pending' || q.get('collection_status') === 'pending') { $('g-t').textContent = 'Tu luz está en camino'; $('g-p').textContent = 'El pago quedó pendiente. Cuando Mercado Pago lo confirme, tu luz aparece sola.'; }
     history.replaceState(null, '', location.pathname);
   } else if (q.get('status') === 'rejected' || q.get('collection_status') === 'rejected') {
@@ -498,9 +500,8 @@ document.addEventListener('visibilitychange', () => { visible = !document.hidden
   addEventListener('keydown', (e) => { if (!cu.classList.contains('si')) return; if (e.key === 'Escape') cerrar(); if (e.key === 'ArrowRight' && i < HOJAS.length - 1) { i++; pintar(); } if (e.key === 'ArrowLeft' && i > 0) { i--; pintar(); } });
   document.getElementById('abrir-cuento').onclick = abrir;
   const q = new URLSearchParams(location.search);
-  let visto = false; try { visto = sessionStorage.getItem('nutrir_cuento') === '1'; } catch (_) {}
-  const vuelta = q.has('gracias') || q.get('status') === 'approved' || q.get('collection_status') === 'approved' || q.has('preapproval_id');
-  if (!q.get('objetivo') && !vuelta && !visto) abrir();   // al entrar al universo, una vez por visita
+    const vuelta = q.has('gracias') || q.get('status') === 'approved' || q.get('collection_status') === 'approved' || q.has('preapproval_id');
+  // el cuento espera detrás de ☾: quien llega a nutrir encuentra primero cómo hacerlo
 
   // lo esencial de la página, también en inglés
   const EN = [['.lema h1', 'This sun grows<br>with every <i>light</i> that nourishes it'], ['.lema p', 'Your gift helps the universes grow and cares for the forests of Pulmón Verde. And you stay here, in orbit.'],
