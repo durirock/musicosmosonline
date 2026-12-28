@@ -1,0 +1,140 @@
+/* ============================================================================
+   LA ENERGÍA VIVA · el quinto elemento que inunda los trazos
+   Andrés Daniel Prado Ceroni · Chamalnquimyst Labs · 2026
+   ----------------------------------------------------------------------------
+   Los trazos de los dibujos son runas antiguas: están quietos, azul profundo, hasta que alguien
+   pasa. Entonces la energía viva entra por la línea, la llena y tarda en irse.
+
+     1. EL TRAZO   cada dibujo viaja a la tarjeta gráfica como un campo de distancias. La línea se
+                   dibuja por píxel: nítida a cualquier altura y del grosor que se quiera
+     2. EL COLOR   calipso, azul vivo, azul profundo y un poco de morado. El tema de la banda corre
+                   el tono; la velocidad lo lleva del azul hondo al calipso
+     3. LA ESTELA  lo que ya recorriste queda encendido un rato
+   ========================================================================== */
+const Energia = window.Energia = (function () {
+'use strict';
+const lim = THREE.MathUtils.clamp, MOV = IS_MOBILE, V4 = () => new THREE.Vector4(), leer = (k, d) => { try { const v = parseFloat(localStorage.getItem(k)); return isFinite(v) ? v : d; } catch (_) { return d; } };
+let NI = MOV ? 3 : 5; const NE = MOV ? 6 : 12, C = h => new THREE.Color(h);
+const vacia = new THREE.DataTexture(new Uint8Array([0, 8]), 1, 1, THREE.LuminanceAlphaFormat); vacia.needsUpdate = true;
+const U = { uTin: { value: [] }, uIsA: { value: [] }, uIsB: { value: [] }, uIsC: { value: [] }, uGrosor: { value: leer('planetafunk.grosor', 32) / 100 }, uFuerza: { value: leer('planetafunk.energia', 100) / 100 }, uEst: { value: Array.from({ length: NE }, V4) }, uYo: { value: V4() }, uFlu: { value: 0 },
+  uE1: { value: C(0x17e8df) }, uE2: { value: C(0x1f7dff) }, uE3: { value: C(0x0b2f9e) }, uE4: { value: C(0x8a4dff) } };
+for (let i = 0; i < 5; i++) { U.uTin.value.push(vacia); U.uIsA.value.push(V4()); U.uIsB.value.push(V4()); U.uIsC.value.push(V4()); }
+
+/* ══ 2 · EL COLOR ══════════════════════════════════════════════════════════ */
+/* cada tema corre el tono (−: hacia el calipso, +: hacia el morado) y dice cuánto morado lleva */
+const TEMA = { raiz: [.015, .5], uno: [0, .45], pulgar: [-.03, .2], nave: [.045, .9], caza: [-.02, .15], tambor: [-.045, .1], espejo: [.03, .75], felino: [.02, .6], paquidermo: [.01, .3] };
+const BASE = [C(0x17e8df), C(0x1f7dff), C(0x0b2f9e), C(0x8a4dff)], t0 = C(0), cl = C(0); let rapidez = 0, tema = [0, .45];
+function color(dt, ritmo, tempo, vel) {
+  const T = TEMA[ritmo] || TEMA.uno, k = Math.min(1, dt * .7); tema[0] += (T[0] - tema[0]) * k; tema[1] += (T[1] - tema[1]) * k;
+  const r = lim((tempo - .6) * .55 + vel * .55, 0, 1); rapidez += (r - rapidez) * Math.min(1, dt * .9);
+  [U.uE1, U.uE2, U.uE3, U.uE4].forEach((u, i) => { t0.copy(BASE[i]).offsetHSL(tema[0], 0, (rapidez - .4) * (i === 2 ? .10 : .13)); if (i === 1) t0.lerp(cl.copy(BASE[0]), rapidez * .45); if (i === 0) t0.lerp(cl.copy(BASE[1]), (1 - rapidez) * .35); if (i === 3) t0.lerp(cl.copy(BASE[1]), 1 - tema[1]); u.value.copy(t0); });
+  U.uFlu.value += dt * (.35 + rapidez * 1.5);
+}
+
+/* ══ 1 · EL TRAZO ══════════════════════════════════════════════════════════ */
+/* distancia con signo al borde del trazo y ancho propio de cada trazo, en píxeles × 8. Corre en un Worker */
+function campo(s, W, H) {
+  const N = W * H, d = new Float32Array(N).fill(1e3), D = Math.SQRT2;
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x, a = s[i] > 127; if (a !== s[i - 1] > 127 || a !== s[i + 1] > 127 || a !== s[i - W] > 127 || a !== s[i + W] > 127) { const g = Math.hypot(s[i + 1] - s[i - 1], s[i + W] - s[i - W]) / 2; d[i] = Math.min(1, Math.abs(s[i] - 127.5) / Math.max(20, g)); } }
+  for (let y = 1; y < H; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; let v = d[i]; v = Math.min(v, d[i - 1] + 1, d[i - W] + 1, d[i - W - 1] + D, d[i - W + 1] + D); d[i] = v; }
+  for (let y = H - 2; y >= 0; y--) for (let x = W - 2; x > 0; x--) { const i = y * W + x; let v = d[i]; v = Math.min(v, d[i + 1] + 1, d[i + W] + 1, d[i + W + 1] + D, d[i + W - 1] + D); d[i] = v; }
+  /* el ancho: el máximo de adentro, repartido a los vecinos */
+  let w = new Float32Array(N), b = new Float32Array(N); for (let i = 0; i < N; i++) w[i] = s[i] > 127 ? Math.min(30, d[i]) : 0;
+  for (let p = 0; p < 9; p++) { for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; b[i] = Math.max(w[i], w[i - 1], w[i + 1], w[i - W], w[i + W]); } const q = w; w = b; b = q; }
+  for (let p = 0; p < 3; p++) { for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; b[i] = (w[i] * 2 + w[i - 1] + w[i + 1] + w[i - W] + w[i + W]) / 6; } const q = w; w = b; b = q; }
+  const o = new Uint8Array(N * 2); for (let i = 0; i < N; i++) { const a = Math.max(.9, w[i]), r = s[i] > 127 ? 1 - Math.min(1, d[i] / a) : 1 + d[i] / Math.max(1.5, a); o[i * 2] = 255 * Math.max(0, 1 - r / 4); o[i * 2 + 1] = Math.min(255, a * 8); } return o;
+}
+let ob = null, ocupado = false; const tex = new Map();       // dibujo → textura (null mientras se prepara)
+function prepara(d) {
+  if (ocupado) return; ocupado = true; tex.set(d.file, null);
+  const lista = o => { ocupado = false; const t = new THREE.DataTexture(o, d.SW, d.SH, THREE.LuminanceAlphaFormat); t.magFilter = THREE.LinearFilter; t.minFilter = renderer.capabilities.isWebGL2 ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.generateMipmaps = renderer.capabilities.isWebGL2; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; tex.set(d.file, t); };
+  try { if (!ob) ob = new Worker(URL.createObjectURL(new Blob([campo.toString() + ';onmessage=e=>{const m=e.data,o=campo(m.s,m.W,m.H);postMessage(o,[o.buffer])}'], { type: 'text/javascript' }))); ob.onmessage = e => lista(e.data); ob.onerror = () => { ob = null; lista(campo(d.sharp, d.SW, d.SH)); }; ob.postMessage({ s: d.sharp, W: d.SW, H: d.SH }); }
+  catch (_) { lista(campo(d.sharp, d.SW, d.SH)); }
+}
+const puestas = [null, null, null, null, null]; let tI = 0;
+function islas(dt) {
+  for (let i = 0; i < NI; i++) { const p = puestas[i], c = U.uIsC.value[i]; if (p) c.x += ((p.sale ? 0 : 1) - c.x) * Math.min(1, dt * (p.sale ? 5 : 1.6)); if (p && p.sale && c.x < .02) { puestas[i] = null; c.x = 0; U.uTin.value[i] = vacia; } }
+  tI -= dt; if (tI > 0) return; tI = .35; const x = VIEW.focusX, z = VIEW.focusZ, q = []; if (TINTA.MODE !== 'procedural') { const a = Math.round(x / TINTA.CELL), b = Math.round(z / TINTA.CELL); for (let i = a - 2; i <= a + 2; i++) for (let j = b - 2; j <= b + 2; j++) { const s = tintaIsland(i, j); if (s) q.push([Math.hypot(s.cx - x, s.cz - z), s]); } }
+  q.sort((a, b) => a[0] - b[0]); const van = q.slice(0, NI).map(a => a[1]); for (const p of puestas) if (p && !van.includes(p.s)) p.sale = true; else if (p) p.sale = false;
+  for (const s of van) { if (puestas.some(p => p && p.s === s)) continue; if (!tex.has(s.d.file)) { prepara(s.d); continue; } const t = tex.get(s.d.file); if (!t) continue; const i = puestas.slice(0, NI).indexOf(null); if (i < 0) break;
+    puestas[i] = { s, sale: false }; U.uTin.value[i] = t; U.uIsA.value[i].set(s.cx, s.cz, s.cos, s.sin); U.uIsB.value[i].set(s.k / s.d.W, s.k / s.d.H, s.ph, 0); U.uIsC.value[i].set(0, 0, 0, 0); }
+  if (tex.size > 9) for (const [f, t] of tex) if (t && !U.uTin.value.includes(t)) { t.dispose(); tex.delete(f); break; }
+}
+
+/* ══ 3 · LA ESTELA ═════════════════════════════════════════════════════════ */
+let ie = 0, ux = 1e9, uz = 1e9;
+function estela(t, P) { if (Math.hypot(P.x - ux, P.z - uz) < 75) return; ux = P.x; uz = P.z; U.uEst.value[ie = (ie + 1) % NE].set(P.x, P.z, t, 1); }
+
+/* lo que se agrega al suelo. tintaPinta() deja listo gL (línea) y gE (cuánta energía) para la luz */
+const glsl = () => {
+  const una = i => `{ vec2 d=w-uIsA[${i}].xy; vec2 l=vec2(d.x*uIsA[${i}].z+d.y*uIsA[${i}].w,-d.x*uIsA[${i}].w+d.y*uIsA[${i}].z)*uIsB[${i}].xy; vec4 t=texture2D(uTin[${i}],l+.5); vec2 q=abs(l)*2.;
+    float a=atan(l.y,l.x+1e-6), r=pow(pow(q.x,2.6)+pow(q.y,2.6),.3846)*(1.+.07*sin(a*5.+uIsB[${i}].z)+.04*sin(a*11.-uIsB[${i}].z*2.)); float m=(1.-smoothstep(${(1 - 2 * TINTA.EDGE).toFixed(2)},1.,r))*uIsC[${i}].x; float v=t.r;
+    if(m>0.){ cub=max(cub,smoothstep(0.,.05,m)*uIsC[${i}].x); m=smoothstep(0.,.5,m); float rel=(1.-v)*4., fw=clamp(fwidth(rel),.02,3.), g=uGrosor*1.15; float li=(1.-smoothstep(g-fw*.75,g+fw*.75,rel))*mix(1.,.5,smoothstep(.7,2.2,fw)); gL=max(gL,li*m); gH=max(gH,exp(-max(0.,rel-g)*1.7)*m*(1.-smoothstep(1.,3.,fw)*.6)); } }`;
+  return `#define ENERGIA
+uniform sampler2D uTin[5]; uniform vec4 uIsA[5],uIsB[5],uIsC[5],uEst[${NE}],uYo; uniform float uGrosor,uFuerza,uFlu; uniform vec3 uE1,uE2,uE3,uE4; float gL=0.,gH=0.,gE=0.; vec3 gC=vec3(0.);
+void tintaPinta(inout vec3 c, vec2 p, float vieja, float fu){
+  vec2 w=p+${TINTA.WARP.toFixed(1)}*vec2(sin(p.y*.0017+1.3)*cos(p.x*.0011),sin(p.x*.0019+4.1)*cos(p.y*.0013)); float cub=0.;
+  ${Array.from({ length: NI }, (_, i) => una(i)).join('\n  ')}
+  float lej=smoothstep(.25+.5*(1.-uGrosor),.95,vieja); gL=mix(lej,gL,cub); gH=mix(lej*.6,gH,cub);
+  float dy=distance(p,uYo.xy); gE=exp(-dy*dy/(uYo.z*uYo.z))*uYo.w; for(int i=0;i<${NE};i++){ vec4 o=uEst[i]; float ed=uT-o.z; if(o.w>0.&&ed<34.){ float d=distance(p,o.xy); gE=max(gE,exp(-d*d*.000055)*(1.-smoothstep(5.,34.,ed))*.8*uYo.w); } }
+  float n1=vn(p*.017+vec2(uFlu*.55,-uFlu*.4)), n2=vn(p*.0065-vec2(uFlu*.12,uFlu*.17)), n3=vn(p*.05-vec2(uFlu*1.1,uFlu*.8));
+  gE*=.42+.95*smoothstep(.18,.8,n1*.65+n3*.35); gC=mix(mix(uE3,uE2,smoothstep(.05,.45,n1)),uE1,smoothstep(.42,.85,n1*.6+n3*.4)); gC=mix(gC,uE4,smoothstep(.55,.85,n2)*.6);
+  c=mix(c,mix(uE3*.42,gC*.38,min(1.,gE)),gL*max(fu,min(1.,gE*1.3*uFuerza))); c=mix(c,c*.72+uE3*.1,gH*gE*.5*uFuerza);
+}
+`; };
+/* la luz: la onda del bajo y la energía que inunda */
+const luz = `{ float en=gE+lu*(.55+1.5*uNoche)+uBajo*.05*uNoche+.10*uNoche; en=en/(1.+en*.45); totalEmissiveRadiance+=gC*uFuerza*(gL*en*(.95+.45*uNoche)+gH*en*(.16+.20*uNoche)+gL*gL*uE1*gE*.22); }`;
+function cuadro(dt, o) {
+  islas(dt); color(dt, o.ritmo, o.tempo, o.vel); const P = camera.position, mapa = VIEW.birdness; if (!(window.Hondo && Hondo.dentro)) estela(o.t, P);
+  U.uYo.value.set(mapa > .5 ? VIEW.focusX : P.x, mapa > .5 ? VIEW.focusZ : P.z, 170 + mapa * 900 + lim(P.y * .35, 0, 260), 1);
+}
+const grosor = v => { U.uGrosor.value = v / 100; try { localStorage.setItem('planetafunk.grosor', v); } catch (_) {} }, fuerza = v => { U.uFuerza.value = v / 100; try { localStorage.setItem('planetafunk.energia', v); } catch (_) {} };
+
+/* ══ LAS CORRIENTES · cintas de aire: suben calipso, bajan violeta ═══════════ */
+const aire = (function () {
+  const N = MOV ? 260 : 620, R = MOV ? 420 : 560, SEG = 12; let m = null, A, B, base, w, f, y, cur = 0;
+  function crea() {
+    const g = new THREE.InstancedBufferGeometry(), p = [], ix = []; for (let i = 0; i <= SEG; i++) p.push(i / SEG, -1, 0, i / SEG, 1, 0); for (let i = 0; i < SEG; i++) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); A = new Float32Array(N * 4); B = new Float32Array(N * 4); base = new Float32Array(N * 2); w = new Float32Array(N); f = new Float32Array(N); y = new Float32Array(N);
+    for (let i = 0; i < N; i++) { base[i * 2] = Math.random() * R * 2; base[i * 2 + 1] = Math.random() * R * 2; f[i] = Math.random(); y[i] = NaN; B[i * 4 + 1] = Math.random() * 6.283; B[i * 4 + 3] = Math.random(); }
+    g.setAttribute('aA', new THREE.InstancedBufferAttribute(A, 4).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('aB', new THREE.InstancedBufferAttribute(B, 4).setUsage(THREE.DynamicDrawUsage)); g.instanceCount = N;
+    m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uT: { value: 0 }, uV: { value: new THREE.Vector2() }, uCurvature: CURV_U },
+      vertexShader: `attribute vec4 aA,aB; uniform float uT,uCurvature; uniform vec2 uV; varying float vS,vU,vW,vAl;
+      vec3 en(float u){ float s=aA.w>=0.?1.:-1., fu=min(abs(aA.w),6.), L=34.+fu*17., h=(u-.5)*L+s*(aB.x-.5)*(46.+fu*12.), g=h*.045+aB.y+uT*.35*s; return aA.xyz+vec3(uV.x*h*.20+sin(g)*(2.2+fu*.9),h,uV.y*h*.20+cos(g*.9)*(2.2+fu*.9)); }
+      void main(){ float u=position.x; vec3 p=en(u), t=normalize(en(u+.04)-en(u-.04)); vec3 v=normalize(cameraPosition-p); float d=distance(p,cameraPosition); float a=.16+.42*sin(3.1416*u); p+=normalize(cross(t,v)+vec3(1e-4))*position.y*a*(1.+d*.0045);
+        float q=distance(p.xz,cameraPosition.xz); p.y-=q*q*uCurvature; vS=position.y; vU=aA.w>=0.?u:1.-u; vW=aA.w; vAl=aB.z*smoothstep(4.,26.,d); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
+      fragmentShader: `varying float vS,vU,vW,vAl; void main(){ float b=1.-vS*vS; float c=smoothstep(0.,.75,vU)*(1.-smoothstep(.82,1.,vU)); vec3 k=vW>=0.?mix(vec3(.10,.85,.86),vec3(.86,1.,.97),vU):mix(vec3(.26,.16,.78),vec3(.58,.50,1.),vU); gl_FragColor=vec4(k,b*c*vAl); }` })); m.frustumCulled = false; m.renderOrder = 3; scene.add(m);
+  }
+  const mo = (a, n) => ((a % n) + n) % n;
+  function cuadro(dt, P, ver) {
+    if (!m) { if (!ver) return; crea(); } m.visible = ver; if (!ver) return; const u = m.material.uniforms; u.uT.value += dt; const k = Math.min(1, dt * .8); u.uV.value.x += (pg.windDir.x - u.uV.value.x) * k; u.uV.value.y += (pg.windDir.z - u.uV.value.y) * k;
+    const t = performance.now() / 1000, por = Math.ceil(N / (MOV ? 12 : 8)), hx = pg.windDir.x * pg.windStrength * dt * .5, hz = pg.windDir.z * pg.windStrength * dt * .5; for (let s = 0; s < por; s++) { const i = cur = (cur + 1) % N, o = i * 4, x = A[o], z = A[o + 2], g = Math.max(SEA_LEVEL, noise.get(x, z)), sue = g + 16 + B[o + 3] * 70, me = Math.max(sue, P.y - 150 + B[o + 3] * 330); if (isNaN(y[i])) { y[i] = A[o + 1] = me; } else y[i] = me; w[i] = airAt(x, A[o + 1], z, g, t, true).w; }
+    for (let i = 0; i < N; i++) { const o = i * 4; base[i * 2] += hx; base[i * 2 + 1] += hz; const x = P.x + mo(base[i * 2] - P.x, R * 2) - R, z = P.z + mo(base[i * 2 + 1] - P.z, R * 2) - R; if (Math.abs(x - A[o]) > R || Math.abs(z - A[o + 2]) > R) { y[i] = NaN; A[o + 1] = P.y; B[o + 2] = 0; A[o + 3] = w[i] = 0; } A[o] = x; A[o + 2] = z;
+      if (!isNaN(y[i])) A[o + 1] += (y[i] - A[o + 1]) * Math.min(1, dt * .7); const an = A[o + 3]; A[o + 3] += (w[i] - an) * Math.min(1, dt * 1.6); const aw = Math.abs(A[o + 3]);
+      f[i] += dt * (.10 + Math.min(aw, 6) * .055); f[i] -= Math.floor(f[i]); B[o] = f[i]; const bo = 1 - Math.hypot(x - P.x, z - P.z) / R, met = isNaN(y[i]) ? 0 : lim((aw - .3) / 1.6, 0, 1) * lim(bo * 2.4, 0, 1) * .8; B[o + 2] = met * Math.sin(Math.PI * f[i]); }
+    m.geometry.attributes.aA.needsUpdate = m.geometry.attributes.aB.needsUpdate = true;
+  }
+  return { cuadro };
+})();
+
+/* ══ LOS ASTROS · geometría pura, como al principio: un poliedro que gira dentro de otro ══ */
+const astros = (function () {
+  /* cada triángulo sabe a qué distancia de sus aristas está: la línea sale nítida a cualquier tamaño */
+  function cuerpo(det) { const g = new THREE.IcosahedronGeometry(1, det), q = g.index ? g.toNonIndexed() : g, n = q.attributes.position.count, b = new Float32Array(n * 3), c = new Float32Array(n * 3), p = q.attributes.position; for (let i = 0; i < n; i++) { b[i * 3 + i % 3] = 1; const t = i - i % 3; for (let e = 0; e < 3; e++) c[i * 3 + e] = (p.array[t * 3 + e] + p.array[t * 3 + 3 + e] + p.array[t * 3 + 6 + e]) / 3; } q.setAttribute('aB', new THREE.BufferAttribute(b, 3)); q.setAttribute('aC', new THREE.BufferAttribute(c, 3)); return q; }
+  const VS = 'attribute vec3 aB,aC; varying vec3 vB; varying float vF,vZ; void main(){ vB=aB; vec3 n=normalize(normalMatrix*aC); vZ=n.z; vF=dot(n,normalize(vec3(-.35,.62,.70))); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }';
+  const FS = `varying vec3 vB; varying float vF,vZ; uniform vec3 uA,uB,uC; uniform float uL,uAl,uCa,uAn;
+    void main(){ vec3 w=fwidth(vB)*uAn, e=smoothstep(w*.35,w*1.35,vB); float li=1.-min(e.x,min(e.y,e.z)); vec3 cara=mix(uA,uB,smoothstep(-.35,.95,vF)); float at=smoothstep(-.35,.35,vZ);
+      vec3 co=mix(cara,uC,li*(.75+.25*uL)); float a=mix(uCa,1.,li)*mix(.30,1.,at)*uAl; gl_FragColor=vec4(co*(1.+.10*uL),a); }`;
+  const HV = 'varying vec2 vQ; void main(){ vQ=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', HF = 'varying vec2 vQ; uniform vec3 uC; uniform float uAl,uL; void main(){ float r=length(vQ), h=max(0.,1.-r); gl_FragColor=vec4(uC,h*h*h*uAl*(.55+.25*uL)); }';
+  const C3 = h => ({ value: new THREE.Color(h) }), mat = (o, x) => new THREE.ShaderMaterial(Object.assign({ transparent: true, depthWrite: false, fog: false, extensions: { derivatives: true }, vertexShader: VS, fragmentShader: FS, uniforms: { uA: C3(o[0]), uB: C3(o[1]), uC: C3(o[2]), uL: { value: 0 }, uAl: { value: 1 }, uCa: { value: o[3] }, uAn: { value: o[4] } } }, x));
+  function crea(n) {
+    const g = new THREE.Group(), pal = n ? [[0x8fa9d6, 0xe9f2ff, 0xffffff, 1, 1.0], [0, 0, 0x9fe6f2, 0, 1.1], 0x86aef0] : [[0xf0b94a, 0xfff0bd, 0xfffdf2, 1, 1.0], [0, 0, 0xfff0c0, 0, 1.2], 0xffe2a0];
+    const h = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, vertexShader: HV, fragmentShader: HF, uniforms: { uC: C3(pal[2]), uAl: { value: 1 }, uL: { value: 0 } } })), a = new THREE.Mesh(cuerpo(1), mat(pal[0])), b = new THREE.Mesh(cuerpo(0), mat(pal[1], { side: THREE.DoubleSide })); h.scale.setScalar(2.7); b.scale.setScalar(1.42); a.scale.setScalar(.92);
+    [h, a, b].forEach((m, i) => { m.frustumCulled = false; m.renderOrder = -52 + i; g.add(m); }); g.userData = { h, a, b }; scene.add(g); return g;
+  }
+  let S = null, L = null; const v = [0, 0], cen = new THREE.Vector3();
+  return { cuadro(dt, n, ojo) { if (!S) { S = crea(0); L = crea(1); } [[S, sunMesh, 520, n[0]], [L, moonMesh, 400, n[1]]].forEach(([g, an, R, l], i) => { v[i] += (l - v[i]) * Math.min(1, dt * 6); const { h, a, b } = g.userData, k = v[i], f = i ? .55 + .45 * (1 - lim(sunElevation * 4 + .5, 0, 1)) : 1;
+    g.position.copy(an.position); g.scale.setScalar(R * (1 + k * .07)); h.quaternion.copy(_vs.q); const w = dt * (.22 + k * .9); a.rotation.y += w; a.rotation.x += w * .37; b.rotation.y -= w * .7; b.rotation.z += w * .45; [h, a, b].forEach(m => { m.material.uniforms.uL.value = k; m.material.uniforms.uAl.value = f; }); }); } };
+})();
+return { U, glsl, luz, cuadro, grosor, fuerza, aire, astros, get listas() { return puestas.filter(Boolean).length; } };
+})();
