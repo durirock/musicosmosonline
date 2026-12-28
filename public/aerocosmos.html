@@ -7,6 +7,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Planeta Funk · AeroCosmos</title>
     <!-- ── PORTAL ── entrelazamiento de mundos (antes que los demás scripts) -->
+    <!-- celular: los botones de arriba se guardan en un menú desplegable (menu-vivo.js, lo carga portal.js) -->
+    <script>
+    window.MENU_VIVO = { cajon: { arriba: 8, derecha: 8, hojas: [
+        { sel: '#btn-map', simbolo: '△', nombre: ['Vista de águila', 'Eagle view'] },
+        { sel: '#btn-hondo', simbolo: '◉', nombre: ['Llévame al núcleo', 'Take me to the core'] },
+        { sel: '#btn-music', simbolo: '♪', nombre: ['Música', 'Music'] },
+        { sel: '#btn-radio', simbolo: '◌', nombre: ['Radio Tagua Tagua', 'Radio Tagua Tagua'] },
+        { sel: '#btn-editor', simbolo: '◭', nombre: ['Editor de terrenos', 'Terrain editor'] },
+        { sel: '#btn-fs', simbolo: '⛶', nombre: ['Pantalla completa', 'Full screen'] },
+        { sel: '#btn-settings', simbolo: '⚙', nombre: ['Ajustes', 'Settings'] }
+    ] } };
+    </script>
     <script src="portal.js" data-mundo="planetafunk" data-listo="manual"></script>
     <script src="kp-nube.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -57,44 +69,44 @@
         }
         .icon-btn:hover { background: rgba(18, 26, 42, .72); border-color: rgba(255, 255, 255, .3); }
         .icon-btn:active { transform: scale(.97); }
-        .active-btn { color: #fde68a !important; border-color: rgba(251, 191, 36, .7) !important; background: rgba(36, 26, 8, .62) !important;
-            box-shadow: 0 0 0 1px rgba(251, 191, 36, .18), 0 6px 18px rgba(0, 0, 0, .28), inset 0 0 14px rgba(251, 191, 36, .1) !important; }
+        .active-btn { color: #c9fbf6 !important; border-color: rgba(79,220,214, .7) !important; background: rgba(14, 58, 84, .6) !important;
+            box-shadow: 0 0 0 1px rgba(79,220,214, .18), 0 6px 18px rgba(0, 0, 0, .28), inset 0 0 14px rgba(79,220,214, .1) !important; }
 
         #music-panel {
             position: absolute; top: 75px; right: 20px; background: rgba(10, 5, 0, 0.9);
-            padding: 20px; border-radius: 12px; border: 1px solid #ff4400;
+            padding: 20px; border-radius: 12px; border: 1px solid var(--calipso);
             box-shadow: 0 0 25px rgba(255, 68, 0, 0.4); width: 280px; z-index: 40; max-height: calc(100vh - 140px); overflow-y: auto;
             display: none; color: white; backdrop-filter: blur(10px);
         }
-        #music-panel h2 { margin: 0 0 15px 0; font-size: 14px; color: #ff4400; letter-spacing: 2px; border-bottom: 1px solid #ff4400; padding-bottom: 8px; text-transform: uppercase;}
+        #music-panel h2 { margin: 0 0 15px 0; font-size: 14px; color: var(--calipso); letter-spacing: 2px; border-bottom: 1px solid var(--calipso); padding-bottom: 8px; text-transform: uppercase;}
 
         #radio-panel {
             position: absolute; top: 75px; right: 75px; background: rgba(5, 10, 20, 0.92);
-            padding: 20px; border-radius: 12px; border: 1px solid #38bdf8;
+            padding: 20px; border-radius: 12px; border: 1px solid var(--calipso);
             box-shadow: 0 0 25px rgba(56, 189, 248, 0.35); width: 260px; z-index: 10;
             display: none; color: white; backdrop-filter: blur(10px);
         }
-        #radio-panel h2 { margin: 0 0 15px 0; font-size: 14px; color: #38bdf8; letter-spacing: 2px; border-bottom: 1px solid #38bdf8; padding-bottom: 8px; text-transform: uppercase;}
+        #radio-panel h2 { margin: 0 0 15px 0; font-size: 14px; color: var(--calipso); letter-spacing: 2px; border-bottom: 1px solid var(--calipso); padding-bottom: 8px; text-transform: uppercase;}
 
         #settings-panel {
             position: absolute; top: 75px; right: 130px; background: rgba(10, 15, 5, 0.92);
-            padding: 20px; border-radius: 12px; border: 1px solid #a3e635;
+            padding: 20px; border-radius: 12px; border: 1px solid var(--calipso);
             box-shadow: 0 0 25px rgba(163, 230, 53, 0.3); width: 260px; z-index: 10;
             display: none; color: white; backdrop-filter: blur(10px); max-height: 80vh; overflow-y: auto;
         }
-        #settings-panel h2 { margin: 0 0 15px 0; font-size: 14px; color: #a3e635; letter-spacing: 2px; border-bottom: 1px solid #a3e635; padding-bottom: 8px; text-transform: uppercase;}
+        #settings-panel h2 { margin: 0 0 15px 0; font-size: 14px; color: var(--calipso); letter-spacing: 2px; border-bottom: 1px solid var(--calipso); padding-bottom: 8px; text-transform: uppercase;}
 
         .control-group { margin-bottom: 15px; }
         .control-group label { display: block; font-size: 11px; color: #ddd; margin-bottom: 5px; letter-spacing: 1px; }
-        input[type=range] { width: 100%; accent-color: #ff4400; cursor: pointer; }
+        input[type=range] { width: 100%; accent-color: var(--calipso); cursor: pointer; }
 
         .btn-start-music {
-            background: #ff4400; color: white; border: none; padding: 10px; width: 100%;
+            background: var(--calipso); color: white; border: none; padding: 10px; width: 100%;
             font-family: inherit; font-weight: bold; cursor: pointer; letter-spacing: 1px;
             border-radius: 6px; transition: background 0.3s;
         }
-        .btn-start-music:hover { background: #cc3300; }
-        .phase-tag { font-size: 10px; letter-spacing: 2px; color: #fbbf24; text-transform: uppercase; }
+        .btn-start-music:hover { background: #37b9c4; }
+        .phase-tag { font-size: 10px; letter-spacing: 2px; color: var(--calipso); text-transform: uppercase; }
 
         #loading {
             position: fixed; inset: 0; background: #000; display: flex;
@@ -105,18 +117,18 @@
             background: rgba(0,0,0,0.62); padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.15); color: #cbd5e1;
             font-size: 11px; letter-spacing: 1px; text-transform: uppercase; backdrop-filter: blur(8px); }
         #view-chip span { padding: 3px 9px; border-radius: 999px; cursor: pointer; }
-        #view-chip span.on { background: #f59e0b; color: #111; font-weight: 700; }
+        #view-chip span.on { background: var(--calipso); color: #111; font-weight: 700; }
         #view-bar { width: 70px; height: 3px; background: rgba(255,255,255,0.18); border-radius: 2px; position: relative; margin-left: 6px; }
-        #view-bar i { position: absolute; top: -2px; width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; }
+        #view-bar i { position: absolute; top: -2px; width: 7px; height: 7px; border-radius: 50%; background: var(--calipso); }
         #map2d { position: absolute; inset: 0; z-index: 40; display: none; flex-direction: column; align-items: center; justify-content: center;
             background: rgba(4,8,18,0.9); backdrop-filter: blur(4px); }
         #map2d .map-bar { color: #e2e8f0; font-size: 12px; letter-spacing: 1px; margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; font-family: monospace; padding: 0 16px; }
         #map-canvas { border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; cursor: crosshair; box-shadow: 0 10px 40px rgba(0,0,0,0.6); max-width: 94vw; }
         /* ---------- capa móvil ---------- */
         #launch-chip { position: absolute; left: 50%; bottom: 66px; transform: translateX(-50%); z-index: 15; display: none; pointer-events: none;
-            background: rgba(6,10,22,.8); color: #fbbf24; border: 1px solid rgba(251,191,36,.4); padding: 5px 12px; border-radius: 999px; font-size: 12px; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+            background: rgba(6,10,22,.8); color: var(--calipso); border: 1px solid rgba(79,220,214,.4); padding: 5px 12px; border-radius: 999px; font-size: 12px; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
         #launch-chip.ok { color: #63f5a1; border-color: rgba(99,245,161,.6); }
-        .joy-zone, #mob-actions, #mob-inst, #btn-menu, #btn-fs { display: none; }
+        .joy-zone, #mob-actions, #mob-hojas, #mob-inst, #btn-menu, #btn-fs { display: none; }
         body.movil { touch-action: none; overscroll-behavior: none; }
         body.movil .joy-zone { display: block; position: absolute; bottom: 0; width: 42vw; height: 48vh; z-index: 14; touch-action: none; }
         body.movil #joy-left { left: 0; } body.movil #joy-right { right: 0; }
@@ -125,12 +137,20 @@
         #joy-right .joy-base { left: calc(100% - 92px); }
         .joy-knob { position: absolute; left: 50%; top: 50%; width: 42px; height: 42px; margin: -21px 0 0 -21px; border-radius: 50%;
             background: rgba(230,235,242,.16); border: 1px solid rgba(255,255,255,.5); box-shadow: inset 0 1px 0 rgba(255,255,255,.15); }
-        .joy-zone.on .joy-base { border-color: rgba(251,191,36,.6); }
-        body.movil #mob-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 16; }
+        .joy-zone.on .joy-base { border-color: rgba(79,220,214,.6); }
+        /* entre las palancas: lo que se mantiene apretado (subir, bajar, orejas…) y ⋯, que despliega el resto */
+        body.movil #mob-actions { display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 78px; position: absolute; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 16; }
+        body.movil #mob-actions .mb { height: 38px; padding: 0 4px; }
+        #mb-mas svg { width: 22px; height: 22px; fill: currentColor; }
+        body.movil #mob-hojas { position: absolute; left: 50%; bottom: calc(146px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(10px); z-index: 17; width: min(300px, calc(100vw - 24px)); box-sizing: border-box;
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px; border-radius: 16px; background: rgba(5,9,20,.9); border: 1px solid rgba(79,220,214,.22);
+            opacity: 0; visibility: hidden; transition: opacity .18s, transform .22s, visibility 0s .22s; }
+        body.movil #mob-hojas.abierta { opacity: 1; visibility: visible; transform: translateX(-50%); transition: opacity .18s, transform .22s; }
+        body.movil #mob-hojas .mb { height: 44px; padding: 0 4px; }
         .mb { height: 34px; padding: 0 11px; border-radius: 9px; display: flex; align-items: center; justify-content: center; user-select: none; -webkit-user-select: none;
             font: 600 9.5px/1 'Segoe UI', system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #e6ebf2;
             background: rgba(9,13,22,.56); border: 1px solid rgba(255,255,255,.17); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-        .mb.wide { color: #fde68a; border-color: rgba(251,191,36,.5); }
+        .mb.wide { color: #c9fbf6; border-color: rgba(79,220,214,.5); }
         .mb:active { background: rgba(28,38,60,.78); }
         .mb.fly-only, .mb.walk-only { display: none; }
         body[data-mode=fly] .mb.fly-only, body[data-mode=walk] .mb.walk-only { display: flex; }
@@ -140,15 +160,15 @@
         #pf-rueda .pf-t { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 4px; }
         #pf-rueda button { width: 44px; height: 38px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04); cursor: pointer; padding: 5px; }
         #pf-rueda svg { width: 100%; height: 100%; fill: none; stroke: #cbd5e1; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-        #pf-rueda button.es { border-color: #ffc23d; background: rgba(255,194,61,.16); } #pf-rueda button.es svg { stroke: #ffd98a; }
+        #pf-rueda button.es { border-color: var(--calipso); background: rgba(79,220,214,.16); } #pf-rueda button.es svg { stroke: #c9fbf6; }
         #pf-groove { margin: 4px 0 14px; } #pf-groove canvas { width: 100%; max-width: 300px; margin-left: auto; margin-right: auto; height: auto; border: 1px solid rgba(255,255,255,.14); border-radius: 12px; background: rgba(255,255,255,.03); cursor: crosshair; touch-action: none; display: block; margin-bottom: 10px; }
         #pf-groove canvas:focus-visible { outline: 2px solid #7dd3fc; }
         .pf-fila { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; } .pf-fila label { flex: 0 0 100%; } .pf-fila input[type=range] { flex: 1; min-width: 0; width: auto; } .pf-fila svg { width: 22px; height: 22px; flex: none; fill: none; stroke: #cbd5e1; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-        .pf-fila button { width: 40px; height: 34px; padding: 5px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04); cursor: pointer; } .pf-fila button.es { border-color: #ffc23d; background: rgba(255,194,61,.16); }
+        .pf-fila button { width: 40px; height: 34px; padding: 5px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04); cursor: pointer; } .pf-fila button.es { border-color: var(--calipso); background: rgba(79,220,214,.16); }
         #pf-rueda button.va { border-color: #7dd3fc; border-style: dashed; }
         .pf-antes { display: inline-block; margin-top: 12px; font-size: 11px; color: #cbd5e1; text-decoration: underline; }
         body[data-mode=fly] #mb-up, body[data-mode=fly] #mb-down, body[data-mode=fly] #mb-walk,
-        body[data-mode=walk] #mb-down, body[data-mode=walk] #mb-walk { display: none; }
+        body[data-mode=walk] #mb-down, body[data-mode=walk] #mb-walk { display: none !important; }
         body.movil #mob-inst { position: absolute; top: 34px; left: 50%; transform: translateX(-50%); z-index: 15; font: 600 11px monospace; color: #e0f2fe;
             background: rgba(0,0,0,.6); padding: 4px 10px; border-radius: 999px; white-space: nowrap; pointer-events: none; }
         body.movil .controls-hint, body.movil .flight-instruments { display: none !important; }
@@ -171,8 +191,23 @@
         body.movil #view-chip { bottom: auto; top: 6px; padding: 3px 6px; font-size: 9px; gap: 2px; }
         body.movil #view-chip span { padding: 2px 6px; }
         body.movil #view-bar { display: none; }
-        body.movil #launch-chip { bottom: 58px; font-size: 10px; }
-        body.movil #ph-mood { bottom: 86px; font-size: 11px; }
+        body.movil #launch-chip { bottom: calc(146px + env(safe-area-inset-bottom)); font-size: 10px; }
+        body.movil #ph-mood { bottom: calc(178px + env(safe-area-inset-bottom)); font-size: 11px; }
+        /* con menu-vivo.js: arriba quedan solo el título y ☰ */
+        html.mv body.movil .top-buttons, html.mv body.movil #view-chip { display: none; }
+        #mv-cajon { transition: opacity .6s; }
+        body.movil #mob-inst { top: 122px; }
+        body.movil #ph-toasts { top: 150px; }
+        body.movil #mob-hojas { z-index: 26; }
+        @media (max-height: 500px) {
+            body.movil #mob-inst { top: 34px; }
+            body.movil #ph-toasts { top: 58px; }
+            body.movil[data-mode="fly"], body.movil[data-mode="walk"] { --mv-x: 100px; }   /* el radar ocupa el borde */
+        }
+        /* con un panel abierto, lo demás le deja el lugar */
+        body.movil:has(:is(#settings-panel, #music-panel, #radio-panel, #terrain-editor)[style*="block"]) :is(#mv-semilla, #nutrir-orbe, #mob-actions, #piki-hud, #radar-box, #mob-inst, #mode-status) { display: none !important; }
+        body.ui-idle #mv-cajon:not(.abierta) { opacity: 0; pointer-events: none; }
+        body.ui-idle #mob-hojas { opacity: 0 !important; pointer-events: none; }
         body.movil #ph-toasts { top: 58px; width: min(300px, 60vw); }
         body.movil #settings-panel, body.movil #music-panel, body.movil #radio-panel, body.movil #terrain-editor {
             left: 8px !important; right: 8px !important; width: auto !important; top: 52px !important; bottom: auto !important; max-height: 72vh; overflow-y: auto; }
@@ -229,16 +264,16 @@
         .ph-dot.on { background: #63f5a1; box-shadow: 0 0 10px #63f5a1; }
         .ph-row { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
         .ph-row span { width: 66px; color: #94a3b8; font-size: 10px; }
-        .ph-row em { font-style: normal; color: #a3e635; }
+        .ph-row em { font-style: normal; color: var(--calipso); }
         .ph-row i { flex: 1; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; }
         .ph-row i b { display: block; height: 100%; width: 0; transition: width .4s; }
         .ph-eco span { width: auto; flex: 0 0 auto; margin-right: 4px; }
         #ph-drg-row { display: none; }
-        .ph-btn { display: none; width: 100%; margin-top: 7px; background: linear-gradient(135deg, #b45309, #f59e0b); color: #111; font-weight: 800;
+        .ph-btn { display: none; width: 100%; margin-top: 7px; background: linear-gradient(135deg, var(--morado), var(--calipso)); color: #111; font-weight: 800;
             border: none; border-radius: 8px; padding: 6px; cursor: pointer; letter-spacing: 1px; text-transform: uppercase; font-size: 10px; }
         #ph-kp-lbl { margin: 6px 0 0; font-size: 10px; color: #94a3b8; }
         #ph-mood { position: absolute; left: 50%; bottom: 72px; transform: translateX(-50%) translateY(8px); z-index: 16; opacity: 0; transition: all .35s;
-            background: rgba(6, 10, 22, 0.8); color: #fde68a; padding: 6px 14px; border-radius: 999px; font-size: 13px; pointer-events: none; border: 1px solid rgba(253,230,138,.3); }
+            background: rgba(6, 10, 22, 0.8); color: #c9fbf6; padding: 6px 14px; border-radius: 999px; font-size: 13px; pointer-events: none; border: 1px solid rgba(79,220,214,.3); }
         #ph-mood.on { opacity: 1; transform: translateX(-50%) translateY(0); }
         #ph-toasts { position: absolute; top: 76px; left: 50%; transform: translateX(-50%); z-index: 25; display: flex; flex-direction: column; gap: 6px; pointer-events: none; width: min(340px, 90vw); }
         .ph-toast { background: rgba(6, 10, 22, 0.88); color: #e2e8f0; border-left: 4px solid #63f5a1; border-radius: 8px; padding: 8px 12px; font-size: 12px; transition: opacity .4s; }
@@ -247,11 +282,11 @@
         #ph-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 50; transition: opacity .15s; }
         #ph-flash.on { opacity: .9; }
         #terrain-editor { position: absolute; top: 20px; left: 20px; bottom: 20px; width: 300px; z-index: 30; display: none; overflow-y: auto;
-            background: rgba(12, 10, 6, 0.93); color: #f1f5f9; padding: 16px 18px; border-radius: 12px; border: 1px solid #f59e0b;
-            box-shadow: 0 0 25px rgba(245, 158, 11, 0.25); backdrop-filter: blur(10px); font-size: 12px; }
-        #terrain-editor h2 { margin: 0 0 10px; font-size: 14px; color: #f59e0b; letter-spacing: 2px; text-transform: uppercase; display: flex; justify-content: space-between; }
+            background: rgba(12, 10, 6, 0.93); color: #f1f5f9; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--calipso);
+            box-shadow: 0 0 25px rgba(79,220,214, 0.25); backdrop-filter: blur(10px); font-size: 12px; }
+        #terrain-editor h2 { margin: 0 0 10px; font-size: 14px; color: var(--calipso); letter-spacing: 2px; text-transform: uppercase; display: flex; justify-content: space-between; }
         #terrain-editor h2 span { cursor: pointer; color: #f87171; font-size: 18px; line-height: 1; }
-        #terrain-editor h3 { margin: 14px 0 8px; font-size: 11px; color: #fbbf24; letter-spacing: 2px; text-transform: uppercase; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 10px; }
+        #terrain-editor h3 { margin: 14px 0 8px; font-size: 11px; color: var(--calipso); letter-spacing: 2px; text-transform: uppercase; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 10px; }
         #te-preview { width: 100%; aspect-ratio: 1; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15); background: #0a1b45; display: block; margin: 8px 0 4px; }
         #te-bar { width: 100%; height: 12px; border-radius: 3px; display: block; margin-bottom: 8px; }
         .te-select { width: 100%; background: #1c1917; color: #f1f5f9; border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; padding: 5px; margin-bottom: 6px; font-size: 12px; }
@@ -262,10 +297,47 @@
         .te-stop span { flex: 1; color: #a8a29e; font-size: 10px; }
         .te-stop input[type=color] { width: 34px; height: 24px; border: none; background: none; padding: 0; cursor: pointer; }
         .te-stop button { background: none; border: none; color: #f87171; font-size: 16px; cursor: pointer; }
-        .te-btn { background: #292524; color: #fde68a; border: 1px solid rgba(245,158,11,0.5); border-radius: 6px; padding: 5px 9px; font-size: 11px; cursor: pointer; display: inline-block; margin: 3px 3px 0 0; }
+        .te-btn { background: #292524; color: #c9fbf6; border: 1px solid rgba(79,220,214,0.5); border-radius: 6px; padding: 5px 9px; font-size: 11px; cursor: pointer; display: inline-block; margin: 3px 3px 0 0; }
         .te-btn:hover { background: #44403c; }
         .te-actions { margin-top: 14px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 10px; }
         @media (prefers-reduced-motion: reduce) { .animate-spin, .animate-pulse { animation: none !important; } }
+
+        /* ══ PIEL DE LOS PANELES · azul profundo translúcido, calipso y un poco de morado ══
+           Música, Radio, Ajustes y Editor comparten marco y lugar. Lo nuevo va adentro: el panel crece y se desplaza solo. */
+        :root { --calipso: #4fdcd6; --morado: #a78bfa; --hondo: rgba(7, 20, 52, .46); --hondo-linea: rgba(125, 220, 235, .26); --panel-y: 66px; }
+        #settings-panel, #music-panel, #radio-panel, #terrain-editor {
+            top: var(--panel-y); right: 20px; left: auto; bottom: auto; width: min(320px, calc(100vw - 40px)); max-height: calc(100vh - var(--panel-y) - 20px);
+            box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; z-index: 30; padding: 18px; border-radius: 16px;
+            color: #eaf6ff; background: var(--hondo); border: 1px solid var(--hondo-linea); box-shadow: 0 14px 40px rgba(2, 8, 28, .28);
+            backdrop-filter: blur(14px) saturate(1.15); -webkit-backdrop-filter: blur(14px) saturate(1.15); text-shadow: 0 1px 2px rgba(2, 8, 28, .75);
+            scrollbar-width: thin; scrollbar-color: rgba(125, 220, 235, .4) transparent; }
+        #settings-panel h2, #music-panel h2, #radio-panel h2, #terrain-editor h2 { color: #c9fbf6; border-bottom-color: var(--hondo-linea); }
+        .control-group label { color: #dcebf7; }
+        .btn-start-music { color: #eafffd; background: linear-gradient(100deg, rgba(47, 178, 190, .5), rgba(124, 92, 214, .5)); border: 1px solid rgba(125, 220, 235, .45); border-radius: 10px; }
+        .btn-start-music:hover { background: linear-gradient(100deg, rgba(47, 178, 190, .72), rgba(124, 92, 214, .72)); }
+        .te-select, .te-stop input[type=number] { background: rgba(4, 14, 38, .6); border-color: var(--hondo-linea); }
+        .te-btn { background: rgba(20, 60, 96, .45); border-color: var(--hondo-linea); } .te-btn:hover { background: rgba(40, 100, 140, .6); }
+        input[type=range] { -webkit-appearance: none; appearance: none; height: 22px; background: none; }
+        input[type=range]::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(90deg, rgba(79, 220, 214, .75), rgba(167, 139, 250, .6)); }
+        input[type=range]::-moz-range-track { height: 3px; border-radius: 2px; background: linear-gradient(90deg, rgba(79, 220, 214, .75), rgba(167, 139, 250, .6)); }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 15px; height: 15px; margin-top: -6px; border-radius: 50%; background: #d8fffb; box-shadow: 0 0 10px rgba(79, 220, 214, .8); }
+        input[type=range]::-moz-range-thumb { width: 15px; height: 15px; border: 0; border-radius: 50%; background: #d8fffb; box-shadow: 0 0 10px rgba(79, 220, 214, .8); }
+        input[type=checkbox] { accent-color: var(--calipso); }
+        .icon-btn { background: rgba(7, 20, 52, .42); border-color: rgba(125, 220, 235, .2); }
+        #btn-music.suena { color: #c9fbf6; box-shadow: 0 0 14px rgba(79, 220, 214, .35), inset 0 -2px 0 var(--calipso); }
+        #view-chip, .controls-hint, #piki-hud, .flight-instruments { background: rgba(7, 20, 52, .42); border-color: rgba(125, 220, 235, .2); }
+        .controls-hint { color: #bff3ef; }
+        /* con un panel abierto, las teclas le dejan el lugar */
+        body:has(:is(#settings-panel, #music-panel, #radio-panel, #terrain-editor)[style*="block"]) #controls { display: none; }
+        /* el borde izquierdo es de los botones redondos (radio, astrolabio, mirada, sol): nada más se para ahí */
+        body:not(.movil) .top-buttons { max-width: calc(100vw - 460px); min-width: 300px; }
+        body:not(.movil) #piki-hud { left: 64px; }
+        body:not(.movil) .flight-instruments { left: 64px; bottom: 104px; }
+        @media (max-height: 800px) { body:not(.movil) .flight-instruments { left: 278px; bottom: 76px; } }
+        body:not(.movil):is([data-mode="fly"], [data-mode="walk"]) .ui-overlay { left: 172px; }
+        body:not(.movil):is([data-mode="fly"], [data-mode="walk"]) .top-buttons { max-width: calc(100vw - 600px); }
+        body.movil #piki-hud, body.movil[data-mode="fly"] #piki-hud, body.movil[data-mode="walk"] #piki-hud { top: 66px; }
+        #pf-rueda canvas { display: block; margin: 0 auto; }
     </style>
 
 <!-- app instalable (Android, tablet, PC): manifiesto propio + service worker común de los universos -->
@@ -287,11 +359,11 @@
 
     <div class="ui-overlay">
         <h1 class="text-4xl font-black tracking-tighter uppercase text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-green-300 drop-shadow-md">Planeta Funk</h1><span class="pn-tog" id="info-tog">ocultar información</span>
-        <p class="text-[11px] uppercase tracking-widest text-amber-300 font-bold">Cartógrafo · un mundo hecho solo de tus dibujos</p>
+        <p class="text-[11px] uppercase tracking-widest text-cyan-200 font-bold">Cartógrafo · un mundo hecho solo de tus dibujos</p>
         <p class="text-[10px] opacity-70 font-mono" id="tinta-load"></p>
         <p class="text-xs opacity-90 mt-1 font-mono" id="coords">Lat: 0 | Lon: 0</p>
         <p class="text-[12px] uppercase tracking-widest text-cyan-300 mt-2 font-bold" id="mode-status">Modo: Exploración libre</p>
-        <p class="text-[11px] uppercase tracking-widest text-orange-400 mt-1 font-bold" id="time-status">Amanecer</p>
+        <p class="text-[11px] uppercase tracking-widest text-violet-300 mt-1 font-bold" id="time-status">Amanecer</p>
     </div>
 
     <div class="top-buttons">
@@ -301,8 +373,7 @@
         <div class="icon-btn" id="btn-editor" title="Editor de terrenos (E)">Editor</div>
         <div class="icon-btn" id="btn-map" title="Vista de águila sobre el mapa (5)">Águila</div>
         <div class="icon-btn" id="btn-hondo" role="button" aria-label="Llévame al núcleo · Take me to the core" title="Llévame al núcleo (G) · Take me to the core"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="14" r="7.500"/><circle cx="12" cy="14" r="2.200" fill="currentColor"/><path d="M12 1v7M9.500 6L12 8.500 14.500 6"/></svg></div>
-        <div class="icon-btn" id="btn-funk" title="Groove funk: encender o apagar (N)">Groove</div>
-        <div class="icon-btn" id="btn-music" title="Núcleo funk">Música</div>
+        <div class="icon-btn" id="btn-music" title="Música: inicia el groove y abre sus controles (N lo apaga)">Música</div>
         <div class="icon-btn" id="btn-radio" title="Radio Tagua Tagua">Radio</div>
         <div class="icon-btn" id="btn-settings" title="Ajustes">Ajustes</div>
         <div class="icon-btn" id="btn-paraglider" title="Parapente (T)">Volar</div>
@@ -463,11 +534,15 @@
     <div id="mob-actions">
         <div class="mb" id="mb-up">Subir</div><div class="mb" id="mb-down">Bajar</div>
         <div class="mb fly-only" id="mb-ears">Orejas</div><div class="mb fly-only" id="mb-spiral">Espiral</div>
-        <div class="mb walk-only" id="mb-ruge">Rugir</div><div class="mb walk-only" id="mb-piel">Piel</div>
+        <div class="mb walk-only" id="mb-ruge">Rugir</div>
+        <div class="mb" id="mb-mas" role="button" aria-label="Más acciones · More actions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></div>
+    </div>
+    <div id="mob-hojas">
         <div class="mb wide" id="mb-fly">Volar</div>
         <div class="mb wide" id="mb-walk">Tierra</div>
         <div class="mb" id="mb-hondo">Núcleo</div>
         <div class="mb" id="mb-view">Vista</div><div class="mb" id="mb-pet">Cariño</div>
+        <div class="mb walk-only" id="mb-piel">Piel</div>
     </div>
 
     <div id="piki-hud">
@@ -492,7 +567,7 @@
 
     <div id="map2d">
         <div class="map-bar">
-            <strong style="color:#fbbf24">MAPA HIPSOMÉTRICO</strong>
+            <strong style="color:#4fdcd6">MAPA HIPSOMÉTRICO</strong>
             <span>clic: viajar ahí</span><span>rueda: zoom</span>
             <label style="cursor:pointer"><input type="checkbox" id="map-ink" checked> trazo original</label>
             <span id="map-close" style="cursor:pointer;color:#f87171">[M / Esc] cerrar</span>
@@ -1315,10 +1390,19 @@
             if (window.Caudal) Caudal.abre();
             if (window.Hondo) Hondo.abre();   // PF2: bocas, túneles y núcleo
 
+            // Un solo panel a la vez, siempre en el mismo lugar (a la derecha, bajo los botones): abrir uno guarda el otro.
+            function soloPanel(cual) {
+                ['music', 'radio', 'settings'].forEach(k => { if (k !== cual && document.getElementById(k + '-panel').style.display === 'block') document.getElementById('btn-' + k).click(); });
+                if (cual !== 'editor' && TE.open) teToggle();
+                const r = document.querySelector('.top-buttons').getBoundingClientRect();
+                document.documentElement.style.setProperty('--panel-y', Math.max(66, Math.round(r.bottom) + 12) + 'px');
+            }
+            window.soloPanel = soloPanel;
             const musicBtn = document.getElementById('btn-music');
             const musicPanel = document.getElementById('music-panel');
             musicBtn.addEventListener('click', () => {
                 const open = musicPanel.style.display === 'block';
+                if (!open) { soloPanel('music'); if (!isAudioPlaying) funkStart(); }   // Música es el único botón: al abrir, el groove empieza
                 musicPanel.style.display = open ? 'none' : 'block';
                 musicBtn.classList.toggle('active-btn', !open);
             });
@@ -1333,6 +1417,7 @@
             const radioPanel = document.getElementById('radio-panel');
             radioBtn.addEventListener('click', () => {
                 const open = radioPanel.style.display === 'block';
+                if (!open) soloPanel('radio');
                 radioPanel.style.display = open ? 'none' : 'block';
                 radioBtn.classList.toggle('active-btn', !open);
             });
@@ -1350,6 +1435,7 @@
             const settingsPanel = document.getElementById('settings-panel');
             settingsBtn.addEventListener('click', () => {
                 const open = settingsPanel.style.display === 'block';
+                if (!open) soloPanel('settings');
                 settingsPanel.style.display = open ? 'none' : 'block';
                 settingsBtn.classList.toggle('active-btn', !open);
             });
@@ -1998,7 +2084,7 @@
 
             const timeEl = document.getElementById('time-status');
             timeEl.innerText = timeLabel;
-            timeEl.style.color = starOpacity > 0.5 ? "#c084fc" : "#fbbf24";
+            timeEl.style.color = starOpacity > 0.5 ? "#c084fc" : "#4fdcd6";
         }
 
         // =====================================================================
@@ -2179,7 +2265,7 @@
             if (PGX.launchT > 0) {
                 PGX.launchT -= dt;
                 if (P.y < gNow + 1.7) { P.y = gNow + 1.7; PGX.V = Math.min(PGX.V + dt * 2.5, 10.5); }
-                if (PGX.launchT <= 0 && P.y - gNow < 1.8) { pkToast && pkToast('Despegue abortado', 'Faltó pendiente o viento de frente. Busca una ladera más empinada.', '#f59e0b'); enterWalk(); return; }
+                if (PGX.launchT <= 0 && P.y - gNow < 1.8) { pkToast && pkToast('Despegue abortado', 'Faltó pendiente o viento de frente. Busca una ladera más empinada.', '#a78bfa'); enterWalk(); return; }
             } else if (P.y < gNow + 1.7) {
                 P.y = gNow + 1.7;
                 const gs = Math.hypot(pg.velocity.x, pg.velocity.z), hit = Math.max(-vz, 0);
@@ -2871,6 +2957,7 @@
             if (cur !== '') sel.value = cur;
         }
         function teToggle() {
+            if (!TE.open && window.soloPanel) soloPanel('editor');
             TE.open = !TE.open;
             document.getElementById('terrain-editor').style.display = TE.open ? 'block' : 'none';
             document.getElementById('btn-editor').classList.toggle('active-btn', TE.open);
@@ -3276,7 +3363,7 @@
                 const f = s.d.file, date = `${f.slice(6, 8)}-ago ${f.slice(9, 11)}:${f.slice(11, 13)}`;
                 g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,0.75)';
                 g.font = '600 11px "Segoe UI", sans-serif'; g.strokeText(s.d.P.kind, px, py); g.fillStyle = '#fff7e0'; g.fillText(s.d.P.kind, px, py);
-                g.font = '10px monospace'; g.strokeText(date, px, py + 12); g.fillStyle = '#fbbf24'; g.fillText(date, px, py + 12);
+                g.font = '10px monospace'; g.strokeText(date, px, py + 12); g.fillStyle = '#4fdcd6'; g.fillText(date, px, py + 12);
             }
             // piloto
             const [qx, qy] = toPx(camera.position.x, camera.position.z), yaw = cameraRotY;
@@ -4487,21 +4574,20 @@ void main(){
         }
         function funkToggle() { isAudioPlaying ? funkStop() : funkStart(); }
         function funkUI() {
-            const b = document.getElementById('btn-funk'), c = document.getElementById('btn-start-core');
-            if (b) { b.classList.toggle('active-btn', isAudioPlaying); b.title = isAudioPlaying ? 'Apagar groove funk (N)' : 'Encender groove funk (N)'; }
+            const b = document.getElementById('btn-music'), c = document.getElementById('btn-start-core');
+            if (b) b.classList.toggle('suena', isAudioPlaying);
             if (c) c.textContent = isAudioPlaying ? 'Detener groove' : 'Iniciar groove';
             const mc = document.getElementById('music-controls'); if (mc && isAudioPlaying) mc.style.display = 'block';
         }
         function funkInit() {
             let pref = 'on'; try { pref = localStorage.getItem(FUNK_PREF) || 'on'; } catch (_) {}
             const first = (e) => {
-                // el propio botón ■/▶, el del panel o la tecla N deciden por sí mismos
-                if (e && ((e.target && (e.target.id === 'btn-funk' || e.target.id === 'btn-start-core')) || e.code === 'KeyN')) return;
+                // el botón Música, el del panel o la tecla N deciden por sí mismos
+                if (e && ((e.target && (e.target.id === 'btn-music' || e.target.id === 'btn-start-core')) || e.code === 'KeyN')) return;
                 window.removeEventListener('pointerdown', first, true); window.removeEventListener('keydown', first, true);
                 if (pref !== 'off' && !isAudioPlaying && !radioAudioEl) funkStart();   // si la radio ya suena, se respeta
             };
             window.addEventListener('pointerdown', first, true); window.addEventListener('keydown', first, true);
-            document.getElementById('btn-funk').addEventListener('click', e => { e.stopPropagation(); pref = 'manual'; funkToggle(); });
             window.addEventListener('keydown', e => { if (e.code === 'KeyN' && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { pref = 'manual'; funkToggle(); } });
             funkUI();
         }
@@ -4706,7 +4792,7 @@ void main(){
         }
         function tryLaunch() {
             const L = launchCheck();
-            if (!L.ok) { pkToast && pkToast('Aún no se puede despegar', L.why, '#f59e0b'); return; }
+            if (!L.ok) { pkToast && pkToast('Aún no se puede despegar', L.why, '#a78bfa'); return; }
             isWalking = false; toggleParagliderMode(true);
         }
         function updateWalk(dt) {
@@ -4896,6 +4982,16 @@ void main(){
             holdBtn('mb-pet', () => { PK.petKey = true; }, () => { PK.petKey = false; });
             holdBtn('mb-ears', () => { JOY.ears = true; }, () => { JOY.ears = false; });
             holdBtn('mb-spiral', () => { JOY.spiral = true; }, () => { JOY.spiral = false; });
+            // ⋯ despliega las acciones; elegir una (o tocar fuera) las guarda. Cariño se mantiene apretado: cierra al soltar.
+            const hojas = document.getElementById('mob-hojas');
+            holdBtn('mb-mas', () => hojas.classList.toggle('abierta'), null);
+            ['touchend', 'click'].forEach(ev => hojas.addEventListener(ev, e => { if (e.target !== hojas) hojas.classList.remove('abierta'); }));
+            window.addEventListener('pointerdown', e => { if (!e.target.closest('#mob-hojas, #mb-mas')) hojas.classList.remove('abierta'); }, true);
+            // un toque en el mundo cierra el panel abierto (ajustes, música, radio): su botón ahora vive dentro de ☰
+            window.addEventListener('pointerdown', e => {
+                if (!e.target.closest('canvas, .joy-zone') || e.target.closest('#settings-panel, #music-panel, #radio-panel')) return;
+                ['settings', 'music', 'radio'].forEach(k => { if (document.getElementById(k + '-panel').style.display === 'block') document.getElementById('btn-' + k).click(); });
+            }, true);
             const menu = document.getElementById('btn-menu');
             menu.addEventListener('click', e => { e.stopPropagation(); document.querySelector('.top-buttons').classList.toggle('open'); uiWake(); });
             document.getElementById('btn-fs').addEventListener('click', e => {
@@ -5181,7 +5277,7 @@ void main(){
             g.font = `700 ${Math.round((css < 90 ? 8 : 9.5) * dpr)}px monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
             [['N', 0], ['E', 90], ['S', 180], ['O', 270]].forEach(([l, d]) => {
                 const a = toScr(d), rr = R * 0.72;
-                g.fillStyle = l === 'N' ? '#fbbf24' : '#cbd5e1'; g.fillText(l, c + Math.cos(a) * rr, c + Math.sin(a) * rr);
+                g.fillStyle = l === 'N' ? '#4fdcd6' : '#cbd5e1'; g.fillText(l, c + Math.cos(a) * rr, c + Math.sin(a) * rr);
             });
             // térmicas cercanas: puntos rojos (más grandes = más fuertes)
             AIR.thermals.forEach(th => {

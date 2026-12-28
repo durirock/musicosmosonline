@@ -375,6 +375,14 @@
 <button id="zoom-close-btn">✕</button>
 
 <!-- ── PORTAL ── -->
+<!-- celular: los botones de arriba se guardan en un menú desplegable (menu-vivo.js, lo carga portal.js) -->
+<script>
+window.MENU_VIVO = { cajon: { arriba: 40, derecha: 12, hojas: [
+  { sel: '#viaje-btn', simbolo: '✧', nombre: ['Viaje por la memoria', 'Journey through memory'] },
+  '#notif-btn', '#boveda-btn',
+  { sel: '#v2-link', simbolo: '✦', nombre: ['Kairós 2.0', 'Kairós 2.0'] }
+] } };
+</script>
 <script src="portal.js" data-mundo="kairos"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js" crossorigin="anonymous"></script>
