@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Escribir · Bitácora</title>
+<meta name="theme-color" content="#091013">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE  tool, quiet and quick: a writing desk that listens
+   IDEA   dictate on the phone, shape a little, publish as a finished Bitácora page in the right hebra
+   LAYOUT top strip; tabs Escribir / Vista previa / Borradores / Ajustes; big writing field; floating mic; publish bar */
+:root{color-scheme:dark;--bg:#091013;--plate:#0e171b;--ink:#e8e2d6;--mute:#a7aea9;--line:#283631;--ember:#e2673a;--moon:#dcdfd5;--c:#8fc0a4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Newsreader",Georgia,serif;-webkit-font-smoothing:antialiased;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.08;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--moon);outline-offset:2px}
+.in{max-width:860px;margin:0 auto;padding-inline:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+.top h1{font-size:28px}
+.top a{color:var(--mute);font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
+.tabs button{min-height:46px;padding:8px 14px;border:0;background:transparent;color:var(--mute);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--c)}
+.panel[hidden]{display:none}
+label{display:block;font-size:14px;color:var(--mute);margin:16px 0 6px}
+input[type=text],input[type=password],textarea,select{width:100%;background:var(--plate);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+input:focus,textarea:focus,select:focus{border-color:var(--c);outline:none}
+#titulo{font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;font-weight:600;padding:10px 14px}
+#cuerpo{min-height:52vh;resize:vertical;line-height:1.7;font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 16px;border-radius:22px;border:1px solid #3a4b44;background:transparent;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--cc);border-color:var(--cc);color:#091013}
+.tool{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}
+.tool button{min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:15px}
+.ayuda{font-size:14px;color:var(--mute);margin:6px 0 0}
+.fila{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+.barra{position:fixed;left:0;right:0;bottom:0;background:rgba(9,16,19,.94);backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:20}
+.barra .in{display:flex;align-items:center;gap:10px}
+.estado{flex:1;font-size:14px;color:var(--mute);line-height:1.35}
+.bt{min-height:48px;padding:10px 20px;border-radius:24px;border:1px solid #3a4b44;background:transparent;cursor:pointer}
+.bt.fuego{background:var(--ember);border-color:var(--ember);color:#160b06;font-weight:500}
+.bt:disabled{opacity:.5;cursor:default}
+.mic{width:60px;height:60px;border-radius:50%;border:0;background:var(--c);color:#091013;cursor:pointer;display:grid;place-items:center;flex:none}
+.mic svg{width:26px;height:26px}
+.mic.on{background:var(--ember);animation:latir 1.4s ease-in-out infinite}
+@keyframes latir{50%{box-shadow:0 0 0 10px rgba(226,103,58,.18)}}
+@media(prefers-reduced-motion:reduce){.mic.on{animation:none}}
+iframe{width:100%;height:78vh;border:1px solid var(--line);border-radius:8px;background:#0c1216}
+.lista{list-style:none;padding:0;margin:0}
+.lista li{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0}
+.lista b{display:block;font-weight:500}
+.lista small{color:var(--mute)}
+.aviso{border:1px solid var(--line);border-left:3px solid var(--c);border-radius:8px;padding:14px 16px;background:var(--plate);font-size:15.5px;margin:14px 0}
+.aviso code{font-size:14px;color:var(--moon)}
+.ok a{color:var(--moon)}
+@media(max-width:560px){.fila{grid-template-columns:minmax(0,1fr)}.bt{padding:10px 14px}}
+</style>
+</head>
+<body>
+<header class="in top">
+  <h1>Escribir</h1>
+  <div><a href="../">Volver a la Bitácora</a></div>
+</header>
+
+<div class="in">
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-t="escribir">Escribir</button>
+    <button role="tab" aria-selected="false" data-t="previa">Vista previa</button>
+    <button role="tab" aria-selected="false" data-t="borradores">Borradores</button>
+    <button role="tab" aria-selected="false" data-t="ajustes">Ajustes</button>
+  </div>
+
+  <section class="panel" id="p-escribir">
+    <label>Hebra</label>
+    <div class="chips" id="secciones" role="group" aria-label="Sección"></div>
+    <label for="titulo">Título</label>
+    <input type="text" id="titulo" placeholder="El nombre del texto" autocomplete="off">
+    <label for="gancho">Gancho (una pregunta o frase que invite)</label>
+    <input type="text" id="gancho" placeholder="¿Y si…?" autocomplete="off">
+    <label for="bajada">Bajada (de qué trata, en dos líneas)</label>
+    <input type="text" id="bajada" autocomplete="off">
+    <div class="fila">
+      <div><label for="serie">Serie (opcional)</label><select id="serie"><option value="">Sin serie</option></select></div>
+      <div><label for="etiquetas">Etiquetas, separadas por coma</label><input type="text" id="etiquetas" placeholder="Psique, Naturaleza" autocomplete="off"></div>
+    </div>
+    <label for="cuerpo">Texto</label>
+    <div class="tool" aria-label="Formato">
+      <button type="button" data-m="## ">Subtítulo</button>
+      <button type="button" data-m="> ">Cita destacada</button>
+      <button type="button" data-m="- ">Lista</button>
+      <button type="button" data-w="**">Negrita</button>
+      <button type="button" data-w="*">Cursiva</button>
+    </div>
+    <textarea id="cuerpo" placeholder="Escribe o toca el micrófono y dicta. Deja una línea en blanco entre párrafos."></textarea>
+    <p class="ayuda">Al dictar, di al final de una frase: <b>«punto»</b>, <b>«coma»</b>, <b>«dos puntos»</b>, <b>«punto y aparte»</b> o <b>«nuevo párrafo»</b>. Para un subtítulo, empieza la frase con <b>«subtítulo»</b>.</p>
+  </section>
+
+  <section class="panel" id="p-previa" hidden>
+    <iframe id="marco" title="Vista previa de la entrada"></iframe>
+  </section>
+
+  <section class="panel" id="p-borradores" hidden>
+    <p class="ayuda" id="b-nota">Los borradores se guardan solos en este dispositivo. Si entras con Google, también viajan entre tu celular y tu computador.</p>
+    <p><button class="bt" type="button" id="b-nuevo">Empezar uno nuevo</button></p>
+    <ul class="lista" id="b-lista"></ul>
+  </section>
+
+  <section class="panel" id="p-ajustes" hidden>
+    <div class="aviso">
+      <p style="margin-top:0"><b>Cuenta del ecosistema.</b> <span id="a-cuenta">Sin sesión.</span></p>
+      <button class="bt" type="button" id="a-entrar">Entrar con Google</button>
+    </div>
+    <div class="aviso">
+      <p style="margin-top:0"><b>Llave para publicar.</b> Publicar escribe directo en el repositorio <code>durirock/blog</code> de GitHub. Para eso esta página necesita un token tuyo, que se guarda solo en este dispositivo y nunca se sube.</p>
+      <p>Créalo una vez en cada dispositivo: GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token. Repositorio: solo <code>durirock/blog</code>. Permiso: <code>Contents: Read and write</code>.</p>
+      <label for="token">Token de GitHub</label>
+      <input type="password" id="token" placeholder="github_pat_…" autocomplete="off">
+      <p style="margin-bottom:0"><button class="bt" type="button" id="t-guardar">Guardar llave</button> <button class="bt" type="button" id="t-borrar">Olvidar llave</button> <span class="ayuda" id="t-estado"></span></p>
+    </div>
+  </section>
+</div>
+
+<div class="barra">
+  <div class="in">
+    <button class="mic" type="button" id="mic" aria-label="Dictar" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <span class="estado" id="estado" aria-live="polite">Listo para escribir.</span>
+    <button class="bt" type="button" id="descargar">Descargar</button>
+    <button class="bt fuego" type="button" id="publicar">Publicar</button>
+  </div>
+</div>
+
+<script src="../assets/bitacora.js"></script>
+<script>
+{
+  const B = window.Bitacora;
+  const $ = (s) => document.querySelector(s);
+  const REPO = "durirock/blog", RAMA = "main";
+  const AUTOR = "Andrés Prado Ceroni";
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const decir = (t, ok) => { const e = $("#estado"); e.innerHTML = t; e.classList.toggle("ok", !!ok); };
+  let D = null;
+
+  /* ── pestañas ─────────────────────────────────────────────────── */
+  document.querySelector(".tabs").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", x === b));
+    document.querySelectorAll(".panel").forEach((p) => p.hidden = p.id !== "p-" + b.dataset.t);
+    if (b.dataset.t === "previa") $("#marco").srcdoc = generar(leer(), true);
+    if (b.dataset.t === "borradores") listarBorradores();
+  });
+
+  /* ── borrador en curso ────────────────────────────────────────── */
+  const KEY = "bitacora-borradores";
+  let todos = {}; try { todos = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+  let actual = sessionStorage.getItem("bitacora-actual") || null;
+  const nuevoId = () => "b" + Date.now().toString(36);
+  function leer() {
+    return {
+      id: actual, seccion: $("#secciones [aria-pressed=true]") ? $("#secciones [aria-pressed=true]").dataset.s : "",
+      title: $("#titulo").value.trim(), hook: $("#gancho").value.trim(), deck: $("#bajada").value.trim(),
+      serie: $("#serie").value, tags: $("#etiquetas").value.split(",").map((t) => t.trim()).filter(Boolean),
+      cuerpo: $("#cuerpo").value, t: Date.now()
+    };
+  }
+  function escribir(b) {
+    actual = b.id; sessionStorage.setItem("bitacora-actual", actual);
+    elegirSeccion(b.seccion || "wild-medicine");
+    $("#titulo").value = b.title || ""; $("#gancho").value = b.hook || ""; $("#bajada").value = b.deck || "";
+    $("#serie").value = b.serie || ""; $("#etiquetas").value = (b.tags || []).join(", "); $("#cuerpo").value = b.cuerpo || "";
+  }
+  let tGuardar = 0;
+  function guardar() {
+    clearTimeout(tGuardar);
+    tGuardar = setTimeout(() => {
+      if (!actual) { actual = nuevoId(); sessionStorage.setItem("bitacora-actual", actual); }
+      const b = leer(); b.id = actual;
+      if (!b.title && !b.cuerpo.trim()) return;
+      todos[actual] = b;
+      try { localStorage.setItem(KEY, JSON.stringify(todos)); } catch (e) {}
+      const u = B.usuario(), db = B.db();
+      if (u && db) db.collection("lectores").doc(u.uid).collection("borradores").doc(actual).set(b).catch(() => {});
+    }, 700);
+  }
+  document.addEventListener("input", (e) => { if (e.target.closest("#p-escribir")) guardar(); });
+
+  async function listarBorradores() {
+    const u = B.usuario(), db = B.db();
+    if (u && db) {
+      try {
+        const s = await db.collection("lectores").doc(u.uid).collection("borradores").get();
+        s.forEach((d) => { const r = d.data(); if (!todos[d.id] || (r.t || 0) > (todos[d.id].t || 0)) todos[d.id] = r; });
+        localStorage.setItem(KEY, JSON.stringify(todos));
+      } catch (e) {}
+    }
+    const xs = Object.values(todos).sort((a, b) => b.t - a.t);
+    $("#b-lista").innerHTML = xs.length ? xs.map((b) => `<li><div><b>${esc(b.title || "Sin título")}</b><small>${esc(nombreSec(b.seccion))} · ${new Date(b.t).toLocaleString("es-CL")}${b.publicado ? " · publicado" : ""}</small></div>
+      <span><button class="bt" type="button" data-abrir="${esc(b.id)}">Abrir</button> <button class="bt" type="button" data-borrar="${esc(b.id)}" aria-label="Borrar borrador">✕</button></span></li>`).join("")
+      : `<li><small>Aún no hay borradores.</small></li>`;
+  }
+  $("#b-lista").addEventListener("click", (e) => {
+    const a = e.target.closest("[data-abrir]"), x = e.target.closest("[data-borrar]");
+    if (a) { escribir(todos[a.dataset.abrir]); document.querySelector('.tabs [data-t="escribir"]').click(); decir("Borrador abierto."); }
+    if (x) {
+      const id = x.dataset.borrar; delete todos[id]; localStorage.setItem(KEY, JSON.stringify(todos));
+      const u = B.usuario(), db = B.db();
+      if (u && db) db.collection("lectores").doc(u.uid).collection("borradores").doc(id).delete().catch(() => {});
+      if (actual === id) actual = null;
+      listarBorradores();
+    }
+  });
+  $("#b-nuevo").onclick = () => { escribir({ id: nuevoId(), seccion: leer().seccion }); document.querySelector('.tabs [data-t="escribir"]').click(); decir("Hoja en blanco."); };
+
+  /* ── secciones y series ───────────────────────────────────────── */
+  const nombreSec = (id) => (D && (D.secciones.find((s) => s.id === id) || {}).nombre) || id || "";
+  function elegirSeccion(id) {
+    document.querySelectorAll("#secciones .chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset.s === id));
+    const s = D && D.secciones.find((x) => x.id === id);
+    if (s) document.documentElement.style.setProperty("--c", s.color);
+  }
+  $("#secciones").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b) { elegirSeccion(b.dataset.s); guardar(); } });
+
+  /* ── formato rápido ───────────────────────────────────────────── */
+  const ta = $("#cuerpo");
+  document.querySelector(".tool").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    const v = ta.value, i = ta.selectionStart, j = ta.selectionEnd;
+    if (b.dataset.m) {
+      const ini = v.lastIndexOf("\n", i - 1) + 1;
+      ta.value = v.slice(0, ini) + b.dataset.m + v.slice(ini);
+      ta.selectionStart = ta.selectionEnd = j + b.dataset.m.length;
+    } else {
+      const w = b.dataset.w;
+      ta.value = v.slice(0, i) + w + v.slice(i, j) + w + v.slice(j);
+      ta.selectionStart = i + w.length; ta.selectionEnd = j + w.length;
+    }
+    ta.focus(); guardar();
+  });
+
+  /* ════ dictado (Web Speech, con el arreglo de Android del Hermitaño) ════ */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null, grabando = false, ultimo = null;   // ultimo = {ini, fin, norm, t}
+  const norm = (t) => t.toLowerCase().replace(/[.,;:¡!¿?]/g, "").replace(/\s+/g, " ").trim();
+  const COMANDOS = [
+    [/\s*(punto y aparte|punto aparte)$/i, ".\n\n"], [/\s*nuevo p[aá]rrafo$/i, "\n\n"], [/\s*punto y coma$/i, ";"],
+    [/\s*dos puntos$/i, ":"], [/\s*punto$/i, "."], [/\s*coma$/i, ","], [/\s*cierra pregunta$/i, "?"], [/\s*cierra exclamaci[oó]n$/i, "!"]
+  ];
+  function procesar(t) {
+    t = t.trim(); let cola = "";
+    for (let k = 0; k < 3; k++) {
+      const c = COMANDOS.find(([re]) => re.test(t)); if (!c) break;
+      t = t.replace(c[0], ""); cola = c[1] + cola;
+    }
+    let titulo = false;
+    if (/^subt[ií]tulo\s+/i.test(t)) { t = t.replace(/^subt[ií]tulo\s+/i, ""); titulo = true; }
+    t = t.replace(/^abre pregunta\s+/i, "¿").replace(/^abre exclamaci[oó]n\s+/i, "¡");
+    return { t, cola, titulo };
+  }
+  function recibir(texto) {
+    const n = norm(texto); if (!n) return;
+    const ahora = Date.now();
+    const sigue = ultimo && ahora - ultimo.t < 10000 && ta.selectionStart === ultimo.fin && n.startsWith(ultimo.norm.slice(0, Math.max(4, ultimo.norm.length - 2)));
+    const { t, cola, titulo } = procesar(texto);
+    let ini = sigue ? ultimo.ini : ta.selectionStart;
+    const antes = ta.value.slice(0, ini), despues = ta.value.slice(sigue ? ultimo.fin : ta.selectionEnd);
+    let frag = t;
+    const finFrase = /(^|[.!?¿¡:]\s*|\n)$/.test(antes) || !antes.trim();
+    if (finFrase) frag = frag.replace(/^([¿¡]?)(\p{L})/u, (m, x, l) => x + l.toUpperCase());
+    let pre = "";
+    if (titulo) pre = (antes && !antes.endsWith("\n\n") ? (antes.endsWith("\n") ? "\n" : "\n\n") : "") + "## ";
+    else if (antes && !/[\s\n]$/.test(antes) && !/^[.,;:?!]/.test(frag)) pre = " ";
+    const ins = pre + frag + cola + (titulo ? "\n\n" : "");
+    ta.value = antes + ins + despues;
+    const fin = antes.length + ins.length;
+    ta.selectionStart = ta.selectionEnd = fin;
+    ultimo = /\n$/.test(cola) || titulo ? null : { ini, fin, norm: n, t: ahora };
+    guardar();
+  }
+  ta.addEventListener("keydown", () => { ultimo = null; });
+  window.__dictar = recibir;   // para pruebas
+  function micro(on) {
+    grabando = on;
+    $("#mic").classList.toggle("on", on); $("#mic").setAttribute("aria-pressed", on);
+    $("#mic").setAttribute("aria-label", on ? "Detener dictado" : "Dictar");
+  }
+  $("#mic").onclick = () => {
+    if (!SR) return decir("Este navegador no permite dictar. En el celular usa Chrome; en el computador, Chrome o Edge.");
+    if (grabando) { micro(false); rec && rec.stop(); decir("Dictado en pausa."); return; }
+    if (!rec) {
+      rec = new SR(); rec.lang = "es-CL"; rec.continuous = true; rec.interimResults = false;
+      rec.onresult = (e) => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal !== false) recibir(e.results[i][0].transcript); };
+      rec.onerror = (e) => { if (e.error === "not-allowed") { micro(false); decir("Falta permiso de micrófono para esta página."); } };
+      rec.onend = () => { if (grabando) try { rec.start(); } catch (e) {} };
+    }
+    if (document.activeElement !== ta) { ta.focus(); ta.selectionStart = ta.selectionEnd = ta.value.length; }
+    try { rec.start(); micro(true); decir("Te escucho. Habla con calma; toca de nuevo para pausar."); } catch (e) { decir("No se pudo iniciar el dictado."); }
+  };
+
+  /* ════ de texto a página: el mismo molde de la Bitácora ════ */
+  const slugify = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/ñ/g, "n").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "entrada";
+  function inline(s) {
+    return s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*\n]+)\*/g, "<em>$1</em>")
+      .replace(/\[([^\]]+)\]\(((?:https?:\/\/|\.\.\/|\/)[^)\s]+)\)/g, '<a href="$2">$1</a>');
+  }
+  function cuerpoHTML(md) {
+    const bloques = md.replace(/\r/g, "").split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+    const ids = new Set(), toc = [];
+    const html = bloques.map((b) => {
+      const e = esc(b);
+      let m;
+      if ((m = e.match(/^(#{2,3})\s+(.+)$/))) {
+        const nivel = m[1].length, txt = m[2]; let id = slugify(txt.replace(/&[a-z#0-9]+;/g, "")); while (ids.has(id)) id += "-2"; ids.add(id);
+        if (nivel === 2) toc.push([id, txt]);
+        return `<h${nivel} id="${id}">${inline(txt)}</h${nivel}>`;
+      }
+      if (/^---+$/.test(e)) return `<hr>`;
+      if (e.split("\n").every((l) => /^&gt;\s?/.test(l))) return `<p class="pull">${inline(e.split("\n").map((l) => l.replace(/^&gt;\s?/, "")).join(" "))}</p>`;
+      if (e.split("\n").every((l) => /^[-•]\s+/.test(l))) return `<ul>${e.split("\n").map((l) => `<li>${inline(l.replace(/^[-•]\s+/, ""))}</li>`).join("")}</ul>`;
+      if (e.split("\n").every((l) => /^\d+[.)]\s+/.test(l))) return `<ol>${e.split("\n").map((l) => `<li>${inline(l.replace(/^\d+[.)]\s+/, ""))}</li>`).join("")}</ol>`;
+      return `<p>${inline(e).replace(/\n/g, "<br>")}</p>`;
+    }).join("\n      ");
+    return { html, toc };
+  }
+  function cieloSVG(slug, color) {
+    let s = [...slug].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 2147483646, 7) + 1;
+    const r = () => (s = s * 16807 % 2147483647) / 2147483647, W = 1200, H = 520;
+    let st = ""; for (let i = 0; i < 150; i++) st += `<circle cx="${(r() * W).toFixed(0)}" cy="${(r() * H * .85).toFixed(0)}" r="${(r() * .9 + .25).toFixed(2)}" fill="#e8e2d6" opacity="${(r() * .5 + .15).toFixed(2)}"/>`;
+    const P = Array.from({length: 7}, () => [W * .74 + r() * W * .24, H * .06 + r() * H * .36]).sort((a, b) => a[0] - b[0]);
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="${W}" height="${H}" fill="#070d10"/>${st}
+      <path d="${P.map((p, i) => (i ? "L" : "M") + p[0].toFixed(0) + "," + p[1].toFixed(0)).join(" ")}" fill="none" stroke="${color}" stroke-width="1.4" stroke-opacity=".8"/>
+      ${P.map((p, i) => `<circle cx="${p[0].toFixed(0)}" cy="${p[1].toFixed(0)}" r="${i % 3 ? 2.6 : 3.6}" fill="#f1efe6"/>`).join("")}
+      <path d="M0,${H - 50} C200,${H - 66} 420,${H - 44} 640,${H - 52} C860,${H - 60} 1040,${H - 46} 1200,${H - 54} L1200,${H} L0,${H} Z" fill="#091013"/></svg>`;
+  }
+  const minutos = (md) => Math.max(1, Math.round(md.split(/\s+/).filter(Boolean).length / 200));
+  function generar(b, previa) {
+    const sec = (D && D.secciones.find((s) => s.id === b.seccion)) || { nombre: "Bitácora", color: "#dcdfd5" };
+    const serie = b.serie && D && D.series.find((s) => s.id === b.serie);
+    const slug = b.slug || slugify(b.title || "entrada");
+    const { html, toc } = cuerpoHTML(b.cuerpo || "");
+    const fecha = new Date().toLocaleDateString("es-CL", { day: "numeric", month: "long", year: "numeric" });
+    return `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(b.title)} · Bitácora</title>
+<meta name="description" content="${esc(b.deck || b.hook)}">
+<meta property="og:title" content="${esc(b.title)}">
+<meta property="og:description" content="${esc(b.hook || b.deck)}">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* Hecho con el creador de la Bitácora · hebra ${esc(sec.nombre)} */
+:root{color-scheme:dark;--bg:#091013;--deep:#070d10;--ink:#e8e2d6;--mute:#a7aea9;--line:#2a3833;--c:${sec.color};--moon:#dcdfd5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.74 "Newsreader",Georgia,serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;letter-spacing:-.01em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(42px,6.4vw,78px)}
+h2{font-size:clamp(30px,3.6vw,42px);margin:2em 0 .5em}
+h3{font-size:26px;margin:1.6em 0 .4em}
+p{margin:0 0 1.1em}
+a{color:var(--moon)}
+.hero{position:relative;min-height:clamp(380px,62vh,560px);display:flex;align-items:flex-end;background:var(--deep);overflow:hidden}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.htxt{position:relative;padding:0 max(5vw,16px) clamp(28px,6vh,56px);max-width:760px}
+.kicker{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--c);margin:0 0 .7em}
+.deck{font-size:clamp(18px,1.7vw,21px);color:#cfd3cc;margin:.8em 0 0;max-width:32em}
+.hook{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:clamp(22px,2.4vw,28px);color:#e3ddd0;margin:.5em 0 0}
+.by{font-size:14px;color:var(--mute);margin-top:1.2em}
+main{max-width:690px;margin:0 auto;padding:clamp(28px,5vw,56px) 18px 40px}
+.toc{border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:0 0 2em;font-size:16px}
+.toc ol{margin:.4em 0 0;padding-left:1.2em}
+.pull{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:clamp(25px,2.8vw,32px);line-height:1.25;margin:1.4em 0;padding-left:20px;border-left:2px solid var(--c)}
+hr{border:0;border-top:1px solid var(--line);margin:2.4em 0}
+ul,ol{padding-left:1.3em}
+li{margin:.4em 0}
+.note{font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding-top:1.2em;margin-top:2.6em}
+</style>
+</head>
+<body>
+<header class="hero">
+  ${cieloSVG(slug, sec.color)}
+  <div class="htxt">
+    <p class="kicker">${esc(serie ? serie.nombre : sec.nombre)}</p>
+    <h1>${esc(b.title || "Sin título")}</h1>
+    ${b.hook ? `<p class="hook">${esc(b.hook)}</p>` : ""}
+    ${b.deck ? `<p class="deck">${esc(b.deck)}</p>` : ""}
+    <p class="by">${esc(AUTOR)} · ${esc(sec.nombre)} · ${esc(fecha)} · <a href="../../">Bitácora</a></p>
+  </div>
+</header>
+<main>
+  ${toc.length >= 3 ? `<nav class="toc" aria-label="Contenido"><b>En este texto</b><ol>${toc.map(([id, t]) => `<li><a href="#${id}">${t}</a></li>`).join("")}</ol></nav>` : ""}
+      ${html}
+  <p class="note">Este texto acompaña una consulta; no la reemplaza.</p>
+</main>
+${previa ? "" : `<script src="../../assets/bitacora.js" data-slug="${esc(slug)}"><\/script>`}
+</body>
+</html>
+`;
+  }
+
+  /* ── validar ──────────────────────────────────────────────────── */
+  function listo(b) {
+    if (!b.seccion) return "Elige una hebra.";
+    if (!b.title) return "Falta el título.";
+    if (!b.hook) return "Falta el gancho: es lo que se lee en la portada.";
+    if (b.cuerpo.trim().split(/\s+/).length < 40) return "El texto es muy corto todavía.";
+    return null;
+  }
+
+  /* ── descargar ────────────────────────────────────────────────── */
+  $("#descargar").onclick = () => {
+    const b = leer(), f = listo(b); if (f && !b.title) return decir(f);
+    const blob = new Blob([generar(b)], { type: "text/html" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = slugify(b.title) + ".html"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    decir("Descargado. Para publicarlo a mano, súbelo como <code>posts/" + esc(slugify(b.title)) + "/index.html</code> y agrega su ficha a posts.json.");
+  };
+
+  /* ════ publicar en GitHub ════ */
+  const TKEY = "bitacora-gh";
+  const token = () => { try { return localStorage.getItem(TKEY) || ""; } catch (e) { return ""; } };
+  const b64 = (s) => { const u = new TextEncoder().encode(s); let x = ""; for (let i = 0; i < u.length; i += 0x8000) x += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(x); };
+  const de64 = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, "")), (c) => c.charCodeAt(0)));
+  async function gh(ruta, opt = {}) {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${ruta}${opt.method ? "" : "?ref=" + RAMA}`, {
+      ...opt, headers: { Authorization: "Bearer " + token(), Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" }
+    });
+    if (r.status === 404 && !opt.method) return null;
+    if (!r.ok) { const j = await r.json().catch(() => ({})); const e = new Error(j.message || r.status); e.status = r.status; throw e; }
+    return r.json();
+  }
+  const subirArchivo = (ruta, texto, msg, sha) => gh(ruta, { method: "PUT", body: JSON.stringify({ message: msg, content: b64(texto), branch: RAMA, ...(sha ? { sha } : {}) }) });
+
+  $("#publicar").onclick = async () => {
+    const b = leer(), f = listo(b);
+    if (f) return decir(f);
+    if (!token()) { document.querySelector('.tabs [data-t="ajustes"]').click(); return decir("Primero guarda tu llave de GitHub en Ajustes."); }
+    const btn = $("#publicar"); btn.disabled = true;
+    try {
+      decir("Leyendo el índice de la Bitácora…");
+      const idx = await gh("posts.json");
+      if (!idx) throw new Error("No encontré posts.json en el repositorio.");
+      const datos = JSON.parse(de64(idx.content));
+      const previo = actual && todos[actual] && todos[actual].slug;
+      let slug = previo || slugify(b.title);
+      if (!previo) { const base = slug; let k = 2; while (datos.posts.some((p) => p.slug === slug)) slug = base + "-" + k++; }
+      b.slug = slug;
+      decir("Escribiendo la página…");
+      const ruta = `posts/${slug}/index.html`;
+      const existe = await gh(ruta);
+      await subirArchivo(ruta, generar(b), (existe ? "Actualiza" : "Nueva entrada") + `: ${b.title}`, existe && existe.sha);
+      decir("Tejiéndola en su hebra…");
+      const ficha = { slug, title: b.title, hook: b.hook, deck: b.deck || b.hook, date: new Date().toISOString().slice(0, 10), mins: minutos(b.cuerpo), tags: b.tags, seccion: b.seccion };
+      if (b.serie) ficha.serie = b.serie;
+      const i = datos.posts.findIndex((p) => p.slug === slug);
+      if (i >= 0) datos.posts[i] = Object.assign({}, datos.posts[i], ficha, { date: datos.posts[i].date }); else datos.posts.push(ficha);
+      await subirArchivo("posts.json", JSON.stringify(datos, null, 2) + "\n", `Bitácora: ${b.title} en ${nombreSec(b.seccion)}`, idx.sha);
+      if (actual) { todos[actual] = Object.assign(leer(), { id: actual, slug, publicado: true }); localStorage.setItem(KEY, JSON.stringify(todos)); }
+      const url = `https://durirock.github.io/blog/posts/${slug}/`;
+      decir(`Publicado. En uno o dos minutos estará en <a href="${url}">${esc(url)}</a>`, true);
+    } catch (e) {
+      decir(e.status === 401 || e.status === 403 ? "GitHub rechazó la llave: revisa que tenga permiso de escritura en durirock/blog." : e.status === 409 ? "Alguien cambió el repositorio al mismo tiempo. Toca Publicar otra vez." : "No se pudo publicar: " + esc(e.message));
+    } finally { btn.disabled = false; }
+  };
+
+  /* ── ajustes ──────────────────────────────────────────────────── */
+  const pintarLlave = () => $("#t-estado").textContent = token() ? "Llave guardada en este dispositivo." : "Sin llave.";
+  $("#t-guardar").onclick = () => { const v = $("#token").value.trim(); if (!v) return; localStorage.setItem(TKEY, v); $("#token").value = ""; pintarLlave(); };
+  $("#t-borrar").onclick = () => { localStorage.removeItem(TKEY); pintarLlave(); };
+  $("#a-entrar").onclick = () => (B.usuario() ? B.salir() : B.entrar()).catch((e) => decir("No se pudo entrar: " + esc(e.code || e.message)));
+  function pintarCuenta() {
+    const u = B.usuario();
+    $("#a-cuenta").textContent = u ? `Entraste como ${u.email || u.displayName}. Tus borradores viajan contigo.` : "Sin sesión: los borradores quedan solo en este dispositivo.";
+    $("#a-entrar").textContent = u ? "Salir" : "Entrar con Google";
+  }
+  B.onCambio(pintarCuenta);
+  pintarLlave(); pintarCuenta();
+
+  /* ── arranque ─────────────────────────────────────────────────── */
+  B.datos().then((d) => {
+    D = d;
+    $("#secciones").innerHTML = D.secciones.map((s) => `<button class="chip" type="button" data-s="${esc(s.id)}" style="--cc:${esc(s.color)}" aria-pressed="false">${esc(s.nombre)}</button>`).join("");
+    $("#serie").innerHTML = `<option value="">Sin serie</option>` + D.series.map((s) => `<option value="${esc(s.id)}">${esc(s.nombre)}</option>`).join("");
+    if (actual && todos[actual]) escribir(todos[actual]); else elegirSeccion("wild-medicine");
+  }).catch(() => decir("No se pudo leer posts.json."));
+}
+</script>
+</body>
+</html>

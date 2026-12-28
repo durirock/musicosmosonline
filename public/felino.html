@@ -9,6 +9,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#02040a;touch-action:n
 canvas{display:block}
 #n{position:fixed;left:0;right:0;bottom:6vh;text-align:center;color:#cfeee4;font:italic 18px Georgia,serif;letter-spacing:.14em;opacity:0;transition:opacity .8s;pointer-events:none}
 #s{position:fixed;right:14px;top:14px;width:8px;height:8px;border-radius:50%;background:#444}
+.pip #n,.pip #s,.pip #mayor{display:none!important}
+#mayor,#oido-vivo,#s{transition:opacity .4s}
+.viajando #mayor,.viajando #oido-vivo,.viajando #s{opacity:0!important;pointer-events:none}
 </style>
 <script type="importmap">{"imports":{
 "three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
@@ -17,6 +20,9 @@ canvas{display:block}
 "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script src="kp-nube.js"></script>
 <script src="pulso-vivo.js"></script>
+<script src="oido-vivo.js"></script>
+<script src="ingreso-vivo.js"></script>
+<script src="mando-vivo.js"></script>
 </head>
 <body>
 <div id="n"></div><div id="s"></div>
@@ -24,12 +30,18 @@ canvas{display:block}
 import * as THREE from 'three/webgpu';
 import {pass,uniform,uniformArray,time,instancedBufferAttribute,positionLocal,cameraPosition,Fn,Loop,int,float,vec3,sin,cos,fract,mix,clamp,dot,cross,normalize,length,smoothstep,uv,varying,pow,abs,min} from 'three/tsl';
 import {bloom} from 'three/addons/tsl/display/BloomNode.js';
+import {crearHifas} from './hifas.js';
+import {FORMAS_COSMICAS as FC} from './formas-cosmicas.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 
-const movil = matchMedia('(pointer:coarse)').matches, K = movil ? .55 : 1;
+const movil = matchMedia('(pointer:coarse)').matches;
+/* ?pip=1&organo=<id> es la ventana flotante dentro de un universo: más liviana, con ese órgano encendido y latiendo */
+const pip = IngresoVivo.enPip, activoId = new URLSearchParams(location.search).get('organo');
+if(pip) document.documentElement.classList.add('pip'); else IngresoVivo.desdeAqui();
+const K = pip ? .32 : movil ? .55 : 1;
 const V = (x=0,y=0,z=0) => new THREE.Vector3(x,y,z);
 const renderer = new THREE.WebGPURenderer({antialias:false});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setPixelRatio(pip ? 1 : Math.min(devicePixelRatio,1.5));
 renderer.setSize(innerWidth,innerHeight);
 document.body.appendChild(renderer.domElement);
 await renderer.init();
@@ -39,7 +51,7 @@ const controls = new OrbitControls(camera,renderer.domElement);
 controls.enableDamping = true; controls.enablePan = false; controls.target.set(0,0,0);
 function encuadrar(){
   const d = Math.max(15, 5.9/(Math.tan(camera.fov*Math.PI/360)*camera.aspect));
-  camera.position.set(.28,.07,1).setLength(d).add(controls.target);
+  camera.position.set(.28,.07,1).setLength(d*(pip?.74:1)).add(controls.target);
   controls.maxDistance = d*1.6; controls.minDistance = 6;
 }
 encuadrar();
@@ -107,6 +119,17 @@ function celulas(n, reparto, {color,tam,brillo,modo,uColor,vivo}){
 /* ───── El felino ───── */
 const redes = {micelator:uniform(0), kairos:uniform(0), guardianes:uniform(0)};
 const piel = uniform(new THREE.Color(0xbfe6ff));
+const colmillo = uniform(new THREE.Color(0xe8fbff));
+/* evolución: crece con el tiempo y con cada toque, nota o acción; se guarda en este navegador */
+const evo = {v:0, largo:0, gesto:0};
+try{ evo.v = Math.max(0,Math.min(1,parseFloat(localStorage.getItem('felino-evol'))||0)); }catch(e){}
+const MARCAS=[.12,.35,.6,.85];
+let guardado=0;
+function crecer(x){
+  const antes=evo.v; evo.v=Math.min(1,evo.v+x);
+  if(MARCAS.some(m=>antes<m&&evo.v>=m)) evo.gesto=1;                    // al cruzar una marca bosteza y muestra lo que le creció
+  if(Math.abs(evo.v-guardado)>.01){ guardado=evo.v; try{ localStorage.setItem('felino-evol',evo.v.toFixed(3)); }catch(e){} }
+}
 const T = V(), S = V();
 const estado = {alt:0, vy:0, nivel:0, prepara:-1, anda:1, ritmo:.55, fase:0, vel:1, quieto:0, trote:0, medita:0, salto:-1, mira:0, x:0, y:0};
 function ik(o, fin, l1, l2, lado){            // dos huesos en el plano, con tope blando para que la rodilla no dé tirones
@@ -180,6 +203,8 @@ function pose(t){
   const atras = boca*.2 + agacha*.18;
   hueso(8, en(-.02,.38,.29),.2, en(-.08-atras+tic,.7-atras*.4,.42+atras*.5),.055);
   hueso(9, en(-.02,.38,-.29),.2, en(-.08-atras-tic,.7-atras*.4,-.42-atras*.5),.055);
+  const Lc=evo.largo, kk=Math.min(1,Lc*2.2);
+  for(const [h,lat] of [[10,.17],[11,-.17]]) hueso(h, en(.5,-.2,lat), .03+.06*kk, en(.5-.14*Lc,-.2-Lc,lat*1.1), .008+.006*kk);
   J.ojos = [en(.56,.07,.2), en(.56,.07,-.2)];
   J.nariz = en(.86,-.12,0);
 
@@ -242,6 +267,7 @@ const sueloOndas = []; function ondaSuelo(x,z){ const w=sueloOndas.find(w=>w.t>=
     m.rotation.x=Math.PI/2; scene.add(m); sueloOndas.push({m,t:1}); } }
 pose(0);
 let total=0; const acum = USADOS.map(i=>{ const l = Math.hypot(B[i].x-A[i].x,B[i].y-A[i].y,B[i].z-A[i].z); largo[i]=l; return total += (l+.25)*(A[i].w+B[i].w+.12); });
+celulas(Math.round(2600*K), () => [10+(Math.random()<.5?0:1), Math.random()*1.1-.04, Math.random()*6.283, .96+Math.random()*.06], {uColor:colmillo,tam:.04,brillo:1.05,modo:'piel'});
 const elegir = () => { const r=Math.random()*total; return USADOS[acum.findIndex(a=>a>=r)]; };
 
 celulas(Math.round(38000*K), () => [elegir(), Math.random()*1.12-.06, Math.random()*6.283, .96+Math.random()*.08], {uColor:piel,tam:.046,brillo:.85,modo:'piel'});
@@ -276,22 +302,21 @@ const al = () => V().randomDirection();
 const bola = (r,hueco=.4) => () => al().multiplyScalar(r*(hueco+Math.random()*(1-hueco)));
 const corazon = organo('Killer Pendiente',0xff5a48,Math.round(1200*K), () => { const t=Math.random()*6.283, s=Math.sqrt(Math.random());
   return V(16*Math.sin(t)**3*s, (13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*s, (Math.random()-.5)*14*(1-s*s)).multiplyScalar(.019); }, .055);
-const mente = organo('Mundo Interior',0x9d7bff,Math.round(520*K), bola(.27,.75), .045);
-const pulmones = organo('Musicosmos',0x46cfff,Math.round(900*K), (u) => { const p=al().multiplyScalar(.35+Math.random()*.65); return V(p.x*.36+(u<.5?-.2:.2),p.y*.26+.1,p.z*.2+(u<.5?.18:-.18)); }, .05);
-const solar = organo('Sol de Voluntad',0xffcf5a,Math.round(650*K), () => al().multiplyScalar(.3*Math.random()**1.6), .06);
+const mente = organo('Mundo Interior',0x9d7bff,Math.round(620*K), (u) => FC.platonicos(u).multiplyScalar(.3), .036);
+const pulmones = organo('Musicosmos',0x46cfff,Math.round(1000*K), (u) => { const lado=u<.5?-1:1, p=FC.cimatica((u*2)%1).multiplyScalar(.27); return V(p.x*.9+lado*.2,p.y*.85+.1,p.z*.7+lado*-.17); }, .04);
+const solar = organo('Sol de Voluntad',0xffcf5a,Math.round(800*K), (u) => FC.sol(u).multiplyScalar(.33), .045);
 const sagitario = organo('Sagitario A*',0xff8a2a,Math.round(800*K), (u) => { const r=.14+Math.random()*.34, a=r*11+(u<.5?0:Math.PI)+Math.random()*.7; return V(Math.cos(a)*r,Math.sin(a)*r*.85,(Math.random()-.5)*.08); }, .045);
 const arbol = organo('Hermilaño',0x6dff8a,Math.round(620*K), () => { if(Math.random()<.2) return V((Math.random()-.5)*.05,-.45+Math.random()*.4,0);
   const rama=(Math.random()*7|0), a=.35+rama/6*2.45, l=Math.random(); return V(Math.cos(a)*l*.48+(Math.random()-.5)*.09, -.1+Math.sin(a)*l*.46+(Math.random()-.5)*.09, (Math.random()-.5)*.2); }, .045);
 const voz = organo('Planeta Funk',0xff4fd8,Math.round(260*K), (u) => { const a=u*6.283*3; return V((Math.random()-.5)*.05, Math.sin(a)*.17, Math.cos(a)*.17); }, .045);
 const kalpa = organo('Kalpa',0xff7a9a,Math.round(320*K), () => { const a=Math.random()*6.283, b=Math.random()*6.283; return V((.17+.06*Math.cos(b))*Math.cos(a),(.17+.06*Math.cos(b))*Math.sin(a),.06*Math.sin(b)); }, .045);
-const pikitipu = organo('Pikitipu',0xa8ff60,Math.round(300*K), (u) => { const p=V().randomDirection(); return u>.8 ? V(p.x*.05+(u<.9?-.1:.1), .19+p.y*.08, p.z*.05) : p.multiplyScalar(.15); }, .045);
+const pikitipu = organo('Pikitipu',0xa8ff60,Math.round(420*K), () => FC.sierpinski().multiplyScalar(.19), .04);
 const ORG = [corazon,mente,pulmones,solar,sagitario,arbol,voz];
 const toques = [...ORG,kalpa,pikitipu].map((o,i)=>{ const m=new THREE.Mesh(new THREE.SphereGeometry(.48),new THREE.MeshBasicNodeMaterial()); m.visible=false; m.userData.i=i; o.g.add(m); return m; });
 
 /* Ojos que parpadean */
 const ojos = [0,1].map(()=>{ const m=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8),new THREE.MeshBasicNodeMaterial({color:new THREE.Color(0xffd35c).multiplyScalar(2.4),depthTest:false})); scene.add(m); return m; });
 
-const pupilas = [0,1].map(()=>{ const m=new THREE.Mesh(new THREE.SphereGeometry(.05,10,8),new THREE.MeshBasicNodeMaterial({color:0x04100a,depthTest:false,depthWrite:false,transparent:true})); m.renderOrder=10; scene.add(m); return m; });
 const lengua = new THREE.Mesh(new THREE.SphereGeometry(.08,8,6), new THREE.MeshBasicNodeMaterial({color:new THREE.Color(0xff7a9a).multiplyScalar(1.4),depthTest:false})); scene.add(lengua);
 const presa = new THREE.Mesh(new THREE.SphereGeometry(.055,10,8), new THREE.MeshBasicNodeMaterial({color:new THREE.Color(0xeaff8a).multiplyScalar(3),transparent:true,depthTest:false})); presa.visible=false; scene.add(presa);
 
@@ -372,7 +397,8 @@ function onda(origen){
   sigue(origen);
 }
 /* Un toque: salto suave con planeo. Cada toque más, toma vuelo */
-function saltar(){
+function saltar(crece=true){
+  if(crece) crecer(.012);
   G.sienta=G.estira=G.lame=0; terminar(); estado.medita=0;
   if(estado.alt<=0 && estado.prepara<0){ estado.prepara=0; estado.nivel=1; }
   else if(estado.alt>0){ estado.nivel++; estado.vy=Math.min(3.4, Math.max(estado.vy,0)+1.9); alaFuego.value=1; golpeAla=1; }
@@ -455,6 +481,8 @@ function encender(id){                       // un universo se acaba de abrir en
   ojosAlerta.value=1; if(estado.alt<=0) empezar('fija',5);
 }
 function accion(tipo,mundo){
+  if(tipo==='ACTIVIDAD'){ const o=porId[mundo]; if(o){ o.fuego.value=Math.max(o.fuego.value,.5); onda(NODOS.indexOf(o)); } return; }
+  crecer(.02);
   if(tipo==='VISITA') encender(mundo);
   else if(tipo==='TASK_COMPLETE'){ despertar(sagitario); acto(solar); }
   else if(tipo==='TIMER_START'){ estado.trote=30; estado.medita=0; empezar('camina',30); despertar(corazon); }
@@ -462,10 +490,10 @@ function accion(tipo,mundo){
   else if(tipo==='MU'){ despertar(solar); onda(3); empezar('presa',7); }
   else if(tipo==='TASK_CREATED'){ ojosAlerta.value=1; despertar(sagitario); onda(4); empezar('observa',4); }
 }
-const abiertos = new Set();
+const abiertos = new Set(pip&&activoId ? [activoId] : []);
 if(window.PulsoVivo) PulsoVivo.escuchar(m=>{
   if(m.tipo==='presencia'){ m.mundos.forEach(id=>{ if(!abiertos.has(id)){ const o=porId[id]; if(o){ despertar(o); onda(NODOS.indexOf(o)); } else if(redes[id]) redes[id].value=2.2; } });
-    abiertos.clear(); m.mundos.forEach(id=>abiertos.add(id)); }
+    abiertos.clear(); m.mundos.forEach(id=>abiertos.add(id)); if(pip&&activoId) abiertos.add(activoId); }
   else if(m.tipo==='accion') accion(m.accion,m.mundo);
   else if(m.tipo==='nube') luz.style.background = m.ok ? '#6dff8a' : '#554433';
 });
@@ -476,30 +504,108 @@ const bajoDedo = e => { ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth
 const nombrar = o => { nom.textContent=o.nombre; nom.style.opacity=.85; clearTimeout(ocultar); ocultar=setTimeout(()=>nom.style.opacity=0,1800); };
 addEventListener('pointerdown',e=>{ x0=e.clientX; y0=e.clientY; });
 addEventListener('pointermove',e=>{ const o=bajoDedo(e); if(o) nombrar(o); });
-addEventListener('pointerup',e=>{ if(Math.hypot(e.clientX-x0,e.clientY-y0)>6) return; const o=bajoDedo(e); if(o){ nombrar(o); acto(o); } else { difundir(); saltar(); } });
+let previo={o:null,t:0};
+addEventListener('pointerup',e=>{ if(viaje||Math.hypot(e.clientX-x0,e.clientY-y0)>6) return; const o=bajoDedo(e), ahora=performance.now();
+  if(o && previo.o===o && ahora-previo.t<420){ previo={o:null,t:0}; ingresar(o); return; }
+  previo={o,t:ahora};
+  if(o){ nombrar(o); acto(o); } else { difundir(); saltar(); } });
+
+/* ───── Entrar: la cámara cae desde lejos hasta el órgano, la luz lo cubre todo y se abre su universo ───── */
+let viaje=null;
+const suave=u=>u*u*u*(u*(u*6-15)+10);
+function ingresar(o){
+  const id=Object.keys(porId).find(k=>porId[k]===o), u=window.PulsoVivo&&PulsoVivo.UNIVERSOS.find(x=>x.id===id);
+  if(viaje||!u) return;
+  viaje={o,id,url:u.url,t:0,e:0,dur:pip?1.5:2.8,c0:camera.position.clone(),tg0:controls.target.clone(),fov0:camera.fov,ido:false};
+  document.body.classList.add('viajando'); controls.enabled=false; nombrar(o); despertar(o); onda(NODOS.indexOf(o)); velo.color(o.color);
+  setTimeout(()=>{ if(viaje&&viaje.ido) reiniciarViaje(); },5000);     // si el navegador no llegó a cambiar de página, la cámara vuelve sola
+}
+function reiniciarViaje(){ document.body.classList.remove('viajando'); viaje=null; controls.enabled=true; camera.fov=38; camera.updateProjectionMatrix(); velo.poner(0); bl.strength.value=.45; }
+addEventListener('pageshow',e=>{ if(e.persisted) reiniciarViaje(); });
+function viajar(dt){
+  const v=viaje; v.t+=dt; const u=Math.min(1,v.t/v.dur); v.e=suave(u);
+  const P=v.o.g.getWorldPosition(V()), dir=v.c0.clone().sub(P).normalize(), fin=P.clone().addScaledVector(dir,.5);
+  camera.position.lerpVectors(v.c0,fin,v.e);
+  camera.lookAt(v.tg0.clone().lerp(P,Math.min(1,v.e*1.6)));
+  camera.rotateZ(v.e*v.e*.5);
+  camera.fov=v.fov0+v.e*42; camera.updateProjectionMatrix();
+  bl.strength.value=.45+v.e*1.6; v.o.fuego.value=Math.max(v.o.fuego.value,.8+v.e*.6);
+  velo.poner((u-.62)/.38);
+  if(u>=1&&!v.ido){ v.ido=true; IngresoVivo.ir('felino',v.id,v.url); }
+}
 addEventListener('keydown',e=>{ if(e.code==='Space') acto(solar); });
+
+/* ───── El piano: hifas que brotan del suelo y lo alimentan por dentro ───── */
+const NHF = NODOS.length, hifas = crearHifas(NHF,{colores:[0xfff6e0,0xdff4ff],anchos:[.045],brillo:1.15});
+scene.add(hifas.mesh);
+let oido={nivel:0,graves:0,agudos:0}, gota=0;
+const pendientes=[];
+function trazarHifas(){
+  for(let i=0;i<NHF;i++){
+    const fin=posNodo[i], f=i/(NHF-1)-.5, ini=V(f*9+fin.x*.15, SUELO-1.1, (i%3-1)*.6);
+    hifas.fijar(i,[ini, V(ini.x*.7+Math.sin(t*.7+i)*.45, SUELO+.05, ini.z*.6), V(fin.x+Math.cos(t*.6+i*2)*.5, (SUELO+fin.y)/2, fin.z), fin]);
+  }
+}
+function nutrir(i,f){
+  hifas.lanzar(i,f,()=>{ const o=NODOS[i]; despertar(o); o.fuego.value=Math.max(o.fuego.value,Math.min(1.4,f));
+    pendientes.push({s:.38,fn:()=>{ o.fuego.value=Math.max(o.fuego.value,f*.8); onda(i); animo=Math.min(1,animo+f*.1); ojosAlerta.value=Math.max(ojosAlerta.value,f*.5); }}); });
+}
+const GRAVE_A_AGUDO=[7,5,4,9,3,8,0,2,6,1];
+let tocando=0;
+function nota({nota,vel}){
+  crecer(.004);
+  animo=Math.min(1,animo+vel*.25);
+  nutrir(GRAVE_A_AGUDO[Math.max(0,Math.min(9,Math.floor((nota-33)/63*10)))] % NHF, .35+vel*.8);
+  if(tocando<=0 && estado.alt<=0 && gesto.id!=='fija' && Math.random()<.5) empezar('fija',6);   // al oírte, te mira
+  tocando=8;
+}
+if(window.OidoVivo) OidoVivo.escuchar(nota);
+function escuchar(dt){
+  if(window.OidoVivo) oido=OidoVivo.leer(dt);
+  tocando=Math.max(0,tocando-dt);
+  for(let i=pendientes.length-1;i>=0;i--){ const p=pendientes[i]; p.s-=dt; if(p.s<=0){ pendientes.splice(i,1); p.fn(); } }
+  if(oido.nivel>.06){ tocando=Math.max(tocando,2); gota-=dt*(2+oido.nivel*12); if(gota<0){ gota=1; nutrir(Math.random()*NHF|0, oido.nivel*.7); }
+    animo=Math.max(animo,oido.nivel*.5); ORG.forEach(o=>o.fuego.value=Math.max(o.fuego.value,oido.nivel*.35)); for(const k in redes) redes[k].value=Math.max(redes[k].value,oido.nivel); }
+  trazarHifas(); hifas.mesh.visible=!!oido.activo||tocando>0||pendientes.length>0;
+  hifas.actualizar(dt,oido.nivel*.8);
+}
 
 const post=new THREE.RenderPipeline(renderer);
 const escena=pass(scene,camera).getTextureNode('output');
-post.outputNode=escena.add(bloom(escena,.45,.4,.3));
+const bl=bloom(escena,.45,.4,.3);
+post.outputNode=escena.add(bl);
+const velo=IngresoVivo.velo();
 
 /* ───── Vida ───── */
 let t=0, latido=0, camY=0, lejos=1;
 function paso(dt){
-  t+=dt; animo*=Math.exp(-dt*.12); golpeAla*=Math.exp(-dt*3);
+  t+=dt; crecer(dt*.0008);
+  evo.largo += ((Math.max(0,evo.v-.1)/.9)**1.15*.82 - evo.largo)*Math.min(1,dt*1.5);
+  if(evo.gesto>0){ evo.gesto=0; if(estado.alt<=0 && estado.prepara<0) empezar('bosteza',3.2); } animo*=Math.exp(-dt*.12); golpeAla*=Math.exp(-dt*3);
   estado.trote=Math.max(0,estado.trote-dt); estado.medita=Math.max(0,estado.medita-dt);
+  /* teclado y joypad: D corre, A frena, W salta y aletea mientras se sostiene, S planea hacia abajo o se sienta */
+  const mando = (pip||viaje||!window.MandoVivo) ? null : MandoVivo.leer();
+  let corre=false;
+  if(mando){
+    const aire=estado.alt>0||estado.prepara>=0;
+    if(mando.x>.3){ corre=true; estado.trote=Math.max(estado.trote,.5); estado.medita=0; }
+    if(mando.x<-.3) estado.frena=.3;
+    if(mando.salto){ estado.alas=(estado.alas||0)-dt; if(estado.alas<=0){ saltar(!estado.alas0); estado.alas0=true; estado.alas=aire?.42:.9; } } else { estado.alas=0; estado.alas0=false; }
+    if(mando.y<-.3){ if(aire) estado.vy=Math.min(estado.vy,-1.5); else if(!estado.abajo&&gesto.id!=='sienta'){ empezar('sienta',3); } estado.abajo=true; } else estado.abajo=false;
+  }
+  estado.frena=Math.max(0,(estado.frena||0)-dt);
   volar(dt);
   const id = comportarse(dt,t);
   const enAire = estado.alt>0;
-  estado.vel += ((estado.anda && !enAire && estado.prepara<0 && G.sienta<.15 && G.estira<.15 ?1:0)-estado.vel)*Math.min(1,dt*2.4);
-  estado.ritmo += (((estado.trote>0?1.0:.52) + animo*.18) - estado.ritmo)*Math.min(1,dt*1.6);
+  estado.vel += ((estado.anda && !(estado.frena>0) && !enAire && estado.prepara<0 && G.sienta<.15 && G.estira<.15 ?1:0)-estado.vel)*Math.min(1,dt*2.4);
+  estado.ritmo += (((estado.trote>0?1.0:.52) + animo*.18 + (corre?.45:0)) - estado.ritmo)*Math.min(1,dt*1.6);
   const ritmo = estado.ritmo;
   if(estado.vel>.02) estado.fase=(estado.fase+dt*ritmo)%1;
-  const correr = enAire ? .9+estado.nivel*.18 : ritmo*ZANCADA/DUTY*estado.vel;
+  const correr = (enAire ? .9+estado.nivel*.18 : ritmo*ZANCADA/DUTY*estado.vel)*(corre&&enAire?1.7:1);
   avance.value += dt*correr;
   pose(t);
 
-  latido += dt*(estado.medita>0?.6:1+animo*.9+(estado.trote>0?.5:0));
+  latido += dt*(estado.medita>0?.6:1+animo*.9+(estado.trote>0?.5:0)+(abiertos.has('kp')?.9:0));
   const f=latido%1.2, golpe=Math.exp(-(((f-.1)/.06)**2))+.6*Math.exp(-(((f-.36)/.07)**2));
   const y=estado.y, resp=Math.sin(t*(estado.medita>0?.9:1.9));
   corazon.g.position.set(1.18,y-.27-G.sienta*.1-G.estira*.7,0); corazon.g.scale.setScalar(1+golpe*.22);
@@ -513,16 +619,13 @@ function paso(dt){
   pikitipu.g.position.set(-1.08+S*.6,y-.3-S*1.05,0); pikitipu.g.scale.setScalar(1+Math.sin(t*3)*.05+pikitipu.fuego.value*.3); arbol.g.rotation.z=Math.sin(t*.8)*.06; arbol.g.scale.setScalar(1+arbol.fuego.value*.35);
   voz.g.position.copy(J.cuello); voz.g.rotation.z=.65; voz.g.scale.setScalar(1+voz.fuego.value*Math.abs(Math.sin(t*22))*.4);
 
-  // ojos: parpadeo, parpadeo lento (el beso de gato) y pupila que se dilata al mirarte
+  // ojos: parpadeo y parpadeo lento (el beso de gato)
   let parpado = (t%4.3<.13) ? .1 : 1;
   if(id==='fija'){ const u=gesto.t/gesto.dura; if(u>.62&&u<.72) parpado=1-.94*Math.sin((u-.62)/.1*Math.PI); }
   if(id==='medita') parpado=.16;
   parpado *= 1-G.bosteza*.85;
-  const abre = Math.max(cab.fija, G.agazapa);
-  ojos.forEach((o,i)=>{ o.position.copy(J.ojos[i]); o.scale.set(1.15+abre*.5,(.8+abre*.55)*parpado,1.15+abre*.5);
-    const p=pupilas[i]; p.position.copy(J.ojos[i]).addScaledVector(camera.position.clone().sub(J.ojos[i]).normalize(),.07);
-    p.scale.set(.38+abre*.85, 1.5*parpado, .38+abre*.85); p.visible=parpado>.25; });
-  lengua.visible = G.lame>.7 && Math.sin(t*9)>0; lengua.position.copy(J.en(.74,-.34,.05)); lengua.scale.set(1.3,.6,.8);
+  ojos.forEach((o,i)=>{ o.position.copy(J.ojos[i]); o.scale.set(1.15,.8*parpado,1); });
+    lengua.visible = G.lame>.7 && Math.sin(t*9)>0; lengua.position.copy(J.en(.74,-.34,.05)); lengua.scale.set(1.3,.6,.8);
   alaFuego.value += ((enAire?Math.min(1,.4+estado.nivel*.18):0)-alaFuego.value)*Math.min(1,dt*(enAire?5:1.8));
   alaTam.value += ((enAire?Math.min(.35,estado.nivel*.06):0)-alaTam.value)*Math.min(1,dt*2);
   aleteo.value = alaFuego.value*(.12+golpeAla*.55);
@@ -534,6 +637,7 @@ function paso(dt){
   const dy=camY-controls.target.y; controls.target.y=camY; camera.position.y+=dy;
   camera.position.sub(controls.target).multiplyScalar(lejos/(camera.userData.lejos||1)).add(controls.target); camera.userData.lejos=lejos;
   [...ORG,kalpa,pikitipu].forEach(o=>o.fuego.value*=Math.exp(-dt*1.2)); ojosAlerta.value*=Math.exp(-dt*1.5);
+  if(pip&&activoId&&porId[activoId]){ const o=porId[activoId]; o.fuego.value=Math.max(o.fuego.value,.3+.14*Math.sin(t*(activoId==='kp'?9:5))); }   // el órgano de este universo no se apaga
   piel.value.setRGB(.5,.78,1).lerp(new THREE.Color(1,.78,.42), animo);
   [corazon,mente,pulmones,solar,sagitario,arbol,voz].forEach((o,i)=>posNodo[i].copy(o.g.position));
   raizCola.g.position.copy(J.cola[1]); posNodo[7].copy(J.cola[1]);
@@ -543,15 +647,21 @@ function paso(dt){
     if(p.t>=1){ scene.remove(p.m); p.m.material.dispose(); impulsos.splice(i,1); p.fin(); continue; }
     enLazo(p.lazo, p.inversa?1-p.t:p.t, p.m.position); }
   sueloOndas.forEach(w=>{ if(w.t>=1) return; w.t=Math.min(1,w.t+dt*.75); w.m.scale.setScalar(.1+w.t*1.2); w.m.material.opacity=(1-w.t)*.55; w.m.position.x-=dt*correr; });
+  escuchar(dt);
 }
 const reloj=new THREE.Timer();
-function cuadro(){ reloj.update(); paso(Math.min(reloj.getDelta(),.05)); controls.update(); post.render(); }
+let acumula=0, avisado=false;
+function cuadro(){ reloj.update(); acumula+=Math.min(reloj.getDelta(),.05); if(pip&&acumula<.03) return; const dt=acumula; acumula=0;
+  paso(dt); controls.update(); if(viaje) viajar(dt); post.render();
+  if(pip&&!avisado){ avisado=true; try{ parent.postMessage({pv:'listo'},location.origin); }catch(e){} } }
 renderer.setAnimationLoop(cuadro);
 document.addEventListener('visibilitychange',()=>renderer.setAnimationLoop(document.hidden?null:cuadro));
 addEventListener('resize',()=>{ camera.userData.lejos=1; lejos=1; camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); encuadrar(); renderer.setSize(innerWidth,innerHeight); });
 /* para pruebas: congelar y avanzar el tiempo a mano */
-window.__alsinea={ acto:()=>acto(solar), estado, empezar, accion, G, cab,
-  avanzar(seg){ renderer.setAnimationLoop(null); for(let i=0;i<seg*30;i++) paso(1/30); controls.update(); post.render(); } };
+window.__alsinea={ ingresar, velo, viaje:()=>viaje, porId, evo, fijarEvol:v=>{ evo.v=v; evo.largo=(Math.max(0,v-.1)/.9)**1.15*.82; }, nota, acto:()=>acto(solar), estado, empezar, accion, G, cab,
+  avanzar(seg){ renderer.setAnimationLoop(null); for(let i=0;i<seg*30;i++){ paso(1/30); controls.update(); if(viaje) viajar(1/30); } post.render(); } };
 </script>
+<a id="mayor" href="organismo.html" title="el organismo mayor" aria-label="el organismo mayor" style="position:fixed;left:12px;top:12px;z-index:9;width:40px;height:40px;color:#8a93a8"><svg width="40" height="40" viewBox="-8 -8 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><circle cx="8.5" cy="10" r="3"/><circle cx="15.8" cy="9.5" r="2.4"/><circle cx="12.5" cy="16.3" r="2.6"/></svg></a>
+<script>{ const a=document.getElementById('mayor'); if(window.top!==window) a.remove(); else a.addEventListener('pointerup',e=>e.stopPropagation()); }</script>
 </body>
 </html>

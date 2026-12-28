@@ -1,0 +1,19 @@
+{
+  "id": "/lobos/",
+  "name": "Psicología Conjetural · el planeta de los Lobos",
+  "short_name": "Conjetural",
+  "description": "Un planeta de solo bosque. Entras como un lobo sigma; las piedras guardan la metáfora de «La última batalla de los Lobos», de Giorgio Tamburini.",
+  "start_url": "./?app=1",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#03110c",
+  "theme_color": "#0b2a1f",
+  "lang": "es",
+  "icons": [
+    { "src": "iconos/lobos-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "iconos/lobos-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "iconos/lobos-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "nombre": "La Clara",
+  "descripcion": "Registro del espacio compartido. Cada yema es un universo soberano con su coordenada en la clara.",
+  "version": 1,
+  "unidad": "unidades del Sol de Voluntad (chamalnquimyst.html)",
+  "yemas": [
+    {
+      "id": "sol",
+      "nombre": "Chamalnquimyst · Sol de Voluntad",
+      "url": "https://chamalnquimyst.com/",
+      "coord": [0, 0, 0],
+      "color": "#FFCC55",
+      "color2": "#FF7A2A"
+    },
+    {
+      "id": "yemanya",
+      "nombre": "Yemanya · planeta mar",
+      "autora": "Nicole Moretic · yemanya.org",
+      "creado": "2026-12",
+      "url": "https://chamalnquimyst.com/yemanya/",
+      "coord": [640, 70, -720],
+      "radio": 7,
+      "color": "#3FE0D0",
+      "color2": "#2C7BE5",
+      "descripcion": "Un planeta de solo mar. Esencias marinas, rezo y animales que guardan su vibración."
+    },
+    {
+      "id": "lobos",
+      "nombre": "Psicología Conjetural · el planeta de los Lobos",
+      "autor": "Giorgio Tamburini · tamburini.cl",
+      "creado": "2026-12",
+      "url": "https://chamalnquimyst.com/lobos/",
+      "coord": [-680, 40, -760],
+      "radio": 7,
+      "color": "#7FD38A",
+      "color2": "#2F8FB8",
+      "orilla": "bosque",
+      "descripcion": "Un planeta de solo bosque. Entras como un lobo sigma; las piedras guardan la metáfora de «La última batalla de los Lobos»."
+    },
+    {
+      "id": "durakinesis",
+      "nombre": "Durakinesis · cultiva tu ki",
+      "autor": "Andrés Prado · para Wilux, Dante, Chico Bestia y todos los que hicieron esto posible",
+      "creado": "2026-12",
+      "url": "https://chamalnquimyst.com/durakinesis/",
+      "coord": [40, 90, 980],
+      "radio": 7,
+      "color": "#5FE3FF",
+      "color2": "#FF6DB4",
+      "orilla": "ki",
+      "descripcion": "Un mundo zen e infinito. Zazen bajo el gran árbol, volar acompañado, caminar sobre el agua."
+    }
+  ]
+}

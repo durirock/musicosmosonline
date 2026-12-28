@@ -664,6 +664,7 @@ footer { border-top: 1px solid var(--borde); color: var(--apagado); font-size: 1
         ${plat ? `<div class="ev-plat">${plat}</div>` : ''}
         <ul class="ev-puntos">${(h.puntos || []).map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
         ${h.frase ? `<p class="ev-frase">${esc(h.frase)}</p>` : ''}
+        ${(h.archivo || h.post) ? `<p class="ev-frase" style="font-style:normal">${h.archivo ? `<a href="${esc(h.archivo)}" style="color:var(--c)">◈ abrir esta versión</a>` : ''}${h.archivo && h.post ? ' · ' : ''}${h.post ? `<a href="${esc(h.post)}" style="color:var(--c)">☷ bitácora</a>` : ''}</p>` : ''}
       </article></li>`;
   }
 

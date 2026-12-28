@@ -1,3 +1,4 @@
+/* © 2026 Andrés Daniel Prado Ceroni · Chamalnquimyst Labs · ver AUTORIA.md */
 /* ══════════════════════════════════════════════════════════════════════════
    portal.js · Chamalnquimyst Labs — entrelazamiento de mundos  (v2)
    ──────────────────────────────────────────────────────────────────────────
@@ -375,7 +376,7 @@
 
     // ── Llegada ──
     let estaListo = false, revelado = false;
-    const llegaPorPortal = !!maleta.desde && !enMarco;
+    const llegaPorPortal = !!maleta.desde && !enMarco && !maleta.salto && !(window.Salto && window.Salto.llegada && window.Salto.llegada.activa);   // con ?salto=1 la llegada la hace el túnel de La Clara
     const viaLlegada = maleta.via || '';
     const colLlegada = viaLlegada === 'grieta' ? GRIETA : (MUNDOS[AQUI] || { color: '#ffffff', c2: '#ffffff' });
     if (llegaPorPortal) {
@@ -998,6 +999,8 @@
             const alto = tipo.altura ? azar(tipo.altura[0], tipo.altura[1]) : azar(c.altura[0], c.altura[1]);
             const donde = pos.clone().addScaledVector(fwd, dist); donde.y = pos.y + alto;
             const Rt = tipo.radio || 10;
+            // separación: si nacería muy cerca de otro portal abierto, se espera a la próxima vuelta
+            if (c.separacion && portales.some(p => !p.muere && p.grupo.position.distanceTo(donde) < c.separacion)) return;
             if (c.suelo) {                                  // nunca enterrado en el relieve
                 const gs = c.suelo(donde.x, donde.z), m = Rt * 1.6;
                 if (donde.y < gs + m) donde.y = gs + m + azar(0, Rt);
@@ -1523,4 +1526,15 @@
         get saliendo() { return saliendo; },
         _portales: portales   // para depurar
     };
+
+    // ══ NUTRIR · el mini Sol Verde de cada mundo (data-nutrir="no" lo apaga) ══
+    // En el Sol de Voluntad no va: ahí vive el Sol Verde grande.
+    if (ds.nutrir !== 'no' && AQUI && AQUI !== 'sol' && script && script.src) {
+        const n = document.createElement('script');
+        n.src = script.src.replace(/portal\.js(\?.*)?$/, 'nutrir.js');
+        n.dataset.nodo = AQUI; n.defer = true;
+        if (ds.nutrirLado) n.dataset.lado = ds.nutrirLado;
+        if (ds.nutrirAlto) n.dataset.alto = ds.nutrirAlto;
+        (document.head || document.documentElement).appendChild(n);
+    }
 })();

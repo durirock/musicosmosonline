@@ -1,0 +1,18 @@
+# Killer Pendiente · librerías para construir el .exe y la app de Mac
+pyinstaller>=6.6
+pillow
+beautifulsoup4
+ebooklib
+flask
+flask-cors
+werkzeug
+matplotlib
+numpy
+pygame
+pystray
+watchdog
+bcrypt
+websockets
+requests
+firebase-admin
+pywin32; sys_platform == "win32"

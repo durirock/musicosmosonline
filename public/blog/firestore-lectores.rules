@@ -1,0 +1,24 @@
+// ── Bitácora (durirock.github.io/blog) ──────────────────────────────────
+// Pega este bloque dentro de "match /databases/{database}/documents { … }"
+// en las reglas de Firestore del proyecto killer-pendiente-f16fd
+// (public/kpweb/firestore.rules en musicosmosonline, o la consola de Firebase).
+// Cada lector, con su cuenta de Google, ve y escribe solo su propia ficha:
+// qué leyó, hasta dónde, qué hebras sigue y sus borradores del creador.
+    match /lectores/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+      match /borradores/{id} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
+// ── Lista de correo (Bitácora + wildmedicine.cl), assets/suscribir.js ──
+// Cualquiera puede anotarse; nadie puede leer ni editar la lista desde la web.
+// Se exporta desde la consola de Firebase (Firestore → suscriptores).
+    match /suscriptores/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['correo', 'nombre', 'origen', 'fecha'])
+        && request.resource.data.correo is string && request.resource.data.correo.size() < 160
+        && request.resource.data.correo.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() < 80
+        && request.resource.data.origen in ['bitacora', 'wildmedicine', 'chamalnquimyst'];
+      allow read, update, delete: if false;
+    }

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El collar del terapeuta</title>
+<meta name="description" content="La tiranía de los “debería” de Karen Horney leída desde las dos sillas: para psicólogos que también son pacientes y que se fortalecen para acompañar mejor.">
+<meta property="og:title" content="El collar del terapeuta">
+<meta property="og:description" content="La tiranía de los “debería” de Karen Horney, para quienes acompañan y también se sientan del otro lado.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion turned clinical: a colleague writing to colleagues, calm, precise, no sermon
+   IDEA   a consulting room at night seen from above: two chairs facing each other, ringed by a collar made of "debería"
+   PICTURE the collar as a slow ring of words around two facing chairs; the therapist sits in both
+   COLOUR the Bitácora night: #0c1216 ground, bone ink, moss lines, ember for the collar
+   TYPE   Cormorant Garamond titles, Newsreader text
+   LAYOUT hero split (title, ring); reading column with field notes; working tools in panels */
+:root{color-scheme:dark;--bg:#0c1216;--deep:#081014;--ink:#e8e2d6;--mute:#a7aea9;--line:#2e3d37;--ember:#e2673a;--moon:#dcdfd5;--sage:#9fc7b2;--sand:#c9c0a4}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.72 "Newsreader",Georgia,serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;letter-spacing:-.01em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(46px,6.2vw,76px)}
+h2{font-size:clamp(30px,3.6vw,42px);margin:0 0 .6em}
+h3{font-size:25px;margin:1.4em 0 .4em}
+p{margin:0 0 1.15em}
+a{color:var(--moon)}
+b{font-weight:500}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,56px);padding:clamp(28px,6vw,72px) max(5vw,16px) clamp(20px,4vw,40px);max-width:1240px;margin:0 auto}
+.deck{font-size:clamp(18px,1.7vw,21px);color:#cfd3cc;margin:.8em 0 0;max-width:30em}
+.by{font-size:14px;color:var(--mute);margin-top:1.4em}
+.by a{color:var(--mute)}
+.ring{position:relative;aspect-ratio:1;max-width:520px;width:100%;justify-self:center}
+.ring svg{width:100%;height:100%;display:block}
+.spin{transform-origin:300px 300px;animation:spin 140s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.wrap{padding:0 max(5vw,16px)}
+.row{display:grid;grid-template-columns:minmax(0,680px) minmax(0,250px);gap:56px;justify-content:center}
+.sec{padding:clamp(36px,6vw,72px) 0 0}
+.note{font-size:14px;line-height:1.55;color:var(--mute);border-left:1px solid var(--line);padding:.2em 0 .2em 16px;align-self:start;margin-top:.4em}
+.note b{color:var(--ink)}
+.gate{font-size:19px;color:#d5d8d0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:1.3em 0;margin:0}
+.pull{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:clamp(24px,2.8vw,31px);line-height:1.25;margin:1.4em 0;padding-left:20px;border-left:2px solid var(--ember)}
+.flow{list-style:none;padding:0;margin:1.2em 0 1.6em;border-left:1px solid #4a5a53}
+.flow li{position:relative;padding:0 0 1.1em 26px}
+.flow li::before{content:"";position:absolute;left:-6px;top:.55em;width:11px;height:11px;border-radius:50%;background:var(--bg);border:1.5px solid var(--moon)}
+.flow li:last-child::before{border-color:var(--ember);background:var(--ember)}
+.flow b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:23px;font-weight:600;line-height:1.2}
+.flow span{display:block;color:#d0d3cc}
+.flow .real::before{border-color:var(--sage);background:var(--sage)}
+.shoulds{list-style:none;padding:0;margin:0 0 1.3em;font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(22px,2.4vw,27px);line-height:1.35;color:#d9d3c6}
+.shoulds li{padding:.15em 0}
+.shoulds li:nth-child(even){padding-left:1.6em;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin:1.2em 0 1.6em;font-size:16px}
+th{font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;font-weight:600;text-align:left;padding:0 14px 10px 0;border-bottom:1px solid #4a5a53;vertical-align:bottom}
+th.c{color:var(--ember)}
+td{padding:11px 14px 11px 0;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5}
+.tools{list-style:none;padding:0;margin:1em 0 0;display:grid;gap:14px}
+.tools li{border:1px solid var(--line);border-radius:6px;padding:18px 20px;background:#0f171b}
+.tools h3{margin:0 0 .3em}
+.tools p{margin:0 0 .6em;font-size:16px}
+.tools p:last-child{margin:0}
+.tools .who{font-size:13px;color:var(--mute);display:block}
+.panel{background:#111a1e;border:1px solid var(--line);border-radius:6px;padding:clamp(18px,3vw,28px);margin:1.4em 0}
+.add{display:flex;gap:8px;flex-wrap:wrap}
+.add input{flex:1 1 260px;font:16px/1.5 "Newsreader",Georgia,serif;color:var(--ink);background:var(--deep);border:1px solid #3c4d46;border-radius:4px;padding:11px 14px}
+.btn{min-height:44px;padding:8px 18px;border:1px solid var(--moon);border-radius:22px;background:transparent;color:var(--ink);font:15px "Newsreader",Georgia,serif;cursor:pointer}
+.btn:hover{background:#1b272c}
+.btn.solid{background:var(--moon);color:#0c1216}
+input:focus,.btn:focus-visible,.seg button:focus-visible,.del:focus-visible{outline:2px solid var(--moon);outline-offset:2px}
+.items{list-style:none;padding:0;margin:16px 0 0}
+.items li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.items .txt{font-family:"Cormorant Garamond",Georgia,serif;font-size:21px;line-height:1.25}
+.items .tr{grid-column:1/-1;font-size:14.5px;color:var(--mute);font-style:italic}
+.ctrl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
+.seg{display:inline-flex;border:1px solid #3c4d46;border-radius:22px;overflow:hidden}
+.seg button{min-height:40px;padding:6px 12px;border:0;background:transparent;color:#cfd3cc;font:14px "Newsreader",Georgia,serif;cursor:pointer}
+.seg button+button{border-left:1px solid #3c4d46}
+.seg button[aria-pressed=true][data-k=collar]{background:var(--ember);color:#160b06}
+.seg button[aria-pressed=true][data-k=trato]{background:var(--sand);color:#151209}
+.seg button[aria-pressed=true][data-k=valor]{background:var(--sage);color:#0b1612}
+.del{min-width:40px;min-height:40px;border:0;background:transparent;color:var(--mute);font-size:20px;cursor:pointer;border-radius:20px}
+.del:hover{color:var(--ink);background:#1b272c}
+.tally{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-top:14px}
+.tally b{color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.small{font-size:14px;color:var(--mute)}
+.end{padding:clamp(44px,7vw,90px) 0 clamp(40px,6vw,80px)}
+.big{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(26px,3vw,34px);line-height:1.2;font-weight:500}
+.refs{font-size:14px;line-height:1.6;color:var(--mute);border-top:1px solid var(--line);padding-top:1.4em;margin-top:2.4em}
+.refs p{margin:0 0 .6em}
+@media(max-width:1060px){.row{grid-template-columns:minmax(0,680px);gap:0}.note{margin:.2em 0 1.4em}}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.ring{max-width:360px}}
+@media(max-width:600px){body{font-size:16.5px}table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:4px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute)}.items li{grid-template-columns:minmax(0,1fr)}.ctrl{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div>
+    <h1>El collar del terapeuta</h1>
+    <p class="deck">La tiranía de los “debería” de Karen Horney, leída desde las dos sillas: para psicólogos que también son pacientes, y que se fortalecen para acompañar mejor.</p>
+    <p class="by">Andrés Prado Ceroni · Wild Medicine · <a href="../../">Bitácora</a></p>
+  </div>
+  <div class="ring">
+    <svg viewBox="0 0 600 600" role="img" aria-label="Dos sillones enfrentados, rodeados por un anillo de frases que empiezan con debería.">
+      <defs>
+        <path id="circ" d="M300,300 m-240,0 a240,240 0 1,1 480,0 a240,240 0 1,1 -480,0"/>
+        <radialGradient id="lamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#dcdfd5" stop-opacity=".13"/><stop offset="1" stop-color="#dcdfd5" stop-opacity="0"/></radialGradient>
+        <g id="chair">
+          <path d="M-46,-38 Q-46,-58 -26,-58 L26,-58 Q46,-58 46,-38 L46,34 L-46,34 Z" fill="#1b2a2f"/>
+          <path d="M-58,-30 Q-58,-44 -46,-44 L-46,40 Q-58,40 -58,28 Z" fill="#24363c"/>
+          <path d="M58,-30 Q58,-44 46,-44 L46,40 Q58,40 58,28 Z" fill="#24363c"/>
+          <rect x="-46" y="-58" width="92" height="22" rx="10" fill="#2c4148"/>
+          <rect x="-38" y="-30" width="76" height="56" rx="8" fill="#22333a"/>
+          <path d="M-46,-38 L46,-38" stroke="#3f565c" stroke-width="1.5"/>
+        </g>
+      </defs>
+      <circle cx="300" cy="300" r="210" fill="url(#lamp)"/>
+      <circle cx="300" cy="300" r="268" fill="none" stroke="#2e3d37" stroke-width="1"/>
+      <circle cx="300" cy="300" r="212" fill="none" stroke="#2e3d37" stroke-width="1"/>
+      <g class="spin">
+        <text font-family="Cormorant Garamond, Georgia, serif" font-size="21.5" fill="#e2673a" letter-spacing=".4">
+          <textPath href="#circ">debería poder con todos · debería saber qué hacer · no debería cansarme · debería tener mi vida resuelta · mi paciente debería mejorar · no debería necesitar ayuda ·</textPath>
+        </text>
+      </g>
+      <ellipse cx="300" cy="300" rx="150" ry="95" fill="#0f1a1e"/>
+      <use href="#chair" transform="translate(226,300) rotate(90)"/>
+      <use href="#chair" transform="translate(374,300) rotate(-90)"/>
+      <circle cx="300" cy="300" r="5" fill="#dcdfd5" opacity=".7"/>
+    </svg>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="row sec">
+    <div>
+      <p class="gate">Este texto es para quienes se sientan en las dos sillas: la del que escucha y la del que necesita ser escuchado. Si eres psicóloga o psicólogo y también has sido paciente, o lo eres ahora, aquí no hay nada que tengas que hacer bien. Hay algo que mirar.</p>
+    </div>
+    <aside class="note"><b>Antes.</b> Este es el segundo texto de la serie. El primero, <a href="../lo-que-el-perro-olvido/">Lo que el perro olvidó</a>, presenta la metáfora de los lobos para todo público.</aside>
+  </div>
+
+  <div class="row sec">
+    <div>
+      <h2 id="mapa">El mapa de Horney</h2>
+      <p>En <em>La neurosis y el desarrollo humano</em> (1950), Karen Horney propuso una secuencia que sigue siendo una de las descripciones más finas de cómo un ser humano se separa de sí mismo. Vale la pena tenerla entera, porque cada eslabón tiene su propia intervención.</p>
+      <ol class="flow">
+        <li><b>Ansiedad básica</b><span>El niño se siente aislado e indefenso en un mundo que vive como hostil o condicional. El amor parece algo que se gana y se puede retirar.</span></li>
+        <li><b>Imagen idealizada</b><span>Para salir de esa ansiedad construye una versión glorificada de sí: el que nunca falla, el que todos quieren, el que nada puede herir.</span></li>
+        <li><b>Búsqueda de gloria</b><span>La energía se desplaza de ser a demostrar. Vivir se vuelve probar que se es esa imagen.</span></li>
+        <li><b>La tiranía de los “debería”</b><span>La imagen empieza a dar órdenes. Debería poder con todo, no cansarme, estar por encima de esto.</span></li>
+        <li><b>Sistema de orgullo</b><span>Se infla cuando cumplo y se hiere cuando fallo. Mi valor queda atado al rendimiento.</span></li>
+        <li><b>Odio a sí mismo</b><span>Cuando el yo real no alcanza a la imagen, la imagen lo castiga. Es la fuerza que mantiene el sistema en pie.</span></li>
+      </ol>
+      <p>Por debajo de todo eso, Horney sostenía que sigue vivo el <b>yo real</b>: la fuente de crecimiento espontáneo, lo que la persona era antes de aprender a ganarse el amor. Su conflicto central no es entre deseos opuestos, sino entre el yo real y el sistema de orgullo que se construyó para protegerlo y terminó suplantándolo.</p>
+      <p>Visto así, el trabajo terapéutico no consiste en corregir a la persona. Consiste en devolverle el aire a lo que ya estaba.</p>
+    </div>
+    <aside class="note"><b>Karen Horney</b> (1885–1952) rompió con el psicoanálisis ortodoxo al poner la cultura y las relaciones tempranas por encima de la pulsión. La secuencia de esta sección está en <em>La neurosis y el desarrollo humano</em>, especialmente en su capítulo sobre la tiranía de los “debería”.</aside>
+  </div>
+
+  <div class="row sec">
+    <div>
+      <h2 id="ideal">Ideal o “debería”: cómo distinguirlos</h2>
+      <p>La dificultad clínica es que un “debería” se disfraza de ideal. Ambos hablan de cómo me gustaría ser. Horney dio criterios que sirven tanto en consulta como frente al espejo:</p>
+      <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Ideal genuino</th><th class="c">“Debería” tiránico</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Ideal genuino">Lo acepto como mío</td><td data-l="Debería">Se me impone</td></tr>
+          <tr><td data-l="Ideal genuino">Tolera los límites reales</td><td data-l="Debería">Ignora qué es posible: “debería poder con todo, ya”</td></tr>
+          <tr><td data-l="Ideal genuino">Me importa la cosa en sí</td><td data-l="Debería">Me importa cómo me veo haciéndola</td></tr>
+          <tr><td data-l="Ideal genuino">Fallar me entristece</td><td data-l="Debería">Fallar me humilla y me castiga</td></tr>
+          <tr><td data-l="Ideal genuino">Me orienta</td><td data-l="Debería">Me vigila</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Horney insiste en una cualidad que conviene aprender a oír: el <b>“como si”</b>. El “debería” no busca ser bueno, busca parecerlo ante un tribunal. Por eso puede convivir con conductas que lo contradicen en privado, y por eso su incumplimiento duele más cuando hay testigos.</p>
+      <p>Tiene además una contraparte hacia afuera, las <b>exigencias neuróticas</b>: los demás deberían reconocerme, la vida debería ser justa conmigo, mis esfuerzos deberían rendir. Son igual de tiránicas, y en consulta suelen aparecer como irritación con el paciente que “no avanza”.</p>
+    </div>
+    <aside class="note"><b>Externalización.</b> Horney también describió cómo el conflicto interno se vive como si estuviera afuera: no soy yo quien me exige, es el mundo, el jefe, el paciente.</aside>
+  </div>
+
+  <div class="row sec">
+    <div>
+      <h2 id="bestia">Lo que pone la cultura y lo que pone la ansiedad</h2>
+      <p>Horney sitúa el origen del “debería” en la familia y la ansiedad individual. El psicólogo Giorgio Tamburini, en <em>La última batalla de los Lobos</em>, agrega una capa colectiva. Lo que él llama la Bestia, la mente de colmena, toma nuestra necesidad de ser amados y la transforma en necesidad de ser admirados; luego, en necesidad de ser envidiados. Al final, pesa más lo que piensan de nosotros que lo que pensamos nosotros.</p>
+      <p>Juntas, las dos lecturas dan un modelo útil: <b>la cultura pone el contenido y la ansiedad pone la fuerza.</b> Ser productivo, no detenerse, no envejecer, estar a la altura: son ideas de época. Cada persona las instala con la potencia de su propia ansiedad básica. Dos pacientes con el mismo “debería” pueden necesitar trabajos muy distintos, según cuál de las dos capas pese más.</p>
+      <p>Tamburini describe también una <b>patología de la mirada</b> que encaja con la externalización de Horney: quien juzga queda condenado a temer el mismo juicio. En cuanto evalúo al otro, aparece el miedo a ser evaluado igual. Es la reciprocidad que alimenta la lectura de mente en el lenguaje de la terapia cognitiva.</p>
+      <p class="pull">El collar es perfecto porque no se ve, no aprieta siempre, y lo ajusta uno mismo.</p>
+    </div>
+    <aside class="note"><b>El ejercicio de los zapatos.</b> Tamburini propone hablarle a los zapatos cada mañana (“hoy no necesitan aparentar nada”) y luego a uno mismo. Empezar por un objeto neutro baja la resistencia: es una forma ritual de defusión.</aside>
+  </div>
+
+  <div class="row sec">
+    <div>
+      <h2 id="oficio">Los “debería” del oficio</h2>
+      <p>La psicología clínica tiene sus propios collares, y suelen ser invisibles precisamente porque se parecen a la vocación:</p>
+      <ul class="shoulds">
+        <li>Debería poder ayudar a todos mis pacientes.</li>
+        <li>Un buen terapeuta no se angustia en sesión.</li>
+        <li>Debería saber qué hacer en cada momento.</li>
+        <li>Debería tener mi vida resuelta si acompaño la de otros.</li>
+        <li>Mi paciente debería mejorar.</li>
+        <li>No debería necesitar terapia yo.</li>
+      </ul>
+      <p>Ninguno de estos es un error de carácter. Muchos de nosotros llegamos al oficio desde una sensibilidad temprana a la necesidad del otro, y esa sensibilidad a veces se formó cuidando a alguien antes de tiempo. La vocación y el collar pueden tener la misma raíz.</p>
+      <p>Se reconocen por sus efectos:</p>
+      <p><b>En ti.</b> Agenda sin bordes. Culpa al cancelar. Vergüenza al llevar un caso a supervisión. Dificultad para pedir ayuda. Cansancio que se vive como falla moral.</p>
+      <p><b>En la sesión.</b> Rescatar en vez de acompañar. Hablar de más cuando el silencio angustia. Irritación sorda con el paciente que no avanza, que es la exigencia neurótica del terapeuta proyectada en él.</p>
+      <p><b>En el paciente.</b> El riesgo más sutil: transmitirle un nuevo “debería”. Debería hacer las tareas, debería estar mejor, debería aprovechar la terapia. La terapia misma puede convertirse en otro tribunal, y el paciente aprende a rendirle cuentas al terapeuta como antes se las rendía a sus padres.</p>
+    </div>
+    <aside class="note"><b>Contratransferencia.</b> La irritación con un paciente que no mejora es un dato clínico valioso. A veces habla de él. Muchas veces habla del collar de quien lo atiende.</aside>
+  </div>
+
+  <div class="row sec">
+    <div>
+      <h2 id="nombres">El mismo fenómeno, con otros nombres</h2>
+      <p>Lo que Horney describió en 1950 reaparece en casi todas las tradiciones que usamos hoy. Saberlo permite llevar el concepto a cualquier encuadre sin cambiar de idioma clínico.</p>
+      <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Tradición</th><th>Cómo lo nombra</th><th>Hacia dónde mueve</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Tradición">Terapia racional emotiva (Ellis)</td><td data-l="Nombre">“Musturbación”: debo rendir, los demás deben tratarme bien, el mundo debe ser fácil</td><td data-l="Dirección">De la exigencia a la preferencia</td></tr>
+          <tr><td data-l="Tradición">Terapia cognitiva (Beck)</td><td data-l="Nombre">Supuestos condicionales sobre una creencia central: “si no rindo, no valgo”</td><td data-l="Dirección">Flecha descendente hasta la creencia</td></tr>
+          <tr><td data-l="Tradición">Terapia de esquemas (Young)</td><td data-l="Nombre">Estándares inflexibles, búsqueda de aprobación, modos padre exigente y padre punitivo</td><td data-l="Dirección">Fortalecer el adulto sano</td></tr>
+          <tr><td data-l="Tradición">Autodeterminación (Deci y Ryan)</td><td data-l="Nombre">Regulación introyectada: actuar por culpa u orgullo</td><td data-l="Dirección">Regulación integrada</td></tr>
+          <tr><td data-l="Tradición">Enfoque centrado en la persona (Rogers)</td><td data-l="Nombre">Condiciones de valía</td><td data-l="Dirección">Aceptación incondicional</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Ellis reconoció a Horney como una influencia directa en su trabajo sobre los “tengo que”. Lo que cambia entre escuelas es la puerta de entrada, no la habitación.</p>
+    </div>
+    <aside class="note"><b>Flecha descendente.</b> “Si no cumples ese debería, ¿qué significaría de ti?”, y repetir hasta llegar a la creencia que lo sostiene.</aside>
+  </div>
+
+  <div class="row sec">
+    <div>
+      <h2 id="trato">Del collar al trato</h2>
+      <p>En el primer texto de esta serie usé la imagen del lobo que se acercó al fuego: no fue capturado, hizo un trato. Vigilancia a cambio de alimento y abrigo. La distinción clínica que se desprende es simple y muy útil:</p>
+      <div class="scroll">
+      <table class="stack">
+        <thead><tr><th class="c">Collar</th><th>Trato</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Collar">Inconsciente, heredado</td><td data-l="Trato">Consciente, negociado</td></tr>
+          <tr><td data-l="Collar">Define quién soy</td><td data-l="Trato">Define qué intercambio</td></tr>
+          <tr><td data-l="Collar">No tiene término</td><td data-l="Trato">Se puede revisar y renegociar</td></tr>
+          <tr><td data-l="Collar">Si fallo, soy indigno</td><td data-l="Trato">Si fallo, asumo una consecuencia</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>El objetivo no es eliminar las obligaciones, porque eso deja al lobo solitario muriéndose de hambre en su orgullo. Es convertir collares en tratos.</p>
+      <p>Aplicado al oficio: “debería atender a todos los que me lo piden” puede volverse <em>“acepto atender a este número de personas porque es lo que puedo sostener bien, y lo reviso cada trimestre”</em>. “Debería estar siempre disponible” puede volverse un trato explícito con la institución y con los pacientes sobre horarios y canales. El trato protege al terapeuta, pero también al paciente, que aprende en vivo cómo se ve un borde sano.</p>
+    </div>
+    <aside class="note"><b>Los bordes como refugio.</b> Entre territorios de lobos quedan franjas que ninguna manada usa demasiado, y ahí sobreviven los ciervos. El espacio que no se reclama protege la vida.</aside>
+  </div>
+
+  <div class="row sec">
+    <div>
+      <h2 id="practica">Practicarlo primero en uno mismo</h2>
+      <p>En 1942 Horney publicó <em>Autoanálisis</em>, un libro entero dedicado a la idea de que una persona puede examinarse de manera sistemática, con límites, como complemento y no como reemplazo del trabajo con otro. Hoy esa intuición tiene un respaldo concreto en la formación de terapeutas: el modelo de <b>autopráctica y autorreflexión</b> de James Bennett-Levy, en que el terapeuta aplica en sí mismo las técnicas que usa con sus pacientes y reflexiona sobre la experiencia. Quienes lo hacen suelen reportar más comprensión de las técnicas desde adentro y más empatía con la dificultad de practicarlas.</p>
+      <p>Estas son cinco herramientas, cada una pensada para las dos sillas:</p>
+      <ul class="tools">
+        <li><h3>¿De quién es esta voz?</h3><p><span class="who">Contigo</span>Ante cada “debería”, nombra su origen probable: una madre, un profesor, una escuela de formación, la cultura, el yo real.</p><p><span class="who">Con tu paciente</span>Sin interpretar por él. Preguntar “¿a quién se parece esa voz?” y esperar.</p></li>
+        <li><h3>La prueba de traducción</h3><p><span class="who">Contigo</span>Reescribe “debo” como “elijo, porque…”. Si la frase se sostiene, es tuya. Si suena hueca, era collar.</p><p><span class="who">Con tu paciente</span>Funciona mejor dicha en voz alta. La incomodidad física al decirla es parte del dato.</p></li>
+        <li><h3>La prueba de la consecuencia</h3><p><span class="who">Contigo</span>“¿Qué pasa si no lo cumplo?” Si la respuesta es desprecio, catástrofe o pérdida de amor, es un collar. Si es perder algo que valoro, es un valor y se puede negociar.</p><p><span class="who">Con tu paciente</span>Es la entrada natural a la flecha descendente.</p></li>
+        <li><h3>La prueba de Horney</h3><p><span class="who">Contigo</span>“¿Este ideal acepta que hoy esté cansado, enfermo o limitado?” Un ideal genuino sí. Un collar, nunca.</p><p><span class="who">Con tu paciente</span>Muy útil con perfeccionismo y con cuidadores.</p></li>
+        <li><h3>El inventario del collar</h3><p><span class="who">Contigo</span>Lista tus “debería” de la semana y clasifícalos en tres columnas: collar que suelto, trato que mantengo a conciencia, valor que cuido. Más abajo puedes hacerlo aquí mismo.</p><p><span class="who">Con tu paciente</span>Como tarea entre sesiones, pero presentada como observación, no como deber. Si no la hace, eso también es material.</p></li>
+      </ul>
+    </div>
+    <aside class="note"><b>Para leer más.</b> Bennett-Levy y otros, <em>Experiencing CBT from the Inside Out</em> (2015), es un programa completo de autopráctica para terapeutas.</aside>
+  </div>
+
+  <div class="row sec" id="inventario">
+    <div>
+      <h2>Tu inventario</h2>
+      <p>Escribe los “debería” que reconozcas esta semana, en el oficio o fuera de él, y clasifica cada uno. Quedan guardados solo en este navegador; nadie más los ve.</p>
+      <div class="panel">
+        <form class="add" id="addf" autocomplete="off">
+          <label class="small" for="nuevo" style="flex-basis:100%">Un “debería” tuyo</label>
+          <input type="text" id="nuevo" maxlength="160" placeholder="Debería responder los mensajes de mis pacientes el mismo día">
+          <button class="btn solid" type="submit">Agregar</button>
+        </form>
+        <ul class="items" id="items"></ul>
+        <p class="tally" id="tally"></p>
+        <div class="acts">
+          <button class="btn" type="button" id="copiar">Copiar mi inventario</button>
+          <button class="btn" type="button" id="limpiar">Empezar de nuevo</button>
+          <span class="small" id="msg" aria-live="polite"></span>
+        </div>
+      </div>
+      <p class="small">Los tres primeros son ejemplos; bórralos cuando quieras.</p>
+    </div>
+    <aside class="note"><b>No hay que resolverlo hoy.</b> Un collar visto ya aprieta distinto. La clasificación puede cambiar de una semana a otra, y ese cambio es justamente lo que vale la pena observar.</aside>
+  </div>
+
+  <div class="row sec">
+    <div>
+      <h2 id="evidencia">Lo que la evidencia agrega</h2>
+      <p>Varias intuiciones del libro de Tamburini y de la tradición de Horney tienen hoy respaldo experimental. Otras necesitan corrección. Ambas cosas importan si vamos a usarlas con pacientes.</p>
+      <h3>Las afirmaciones positivas pueden empeorar</h3>
+      <p>Wood, Perunovic y Lee (2009) mostraron que repetir frases como “soy una persona valiosa” empeora el ánimo de quienes tienen autoestima baja: la frase choca con la creencia central y la refuerza. Con un collar fuerte, funciona mejor la defusión (“estoy teniendo el pensamiento de que no soy suficiente”) o una formulación creíble (“puedo con lo que viene hoy”).</p>
+      <h3>Visualizar el logro no basta</h3>
+      <p>Gabriele Oettingen encontró que las fantasías positivas puras reducen la energía para actuar: la mente siente que ya llegó. Lo que funciona es el contraste mental, que su equipo organizó como WOOP: deseo, resultado, obstáculo, plan. El lobo que caza visualiza la presa y también el terreno difícil.</p>
+      <h3>Contar la meta puede vaciarla</h3>
+      <p>Gollwitzer y su equipo (2009) mostraron que anunciar en público una meta de identidad (“voy a ser un terapeuta que pone límites”) da una sensación de logro simbólico y reduce el esfuerzo real. Hay razones para dejar que algunas decisiones maduren en silencio.</p>
+      <h3>La carga emocional del pasado es modificable</h3>
+      <p>Al evocar un recuerdo se abre una ventana en que su carga emocional puede reescribirse: es la reconsolidación de la memoria (Nader, 2000), y su versión clínica, el <em>rescripting</em> en imaginería de Arntz, tiene evidencia sólida en trauma y en esquemas tempranos. Útil para la escena original en que se instaló el collar.</p>
+      <h3>El amigo compasivo y la tercera persona</h3>
+      <p>El odio a sí mismo de Horney es el padre punitivo de la terapia de esquemas, y el antídoto más estudiado es la compasión: revisar la propia vida como la de un amigo, como propone la terapia centrada en la compasión de Paul Gilbert. Ethan Kross y su equipo mostraron además que hablarse por el propio nombre, en tercera persona, regula la emoción mejor que hacerlo en primera. Para un terapeuta, decirse “Andrés, hoy no tienes que poder con todos” es sorprendentemente distinto a pensarlo.</p>
+    </div>
+    <aside class="note"><b>Referencias de esta sección.</b> Wood, Perunovic y Lee, <em>Psychological Science</em> (2009). Oettingen, <em>Rethinking Positive Thinking</em> (2014). Gollwitzer y otros, <em>Psychological Science</em> (2009). Nader y otros, <em>Nature</em> (2000). Kross y otros, <em>Journal of Personality and Social Psychology</em> (2014).</aside>
+  </div>
+
+  <div class="row sec">
+    <div>
+      <h2 id="trampas">Cinco trampas al llevarlo a consulta</h2>
+      <p><b>Instalar un nuevo “debería”.</b> “Deberías soltar tus deberías” es el error más común y el más irónico. El lenguaje tiene que ser de observación, no de mandato: “veamos qué pasa con este”, no “tienes que dejar de exigirte”.</p>
+      <p><b>La división persecutoria.</b> La Bestia o la cultura como enemigo externo puede alimentar paranoia, grandiosidad o desprecio por “los que viven como perros”. El antídoto está en Horney y en Tamburini: el collar está adentro, y el lobo no se come a sus hermanos.</p>
+      <p><b>El lobo solitario.</b> Para algunos pacientes, soltar collares se vuelve rechazo de todo vínculo y toda norma. Eso no es individuación sino otra defensa, a veces la misma imagen idealizada con otro traje: el que no necesita a nadie.</p>
+      <p><b>El sentido impuesto.</b> El libro de Tamburini sugiere que elegimos nuestras vidas difíciles. Para una persona que vivió trauma o abuso eso puede sonar a culpa. Frankl sostuvo que siempre se puede encontrar sentido, no que el sufrimiento haya sido elegido. Ofrecerlo como invitación, nunca como explicación.</p>
+      <p><b>Lo mágico como mecanismo.</b> Sigilos, campos mórficos y el “secreto” pueden servir como lenguaje simbólico, porque el inconsciente responde a símbolos. Usados como causa, producen un collar nuevo: “no lo logro porque no lo deseo con suficiente fuerza”.</p>
+    </div>
+    <aside class="note"><b>Cuándo no.</b> En presencia de riesgo suicida, psicosis o crisis aguda, este trabajo espera. Primero la seguridad y la estabilización.</aside>
+  </div>
+
+  <div class="row end">
+    <div>
+      <p class="big">No tienes que haber terminado tu propio trabajo para acompañar el de otro.</p>
+      <p>Jung escribió que solo el médico herido cura. No porque la herida sea un mérito, sino porque quien conoce su propio collar puede reconocer el del otro sin escandalizarse, sin apurarlo y sin cambiarlo por uno nuevo.</p>
+      <p>Lo que sí hace falta es saber dónde lo llevas. Y, de vez en cuando, sentarte en la otra silla.</p>
+      <div class="refs">
+        <p><a href="../../">Volver a la bitácora</a> · <a href="../lo-que-el-perro-olvido/">Lo que el perro olvidó</a></p>
+        <p>Lecturas: Karen Horney, <em>La neurosis y el desarrollo humano</em> (1950) y <em>Autoanálisis</em> (1942). Albert Ellis, <em>Razón y emoción en psicoterapia</em> (1962). Jeffrey Young, Janet Klosko y Marjorie Weishaar, <em>Terapia de esquemas</em> (2003). James Bennett-Levy y otros, <em>Experiencing CBT from the Inside Out</em> (2015). Paul Gilbert, <em>La mente compasiva</em> (2009). Giorgio Tamburini, <em>La última batalla de los Lobos</em> (2018). Viktor Frankl, <em>El hombre en busca de sentido</em> (1946).</p>
+      </div>
+    </div>
+    <aside class="note"></aside>
+  </div>
+
+</main>
+
+<script>
+{
+  const KEY = "collar-terapeuta-inventario";
+  const EJEMPLOS = [
+    {t: "Debería poder ayudar a todos mis pacientes.", k: "collar"},
+    {t: "Debería llevar mis casos difíciles a supervisión.", k: "trato"},
+    {t: "Debería escuchar sin juzgar.", k: "valor"}
+  ];
+  let items;
+  try { items = JSON.parse(localStorage.getItem(KEY)); } catch (e) { items = null; }
+  if (!Array.isArray(items)) items = EJEMPLOS.map(x => ({...x}));
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} };
+
+  const ul = document.getElementById("items"), tally = document.getElementById("tally"), msg = document.getElementById("msg");
+  const LAB = {collar: "Collar", trato: "Trato", valor: "Valor"};
+  const traducir = t => {
+    let x = t.trim().replace(/[.¡!]+$/, "");
+    if (!x) return "";
+    x = x.replace(/^(no\s+)?(debería|debo|tengo que|hay que)\s+/i, (m, neg) => neg ? "elijo no " : "elijo ");
+    if (!/^elijo/i.test(x)) x = "elijo que " + x.charAt(0).toLowerCase() + x.slice(1);
+    return x.charAt(0).toUpperCase() + x.slice(1) + ", porque…";
+  };
+  const render = () => {
+    ul.innerHTML = "";
+    items.forEach((it, i) => {
+      const li = document.createElement("li");
+      const tx = document.createElement("span"); tx.className = "txt"; tx.textContent = it.t;
+      const ctrl = document.createElement("div"); ctrl.className = "ctrl";
+      const seg = document.createElement("div"); seg.className = "seg"; seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Clasificar");
+      Object.keys(LAB).forEach(k => {
+        const b = document.createElement("button");
+        b.type = "button"; b.dataset.k = k; b.textContent = LAB[k];
+        b.setAttribute("aria-pressed", String(it.k === k));
+        b.addEventListener("click", () => { it.k = it.k === k ? "" : k; save(); render(); });
+        seg.append(b);
+      });
+      const del = document.createElement("button");
+      del.type = "button"; del.className = "del"; del.textContent = "×"; del.setAttribute("aria-label", "Borrar");
+      del.addEventListener("click", () => { items.splice(i, 1); save(); render(); });
+      ctrl.append(seg, del);
+      const tr = document.createElement("span"); tr.className = "tr"; tr.textContent = "Prueba de traducción: “" + traducir(it.t) + "”";
+      li.append(tx, ctrl, tr);
+      ul.append(li);
+    });
+    const n = k => items.filter(x => x.k === k).length;
+    const sin = items.filter(x => !x.k).length;
+    tally.innerHTML = "";
+    if (items.length) {
+      [["Collares", n("collar")], ["Tratos", n("trato")], ["Valores", n("valor")], ["Sin clasificar", sin]].forEach(([l, v]) => {
+        if (l === "Sin clasificar" && !v) return;
+        const s = document.createElement("span"); const b = document.createElement("b"); b.textContent = v;
+        s.append(l + ": ", b); tally.append(s);
+      });
+    } else {
+      tally.textContent = "Tu inventario está vacío. Escribe arriba el primer “debería” que aparezca.";
+    }
+  };
+
+  document.getElementById("addf").addEventListener("submit", e => {
+    e.preventDefault();
+    const inp = document.getElementById("nuevo");
+    const t = inp.value.trim();
+    if (!t) { inp.focus(); return; }
+    items.push({t, k: ""}); save(); render();
+    inp.value = ""; inp.focus();
+  });
+
+  document.getElementById("copiar").addEventListener("click", async () => {
+    const grupo = k => items.filter(x => x.k === k).map(x => "- " + x.t).join("\n") || "- (ninguno)";
+    const txt = "Mi inventario del collar\n\nCollares que suelto:\n" + grupo("collar") + "\n\nTratos que mantengo a conciencia:\n" + grupo("trato") + "\n\nValores que cuido:\n" + grupo("valor") +
+      (items.some(x => !x.k) ? "\n\nSin clasificar:\n" + items.filter(x => !x.k).map(x => "- " + x.t).join("\n") : "");
+    try { await navigator.clipboard.writeText(txt); msg.textContent = "Copiado."; }
+    catch (err) { msg.textContent = "Tu navegador no permitió copiar."; }
+    setTimeout(() => { msg.textContent = ""; }, 2600);
+  });
+
+  let armado = false;
+  document.getElementById("limpiar").addEventListener("click", e => {
+    if (!armado) { armado = true; e.target.textContent = "Toca otra vez para borrar todo"; setTimeout(() => { armado = false; e.target.textContent = "Empezar de nuevo"; }, 3500); return; }
+    armado = false; e.target.textContent = "Empezar de nuevo";
+    items = []; save(); render();
+  });
+
+  render();
+}
+</script>
+<script src="../../assets/bitacora.js" data-slug="el-collar-del-terapeuta"></script>
+</body>
+</html>

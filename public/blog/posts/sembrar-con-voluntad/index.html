@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sembrar con voluntad · Mundo Interior</title>
+<meta name="description" content="En el huerto infinito de Mundo Interior, sembrar un Kairós ahora cuesta los Puntos de Voluntad que cada persona decide.">
+<meta property="og:title" content="Sembrar con voluntad">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* Una nota breve de versión, verde agua como Mundo Interior. Sin scripts pesados. */
+:root{color-scheme:dark;--bg:#071214;--ink:#e6eee9;--mute:#9fb3ab;--line:#21383a;--mi:#00e5cc}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(80% 45% at 50% 0,#0d2a2a 0,var(--bg) 70%) var(--bg) no-repeat;color:var(--ink);font:18px/1.75 "Newsreader",Georgia,serif}
+main{max-width:640px;margin:0 auto;padding:clamp(32px,7vw,72px) 18px 72px}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.08;margin:0;font-size:clamp(40px,7vw,62px)}
+a{color:var(--mi)}
+.small{font-size:14px;color:var(--mute)}
+.v{display:inline-block;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#071214;background:var(--mi);border-radius:12px;padding:1px 10px;margin:18px 0 0}
+ol{padding-left:1.2em} li{margin:.4em 0}
+</style>
+</head>
+<body>
+<main>
+  <span class="v">Mundo Interior · siembra con voluntad</span>
+  <h1>Sembrar con voluntad</h1>
+  <p class="small">12 de diciembre de 2026 · Chamalnquimyst Labs · <a href="../../">Bitácora</a></p>
+
+  <p>En Mundo Interior se pueden plantar muchas cosas en el huerto infinito: planetas como Chamalnquimyst, paneles que rescatan los viejos SWF de Durakinesis, soles de audio, radios. Y Kairós. Hasta hoy, sembrar un Kairós era gratis.</p>
+  <p>Desde esta versión, sembrar un Kairós cuesta Puntos de Voluntad. El precio no viene fijado: lo decide cada persona, la primera vez que siembra.</p>
+  <ol>
+    <li>Creas un Kairós como siempre, con su nombre y su color.</li>
+    <li>La primera vez aparece una ventana pequeña con un ✦ y un número (sugiere 150 Pv). Lo ajustas y aceptas con ✓.</li>
+    <li>Si entraste a Killer Pendiente, se descuenta de tus Pv canjeables y queda anotado en la libreta del Banco como «siembra». Si no te alcanzan, el Kairós no nace y te dice cuántos faltan.</li>
+    <li>Sin sesión de KP, la siembra sigue siendo libre.</li>
+  </ol>
+  <p>El precio se cambia cuando quieras desde <a data-u="kairos2.html">Kairós 2.0</a> (☷ → ✦ Pv). Cada aspecto de KP puede tener el suyo.</p>
+  <p>La idea es simple: lo que cuesta algo, se siembra mirando.</p>
+  <p class="small">Archivos de esta versión: <code>kairos-siembra.js</code> (compartido por Mundo Interior y Kairós 2.0), <code>mundointerior_completo.html</code> y <code>forja_estelar.js</code>.</p>
+</main>
+<script>(function () { const base = location.pathname.indexOf('/public/blog/') >= 0 ? '../../../' : 'https://durirock.github.io/musicosmosonline/public/'; document.querySelectorAll('a[data-u]').forEach((a) => { a.href = base + a.dataset.u; }); })();</script>
+<script src="../../assets/bitacora.js" data-slug="sembrar-con-voluntad"></script>
+</body>
+</html>

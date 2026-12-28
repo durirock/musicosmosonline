@@ -3,6 +3,7 @@ const WebSocket = require('ws');
 const fs = require('fs');
 const path = require('path');
 const geoip = require('geoip-lite');
+const manada = require('./manada');   // salas de los Lobos (y Yemanya)
 
 // --- CONFIGURACIÓN ---
 const PORT = process.env.PORT || 8080;
@@ -51,11 +52,12 @@ const server = http.createServer((req, res) => {
 
     // 2. NUEVO: /health para verificar estado del ecosistema
     } else if (req.url === '/health') {
-        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });   // el planeta de los Lobos lo consulta también desde GitHub Pages
         res.end(JSON.stringify({
             status: 'ok',
             players: Object.keys(players).length,
             kp_connected: kpSocket !== null,
+            manada: manada.estado(),
             timestamp: new Date().toISOString()
         }));
 
@@ -74,6 +76,15 @@ const server = http.createServer((req, res) => {
             res.end(data);
         });
 
+    // 3b. LA CLARA · la dirección es la coordenada: en los dominios cuya puerta es el Sol,
+    //     dominio.com/<yema> abre el cosmos de Chamalnquimyst en la coordenada de esa yema
+    } else if (yemaDeRuta(req)) {
+        fs.readFile(path.join(__dirname, 'public', 'chamalnquimyst.html'), 'utf8', (err, html) => {
+            if (err) { res.writeHead(404); res.end('Sin cosmos.'); return; }
+            res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+            res.end(html.replace(/<head>/i, '<head><base href="/">'));
+        });
+
     // 4. NUEVO: atajo a Mundo Interior
     } else if (req.url === '/mundointerior' || req.url === '/mundointerior/') {
         res.writeHead(302, { 'Location': '/mundointerior_completo.html' });
@@ -84,6 +95,19 @@ const server = http.createServer((req, res) => {
         servirPublico(req, res);
     }
 });
+
+// --- LA CLARA: yemas registradas en public/clara/clara.json ---
+function yemaDeRuta(req) {
+    const host = String(req.headers.host || '').toLowerCase().split(':')[0].replace(/^www\./, '');
+    if (PUERTAS[host] !== 'chamalnquimyst.html') return null;              // solo donde la puerta es el Sol
+    // /yemanya = la coordenada en el cosmos; /yemanya/ = la app misma
+    const m = /^\/([a-z0-9-]+)$/i.exec(req.url.split('?')[0]); if (!m) return null;
+    try {
+        const reg = JSON.parse(fs.readFileSync(path.join(__dirname, 'public', 'clara', 'clara.json'), 'utf8'));
+        const y = (reg.yemas || []).find((q) => q.id === m[1].toLowerCase() && q.id !== 'sol');
+        return y ? y.id : null;
+    } catch (e) { return null; }
+}
 
 // --- ARCHIVOS ESTÁTICOS DE 'public' ---
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -187,6 +211,9 @@ wss.on('connection', (ws, req) => {
             // CUERPO CALLOSO — Bloque nuevo, no toca nada original
             // ═══════════════════════════════════════════════════
 
+            // LA MANADA — Lobos y Yemanya: salas propias, fuera de 'players'
+            if (manada.mensaje(ws, data, msgString)) { delete players[serverAssignedPlayerId]; return; }
+
             // ¿Es KP anunciándose?
             if (data.type === 'KP_HELLO') {
                 ws.isKP = true;
@@ -204,6 +231,16 @@ wss.on('connection', (ws, req) => {
                     if (client !== kpSocket && client.readyState === WebSocket.OPEN) {
                         client.send(JSON.stringify({ type: 'KP_STATUS', online: true }));
                     }
+                });
+                return;
+            }
+            // ALSINEA — encuentro sin palabras: solo se reparte entre quienes se anunciaron como Alsinea.
+            // No pasa por 'players', no inyecta ubicación y no llega a Musicosmos.
+            if (data.type === 'ALSINEA_HELLO') { ws.alsinea = true; return; }
+            if (data.type === 'ALSINEA') {
+                if (!ws.alsinea || msgString.length > 600) return;
+                wss.clients.forEach(client => {
+                    if (client !== ws && client.alsinea && client.readyState === WebSocket.OPEN) client.send(msgString);
                 });
                 return;
             }
@@ -255,7 +292,7 @@ wss.on('connection', (ws, req) => {
             // Broadcast a TODOS — ORIGINAL INTACTO (KP excluido)
             const finalMsg = JSON.stringify(data);
             wss.clients.forEach(client => {
-                if (client !== kpSocket && client.readyState === WebSocket.OPEN) {
+                if (client !== kpSocket && !client.esManada && client.readyState === WebSocket.OPEN) {
                     client.send(finalMsg);
                 }
             });
@@ -264,6 +301,7 @@ wss.on('connection', (ws, req) => {
     });
 
     ws.on('close', () => {
+        if (ws.esManada) { manada.cierra(ws); return; }
         // ¿Era KP?
         if (ws.isKP) {
             kpSocket = null;
@@ -283,7 +321,7 @@ wss.on('connection', (ws, req) => {
             delete players[serverAssignedPlayerId];
             const disconnectMsg = JSON.stringify({ type: 'disconnect', id: p.username });
             wss.clients.forEach(client => {
-                if (client.readyState === WebSocket.OPEN) client.send(disconnectMsg);
+                if (!client.esManada && client.readyState === WebSocket.OPEN) client.send(disconnectMsg);
             });
         }
     });
@@ -295,4 +333,7 @@ server.listen(PORT, '0.0.0.0', () => {
     console.log(`--> Sirviendo desde: ${INDEX_FILE}`);
     console.log(`--> /health para estado del ecosistema`);
     console.log(`--> /bita-cora-secreta para logs`);
+    // la wifi de la casa: desde el celular se entra con la IP de este computador
+    try { const red = require('os').networkInterfaces(); Object.values(red).flat().filter((i) => i && i.family === 'IPv4' && !i.internal)
+        .forEach((i) => console.log(`--> En la wifi de la casa: http://${i.address}:${PORT}/lobos/`)); } catch (e) {}
 });

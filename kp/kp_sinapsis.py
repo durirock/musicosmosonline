@@ -155,7 +155,7 @@ def ventana(root):
         if not v.winfo_exists():
             return
         quien.config(text=aviso or (f"{s['correo']}\n◆ {s['aspecto']}" if s and s.get("aspecto")
-                                    else f"{s['correo']}\n◇ esperando germinar" if s else "◇ sin contacto"))
+                                    else f"{s['correo']}\n◇ cuenta propia · este PC aún no la sincroniza" if s else "◇ sin contacto"))
         boton.config(state="normal", text="Desconectar" if s else "Continuar con Google")
 
     def tocar():
@@ -205,10 +205,10 @@ if __name__ == "__main__":
     try:
         if not a:
             s = entrar()
-            print(f"◈ Sinapsis: {s['correo']} · {s['aspecto'] or 'sin aspecto todavía'}")
+            print(f"◈ Sinapsis: {s['correo']} · {s['aspecto'] or 'cuenta propia'}")
         elif a == ["estado"]:
             s = sesion()
-            print(f"{s['correo']} · {s['aspecto'] or 'sin aspecto'}" if s else "Sin contacto")
+            print(f"{s['correo']} · {s['aspecto'] or 'cuenta propia'}" if s else "Sin contacto")
         elif a == ["salir"]:
             salir()
             print("Desconectado")

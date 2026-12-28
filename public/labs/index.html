@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta name="author" content="Andrés Daniel Prado Ceroni · Chamalnquimyst Labs">
+<meta name="copyright" content="© 2026 Andrés Daniel Prado Ceroni · Chamalnquimyst Labs">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Chamalnquimyst Labs — Patitos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,7 +52,7 @@ html,body{margin:0;height:100%;background:#1a0f14;overflow:hidden}
 .minimizar{flex:none;min-height:44px;padding:0 18px;border-radius:999px;cursor:pointer;font:400 17px 'Cormorant Garamond',serif;
   color:var(--ink);background:var(--btn,rgba(255,255,255,.08));border:1px solid var(--line2)}
 .minimizar:focus-visible,.area summary:focus-visible,.area a:focus-visible{outline:1px solid rgba(255,240,220,.85);outline-offset:3px}
-.mapa{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0 10px;align-items:start;padding:clamp(10px,5vh,48px) 0 18px}
+.mapa{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0 10px;align-items:start;padding:clamp(10px,5vh,48px) 0 18px}
 .mapa::before{content:"";position:absolute;left:1%;right:1%;top:calc(clamp(10px,5vh,48px) + 31px);height:1px;
   background:linear-gradient(90deg,transparent,var(--rule) 12%,var(--rule) 88%,transparent)}
 .area summary{list-style:none;cursor:pointer;display:grid;justify-items:center;text-align:center;gap:4px;padding:8px 4px 10px;border-radius:18px;transition:background 1s ease}
@@ -69,6 +71,13 @@ html,body{margin:0;height:100%;background:#1a0f14;overflow:hidden}
 .area li b{display:block;font-weight:400;font-size:17px;line-height:1.2}
 .area li span{display:block;font-style:italic;font-size:14px;line-height:1.3;color:var(--ink2)}
 .area li.pronto{opacity:.62}
+.vozp{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:18px auto 4px;max-width:70ch}
+.vozp .vt{width:100%;text-align:center;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.vozp button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 16px;border-radius:22px;border:1px solid var(--line2);
+  background:var(--btn);color:var(--ink);font:inherit;font-size:15px;cursor:pointer;text-shadow:var(--sh);transition:background .6s ease,border-color .6s ease}
+.vozp button i{font-style:normal;opacity:.8}
+.vozp button[aria-checked=true]{border-color:var(--rule);background:rgba(var(--glow),.32);box-shadow:0 0 18px rgba(var(--glow),.35)}
+.vozp button:focus-visible{outline:1px solid var(--rule);outline-offset:2px}
 .pie{margin:8px auto 0;max-width:70ch;text-align:center;font-size:14px;color:var(--ink2)}
 @media (orientation:portrait),(max-width:720px){
   .mapa{grid-template-columns:minmax(0,1fr);gap:2px;padding-top:12px}
@@ -116,7 +125,14 @@ body.panel #epi{opacity:0;transition:opacity 1s ease}
       <button class="minimizar" type="button">Minimizar</button>
     </div>
     <nav class="mapa" id="mapa" aria-label="Áreas del laboratorio"></nav>
-    <p class="pie">Los nodos en tono tenue aún están en preparación. Piano de la música de fondo: Salamander Grand Piano, Alexander Holm (CC BY 3.0).</p>
+    <div class="vozp" role="radiogroup" aria-label="Voz de la piedra">
+      <span class="vt">Voz de la piedra</span>
+      <button type="button" role="radio" data-v="hang"><i>◎</i>Hang</button>
+      <button type="button" role="radio" data-v="piano"><i>♪</i>Piano</button>
+      <button type="button" role="radio" data-v="koto"><i>≋</i>Koto</button>
+      <button type="button" role="radio" data-v="mezcla"><i>✦</i>Mezcla</button>
+    </div>
+    <p class="pie">Los nodos en tono tenue aún están en preparación. Piano de la música de fondo: Salamander Grand Piano, Alexander Holm (CC BY 3.0). Hang en Re menor: FreePats, interpretado por Mar (CC0).</p>
   </div>
 </section>
 <button id="pastilla" type="button" hidden>Mapa del laboratorio</button>
@@ -132,7 +148,9 @@ try {
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Brisa } from './sonido.js';
+import * as SONIDO from './sonido.js?v=1.3';  // subir este número cada vez que cambie sonido.js
+const { Brisa } = SONIDO;
+const VOCES = SONIDO.VOCES || ['hang', 'piano', 'koto', 'mezcla'];   // si llega un motor viejo, la página igual abre
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -143,6 +161,8 @@ const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 const maxDpr = Math.min(window.devicePixelRatio || 1, 1.75);
 let dpr = Math.min(maxDpr, 1.25);
+const dprFloor = Math.min(1, maxDpr) * 0.85;          // nunca más borroso que esto
+let vsync = 1 / 60, slowRuns = 0, fluidRuns = 0;      // intervalo real de la pantalla (se aprende)
 renderer.setPixelRatio(dpr);
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -198,15 +218,21 @@ const waterMat = new THREE.ShaderMaterial({
   uniforms: {
     uWaves: { value: wv }, uPhase: { value: phases }, uRip: { value: rip },
     uEnv: { value: cubeRT.texture }, uSunDir: { value: new THREE.Vector3() },
-    uSunCol: { value: new THREE.Color() }, uSunVis: { value: 1 }, uCalm: { value: 1 }, uDeep: { value: new THREE.Color() }
+    uSunCol: { value: new THREE.Color() }, uSunVis: { value: 1 }, uCalm: { value: 1 }, uDeep: { value: new THREE.Color() },
+    // el punto del agua se calcula por píxel (rayo de la cámara ∩ plano y = 0): un plano de 30 km interpolado
+    // perdía precisión en la diagonal de sus dos triángulos, y con las ondas de cada rebote se veía una línea
+    uInvProj: { value: new THREE.Matrix4() }, uCamMat: { value: new THREE.Matrix4() }, uRes: { value: new THREE.Vector2(1, 1) }
   },
-  vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
+  vertexShader: `void main(){ gl_Position = projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.); }`,
   fragmentShader: `
     precision highp float;
     uniform vec4 uWaves[${NW}]; uniform float uPhase[${NW}]; uniform vec4 uRip[${NR}];
     uniform samplerCube uEnv; uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uSunVis; uniform vec3 uDeep; uniform float uCalm;
-    varying vec3 vW;
+    uniform mat4 uInvProj; uniform mat4 uCamMat; uniform vec2 uRes;
     void main(){
+      vec4 vv = uInvProj * vec4(gl_FragCoord.xy / uRes * 2. - 1., 1., 1.); vv /= vv.w;
+      vec3 rd = normalize((uCamMat * vec4(vv.xyz, 0.)).xyz); rd.y = min(rd.y, -1e-5);
+      vec3 vW = cameraPosition + rd * (-cameraPosition.y / rd.y);
       vec2 p = vW.xz;
       float fp = length(fwidth(p)) + 1e-5;
       vec2 g = vec2(0.);
@@ -328,7 +354,9 @@ function splash(x, z, power) {
 }
 
 /* ---------- Postproceso ---------- */
-const composer = new EffectComposer(renderer);
+// MSAA también dentro del bloom (sin esto el antialias del renderer no llega a la imagen final)
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(innerWidth * dpr, innerHeight * dpr,
+  { type: THREE.HalfFloatType, samples: renderer.capabilities.isWebGL2 ? 4 : 0 }));
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.16, 0.45, 3.0);
 composer.addPass(bloom);
@@ -403,9 +431,20 @@ function backToWater() {
   if (!ticking) { ticking = true; clock.getDelta(); requestAnimationFrame(tick); }
 }
 document.getElementById('volver').addEventListener('click', backToWater);
+{ // voz de la piedra: Hang, piano, koto o mezcla (el salto elige)
+  const box = document.querySelector('.vozp');
+  const pintar = () => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.v === brisa.voice)));
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]'); if (!b || !VOCES.includes(b.dataset.v)) return;
+    e.stopPropagation(); brisa.setVoice(b.dataset.v); pintar();
+  });
+  pintar();
+}
 let ticking = true;
+let lastTx = 0, lastTz = 0;
 function touch(t, power) {
-  brisa.patito(power, hop.h);
+  const dist = Math.hypot(ox - lastTx, oz - lastTz); lastTx = ox; lastTz = oz;   // distancia del salto
+  brisa.patito(power, hop.h, Math.max(0.001, dist));
   const r = ripWorld[ripIdx]; r.x = ox; r.z = oz; r.t0 = t; r.s = 0.6 + power;
   ripIdx = (ripIdx + 1) % NR;
   splash(0, 0, power);
@@ -484,7 +523,8 @@ const AREAS = [
     ['Sagitario A*', 'Sinfonía gravitacional', MU + 'sinfonia_gravitacional.html'],
     ['Mundo Interior', 'Memorias suspendidas en el espacio', MU + 'mundointerior_completo.html'],
     ['Pikitipu', 'Un pequeño mundo propio', MU + 'pikitipu2.html'],
-    ['Kairós', 'Cápsula de tiempo para tu yo futuro', MU + 'tiempo.html']]],
+    ['Kairós', 'Cápsula de tiempo para tu yo futuro', MU + 'tiempo.html'],
+    ['Buhito', 'Una noche muy oscura: el búho que respira dentro del árbol', MU + 'buhito/']]],
   ['◆', 'Killer Pendiente', 'Gamificación del ser', [
     ['La web de KP', 'Descarga, Epopeya, Evolución y Comunidad', MU + 'killerpendiente/'],
     ['KP web', 'La app en el navegador', MU + 'kpweb/'],
@@ -493,7 +533,11 @@ const AREAS = [
     ['Eneagramator', 'Quests largas en nueve puntos', MU + 'kpweb/'],
     ['Micelator', 'Mapas miceliales: cada idea, un nodo', MU + 'micelator.html'],
     ['El Hermilaño', 'Editor de libros', MU + 'hermitano.html']]],
+  ['∴', 'Investigación', 'Cómo funciona, con sus fórmulas', [
+    ['La Música de las Esferas', 'Informe técnico: el motor sinfónico y su cuerpo visible', MU + 'labs/investigacion/musica-de-las-esferas/index.html'],
+    ['Todas las publicaciones', 'Español e inglés', MU + 'labs/investigacion/index.html']]],
   ['♪', 'Música', 'Piano, noche y naturaleza', [
+    ['Orquesta del Surgente', 'Compón una sinfonía y mírala nacer', MU + 'orquesta/index.html'],
     ['Bandcamp', 'Canciones nacidas de dibujos', 'https://chamalnquimyst.bandcamp.com/'],
     ['Radio Tagua Tagua', 'Una década de piano nocturno; suena en los universos', MU],
     ['Piano y naturaleza', 'Videos', '']]],
@@ -662,15 +706,22 @@ function tick() {
   }
 
   if (frame % 3 === 1) cubeCam.update(renderer, skyScene);
+  camera.updateMatrixWorld();
+  waterMat.uniforms.uInvProj.value.copy(camera.projectionMatrixInverse);
+  waterMat.uniforms.uCamMat.value.copy(camera.matrixWorld);
   composer.render();
 
   // calidad adaptativa (ahorro energético)
-  ftAcc += rdt; ftN++;
+  // Se compara con el ritmo real de la pantalla (60, 120, 144 Hz): antes exigía <14,5 ms para subir,
+  // imposible a 60 Hz, y la imagen quedaba pegada en baja resolución. Piso: 85 % de la nitidez nativa.
+  if (rdt < 0.1) { ftAcc += rdt; ftN++; if (rdt < vsync) vsync = vsync * 0.9 + rdt * 0.1; }
   if (ftN === 90) {
     const avg = ftAcc / ftN; ftAcc = 0; ftN = 0;
+    const slow = avg > Math.max(0.026, vsync * 1.6), fluid = avg < vsync * 1.18;
+    slowRuns = slow ? slowRuns + 1 : 0; fluidRuns = fluid ? fluidRuns + 1 : 0;
     let nd = dpr;
-    if (avg > 0.024 && dpr > 0.6) nd = Math.max(0.6, dpr - 0.15);
-    else if (avg < 0.0145 && dpr < maxDpr) nd = Math.min(maxDpr, dpr + 0.1);
+    if (slowRuns >= 2 && dpr > dprFloor) { nd = Math.max(dprFloor, dpr - 0.1); slowRuns = 0; }
+    else if (fluidRuns >= 2 && dpr < maxDpr) { nd = Math.min(maxDpr, dpr + 0.1); fluidRuns = 0; }
     if (nd !== dpr) { dpr = nd; renderer.setPixelRatio(dpr); composer.setPixelRatio(dpr); resize(); }
   }
   if (paused) { ticking = false; return; }
@@ -702,6 +753,7 @@ function resize() {
   const w = innerWidth, h = innerHeight;
   camera.aspect = w / h; camera.fov = w < h ? 62 : 48; camera.updateProjectionMatrix();
   renderer.setSize(w, h); composer.setSize(w, h); bloom.setSize(w / 2, h / 2);
+  renderer.getDrawingBufferSize(waterMat.uniforms.uRes.value);
   pMat.uniforms.uScale.value = h * dpr;
 }
 addEventListener('resize', resize);

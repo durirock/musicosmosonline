@@ -1,0 +1,197 @@
+{
+  "_nota": "Registro de versiones de Chamalnquimyst. Una versión nueva NO reemplaza a la anterior: se agrega aquí con su archivo (relativo a musicosmosonline/public) y su entrada en la bitácora. La línea completa de cada universo vive en killerpendiente/evolucion.json; aquí van las que se pueden abrir tal como quedaron.",
+  "versiones": [
+    {
+      "universo": "kairos",
+      "v": "1",
+      "nombre": "Kairós · el pulsar que te escribe desde el futuro",
+      "fecha": "2026-08",
+      "archivo": "tiempo.html",
+      "post": null
+    },
+    {
+      "universo": "kairos",
+      "v": "2.0",
+      "nombre": "Kairós 2.0 · el huracán de los recuerdos",
+      "fecha": "2026-12-12",
+      "archivo": "kairos2.html",
+      "post": "kairos-2-0"
+    },
+    {
+      "universo": "mundointerior",
+      "v": "siembra",
+      "nombre": "Mundo Interior · sembrar con voluntad",
+      "fecha": "2026-12-12",
+      "archivo": "mundointerior_completo.html",
+      "post": "sembrar-con-voluntad"
+    },
+    {
+      "universo": "sol",
+      "v": "primer plano",
+      "nombre": "Sol de Voluntad · primer plano",
+      "fecha": "2026-12-12",
+      "archivo": "chamalnquimyst.html",
+      "post": "primer-plano"
+    },
+    {
+      "universo": "arduinator",
+      "v": "Holobionte OS",
+      "nombre": "Arduinator · Holobionte OS",
+      "fecha": "2026-02",
+      "archivo": "arduinator4.html",
+      "post": null
+    },
+    {
+      "universo": "arduinator",
+      "v": "sinfonía",
+      "nombre": "Arduinator · la sinfonía de la naturaleza",
+      "fecha": "2026-12-17",
+      "archivo": "arduinator.html",
+      "post": "arduinator-sinfonia"
+    },
+    {
+      "universo": "botica",
+      "v": "koto",
+      "nombre": "Chamalnquimyst Labs · la piedra con koto",
+      "fecha": "2026-12-03",
+      "archivo": "labs/koto/index.html",
+      "post": null
+    },
+    {
+      "universo": "botica",
+      "v": "hang",
+      "nombre": "Chamalnquimyst Labs · la piedra que canta en acero",
+      "fecha": "2026-12-19",
+      "archivo": "labs/hang-1/index.html",
+      "post": "labs-hang"
+    },
+    {
+      "universo": "botica",
+      "v": "voces",
+      "nombre": "Chamalnquimyst Labs · la piedra elige su voz",
+      "fecha": "2026-12-19",
+      "archivo": "labs/index.html",
+      "post": "labs-hang"
+    },
+    {
+      "universo": "bitacora",
+      "v": "1",
+      "nombre": "Bitácora · un micelio de textos (red en 2D, cinco hebras)",
+      "fecha": "2026-11-01",
+      "archivo": "blog/v1/index.html",
+      "post": null
+    },
+    {
+      "universo": "bitacora",
+      "v": "2",
+      "nombre": "La Bitácora del Capitán · micelio vivo en Three.js, siete hebras, el barco y la Comunidad",
+      "fecha": "2026-12-20",
+      "archivo": "blog/index.html",
+      "post": null
+    },
+    {
+      "universo": "lobos",
+      "v": "1",
+      "fecha": "2026-12-19",
+      "archivo": "lobos/v1/index.html",
+      "post": "lobos-psicologia-conjetural",
+      "nombre": "Lobos · el planeta, la luna y las juntas"
+    },
+    {
+      "universo": "lobos",
+      "v": "2",
+      "fecha": "2026-12-19",
+      "archivo": "lobos/v2/index.html",
+      "post": "lobos-psicologia-conjetural",
+      "nombre": "Lobos · el cuerpo del lobo y la cabaña por dentro"
+    },
+    {
+      "universo": "lobos",
+      "v": "3",
+      "fecha": "2026-12-20",
+      "archivo": "lobos/v3/index.html",
+      "post": "lobos-psicologia-conjetural",
+      "nombre": "Lobos · la banda de verdad y Jack"
+    },
+    {
+      "universo": "lobos",
+      "v": "4",
+      "fecha": "2026-12-20",
+      "archivo": "lobos/v4/index.html",
+      "post": "lobos-psicologia-conjetural",
+      "nombre": "Lobos · los lobos de carne y pelo y la cabaña de Jack"
+    },
+    {
+      "universo": "lobos",
+      "v": "5",
+      "fecha": "2026-12-21",
+      "archivo": "lobos/index.html",
+      "post": "lobos-psicologia-conjetural",
+      "nombre": "Lobos · la manada en línea"
+    },
+    {
+      "universo": "sol",
+      "v": "la clara",
+      "nombre": "Sol de Voluntad · La Clara a la vista (constelaciones, radar hasta las yemas, el árbol que canta, mirada libre)",
+      "fecha": "2026-12-22",
+      "archivo": "chamalnquimyst.html",
+      "post": "la-clara-a-la-vista"
+    },
+    {
+      "universo": "orquesta",
+      "v": "raíz y fruto",
+      "nombre": "Orquesta del Surgente · raíz y fruto (la Música de las Esferas construye su cuerpo, el agujero negro con lente, la orquesta desde la platea)",
+      "fecha": "2026-12-25",
+      "archivo": "orquesta/index.html",
+      "post": "el-camarote-de-jyorg"
+    },
+    {
+      "universo": "orquesta",
+      "v": "para mi niño",
+      "nombre": "Orquesta del Surgente · para mi niño (la primera obra del autor adentro, las notas que se escaparon, la dedicatoria a los Homo sapiens amans)",
+      "fecha": "2026-12-25",
+      "archivo": "orquesta/index.html",
+      "post": "para-mi-nino"
+    },
+    {
+      "universo": "planetafunk",
+      "v": "1.0",
+      "nombre": "Planeta Funk · un planeta que baila",
+      "fecha": "2026-03",
+      "archivo": "planetafunk.html",
+      "post": null
+    },
+    {
+      "universo": "planetafunk",
+      "v": "Cartógrafo",
+      "nombre": "Planeta Funk · AeroCosmos Cartógrafo, el vuelo sobre los dibujos",
+      "fecha": "2026-11",
+      "archivo": "aerocosmos-v1.html",
+      "post": null
+    },
+    {
+      "universo": "planetafunk",
+      "v": "felino",
+      "nombre": "Planeta Funk · la banda de verdad, la tinta que suena y los tres felinos",
+      "fecha": "2026-12-26",
+      "archivo": "aerocosmos-v2.html",
+      "post": "bitacora-del-capitan"
+    },
+    {
+      "universo": "orquesta",
+      "v": "tres vuelos",
+      "nombre": "Orquesta del Surgente · tres vuelos (la Dragona y el Hijo junto al Fénix, Kai Kai y Treng Treng, la gesta y las escalas de Oriente, las órbitas azules)",
+      "fecha": "2026-12-26",
+      "archivo": "orquesta/index.html",
+      "post": "los-tres-vuelos"
+    },
+    {
+      "universo": "planetafunk",
+      "v": "núcleo",
+      "nombre": "Planeta Funk · viaje al núcleo, Paquidermo Funk y los mandos del groove",
+      "fecha": "2026-12-26",
+      "archivo": "aerocosmos.html",
+      "post": "bitacora-del-capitan"
+    }
+  ]
+}

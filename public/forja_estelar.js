@@ -157,6 +157,12 @@
     return e;
   }
   async function createKairos(name, hue) {
+    /* sembrar tiene precio: cada usuario fija cuántos Pv cuesta (kairos-siembra.js) */
+    if (window.KairosSiembra) {
+      const pago = await window.KairosSiembra.cobrar((name || '').trim() || nextKairosName(), 'mundointerior');
+      if (!pago.ok) { if (pago.falta) toast('◈ faltan ' + pago.falta + ' Pv para sembrar'); return null; }
+      if (pago.precio && !pago.libre) toast('◈ −' + pago.precio + ' Pv · quedan ' + pago.saldo);
+    }
     const rec = { id: uid('k'), kind: 'kairos', name: (name || '').trim() || nextKairosName(), hue: hue || 'calipso',
       createdAt: Date.now(), position: freeSpot(CFG.spawnDist, 26).toArray() };
     await DB.put('entities', rec);

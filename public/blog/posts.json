@@ -1,0 +1,343 @@
+{
+  "secciones": [
+    {
+      "id": "wild-medicine",
+      "nombre": "Wild Medicine",
+      "lema": "Psique, cuerpo y naturaleza: textos para acompañar la consulta.",
+      "color": "#8fc0a4"
+    },
+    {
+      "id": "chamalnquimyst-labs",
+      "nombre": "Chamalnquimyst Labs",
+      "lema": "Sagas, universos y experimentos del laboratorio.",
+      "color": "#b9a2ec"
+    },
+    {
+      "id": "durakinesis",
+      "nombre": "Durakinesis",
+      "lema": "La hebra Durakinesis.",
+      "color": "#e98a5a"
+    },
+    {
+      "id": "pulmon-verde",
+      "nombre": "Pulmón Verde",
+      "lema": "Bosques, conservación y convivencia con lo vivo.",
+      "color": "#b5cf6e"
+    },
+    {
+      "id": "miscelaneos",
+      "nombre": "Misceláneos",
+      "lema": "Lo que no cabe en ninguna otra hebra.",
+      "color": "#d9c48f"
+    }
+  ],
+  "series": [
+    {
+      "id": "aportes-chilenos",
+      "nombre": "Aportes de nuestros chilenos al mundo mundial",
+      "lema": "Ideas nacidas en Chile que hoy se estudian en todo el planeta, contadas en palabras simples y leídas desde la consulta."
+    }
+  ],
+  "posts": [
+    {
+      "slug": "los-tres-vuelos",
+      "title": "Los tres vuelos",
+      "hook": "¿Qué nace cuando el Fénix del sur vuela con la dragona de Oriente?",
+      "deck": "La Orquesta del Surgente aprende las escalas de Oriente: la dragona blanca, Kai Kai y Treng Treng trenzados, y un hijo de los dos cielos.",
+      "date": "2026-12-26",
+      "mins": 2,
+      "tags": [
+        "Orquesta del Surgente",
+        "Música de las Esferas",
+        "Kai Kai y Treng Treng"
+      ],
+      "seccion": "chamalnquimyst-labs",
+      "version": {
+        "universo": "orquesta",
+        "v": "tres vuelos"
+      },
+      "img": "posts/los-tres-vuelos/img/hijo.jpg"
+    },
+    {
+      "slug": "para-mi-nino",
+      "title": "Para mi niño",
+      "hook": "¿Qué queda de una tarde de lluvia cuando alguien la toca al piano?",
+      "deck": "Treinta y seis minutos de piano improvisado mientras llovía en noviembre, convertidos en sinfonía. La primera obra que viene dentro de la Orquesta del Surgente.",
+      "date": "2026-12-25",
+      "mins": 3,
+      "tags": [
+        "Orquesta del Surgente",
+        "Música de las Esferas",
+        "Piano"
+      ],
+      "seccion": "chamalnquimyst-labs",
+      "version": {
+        "universo": "orquesta",
+        "v": "para mi niño"
+      },
+      "img": "posts/para-mi-nino/img/cima.jpg"
+    },
+    {
+      "slug": "el-camarote-de-jyorg",
+      "title": "El camarote de Jyörg",
+      "hook": "¿Qué se oye cuando un barco entero se pone a cantar?",
+      "deck": "La crónica de las noches en que Ralok y Jyörg hicieron una orquesta que nunca se repite y la Música de las Esferas que suena en todos los universos. Y lo que pasó en La Jenny.",
+      "date": "2026-12-25",
+      "mins": 8,
+      "tags": [
+        "Saga",
+        "Música de las Esferas",
+        "Orquesta del Surgente"
+      ],
+      "seccion": "chamalnquimyst-labs",
+      "version": {
+        "universo": "orquesta",
+        "v": "raíz y fruto"
+      },
+      "img": "posts/el-camarote-de-jyorg/img/fenix-y-agujero.jpg"
+    },
+    {
+      "slug": "la-clara-a-la-vista",
+      "title": "La Clara a la vista",
+      "hook": "¿Y si todo lo pequeño que hiciste viviera en el cielo?",
+      "deck": "Seis constelaciones con todas las apps, el radar hasta las otras yemas, un árbol que canta con la respiración y la primera quest de Pulmón Verde.",
+      "date": "2026-12-22",
+      "mins": 3,
+      "tags": [
+        "Chamalnquimyst Labs",
+        "Sol de Voluntad",
+        "Buhito",
+        "Pulmón Verde"
+      ],
+      "seccion": "chamalnquimyst-labs",
+      "version": {
+        "universo": "sol",
+        "v": "la clara"
+      },
+      "img": "posts/la-clara-a-la-vista/img/corona.jpg"
+    },
+    {
+      "slug": "lobos-psicologia-conjetural",
+      "title": "Psicología Conjetural · El planeta de los Lobos",
+      "hook": "¿Qué pasa cuando los lobos vuelven a ser humanos alrededor del fuego?",
+      "deck": "Un planeta de bosque para Giorgio Tamburini, hecho desde La última batalla de los Lobos. Se entra como lobo sigma y cada noche hay una junta de blues. Ahora otros lobos pueden entrar al mismo bosque, llamarse y tocar blues juntos.",
+      "date": "2026-12-21",
+      "mins": 7,
+      "tags": [
+        "Chamalnquimyst Labs",
+        "La Clara",
+        "Universos",
+        "Psicología Conjetural"
+      ],
+      "seccion": "chamalnquimyst-labs",
+      "version": {
+        "universo": "lobos",
+        "v": "5"
+      },
+      "img": "posts/lobos-psicologia-conjetural/img/portada.jpg"
+    },
+    {
+      "slug": "labs-hang",
+      "title": "Chamalnquimyst Labs · La piedra que canta en acero",
+      "hook": "¿Qué escalas caben dentro de un instrumento?",
+      "deck": "La piedra que hace patitos en la portada del laboratorio deja el koto y suena con un Hang real en Re menor. Siete escalas de handpan, todas dentro de sus nueve notas, cambian con la luz.",
+      "date": "2026-12-19",
+      "mins": 4,
+      "tags": [
+        "Chamalnquimyst Labs",
+        "Música de las Esferas",
+        "Universos"
+      ],
+      "seccion": "chamalnquimyst-labs",
+      "version": {
+        "universo": "botica",
+        "v": "hang"
+      }
+    },
+    {
+      "slug": "arduinator-sinfonia",
+      "title": "Arduinator · La sinfonía de la naturaleza",
+      "hook": "¿Y si un invernadero pudiera tocar una sinfonía?",
+      "deck": "El Arduinator entra al universo como planeta: una nebulosa que suena como orquesta en afinación justa, movida por los sensores del invernadero. Hoy en simulación; su satélite lleva a la web completa.",
+      "date": "2026-12-17",
+      "mins": 5,
+      "tags": [
+        "Arduinator",
+        "Música de las Esferas",
+        "Universos"
+      ],
+      "seccion": "chamalnquimyst-labs",
+      "anclada": true,
+      "version": {
+        "universo": "arduinator",
+        "v": "sinfonía"
+      },
+      "img": "posts/arduinator-sinfonia/img/nebulosa.jpg"
+    },
+    {
+      "slug": "lo-que-el-perro-olvido",
+      "title": "Lo que el perro olvidó",
+      "hook": "¿Y si eso que llamas deber no fuera tuyo?",
+      "deck": "Sobre el collar invisible que casi todos llevamos puesto: la domesticación, la tiranía de los «debería» de Karen Horney, el niño que estaba antes del collar y lo que la manada enseña sobre convivir sin destrozarse.",
+      "date": "2026-11-28",
+      "mins": 14,
+      "tags": [
+        "Psique",
+        "Naturaleza",
+        "Individuación"
+      ],
+      "seccion": "wild-medicine",
+      "anclada": true,
+      "img": "posts/lobos-psicologia-conjetural/img/v4-aullido.jpg"
+    },
+    {
+      "slug": "el-collar-del-terapeuta",
+      "title": "El collar del terapeuta",
+      "hook": "¿Qué «debería» llevas tú a cada sesión?",
+      "deck": "La tiranía de los «debería» de Karen Horney leída desde las dos sillas: para psicólogos que también son pacientes, con herramientas para practicar primero en uno mismo.",
+      "date": "2026-12-01",
+      "mins": 12,
+      "tags": [
+        "Para terapeutas",
+        "Psique",
+        "Horney"
+      ],
+      "seccion": "wild-medicine"
+    },
+    {
+      "slug": "bitacora-del-capitan",
+      "title": "Bitácora del Capitán Black",
+      "hook": "Alguien tiene que anotar lo que hacen esos dos.",
+      "deck": "El Capitán Black registra lo que Ralok y Jyörg hicieron mientras navegaban, cuadra las cuentas y opina sobre lo que escriben «los niños».",
+      "date": "2026-12-12",
+      "mins": 5,
+      "tags": [
+        "Saga",
+        "Capitán Black"
+      ],
+      "seccion": "chamalnquimyst-labs",
+      "img": "posts/bitacora-del-capitan/img/sol-verde.jpg"
+    },
+    {
+      "slug": "el-arbol-del-conocimiento",
+      "title": "El árbol del conocimiento",
+      "hook": "¿Y si tu cerebro fuera un submarino?",
+      "deck": "Humberto Maturana y Francisco Varela explicaron qué es estar vivo y qué es conocer. Sus ideas, contadas para alguien de 12 años, y por qué importan en terapia.",
+      "date": "2026-12-11",
+      "mins": 9,
+      "tags": [
+        "Biología del conocer",
+        "Para curiosos de 12 años"
+      ],
+      "seccion": "wild-medicine",
+      "serie": "aportes-chilenos"
+    },
+    {
+      "slug": "el-sueno-inconcluso",
+      "title": "El sueño inconcluso",
+      "hook": "Lo que soñaron y el mundo todavía no actualiza.",
+      "deck": "Maturana y Varela para sapientes: autopoiesis, el observador, el emocionar, la neurofenomenología y seis sueños que siguen abiertos.",
+      "date": "2026-12-11",
+      "mins": 22,
+      "tags": [
+        "Biología del conocer",
+        "Para sapientes"
+      ],
+      "seccion": "wild-medicine",
+      "serie": "aportes-chilenos",
+      "cruces": [
+        "pulmon-verde",
+        "chamalnquimyst-labs"
+      ]
+    },
+    {
+      "slug": "una-noche-muy-oscura",
+      "title": "Una noche muy oscura, un búho salió volando",
+      "hook": "¿Dónde descansas de verdad?",
+      "deck": "El primer cuento que escribí empezaba con un búho. Treinta años después lo encontré durmiendo dentro de un árbol, y ahora respira en Chamalnquimyst Labs: en 2D, en 3D y en primera persona.",
+      "date": "2026-12-12",
+      "mins": 4,
+      "tags": [
+        "Saga",
+        "Búho",
+        "Respiración"
+      ],
+      "seccion": "chamalnquimyst-labs",
+      "cruces": [
+        "wild-medicine"
+      ],
+      "img": "posts/una-noche-muy-oscura/img/arbol-y-panel.jpg"
+    },
+    {
+      "slug": "kairos-2-0",
+      "title": "Kairós 2.0 · El huracán de los recuerdos",
+      "hook": "¿Y si tu vida fuera un huracán con calma en el centro?",
+      "deck": "Todos los Kairós giran ahora en un solo torbellino que crece hacia arriba. Los colores tienen sentido, la duración también, y en el ojo del huracán Isa abre la puerta de su casa.",
+      "date": "2026-12-12",
+      "mins": 7,
+      "tags": [
+        "Kairós",
+        "Versión 2.0",
+        "Universos"
+      ],
+      "seccion": "chamalnquimyst-labs",
+      "anclada": true,
+      "version": {
+        "universo": "kairos",
+        "v": "2.0"
+      },
+      "img": "posts/kairos-2-0/img/foto-huracan.jpg"
+    },
+    {
+      "slug": "sembrar-con-voluntad",
+      "title": "Sembrar con voluntad",
+      "hook": "Lo que cuesta algo se siembra mirando.",
+      "deck": "En el huerto infinito de Mundo Interior, sembrar un Kairós ahora cuesta los Puntos de Voluntad que cada persona decide.",
+      "date": "2026-12-12",
+      "mins": 2,
+      "tags": [
+        "Mundo Interior",
+        "Versión"
+      ],
+      "seccion": "chamalnquimyst-labs",
+      "version": {
+        "universo": "mundointerior",
+        "v": "siembra"
+      }
+    },
+    {
+      "slug": "primer-plano",
+      "title": "Primer plano",
+      "hook": "Cuando miras algo de verdad, lo demás se aquieta.",
+      "deck": "En el Sol de Voluntad, el universo que observas crece hasta llenar la pantalla y el Sol se aquieta para dejarle toda su energía. Sagitario A* recupera su tamaño.",
+      "date": "2026-12-12",
+      "mins": 2,
+      "tags": [
+        "Sol de Voluntad",
+        "Versión"
+      ],
+      "seccion": "chamalnquimyst-labs",
+      "version": {
+        "universo": "sol",
+        "v": "primer plano"
+      },
+      "img": "posts/primer-plano/img/sol-corona.jpg"
+    },
+    {
+      "slug": "bitacora-de-jyorg-y-ralok",
+      "title": "Bitácora de Jyörg y Ralok",
+      "hook": "Ninguna versión avanza sin pasar por este cuaderno.",
+      "deck": "Lo que Ralok y Jyörg anotan cada vez que el laboratorio cambia de versión. Black lo lee después.",
+      "date": "2026-12-12",
+      "mins": 4,
+      "tags": [
+        "Saga",
+        "Jyörg",
+        "Ralok"
+      ],
+      "seccion": "chamalnquimyst-labs",
+      "img": "posts/lobos-psicologia-conjetural/img/v5-manada.jpg"
+    }
+  ],
+  "_regla": "Orden de Chamalnquimyst: ninguna versión avanza sin entrada en esta bitácora. La versión anterior no se reemplaza: queda en su archivo. Cada versión registra también su hito en versiones.json y en killerpendiente/evolucion.json, una anotación en la bitácora de Jyörg y Ralok y la opinión del Capitán Black."
+}

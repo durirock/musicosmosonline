@@ -274,6 +274,21 @@
    "psique": "El centro que ordena sin dominar. Cada tarea cumplida lo alimenta: crece y cambia de color por etapas, como una estrella. Los aspectos orbitan a su alrededor y todos los universos giran en torno a él.",
    "hitos": [
     {
+     "v": "primer plano",
+     "nombre": "Primer plano",
+     "f": "diciembre 2026",
+     "color": "#ffcc55",
+     "plataformas": [
+      "web"
+     ],
+     "puntos": [
+      "El universo que miras crece hasta llenar la pantalla (4 s en los planetas, 5 s en Sagitario A*) y el Sol deja de dibujar para cederle toda la energía",
+      "Sagitario A* con el mismo tamaño que los demás mundos; un clic entra de lleno",
+      "Vuelo continuo por escenas, órbita libre del Sol, radar que se duerme y se arrastra, huevo guardado para despertar sin KP"
+     ],
+     "post": "../blog/posts/primer-plano/"
+    },
+    {
      "v": "etapas",
      "nombre": "El Sol que crece",
      "f": "noviembre 2026",
@@ -447,11 +462,31 @@
    "color2": "#C8A2FF",
    "tipo": "mundo",
    "conectado": false,
-   "url": "../tiempo.html",
+   "url": "../kairos.html",
    "arquetipo": "El yo futuro",
    "que_es": "Cápsula de tiempo. Grabas tu voz, un texto, una foto o un video para tu yo del futuro y eliges cuándo te llega («rebotes»). Cada mensaje es un pequeño astro alrededor de un púlsar central.",
    "psique": "Kairós es el tiempo oportuno, no el del reloj. Te grabas sabiendo que te escuchará tu yo del futuro: un hilo que sostiene quién eres a través del tiempo. La creación más querida de su autor.",
    "hitos": [
+    {
+     "v": "2.0",
+     "nombre": "El huracán de los recuerdos",
+     "f": "diciembre 2026",
+     "color": "#7fd8ff",
+     "plataformas": [
+      "web",
+      "celular",
+      "VR"
+     ],
+     "puntos": [
+      "Todos los recuerdos giran en un solo torbellino que crece hacia arriba: los nuevos arriba, los viejos bajan por gravedad",
+      "Sembrar muchos Kairós, cada color con su sentido (el celeste es la esencia) y cada siembra cuesta los Pv que uno decide",
+      "La duración es un color: menos de 1 min celeste, 1–3 rojo, 3–5 verde, 5–7 amarillo, más de 7 azul",
+      "En el ojo del huracán, la casa de Isa: valle, cascadas que suenan, tótems de sur a norte y el altar de la invocación",
+      "Mapa 2D, selección con lazo, constelaciones, compartir por WhatsApp, Telegram, Facebook, Instagram o correo, y Oculus"
+     ],
+     "archivo": "../kairos2.html",
+     "post": "../blog/posts/kairos-2-0/"
+    },
     {
      "v": "coordenadas",
      "nombre": "Recuerdos con lugar",
@@ -461,7 +496,8 @@
       "Hasta 3 fotos o videos de una vez",
       "Viene: sembrar Kairós en coordenadas de Mundo Interior"
      ],
-     "camino": true
+     "camino": true,
+     "archivo": "../tiempo.html"
     },
     {
      "v": "Bóveda",
@@ -497,6 +533,20 @@
    "que_es": "Universo 3D de paneles flotantes (texto, imagen, video, audio) que se recorren como habitaciones. Tiene una Forja para crear soles de audio y estrellas Kairós, una Bóveda, radar y Radio Tagua Tagua.",
    "psique": "Paneles que flotan como habitaciones de la memoria. Los días se vuelven constelaciones navegables: un calendario que se recorre por dentro, con intimidad y calma.",
    "hitos": [
+    {
+     "v": "siembra",
+     "nombre": "Sembrar con voluntad",
+     "f": "diciembre 2026",
+     "color": "#00e5cc",
+     "plataformas": [
+      "web"
+     ],
+     "puntos": [
+      "Sembrar un Kairós en el huerto infinito cuesta los Puntos de Voluntad que cada persona fija",
+      "Se descuenta de los Pv canjeables y queda en la libreta del Banco; sin sesión, siembra libre"
+     ],
+     "post": "../blog/posts/sembrar-con-voluntad/"
+    },
     {
      "v": "coordenadas",
      "nombre": "Viaje nostálgico",
@@ -545,9 +595,36 @@
    "conectado": true,
    "url": "../aerocosmos.html",
    "arquetipo": "El cuerpo en vuelo",
-   "que_es": "Simulador de parapente sobre un planeta procedural: corrientes que suben y bajan, ciclo de día y noche, nubes y nebulosas que laten con un groove funk o con Radio Tagua Tagua.",
+   "que_es": "Un planeta hecho con los dibujos de Andrés. Se vuela en parapente entre corrientes reales y, al tocar tierra, el vuelo se vuelve pantera, jaguar o puma. Una banda de funk con instrumentos reales improvisa sin repetirse y cada nota del bajo enciende los trazos.",
    "psique": "Volar en parapente sobre un mundo que respira con la música: el cuerpo, el ritmo y el juego. Cuando cumples pendientes, el ecosistema florece bajo tus alas.",
    "hitos": [
+    {
+     "v": "núcleo",
+     "nombre": "Viaje al núcleo",
+     "f": "diciembre 2026",
+     "puntos": [
+      "Bocas y túneles que bajan al centro del planeta, donde late el núcleo funk; del centro salen nueve galerías, una por ritmo, hacia otros lugares",
+      "Paquidermo Funk: el noveno ritmo, al paso y con el peso de los elefantes",
+      "Mandos para la velocidad, el ritmo y el groove: recto o con vaivén, empujado o recostado, pocas o muchas notas"
+     ],
+     "archivo": "../aerocosmos.html",
+     "post": "../blog/posts/bitacora-del-capitan/"
+    },
+    {
+     "v": "felino",
+     "nombre": "La banda y el felino",
+     "f": "diciembre 2026",
+     "puntos": [
+      "Núcleo funk nuevo: instrumentos grabados de verdad, con el bajo como corazón, y ocho ritmos que recorren la historia del funk y van más allá, todos sobre el mismo planeta",
+      "Al aterrizar: pantera de noche, jaguar en lo verde, puma en lo alto; la zancada va prendida al pulso",
+      "La tinta de los trazos se enciende con cada nota del bajo",
+      "Cielo, auroras, nubes, pasto, bosque y agua nuevos",
+      "El Caudal: un solo planeta, tejido desde los dibujos, que se adelanta a quien lo recorre; lo lejano ya lleva los trazos y nada aparece de golpe",
+      "Reconoce teléfono, computador, tarjeta gráfica y touchpad, y ajusta el detalle midiendo la fluidez"
+     ],
+     "archivo": "../aerocosmos-v2.html",
+     "post": "../blog/posts/bitacora-del-capitan/"
+    },
     {
      "v": "Cartógrafo",
      "nombre": "AeroCosmos Cartógrafo",
@@ -555,7 +632,8 @@
      "puntos": [
       "Entra a la red de portales, precalentado para entrar sin espera",
       "Conectado a la nube"
-     ]
+     ],
+     "archivo": "../aerocosmos-v1.html"
     },
     {
      "v": "funk mastered",
@@ -581,7 +659,8 @@
      "f": "marzo 2026",
      "puntos": [
       "Terreno procedural y núcleo funk que reacciona al audio"
-     ]
+     ],
+     "archivo": "../planetafunk.html"
     }
    ]
   },
@@ -1112,6 +1191,39 @@
    "psique": "El Mu es una moneda que no fomenta la codicia: alimenta los universos. El sueño: que algún día sea dinero real que cuide bosques y tierra.",
    "hitos": [
     {
+     "v": "voces",
+     "nombre": "La piedra elige su voz",
+     "f": "diciembre 2026",
+     "puntos": [
+      "Selector de voz de la piedra: Hang, piano, koto o mezcla (el salto elige)",
+      "Cada nota nace de la altura y la distancia del salto; nunca tres notas iguales seguidas",
+      "Imagen nítida en computador: la resolución adaptativa ya no queda pegada abajo"
+     ],
+     "archivo": "../labs/",
+     "post": "../blog/posts/labs-hang/"
+    },
+    {
+     "v": "hang",
+     "nombre": "La piedra que canta en acero",
+     "f": "diciembre 2026",
+     "puntos": [
+      "La portada de Chamalnquimyst Labs (labs/): cada patito golpea un Hang real en Re menor (FreePats, CC0)",
+      "Siete escalas de handpan que caben en sus nueve notas: Mystic, Celtic, Amara y Pygmy al amanecer; Akebono, Integral y Kurd al atardecer",
+      "La escala cambia cada ~60 s y toda la orquesta la sigue"
+     ],
+     "archivo": "../labs/hang-1/",
+     "post": "../blog/posts/labs-hang/"
+    },
+    {
+     "v": "koto",
+     "nombre": "La piedra en el agua",
+     "f": "diciembre 2026",
+     "puntos": [
+      "Portada de Chamalnquimyst Labs: la piedra que hace patitos hacia el sol, con koto, piano y shakuhachi"
+     ],
+     "archivo": "../labs/koto/"
+    },
+    {
      "v": "kpweb",
      "nombre": "Abre la Botica",
      "f": "noviembre 2026",
@@ -1164,6 +1276,110 @@
    ]
   },
   {
+   "id": "orquesta",
+   "nombre": "Orquesta del Surgente",
+   "simbolo": "♫",
+   "color": "#F2B36B",
+   "color2": "#C9A6FF",
+   "tipo": "laboratorio",
+   "conectado": false,
+   "url": "../orquesta/index.html",
+   "arquetipo": "El compositor interior",
+   "que_es": "Una orquesta que compone, toca y dibuja sinfonías desde una melodía o una semilla. Su núcleo, la Música de las Esferas, suena dentro de los demás universos.",
+   "psique": "El niño que tararea y el maestro que escribe, en la misma mesa. Nada se borra: cada versión se suma a las anteriores.",
+   "hitos": [
+    {
+     "v": "tres vuelos",
+     "nombre": "El Fénix, la Dragona y el Hijo",
+     "f": "diciembre 2026",
+     "color": "#6FC3FF",
+     "plataformas": [
+      "web",
+      "celular"
+     ],
+     "puntos": [
+      "Dos sinfonías infinitas más: el Vuelo de la Dragona, en las escalas de Oriente, y el Hijo de los dos cielos, que mezcla a ambos",
+      "Cuatro sinfonías nuevas: la gesta de los reinos, el viento entre los bambúes, Kai Kai y Treng Treng, Isa",
+      "Las serpientes de agua y fuego suben trenzadas alrededor del Fénix",
+      "La energía azul en las órbitas; el disco se hunde con los graves como un parlante"
+     ],
+     "archivo": "../orquesta/index.html",
+     "post": "../blog/posts/los-tres-vuelos/"
+    },
+    {
+     "v": "para mi niño",
+     "nombre": "La música de quien la hizo",
+     "f": "diciembre 2026",
+     "color": "#F2B36B",
+     "plataformas": [
+      "web",
+      "celular"
+     ],
+     "puntos": [
+      "La primera obra del autor viene adentro: «Para mi niño», treinta y seis minutos de piano improvisado mientras llovía en noviembre",
+      "Las notas que se escaparon: la orquesta aparta los roces de la tecla vecina antes de tocar, sin tocar el tiempo, la fuerza ni el pedal",
+      "La Consola de las Esferas en todos los universos, y los datos del Arduinator",
+      "La biblioteca recuerda tus MIDI; se instala como app",
+      "Al abrir: para todos los Homo sapiens amans"
+     ],
+     "archivo": "../orquesta/index.html",
+     "post": "../blog/posts/para-mi-nino/"
+    },
+    {
+     "v": "raíz y fruto",
+     "nombre": "La música construye su cuerpo",
+     "f": "diciembre 2026",
+     "color": "#F2B36B",
+     "plataformas": [
+      "web",
+      "celular"
+     ],
+     "puntos": [
+      "Esferas: formas de granos hacia arriba, poliedro de doce notas hacia abajo que se contrae con los tritonos, plasma desde cada instrumento",
+      "El color de cada nota sale de su frecuencia subida hasta la luz visible",
+      "El agujero negro gira y desdobla lo que pasa detrás; la orquesta se ve desde la platea",
+      "Versión liviana cuando el equipo no entrega 3D",
+      "Informe técnico en Labs › Investigación",
+      "Viene: la Orquesta como consola de las Esferas en todos los universos, y los datos del Arduinator"
+     ],
+     "archivo": "../orquesta/index.html",
+     "post": "../blog/posts/el-camarote-de-jyorg/"
+    },
+    {
+     "v": "las esferas",
+     "nombre": "El núcleo viaja",
+     "f": "diciembre 2026",
+     "plataformas": [
+      "web",
+      "celular"
+     ],
+     "puntos": [
+      "La Música de las Esferas suena en Musicosmos, Sinfonía Gravitacional, el Sol de Voluntad y Durakinesis, con auroras en sus cielos",
+      "Partituras, MIDI, MusicXML, fragmentos y pistas para quien compone",
+      "Funciona sin internet una vez descargada",
+      "Español e inglés"
+     ],
+     "archivo": "../orquesta/index.html"
+    },
+    {
+     "v": "el fénix",
+     "nombre": "La sinfonía que no termina",
+     "f": "diciembre 2026",
+     "plataformas": [
+      "web",
+      "celular"
+     ],
+     "puntos": [
+      "Las primeras sinfonías, que no se borran",
+      "Un piano propio, leído y vestido de orquesta",
+      "El Vuelo del Fénix: cuarenta y ocho versiones por vuelo y se toca la mejor",
+      "El agujero negro y las cuerdas que tocan cada nota"
+     ],
+     "archivo": "../orquesta/index.html"
+    }
+   ]
+  },
+  {
    "id": "arduinator",
    "nombre": "Arduinator",
    "simbolo": "⌬",
@@ -1176,6 +1392,25 @@
    "que_es": "Hardware vivo: un Arduino con sensores (a futuro, solar y fuera de la red) para que Musicosmos y los demás universos reaccionen al mundo físico.",
    "psique": "La máquina como organismo: un holobionte que siente su entorno. Lo digital toca tierra.",
    "hitos": [
+    {
+     "v": "sinfonía",
+     "nombre": "La sinfonía de la naturaleza",
+     "f": "diciembre 2026",
+     "color": "#34d399",
+     "plataformas": [
+      "web",
+      "celular"
+     ],
+     "puntos": [
+      "Planeta propio en el Sol de Voluntad: nebulosa 3D de la Música de las Esferas; su satélite abre la web completa",
+      "Orquesta grabada en afinación justa (piano, arpa, cuerdas, coro, celesta) movida por los sensores: VPD, luz, suelo, AD8232 y riego",
+      "Teclado de las esferas (computador, pantalla o MIDI): la mano guía la armonía y empuja la bio-respuesta; el riego sigue determinista",
+      "Simulador del invernadero con clima real de cualquier ciudad del mundo, ensamblado pieza a pieza y encargo al ingeniero",
+      "Viene: datos reales del ESP32 por USB-C y el planeta en Guardianes 2"
+     ],
+     "archivo": "../arduinator.html?modo=esferas",
+     "post": "../blog/posts/arduinator-sinfonia/"
+    },
     {
      "v": "montaje",
      "nombre": "De la pantalla a la mano",
@@ -1420,6 +1655,92 @@
      "puntos": [
       "La primera comunidad que nació sola"
      ]
+    }
+   ]
+  },
+  {
+   "id": "lobos",
+   "nombre": "El planeta de los Lobos",
+   "simbolo": "☾",
+   "color": "#7FD38A",
+   "color2": "#2F8FB8",
+   "tipo": "mundo",
+   "conectado": false,
+   "url": "../lobos/index.html",
+   "arquetipo": "La manada sin jerarquías",
+   "que_es": "Psicología Conjetural: un planeta de bosque, regalo para Giorgio Tamburini, desde su libro La última batalla de los Lobos. Se entra como lobo sigma; cada noche hay una junta de blues donde los lobos vuelven a ser humanos.",
+   "psique": "La metáfora de los lobos: el superorganismo frente a la Bestia. Lo instintivo y lo humano se encuentran alrededor del fuego, y la música es el lugar común.",
+   "hitos": [
+    {
+     "v": "5",
+     "nombre": "La manada en línea",
+     "f": "diciembre 2026",
+     "color": "#7FD38A",
+     "plataformas": [
+      "web",
+      "celular"
+     ],
+     "puntos": [
+      "Otros lobos en el mismo bosque: nombre anónimo, fogatas de 16 o salas con clave",
+      "Llamarse, aullar, tocar juntos, voz y la wifi de la casa",
+      "Pulso común de la banda y loops que oye toda la manada",
+      "Mantas que se mecen, Jack de pipa toda la noche y la cabaña con el mate cerca"
+     ],
+     "archivo": "../lobos/index.html",
+     "post": "../blog/posts/lobos-psicologia-conjetural/"
+    },
+    {
+     "v": "4",
+     "nombre": "La cabaña de Jack",
+     "f": "diciembre 2026",
+     "color": "#7FD38A",
+     "plataformas": [
+      "web",
+      "celular"
+     ],
+     "puntos": [
+      "Lobos de Dennis Haupt con pelajes distintos: ninguno igual a otro",
+      "Sed, agua y la mirada del lobo",
+      "Cabaña de Jack: sillón al fuego, brasero, mate, bitácora, IDIL, radio, guitarra y ventana",
+      "Humo de pipa con argollas"
+     ],
+     "archivo": "../lobos/v4/index.html",
+     "post": "../blog/posts/lobos-psicologia-conjetural/"
+    },
+    {
+     "v": "3",
+     "nombre": "La banda de verdad",
+     "f": "diciembre 2026",
+     "puntos": [
+      "Instrumentos grabados y panel para improvisar",
+      "Jack en la junta; el amanecer devuelve a los lobos",
+      "Tres lunas en el cielo"
+     ],
+     "archivo": "../lobos/v3/index.html",
+     "post": "../blog/posts/lobos-psicologia-conjetural/"
+    },
+    {
+     "v": "2",
+     "nombre": "El cuerpo del lobo",
+     "f": "diciembre 2026",
+     "puntos": [
+      "Paso, trote y galope; noches de luna",
+      "Olfato de colores, radar, cabaña en primera persona",
+      "El libro completo, para leer y descargar"
+     ],
+     "archivo": "../lobos/v2/index.html",
+     "post": "../blog/posts/lobos-psicologia-conjetural/"
+    },
+    {
+     "v": "1",
+     "nombre": "El planeta sin ciudades",
+     "f": "diciembre 2026",
+     "puntos": [
+      "Bosque procedural, jauría, fauna en paz y 32 piedras",
+      "Fases de la luna y juntas de blues"
+     ],
+     "archivo": "../lobos/v1/index.html",
+     "post": "../blog/posts/lobos-psicologia-conjetural/"
     }
    ]
   }

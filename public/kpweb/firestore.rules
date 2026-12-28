@@ -19,6 +19,12 @@ service cloud.firestore {
         && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 80;
     }
 
+    // Espacio propio de cada cuenta de Google: solo su dueño lee y escribe
+    match /cuentas/{uid}/{coleccion}/{resto=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
     match /aspectos/{nombre} {
       allow read: if dentro();
       allow create, update: if dentro() && yo() == nombre;
@@ -50,6 +56,28 @@ service cloud.firestore {
     }
 
     // ── Musicosmos · el cosmos ordenado en el Constelador (coordenadas, mensajes, nebulosas, órbitas; el audio no sube) ──
+    // ── Lista de correo de la Bitácora y wildmedicine.cl (blog/assets/suscribir.js): solo crear ──
+    match /suscriptores/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['correo', 'nombre', 'origen', 'fecha'])
+        && request.resource.data.correo is string && request.resource.data.correo.size() < 160
+        && request.resource.data.correo.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() < 80
+        && request.resource.data.origen in ['bitacora', 'wildmedicine', 'chamalnquimyst'];
+      allow read, update, delete: if false;
+    }
+
+    // ── Kairós 2.0 · dónde vive cada Kairós sembrado y los textos de sus recuerdos (los archivos se quedan en el dispositivo) ──
+    match /kairos/{id} {
+      allow read: if dentro();
+      allow create: if dentro() && request.resource.data.aspecto == yo();
+      allow update, delete: if dentro() && resource.data.aspecto == yo();
+    }
+    match /kairos_recuerdos/{id} {
+      allow read: if dentro();
+      allow create: if dentro() && request.resource.data.aspecto == yo();
+      allow update, delete: if dentro() && resource.data.aspecto == yo();
+    }
+
     match /musicosmos_cosmos/{id} {          // es de la misma persona: todos sus aspectos lo ven y lo ordenan
       allow read, write: if dentro();
     }
@@ -168,5 +196,12 @@ service cloud.firestore {
         allow create: if huellaValida(request.resource.data, 800);
       }
     }
+
+    // ── Nutrir · el Sol Verde (nutrir/): todos leen; solo el Puente Nutrir escribe (con la cuenta dueña) ──
+    match /nutrir_resumen/{doc}      { allow read: if true; allow write: if false; }
+    match /nutridores/{id}           { allow read: if true; allow write: if false; }
+    match /nutrir_objetivos/{id}     { allow read: if true; allow write: if false; }
+    match /nutrir_movimientos/{id}   { allow read: if true; allow write: if false; }
+    match /nutrir_pagos/{id}         { allow read, write: if false; }
   }
 }

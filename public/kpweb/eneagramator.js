@@ -83,9 +83,11 @@
   };
   const nombreDe = (n) => { const p = E.puntos[n]; return !p ? 'Punto ' + n : p.tipo === 'pausa' ? 'Pausa · respiración' : p.nombre; };
   const totalRuta = (r = E.ruta) => r.reduce((s, n) => s + minutosDe(n), 0);
+  // Ángulos del eneagramator.html original: simétrico respecto del eje del 9, que va arriba
+  const ANGULO = { 9: -90, 1: -55, 2: -15, 3: 35, 4: 75, 5: 105, 6: 145, 7: 195, 8: 235 };
   function puntoXY(n, cx, cy, R) {
     if (n === 10) return [cx, cy];
-    const a = (-90 + 40 * (n % 9)) * Math.PI / 180;            // 9 arriba, igual que ✶ Conexiones
+    const a = ANGULO[n] * Math.PI / 180 + rot;                  // gira despacio mientras la quest avanza
     return [cx + R * Math.cos(a), cy + R * Math.sin(a)];
   }
 
@@ -105,6 +107,7 @@
         </div>
         <div class="enea-cuerpo">
           <div class="enea-lienzo">
+            <button id="enea-luces" class="enea-luces" type="button" title="Luces: brillo de neón" aria-label="Luces del eneagrama">✦</button>
             <canvas id="enea-cv" aria-label="Eneagrama de la quest"></canvas>
             <p class="enea-ayuda" id="enea-ayuda">Toca un punto para darle un paso · mantén presionado para sumarlo a la ruta</p>
           </div>
@@ -116,42 +119,52 @@
     $('#enea-obj').oninput = (e) => { E.objetivo = e.target.value; guardar(); };
     $('#enea-b-nueva').onclick = nuevaQuest;
     $('#enea-b-log').onclick = verBitacora;
+    const bl = $('#enea-luces');
+    bl.classList.toggle('on', luces);
+    bl.onclick = () => { luces = !luces; bl.classList.toggle('on', luces); try { localStorage.setItem('kp_enea_luces', luces ? '1' : '0'); } catch (e) { } };
     gestos();
     montado = true;
   }
 
   // ══ lienzo ══════════════════════════════════════════════════════
   let rot = 0, pulsoT = 0, geo = { cx: 0, cy: 0, R: 1 };
+  // Estética del eneagramator.html original: neón sobre negro, ley del 3 verde, héxada magenta, ruta cian, avance dorado.
+  // «Luces» (✦) enciende el brillo; apagado gasta menos (sin sombras).
+  let luces = true; try { luces = localStorage.getItem('kp_enea_luces') !== '0'; } catch (e) { }
+  const NEON = { cian: '#00F0FF', oro: '#FFD700', ley3: '#39FF14', hexada: '#E879F9', paso: '#D946EF', hecho: '#00FF00', pulso: '#22d3ee' };
   function dibujar() {
     if (!activo() || !cv) { raf = null; return; }
     const r = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
     if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
     ctx.setTransform(r, 0, 0, r, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.4;
+    const cx = w / 2, cy = h / 2, R = Math.min(cx, cy) * 0.75;
     geo = { cx, cy, R };
     const m = E.mision, t = performance.now() / 1000;
-    if (m && !m.pausada && !K.reducido) rot += 0.0004;
+    if (m && !m.pausada && !K.reducido) rot += 0.0005;
     pulsoT = t;
     const P = (n) => puntoXY(n, cx, cy, R);
-    const linea = (pts, col, an, cerrar, guion) => {
+    const brillo = (col, b) => { ctx.shadowColor = col; ctx.shadowBlur = luces ? b : 0; };
+    const linea = (pts, col, an, cerrar, guion, b) => {
       ctx.beginPath(); pts.forEach((n, i) => { const [x, y] = P(n); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
       if (cerrar) ctx.closePath();
-      ctx.setLineDash(guion || []); ctx.strokeStyle = col; ctx.lineWidth = an; ctx.stroke(); ctx.setLineDash([]);
+      ctx.setLineDash(guion || []); ctx.strokeStyle = col; ctx.lineWidth = an; brillo(col, b || 0); ctx.stroke();
+      ctx.setLineDash([]); ctx.shadowBlur = 0;
     };
-    // círculo y leyes
-    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(125,255,176,.22)'; ctx.lineWidth = 1.4; ctx.stroke();
-    linea(LEY3, 'rgba(57,255,20,.30)', 1.6, true);
-    linea(HEXADA, 'rgba(232,121,249,.28)', 1.6, true);
-    // ruta
     const ruta = m ? m.ruta : E.ruta;
+    const lograda = !!(m && m.terminada && ruta.length && ruta.every((n) => m.hechos.includes(n)));
+    // círculo y leyes
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.strokeStyle = lograda ? NEON.oro : NEON.cian; ctx.lineWidth = 2; brillo(ctx.strokeStyle, 5); ctx.stroke(); ctx.shadowBlur = 0;
+    linea(LEY3, NEON.ley3, 3, true, null, 15);
+    linea(HEXADA, NEON.hexada, 3, true, null, 15);
+    // ruta
     if (ruta.length > 1) {
-      linea(ruta, 'rgba(0,240,255,.85)', 2.6, false);
-      linea([ruta[ruta.length - 1], ruta[0]], m && m.terminada ? 'rgba(255,215,0,.9)' : 'rgba(0,240,255,.45)', 2, false, [6, 8]);   // el circuito se cierra solo
+      linea(ruta, NEON.cian, 3, false, null, 10);
+      linea([ruta[ruta.length - 1], ruta[0]], m && m.terminada ? NEON.oro : 'rgba(0,240,255,.55)', 2, false, [6, 8]);   // el circuito se cierra solo
       if (m) {
-        const hechos = ruta.filter((n) => m.hechos.includes(n));
-        for (let i = 0; i < ruta.length - 1; i++) if (m.hechos.includes(ruta[i]) && (m.hechos.includes(ruta[i + 1]) || ruta[i + 1] === ruta[m.idx])) linea([ruta[i], ruta[i + 1]], 'rgba(255,215,0,.95)', 3.4, false);
-        if (hechos.length === ruta.length) linea([ruta[ruta.length - 1], ruta[0]], 'rgba(255,215,0,.95)', 3, false);
+        for (let i = 0; i < ruta.length - 1; i++) if (m.hechos.includes(ruta[i]) && (m.hechos.includes(ruta[i + 1]) || ruta[i + 1] === ruta[m.idx])) linea([ruta[i], ruta[i + 1]], NEON.oro, 4, false, null, 15);
+        if (ruta.every((n) => m.hechos.includes(n))) linea([ruta[ruta.length - 1], ruta[0]], NEON.oro, 4, false, null, 15);
       }
     }
     // puntos
@@ -160,35 +173,40 @@
       const enRuta = ruta.indexOf(n);
       const actual = m && !m.terminada && ruta[m.idx] === n;
       const hecho = m && m.hechos.includes(n), omit = m && m.omitidos.includes(n);
-      let rad = n === 10 ? 22 : 17;
-      if (actual) rad += 3 + Math.sin(t * 4) * 2;
-      ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2);
-      if (n === 10) {
-        const hay = !!(E.premio.desc || E.premio.base);
-        ctx.fillStyle = hay ? 'rgba(255,215,0,.85)' : 'rgba(20,28,24,.9)'; ctx.fill();
-        ctx.strokeStyle = '#FFD700'; ctx.lineWidth = 1.6; ctx.stroke();
+      const ley3 = LEY3.includes(n), hex = HEXADA.includes(n);
+      const premio = n === 10 && !!(E.premio.desc || E.premio.base);
+      const lleno = actual || hecho || enRuta >= 0 || !!p || premio;
+      ctx.beginPath(); ctx.arc(x, y, n === 10 ? 25 : actual ? 24 + Math.sin(t * 4) * 1.5 : 18, 0, Math.PI * 2);
+      if (actual) { ctx.fillStyle = NEON.oro; brillo(NEON.oro, 25); ctx.fill(); }
+      else if (omit) { ctx.fillStyle = '#2a2f2d'; ctx.fill(); ctx.strokeStyle = '#555'; ctx.lineWidth = 2; ctx.stroke(); }
+      else if (hecho) { ctx.fillStyle = NEON.hecho; brillo(NEON.hecho, 15); ctx.fill(); }
+      else if (enRuta >= 0) { ctx.fillStyle = NEON.cian; brillo(NEON.cian, 15); ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }
+      else if (n === 10) { ctx.fillStyle = premio ? NEON.oro : 'rgba(0,0,0,.8)'; brillo(NEON.oro, premio ? 10 : 0); ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = NEON.oro; ctx.lineWidth = 2; ctx.stroke(); }
+      else if (p) {
+        ctx.fillStyle = NEON.paso; brillo(NEON.paso, 15); ctx.fill(); ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; if (p.tipo === 'libre') ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
       } else {
-        const col = colorPaso(p);
-        ctx.fillStyle = hecho ? '#FFD700' : omit ? '#3a4440' : p ? col : 'rgba(8,12,10,.92)';
-        if (actual || (p && !hecho)) { ctx.shadowColor = actual ? '#FFD700' : col; ctx.shadowBlur = actual ? 22 : 10; }
-        ctx.fill(); ctx.shadowBlur = 0;
-        ctx.lineWidth = actual ? 3 : 1.6;
-        ctx.strokeStyle = actual ? '#FFD700' : enRuta >= 0 ? '#00F0FF' : LEY3.includes(n) ? 'rgba(57,255,20,.6)' : 'rgba(232,121,249,.55)';
-        if (p && p.tipo === 'libre') ctx.setLineDash([3, 3]);
-        ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(0,0,0,.8)'; ctx.fill();
+        if (ley3 && luces) {                       // la ley del 3 respira mientras está libre
+          const pulso = (Math.sin(Date.now() / 500) + 1) / 2;
+          ctx.strokeStyle = `rgba(34,211,238,${0.3 + pulso * 0.4})`; ctx.lineWidth = 2 + pulso * 2; brillo(NEON.pulso, 10 * pulso);
+        } else { ctx.strokeStyle = hex ? NEON.hexada : '#555'; ctx.lineWidth = 2; }
+        ctx.stroke();
       }
-      ctx.fillStyle = (p || n === 10 && (E.premio.desc || E.premio.base)) && !omit ? '#04110a' : '#9db0a7';
-      ctx.font = '700 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(n === 10 ? '◆' : String(n), x, y + 0.5);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = lleno && !omit ? '#000' : hex ? NEON.ley3 : ley3 ? NEON.pulso : '#777';
+      if (omit) ctx.fillStyle = '#888';
+      ctx.font = 'bold 12px Montserrat, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(n === 10 ? '10' : String(n), x, y + 0.5);
       // orden en la ruta (fuera del círculo)
       if (enRuta >= 0 && n !== 10) {
-        const [ox, oy] = puntoXY(n, cx, cy, R + 30);
-        ctx.fillStyle = '#00F0FF'; ctx.font = '600 11px system-ui, sans-serif'; ctx.fillText('·' + (enRuta + 1) + '·', ox, oy);
+        const [ox, oy] = puntoXY(n, cx, cy, R + 32);
+        ctx.fillStyle = NEON.cian; ctx.font = '600 11px system-ui, sans-serif'; ctx.fillText('·' + (enRuta + 1) + '·', ox, oy);
       }
-      // nombre corto bajo el punto
+      // nombre corto hacia el centro
       if (p && n !== 10) {
-        const [lx, ly] = puntoXY(n, cx, cy, R - 34);
-        ctx.fillStyle = 'rgba(230,239,233,.72)'; ctx.font = '500 10.5px system-ui, sans-serif';
+        const [lx, ly] = puntoXY(n, cx, cy, R - 36);
+        ctx.fillStyle = 'rgba(255,255,255,.78)'; ctx.font = '500 10.5px system-ui, sans-serif';
         const tx = String(p.tipo === 'pausa' ? 'pausa' : p.nombre); ctx.fillText(tx.length > 16 ? tx.slice(0, 15) + '…' : tx, lx, ly);
       }
     }
