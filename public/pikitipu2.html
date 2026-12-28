@@ -313,6 +313,13 @@ body.shake{animation:sacudir .42s}
 
 <!-- ── PORTAL ── -->
 <script src="kp-nube.js"></script>
+<style>
+/* celular: cada cosa en su lugar, sin pisarse */
+@media (pointer: coarse) { #btn-evo { font-size: .8rem; padding: 10px 16px; letter-spacing: .06em; } }
+@media (pointer: coarse) and (max-width: 700px) { :root { --mv-y: 79%; } .top-controls { left: 12px; right: 78px; gap: 10px; justify-content: space-between; } #ws { flex: none; max-width: 40%; } }
+@media (pointer: coarse) and (max-height: 500px) { :root:root { --mv-x: 246px; } .top-controls { left: 240px; right: 78px; gap: 12px; } #btn-bolsa { left: 238px !important; } }
+</style>
+<script>window.MENU_VIVO = { paneles: ['#dropmask'] };</script>
 <script src="portal.js" data-mundo="pikitipu"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.145.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.145.0/examples/js/postprocessing/EffectComposer.js"></script>

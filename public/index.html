@@ -1321,6 +1321,29 @@
     </div>
 
     <!-- ── PORTAL ── entrelazamiento de mundos (antes que los demás scripts) -->
+    <!-- celular: los botones sueltos se guardan en un menú desplegable (menu-vivo.js, lo carga portal.js) -->
+    <script>
+    window.MENU_VIVO = { cajon: { arriba: 10, derecha: 10, hojas: [
+        { sel: '#btnPerspective', simbolo: '◐', nombre: ['Cambiar vista', 'Change view'] },
+        { sel: '#btnTeleport', simbolo: '✦', nombre: ['Teletransporte', 'Teleport'] },
+        { sel: '#coordShare', simbolo: '⌖', nombre: ['Compartir dónde estoy', 'Share my location'] },
+        { sel: '#orbMove', simbolo: '✥', nombre: ['Mover orbes', 'Move orbs'] },
+        { sel: '#kpBtn', simbolo: '☄', nombre: ['Killer Pendiente', 'Killer Pendiente'] },
+        { sel: '#cosmosBar a', simbolo: '◈', nombre: ['Constelador', 'Constelador'] }, '#cosmosBoveda',
+        { sel: '#btnSettings', simbolo: '⚙', nombre: ['Ajustes', 'Settings'] }
+    ] }, paneles: ['#settingsMenu', '#kpPanel', '#teleportPanel'] };
+    </script>
+    <style>
+    @media (pointer: coarse) {
+        #esferas-boton { bottom: calc(178px + env(safe-area-inset-bottom) + var(--arpaH, 0px)) !important; right: calc(42px + env(safe-area-inset-right)) !important; }
+        body.mc-mobile #midiStatus { top: auto !important; bottom: calc(72px + env(safe-area-inset-bottom) + var(--arpaH, 0px)) !important; max-width: 140px !important; }
+        #coordPop { max-width: calc(100vw - 24px); }
+        html.mv-panel :is(#touch-controls, #arpaToggle, #esferas-boton, #midiStatus) { display: none !important; }
+        #settingsMenu { top: 60px !important; right: 10px !important; width: min(340px, calc(100vw - 20px)) !important; max-height: calc(100dvh - 76px) !important; box-sizing: border-box; }
+        #settingsMenu .alien-input, #settingsMenu input[type=text] { max-width: 100%; box-sizing: border-box; }
+    }
+    @media (pointer: coarse) and (max-height: 500px) { html:root { --mv-x: 196px; } }
+    </style>
     <script src="portal.js" data-mundo="musicosmos" data-grieta="mundointerior" data-crear="si"></script>
     <script src="kp-nube.js"></script>
     <script src="cosmos-registro.js"></script>
