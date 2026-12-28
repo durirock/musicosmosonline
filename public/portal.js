@@ -956,7 +956,9 @@
     }
 
     // ── Siembra de portales: aparecen al azar alrededor del viajero ──
-    const siembras = [];
+    //   sinRepetir: { lejos, espera }  (opcional) nunca dos portales abiertos hacia el mismo mundo; y donde
+    //   hubo uno, el mismo no vuelve a nacer a menos de `lejos` hasta pasados `espera` segundos
+    const siembras = [], huellas = [];
     function sembrar(cfg) {
         const c = Object.assign({ max: 3, distancia: [150, 350], altura: [0, 0], vida: [70, 140], intervalo: [10, 25],
             primero: 2.5, abanico: 70, tipos: [] }, cfg);
@@ -989,7 +991,15 @@
             });
             if (ahora < c.proximo || c.vivos.length >= c.max || !c.tipos.length) return;
             c.proximo = ahora + azar(c.intervalo[0], c.intervalo[1]) * 1000;
-            const tipo = elegir(c.tipos);
+            let tipos = c.tipos;
+            if (c.sinRepetir) {
+                const sr = c.sinRepetir;
+                for (let i = huellas.length - 1; i >= 0; i--) if (huellas[i].muere && ahora - huellas[i].muere > sr.espera * 1000) huellas.splice(i, 1);
+                tipos = tipos.filter(x => !portales.some(p => p.o.destino === x.destino) &&
+                    !huellas.some(h => h.o.destino === x.destino && h.grupo.position.distanceTo(pos) < sr.lejos));
+                if (!tipos.length) return;
+            }
+            const tipo = elegir(tipos);
             // en un abanico frente a la mirada, para que se vea nacer
             const fwd = new T.Vector3();
             if (escena3D.camara) escena3D.camara.getWorldDirection(fwd); else fwd.set(0, 0, -1);
@@ -1016,6 +1026,7 @@
             if (!h) return;
             h.vence = ahora + azar(tipo.vida ? tipo.vida[0] : c.vida[0], tipo.vida ? tipo.vida[1] : c.vida[1]) * 1000;
             c.vivos.push(h);
+            if (c.sinRepetir) huellas.push(h.portal);
         });
     }
 
