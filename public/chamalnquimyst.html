@@ -2633,6 +2633,11 @@ renderer.domElement.addEventListener('mousedown', e => {
   }
 });
 window.addEventListener('mouseup', () => { isDrag = false; });
+// avanzar con las teclas y girar la cámara moviendo el mouse, sin clic (lo llama mando.js)
+window.miradaGirar = (dx, dy) => {
+  if (_dockedSwfEntry || _diveAnim || _isOrbiting || SOLORB.on) return;
+  camYaw -= dx * 0.003; camPitch = Math.max(-Math.PI / 2.1, Math.min(Math.PI / 2.1, camPitch - dy * 0.003));
+};
 window.addEventListener('mousemove', e => {
   if (!isDrag) return;
   if (Math.hypot(e.clientX - dragStart.x, e.clientY - dragStart.y) > 5) wasDragged = true;
@@ -4736,17 +4741,18 @@ if (IS_TOUCH) {
   }, { passive: false });
 
   const cv = renderer.domElement; let lookId = null, lx = 0, ly = 0, pinchD = 0;
+  // targetTouches: solo los dedos sobre el cosmos. El que maneja un joystick no cuenta, así se avanza y se mira a la vez
   cv.addEventListener('touchstart', e => {
     if (_dockedSwfEntry && !_diveAnim) releaseSwfDock();
-    if (e.touches.length === 2) {
-      lookId = null; pinchD = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    if (e.targetTouches.length === 2) {
+      lookId = null; pinchD = Math.hypot(e.targetTouches[0].clientX - e.targetTouches[1].clientX, e.targetTouches[0].clientY - e.targetTouches[1].clientY);
     } else if (lookId === null) {
       const t = e.changedTouches[0]; lookId = t.identifier; lx = t.clientX; ly = t.clientY;
     }
   }, { passive: true });
   cv.addEventListener('touchmove', e => {
-    if (e.touches.length === 2 && pinchD > 0) {
-      const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    if (e.targetTouches.length === 2 && pinchD > 0) {
+      const d = Math.hypot(e.targetTouches[0].clientX - e.targetTouches[1].clientX, e.targetTouches[0].clientY - e.targetTouches[1].clientY);
       const delta = (pinchD - d) * 0.35; pinchD = d;
       if (SOLORB.on) { solOrbitaZoom(delta * 0.8); e.preventDefault(); return; }
       if (_isOrbiting && _flyTarget) {
@@ -4766,7 +4772,7 @@ if (IS_TOUCH) {
       e.preventDefault();
     }
   }, { passive: false });
-  const lookEnd = e => { for (const t of e.changedTouches) if (t.identifier === lookId) lookId = null; if (e.touches.length < 2) pinchD = 0; };
+  const lookEnd = e => { for (const t of e.changedTouches) if (t.identifier === lookId) lookId = null; if (e.targetTouches.length < 2) pinchD = 0; };
   cv.addEventListener('touchend', lookEnd); cv.addEventListener('touchcancel', lookEnd);
 
   (function pinchFly() {

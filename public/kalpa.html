@@ -939,6 +939,13 @@
             mouseTimer = setTimeout(hideCursor, 2000); // Ocultar tras 2s de inactividad
         }
 
+        // avanzar y girar la cámara a la vez: mouse sin clic con las teclas, segundo dedo con el joystick (lo llama mando.js)
+        window.miradaGirar = (dx, dy, tactil) => {
+            const s = tactil ? 0.004 : 0.002;
+            camera.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), -dx * s);
+            camera.rotateX(-dy * s);
+        };
+
         // --- FUNCION DE VUELO NIVELADO (TECLA 4) ---
         function levelFlight() {
             // Obtener dirección actual

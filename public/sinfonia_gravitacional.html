@@ -602,6 +602,7 @@
         }
         @media (pointer: coarse) {
             .joystick-zone { display: block; }
+            #nutrir-orbe { bottom: calc(0.9rem + 90px) !important; }   /* el orbe tapaba el joystick izquierdo */
             /* el botón de regreso no compite con el joystick derecho */
             #btn-back { right: auto; left: 50%; transform: translateX(-50%); bottom: 1.2rem; }
         }
@@ -1941,6 +1942,20 @@
             camera.position.copy(controls.target).add(off);
             camera.lookAt(controls.target);
         }
+        // avanzar y girar la cámara a la vez: mouse sin clic con las teclas, segundo dedo con el joystick (lo llama mando.js)
+        window.miradaGirar = (dx, dy, tactil) => {
+            const k = tactil ? 1.5 : 1;
+            if (GAZE.active) { GAZE.yaw -= dx * 0.003 * k; GAZE.pitch = Math.max(-1.4, Math.min(1.4, GAZE.pitch - dy * 0.003 * k)); return; }
+            if (FLIGHT.active) { FLIGHT.recenter = false; FLIGHT.yaw -= dx * 0.004 * k; FLIGHT.pitch = Math.max(-1, Math.min(1, FLIGHT.pitch - dy * 0.004 * k)); return; }
+            if (!controls || !controls.enabled || isZoomed || isAnimatingZoom) return;
+            // se gira la mirada desde donde está la nave (como Q/E), para que W avance hacia donde se mira
+            const off = new THREE.Vector3().subVectors(controls.target, camera.position);
+            const sph = new THREE.Spherical().setFromVector3(off);
+            sph.theta -= dx * 0.003 * k;
+            sph.phi = Math.max(0.08, Math.min(Math.PI - 0.08, sph.phi + dy * 0.003 * k));
+            controls.target.copy(camera.position).add(off.setFromSpherical(sph));
+            camera.lookAt(controls.target);
+        };
         function pipZoom(factor) {
             if (GAZE.active) { GAZE.fovT = Math.max(28, Math.min(85, GAZE.fovT * factor)); return; }
             if (FLIGHT.active) { FLIGHT.zoomT = Math.max(-3, Math.min(30, (FLIGHT.zoomT || 0) + (factor > 1 ? 1.5 : -1.5))); return; }

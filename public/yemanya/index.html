@@ -2030,6 +2030,8 @@ if(MOB)document.body.classList.add('touch');
 addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const tf=e.pointerType==='mouse'?1:1.5;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
   S.yawT-=dx*.005*tf;if(S.mode==='3d')S.pitchT=clamp(S.pitchT-dy*.004*tf,-1.4,1.4);});
 addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id)drag=null;});
+// avanzar y girar la cámara a la vez: mouse sin clic con las teclas, segundo dedo con el joystick (lo llama mando.js)
+window.miradaGirar=(dx,dy,tactil)=>{if(S.phase!=='ocean')return;const tf=tactil?1.5:.8;S.yawT-=dx*.005*tf;if(S.mode==='3d')S.pitchT=clamp(S.pitchT-dy*.004*tf,-1.4,1.4);};
 addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const moved=Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy),tap=moved<8&&performance.now()-drag.t<450;drag=null;if(!tap)return;
   if(S.mode==='2d'){const w=innerWidth,h=innerHeight,s=Math.min(w,h)/80,wx=S.pos.x+(e.clientX-w/2)/s,wz=S.pos.z+(e.clientY-h/2)/s;
     const m=pickNear(wx,wz,4);if(m)selectAnimal(m);else S.dest=new THREE.Vector3(wx,S.pos.y,wz);}
