@@ -1419,7 +1419,7 @@ const PLANETS = [
   { id: 'organismo', name: 'Organismo Mayor', url: 'organismo.html', col: 0xff6a5a, orbitR: 162, spd: 0.00035, sz: 3.8, detail: 5, incl: 0.1, desc: 'Alsinea, el felino y la ribera: el ecosistema visto como un solo ser. Responde al piano y a Killer Pendiente.' },
   { id: 'arduinator', name: 'Arduinator', url: 'arduinator.html?modo=esferas', col: 0x34d399, orbitR: 171.5, spd: 0.0003, sz: 3.2, detail: 5, incl: -0.16, isArduinator: true, desc: 'La sinfonía de la naturaleza: el invernadero y sus sensores (ESP32, BME280, BH1750, suelo, AD8232) convertidos en orquesta en afinación justa y nebulosa viva. Hoy en simulación; mañana con datos reales. Su satélite lleva a la web completa del Arduinator.' },
   { id: 'labs', name: 'Chamalnquimyst Labs', url: 'labs/index.html', col: 0x7fe0ff, orbitR: 180.5, spd: 0.00027, sz: 2.4, detail: 4, incl: 0.18, desc: 'La piedra que hace patitos sobre el agua cristalina: la casa del laboratorio.' },
-  { id: 'durakinesis', name: 'Durakinesis', url: 'durakinesis/?dentro=1', col: 0x5fe3ff, orbitR: 191, spd: 0.00032, sz: 4.2, detail: 6, incl: -0.07, directo: true, color2: '#FF6DB4', desc: 'Cultiva tu ki: un mundo zen e infinito. Un clic y ya estás dentro. · Grow your ki.' }
+  { id: 'durakinesis', name: 'Durakinesis', url: 'durakinesis/', col: 0x5fe3ff, orbitR: 191, spd: 0.00032, sz: 4.2, detail: 6, incl: -0.07, directo: true, color2: '#FF6DB4', desc: 'Cultiva tu ki: un mundo zen e infinito. Un clic y llegas a su universo. · Grow your ki.' }
 ];
 window._PLANETS = PLANETS;   // para el mapa 2D
 
@@ -2546,7 +2546,7 @@ function exitOrbit() {
 function navigateToUniverse(pd) {
   if (!pd.url || pd.url === '#') return;
   // ── LA CLARA ── las yemas lejanas se alcanzan con el salto hiperespacial
-  // el planeta de Durakinesis no se detiene en la puerta: el salto termina dentro de su mundo
+  // el planeta de Durakinesis lleva a su universo completo: el planeta con sus lunas; desde ahí se baja al mundo
   if (pd.directo && window.Salto) { Salto.partir(pd.url, { color: '#' + pd.col.toString(16).padStart(6, '0'), color2: pd.color2, desde: 'sol' }); return; }
   if (pd.clara && window.cruzarYema) { window.cruzarYema(pd.id); return; }
   if (pd.clara && window.Salto) { Salto.partir(pd.url, { color: pd.clara.color, color2: pd.clara.color2, desde: 'sol' }); return; }

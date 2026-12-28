@@ -119,10 +119,13 @@ export const SATS = [0, 1, 2, 3].map((i) => {
   return g;
 });
 
-/* ═══ el título: tinta negra que solo se ve por la luz que pasa detrás, como en la intro de 2004 ═══ */
-const TIT = { t: { value: null }, c: { value: new THREE.Vector4() }, a: { value: 1 } };
-const tit = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m('out vec2 u;uniform vec4 c;void main(){u=uv;gl_Position=vec4(c.xy+position.xy*c.zw,0.,1.);}', `in vec2 u;uniform sampler2D t;uniform float a;
- void main(){vec2 q=(u-.5)*vec2(5.2,1.45);float tt=T*.10;vec3 w=vec3(q*1.5,tt*.5);vec3 k=vec3(fb(w,4),fb(w+5.,4),0.)-.5;float s=fb(vec3(q*vec2(1.9,2.5)+k.xy*2.2,tt*.7),6);float en=smoothstep(1.,.20,length(vec2(q.x/2.55,q.y/.60)+k.xy*.36));
+/* ═══ el título: la animación original de la intro de 2004, sacada del SWF (media/titulo.mp4).
+   Si el video no llega, queda el título en tinta dibujado en vivo ═══ */
+export const VID = { v: document.createElement('video'), ok: 0, no: 0 }; { const v = VID.v; v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto'; v.addEventListener('playing', () => { VID.ok = 1; }); v.addEventListener('error', () => { VID.no = 1; }); setTimeout(() => { VID.no = 1; }, 5000); v.src = new URL('../media/titulo.mp4', import.meta.url).href; const da = () => { if (VID.va && !document.hidden) v.play().catch(() => { }); }; VID.mueve = (s) => { VID.va = s; s ? da() : v.pause(); }; VID.mueve(true); addEventListener('pointerdown', da); document.addEventListener('visibilitychange', da); }
+const TIT = { vd: { value: null }, hay: { value: 0 }, t: { value: null }, c: { value: new THREE.Vector4() }, a: { value: 1 } };
+const tit = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m('out vec2 u;uniform vec4 c;void main(){u=uv;gl_Position=vec4(c.xy+position.xy*c.zw,0.,1.);}', `in vec2 u;uniform sampler2D t,vd;uniform float a,hay;
+ void main(){if(hay>.5){vec3 k=pow(texture(vd,u).rgb,vec3(2.1)),b=textureLod(vd,u,3.5).rgb;float f=smoothstep(.02,.32,u.y)*smoothstep(1.,.86,u.y)*smoothstep(0.,.10,u.x)*smoothstep(1.,.90,u.x);o=vec4(k*1.1*f*a,clamp(max(b.r,max(b.g,b.b))*1.5,0.,.94)*f*a);return;}
+vec2 q=(u-.5)*vec2(5.2,1.45);float tt=T*.10;vec3 w=vec3(q*1.5,tt*.5);vec3 k=vec3(fb(w,4),fb(w+5.,4),0.)-.5;float s=fb(vec3(q*vec2(1.9,2.5)+k.xy*2.2,tt*.7),6);float en=smoothstep(1.,.20,length(vec2(q.x/2.55,q.y/.60)+k.xy*.36));
   vec3 L3=vec3(0.);for(int i=0;i<3;i++){float f=float(i);vec2 c=vec2(mix(-1.85,1.85,f*.5)+.30*sin(tt*1.3+f*2.1),.05*sin(tt*1.7+f*1.4));vec2 d=(q-c)*vec2(.92,1.9);vec3 C=i==0?vec3(.92,.10,.46):i==1?vec3(.10,.46,1.):vec3(.10,.84,.46);L3+=C*exp(-dot(d,d)*.95);}
   vec3 lu=L3*(.24+1.45*pow(smoothstep(.28,.74,s),1.5))+vec3(.5,.55,.62)*.10*s;lu*=en*.86*smoothstep(0.,.10,u.y)*smoothstep(1.,.90,u.y)*smoothstep(0.,.06,u.x)*smoothstep(1.,.94,u.x);
   vec2 z=(u-.5)/vec2(.80,.46/1.45)+.5;float ti=0.,bl=0.;if(z.x>0.&&z.x<1.&&z.y>0.&&z.y<1.){ti=texture(t,z).r;bl=textureLod(t,z,3.6).r;}float bor=clamp(bl*1.5-ti*1.5,0.,1.);
@@ -130,6 +133,8 @@ const tit = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m('out vec2 u;uniform 
 { const c = document.createElement('canvas'); c.width = 2048; c.height = 256; const x = c.getContext('2d'), T = new THREE.CanvasTexture(c); T.generateMipmaps = true; T.minFilter = THREE.LinearMipmapLinearFilter; TIT.t.value = T;
   const escribe = () => { x.fillStyle = '#000'; x.fillRect(0, 0, 2048, 256); x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.font = '500 178px "Shippori Mincho","Hiragino Mincho ProN",Georgia,serif'; const P = [...'DURAKINESIS'], an = P.map((k) => x.measureText(k).width), su = an.reduce((a, b) => a + b, 0), es = (1960 - su) / (P.length - 1); let u = 44; P.forEach((k, i) => { x.fillText(k, u, 134); u += an[i] + es; }); T.needsUpdate = true; };
   escribe(); if (document.fonts && document.fonts.load) document.fonts.load('500 178px "Shippori Mincho"', 'DURAKINESIS').then(escribe, () => { }); }
+
+{ const T = new THREE.VideoTexture(VID.v); T.generateMipmaps = true; T.minFilter = THREE.LinearMipmapLinearFilter; TIT.vd.value = T; }
 
 /* ═══ composición: la misma obra en pantalla ancha y en teléfono ═══ */
 const ANCHO = [[-24.5, 7.6, 3], [25.5, 7.0, -1], [-25.5, -8.2, 4], [24.5, -8.4, 3]], ALTO = [[-11.9, -19.0, 3], [-4.1, -20.2, 3], [4.1, -20.2, 3], [11.9, -19.0, 3]];
@@ -139,6 +144,7 @@ export function espacioUpdate(dt, t, asp) {
   planeta.rotation.y = 2.1 + t * .0065; planeta.rotation.z = .28; planeta.updateMatrixWorld(); planeta.material.uniforms.gi.value.setFromMatrix4(planeta.matrixWorld);
   (al ? ALTO : ANCHO).forEach(([x, y, z], i) => { const s = sin(t * .05 + i * 1.7), g = SATS[i]; g.position.set(x + s * .5, y + .35 * sin(t * .21 + i * 2.2), z + cos(t * .05 + i) * .8); g.rotation.y += dt * [.03, .05, .04, .035][i]; });
   yE.yaw += yE.vy * dt; yE.vy *= Math.exp(-dt * 2.2); const D = max(al ? 15.9 / (.384 * asp) : 54, 54) * k; camE.aspect = asp; camE.fov = 42; const yw = yE.yaw + .05 * sin(t * .06); camE.position.set(sin(yw) * cos(yE.pit) * D, sin(yE.pit) * D, cos(yw) * cos(yE.pit) * D); camE.lookAt(0, 0, 0); camE.updateProjectionMatrix(); camE.projectionMatrix.elements[9] = (al ? -.04 : .10) * (1 - dv); camE.projectionMatrixInverse.copy(camE.projectionMatrix).invert(); camE.updateMatrixWorld();
-  enso.rotation.y = .20 + yw - .35 * sin(yw); const an = min(al ? .99 : .62, 1.62 / asp); TIT.c.value.set(0, al ? .775 : .795, an * 1.18, an * 1.18 * asp / 5.2 * 1.52); TIT.a.value = 1 - dv; tit.visible = TIT.a.value > .01;
+  enso.rotation.y = .20 + yw - .35 * sin(yw); const an = min(al ? .99 : .62, 1.62 / asp); TIT.c.value.set(0, al ? .775 : .795, an * 1.18, an * 1.18 * asp / 5.2 * 1.52); if (VID.ok) { const W = al ? 1.3 : min(.66, .88 / asp), H = W * asp * 270 / 620; TIT.c.value.set(0, 1 - 2 * ((al ? .112 : .095) - .04 * H), W, H); } /* W y H: partes de la pantalla; las letras van al 54 % del alto del video */
+  TIT.hay.value = VID.ok; TIT.a.value = 1 - dv; tit.visible = TIT.a.value > .01 && !!(VID.ok || VID.no);
 }
 export function pantalla(i, w, h) { v.copy(SATS[i].position); const d = v.distanceTo(camE.position), det = v.clone().sub(camE.position).normalize(), b = camE.position.dot(det), c = camE.position.lengthSq() - 100, q = b * b - c, tapa = q > 0 && -b - Math.sqrt(q) < d && -b > 0; v.project(camE); return { x: (v.x + 1) / 2 * w, y: (1 - v.y) / 2 * h, r: RL[i] / d / .384 * h / 2, ve: !tapa && v.z < 1 }; }
