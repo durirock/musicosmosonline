@@ -3635,7 +3635,7 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
   // la cámara queda donde está, mirando a donde miraba: modo conciencia
   function entregar() {
     EU.setFromQuaternion(camera.quaternion, 'YXZ'); camYaw = EU.y; camPitch = THREE.MathUtils.clamp(EU.x, -1.45, 1.45); BH.alabeo = EU.z;
-    camera.quaternion.setFromEuler(EU.set(camPitch, camYaw, 0, 'YXZ')); camera.getWorldDirection(_f);
+    camera.quaternion.setFromEuler(EU.set(camPitch, camYaw, 0, 'YXZ')); _f.set(0, 0, -1).applyQuaternion(camera.quaternion);   // sin la mirada libre: esa va solo en matrixWorld
     camRadius = 40; camTarget.copy(camera.position).addScaledVector(_f, 40); BH.prev = camera.position.clone();
     _lastCamPos.copy(camera.position); _lastCamQuat.copy(camera.quaternion); VUELO.idle = 0;
   }
@@ -3692,7 +3692,7 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
     // la cámara sale de sus ojos y se queda atrás; la rueda o el pellizco la acercan hasta volver a mirar con ellos
     const zoom = THREE.MathUtils.clamp((camRadius - 15) / 75, 0, 3.2); VB.atras += ((zoom < .12 ? 0 : 7.2 * VB.esc * (camera.aspect < .8 ? 1.5 : 1) * (.35 + .65 * zoom)) * (1 + VB.vel * .0016) - VB.atras) * damp(1.3, dt);
     VB.plegado += (0 - VB.plegado) * damp(1.6, dt);
-    EU.set(VB.pitC, VB.yawC, VB.giro * .22, 'YXZ'); camera.quaternion.setFromEuler(EU); _u.set(0, 1, 0).applyQuaternion(camera.quaternion); camera.getWorldDirection(_f);
+    EU.set(VB.pitC, VB.yawC, VB.giro * .22, 'YXZ'); camera.quaternion.setFromEuler(EU); _u.set(0, 1, 0).applyQuaternion(camera.quaternion); _f.set(0, 0, -1).applyQuaternion(camera.quaternion);
     camera.position.copy(VB.p).addScaledVector(_f, -VB.atras).addScaledVector(_u, VB.atras * .22);
     if (camera.position.distanceTo(P) < 60 * S && !libre(aLocal(camera.position, Lp))) camera.position.copy(VB.p).addScaledVector(_f, -1.7);
     ave.visible = VB.atras > 1.5; ave.position.copy(VB.p); ave.scale.setScalar(VB.esc);
