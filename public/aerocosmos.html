@@ -3278,6 +3278,7 @@
                 g.font = '600 11px "Segoe UI", sans-serif'; g.strokeText(s.d.P.kind, px, py); g.fillStyle = '#fff7e0'; g.fillText(s.d.P.kind, px, py);
                 g.font = '10px monospace'; g.strokeText(date, px, py + 12); g.fillStyle = '#fbbf24'; g.fillText(date, px, py + 12);
             }
+            if (window.Encuentro) Encuentro.mapa(g, toPx, size);   // las otras personas
             // piloto
             const [qx, qy] = toPx(camera.position.x, camera.position.z), yaw = cameraRotY;
             g.save(); g.translate(qx, qy); g.rotate(-yaw);
@@ -5191,6 +5192,7 @@ void main(){
                 g.fillStyle = `rgba(239, 68, 68, ${0.35 + 0.5 * env})`;
                 g.beginPath(); g.arc(c + Math.cos(a) * rr, c + Math.sin(a) * rr, (1.6 + th.w0 * 0.7) * dpr, 0, 7); g.fill();
             });
+            if (window.Encuentro) Encuentro.radar(g, c, R, P, toScr, dpr);   // las otras personas
             // viento: entra por el borde desde donde sopla y apunta hacia donde va
             const agl = P.y - Math.max(SEA_LEVEL, noise.get(P.x, P.z));
             const U = isParagliding ? windAt(agl) : pg.windStrength * AIR.gust;
@@ -5319,6 +5321,7 @@ void main(){
             }
 
             if (window.PF) PF.cuadro(dt);
+            if (window.Encuentro) Encuentro.cuadro(dt);   // las otras personas
             renderViewRig(dt);   // CARTÓGRAFO: render desde la vista elegida (ave · 3ª · 1ª)
         }
 
@@ -5328,6 +5331,8 @@ void main(){
     <script src="funk/caudal.js"></script>
     <script src="funk/planeta.js"></script>
     <script src="funk/hondo.js"></script>
+    <script src="funk/entrada.js"></script>      <!-- por dónde se entra y qué mapas se abren: reemplaza tintaInit, tintaSpawn y la carga de fondo -->
+    <script src="funk/encuentro.js"></script>    <!-- otras personas en el mismo planeta -->
     <!-- ── PORTAL ── Planeta Funk en el viaje ────────────────────────────────
          · Si llegas por Kalpa, bajas desde lo alto de la atmósfera hacia tus dibujos
            (cualquier tecla de vuelo te devuelve el control).
