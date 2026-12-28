@@ -3,6 +3,7 @@
 <head>
 <script src="/clara/salto.js"></script>
 <meta charset="UTF-8">
+<script src="umbral.js"></script>
 <meta name="author" content="Andrés Daniel Prado Ceroni · Chamalnquimyst Labs">
 <meta name="copyright" content="© 2026 Andrés Daniel Prado Ceroni · Chamalnquimyst Labs">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -902,6 +903,7 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
 <script src="nutrir/datos.js"></script>
 <script src="nutrir.js" data-nodo="sol" data-orbe="no" defer></script>
 <script src="constelaciones-datos.js"></script>
+<script src="nave-humana.js"></script>
 <!-- La Música de las Esferas: la orquesta infinita de fondo y sus auroras en el cielo -->
 <script src="orquesta/esferas/esferas.js" data-mundo="sol" data-boton="derecha:90" data-arriba="16" data-orilla="78"></script>
 <script type="importmap">
@@ -2548,7 +2550,9 @@ function navigateToUniverse(pd) {
   if (pd.directo && window.Salto) { Salto.partir(pd.url, { color: '#' + pd.col.toString(16).padStart(6, '0'), color2: pd.color2, desde: 'sol' }); return; }
   if (pd.clara && window.cruzarYema) { window.cruzarYema(pd.id); return; }
   if (pd.clara && window.Salto) { Salto.partir(pd.url, { color: pd.clara.color, color2: pd.clara.color2, desde: 'sol' }); return; }
-  const anchor = { planetId: pd.id, camPos: { x: _lastCamPos.x, y: _lastCamPos.y, z: _lastCamPos.z }, camYaw: camYaw, camPitch: camPitch, camRadius: camRadius, camTarget: { x: camTarget.x, y: camTarget.y, z: camTarget.z }, timestamp: Date.now() };
+  const anchor = { planetId: pd.id, camPos: { x: _lastCamPos.x, y: _lastCamPos.y, z: _lastCamPos.z }, camYaw: camYaw, camPitch: camPitch, camRadius: camRadius, camTarget: { x: camTarget.x, y: camTarget.y, z: camTarget.z },
+    cam: camera.position.toArray(), giro: camera.quaternion.toArray(), orbita: _isOrbiting || _isFlyingTo, angulos: Object.fromEntries(planetMeshes.map((m) => [m.userData.id, m.userData.angle])),      // para volver a la misma escena
+    timestamp: Date.now() };
   try { sessionStorage.setItem('cml_anchor', JSON.stringify(anchor)); } catch(_){}
   // ── PORTAL ── los mundos del ecosistema se abren con su velo y saben que vienes del Sol
   if (window.Portal && !/^https?:/i.test(pd.url)) {
@@ -2573,6 +2577,13 @@ function restoreAnchorIfNeeded() {
     camYaw = anchor.camYaw || 0; camPitch = anchor.camPitch || -0.13; camRadius = anchor.camRadius || 90;
     camTarget.set(anchor.camTarget?.x || 0, anchor.camTarget?.y || 0, anchor.camTarget?.z || 0);
     const pm = planetMeshes.find(p => p.userData.id === anchor.planetId);
+    if (anchor.cam) {                                   // la escena tal como quedó: la misma cámara y cada planeta donde estaba
+      INTRO.on = false; VUELO.idle = 0;
+      planetMeshes.forEach((m) => { const a = anchor.angulos && anchor.angulos[m.userData.id]; if (typeof a === 'number') { m.userData.angle = a; m.position.set(Math.cos(a) * m.userData.orbitR, 0, -Math.sin(a) * m.userData.orbitR); } });
+      camera.position.fromArray(anchor.cam); camera.quaternion.fromArray(anchor.giro); camera.updateMatrixWorld();
+      if (!pm || !anchor.orbita) { clearAnchor(); return; }
+      setTimeout(() => { enterOrbit(pm); _lastCamPos.set(anchor.camPos.x, anchor.camPos.y, anchor.camPos.z); }, 60); return;
+    }
     if (pm) { setTimeout(() => { _lastCamPos.set(anchor.camPos.x, anchor.camPos.y, anchor.camPos.z); _lastCamQuat.copy(camera.quaternion); enterOrbit(pm); }, 100); }
   } catch(_){}
 }
@@ -3939,8 +3950,8 @@ function hibArbol(si) {                               // dentro del árbol, el r
 
 /* ════ CONSTELACIONES · las aplicaciones 2D alrededor del Sol ════
    © 2026 Andrés Daniel Prado Ceroni · Chamalnquimyst Labs
-   Seis figuras al fondo del cielo, lejos y tenues: los planetas mandan. Datos: constelaciones-datos.js.
-   Pasar por una estrella: su nombre, qué es y una imagen. Un toque: la nave se acerca y la app se abre ahí mismo,
+   Seis figuras en el horizonte, detrás del último planeta y entre las yemas: se ven desde el centro sin tapar nada. Datos: constelaciones-datos.js.
+   Pasar por el símbolo: cómo se llama la constelación, qué reúne y sus apps. Pasar por una estrella: su nombre, qué es y una imagen. Un toque: la nave se acerca y la app se abre ahí mismo,
    a pantalla completa (⛶) o en su propia ventana (↗). Mientras una app está abierta, el cosmos hiberna.
    Las versiones anteriores de cada app quedan como estrellas tenues unidas a ella. */
 const constelFrame = (() => {
@@ -3949,14 +3960,14 @@ const constelFrame = (() => {
   const L = () => { try { return localStorage.getItem('cml_idioma') || ((navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en'); } catch (_) { return 'es'; } };
   const tx = (o) => (o && typeof o === 'object') ? (o[L()] || o.es) : (o || '');
   const VS = '\uFE0E';   // los símbolos, como texto (nunca emoji)
-  const ANILLO = 760, ALTO = 300, ESC = 5, TAM = 2.2;
+  const ANILLO = 450, ALTO = 26, ESC = 3.4, TAM = 1.9;
   function textura(dib, n = 128) { const c = document.createElement('canvas'); c.width = c.height = n; dib(c.getContext('2d'), n); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
   const BRILLO = textura((g, n) => { const r = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.12, 'rgba(255,255,255,.9)'); r.addColorStop(.35, 'rgba(255,255,255,.22)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, n, n); });
   const simbolo = (ch) => textura((g, n) => { g.fillStyle = '#fff'; g.font = `${n * .62}px "Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = '#fff'; g.shadowBlur = n * .08; g.fillText(ch + VS, n / 2, n / 2 + n * .03); }, 128);
   const grupo = new THREE.Group(); scene.add(grupo); window._constelGrupo = grupo;
   const tocables = [], C = [];
   DATA.forEach((d, i) => {
-    const a = i / DATA.length * Math.PI * 2 + .87, centro = new THREE.Vector3(Math.sin(a) * ANILLO, ALTO + Math.sin(i * 2.1) * 46, Math.cos(a) * ANILLO);
+    const a = i / DATA.length * Math.PI * 2 + .5236, centro = new THREE.Vector3(Math.sin(a) * ANILLO, ALTO + Math.sin(i * 2.1) * 9, Math.cos(a) * ANILLO);
     const g = new THREE.Group(); g.position.copy(centro); g.lookAt(0, ALTO * .55, 0); grupo.add(g);      // la figura mira al Sol
     const col = new THREE.Color(d.col);
     const est = d.estrellas.map((e, k) => {
@@ -3965,7 +3976,7 @@ const constelFrame = (() => {
       const sp = new THREE.Sprite(m); sp.position.copy(p); g.add(sp);
       sp.userData = { cons: i, est: k, base: (k === 0 ? 7 : 5.5) * TAM, fase: Math.random() * 6.28 }; tocables.push(sp);
       (e.viejas || []).forEach((v, j) => {   // las versiones anteriores: tenues, unidas por una hebra
-        const q = p.clone().add(new THREE.Vector3(Math.cos(j * 2.2 + k) * 10, Math.sin(j * 2.2 + k) * 10 - 2.4, -2));
+        const q = p.clone().add(new THREE.Vector3(Math.cos(j * 2.2 + k) * 7, Math.sin(j * 2.2 + k) * 7 - 1.6, -2));
         const vm = new THREE.Sprite(new THREE.SpriteMaterial({ map: BRILLO, color: col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .35 }));
         vm.position.copy(q); vm.scale.setScalar(2.6 * TAM); g.add(vm); vm.userData = { cons: i, est: k, vieja: j, base: 2.6 * TAM, fase: Math.random() * 6.28 }; tocables.push(vm);
         g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([p, q]), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .18, depthWrite: false, blending: THREE.AdditiveBlending })));
@@ -3980,7 +3991,7 @@ const constelFrame = (() => {
       g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(cp), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .12, depthWrite: false })));
     }
     const glifo = new THREE.Sprite(new THREE.SpriteMaterial({ map: simbolo(d.sim), color: col, transparent: true, depthWrite: false, opacity: .8 }));
-    glifo.position.set(0, -27 * ESC, 0); glifo.scale.setScalar(10 * TAM); g.add(glifo); glifo.userData = { cons: i, glifo: true, base: 10 * TAM, fase: 0 }; tocables.push(glifo);
+    glifo.position.set(0, -23 * ESC, 0); glifo.scale.setScalar(10 * TAM); g.add(glifo); glifo.userData = { cons: i, glifo: true, base: 10 * TAM, fase: 0 }; tocables.push(glifo);
     C.push({ d, g, est, lm, glifo, centro, a });
   });
 
@@ -3991,7 +4002,7 @@ const constelFrame = (() => {
   #cst-ficha{position:fixed;left:0;top:0;z-index:59;pointer-events:none;width:236px;border-radius:14px;overflow:hidden;background:rgba(5,6,16,.86);border:1px solid color-mix(in srgb,var(--cc,#c9a6ff) 55%,transparent);box-shadow:0 0 26px color-mix(in srgb,var(--cc,#c9a6ff) 22%,transparent);opacity:0;transform:translateY(6px);transition:opacity .18s,transform .18s}
   #cst-ficha.si{opacity:1;transform:none}#cst-ficha .im{height:134px;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--cc,#c9a6ff) 35%,transparent),transparent 70%);display:grid;place-items:center;font:40px serif;color:var(--cc)}
   #cst-ficha .im.con{background-size:cover;background-position:center top}#cst-ficha .im.con span{display:none}
-  #cst-ficha b{display:block;padding:9px 12px 0;font:600 18px/1.15 "Cormorant Garamond",Georgia,serif;color:var(--cc,#fff)}#cst-ficha p{margin:3px 12px 11px;font:14px/1.35 "Cormorant Garamond",Georgia,serif;color:#e9e4f5}
+  #cst-ficha.grupo .im{height:74px}#cst-ficha b{display:block;padding:9px 12px 0;font:600 18px/1.15 "Cormorant Garamond",Georgia,serif;color:var(--cc,#fff)}#cst-ficha p{margin:3px 12px 11px;font:14px/1.35 "Cormorant Garamond",Georgia,serif;color:#e9e4f5}
   #cst-visor{position:fixed;inset:0;z-index:2147470000;display:none;align-items:center;justify-content:center;background:rgba(2,3,10,.6)}
   #cst-visor.si{display:flex;animation:cstv .4s ease}#cst-visor.si .caja{animation:cstz .55s cubic-bezier(.16,.9,.3,1)}
   @keyframes cstv{from{background:rgba(2,3,10,0)}}@keyframes cstz{from{transform:translate(var(--ox,0),var(--oy,0)) scale(.04);opacity:.2}}
@@ -4052,7 +4063,7 @@ const constelFrame = (() => {
     _isFlyingTo = false; _flyTarget = null; _isTransitioning = false;
     const c = C[ci], tgt = (estrella === undefined ? c.g : c.est[estrella]).getWorldPosition(new THREE.Vector3());
     // la cámara del lado del Sol: yaw apunta desde el centro de la figura hacia el Sol
-    anim = { tgt, r: estrella === undefined ? 215 : 90, pitch: .16, yaw: Math.atan2(-tgt.x, -tgt.z), k: 0, dur: estrella === undefined ? 2.6 : 1.6 };
+    anim = { tgt, r: estrella === undefined ? 150 : 66, pitch: .16, yaw: Math.atan2(-tgt.x, -tgt.z), k: 0, dur: estrella === undefined ? 2.6 : 1.6 };
   }
   function soltar() { foco = null; anim = null; }
   // ── tocar ──
@@ -4077,12 +4088,18 @@ const constelFrame = (() => {
   const pintarFoto = (u) => { const im = F.firstChild, si = fotos[u] && fotos[u].lista; im.classList.toggle('con', !!si); im.style.backgroundImage = si ? `url("${u}")` : ''; };
   function precargarFotos(ci) { C[ci].d.estrellas.forEach((_, k) => foto(ci, k)); }
   function mostrarFicha(o, x, y) {
-    const u = o.userData, c = C[u.cons]; if (u.glifo) { ocultarFicha(); return; }
+    const u = o.userData, c = C[u.cons]; F.classList.toggle('grupo', !!u.glifo);
+    if (u.glifo) {                                     // el símbolo: qué reúne esta constelación
+      F.style.setProperty('--cc', '#' + new THREE.Color(c.d.col).lerp(new THREE.Color(1, 1, 1), .25).getHexString()); F.dataset.u = ''; pintarFoto('');
+      F.querySelector('span').textContent = c.d.sim + VS; F.querySelector('b').textContent = tx(c.d.nombre); F.querySelector('p').textContent = tx(c.d.que); ponerFicha(x, y); return;
+    }
     const e = c.d.estrellas[u.est], v = u.vieja !== undefined ? e.viejas[u.vieja] : null;
     F.style.setProperty('--cc', '#' + new THREE.Color(c.d.col).lerp(new THREE.Color(1, 1, 1), .25).getHexString());
     F.querySelector('span').textContent = c.d.sim + VS; F.querySelector('b').textContent = v ? v.t : tx(e.t); F.querySelector('p').textContent = tx(e.d);
-    F.dataset.u = foto(u.cons, u.est); pintarFoto(F.dataset.u);
-    const w = 236, h = 214; F.style.left = Math.max(8, Math.min(innerWidth - w - 8, x + 22)) + 'px'; F.style.top = Math.max(8, Math.min(innerHeight - h - 8, y - h / 2)) + 'px'; F.classList.add('si');
+    F.dataset.u = foto(u.cons, u.est); pintarFoto(F.dataset.u); ponerFicha(x, y);
+  }
+  function ponerFicha(x, y) {
+    const w = 236, h = F.offsetHeight; F.style.left = Math.max(8, Math.min(innerWidth - w - 8, x + 22)) + 'px'; F.style.top = Math.max(8, Math.min(innerHeight - h - 8, y - h / 2)) + 'px'; F.classList.add('si');
   }
   function ocultarFicha() { F.classList.remove('si'); }
   addEventListener('pointerdown', (e) => { abajo = e.target === renderer.domElement ? { x: e.clientX, y: e.clientY } : null; }, true);
@@ -4092,7 +4109,7 @@ const constelFrame = (() => {
     const o = golpe(e, e.pointerType !== 'mouse'); if (!o) { ocultarFicha(); return; }
     e.stopImmediatePropagation(); cTrago = performance.now();
     const u = o.userData;
-    if (u.glifo) { enfocar(u.cons); return; }                                      // el símbolo: acercarse a la figura entera
+    if (u.glifo) { enfocar(u.cons); if (e.pointerType !== 'mouse') mostrarFicha(o, innerWidth / 2 - 140, innerHeight - 205); return; }                                      // el símbolo: acercarse a la figura entera
     const cerca = foco === u.cons && camera.position.distanceTo(C[u.cons].centro) < 300; if (!cerca) enfocar(u.cons, true, u.est); else foco = u.cons;   // una estrella: zoom y su app, de inmediato
     if (u.vieja !== undefined) abrir(u.cons, u.est, C[u.cons].d.estrellas[u.est].viejas[u.vieja].url); else abrir(u.cons, u.est);
   }, true);
@@ -4109,14 +4126,15 @@ const constelFrame = (() => {
   const v3 = new THREE.Vector3(), dir = new THREE.Vector3();
   return function (dt, t) {
     // a lo lejos son un cielo tenue; de cerca, laten
-    camera.getWorldDirection(dir); if (foco !== null && !anim && !abierta && camera.position.distanceTo(C[foco].centro) > 520) foco = null;
+    if (foco === null && !sobre && F.classList.contains('si')) ocultarFicha();
+    camera.getWorldDirection(dir); if (foco !== null && !anim && !abierta && camera.position.distanceTo(C[foco].centro) > 380) foco = null;
     C.forEach((c, i) => {
-      const dc = camera.position.distanceTo(c.centro), cerca = THREE.MathUtils.clamp(1 - (dc - 220) / 460, 0, 1), enf = foco === i, viva = hibMira(c.centro, 110, .3);
+      const dc = camera.position.distanceTo(c.centro), cerca = THREE.MathUtils.clamp(1 - (dc - 160) / 340, 0, 1), enf = foco === i, viva = hibMira(c.centro, 90, .3);
       if (!viva) { if (c.g.visible) { c.g.visible = false; c.et.forEach((e) => e.classList.remove('si')); c.etG.classList.remove('si'); } return; } c.g.visible = true;
       const senal = sobre && sobre.userData.cons === i ? 1 : 0; c.luz = (c.luz || 0) + (Math.max(cerca, senal * .7) - (c.luz || 0)) * damp(5, dt);
-      c.lm.opacity = (.09 + .4 * c.luz) * (enf ? 1.3 : 1);
-      c.est.forEach((sp, k) => { const b = sp.userData; sp.scale.setScalar(b.base * (1 + .1 * Math.sin(t * 1.3 + b.fase)) * (sobre === sp ? 1.35 : 1)); sp.material.opacity = .42 + .55 * c.luz; });
-      c.glifo.material.opacity = .08 + .8 * c.luz;
+      c.lm.opacity = (.26 + .3 * c.luz) * (enf ? 1.3 : 1);
+      c.est.forEach((sp, k) => { const b = sp.userData; sp.scale.setScalar(b.base * (1 + .1 * Math.sin(t * 1.3 + b.fase)) * (sobre === sp ? 1.35 : 1)); sp.material.opacity = .68 + .3 * c.luz; });
+      c.glifo.material.opacity = .5 + .45 * c.luz; c.glifo.scale.setScalar(c.glifo.userData.base * (sobre === c.glifo ? 1.35 : 1));
       // etiquetas
       const mostrar = (e, obj, si) => {
         if (!si) { e.classList.remove('si'); return; }
@@ -4124,7 +4142,7 @@ const constelFrame = (() => {
         v3.project(camera); e.style.left = ((v3.x * .5 + .5) * innerWidth) + 'px'; e.style.top = ((-v3.y * .5 + .5) * innerHeight) + 'px'; e.classList.add('si');
       };
       c.est.forEach((sp, k) => mostrar(c.et[k], sp, enf && cerca > .35 && sobre !== sp));
-      mostrar(c.etG, c.glifo, enf || sobre === c.glifo || (dc < 420 && foco === null));
+      mostrar(c.etG, c.glifo, enf || sobre === c.glifo || (dc < 300 && foco === null));
     });
     // vuelo hacia la constelación (mismo andar que el del Buhito)
     const A = anim; if (!A) return;
@@ -4136,6 +4154,49 @@ const constelFrame = (() => {
       const eu = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ'); camYaw = eu.y; camPitch = eu.x; _lastCamPos.copy(camera.position); _lastCamQuat.copy(camera.quaternion);
     } else { camTarget.lerp(A.tgt, kk); camRadius += (A.r - camRadius) * kk; camPitch += (A.pitch - camPitch) * kk; camYaw += angDiff(camYaw, A.yaw) * kk; }
     if (A.k >= 1) anim = null;
+  };
+})();
+
+/* ════ PROYECTO HUMANO · una nave crucero gigante, a lo lejos ════
+   Orbita el Sol más allá del último planeta. Aparece cuando alguien sale a volar (con el búho o con la nave):
+   entra por un costado de lo que esa persona mira, y pasa. De cerca, dice quién es. */
+const naveFrame = (() => {
+  if (!window.NaveHumana) return () => {};
+  const VUELTA = 2 * Math.PI / 420; let R = 330, N = null, ang = 2.2, alto = 70, afuera = false, prisa = 0, volaba = false, espera = 0, vista = 0, ver = false, uso = 0;
+  const pos = new THREE.Vector3(), f = new THREE.Vector3(), nd = new THREE.Vector2(9, 9), ray = new THREE.Raycaster();
+  const e = document.createElement('div'); e.className = 'cst-et'; e.style.fontSize = '19px'; document.body.appendChild(e);
+  const en = () => { let l = null; try { l = localStorage.getItem('cml_idioma'); } catch (_) {} return l ? l === 'en' : !(navigator.language || 'es').toLowerCase().startsWith('es'); };
+  const donde = () => pos.set(Math.sin(ang) * R, alto, Math.cos(ang) * R);
+  const cuadro = (a, y) => f.set(Math.sin(a) * R, y, Math.cos(a) * R).project(camera);
+  // toma la órbita que cruza lo que se está mirando (algo sobre el centro, a unos 420) y parte justo fuera del borde
+  function entrar() {
+    camera.updateMatrixWorld(); f.set(0, .3, .5).unproject(camera).sub(camera.position).normalize().multiplyScalar(420).add(camera.position);
+    R = Math.max(320, Math.hypot(f.x, f.z)); alto = f.y; let a = Math.atan2(f.x, f.z);
+    for (let k = 0; k < 60; k++) { a -= .02; const q = cuadro(a, alto); if (q.z >= 1 || Math.abs(q.x) > 1.2 || Math.abs(q.y) > 1.15) break; }
+    ang = a; donde();
+  }
+  const apuntar = (ev) => { if (ev.target !== renderer.domElement) nd.set(9, 9); else nd.set(ev.clientX / innerWidth * 2 - 1, 1 - ev.clientY / innerHeight * 2); };
+  addEventListener('pointermove', apuntar, { passive: true }); addEventListener('pointerdown', apuntar, { passive: true });
+  window._nave = { pos, ir: (a, y) => { ang = a; alto = y; }, nombre: () => e.classList.contains('si') };
+  return function (dt, t) {
+    if (!N) { if (t < 3) return; N = window.NaveHumana(THREE, { largo: 96, lineal: true }); scene.add(N.grupo); }
+    const vuela = VUELO.on || (window._buho && window._buho.manda() && !window._buho.dentro() && !window._buho.VB.ida);
+    if (vuela && !volaba) { espera = 3; vista = 0; } volaba = vuela;
+    donde(); const q = afuera && cuadro(ang, alto), seVe = q && q.z < 1 && Math.abs(q.x) < 1.2 && Math.abs(q.y) < 1.1;
+    // pasa hasta que se la haya visto unos segundos; después descansa y vuelve a pasar más tarde
+    if (seVe) { espera = Math.max(espera, 1.5); if (Math.abs(q.x) < .9 && Math.abs(q.y) < .8 && (vista += dt) > 6) { espera = 40; vista = 0; } }
+    else if (vuela && (espera -= dt) <= 0) { espera = 1.5; entrar(); prisa = 1; afuera = true; }
+    if (!vuela && !seVe) afuera = false;                                     // sin nadie volando, sigue su viaje fuera de cuadro
+    prisa = Math.max(0, prisa - dt / 16); ang += VUELTA * (330 / R) * (1 + 6 * prisa * prisa) * dt; donde();
+    N.grupo.visible = afuera && hibMira(pos, 60, .1); if (!N.grupo.visible) { if (ver) { ver = false; e.classList.remove('si'); } return; }
+    N.grupo.position.copy(pos); N.grupo.rotation.set(0, ang + Math.PI / 2, 0); N.sol.copy(sunWorld.value); N.frame(dt, t);
+    // el nombre: solo de cerca, con el puntero encima (en el celular, un toque o tenerla al centro)
+    if (t - uso > .08) {
+      uso = t; ver = false;
+      if (camera.position.distanceTo(pos) < 300) { const toca = (x, y) => { ray.setFromCamera(nd.clone().set(x, y), camera); return !!N.tapa(ray); }; ver = toca(nd.x, nd.y) || (IS_TOUCH && toca(0, 0)); }
+      if (ver) e.textContent = en() ? 'human project' : 'proyecto humano'; e.classList.toggle('si', ver);
+    }
+    if (ver) { f.copy(pos); f.y += 23; f.project(camera); e.style.left = THREE.MathUtils.clamp((f.x * .5 + .5) * innerWidth, 80, innerWidth - 80) + 'px'; e.style.top = THREE.MathUtils.clamp((-f.y * .5 + .5) * innerHeight - 30, 20, innerHeight - 60) + 'px'; }
   };
 })();
 
@@ -4159,6 +4220,7 @@ const constelFrame = (() => {
     composer.render(); cssRenderer.render(cssScene, camera); return;
   }
   constelFrame(dt, t);
+  naveFrame(dt, t);
   if (!_isOrbiting && !_dockedSwfEntry && !_diveAnim && !window._buho.manda()) {
     camera.position.x += Math.sin(t * 0.04) * 0.008;
     camera.position.y += Math.sin(t * 0.05) * 0.006;
@@ -4514,12 +4576,13 @@ window._yemas = [];
     try { const u = new URL(y.url); if (u.pathname === '/' + y.id + '/') return new URL(y.id + '/', location.href).href; } catch (_) {}
     return y.url;
   };
+  const LEJOS = 1.5;                                                    // los otros universos, bien al fondo: el Sol y sus planetas mandan
   const _q = new THREE.Quaternion(), _p = new THREE.Vector3();
   function crearYema(y) {
     const R = (y.radio || 7) * 2.6, c1 = new THREE.Color(y.color), c2 = new THREE.Color(y.color2 || y.color);
     const u = { uZ: { value: 0 }, uT: { value: 0 }, uV: { value: 0 }, uTime: { value: 0 }, uHover: { value: 0 }, uFade: { value: 1 }, uRim: { value: 1 }, uOrilla: { value: y.orilla === 'bosque' ? 1 : y.orilla === 'ki' ? 2 : 0 }, uC1: { value: c1 }, uC2: { value: c2 } };
     const m = new THREE.Mesh(new THREE.PlaneGeometry(R * 2, R * 2), new THREE.ShaderMaterial({ uniforms: u, vertexShader: GUSANO_VS, fragmentShader: GUSANO_FS, transparent: true, depthWrite: false }));
-    m.position.set(y.coord[0], y.coord[1], y.coord[2]); m.renderOrder = 5;
+    m.position.set(y.coord[0], y.coord[1], y.coord[2]).multiplyScalar(LEJOS); m.renderOrder = 5;
     m.userData = { id: y.id, name: y.nombre, desc: y.descripcion || '', col: c1.getHex(), R, sz: R * .62 / 1.3, type: 'planet', clara: y, url: destinoDe(y), u, W: { V: 0, Vobj: 0 } };
     // acreción
     const NA = 520, aS = new Float32Array(NA * 3); for (let i = 0; i < NA * 3; i++) aS[i] = Math.random();
@@ -4611,16 +4674,31 @@ window._yemas = [];
   }
   window.teletransportarYema = (id) => { const m = window._yemas.find((q) => q.userData.id === id); if (m) teletransportar(m); };
   window.cruzarYema = (id) => { const m = window._yemas.find((q) => q.userData.id === id); if (m) cruzar(m); };
+  // el nombre, al pasar por encima; y si es un universo hecho a pedido, que se sepa
+  const enIngles = () => { let l = null; try { l = localStorage.getItem('cml_idioma'); } catch (_) {} return l ? l === 'en' : !(navigator.language || 'es').toLowerCase().startsWith('es'); };
+  const corto = (y) => y.orilla === 'bosque' ? (enIngles() ? 'Planet of the Wolves' : 'Planeta de los Lobos') : y.nombre.split('·')[0].trim();
+  const deQuien = (y) => y.pedido ? (enIngles() ? 'a universe made to order' : 'universo a pedido') : (enIngles() ? 'a universe of our own' : 'universo de la casa');
+  const nom = document.createElement('div'); nom.className = 'cst-et'; nom.style.cssText = 'font-size:20px;text-align:center;line-height:1.25'; nom.innerHTML = '<span></span><br><small style="font:12px \'Space Mono\',monospace;letter-spacing:.08em"></small>'; document.body.appendChild(nom);
+  function nombrar(m) {
+    if (!m) { nom.classList.remove('si'); return; }
+    if (!nom.classList.contains('si') || nom.dataset.id !== m.userData.id) { const y = m.userData.clara; nom.dataset.id = y.id; nom.firstChild.textContent = corto(y); nom.lastChild.textContent = deQuien(y); nom.lastChild.style.color = y.color; nom.classList.add('si'); }
+    m.getWorldPosition(_v).project(camera); nom.style.left = THREE.MathUtils.clamp((_v.x * .5 + .5) * innerWidth, 110, innerWidth - 110) + 'px'; nom.style.top = THREE.MathUtils.clamp((-_v.y * .5 + .5) * innerHeight + 12, 10, innerHeight - 80) + 'px';
+  }
   // una pista breve bajo la boca
   const etq = document.createElement('div');
   etq.style.cssText = 'position:fixed;left:50%;bottom:12vh;transform:translateX(-50%);z-index:60;padding:8px 18px;border-radius:999px;border:1px solid rgba(120,240,230,.45);background:rgba(2,14,22,.62);color:#dffcf8;font:italic 15px "Cormorant Garamond",Georgia,serif;letter-spacing:.04em;pointer-events:none;opacity:0;transition:opacity .9s;white-space:nowrap';
   document.body.appendChild(etq); let etqT = 0;
-  function pista(m, ms) { const tc = matchMedia('(pointer:coarse)').matches; etq.textContent = '◈ ' + m.userData.name.split('·')[0].trim() + ', al otro lado · ' + (tc ? 'toca' : 'clic') + ' para asomarte · ' + (tc ? 'doble toque' : 'doble clic') + ' para cruzar'; etq.style.opacity = 1; clearTimeout(etqT); etqT = setTimeout(() => { etq.style.opacity = 0; }, ms || 3600); }
+  function pista(m, ms) { const tc = matchMedia('(pointer:coarse)').matches; etq.textContent = '◈ ' + corto(m.userData.clara) + ' · ' + deQuien(m.userData.clara) + ' · ' + (tc ? 'toca' : 'clic') + ' para asomarte · ' + (tc ? 'doble toque' : 'doble clic') + ' para cruzar'; etq.style.opacity = 1; clearTimeout(etqT); etqT = setTimeout(() => { etq.style.opacity = 0; }, ms || 3600); }
   // tocar, señalar, cruzar
-  const ray = new THREE.Raycaster(), nd = new THREE.Vector2();
+  const ray = new THREE.Raycaster(), nd = new THREE.Vector2(), _v = new THREE.Vector3();
   function golpe(ev) {
     const cv = renderer.domElement, rc = cv.getBoundingClientRect(); nd.set((ev.clientX - rc.left) / rc.width * 2 - 1, -((ev.clientY - rc.top) / rc.height) * 2 + 1);
-    ray.setFromCamera(nd, camera); const h = ray.intersectObjects(window._yemas, false)[0]; if (!h) return null;
+    ray.setFromCamera(nd, camera); const h = ray.intersectObjects(window._yemas, false)[0];
+    if (!h || h.distance > 500) {                      // de lejos son pequeñas: basta con pasar cerca, si no hay un planeta por delante
+      const tope = ev.pointerType === 'mouse' ? 26 : 34; let cerca = null, d0 = tope;
+      for (const m of window._yemas) { m.getWorldPosition(_v).project(camera); if (_v.z > 1) continue; const d = Math.hypot((_v.x - nd.x) * rc.width, (_v.y - nd.y) * rc.height) / 2; if (d < d0) { d0 = d; cerca = m; } }
+      return cerca && !ray.intersectObjects([coreMesh, ...planetMeshes], false)[0] ? cerca : null;
+    }
     const m = h.object, c = m.getWorldPosition(new THREE.Vector3()); return h.point.distanceTo(c) < m.userData.R * .7 * m.scale.x * (m.scale.x > 1.3 ? 1.35 : 1) ? m : null;   // de lejos, un blanco más generoso
   }
   let abajo = null, ultimo = { m: null, t: 0 }, sobre = null, hovT = 0, asomarT = 0;
@@ -4641,15 +4719,15 @@ window._yemas = [];
     clearTimeout(asomarT); asomarT = setTimeout(() => asomarse(m), 390);
   }, true);
   addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse' || e.target !== renderer.domElement) return; const n = performance.now(); if (n - hovT < 90) return; hovT = n;
+    if (e.pointerType !== 'mouse') return; if (e.target !== renderer.domElement) { if (sobre) { sobre = null; } return; } const n = performance.now(); if (n - hovT < 60) return; hovT = n;
     const m = golpe(e); if (m !== sobre) { sobre = m; renderer.domElement.style.cursor = m ? 'pointer' : ''; if (m && window.Salto) Salto.precargar(m.userData.url, { desde: 'sol' }); }
   }, true);
 
   let reg = null;
   try { const x = new XMLHttpRequest(); x.open('GET', '/clara/clara.json', false); x.send(); if (x.status === 200 || (x.status === 0 && x.responseText)) reg = JSON.parse(x.responseText); } catch (_) {}
   if (!reg) try { const x = new XMLHttpRequest(); x.open('GET', 'clara/clara.json', false); x.send(); if (x.status === 200 || (x.status === 0 && x.responseText)) reg = JSON.parse(x.responseText); } catch (_) {}
-  if (!reg) reg = { yemas: [{ id: 'yemanya', nombre: 'Yemanya · planeta mar', url: 'https://chamalnquimyst.com/yemanya/', coord: [640, 70, -720], radio: 7, color: '#3FE0D0', color2: '#B48CFF', descripcion: 'Un planeta de solo mar.' },
-    { id: 'lobos', nombre: 'Psicología Conjetural · el planeta de los Lobos', url: 'https://chamalnquimyst.com/lobos/', coord: [-680, 40, -760], radio: 7, color: '#7FD38A', color2: '#2F8FB8', orilla: 'bosque', descripcion: 'Un planeta de solo bosque.' },
+  if (!reg) reg = { yemas: [{ id: 'yemanya', pedido: true, nombre: 'Yemanya · planeta mar', url: 'https://chamalnquimyst.com/yemanya/', coord: [640, 70, -720], radio: 7, color: '#3FE0D0', color2: '#B48CFF', descripcion: 'Un planeta de solo mar.' },
+    { id: 'lobos', pedido: true, nombre: 'Psicología Conjetural · el planeta de los Lobos', url: 'https://chamalnquimyst.com/lobos/', coord: [-680, 40, -760], radio: 7, color: '#7FD38A', color2: '#2F8FB8', orilla: 'bosque', descripcion: 'Un planeta de solo bosque.' },
     { id: 'durakinesis', nombre: 'Durakinesis · cultiva tu ki', url: 'https://chamalnquimyst.com/durakinesis/', coord: [40, 90, 980], radio: 7, color: '#5FE3FF', color2: '#FF6DB4', orilla: 'ki', descripcion: 'Un mundo zen e infinito.' }] };
   window._CLARA = reg;
   reg.yemas.filter((y) => y.id !== 'sol').forEach(crearYema);
@@ -4667,14 +4745,15 @@ window._yemas = [];
     const dt = Math.min(.05, (ahora - tPrev) / 1000); tPrev = ahora;
     if (!HIB.modo && !(PLANO.on && PLANO.k >= 1)) window._yemas.forEach((m) => {
       const u = m.userData.u, W = m.userData.W, dl = camera.position.distanceTo(m.getWorldPosition(_p));
-      const despierta = W.emerge || cruzando || hibMira(_p, 170); m.visible = despierta; if (!despierta) { if (dl > m.userData.R * 9) m.userData.asomado = false; return; }
-      const lejos = THREE.MathUtils.smoothstep(dl, 170, 620); m.scale.setScalar(cruzando ? 1 : 1 + 1.15 * lejos * Math.max(1, dl / 1000)); m.userData.senal.material.uniforms.uL.value = lejos * .95; m.userData.senal.visible = lejos > .01; m.userData.acr.visible = dl < 700;
+      const despierta = W.emerge || cruzando || hibMira(_p, 170); m.visible = despierta; if (!despierta) { if (m === sobre) sobre = null; if (nom.dataset.id === m.userData.id) nombrar(null); if (dl > m.userData.R * 9) m.userData.asomado = false; return; }
+      const lejos = THREE.MathUtils.smoothstep(dl, 170, 620); m.scale.setScalar(cruzando ? 1 : 1 + .3 * lejos); m.userData.senal.material.uniforms.uL.value = lejos * (m === sobre ? .95 : .62); m.userData.senal.visible = lejos > .01; m.userData.acr.visible = dl < 700;
       m.parent.getWorldQuaternion(_q); m.quaternion.copy(_q.invert().multiply(camera.quaternion));
       if (m.userData.E && m.userData.E.paso && (m.userData.E.fase === 'pausa' || m.userData.E.fase === 'giro')) m.userData.E.paso(dt);
       if (!W.emerge || (m.userData.E && m.userData.E.fase !== 'tunel')) { W.V += (W.Vobj - W.V) * Math.min(1, dt * 2.2); u.uZ.value += W.V * dt * 1.1; u.uT.value += dt; }
       u.uV.value = W.V; u.uTime.value = (ahora - tIni) / 1000;
       u.uHover.value += ((m === sobre || _flyTarget === m ? 1 : 0) - u.uHover.value) * Math.min(1, dt * 5);
       const dc = camera.position.distanceTo(m.getWorldPosition(_p));
+      if (m === sobre && dc > m.userData.R * 5) nombrar(m); else if (nom.dataset.id === m.userData.id && nom.classList.contains('si')) nombrar(null);
       if (dc > m.userData.R * 9) m.userData.asomado = false;
       else if (dc < m.userData.R * 5 && !m.userData.asomado && !_isOrbiting && !_isFlyingTo && !W.emerge && !cruzando && !INTRO.on) asomarse(m);
     });

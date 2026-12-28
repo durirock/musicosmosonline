@@ -14,6 +14,7 @@
     {
       id: 'eneagrama', sim: '✦', col: 0xc9a6ff,
       nombre: { es: 'El Eneagrama', en: 'The Enneagram' },
+      que: { es: 'Los nueve aspectos y las tríadas: mapas, música y mentes que deliberan.', en: 'The nine aspects and the triads: maps, music and minds that deliberate.' },
       // los puntos 9, 3 y 6 del triángulo y 1, 4 de la héxada
       forma: [[0, 16], [13.9, -8], [-13.9, -8], [10.3, 12.3], [15.8, -2.8]],
       lineas: [[0, 1], [1, 2], [2, 0], [3, 4], [4, 1]],
@@ -29,6 +30,7 @@
     {
       id: 'consulta', sim: '♡', col: 0xff9ec4,
       nombre: { es: 'La Consulta', en: 'The Consulting Room' },
+      que: { es: 'Lo que acompaña una consulta: para pacientes y, con ✚, para profesionales.', en: 'What accompanies a consultation: for patients and, marked ✚, for clinicians.' },
       // un corazón
       forma: [[0, -16], [-9, -6], [-15, 4], [-10, 13], [0, 7], [10, 13], [15, 4], [9, -6]],
       lineas: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 0]],
@@ -46,6 +48,7 @@
     {
       id: 'guerrero', sim: '⚔', col: 0xffc46a,
       nombre: { es: 'El Guerrero', en: 'The Warrior' },
+      que: { es: 'La caza de voluntad: foco, misiones y las primeras versiones de Killer Pendiente.', en: 'The hunt for willpower: focus, missions and the first versions of Killer Pendiente.' },
       // una espada: hoja, guarda y empuñadura
       forma: [[0, 18], [0, 8], [0, -2], [-9, -6], [9, -6], [0, -14]],
       lineas: [[0, 1], [1, 2], [3, 2], [2, 4], [2, 5]],
@@ -61,6 +64,7 @@
     {
       id: 'lira', sim: '♪', col: 0x7fe6ff,
       nombre: { es: 'La Lira', en: 'The Lyre' },
+      que: { es: 'Lo que se toca y se respira: sonido, aliento y trazo.', en: 'What you play and breathe: sound, breath and stroke.' },
       // una lira: dos brazos y el puente
       forma: [[-9, 14], [9, 14], [-7, -2], [7, -2], [0, -13]],
       lineas: [[0, 1], [0, 2], [1, 3], [2, 4], [4, 3]],
@@ -75,6 +79,7 @@
     {
       id: 'pluma', sim: '✎', col: 0xf2e3b8,
       nombre: { es: 'La Pluma', en: 'The Quill' },
+      que: { es: 'Lo que se escribe y se cuenta: libros, visitas y bitácora.', en: 'What is written and told: books, visitors and the log.' },
       // una pluma: cañón y barbas
       forma: [[0, 16], [-5, 6], [0, -3], [5, 6]],
       lineas: [[0, 1], [1, 2], [2, 3], [3, 0]],
@@ -88,6 +93,7 @@
     {
       id: 'bosque', sim: '❦', col: 0x7dffb0,
       nombre: { es: 'El Bosque', en: 'The Forest' },
+      que: { es: 'La tierra: bosques, sensores y animales.', en: 'The land: forests, sensors and animals.' },
       // un árbol: tronco y copa
       forma: [[0, -15], [0, -4], [-10, 5], [10, 5], [0, 16]],
       lineas: [[0, 1], [1, 2], [1, 3], [2, 4], [4, 3]],
