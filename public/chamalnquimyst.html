@@ -546,6 +546,8 @@ body.ayuda #cegg-dot { font-size: .45rem; text-transform: uppercase; }
 #radar-asa:hover { color: #fff; border-color: rgba(0,240,255,.8); }
 body.en-plano #radar, body.en-plano #vuelo-cap, body.en-plano #ctrl-hint, body.en-plano #mision, body.en-plano #btn-vuelo, body.en-plano .pt-btn.radio { visibility: hidden; }
 /* con el radar arriba, el botón ♪ de la radio baja a la esquina que quedó libre */
+/* con el panel de la música abierto, los botones que quedarían encima o debajo se apartan */
+.esferas-abiertas #btn-buhito, .esferas-abiertas .touch .pt-btn.radio, .esferas-abiertas .touch #mirada-btn { opacity: 0 !important; pointer-events: none !important; }
 body.radar-arriba .pt-btn.radio { top: auto !important; bottom: 22px; }
 body.radar-arriba .pt-radio-txt { top: auto !important; bottom: 22px; }
 body.touch.radar-arriba .pt-btn.radio, body.touch.radar-arriba .pt-radio-txt { bottom: 118px; }
@@ -905,7 +907,7 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
 <script src="constelaciones-datos.js"></script>
 <script src="nave-humana.js"></script>
 <!-- La Música de las Esferas: la orquesta infinita de fondo y sus auroras en el cielo -->
-<script src="orquesta/esferas/esferas.js" data-mundo="sol" data-boton="derecha:90" data-arriba="16" data-orilla="78"></script>
+<script src="orquesta/esferas/esferas.js" data-mundo="sol" data-funk data-boton="derecha:90" data-arriba="16" data-orilla="78"></script>
 <script type="importmap">
 {
   "imports": {
@@ -924,6 +926,7 @@ import { crearSolVerde }    from './nutrir/sol-verde.js';
 import { OutputPass }       from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass }       from 'three/addons/postprocessing/ShaderPass.js';
 import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
+import { crearPatrones }    from './patrones-vivos.js';
 
 window._cosmicEggData = null;
 
@@ -4200,6 +4203,64 @@ const naveFrame = (() => {
   };
 })();
 
+/* ════ EL QUINTO ELEMENTO · los dibujos de Andrés, vivos, más allá de los planetas ════
+   Diecisiete dibujos en una cúpula alrededor de su corazón. La música que suena (la orquesta o el funk) corre por sus líneas.
+   Se llega por el radar, el mapa o volando. Un toque en una runa: la nave entra y se pone frente a ella. */
+const patronesFrame = (() => {
+  const C = new THREE.Vector3(996, 150, 575), Q = crearPatrones({ THREE, camera, renderer, tactil: IS_TOUCH }), cola = [];
+  Q.grupo.position.copy(C); universeGroup.add(Q.grupo);
+  const cen = new THREE.Vector3(), a = new THREE.Vector3(), f = new THREE.Vector3(), eu = new THREE.Euler();
+  const red = navigator.connection || {}, ahorra = red.saveData || red.type === 'cellular';
+  let anim = null, foco = -1, cerca = false, T = 0;
+  const en = () => { let l = null; try { l = localStorage.getItem('cml_idioma'); } catch (_) {} return l ? l === 'en' : !(navigator.language || 'es').toLowerCase().startsWith('es'); };
+  const et = document.createElement('div'); et.className = 'cst-et'; et.style.cssText = 'left:50%;top:auto;bottom:15vh;transform:translateX(-50%);font-size:20px;text-align:center;color:#d8f4ff'; document.body.appendChild(et); let etT = 0;
+  const decir = (x, ms) => { et.innerHTML = x; et.classList.add('si'); clearTimeout(etT); etT = setTimeout(() => et.classList.remove('si'), ms); };
+  const cede = () => { if (window._buho && window._buho.manda()) window._buho.soltar(); if (window.Constelaciones) window.Constelaciones.soltar(); if (_dockedSwfEntry) releaseSwfDock(); if (SOLORB.on) solOrbitaFin(true); if (_isOrbiting) exitOrbit(); vueloDetener(); VUELO.idle = 0; INTRO.on = false; _isFlyingTo = false; _flyTarget = null; _isTransitioning = false; };
+  // la cámara se pone a r del punto, del lado de o
+  const volar = (tgt, o, r, dur) => { cede(); o.normalize(); anim = { tgt: tgt.clone(), r, yaw: Math.atan2(o.x, o.z), pitch: -Math.asin(THREE.MathUtils.clamp(o.y, -.99, .99)), k: 0, dur }; };
+  function visitar() {
+    Q.cargar(); foco = -1; Q.grupo.getWorldPosition(cen); const cabe = Q.RADIO * 1.12 / Math.tan(26 * Math.PI / 180) / Math.min(1, camera.aspect * 1.05);
+    volar(cen, a.copy(cen).negate().setY(-cen.length() * .06), Math.min(610, cabe), 4.2);
+    decir(en() ? 'The Fifth Element<br><small>touch a rune</small>' : 'El Quinto Elemento<br><small>toca una runa</small>', 7000);
+  }
+  function mirar(k) { foco = k; Q.despierta(k); Q.grupo.getWorldPosition(cen); Q.centro(k, f); volar(f, a.copy(cen).sub(f), camera.aspect < 1 ? 232 : 118, 2.4); }
+  window.Patrones = { visitar, mirar, q: Q, estado: () => ({ foco, cerca, anim: !!anim, lista: Q.lista }) };
+  addEventListener('patrones:ir', visitar);
+  // la música
+  if (window.Esferas) Esferas.en('nota', (n) => { if (cola.length < 240) cola.push([performance.now() + (n.en || 0) * 1000, n]); });
+  if (window.Esferas) Esferas.en('ritmo', (r) => Q.tinte(Math.max(0, r.i) / 8));      // cada ritmo del funk corre el azul un poco hacia el morado
+  const GRAVE = { ti: 1, pc: 1, bombo: 1 };
+  // tocar una runa
+  const ray = new THREE.Raycaster(), nd = new THREE.Vector2(); let abajo = null, trago = 0;
+  addEventListener('pointerdown', (e) => { abajo = cerca && e.isPrimary && e.target === renderer.domElement ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; }, true);
+  addEventListener('pointerup', (e) => {
+    const d = abajo; abajo = null; if (!d || !cerca || HIB.modo || e.target !== renderer.domElement || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 9 || performance.now() - d.t > 500) return;
+    nd.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); ray.setFromCamera(nd, camera); const k = Q.apunta(ray.ray); if (k < 0) return;
+    e.stopImmediatePropagation(); trago = performance.now(); mirar(k);
+  }, true);
+  ['click', 'dblclick'].forEach((ev) => addEventListener(ev, (e) => { if (performance.now() - trago < 450) e.stopImmediatePropagation(); }, true));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && foco >= 0) { e.stopImmediatePropagation(); visitar(); } }, true);
+  setTimeout(() => window.registrarContacto && window.registrarContacto({ id: 'quinto_elemento', name: en() ? 'The Fifth Element' : 'El Quinto Elemento', corto: en() ? 'Fifth Element' : 'Quinto Elemento', desc: en() ? 'Andrés\'s drawings, alive: the music runs through their lines.' : 'Los dibujos de Andrés, vivos: la música corre por sus líneas.', col: 0x35b8ff, pos: C, gusano: true, orilla: 3, visita: true, ir: visitar }), 0);
+
+  return function (dt, t) {
+    T += dt; Q.grupo.getWorldPosition(cen); const d = camera.position.distanceTo(cen);
+    if (!Q.lista && ((T > 9 && !ahorra) || d < 900)) Q.cargar();                          // los trazos viajan cuando el cosmos ya está en pie
+    cerca = d < 760; if (d < 900 && !VUELO.on) VUELO.idle = 0;               // mientras alguien mira, el vuelo automático espera
+    if ((!cerca && !anim) || KEYS.w || KEYS.a || KEYS.s || KEYS.d) foco = -1;
+    const h = performance.now(), ve = hibMira(cen, Q.RADIO * 1.1, .3); Q.grupo.visible = ve;
+    for (let i = cola.length - 1; i >= 0; i--) if (cola[i][0] <= h) { const [q, n] = cola.splice(i, 1)[0]; if (ve && h - q < 300) { if (GRAVE[n.instrumento]) Q.golpe(n.fuerza); else Q.nota(n.altura, n.fuerza, n.dura); } }
+    if (ve) Q.cuadro(dt, t, foco);
+    const A = anim; if (!A) return; VUELO.idle = 0;
+    if (Object.values(KEYS).some(Boolean) || isDrag || Math.abs(TA.fwd) + Math.abs(TA.strafe) + Math.abs(TA.vert) + Math.abs(TA.yaw) > .05 || (window.Constelaciones && window.Constelaciones.estado().anim) || _isFlyingTo) { anim = null; return; }
+    A.k = Math.min(1, A.k + dt / A.dur); const kk = damp((.6 + 3 * A.k) * 4.2 / A.dur, dt), giro = (x, y) => Math.atan2(Math.sin(y - x), Math.cos(y - x));
+    if (window._CEGG) {
+      a.set(A.tgt.x + A.r * Math.sin(A.yaw) * Math.cos(A.pitch), A.tgt.y - A.r * Math.sin(A.pitch), A.tgt.z + A.r * Math.cos(A.yaw) * Math.cos(A.pitch));
+      camera.position.lerp(a, kk); camera.lookAt(A.tgt); eu.setFromQuaternion(camera.quaternion, 'YXZ'); camYaw = eu.y; camPitch = eu.x; _lastCamPos.copy(camera.position); _lastCamQuat.copy(camera.quaternion);
+    } else { camTarget.lerp(A.tgt, kk); camRadius += (A.r - camRadius) * kk; camPitch += (A.pitch - camPitch) * kk; camYaw += giro(camYaw, A.yaw) * kk; }
+    if (A.k >= 1) anim = null;
+  };
+})();
+
 (function animate() {
   requestAnimationFrame(animate); const dt = Math.min(clock.getDelta(), 0.05); const t = clock.getElapsedTime();
 
@@ -4221,6 +4282,7 @@ const naveFrame = (() => {
   }
   constelFrame(dt, t);
   naveFrame(dt, t);
+  patronesFrame(dt, t);
   if (!_isOrbiting && !_dockedSwfEntry && !_diveAnim && !window._buho.manda()) {
     camera.position.x += Math.sin(t * 0.04) * 0.008;
     camera.position.y += Math.sin(t * 0.05) * 0.006;
@@ -4988,6 +5050,7 @@ if (IS_TOUCH) {
     g.fillStyle = 'rgba(2,8,14,.92)'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = h; g.lineWidth = 1.6; g.beginPath(); g.arc(x, y, r + 1, t * 1.2, t * 1.2 + 5); g.stroke();
     if (c.orilla === 1) { g.fillStyle = h; g.beginPath(); g.arc(x, y, 5, -1.9, 1.9, false); g.arc(x - 2.4, y, 4.8, 1.35, -1.35, true); g.fill(); }
     else if (c.orilla === 2) { g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 4.6, .5, 3.5); g.stroke(); g.strokeStyle = '#ff6db4'; g.beginPath(); g.arc(x, y, 4.6, 3.8, 6.6); g.stroke(); }
+    else if (c.orilla === 3) { g.lineWidth = 1.2; g.lineJoin = 'miter'; g.beginPath(); [[-4.6, 4], [-4.6, -4.4], [4.6, -4.4], [4.6, 3.4], [-1.8, 3.4], [-1.8, -1.6], [1.9, -1.6], [1.9, .8]].forEach(([u, v], i) => (i ? g.lineTo(x + u, y + v) : g.moveTo(x + u, y + v))); g.stroke(); }   // el meandro de sus dibujos
     else { g.lineWidth = 1.5; for (const k of [-2.6, .4, 3.4]) { g.beginPath(); for (let i = -5; i <= 5; i++) { const yy = y + k + Math.sin(i * 1.2 + t * 2) * 1.1; i === -5 ? g.moveTo(x + i, yy) : g.lineTo(x + i, yy); } g.stroke(); } }
     g.restore();
   }
@@ -5862,7 +5925,7 @@ async function loadPublic() {
       ${sinUrl ? '<div style="opacity:.6;margin-top:8px">Próximamente</div>' : '<button id="mapa2d-entrar">◈ Entrar a ' + p.name + '</button>'}</div>`;
     const b = document.getElementById('mapa2d-entrar'); if (b) b.onclick = () => entrar(p);
   }
-  function entrar(p) { cerrar(); if (p.yema) { window.teletransportarYema(p.yema); return; } if (window.navigateToUniverse) window.navigateToUniverse(p); }
+  function entrar(p) { cerrar(); if (p.c && p.c.visita) { p.c.ir(); return; } if (p.yema) { window.teletransportarYema(p.yema); return; } if (window.navigateToUniverse) window.navigateToUniverse(p); }
   function cual(e) {
     const rc = e.currentTarget.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top;
     let mejor = null, d0 = 1e9;
