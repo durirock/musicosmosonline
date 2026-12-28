@@ -46,6 +46,29 @@ a{color:inherit}
 .uni svg a circle{cursor:pointer}
 .ley{font-size:13.5px;color:var(--mute);margin-top:18px}
 @media (max-width:620px){.uni{grid-template-columns:1fr}.uni svg{height:56px}}
+/* el panel que se despliega: nace donde estaba la tarjeta y crece a casi toda la pantalla */
+#lector{position:fixed;z-index:9;display:none;flex-direction:column;background:rgba(7,10,20,.97);border:1.5px solid var(--c,#7fd8ff);border-radius:16px;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(255,255,255,.03),0 30px 90px rgba(0,0,0,.6),0 0 60px color-mix(in srgb,var(--c,#7fd8ff) 25%,transparent)}
+#lector.ver{display:flex}
+#lector.anim{transition:left .55s cubic-bezier(.2,.8,.2,1),top .55s cubic-bezier(.2,.8,.2,1),width .55s cubic-bezier(.2,.8,.2,1),height .55s cubic-bezier(.2,.8,.2,1),border-radius .55s}
+#lector .cab{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line)}
+#lector .cab small{color:var(--c,#7fd8ff);letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+#lector .cuerpo{flex:1;overflow:auto;padding:clamp(18px,3.5vw,44px) clamp(18px,6vw,90px) 40px;opacity:0;transition:opacity .4s .25s}
+#lector.abierto .cuerpo{opacity:1}
+#lector .cuerpo>*{max-width:min(760px,100%);margin-left:auto;margin-right:auto}
+#lector .cuerpo section,#lector .cuerpo main>*{max-width:100%}
+#lector h1{font-size:clamp(34px,4.6vw,58px);margin-bottom:.3em}
+#lector .gancho{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:clamp(20px,2vw,25px);color:#d6d1c6;margin:0 0 1.2em}
+#lector h2{font-size:clamp(26px,2.8vw,34px);margin:1.4em auto .4em}
+#lector h3{font-family:"Cormorant Garamond",Georgia,serif;font-size:24px;margin:1.2em auto .3em}
+#lector p,#lector li{color:#dcdae3}
+#lector img,#lector svg{max-width:100%;height:auto}
+#lector .pull{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:24px;border-left:2px solid var(--c,#7fd8ff);padding-left:16px}
+#lector .panel,#lector .f{background:#0b1222;border:1px solid var(--line);border-radius:10px;padding:14px 18px;overflow-x:auto}
+#lector table{border-collapse:collapse;width:100%}#lector td,#lector th{border-bottom:1px solid var(--line);padding:6px 8px 6px 0;text-align:left}
+#lector .pie{flex:none;display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line);background:rgba(5,8,18,.9)}
+#lector .bt.web{background:var(--c,#7fd8ff);color:#04101e;border-color:var(--c,#7fd8ff)}
+#lector .cargando{color:var(--mute);text-align:center;padding-top:20vh}
 </style>
 </head>
 <body>
@@ -55,7 +78,7 @@ a{color:inherit}
   <h1>La llama eterna</h1>
   <p>Cada universo nuevo se suma a Chamalnquimyst. Chamalnquimyst es como la materia oscura: no la vemos, pero sabemos que existe porque todo lo que sí vemos gira alrededor de ella.</p>
   <p>Aquí están todos los textos y todas las versiones, uno detrás de otro. Avanza hacia el fondo.</p>
-  <p class="guia">rueda, arrastre o flechas para avanzar · toca un texto para leerlo</p>
+  <p class="guia">W A S D o flechas para moverte · rueda o arrastre para avanzar · toca un panel para abrirlo</p>
 </div>
 <div id="ciego">
   <h2>No vemos que no vemos</h2>
@@ -64,6 +87,11 @@ a{color:inherit}
   <p class="mas">Y después siguen el piloto del submarino, el renacuajo que no aprendió a corregirse y el amor como biología. Maturana y Varela, para curiosos de 12 años.</p>
 </div>
 <div id="hover"></div>
+<div id="lector" role="dialog" aria-modal="true" aria-labelledby="l-titulo">
+  <div class="cab"><small id="l-sec"></small><button class="bt" type="button" id="l-cerrar" aria-label="Cerrar y volver al túnel">✕ Volver al túnel</button></div>
+  <div class="cuerpo" id="l-cuerpo"></div>
+  <div class="pie"><a class="bt web" id="l-web" href="#">Leer en la web →</a></div>
+</div>
 <section id="constelaciones" aria-label="Constelaciones de versiones">
   <h2>Constelaciones de versiones</h2>
   <p class="sub">Cada universo es una constelación: cada estrella es una versión, de la más antigua a la más nueva. Las estrellas llenas se pueden abrir tal como quedaron. Las huecas son el esqueleto de lo que existió y todavía no se recupera.</p>
@@ -135,19 +163,81 @@ a{color:inherit}
   anillo.position.copy(ojo.position); scene.add(anillo);
 
   /* ── navegar en profundidad ── */
-  let z = 60, zObj = 60, mx = 0, my = 0, mirando = 0, relleno = 0;
+  let z = 60, zObj = 60, mx = 0, my = 0, mirando = 0, relleno = 0, lado = 0, ladoObj = 0;
+  const teclas = new Set(), abierto = () => $('#lector').classList.contains('ver');
+  addEventListener('keydown', (e) => { if (e.target.closest && e.target.closest('input,textarea')) return; if (/^Key[WASD]$|^Shift/.test(e.code)) teclas.add(e.code); });
+  addEventListener('keyup', (e) => teclas.delete(e.code));
+  addEventListener('blur', () => teclas.clear());
   const avanzar = (d) => { zObj = Math.max(FONDO + 46, Math.min(60, zObj - d)); $('#intro').style.opacity = zObj < 0 ? 0 : 1; };
-  addEventListener('wheel', (e) => { e.preventDefault(); avanzar(e.deltaY * 0.08); }, { passive: false });
-  addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === ' ') { e.preventDefault(); avanzar(e.key === 'ArrowUp' ? -SEP / 2 : SEP / 2); } if (e.key === 'Escape') $('#constelaciones').classList.remove('ver'); });
+  addEventListener('wheel', (e) => { if (abierto() || e.target.closest('#constelaciones')) return; e.preventDefault(); avanzar(e.deltaY * 0.08); }, { passive: false });
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { if (abierto()) return cerrarLector(); $('#constelaciones').classList.remove('ver'); }
+    if (abierto()) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === ' ') { e.preventDefault(); avanzar(e.key === 'ArrowUp' ? -SEP / 2 : SEP / 2); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); ladoObj = Math.max(-38, Math.min(38, ladoObj + (e.key === 'ArrowLeft' ? -10 : 10))); }
+  });
   let ty = null, t0 = 0, x0 = 0, y0 = 0;
-  addEventListener('pointerdown', (e) => { ty = e.clientY; t0 = performance.now(); x0 = e.clientX; y0 = e.clientY; });
+  addEventListener('pointerdown', (e) => { if (e.target.closest('#lector,#constelaciones,.arriba')) { ty = null; return; } ty = e.clientY; t0 = performance.now(); x0 = e.clientX; y0 = e.clientY; });
   addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; if (ty != null && e.buttons) { avanzar((ty - e.clientY) * 0.25); ty = e.clientY; } hover(e); });
   addEventListener('pointerup', (e) => { const fue = Math.hypot(e.clientX - x0, e.clientY - y0) < 8 && performance.now() - t0 < 500; ty = null; if (fue && e.target.id === 'gl') tocar(e); });
   const ray = new THREE.Raycaster(), pt = new THREE.Vector2();
   function golpe(e) { pt.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(pt, camera); return ray.intersectObjects(cartas.concat(uniGrupo.children.filter((c) => c.userData.h), [ojo]))[0]; }
   function destinoDe(o) { if (o.userData.p) return '../posts/' + encodeURIComponent(o.userData.p.slug) + '/';
     if (o.userData.h) { const h = o.userData.h; return deEvo(h.archivo) || deEvo(h.post) || deEvo(o.userData.u.url); } if (o === ojo) return '../posts/el-arbol-del-conocimiento/#ciego'; return null; }
-  function tocar(e) { const g = golpe(e); if (!g) return; const d = destinoDe(g.object); if (d) location.href = d; }
+  function tocar(e) { if (abierto()) return; const g = golpe(e); if (!g) return; if (g.object.userData.p || g.object.userData.h) return abrirLector(g.object); const d = destinoDe(g.object); if (d) location.href = d; }
+
+  /* ── el panel se despliega: el texto completo sin salir del túnel ── */
+  let abiertoObj = null;
+  function rectDe(o) {                                    // dónde está la tarjeta en pantalla
+    if (!o.geometry.parameters || !o.geometry.parameters.width) { const v = o.getWorldPosition(new THREE.Vector3()).project(camera); const x = (v.x * .5 + .5) * innerWidth, y = (-v.y * .5 + .5) * innerHeight; return { l: x - 30, t: y - 20, w: 60, h: 40 }; }
+    const { width: W, height: H } = o.geometry.parameters; let l = 1e9, t = 1e9, rr = -1e9, b = -1e9;
+    [[-W / 2, -H / 2], [W / 2, -H / 2], [W / 2, H / 2], [-W / 2, H / 2]].forEach(([x, y]) => { const v = o.localToWorld(new THREE.Vector3(x, y, 0)).project(camera);
+      const sx = (v.x * .5 + .5) * innerWidth, sy = (-v.y * .5 + .5) * innerHeight; l = Math.min(l, sx); rr = Math.max(rr, sx); t = Math.min(t, sy); b = Math.max(b, sy); });
+    return { l, t, w: rr - l, h: b - t };
+  }
+  const absoluta = (rel, base) => { try { return new URL(rel, base).href; } catch (e) { return rel; } };
+  async function contenidoPost(p, url) {
+    const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status);
+    const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+    const main = doc.querySelector('main') || doc.body;
+    main.querySelectorAll('script,style,iframe,form,.note .bt').forEach((n) => n.remove());
+    main.querySelectorAll('[data-u]').forEach((a) => a.setAttribute('href', PUB + a.dataset.u));
+    main.querySelectorAll('[href]').forEach((a) => { const h = a.getAttribute('href'); if (h && !h.startsWith('#')) a.setAttribute('href', absoluta(h, url)); a.setAttribute('target', '_self'); });
+    main.querySelectorAll('[src]').forEach((n) => n.setAttribute('src', absoluta(n.getAttribute('src'), url)));
+    return main.innerHTML;
+  }
+  async function abrirLector(o) {
+    const L = $('#lector'), cuerpo = $('#l-cuerpo'), r0 = rectDe(o);
+    abiertoObj = o; teclas.clear(); $('#hover').style.display = 'none';
+    let color, sec, titulo, web, html;
+    if (o.userData.p) { const p = o.userData.p, s = SEC[p.seccion] || { color: '#d9c48f', nombre: '' };
+      color = s.color; sec = (s.nombre || '') + ' · ' + p.date; web = '../posts/' + encodeURIComponent(p.slug) + '/';
+      titulo = `<h1 id="l-titulo">${esc(p.title)}</h1>${p.hook ? `<p class="gancho">${esc(p.hook)}</p>` : ''}`; html = null;
+    } else { const h = o.userData.h, u = o.userData.u;
+      color = u.color || '#7fd8ff'; sec = (u.nombre || '') + ' · ' + (h.f || ''); web = destinoDe(o) || deEvo(u.url) || '#';
+      titulo = `<h1 id="l-titulo">${esc(h.nombre || h.v)}</h1><p class="gancho">${esc(u.nombre)} · versión «${esc(h.v)}»</p>`;
+      html = `<ul>${(h.puntos || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${h.post ? `<p><a href="${esc(deEvo(h.post))}">La anotación de esta versión en la bitácora →</a></p>` : ''}`; }
+    L.style.setProperty('--c', color); $('#l-sec').textContent = sec; $('#l-web').href = web;
+    $('#l-web').textContent = o.userData.p ? 'Leer en la web →' : 'Abrir esta versión →';
+    cuerpo.scrollTop = 0; cuerpo.innerHTML = titulo + (html || '<p class="cargando">Desplegando el texto…</p>');
+    // nace del tamaño de la tarjeta…
+    L.classList.remove('anim', 'abierto'); Object.assign(L.style, { left: r0.l + 'px', top: r0.t + 'px', width: Math.max(40, r0.w) + 'px', height: Math.max(30, r0.h) + 'px' });
+    L.classList.add('ver'); o.material.visible = false;
+    // …y crece a casi toda la pantalla
+    requestAnimationFrame(() => requestAnimationFrame(() => { L.classList.add('anim', 'abierto');
+      const m = innerWidth < 700 ? 8 : Math.round(innerWidth * .04), mt = innerWidth < 700 ? 8 : Math.round(innerHeight * .05);
+      Object.assign(L.style, { left: m + 'px', top: mt + 'px', width: (innerWidth - 2 * m) + 'px', height: (innerHeight - 2 * mt) + 'px' }); }));
+    $('#l-cerrar').focus({ preventScroll: true });
+    if (o.userData.p) { try { const c = await contenidoPost(o.userData.p, new URL(web, location.href).href); if (abiertoObj === o) cuerpo.innerHTML = titulo + c; }
+      catch (e) { if (abiertoObj === o) cuerpo.innerHTML = titulo + `<p>${esc(o.userData.p.deck || '')}</p><p class="cargando">No se pudo desplegar el texto aquí. Ábrelo en la web.</p>`; } }
+  }
+  function cerrarLector() {
+    const L = $('#lector'), o = abiertoObj; if (!o) return;
+    const r0 = rectDe(o); L.classList.remove('abierto');
+    Object.assign(L.style, { left: r0.l + 'px', top: r0.t + 'px', width: Math.max(40, r0.w) + 'px', height: Math.max(30, r0.h) + 'px' });
+    setTimeout(() => { L.classList.remove('ver', 'anim'); o.material.visible = true; abiertoObj = null; }, 560);
+  }
+  $('#l-cerrar').onclick = cerrarLector;
   function hover(e) { const el = $('#hover'), g = e.target.id === 'gl' ? golpe(e) : null;
     if (!g || g.object === ojo) { el.style.display = 'none'; document.body.style.cursor = g ? 'pointer' : ''; return; } document.body.style.cursor = 'pointer';
     const o = g.object; el.innerHTML = o.userData.p ? `<b>${esc(o.userData.p.title)}</b><br>${esc(o.userData.p.deck || '')}` : `<b>${esc(o.userData.u.nombre)} · ${esc(o.userData.h.v)}</b> ${esc(o.userData.h.nombre || '')}<br><span style="color:#9aa3b5">${esc(o.userData.h.f || '')}</span>`;
@@ -157,8 +247,13 @@ a{color:inherit}
   let ultimo = performance.now();
   renderer.setAnimationLoop(() => {
     const ahora = performance.now(), dt = Math.min(0.05, (ahora - ultimo) / 1000); ultimo = ahora;
-    z += (zObj - z) * Math.min(1, dt * 2.4);
-    camera.position.set(mx * 10, -my * 6, z); camera.lookAt(mx * 4, -my * 2, z - 60);
+    if (!abierto() && teclas.size) {                    // W S: hacia el fondo y de vuelta · A D: de lado · Shift: más rápido
+      const v = (teclas.has('ShiftLeft') || teclas.has('ShiftRight') ? 3 : 1) * dt;
+      if (teclas.has('KeyW')) avanzar(90 * v); if (teclas.has('KeyS')) avanzar(-90 * v);
+      if (teclas.has('KeyA')) ladoObj = Math.max(-38, ladoObj - 40 * v); if (teclas.has('KeyD')) ladoObj = Math.min(38, ladoObj + 40 * v);
+    }
+    z += (zObj - z) * Math.min(1, dt * 2.4); lado += (ladoObj - lado) * Math.min(1, dt * 3);
+    camera.position.set(mx * 10 + lado, -my * 6, z); camera.lookAt(mx * 4 + lado, -my * 2, z - 60);
     cartas.forEach((c) => { const d = c.position.z - z; c.material.opacity = d > 0 ? Math.max(0, 1 - d / 20) : Math.max(0.08, Math.min(1, 1 + (d + 60) / 400)); });
     uniGrupo.rotation.z += dt * 0.01;
     // el punto ciego: si te quedas mirándolo cerca, el cerebro lo rellena
