@@ -62,6 +62,7 @@
     #mv-hojas>[data-mv-nombre]>svg{display:none}
     #mv-hojas>[data-mv-nombre]::before{content:attr(data-mv-simbolo);flex:none;width:22px;margin-right:12px;text-align:center;font:18px/1 Georgia,serif;color:#ffe2a8}
     #mv-hojas>[data-mv-nombre]::after{content:attr(data-mv-nombre);font:500 14px/1.25 system-ui,-apple-system,'Segoe UI',sans-serif}
+    html.mv-nutre :is(#mv-semilla,#mv-cajon){display:none!important}
     html.mv-panel :is(#mv-semilla,#nutrir-orbe){display:none!important}
     .mv-boton:focus-visible,#mv-hojas>*:focus-visible{outline:2px solid #ffe2a8;outline-offset:2px}
     @media (prefers-reduced-motion:reduce){#mv-petalos,#mv-hojas,.mv-boton svg{transition:none!important}#mv-semilla.pide>.mv-boton{animation:none}}`;
@@ -100,7 +101,7 @@
     cajon.style.top = `calc(${c.arriba ?? 10}px + env(safe-area-inset-top))`; cajon.style.right = `calc(${c.derecha ?? 10}px + env(safe-area-inset-right))`;
     hojas = document.createElement('div'); hojas.id = 'mv-hojas'; hojas.style.maxHeight = `calc(100dvh - ${(c.arriba ?? 10) + 64}px)`;
     const d = desplegable(cajon, RAYAS, ['Menú', 'Menu'], hojas);
-    hojas.addEventListener('click', (e) => { if (e.target !== hojas) setTimeout(() => d.abrir(false), 60); });
+    hojas.addEventListener('click', (e) => { if (e.target !== hojas) setTimeout(() => d.abrir(false), 60); }, true);   // en captura: algunos botones cortan la propagación
     document.body.appendChild(cajon);
   }
 
@@ -131,6 +132,7 @@
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     hacerCajon(); juntar();
     setInterval(() => { if (!document.hidden) { juntar(); if (CFG.paneles) mirarPaneles(); } }, 900);
+    addEventListener('nutrir:tarjeta', (e) => document.documentElement.classList.toggle('mv-nutre', !!(e.detail && e.detail.abierta)));
     if (CFG.paneles) document.addEventListener('click', () => setTimeout(mirarPaneles, 80), true);   // al tocar, sin esperar la vuelta
   }
   window.MenuVivo = { juntar, cerrar: () => desplegables.forEach((d) => d.abrir(false)) };
