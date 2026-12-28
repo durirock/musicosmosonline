@@ -97,6 +97,16 @@ const RITMOS = [
     r: [1, 0, .08, .35, .05, .1, .75, .15, .55, .05, .3, .5, .05, .12, .8, .3],
     bat: 'paso', cap: { bronces: 1, clav: .75, organo: .8, conga: .55, cabasa: .8, palmas: 1, g1: .5 }, solos: ['tbn', 'ten'], tonos: [4, 5, 7], grave: 1 }
 ];
+/* secuencias para elegir: cuánto se mueve la raíz en cada compás (semitonos sobre el tono) */
+const SECUENCIAS = [
+  { id: 'quieta', n: 'Un solo acorde · One chord', g: [0] },
+  { id: 'puente', n: 'Ida al puente · To the bridge', g: [0, 0, 0, 0, 0, 0, 5, 5] },
+  { id: 'cuarta', n: 'Ida y vuelta · Back and forth', g: [0, 5] },
+  { id: 'subida', n: 'Escalera arriba · Climbing', g: [0, 3, 5, 5] },
+  { id: 'bajada', n: 'Escalera abajo · Descending', g: [0, -2, -4, -5] },
+  { id: 'rueda', n: 'Rueda de cuartas · Circle of fourths', g: [0, 5, -2, 3] },
+  { id: 'blues', n: 'Blues de doce · Twelve-bar blues', g: [0, 0, 0, 0, 5, 5, 0, 0, -5, 5, 0, -5] }
+];
 const IDX = {}; RITMOS.forEach((t, i) => IDX[t.id] = i);
 
 /* La forma: quién entra, cuánto dura y cuánta fuerza lleva */
@@ -356,9 +366,9 @@ function percusion(z, T, cap, cb, k, e) {
 function Compositor(semilla, op) {
   op = op || {}; const z = Azar(semilla || (Date.now() & 0x7fffffff));
   let ti = op.ritmo !== undefined ? (IDX[op.ritmo] || 0) : 1, pedida = null, sec = 0, k = 0, total = 0, T, est, bpm = 0, tono = 4, visit = [];
-  const mundo = { energia: .5, tempo: 1, swing: 0, carne: 1, quedar: false };      // swing −1 a 1 · carne: cuántas notas (.4 a 1.7) · quedar: no cambiar de ritmo
+  const mundo = { energia: .5, tempo: 1, swing: 0, carne: 1, quedar: false, banda: {}, secuencia: null };      // banda: quién toca por decisión de quien escucha (1 sí, 0 no) · swing −1 a 1 · carne: cuántas notas (.4 a 1.7) · quedar: no cambiar de ritmo
   let carne = 1;
-  const viste = () => { const B = RITMOS[ti], c = carne = mundo.carne; T = Object.assign({}, B, { den: lim(B.den * c, 2.5, 12), sin: Math.max(2.5, B.sin * (.55 + .45 * c)), fant: lim(B.fant * c * c, 0, .8) }); };
+  const viste = () => { const B = RITMOS[ti], c = carne = mundo.carne; T = Object.assign({}, B, { bajo: mundo.banda.voz || B.bajo, den: lim(B.den * c, 2.5, 12), sin: Math.max(2.5, B.sin * (.55 + .45 * c)), fant: lim(B.fant * c * c, 0, .8) }); };
 
   function abrir(i) {                    // llegar a un ritmo: tono, tempo, riff, quién toca
     ti = i; viste(); visit.push(i); if (visit.length > 5) visit.shift(); sec = 0; k = 0;
@@ -376,7 +386,7 @@ function Compositor(semilla, op) {
   abrir(ti);
 
   function acorde() {
-    const F = FORMA[sec];
+    const F = FORMA[sec], S = mundo.secuencia; if (S && S.length) return { r: (((tono + S[total % S.length]) % 12) + 12) % 12, t: est.tipo };      // la secuencia que eligió quien escucha
     if (T.vuelta) { const q = T.vuelta[Math.floor(k / (F.id === 'puente' ? 1 : 1)) % T.vuelta.length]; return { r: (tono + q[1]) % 12, t: q[0] }; }
     if (F.id === 'puente') return { r: (tono + (T.id === 'felino' ? 6 : 5)) % 12, t: T.puente };           // «al puente»: una cuarta arriba (o el tritono)
     if (T.id === 'caza' && k % 4 === 3) return { r: (tono + 5) % 12, t: '13' };
@@ -384,8 +394,10 @@ function Compositor(semilla, op) {
     return { r: tono, t: est.tipo };
   }
 
+  const callan = x => { const b = mundo.banda, q = x.i === 'barrito' ? 'bronces' : x.i; return b[q] !== 0; };
   function compas() {
-    const F = FORMA[sec], ult = k === F.n - 1, cap = est.cap, Ev = [], e = lim(F.e * (.75 + mundo.energia * .5) * (.55 + .45 * mundo.carne), .15, 1);
+    const cap = Object.assign({}, est.cap); for (const q of CUERDA) if (mundo.banda[q] !== undefined) cap[q] = mundo.banda[q]; T.bajo = mundo.banda.voz || RITMOS[ti].bajo;
+    const F = FORMA[sec], ult = k === F.n - 1, Ev = [], e = lim(F.e * (.75 + mundo.energia * .5) * (.55 + .45 * mundo.carne), .15, 1);
     if (carne !== mundo.carne && k % 2 === 0) { viste(); for (let i = 0; i < 4; i++) est.riff = evolucionar(z, T, est.tipo, est.riff, 16); if (est.riffP) est.riffP = evolucionar(z, T, T.puente, est.riffP, 16); est.gen++; }
     if (F.id === 'freno') bpm += (est.meta - bpm) * .5; else bpm += (est.meta - bpm) * .34;
     const cb = T.cruces && F.id === 'vamp' && k % 4 === 3 ? 14 : 16;       // el ritmo felino a veces salta un compás de 7
@@ -467,7 +479,7 @@ function Compositor(semilla, op) {
       else { Ev.push({ i: 'bat', k: 'caja', s: 0, v: .3 }); Ev.push(...redoble(z, cb, 6, 1)); if (z.si(.5)) Ev.push({ i: 'perc', k: z.uno(['vibraslap', 'silbato', 'arbol']), s: 0, v: .6 }); [-5, -2, -1].forEach((h, i) => Ev.push({ i: 'bajo', voz: T.bajo, s: cb - 3 + i, m: alt(h, 28), v: .85, d: .9, a: T.bajo === 'slap' ? 'pulgar' : 'n' })); }
     }
 
-    const out = { n: total, pasos: cb, bpm: bpm * mundo.tempo, sw: lim(T.sw + mundo.swing * (mundo.swing > 0 ? .69 - T.sw : T.sw - .5), .5, .69), ritmo: T.id, ti, seccion: F.id, k, de: F.n, energia: e, acorde: A, gen: est.gen, solista: F.id === 'solo' ? est.quien : '', ev: uno(Ev, cb) };
+    const out = { n: total, pasos: cb, bpm: bpm * mundo.tempo, sw: lim(T.sw + mundo.swing * (mundo.swing > 0 ? .69 - T.sw : T.sw - .5), .5, .69), ritmo: T.id, ti, seccion: F.id, k, de: F.n, energia: e, acorde: A, gen: est.gen, solista: F.id === 'solo' ? est.quien : '', ev: uno(Ev.filter(callan), cb) };
     total++; total16 += cb; k++;
     if (k >= F.n) { k = 0; sec++; if (sec >= FORMA.length) { if (mundo.quedar && pedida === null) { sec = 1; est.solista = null; est.quien = z.uno(T.solos); return out; } let sg = pedida; pedida = null; if (sg === null) { const l = RITMOS.map((_, i) => i).filter(i => !visit.includes(i)); sg = z.uno(l); } abrir(sg); } else if (pedida !== null && sec < FORMA.length - 1) { sec = FORMA.length - 1; } }
     else if (pedida !== null && sec < FORMA.length - 1 && k % 2 === 0) { sec = FORMA.length - 1; k = 0; }
@@ -480,9 +492,11 @@ function Compositor(semilla, op) {
     const B = Object.values(b).sort((p, q) => p.s - q.s); B.forEach((x, i) => { if (i + 1 < B.length) x.d = Math.min(x.d, B[i + 1].s - x.s); });
     return B.concat(o);
   }
-  return { compas, mundo, ir: id => { const i = typeof id === 'number' ? id : IDX[id]; if (i !== undefined && RITMOS[i]) pedida = i; }, estado: () => ({ T, sec, k, tono, bpm, est }), ritmos: RITMOS };
+  const CUERDA = ['g1', 'g2', 'g3', 'clav', 'rhodes', 'organo', 'bronces'], FIJOS = ['bajo', 'bat', 'perc', 'solo'];
+  const toca = () => { const o = { voz: mundo.banda.voz || RITMOS[ti].bajo }; FIJOS.forEach(q => o[q] = mundo.banda[q] !== 0); CUERDA.forEach(q => o[q] = !!(mundo.banda[q] !== undefined ? mundo.banda[q] : est.cap[q])); return o; };      // quién está tocando ahora
+  return { compas, mundo, toca, ir: id => { const i = typeof id === 'number' ? id : IDX[id]; if (i !== undefined && RITMOS[i]) pedida = i; }, estado: () => ({ T, sec, k, tono, bpm, est }), ritmos: RITMOS };
 }
 
-const API = { Compositor, RITMOS, FORMA, sincopa, notaDe, Azar, ACORDES };
+const API = { Compositor, SECUENCIAS, RITMOS, FORMA, sincopa, notaDe, Azar, ACORDES };
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else raiz.FunkCompositor = API;
 })(typeof window !== 'undefined' ? window : globalThis);

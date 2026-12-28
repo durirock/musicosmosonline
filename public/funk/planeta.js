@@ -39,15 +39,20 @@ function golpe(q, v, e) {
 }
 function sonar() {           // reemplaza al secuenciador antiguo; si el nuevo no llega, vuelve el antiguo
   if (falla || !window.NucleoFunk) { runDirectorLogic(); scheduler(); return; }
-  if (!N) { N = NucleoFunk.crear(audioCtx, masterGain, { semilla: (Date.now() ^ (Math.random() * 1e9)) & 0x7fffffff, ritmo: leer('planetafunk.ritmo', 'uno'), ligero: MOV }); N.alGolpe = golpe; N.tempo(parseFloat($('tempo-slider').value) / 100); rueda.manda(); }
-  $('phase-val').textContent = '…';
+  arma(); $('phase-val').textContent = '…';
   N.cargar().then(() => { if (isAudioPlaying) N.iniciar(); }, () => { falla = true; if (isAudioPlaying) { runDirectorLogic(); scheduler(); } });
+}
+function arma() {            // la banda, lista para sonar aunque el groove esté apagado (el taller la usa así)
+  if (N || falla || !window.NucleoFunk) return N; ensureAudioCtx();
+  { N = NucleoFunk.crear(audioCtx, masterGain, { semilla: (Date.now() ^ (Math.random() * 1e9)) & 0x7fffffff, ritmo: leer('planetafunk.ritmo', 'uno'), ligero: MOV }); N.alGolpe = golpe; N.tempo(parseFloat($('tempo-slider').value) / 100); rueda.manda(); if (window.TallerFunk) TallerFunk.aplica(N); }
+  N.cargar().catch(() => {}); return N;
 }
 function callar() { if (N) N.parar(); }
 
 /* la rueda: cada anillo es un músico y arriba está el Uno. Tocar un anillo lo calla o lo despierta */
 const rueda = (function () {
-  const AN = [['bajo', 'Bajo · Bass', '#ffb03d'], ['bat', 'Batería · Drums', '#ff4d7d'], ['perc', 'Percusión · Percussion', '#ff8a5c'], ['guit', 'Guitarras · Guitars', '#ffe14d'], ['teclas', 'Teclas · Keys', '#4dffa6'], ['bronces', 'Bronces · Horns', '#ffffff'], ['solo', 'Solo', '#ff8ae6']];
+  const CAL = '#4fdcd6', MOR = '#a78bfa';      // calipso y morado: los colores del panel
+  const AN = [['bajo', 'Bajo · Bass', '#4fdcd6'], ['bat', 'Batería · Drums', '#a78bfa'], ['perc', 'Percusión · Percussion', '#c4b5fd'], ['guit', 'Guitarras · Guitars', '#38bdf8'], ['teclas', 'Teclas · Keys', '#5eead4'], ['bronces', 'Bronces · Horns', '#ffffff'], ['solo', 'Solo', '#f0abfc']];
   const DE = { g1: 'guit', g2: 'guit', g3: 'guit', clav: 'teclas', rhodes: 'teclas', organo: 'teclas', bajo: 'bajo', perc: 'perc', bronces: 'bronces', barrito: 'bronces', solo: 'solo' }, vivo = {}, luz = {}; AN.forEach(a => { vivo[a[0]] = true; luz[a[0]] = 0; });
   let cv = null, g = null, pad = null, pg2 = null;
   /* el groove de quien escucha: vaivén (recto ↔ balanceado), peso (empuja ↔ se recuesta), carne (pocas ↔ muchas notas) y quedarse en un ritmo */
@@ -66,14 +71,14 @@ const rueda = (function () {
   }
   function pintaPad(f) {        // dieciséis pisadas: se corren y se hunden igual que las notas
     const c = pg2, w = 480, h = 250; c.clearRect(0, 0, w, h); c.strokeStyle = 'rgba(255,255,255,.10)'; c.lineWidth = 1; c.beginPath(); c.moveTo(w / 2, 14); c.lineTo(w / 2, h - 14); c.moveTo(14, h / 2); c.lineTo(w - 14, h / 2); c.stroke();
-    const A = '#' + metaA.getHexString(), B = '#' + metaB.getHexString(), p = f ? f.paso % 16 : -9; for (let i = 0; i < 16; i++) { const vi = i % 2 ? GR.swing * 11 : 0, x = 30 + i * 28 + vi, y = h / 2 + (i % 8 === 4 ? 1 : i % 4 ? .5 : .12) * GR.peso * 46, l = Math.max(0, 1 - Math.abs(p - i) / 1.5); c.fillStyle = i % 4 ? B : A; c.globalAlpha = .35 + l * .65; c.beginPath(); c.arc(x, y, (i % 4 ? 5 : 8) + l * 7, 0, 7); c.fill(); }
+    const A = CAL, B = MOR, p = f ? f.paso % 16 : -9; for (let i = 0; i < 16; i++) { const vi = i % 2 ? GR.swing * 11 : 0, x = 30 + i * 28 + vi, y = h / 2 + (i % 8 === 4 ? 1 : i % 4 ? .5 : .12) * GR.peso * 46, l = Math.max(0, 1 - Math.abs(p - i) / 1.5); c.fillStyle = i % 4 ? B : A; c.globalAlpha = .35 + l * .65; c.beginPath(); c.arc(x, y, (i % 4 ? 5 : 8) + l * 7, 0, 7); c.fill(); }
     c.globalAlpha = 1; const x = w / 2 + GR.swing * (w / 2 - 22), y = h / 2 + GR.peso * (h / 2 - 22); c.strokeStyle = A; c.lineWidth = 4; c.beginPath(); c.arc(x, y, 15 + nivel.bajo * 6, 0, 7); c.stroke(); c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.arc(x, y, 4, 0, 7); c.fill(); if (f) $('pf-bpm').textContent = Math.round(f.bpm) + ' bpm';
   }
   function monta() {
     const caja = document.createElement('div'); caja.id = 'pf-rueda'; caja.innerHTML = '<canvas width="440" height="440" title="Cada anillo es un músico: toca uno para callarlo o despertarlo · Each ring is a player: tap to mute or wake"></canvas><div class="pf-t"></div>'; $('music-controls').prepend(caja);
     cv = caja.firstChild; g = cv.getContext('2d'); const T = caja.lastChild;
-    for (const k in RITMOS) { const b = document.createElement('button'); b.title = RITMOS[k].n; b.setAttribute('aria-label', RITMOS[k].n); b.dataset.t = k; b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${RITMOS[k].d}"/></svg>`; b.onclick = ev => { ev.stopPropagation(); if (N) { N.ir(k); T.querySelectorAll('button').forEach(x => x.classList.toggle('va', x === b)); } guardar('planetafunk.ritmo', k); }; T.append(b); }
-    mandos(caja);
+    for (const k in RITMOS) { const b = document.createElement('button'); b.title = RITMOS[k].n; b.setAttribute('aria-label', RITMOS[k].n); b.dataset.t = k; b.innerHTML = `<svg viewBox="0 0 24 24"><path d="${RITMOS[k].d}"/></svg>`; b.onclick = ev => { ev.stopPropagation(); if (N) { if (N.propia) N.pieza(null); N.ir(k); T.querySelectorAll('button').forEach(x => x.classList.toggle('va', x === b)); } guardar('planetafunk.ritmo', k); }; T.append(b); }
+    mandos(caja); if (window.TallerFunk) TallerFunk.monta($('music-controls'));
     cv.onclick = ev => { const r = cv.getBoundingClientRect(), d = Math.hypot(ev.clientX - r.left - r.width / 2, ev.clientY - r.top - r.height / 2) / (r.width / 2) * 220; const i = Math.round((d - 62) / 22); if (i < 0 || i >= AN.length) return; const k = AN[i][0]; vivo[k] = !vivo[k]; if (N) { N.abre(k, vivo[k]); if (k === 'bat') N.abre('perc', vivo.perc); } };
     cv.onmousemove = ev => { const r = cv.getBoundingClientRect(), d = Math.hypot(ev.clientX - r.left - r.width / 2, ev.clientY - r.top - r.height / 2) / (r.width / 2) * 220, i = Math.round((d - 62) / 22); cv.title = AN[i] ? AN[i][1] : ''; };
   }
@@ -83,11 +88,11 @@ const rueda = (function () {
     for (let s = 0; s < n; s += 4) { const a = s / n * Math.PI * 2; g.strokeStyle = s ? 'rgba(255,255,255,.10)' : 'rgba(255,255,255,.5)'; g.lineWidth = s ? 1 : 3; g.beginPath(); g.moveTo(Math.cos(a) * 50, Math.sin(a) * 50); g.lineTo(Math.cos(a) * 208, Math.sin(a) * 208); g.stroke(); }
     AN.forEach(([k, , c], i) => { const R = 62 + i * 22; luz[k] *= .88; g.strokeStyle = vivo[k] ? `rgba(255,255,255,${.10 + luz[k] * .5})` : 'rgba(255,255,255,.04)'; g.lineWidth = 1.5 + luz[k] * 4; g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke(); if (!f) return;
       g.fillStyle = c; f.c.ev.forEach(e => { const q = e.i === 'bat' ? 'bat' : DE[e.i]; if (q !== k) return; const a = e.s / n * Math.PI * 2, ya = Math.max(0, 1 - Math.abs(((p - e.s) % n + n) % n) / 1.6), x = e.a === 'x'; g.globalAlpha = vivo[k] ? (x ? .28 : .34 + e.v * .4) + ya * .5 : .08; const fu = e.i === 'bat' ? (e.k === 'bombo' ? 1.3 : e.k === 'caja' || e.k === 'aro' ? 1.1 : .45) : 1; g.beginPath(); g.arc(Math.cos(a) * R, Math.sin(a) * R, (x ? 2 : 2.5 + e.v * 5) * fu + ya * 5, 0, 7); g.fill(); }); g.globalAlpha = 1; });
-    if (f) { const a = p / n * Math.PI * 2; g.strokeStyle = '#' + metaA.getHexString(); g.lineWidth = 3; g.beginPath(); g.moveTo(Math.cos(a) * 46, Math.sin(a) * 46); g.lineTo(Math.cos(a) * 212, Math.sin(a) * 212); g.stroke();
-      g.fillStyle = '#' + metaA.getHexString(); const r = 24 + nivel.bajo * 15; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.strokeStyle = '#' + metaB.getHexString(); g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 42, 0, (f.k + p / n) / f.de * Math.PI * 2); g.stroke(); }
+    if (f) { const a = p / n * Math.PI * 2; g.strokeStyle = CAL; g.lineWidth = 3; g.beginPath(); g.moveTo(Math.cos(a) * 46, Math.sin(a) * 46); g.lineTo(Math.cos(a) * 212, Math.sin(a) * 212); g.stroke();
+      g.fillStyle = CAL; const r = 24 + nivel.bajo * 15; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.strokeStyle = MOR; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 42, 0, (f.k + p / n) / f.de * Math.PI * 2); g.stroke(); }
     g.restore();
   }
-  return { monta, pinta, manda, toca(q) { const k = DE[q] || 'bat'; luz[k] = 1; } };
+  return { monta, pinta, manda, despiertaA(k) { if (vivo[k]) return; vivo[k] = true; if (N) N.abre(k, true); }, toca(q) { const k = DE[q] || 'bat'; luz[k] = 1; } };
 })();
 function alCambiar(t) { ritmo = t; const T = RITMOS[t]; if (!T) return; metaA.setHex(T.c[0]); metaB.setHex(T.c[1]); const b = $('pf-rueda'); if (b) b.querySelectorAll('button').forEach(x => { x.classList.toggle('es', x.dataset.t === t); x.classList.remove('va'); }); $('phase-val').textContent = T.n; }
 
@@ -313,5 +318,5 @@ function cuadro(dt) {
 }
 /* dentro de renderViewRig, con la cámara ya decidida */
 function antesDeDibujar(ojo, mapa) { domo.position.copy(ojo); CU.uVer.value = 1 - mapa; CU.uFondo.value.copy(scene.background); domo.visible = mapa < .98; if (window.Hondo && !bajo()) Hondo.superficie(ojo); if (isWalking && G && mapa < .002) { const n = Math.min(.12, camera.near); if (camera.near !== n) { camera.near = n; camera.updateProjectionMatrix(); } } }
-return { gatoEnAire: dt => G.cuadro(dt, est({ aire: true })), alSuelo: () => [sombra, anillo], equipo, sonar, callar, terreno, agua, nube, lista, cuadro, andar, camara, antesDeDibujar, despierta, get gato() { return G; }, get nucleo() { return N; }, GA, nivel, W, cambia, voz, viste: k => { elegido = true; viste(k); }, tempo: f => N && N.tempo(f) };
+return { RITMOS, prepara: arma, despiertaA: k => rueda.despiertaA(k), gatoEnAire: dt => G.cuadro(dt, est({ aire: true })), alSuelo: () => [sombra, anillo], equipo, sonar, callar, terreno, agua, nube, lista, cuadro, andar, camara, antesDeDibujar, despierta, get gato() { return G; }, get nucleo() { return N; }, GA, nivel, W, cambia, voz, viste: k => { elegido = true; viste(k); }, tempo: f => N && N.tempo(f) };
 })();
