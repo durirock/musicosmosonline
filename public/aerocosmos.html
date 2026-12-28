@@ -253,7 +253,7 @@
         #terrain-editor h2 span { cursor: pointer; color: #f87171; font-size: 18px; line-height: 1; }
         #terrain-editor h3 { margin: 14px 0 8px; font-size: 11px; color: #fbbf24; letter-spacing: 2px; text-transform: uppercase; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 10px; }
         #te-preview { width: 100%; aspect-ratio: 1; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15); background: #0a1b45; display: block; margin: 8px 0 4px; }
-        #te-bar { width: 100%; height: 12px; border-radius: 3px; display: block; margin-bottom: 8px; }
+        #te-bar { width: 100%; height: 26px; cursor: ew-resize; touch-action: none; border-radius: 3px; display: block; margin-bottom: 8px; }
         .te-select { width: 100%; background: #1c1917; color: #f1f5f9; border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; padding: 5px; margin-bottom: 6px; font-size: 12px; }
         .te-chk { display: flex; gap: 6px; align-items: center; font-size: 11px; color: #ddd; cursor: pointer; margin: 4px 0; }
         .te-info { font-size: 11px; color: #a8a29e; margin: 4px 0; }
@@ -298,7 +298,7 @@
         <div class="icon-btn" id="btn-menu" title="Más opciones">Menú</div>
         <div class="icon-btn" id="btn-fs" title="Pantalla completa">Pantalla</div>
         <div class="icon-btn" id="btn-view" title="Cambiar vista: ave, 3ª o 1ª persona (V o rueda)">Vista</div>
-        <div class="icon-btn" id="btn-editor" title="Editor de terrenos (E)">Editor</div>
+        <div class="icon-btn" id="btn-editor" title="Editor de terrenos">Editor</div>
         <div class="icon-btn" id="btn-map" title="Vista de águila sobre el mapa (5)">Águila</div>
         <div class="icon-btn" id="btn-hondo" role="button" aria-label="Llévame al núcleo · Take me to the core" title="Llévame al núcleo (G) · Take me to the core"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="14" r="7.500"/><circle cx="12" cy="14" r="2.200" fill="currentColor"/><path d="M12 1v7M9.500 6L12 8.500 14.500 6"/></svg></div>
         <div class="icon-btn" id="btn-funk" title="Groove funk: encender o apagar (N)">Groove</div>
@@ -349,7 +349,7 @@
             </select>
         </div>
         <div class="control-group">
-            <label class="te-chk" style="font-size:12px;color:#e2e8f0"><input type="checkbox" id="cfg-corrientes" checked> Ver corrientes de aire (rojo sube, azul baja)</label>
+            <label class="te-chk" style="font-size:12px;color:#e2e8f0"><input type="checkbox" id="cfg-corrientes" checked> Ver corrientes de aire (calipso sube, violeta baja)</label>
             <label class="te-chk" style="font-size:12px;color:#e2e8f0"><input type="checkbox" id="cfg-estable" checked> Cámara estable en vuelo (horizonte nivelado)</label>
         </div>
         <div class="control-group">
@@ -361,8 +361,16 @@
             <input type="range" id="cfg-interval" min="0" max="4" step="1" value="1">
         </div>
         <div class="control-group">
-            <label>Tinta del dibujo en vuelo: <span id="val-ink">6</span>%</label>
-            <input type="range" id="cfg-ink" min="0" max="100" step="1" value="6">
+            <label>Tinta del dibujo en vuelo: <span id="val-ink">30</span>%</label>
+            <input type="range" id="cfg-ink" min="0" max="100" step="1" value="30">
+        </div>
+        <div class="control-group">
+            <label>Grosor de los trazos: <span id="val-grosor">32</span>%</label>
+            <input type="range" id="cfg-grosor" min="8" max="100" step="1" value="32">
+        </div>
+        <div class="control-group">
+            <label>Energía viva en los trazos: <span id="val-energia">100</span>%</label>
+            <input type="range" id="cfg-energia" min="0" max="200" step="5" value="100">
         </div>
         <button class="btn-start-music" id="btn-reset-settings" style="margin-top:6px;">Restablecer</button>
         <a class="pf-antes" href="aerocosmos-v2.html" title="Máquina del tiempo · Time machine">◷ Volver a la versión anterior · Back to the previous version</a>
@@ -377,8 +385,8 @@
                 <input type="range" id="vol-master" min="0" max="1" step="0.05" value="0.75">
             </div>
             <div class="control-group">
-                <label>Tempo · <span id="bpm-val">100</span>%</label>
-                <input type="range" id="tempo-slider" min="80" max="120" value="100">
+                <label>Tempo · <span id="bpm-val">88</span>%</label>
+                <input type="range" id="tempo-slider" min="80" max="120" value="88">
             </div>
             <div class="control-group">
                 <label>Reactividad de nebulosas</label>
@@ -421,7 +429,7 @@
         <p><strong>WASD:</strong> moverse</p>
         <p><strong>Z / X:</strong> subir / bajar</p>
         <p><strong>Rueda / V:</strong> ave, 3ª o 1ª persona</p>
-                    <p><strong>5:</strong> águila · <strong>M:</strong> mapa · <strong>E:</strong> editor</p>
+                    <p><strong>5:</strong> águila · <strong>M:</strong> mapa</p>
                    <p><strong>G:</strong> llévame al núcleo · las columnas de luz marcan las bocas. Abajo, <strong>T</strong> cambia entre volar y correr</p>
                     <p><strong>Vista de ave:</strong> arrastra o WASD para recorrer · <strong>H:</strong> acariciar</p>
                     <p><strong>En parapente:</strong> arrastrar gira la cámara en torno a Pikitipu · <strong>N:</strong> groove on/off</p>
@@ -429,7 +437,7 @@
     </div>
 
     <div id="terrain-editor">
-        <h2>Editor de terrenos <span id="te-close" title="cerrar (E)" style="font-size:10px;letter-spacing:.14em">CERRAR</span></h2>
+        <h2>Editor de terrenos <span id="te-close" title="cerrar" style="font-size:10px;letter-spacing:.14em">CERRAR</span></h2>
         <select id="te-map" class="te-select"></select>
         <canvas id="te-preview" width="260" height="260"></canvas>
         <label class="te-chk"><input type="checkbox" id="te-show-ink" checked> mostrar trazo original</label>
@@ -438,7 +446,7 @@
         <div id="te-sliders"></div>
         <label class="te-chk"><input type="checkbox" id="te-invert"> el trazo como cañón (en vez de cresta)</label>
         <h3>Tintas hipsométricas</h3>
-        <canvas id="te-bar" width="260" height="12"></canvas>
+        <canvas id="te-bar" width="520" height="52" title="Arrastra las marcas para mover cada color"></canvas>
         <select id="te-preset" class="te-select"></select>
         <div id="te-stops"></div>
         <button id="te-add-stop" class="te-btn">+ cota</button>
@@ -448,6 +456,7 @@
         <button id="te-add-sea" class="te-btn">+ profundidad</button>
         <div class="te-actions">
             <button id="te-go" class="te-btn">Ir a este mapa</button>
+            <button id="te-todos" class="te-btn">Colores a todos</button>
             <button id="te-reset" class="te-btn">Restablecer mapa</button>
             <button id="te-export" class="te-btn">Exportar JSON</button>
             <label class="te-btn">Importar JSON<input type="file" id="te-import" accept=".json,application/json" hidden></label>
@@ -1123,10 +1132,10 @@
             MAX_DEPTH: 90,                                   // m bajo el mar en mar abierto
             HILLSHADE: 0.65,                                 // peso del sombreado NO horneado
             LIGHT: new THREE.Vector3(-0.5, 0.7071, -0.5).normalize(),   // acimut 315° (NO), 45° de elevación
-            inkFlight: 0.06, inkBird: 0.95,                  // tinta del trazo: en vuelo · en vista de ave
+            inkFlight: 0.30, inkBird: 0.85,                  // tinta del trazo: en vuelo · en vista de ave
             LAND: [[0, '#3f7d47'], [40, '#5f9d53'], [100, '#9dc66f'], [170, '#e4da8a'], [240, '#d6aa5c'],
                    [320, '#b27b46'], [400, '#8f5037'], [470, '#a89a92'], [540, '#f4f4f1']],
-            SEA:  [[0, '#a8e1ef'], [4, '#6db8de'], [18, '#3478b5'], [45, '#1b4a8a'], [90, '#0a1b45']]
+            SEA:  [[0, '#a5f3ec'], [4, '#4fd2d6'], [18, '#1c8fc9'], [45, '#1749a3'], [90, '#0b1748']]
         };
         TOPO.LAND = TOPO.LAND.map(([h, c]) => [h, new THREE.Color(c)]);
         TOPO.SEA  = TOPO.SEA.map(([h, c]) => [h, new THREE.Color(c)]);
@@ -1151,7 +1160,7 @@
         globalTerrainMat.onBeforeCompile = (shader) => {
             Object.assign(shader.uniforms, TOPO_U);
             shader.vertexShader = 'attribute float aInk;\nvarying float vInk;\nvarying float vTopoH;\n' +
-                shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n    vInk = aInk; vTopoH = position.y;');
+                shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n    vInk = aInk; vTopoH = position.y' + (window.Caudal ? ' + gY' : '') + ';');
             worldCurvatureShader.onBeforeCompile(shader);
             shader.fragmentShader = 'uniform float uTopoInterval;\nuniform float uTopoContour;\nuniform float uTopoInk;\nuniform float uTopoSea;\nuniform float uTopoView;\nvarying float vInk;\nvarying float vTopoH;\n' +
                 shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
@@ -1161,7 +1170,7 @@
                     float ci  = e / uTopoInterval;
                     float fw  = max(fwidth(ci), 1e-4);
                     float dl  = abs(fract(ci + 0.5) - 0.5);
-                    float lw  = mix(0.45, 1.0, uTopoView);                 // grosor: hilo en vuelo, trazo pleno en el mapa
+                    float lw  = mix(0.45, 0.66, uTopoView);                // grosor: hilo en vuelo, trazo pleno en el mapa
                     float ln  = 1.0 - smoothstep(0.4 * fw * lw, 1.4 * fw * lw, dl);
                     float cm  = e / (uTopoInterval * 5.0);
                     float fwm = max(fwidth(cm), 1e-4);
@@ -1171,11 +1180,16 @@
                     // Hasta ese punto, curvas apretadas = ladera abrupta, como en la carta.
                     float dn  = 1.0 - smoothstep(0.22, 0.55, fw);
                     float dnm = 1.0 - smoothstep(0.22, 0.55, fwm);
-                    vec3 lc = e < 0.0 ? vec3(0.05, 0.19, 0.42) : vec3(0.30, 0.17, 0.07);   // isóbatas azules · isohipsas sepia
-                    float a = max(ln * mix(0.07, 0.40, uTopoView) * dn, mst * mix(0.12, 0.75, uTopoView) * dnm) * uTopoContour;
+                    vec3 lc = e < 0.0 ? vec3(0.05, 0.19, 0.42) : vec3(0.10, 0.12, 0.30);   // isóbatas azules · isohipsas índigo
+                    float a = max(ln * mix(0.07, 0.24, uTopoView) * dn, mst * mix(0.12, 0.48, uTopoView) * dnm) * uTopoContour;
                     diffuseColor.rgb = mix(diffuseColor.rgb, lc, a);
                     // Trazo original del dibujo
+                    
+#ifdef ENERGIA
+                    tintaPinta(diffuseColor.rgb, vMu.xz, clamp(vInk, 0.0, 1.0), uTopoInk);
+#else
                     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.07, 0.055, 0.045), clamp(vInk, 0.0, 1.0) * uTopoInk);
+#endif
                 }`);
             if (window.PF) PF.terreno(shader);   // PF2: detalle del suelo y la tinta que vibra con el bajo
         };
@@ -1192,7 +1206,7 @@
         // roughness baja = brillo especular PEQUEÑO y concentrado (el reflejo del sol/luna).
         // Súbela para agrandarlo, bájala para reducirlo aún más.
         const globalWaterMat = new THREE.MeshStandardMaterial({
-            color: 0x2a7fb8, roughness: 0.055, metalness: 0.18,
+            color: 0x1f8fc0, roughness: 0.055, metalness: 0.18,
             transparent: true, opacity: 0.5, depthWrite: false,   // CARTÓGRAFO: agua translúcida, deja ver la batimetría
             polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1
         });
@@ -1303,9 +1317,13 @@
             cloudsRoot = new THREE.Group();
             scene.add(cloudsRoot);
 
-            window.addEventListener('keydown', e => keys[e.code] = true);
+            // con un control enfocado, las flechas y las letras son del control, no del vuelo
+            window.addEventListener('keydown', e => { const t = e.target; if (t && /INPUT|SELECT|TEXTAREA/.test(t.tagName || '') && (/^Arrow/.test(e.code) || t.type !== 'range')) return; keys[e.code] = true; });
+            window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; isMouseDown = false; });
+            document.addEventListener('pointerup', () => { const a = document.activeElement; if (a && a.type === 'range') a.blur(); });
+            renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
             window.addEventListener('keyup', e => keys[e.code] = false);
-            window.addEventListener('mousedown', e => { isMouseDown = true; lastMousePos = { x: e.clientX, y: e.clientY }; if (e.button === 0) petPointerDown(e.target, e.clientX, e.clientY); });
+            window.addEventListener('mousedown', e => { if (!enLienzo(e.target)) return; isMouseDown = true; lastMousePos = { x: e.clientX, y: e.clientY }; if (e.button === 0) petPointerDown(e.target, e.clientX, e.clientY); });
             window.addEventListener('mouseup', () => { isMouseDown = false; petPointerUp(); });
             window.addEventListener('mousemove', onMouseMove);
             window.addEventListener('resize', onResize);
@@ -1535,8 +1553,8 @@
         const CLOUD_GRAY_LOW   = new THREE.Color(0xf5f5f5);
         const CLOUD_TERRAIN_CLEARANCE = 35; // m mínimos sobre el relieve local, para que no lo atraviesen
         const CLOUD_GRAY_HIGH  = new THREE.Color(0xc4c9d0);
-        const CLOUD_STORM_LOW  = new THREE.Color(0x3a3f4b);
-        const CLOUD_STORM_HIGH = new THREE.Color(0x14151c);
+        const CLOUD_STORM_LOW  = new THREE.Color(0x66748f);
+        const CLOUD_STORM_HIGH = new THREE.Color(0x46526c);
 
         function spawnCloudPuffs(cloudGroup, mat, baseScale, numPuffs, spread, heightSpread) {
             const geos = [];
@@ -2017,7 +2035,7 @@
                 pg.velocity.set(0, 0, 0);
                 pg.pitchAngle = 0; pg.rollAngle = 0; pg.targetRoll = 0; pg.targetPitch = 0; LAND.on = false; LAND.k = 0;
                 cameraRotX = 0;
-                Object.assign(PGX, { ears: 0, spiral: 0, V: launching ? 4 : 10.5, bank: 0, brake: 0, bar: 0, stall: 0, stallT: 0, pitchOsc: 0, pitchVel: 0, vz: 0, launchT: launching ? 4.0 : 0 });
+                Object.assign(PGX, { mira: 0, aire: 0, ears: 0, spiral: 0, V: launching ? 4 : 10.5, bank: 0, brake: 0, bar: 0, stall: 0, stallT: 0, pitchOsc: 0, pitchVel: 0, vz: 0, launchT: launching ? 4.0 : 0 });
                 if (launching) { pkToast && pkToast('Despegue', 'Corre ladera abajo… la vela se infla.', '#63f5a1'); document.getElementById('launch-chip').style.display = 'none'; }
                 else {
                     // desde la exploración libre: se abre la vela en el aire
@@ -2034,14 +2052,48 @@
             }
         }
 
+        const enLienzo = t => !t || t === renderer.domElement || t === document.body || t === document.documentElement;
+        const MIRAR_CON = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyR', 'KeyE', 'KeyZ', 'KeyX', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
+        // "arriba" de la pantalla en la vista de ave, con el giro que le diste
+        const _aup = new THREE.Vector3();
+        function aveUp() { const c = Math.cos(VIEW.aYaw), n = Math.sin(VIEW.aYaw), U = VIEW.upDir; return _aup.set(U.x * c + U.z * n, 0, -U.x * n + U.z * c); }
+        // acercarse o alejarse es un solo camino: 1ª persona, 3ª cerca, 3ª lejos, ave baja, ave alta
+        function viewAcerca(f) {
+            f = THREE.MathUtils.clamp(f, -0.5, 0.5);
+            if (VIEW.eagle) { VIEW.eR = THREE.MathUtils.clamp(VIEW.eR * Math.exp(f), 120, 2600); return; }
+            if (VIEW.target >= 1.5) { if (f > 0) { VIEW.target = 1; VIEW.d3T = 0.6; } return; }
+            if (VIEW.target >= 0.5) {
+                VIEW.d3T *= Math.exp(f);
+                if (VIEW.d3T < 0.42) { VIEW.d3T = 0.6; VIEW.target = 2; }
+                else if (VIEW.d3T > 6) { VIEW.d3T = 6; if (!(window.Hondo && Hondo.dentro)) { VIEW.target = 0; VIEW.zoom = VIEW.zoomT = 0.16; } }
+                return;
+            }
+            VIEW.zoomT = Math.min(1.7, VIEW.zoomT * Math.exp(f));
+            if (VIEW.zoomT < 0.1) { VIEW.zoomT = 0.1; VIEW.target = 1; VIEW.d3T = 5; }
+        }
+        function viewPon(b) { VIEW.eagle = false; VIEW.target = b; if (b === 0) { VIEW.zoomT = 0.68; VIEW.tiltT = 0; VIEW.aYaw = 0; } else if (b === 1) VIEW.d3T = 1; }
+        // Q y R giran la mirada: en el aire y en tierra también el rumbo; desde lo alto, el mapa
+        function giraQR(dt) {
+            VIEW.d3 += (VIEW.d3T - VIEW.d3) * (1 - Math.exp(-dt * 6));
+            const g = (keys['KeyQ'] ? 1 : 0) - (keys['KeyR'] || keys['KeyE'] ? 1 : 0); VIEW.qr += (g - VIEW.qr) * Math.min(1, dt * 7); if (Math.abs(VIEW.qr) < 0.002) return; const a = VIEW.qr * 1.5 * dt;
+            if (g) VIEW.tMira = performance.now(); if (VIEW.eagle) VIEW.eYaw += a; else if (VIEW.birdness > 0.5) VIEW.aYaw += a; else if (isParagliding) { if (VIEW.b < 1.5) VIEW.oYaw += a; } else cameraRotY += a;
+        }
+        const terceraP = () => !VIEW.eagle && VIEW.b > 0.5 && VIEW.b < 1.5;
         function onMouseMove(e) {
             if (PET.ptr) { lastMousePos = { x: e.clientX, y: e.clientY }; return; }   // acariciando: la cámara se queda quieta
-            if (!isMouseDown || MAP.open) return;
+            // con las teclas de moverse apretadas basta mover el mouse, sin clic, para girar la mirada
+            const ave = VIEW.birdness > 0.5 && !VIEW.eagle, inclina = ave && (e.shiftKey || e.buttons === 2 || e.buttons === 4), suelto = !isMouseDown && enLienzo(e.target) && (inclina || (!ave && MIRAR_CON.some(k => keys[k])));
+            if (!(isMouseDown || suelto) || MAP.open) { lastMousePos = { x: e.clientX, y: e.clientY }; return; }
+            VIEW.tMira = performance.now();
+            if (inclina) {   // VISTA DE AVE, como en Google Earth: Shift (o botón derecho) inclina hasta ver las alturas y gira
+                VIEW.aYaw -= (e.clientX - lastMousePos.x) * 0.005; VIEW.tiltT = THREE.MathUtils.clamp(VIEW.tiltT - (e.clientY - lastMousePos.y) * 0.005, 0, 1.36);
+                lastMousePos = { x: e.clientX, y: e.clientY }; return;
+            }
             // ÁGUILA: arrastrar gira e inclina la cámara alrededor del piloto (Shift en parapente sigue pilotando)
             // VISTA DE AVE: arrastrar mueve el mundo bajo tus manos (como un mapa) y te lleva con él
-            if (!VIEW.eagle && VIEW.birdness > 0.5 && !(isParagliding && (keys['ShiftLeft'] || keys['ShiftRight']))) {
-                const mpp = 2 * VIEW.fitH * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / window.innerHeight;
-                const U = VIEW.upDir, dx = e.clientX - lastMousePos.x, dy = e.clientY - lastMousePos.y;
+            if (ave) {
+                const mpp = 2 * VIEW.aD * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / window.innerHeight;
+                const U = aveUp(), dx = e.clientX - lastMousePos.x, dy = (e.clientY - lastMousePos.y) / Math.max(0.35, Math.cos(VIEW.tilt));
                 camera.position.x += (U.z * dx + U.x * dy) * mpp;      // derecha de pantalla = (-U.z, U.x)
                 camera.position.z += (-U.x * dx + U.z * dy) * mpp;
                 VIEW.panned = true;
@@ -2112,13 +2164,20 @@
             let rollIn = pg.targetRoll, barIn = Math.max(0, pg.targetPitch), brakeIn = Math.max(0, -pg.targetPitch);
             if (keys['KeyA']) rollIn = 1;
             if (keys['KeyD']) rollIn = -1;
+            if (VIEW.b >= 1.5 && Math.abs(VIEW.qr) > 0.05) rollIn = VIEW.qr;
             if (keys['KeyW']) barIn = 1;
             if (keys['KeyS']) brakeIn = 1;
             if (JOY.la) { rollIn = -JOY.lx; if (JOY.ly < 0) barIn = Math.max(barIn, -JOY.ly); else brakeIn = Math.max(brakeIn, JOY.ly); }
             // DESCENSO RÁPIDO, como en un ala real:
-            //  · OREJAS (Q): se pliegan las puntas → −3,5 m/s, casi la misma velocidad, giro más lento
+            //  · OREJAS (Z): se pliegan las puntas → −3,5 m/s, casi la misma velocidad, giro más lento
             //  · BARRENA ESPIRAL (X, con A/D para el lado): alabeo extremo → −10 a −14 m/s; se sale soltando, de a poco
-            const earsIn = keys['KeyQ'] || JOY.ears, spiralIn = keys['KeyX'] || JOY.spiral;
+            // 3ª persona: Pikitipu vuela hacia donde mira la cámara; hacia arriba sube, hacia abajo baja
+            VIEW.oYaw = Math.atan2(Math.sin(VIEW.oYaw), Math.cos(VIEW.oYaw));
+            const sigue = terceraP() && !keys['KeyA'] && !keys['KeyD'] && Math.abs(rollIn) < 0.05 && Math.abs(VIEW.oYaw) > 0.012;
+            if (sigue) rollIn = THREE.MathUtils.clamp(VIEW.oYaw * 1.9, -1, 1);
+            const miraT = terceraP() ? 3.2 * THREE.MathUtils.clamp((-VIEW.oPitch - 0.1) / 0.4, 0, 1) - 4.5 * THREE.MathUtils.clamp((VIEW.oPitch - 0.2) / 0.8, 0, 1) : 0;
+            PGX.mira = (PGX.mira || 0) + (miraT - (PGX.mira || 0)) * Math.min(1, dt * 1.4);
+            const earsIn = (keys['KeyZ'] && !IS_MOBILE) || JOY.ears, spiralIn = keys['KeyX'] || JOY.spiral;
             PGX.ears += ((earsIn ? 1 : 0) - PGX.ears) * Math.min(1, dt * 1.3);
             if (spiralIn && Math.abs(rollIn) > 0.2) PGX.spDir = Math.sign(rollIn);
             PGX.spiral += ((spiralIn && !PGX.stall ? 1 : 0) - PGX.spiral) * Math.min(1, dt * (spiralIn ? 0.45 : 0.7));
@@ -2157,10 +2216,12 @@
             sink *= 1 - 0.6 * flare;
             const omega = 9.81 * Math.tan(bank) / Math.max(5, PGX.V);
             cameraRotY += omega * dt;
+            if (sigue) { const o = VIEW.oYaw - omega * dt; VIEW.oYaw = o * VIEW.oYaw < 0 ? 0 : o; }      // el rumbo alcanza a la mirada: la cámara no se mueve
 
             // --- aire ---
             const A = airAt(P.x, P.y, P.z, groundY, t);
-            const vz = -sink + A.w;
+            PGX.aire = (PGX.aire || 0) + (A.w - (PGX.aire || 0)) * (1 - Math.exp(-dt * 1.3));      // el aire empuja como una ola, sin escalones
+            const vz = -sink + PGX.aire + PGX.mira;
             const U = windAt(agl);
             const hx = -Math.sin(cameraRotY), hz = -Math.cos(cameraRotY);
             pg.velocity.set(hx * PGX.V + pg.windDir.x * U, vz, hz * PGX.V + pg.windDir.z * U);
@@ -2171,7 +2232,7 @@
             const rollT = CAM_STABLE ? THREE.MathUtils.clamp(bank * 0.12, -0.12, 0.12) : THREE.MathUtils.clamp(bank * 0.85, -0.75, 0.75) + tb * 0.04;
             camera.rotation.z += (rollT - camera.rotation.z) * Math.min(1, dt * (CAM_STABLE ? 1.5 : 8));
             const totalPitch = THREE.MathUtils.clamp(cameraRotX - PGX.pitchOsc * (CAM_STABLE ? 0.2 : 0.9) + (CAM_STABLE ? 0 : tb * 0.03), -Math.PI / 2, Math.PI / 2);
-            camera.rotation.x = THREE.MathUtils.lerp(camera.rotation.x, totalPitch, dt * 6);
+            camera.rotation.x = THREE.MathUtils.lerp(camera.rotation.x, totalPitch, Math.min(1, dt * 6));
             camera.rotation.y = cameraRotY;
 
             // --- despegue en carrera / aterrizaje ---
@@ -2661,6 +2722,9 @@
         // =====================================================================
         const TERR_STORE = 'aerocosmos.terrenos.v1';
         const TERR_PRESETS = {
+            'Energía viva':  [[0, '#1f8a8a'], [60, '#17759b'], [140, '#1c58a0'], [230, '#243f8f'], [320, '#36348a'], [410, '#5a45a6'], [480, '#9184d6'], [540, '#e6e9ff']],
+            'Calipso':       [[0, '#1f8f8a'], [70, '#27b3ae'], [170, '#5fd6cf'], [280, '#2f93c9'], [400, '#2a5fae'], [540, '#e6fbff']],
+            'Azul profundo': [[0, '#1d5f86'], [80, '#1c4a8c'], [190, '#1f3685'], [310, '#33317f'], [420, '#5b4a9e'], [540, '#cfd6ff']],
             'Clásica':       [[0, '#3f7d47'], [40, '#5f9d53'], [100, '#9dc66f'], [170, '#e4da8a'], [240, '#d6aa5c'], [320, '#b27b46'], [400, '#8f5037'], [470, '#a89a92'], [540, '#f4f4f1']],
             'Patagonia':     [[0, '#2d5a3d'], [60, '#4f7f4a'], [150, '#8aa36b'], [230, '#b8a77a'], [320, '#8c7a6b'], [400, '#d9dde3'], [470, '#ffffff']],
             'Desierto':      [[0, '#c9b37e'], [80, '#d9a35e'], [180, '#c47a3d'], [300, '#8e4a2b'], [420, '#5e2f1f'], [540, '#f1e3c8']],
@@ -2669,6 +2733,7 @@
             'Tinta y papel': [[0, '#efe6d2'], [200, '#e3d6bb'], [400, '#cdbb98'], [560, '#b5a07a']]
         };
         const TERR_SEA_PRESETS = {
+            'Calipso':       [[0, '#a5f3ec'], [4, '#4fd2d6'], [18, '#1c8fc9'], [45, '#1749a3'], [90, '#0b1748']],
             'Clásico':       [[0, '#a8e1ef'], [4, '#6db8de'], [18, '#3478b5'], [45, '#1b4a8a'], [90, '#0a1b45']],
             'Lago glaciar':  [[0, '#bff3ee'], [6, '#5fd3c6'], [25, '#1f9c9a'], [60, '#0e5f6b'], [90, '#073640']],
             'Abismo':        [[0, '#6aa7c4'], [8, '#2c5d86'], [30, '#14315a'], [90, '#03081a']]
@@ -2684,10 +2749,13 @@
         }
         function terrDefaults(d) {
             return { mass: 1, crest: 1, terrace: +d.P.terrace.toFixed(2), base: 0, vert: 1, invert: false, size: 1,
-                     land: TERR_PRESETS['Clásica'].map(x => [...x]), sea: TERR_SEA_PRESETS['Clásico'].map(x => [...x]) };
+                     land: TERR_PRESETS['Energía viva'].map(x => [...x]), sea: TERR_SEA_PRESETS['Calipso'].map(x => [...x]) };
         }
         function terrMakeCfg(d) {
-            const c = Object.assign(terrDefaults(d), JSON.parse(JSON.stringify(TERR_SAVED[d.file] || {})));
+            const g = JSON.parse(JSON.stringify(TERR_SAVED[d.file] || {}));
+            // lo guardado antes traía copiada la carta de fábrica: esa se renueva sola; una carta elegida a mano se respeta
+            if (!TERR_SAVED.energia) { if (JSON.stringify(g.land) === JSON.stringify(TERR_PRESETS['Clásica'])) delete g.land; if (JSON.stringify(g.sea) === JSON.stringify(TERR_SEA_PRESETS['Clásico'])) delete g.sea; }
+            const c = Object.assign(terrDefaults(d), g);
             return terrCompile(c);
         }
         function terrSerialize(c) {
@@ -2699,7 +2767,7 @@
             clearTimeout(terrSaveTimer);
             terrSaveTimer = setTimeout(() => {
                 const all = {};
-                TINTA.drawings.forEach(d => all[d.file] = terrSerialize(d.cfg));
+                all.energia = 1; TINTA.FILES.forEach(f => { if (TERR_SAVED[f] && !TINTA.byFile.has(f)) all[f] = TERR_SAVED[f]; }); TINTA.drawings.forEach(d => all[d.file] = terrSerialize(d.cfg));
                 try { localStorage.setItem(TERR_STORE, JSON.stringify(all)); } catch (e) { /* sin almacenamiento: queda en memoria */ }
             }, 400);
         }
@@ -2835,6 +2903,20 @@
                 S.push([last[0] + 20, last[1]]); teStops(); teCommit();
             });
             document.getElementById('te-go').addEventListener('click', teGo);
+            document.getElementById('te-todos').addEventListener('click', () => {
+                const { land, sea } = TE.d.cfg; TINTA.drawings.forEach(d => { d.cfg.land = land.map(x => [...x]); d.cfg.sea = sea.map(x => [...x]); terrCompile(d.cfg); terrRegen(d.file); });
+                terrSave(); hzInvalidate(); teInfo('Estos colores quedaron en todos los dibujos cargados.');
+            });
+            // las tintas se desplazan sobre la barra: se toma la marca más cercana
+            const bar = document.getElementById('te-bar'); let toma = null;
+            const enBarra = e => { const q = bar.getBoundingClientRect(), [D, H] = teRango(); return -D + (e.clientX - q.left) / q.width * (D + H); };
+            bar.addEventListener('pointerdown', e => {
+                e.preventDefault(); const v = enBarra(e), c = TE.d.cfg; let bd = 1e9; toma = null;
+                c.land.forEach(p => { const d = Math.abs(p[0] - v); if (d < bd) { bd = d; toma = { p, sg: 1 }; } }); c.sea.forEach(p => { const d = Math.abs(-p[0] - v); if (p[0] > 0 && d < bd) { bd = d; toma = { p, sg: -1 }; } });
+                if (toma) { toma.r = teRango(); try { bar.setPointerCapture(e.pointerId); } catch (_) {} }
+            });
+            bar.addEventListener('pointermove', e => { if (!toma) return; const v = enBarra(e) * toma.sg; toma.p[0] = Math.round(THREE.MathUtils.clamp(v, 0, toma.sg > 0 ? toma.r[1] : toma.r[0])); terrCompile(TE.d.cfg); teBar(); tePreviewSoon(); });
+            ['pointerup', 'pointercancel'].forEach(n => bar.addEventListener(n, () => { if (!toma) return; toma = null; teStops(); teCommit(); }));
             document.getElementById('te-reset').addEventListener('click', () => {
                 const sizeWas = TE.d.cfg.size;
                 Object.assign(TE.d.cfg, terrDefaults(TE.d)); terrCompile(TE.d.cfg);
@@ -2915,6 +2997,7 @@
             });
             teBar(); tePreviewSoon();
         }
+        const teRango = () => { const c = TE.d.cfg; return [Math.max(90, c.sea[c.sea.length - 1][0]), Math.max(560, c.land[c.land.length - 1][0])]; };
         function teBar() {
             const cv = document.getElementById('te-bar'), g = cv.getContext('2d'), c = TE.d.cfg, col = new THREE.Color();
             const maxH = Math.max(560, c.landC[c.landC.length - 1][0]), maxD = Math.max(90, c.seaC[c.seaC.length - 1][0]);
@@ -2924,7 +3007,9 @@
                 g.fillStyle = '#' + col.getHexString(); g.fillRect(x, 0, 1, cv.height);
             }
             const z = maxD / (maxD + maxH) * cv.width;
-            g.fillStyle = '#fff'; g.fillRect(z, 0, 1, cv.height);
+            g.fillStyle = '#fff'; g.fillRect(z, 0, 2, cv.height);
+            const marca = (h, x) => { const q = THREE.MathUtils.clamp((maxD + h) / (maxD + maxH) * cv.width, 8, cv.width - 8); g.beginPath(); g.arc(q, cv.height / 2, 9, 0, 7); g.fillStyle = x; g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); };
+            c.sea.forEach(p => p[0] > 0 && marca(-p[0], p[1])); c.land.forEach(p => marca(p[0], p[1]));
         }
         function teCommit() {
             terrCompile(TE.d.cfg); terrRegen(TE.d.file); terrSave(); tePreviewSoon(); hzInvalidate();
@@ -2990,7 +3075,7 @@
             }
             if (!best) { teInfo('No hay un ejemplar de este dibujo cerca.'); return; }
             camera.position.set(best.cx, Math.max(SEA_LEVEL, noise.get(best.cx, best.cz)) + 320, best.cz);
-            VIEW.centerReady = false; VIEW.eagle = false; VIEW.target = 0;
+            VIEW.centerReady = false; viewPon(0);
         }
 
         // =====================================================================
@@ -3008,12 +3093,14 @@
             upDir: new THREE.Vector3(0, 0, -1),
             span: 3000, island: null,
             focusX: 0, focusZ: 0, panned: false, fitH: 3000,
+            // ave: altura (zoom), inclinación y giro · 3ª: distancia · qr: giro de Q y R
+            zoom: 0.68, zoomT: 0.68, tilt: 0, tiltT: 0, aYaw: 0, aD: 2000, cy: 0, tMira: -1e9, d3: 1, d3T: 1, qr: 0,
             // ÁGUILA (como la vista de pájaro de Musicosmos): cámara alta que sigue al piloto,
             // gira a su alrededor con el mouse, inclinación limitada, altura con la rueda
             eagle: false, eT: 0, eR: 650, eYaw: 0, ePitch: -1.0
         };
         const _vs = {
-            pos: new THREE.Vector3(), quat: new THREE.Quaternion(), m: new THREE.Matrix4(),
+            pos: new THREE.Vector3(), quat: new THREE.Quaternion(), m: new THREE.Matrix4(), uB: new THREE.Vector3(),
             fwd: new THREE.Vector3(), eyeBird: new THREE.Vector3(), eye3: new THREE.Vector3(),
             eye: new THREE.Vector3(), tgt: new THREE.Vector3(), upT: new THREE.Vector3(), cT: new THREE.Vector3(),
             qBird: new THREE.Quaternion(), q3: new THREE.Quaternion(), q: new THREE.Quaternion(),
@@ -3095,15 +3182,20 @@
             }
             const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
             const fitH = VIEW.fitH = VIEW.span * 0.5 / (tanHalf * Math.min(1, camera.aspect)) * 1.06;
-            VIEW.center.y = 0;
-            _vs.eyeBird.copy(VIEW.center).y = fitH + 80;
-            _vs.m.lookAt(_vs.eyeBird, VIEW.center, VIEW.upDir);
+            const kz = 1 - Math.exp(-dt * 6); VIEW.zoom += (VIEW.zoomT - VIEW.zoom) * kz; VIEW.tilt += (VIEW.tiltT - VIEW.tilt) * kz;
+            const D = VIEW.aD = fitH * VIEW.zoom + 80, sT = Math.sin(VIEW.tilt), cT = Math.cos(VIEW.tilt), Ua = aveUp();
+            VIEW.cy += (Math.max(SEA_LEVEL, noise.get(VIEW.center.x, VIEW.center.z)) * smoothstep(0.05, 0.5, VIEW.tilt) - VIEW.cy) * Math.min(1, dt * 2); VIEW.center.y = VIEW.cy;
+            _vs.eyeBird.copy(VIEW.center).addScaledVector(Ua, -D * sT).y += D * cT;
+            if (sT > 0.05) _vs.eyeBird.y = Math.max(_vs.eyeBird.y, noise.get(_vs.eyeBird.x, _vs.eyeBird.z) + 25);
+            _vs.uB.copy(Ua).multiplyScalar(cT).y = sT;
+            _vs.m.lookAt(_vs.eyeBird, VIEW.center, _vs.uB);
+            const tl = smoothstep(0.2, 0.95, VIEW.tilt);
             _vs.qBird.setFromRotationMatrix(_vs.m);
 
             // --- tercera persona: detrás y arriba de la vela ---
-            const back = PK.form === 'dragon' ? 40 : isParagliding ? 26 : 14;   // flotando, Pikitipu se ve de cerca
+            const back = (PK.form === 'dragon' ? 40 : isParagliding ? 26 : 14) * VIEW.d3;   // flotando, Pikitipu se ve de cerca
             // órbita en torno al avatar: detrás por defecto; el mouse (modo parapente) la gira e inclina
-            const oy = yaw + VIEW.oYaw, op = 0.34 + VIEW.oPitch;
+            const oy = yaw + VIEW.oYaw, op = isParagliding ? 0.34 + VIEW.oPitch : THREE.MathUtils.clamp(0.34 - (cameraRotX + 0.32) * 0.95, -0.6, 1.45);
             _vs.eye3.set(P.x + Math.sin(oy) * Math.cos(op) * back, P.y + Math.sin(op) * back, P.z + Math.cos(oy) * Math.cos(op) * back);
             const g3 = noise.get(_vs.eye3.x, _vs.eye3.z);
             if (_vs.eye3.y < g3 + 4) _vs.eye3.y = g3 + 4;
@@ -3143,6 +3235,7 @@
                 _vs.q.slerp(_vs.qE, eg);
             }
             const adapt = Math.max(bird, eg);                      // cuánto "mapa" hay en la mirada
+            const mapa = Math.max(bird * (1 - tl), eg), incl = bird * tl;   // al inclinar vuelven el cielo, el horizonte y el volumen
 
             // --- el mundo se adapta a la altura de la mirada ---
             const eDist = (bird > eg ? 0 : eg * VIEW.eR);
@@ -3151,12 +3244,12 @@
             const eFar = Math.hypot(eDist, (VIEW_DISTANCE + 0.4) * CHUNK_SIZE);
             // el borde de lo cargado se funde con el mar (antes se veía escalonado)
             // HORIZONTE: la neblina empieza lejos y el anillo lejano del mundo da profundidad
-            scene.fog.near = HZ.NEAR + bird * 9000 + eg * Math.max(0, eFar * 0.55 - HZ.NEAR);
-            scene.fog.far  = HZ.FAR  + bird * 12000 + eg * Math.max(0, eFar * 0.93 - HZ.FAR);
+            scene.fog.near = HZ.NEAR + bird * 9000 * (1 - tl) + incl * D * 0.8 + eg * Math.max(0, eFar * 0.55 - HZ.NEAR);
+            scene.fog.far  = HZ.FAR  + bird * 12000 * (1 - tl) - incl * 3200 + eg * Math.max(0, eFar * 0.93 - HZ.FAR);
             hzUpdate(P);
-            CURV_U.value = CURVATURE * (1 - adapt);                // desde arriba, plano como un mapa
-            TOPO_U.uTopoInk.value = THREE.MathUtils.lerp(TOPO.inkFlight, TOPO.inkBird, adapt);
-            TOPO_U.uTopoView.value = adapt;
+            CURV_U.value = CURVATURE * (1 - Math.max(adapt, 0)) + CURVATURE * 0.4 * incl;              // desde arriba, plano como un mapa
+            TOPO_U.uTopoInk.value = THREE.MathUtils.lerp(TOPO.inkFlight, TOPO.inkBird, mapa);
+            TOPO_U.uTopoView.value = mapa;
             if (cloudsRoot) cloudsRoot.visible = adapt < 0.35 || (eg > 0.5 && VIEW.eR < 400);
             VIEW.focusX = THREE.MathUtils.lerp(P.x, VIEW.center.x, bird * (1 - eg));
             VIEW.focusZ = THREE.MathUtils.lerp(P.z, VIEW.center.z, bird * (1 - eg));
@@ -3166,18 +3259,18 @@
 
             // El avatar (Pikitipu en su vela, o Hakuryū) ES el marcador; ecosistema y KP, cuadro a cuadro
             kpEcoFrame(dt, P, yaw, adapt, camH, b, eg);
-            curFrame(dt, P, adapt);
+            if (window.Energia) Energia.aire.cuadro(dt, P, CUR.on && adapt < 0.5); else curFrame(dt, P, adapt);
             radarFrame(dt);
 
             // desde el cielo, más allá de lo cargado hay mar abierto, no cielo
-            if (adapt > 0.001 && scene.background) {
-                scene.background.lerp(TOPO.SEA[TOPO.SEA.length - 1][1], adapt);
-                scene.fog.color.lerp(TOPO.SEA[TOPO.SEA.length - 1][1], adapt);
+            if (mapa > 0.001 && scene.background) {
+                scene.background.lerp(TOPO.SEA[TOPO.SEA.length - 1][1], mapa);
+                scene.fog.color.lerp(TOPO.SEA[TOPO.SEA.length - 1][1], mapa);
             }
 
             camera.position.copy(_vs.eye); camera.quaternion.copy(_vs.q);
             if (PET.check) petRaycast();
-            if (window.PF) PF.antesDeDibujar(_vs.eye, adapt);
+            if (window.PF) PF.antesDeDibujar(_vs.eye, mapa);
             renderer.render(scene, camera);
             camera.position.copy(P); camera.quaternion.copy(_vs.quat);   // de vuelta al piloto
 
@@ -3186,7 +3279,7 @@
 
         // Moverse desde la altura: arriba de la pantalla = W, a la escala del mapa que ves
         function birdMove(dt) {
-            const U = VIEW.upDir, sp = VIEW.fitH * (keys['ShiftLeft'] ? 1.5 : 0.45) * dt;
+            const U = aveUp(), sp = VIEW.aD * (keys['ShiftLeft'] ? 1.5 : 0.45) * dt;
             let fx = 0, fz = 0;
             if (keys['KeyW']) { fx += U.x; fz += U.z; }
             if (keys['KeyS']) { fx -= U.x; fz -= U.z; }
@@ -3339,17 +3432,15 @@
 
             // Rueda: subir = acercarse (hacia 1ª persona) · bajar = alejarse (hacia vista de ave)
             window.addEventListener('wheel', e => {
-                if (MAP.open || (e.target.closest && e.target.closest('#settings-panel, #music-panel, #radio-panel'))) return;
-                if (VIEW.eagle) { VIEW.eR = THREE.MathUtils.clamp(VIEW.eR * (1 + e.deltaY * 0.001), 120, 2600); return; }
-                VIEW.target = THREE.MathUtils.clamp(VIEW.target - e.deltaY * 0.0012, 0, 2);
+                if (MAP.open || !enLienzo(e.target)) return;      // sobre un panel, la rueda es del panel
+                viewAcerca(e.deltaY * (e.deltaMode === 1 ? 33 : 1) * 0.0016);
             }, { passive: true });
-            const cycle = () => { VIEW.target = VIEW.target < 0.5 ? 1 : VIEW.target < 1.5 ? 2 : 0; };
+            const cycle = () => viewPon(VIEW.target < 0.5 ? 1 : VIEW.target < 1.5 ? 2 : 0);
             window.addEventListener('keydown', e => {
                 if (e.code === 'KeyV') { VIEW.eagle = false; cycle(); }
                 if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
                 if (e.code === 'Digit5' || e.code === 'Numpad5') toggleEagle();
                 if (e.code === 'KeyM') toggleMap2D();
-                if (e.code === 'KeyE') teToggle();
                 if (e.code === 'Escape' && MAP.open) toggleMap2D();
             });
             document.getElementById('btn-view').addEventListener('click', cycle);
@@ -3360,7 +3451,7 @@
             const ms = document.getElementById('cfg-mundo'); ms.value = TINTA.MODE;
             ms.addEventListener('change', e => tintaSetMode(e.target.value));
             tintaLoadHUD();
-            document.querySelectorAll('#view-chip span[data-b]').forEach(s => s.addEventListener('click', () => { VIEW.eagle = false; VIEW.target = +s.dataset.b; }));
+            document.querySelectorAll('#view-chip span[data-b]').forEach(s => s.addEventListener('click', () => viewPon(+s.dataset.b)));
 
             // Mapa: clic = viajar ahí · rueda = zoom
             const cv = document.getElementById('map-canvas');
@@ -3385,9 +3476,13 @@
             const bind = (id, fn) => document.getElementById(id).addEventListener('input', e => fn(+e.target.value));
             bind('cfg-contour', v => { TOPO_U.uTopoContour.value = v / 100; document.getElementById('val-contour').innerText = v; });
             bind('cfg-interval', v => { TOPO_U.uTopoInterval.value = INTERVALS[v]; document.getElementById('val-interval').innerText = INTERVALS[v]; });
+            if (window.Energia) [['grosor', Energia.grosor, Energia.U.uGrosor], ['energia', Energia.fuerza, Energia.U.uFuerza]].forEach(([n, fn, u]) => {
+                const el = document.getElementById('cfg-' + n), t = document.getElementById('val-' + n); el.value = t.innerText = Math.round(u.value * 100);
+                el.addEventListener('input', () => { fn(+el.value); t.innerText = el.value; });
+            });
             bind('cfg-ink', v => { TOPO.inkFlight = v / 100; document.getElementById('val-ink').innerText = v; });
             document.getElementById('btn-reset-settings').addEventListener('click', () => {
-                [['cfg-contour', 85], ['cfg-interval', 1], ['cfg-ink', 6]].forEach(([id, v]) => {
+                [['cfg-contour', 85], ['cfg-interval', 1], ['cfg-ink', 30], ['cfg-grosor', 32], ['cfg-energia', 100]].forEach(([id, v]) => {
                     const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event('input'));
                 });
             });
@@ -4615,8 +4710,8 @@ void main(){
         function thermalClouds() {
             if (!AIR.cuMesh) {
                 const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.9, depthWrite: false });
-                m.onBeforeCompile = worldCurvatureShader.onBeforeCompile;
-                AIR.cuMesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), m, THERMAL_MAX * 2 * 12);
+                m.onBeforeCompile = worldCurvatureShader.onBeforeCompile; if (window.PF) PF.nube(m);      // la misma materia suave de las otras nubes
+                AIR.cuMesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 3), m, THERMAL_MAX * 2 * 12);
                 AIR.cuMesh.frustumCulled = false; AIR.cuMesh.count = 0; scene.add(AIR.cuMesh);
             }
             const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3();
@@ -4761,18 +4856,18 @@ void main(){
             s.connect(f); f.connect(gn); gn.connect(audioCtx.destination); s.start(now);
         }
         const MODE_HINTS = {
-            free: `<p><strong>Arrastrar:</strong> mirar · <strong>WASD:</strong> moverse · <strong>Z / X:</strong> subir / bajar</p>
+            free: `<p><strong>Arrastrar o Q / E:</strong> mirar · <strong>WASD:</strong> moverse · <strong>Z / X:</strong> subir / bajar</p>
                    <p><strong>T:</strong> parapente · <strong>C:</strong> bajar a caminar</p>`,
             fly:  `<p><strong>A / D:</strong> virar (alabeo) · <strong>W:</strong> acelerador · <strong>S:</strong> frenos</p>
-                   <p><strong>Q:</strong> orejas (bajar rápido) · <strong>X + A/D:</strong> barrena espiral (bajar muy rápido)</p>
-                   <p><strong>Arrastrar:</strong> cámara en torno a Pikitipu · <strong>Shift + arrastrar:</strong> pilotar</p>
+                   <p><strong>Z:</strong> orejas (bajar rápido) · <strong>X + A/D:</strong> barrena espiral (bajar muy rápido)</p>
+                   <p><strong>Arrastrar o Q / E:</strong> girar la mirada; Pikitipu la sigue, sube y baja · <strong>Shift + arrastrar:</strong> pilotar</p>
                    <p><strong>B:</strong> vario sonoro · <strong>T:</strong> soltar la vela</p>
                    <p class="opacity-70">Gira dentro de las térmicas (bajo los cúmulos) y vuela delante de las laderas de cara al viento. Evita el sotavento.</p>`,
             walk: `<p><strong>WASD:</strong> andar · <strong>Shift:</strong> galopar · <strong>Espacio:</strong> saltar · <strong>X:</strong> sigilo</p>
-                   <p><strong>R:</strong> rugir · <strong>F:</strong> pantera, jaguar o puma · <strong>Arrastrar:</strong> mirar</p>
+                   <p><strong>Q / E:</strong> girar la mirada · <strong>R</strong> (un toque): rugir · <strong>F:</strong> pantera, jaguar o puma · <strong>Arrastrar:</strong> mirar</p>
                    <p><strong>T:</strong> despegar desde una ladera, de cara al viento</p>`
         };
-        const COMMON_HINT = `<p><strong>Rueda / V:</strong> ave, 3ª o 1ª persona · <strong>5:</strong> águila · <strong>M:</strong> mapa · <strong>E:</strong> editor</p>
+        const COMMON_HINT = `<p><strong>Rueda:</strong> acercar y alejar · <strong>V:</strong> cambiar vista · <strong>Ave: Shift + mouse:</strong> inclinar y girar · <strong>5:</strong> águila · <strong>M:</strong> mapa</p>
                    <p><strong>H:</strong> acariciar · <strong>N:</strong> groove on/off</p>`;
         function setModeUI(mode) {
             document.getElementById('controls-body').innerHTML = MODE_HINTS[mode] + COMMON_HINT + (window.Caudal && Caudal.EQ.touchpad ? '<p><strong>Touchpad:</strong> dos dedos miran · pellizcar acerca</p>' : '');
@@ -4821,42 +4916,40 @@ void main(){
         }
         // cada cuadro: la palanca derecha mira / orbita / acerca según el modo
         function joyFrame(dt) {
-            if (JOY.la && !isParagliding && !isWalking && !(window.Hondo && Hondo.dentro) && !(VIEW.birdness > 0.5 && !VIEW.eagle)) {
-                const sp = (keys['ShiftLeft'] ? 300 : 100) * dt * Math.min(1, Math.hypot(JOY.lx, JOY.ly) * 1.2);
-                const f = new THREE.Vector3(JOY.lx, 0, JOY.ly).applyQuaternion(camera.quaternion); f.y = 0;
-                if (f.lengthSq() > 1e-6) camera.position.addScaledVector(f.normalize(), sp);
-            }
             if (JOY.la && VIEW.birdness > 0.5 && !VIEW.eagle && !isParagliding) {
-                const U = VIEW.upDir, sp = VIEW.fitH * 0.5 * dt;
+                const U = aveUp(), sp = VIEW.aD * 0.5 * dt;
                 camera.position.x += (-U.z * JOY.lx - U.x * JOY.ly) * sp; camera.position.z += (U.x * JOY.lx - U.z * JOY.ly) * sp; VIEW.panned = true;
             }
             if (!JOY.ra) return;
             const rx = JOY.rx * Math.abs(JOY.rx), ry = JOY.ry * Math.abs(JOY.ry);   // curva suave: precisión al centro
             if (VIEW.eagle) { VIEW.eYaw -= rx * 2.2 * dt; VIEW.ePitch = THREE.MathUtils.clamp(VIEW.ePitch - ry * 1.4 * dt, -1.53, -0.45); }
-            else if (VIEW.birdness > 0.5) VIEW.target = THREE.MathUtils.clamp(VIEW.target - ry * 0.9 * dt, 0, 2);
+            else if (VIEW.birdness > 0.5) { VIEW.aYaw -= rx * 1.8 * dt; VIEW.tiltT = THREE.MathUtils.clamp(VIEW.tiltT - ry * 1.3 * dt, 0, 1.36); }
             else if (isParagliding) { VIEW.oYaw -= rx * 2.4 * dt; VIEW.oPitch = THREE.MathUtils.clamp(VIEW.oPitch - ry * 1.6 * dt, -0.6, 1.1); }
             else { cameraRotY -= rx * 2.4 * dt; cameraRotX = THREE.MathUtils.clamp(cameraRotX - ry * 1.7 * dt, -1.5, 1.5); }
         }
         // un dedo en la pantalla = arrastrar con el mouse; dos dedos = pellizco (zoom de vista)
         function touchCanvas(cv) {
-            let pinch = null;
+            // solo cuentan los dedos sobre el mundo: el que está en una palanca no estorba, y se mueve y se mira a la vez
+            let dos = null; const uno = t => { isMouseDown = true; lastMousePos = { x: t.clientX, y: t.clientY }; };
+            const mide = T => { const a = T[0], b = T[1], dx = b.clientX - a.clientX, dy = b.clientY - a.clientY; return { d: Math.max(20, Math.hypot(dx, dy)), a: Math.atan2(dy, dx), x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 }; };
             cv.addEventListener('touchstart', e => {
-                e.preventDefault(); uiWake();
-                if (e.touches.length === 1) { isMouseDown = true; lastMousePos = { x: e.touches[0].clientX, y: e.touches[0].clientY }; petPointerDown(cv, e.touches[0].clientX, e.touches[0].clientY); }
-                else petPointerUp();
-                if (e.touches.length === 2) { isMouseDown = false; pinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }
+                e.preventDefault(); uiWake(); const T = e.targetTouches;
+                if (T.length === 1) { uno(T[0]); petPointerDown(cv, T[0].clientX, T[0].clientY); }
+                else { petPointerUp(); isMouseDown = false; if (T.length === 2) { dos = mide(T); dos.i = Object.assign({}, dos); dos.modo = ''; } }
             }, { passive: false });
             cv.addEventListener('touchmove', e => {
-                e.preventDefault();
-                if (e.touches.length === 1 && isMouseDown) onMouseMove({ clientX: e.touches[0].clientX, clientY: e.touches[0].clientY });
-                if (e.touches.length === 2 && pinch) {
-                    const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-                    const k = (d - pinch) * 0.004; pinch = d;
-                    if (VIEW.eagle) VIEW.eR = THREE.MathUtils.clamp(VIEW.eR * (1 - k), 120, 2600);
-                    else VIEW.target = THREE.MathUtils.clamp(VIEW.target + k, 0, 2);
-                }
+                e.preventDefault(); const T = e.targetTouches;
+                if (T.length === 1 && isMouseDown) onMouseMove({ clientX: T[0].clientX, clientY: T[0].clientY });
+                if (T.length !== 2 || !dos) return;
+                const n = mide(T), ave = VIEW.birdness > 0.5 && !VIEW.eagle; let da = n.a - dos.a; da = Math.atan2(Math.sin(da), Math.cos(da));
+                // como en Google Earth: los dos dedos juntos hacia arriba inclinan; abrirlos acerca; girarlos gira
+                if (!dos.modo) { let ga = n.a - dos.i.a; ga = Math.abs(Math.atan2(Math.sin(ga), Math.cos(ga))) * n.d / 2; const pz = Math.max(Math.abs(n.d - dos.i.d), ga), ju = Math.abs(n.y - dos.i.y); if (Math.max(pz, ju) > 12) dos.modo = ave && ju > pz * 1.15 ? 'inclina' : 'acerca'; }
+                if (dos.modo === 'inclina') { VIEW.tiltT = THREE.MathUtils.clamp(VIEW.tiltT - (n.y - dos.y) * 0.006, 0, 1.36); VIEW.aYaw -= (n.x - dos.x) * 0.004; }
+                else if (dos.modo === 'acerca') { viewAcerca(Math.log(dos.d / n.d) * (ave ? 1 : 1.6)); if (ave) VIEW.aYaw += da; }
+                Object.assign(dos, n);
             }, { passive: false });
-            cv.addEventListener('touchend', e => { if (e.touches.length === 0) { isMouseDown = false; pinch = null; petPointerUp(); } });
+            const fin = e => { const T = e.targetTouches; dos = null; if (T.length === 1) uno(T[0]); else if (!T.length) { isMouseDown = false; petPointerUp(); } };
+            cv.addEventListener('touchend', fin); cv.addEventListener('touchcancel', fin);
         }
         // interfaz mínima: tras 5 s sin tocar, se desvanece; un toque la trae de vuelta
         let uiTimer = null;
@@ -4892,7 +4985,7 @@ void main(){
             holdBtn('mb-down', () => { keys['KeyX'] = true; }, () => { keys['KeyX'] = false; });
             holdBtn('mb-fly', () => modeKeyT(), null);
             holdBtn('mb-walk', () => modeKeyC(), null);
-            holdBtn('mb-view', () => { VIEW.eagle = false; VIEW.target = VIEW.target < 0.5 ? 1 : VIEW.target < 1.5 ? 2 : 0; }, null);
+            holdBtn('mb-view', () => viewPon(VIEW.target < 0.5 ? 1 : VIEW.target < 1.5 ? 2 : 0), null);
             holdBtn('mb-pet', () => { PK.petKey = true; }, () => { PK.petKey = false; });
             holdBtn('mb-ears', () => { JOY.ears = true; }, () => { JOY.ears = false; });
             holdBtn('mb-spiral', () => { JOY.spiral = true; }, () => { JOY.spiral = false; });
@@ -5116,11 +5209,15 @@ void main(){
         }
         const NUC = { sun: null, moon: null, t: 0 };
         function nucInit() {
+            if (window.Energia) { sunMesh.visible = moonMesh.visible = false; return; }      // el plasma suave de funk/energia.js
             NUC.sun = nucCreate(1); NUC.moon = nucCreate(0);
             sunMesh.visible = false; moonMesh.visible = false;      // quedan como anclas de posición y luz
         }
         // se llama cada cuadro, después de mover los astros
         function nucFrame(dt) {
+            if (window.Energia) {
+                const o = radioConnected && radioFreqData; Energia.astros.cuadro(dt, [Math.min(1, THREE.MathUtils.clamp((sunCurrentScale - sunBaseScale) / 120, 0, 1) + (o ? (radioBand.mid + radioBand.treble) * 0.5 * spectrumReactivity : 0)), Math.min(1, moonBeatGlow + (o ? radioBand.bass * spectrumReactivity : 0))]); return;
+            }
             if (!NUC.sun) return;
             NUC.t += dt;
             // Con la radio, el sol y la luna no crecen al golpe: su corteza fluye con la música.
@@ -5210,7 +5307,7 @@ void main(){
                 `viento <b>${rumbo(from)}</b> · ${kmh.toFixed(0)} km/h<br><span class="rt2">rachas ${gust.toFixed(0)} · </span>${cara}<span class="rt2"><br>rumbo ${hdg.toFixed(0).padStart(3, '0')}° ${rumbo(hdg)}</span>`;
         }
 
-        let frameCounter = 0;
+        let frameCounter = 0; const _libre = new THREE.Vector3(), _libreT = new THREE.Vector3();
         function animate() {
             requestAnimationFrame(animate);
             if (window.Caudal) { const ah = performance.now(); if (animate.antes) Caudal.gobierna(ah - animate.antes); animate.antes = ah; }   // PF2
@@ -5218,7 +5315,7 @@ void main(){
 
             updateAtmosphere(dt);
             updateRadioSpectrum(dt);
-            joyFrame(dt);
+            joyFrame(dt); giraQR(dt);
 
             if (window.Hondo && Hondo.mueve(dt)) {   // PF2: bajo tierra, o yendo a una boca
                 if (!isParagliding && !Hondo.dentro) airUpdate(dt, camera.position);
@@ -5229,21 +5326,16 @@ void main(){
                 if (!isParagliding) airUpdate(dt, camera.position);   // el cielo sigue vivo (cúmulos, térmicas) mientras caminas
             } else {
                 airUpdate(dt, camera.position);
-                const speed = (keys['ShiftLeft'] ? 300 : 100) * dt;
                 camera.rotation.set(cameraRotX, cameraRotY, 0, 'YXZ');   // el horizonte siempre derecho: sin esto, un alabeo heredado quedaba para siempre
-
-                const dir = new THREE.Vector3();
-                if (keys['KeyW']) dir.z -= 1;
-                if (keys['KeyS']) dir.z += 1;
-                if (keys['KeyA']) dir.x -= 1;
-                if (keys['KeyD']) dir.x += 1;
-                dir.applyQuaternion(camera.quaternion);
-
-                const hDir = new THREE.Vector3(dir.x, 0, dir.z);
-                if (VIEW.birdness > 0.5 && !VIEW.eagle) birdMove(dt);   // desde la altura: WASD según la pantalla
-                else if (hDir.lengthSq() > 0) camera.position.addScaledVector(hDir.normalize(), speed);
-                if (keys['KeyZ']) camera.position.y += speed;
-                if (keys['KeyX']) camera.position.y -= speed;
+                let mx = (keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0), mf = (keys['KeyW'] ? 1 : 0) - (keys['KeyS'] ? 1 : 0), my = (keys['KeyZ'] ? 1 : 0) - (keys['KeyX'] ? 1 : 0);
+                const alto = VIEW.birdness > 0.5 && !VIEW.eagle;
+                if (alto) { birdMove(dt); mx = mf = 0; }   // desde la altura: WASD según la pantalla
+                else if (JOY.la) { mx += JOY.lx; mf -= JOY.ly; }
+                const l = Math.max(1, Math.hypot(mx, mf)), sp = keys['ShiftLeft'] ? 260 : 80, sn = Math.sin(cameraRotY), cs = Math.cos(cameraRotY); mx /= l; mf /= l;
+                // 3ª persona: Pikitipu sube o baja hacia donde apunta la cámara
+                if (terceraP()) { const p = cameraRotX + 0.2, q = Math.sign(p) * Math.max(0, Math.abs(p) - 0.12); my += mf * Math.sin(q); mf *= Math.cos(q); }
+                _libre.lerp(_libreT.set(mx * cs - mf * sn, my, -mx * sn - mf * cs).multiplyScalar(sp), 1 - Math.exp(-dt * 2.2));      // parte suave y frena suave
+                camera.position.addScaledVector(_libre, dt);
 
                 const groundH = Math.max(SEA_LEVEL - 5, noise.get(camera.position.x, camera.position.z) + 2);
                 if (camera.position.y < groundH) camera.position.y = THREE.MathUtils.lerp(camera.position.y, groundH, 0.2);
@@ -5325,6 +5417,7 @@ void main(){
     </script>
     <!-- ── PLANETA FUNK 2 ── -->
     <script src="funk/caudal.js"></script>
+    <script src="funk/energia.js"></script>
     <script src="funk/planeta.js"></script>
     <script src="funk/hondo.js"></script>
     <!-- ── PORTAL ── Planeta Funk en el viaje ────────────────────────────────
@@ -5401,6 +5494,6 @@ void main(){
     <!-- ── FIN PORTAL ── -->
 <script src="pulso-vivo.js" data-mundo="planetafunk" defer></script>
 <!-- la mirada libre: giroscopio del teléfono, segundo dedo, mando PS4/PS5 y touchpad -->
-<script src="mando.js"></script>
+<script src="mando.js" data-tactil="propia"></script>
 </body>
 </html>

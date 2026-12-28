@@ -64,8 +64,8 @@ function manos() {
     if (MAP.open || (e.target.closest && e.target.closest('#settings-panel, #music-panel, #radio-panel, #terrain-editor, #map2d'))) return;
     const y = Math.abs(e.deltaY), rueda = e.deltaMode !== 0 || (e.deltaX === 0 && y >= 50 && (y % 100 < .01 || y % 120 < .01 || y % 53 < .01));
     pista = lim(pista + (e.ctrlKey ? 0 : rueda ? -3 : e.deltaX !== 0 || y < 40 ? 1 : 0), -6, 12); if (!EQ.touchpad && pista >= 5) { EQ.touchpad = true; setModeUI(document.body.dataset.mode || 'free'); } else if (EQ.touchpad && pista <= -5) EQ.touchpad = false;
-    if (e.ctrlKey) { e.preventDefault(); e.stopPropagation(); uiWake(); if (VIEW.eagle) VIEW.eR = lim(VIEW.eR * (1 + e.deltaY * .01), 120, 2600); else VIEW.target = lim(VIEW.target - e.deltaY * .012, 0, 2); return; }
-    if (EQ.touchpad && !rueda) { e.preventDefault(); e.stopPropagation(); const d = isMouseDown, l = lastMousePos; isMouseDown = true; lastMousePos = { x: 0, y: 0 }; onMouseMove({ clientX: -e.deltaX * .9, clientY: -e.deltaY * .9 }); isMouseDown = d; lastMousePos = l; }
+    if (e.ctrlKey) { e.preventDefault(); e.stopPropagation(); uiWake(); viewAcerca(e.deltaY * .01); return; }
+    if (EQ.touchpad && !rueda) { e.preventDefault(); e.stopPropagation(); const d = isMouseDown, l = lastMousePos; isMouseDown = true; lastMousePos = { x: 0, y: 0 }; onMouseMove({ clientX: -e.deltaX * .9, clientY: -e.deltaY * .9, shiftKey: e.shiftKey }); isMouseDown = d; lastMousePos = l; }
   }, { capture: true, passive: false });
 }
 
@@ -157,7 +157,13 @@ function lejos(s, agua) {        // el horizonte ocupa justo lo que el terreno f
   else { s.fragmentShader = GLD + 'uniform sampler2D uLi; uniform vec4 uLiC; uniform float uTopoInk;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       float vInk=0.; { vec2 l=(vXZ-uLiC.xy)/uLiC.z; vec2 o=abs(l-.5); float w=uLiC.w*(1.-smoothstep(.44,.495,max(o.x,o.y))); if(w>0.){ vec4 t=texture2D(uLi,l); diffuseColor.rgb=mix(diffuseColor.rgb,t.rgb,w); vInk=t.a*w; } }
       #include <suelo>
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.07,.055,.045),min(1.,vInk)*uTopoInk);`); s.uniforms.uTopoInk = TOPO_U.uTopoInk; if (window.PF) PF.terreno(s, true); }
+      
+#ifdef ENERGIA
+ tintaPinta(diffuseColor.rgb,vMu.xz,vInk,uTopoInk);
+#else
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.07,.055,.045),min(1.,vInk)*uTopoInk);
+#endif
+`); s.uniforms.uTopoInk = TOPO_U.uTopoInk; if (window.PF) PF.terreno(s, true); }
   worldCurvatureShader.onBeforeCompile(s);
 }
 function hoja(s) {         // los árboles brotan con la distancia, cada uno a su turno
