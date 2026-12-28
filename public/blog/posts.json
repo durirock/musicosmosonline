@@ -40,6 +40,25 @@
   ],
   "posts": [
     {
+      "slug": "ser-el-buho",
+      "title": "Ser el búho",
+      "hook": "¿Qué ve un búho la primera noche que sale a volar?",
+      "deck": "El buhito del árbol ahora se habita y sale a volar por el cosmos. Las constelaciones se alejan, los otros universos se reconocen de lejos y todo queda a un toque.",
+      "date": "2026-12-28",
+      "mins": 2,
+      "tags": [
+        "Sol de Voluntad",
+        "Buhito",
+        "Respiración"
+      ],
+      "seccion": "chamalnquimyst-labs",
+      "version": {
+        "universo": "sol",
+        "v": "ser el búho"
+      },
+      "img": "posts/ser-el-buho/img/vuelo.jpg"
+    },
+    {
       "slug": "los-tres-vuelos",
       "title": "Los tres vuelos",
       "hook": "¿Qué nace cuando el Fénix del sur vuela con la dragona de Oriente?",
