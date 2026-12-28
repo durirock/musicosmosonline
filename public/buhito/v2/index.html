@@ -36,7 +36,7 @@ button:hover{border-color:rgba(196,91,255,.65)}button:focus-visible{outline:2px 
 <div id="guide">inhala</div>
 <div id="ctl">
   <button id="bIn" type="button">salir</button>
-  <button id="bRitmo" type="button">ritmo 4 · 6</button>
+  <button id="bRitmo" type="button">ritmo 6 · 8</button>
   <button id="bSon" type="button">sonido</button>
   <button id="bGuia" type="button">ocultar guía</button>
 </div>
@@ -211,7 +211,7 @@ const bIn=document.getElementById('bIn');
 bIn.addEventListener('click',()=>{mode=-mode;bIn.textContent=mode>0?'salir':'entrar'});
 
 /* respiración */
-const rhythms=[[4,6],[5,7],[3.5,5]];let ri=0,ph=0,showGuide=true;
+const rhythms=[[6,8],[5,7],[4,6]];let ri=0,ph=0,showGuide=true;
 const guide=document.getElementById('guide'),hint=document.getElementById('hint');
 document.getElementById('bRitmo').addEventListener('click',e=>{ri=(ri+1)%3;e.target.textContent=`ritmo ${rhythms[ri][0]} · ${rhythms[ri][1]}`.replace('.',',')});
 document.getElementById('bGuia').addEventListener('click',e=>{showGuide=!showGuide;e.target.textContent=showGuide?'ocultar guía':'mostrar guía';guide.style.opacity=showGuide?1:0});

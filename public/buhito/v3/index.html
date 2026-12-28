@@ -35,7 +35,7 @@ button:hover{border-color:rgba(196,91,255,.65)}button:focus-visible{outline:2px 
 <div id="ctl">
   <button id="bOjos" type="button">abrir los ojos</button>
   <button id="bModo" type="button">párpados: tú</button>
-  <button id="bRitmo" type="button">ritmo 4 · 6</button>
+  <button id="bRitmo" type="button">ritmo 6 · 8</button>
   <button id="bSon" type="button">sonido</button>
 </div>
 <div id="load">entrando en el sueño…</div>
@@ -179,7 +179,7 @@ function toggleEyes(){if(mode!=='tu'){mode='tu';bModo.textContent='párpados: t�
 bOjos.addEventListener('click',toggleEyes);
 bModo.addEventListener('click',()=>{mode=mode==='tu'?'resp':'tu';bModo.textContent=mode==='tu'?'párpados: tú':'párpados: respiración';started=true;
  guide.textContent=mode==='resp'?'inhala para ver, exhala para fluir':'';guide.style.opacity=1;setTimeout(()=>guide.style.opacity=0,5000)});
-const rhythms=[[4,6],[5,7],[3.5,5]];let ri=0,ph=0;
+const rhythms=[[6,8],[5,7],[4,6]];let ri=0,ph=0;
 document.getElementById('bRitmo').addEventListener('click',e=>{ri=(ri+1)%3;e.target.textContent=`ritmo ${rhythms[ri][0]} · ${rhythms[ri][1]}`.replace('.',',')});
 let ac=null,flt=null,shim=null;
 document.getElementById('bSon').addEventListener('click',e=>{try{
