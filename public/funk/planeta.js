@@ -118,7 +118,7 @@ function terreno(s, lejos) {
         diffuseColor.rgb*=1.+(g1-.5)*.42*uDet; diffuseColor.rgb*=1.+(g2-.5)*.55*ce; diffuseColor.rgb*=1.+(g3-.5)*.34*exp(-di*.03)*uDet;
         { float g4=vn(mat2(.8,.6,-.6,.8)*vMu.xz*9.+g2*3.)*.55+vn(mat2(.45,.89,-.89,.45)*vMu.xz*27.)*.45; diffuseColor.rgb*=1.+(g4-.5)*.62*exp(-di*.055)*uDet; }
         float roca=smoothstep(.16,.42,pend+(g2-.5)*.16)*step(0.,e); float veta=.5+.5*sin(vMu.y*.55+g2*7.+g1*9.);
-        vec3 ro=mix(vec3(.17,.23,.33),vec3(.34,.44,.58),veta)*(.72+.5*g2); diffuseColor.rgb=mix(diffuseColor.rgb,ro,roca*(.32+.38*ce)*uDet);
+        vec3 ro=mix(mix(vec3(.30,.27,.26),vec3(.17,.23,.33),uViva),mix(vec3(.52,.46,.40),vec3(.34,.44,.58),uViva),veta)*(.72+.5*g2); diffuseColor.rgb=mix(diffuseColor.rgb,ro,roca*(.32+.38*ce)*uDet);
         float verde=smoothstep(2.,16.,e)*(1.-smoothstep(120.,210.,e))*(1.-roca); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.80,1.08,.72),verde*smoothstep(.42,.62,g2)*.6*uDet);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.90,.83,.66)*(.86+.2*g2),(1.-smoothstep(1.,5.+g1*5.,e))*step(0.,e)*.75*uDet);
       }`)
@@ -226,7 +226,7 @@ function luciernagas() { const n = MOV ? 70 : 170, p = new Float32Array(n * 3), 
 let G = null, sombra = null, anillo = null, quien = 'pantera', elegido = false; const GA = { yaw: 0, v: 0, vy: 0, y: 0, aire: false, giro: 0, tq: 0, camY: 0, yv: 0, cam: 5, yp: 0, coy: 0, ron: null };
 fetch('funk/felino.bin').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => { GA.piel = b; if (GA.lista) nace(); }).catch(() => console.warn('Planeta Funk: el felino no llegó; se camina como antes'));
 function nace() {
-  if (G || !GA.piel || !window.Felino) return; G = Felino.crear(THREE, GA.piel, { ligero: MOV, flujo: Energia.U }); GA.piel = null; equipo(Caudal.NIV[Caudal.EQ.nivel]); G.grupo.visible = false; scene.add(G.grupo); G.alPisar((i, v, del) => { if (!GA.agua) pisada(v, del); });
+  if (G || !GA.piel || !window.Felino) return; G = Felino.crear(THREE, GA.piel, { ligero: MOV, flujo: Energia.F }); GA.piel = null; equipo(Caudal.NIV[Caudal.EQ.nivel]); G.grupo.visible = false; scene.add(G.grupo); G.alPisar((i, v, del) => { if (!GA.agua) pisada(v, del); });
   const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(0,0,0,.62)'); gr.addColorStop(.5, 'rgba(0,0,0,.34)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
   const pg = new THREE.PlaneGeometry(1.15, 2.1); pg.rotateX(-Math.PI / 2); sombra = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); sombra.visible = false; scene.add(sombra);
   const ag = new THREE.RingGeometry(.975, 1, 96); ag.rotateX(-Math.PI / 2); anillo = new THREE.Mesh(ag, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); anillo.visible = false; scene.add(anillo);
@@ -302,7 +302,7 @@ function lista() {
 }
 let ultimoRitmo = ''; const antesP = V3(); let velP = 0;
 function cuadro(dt) {
-  { const v = camera.position.distanceTo(antesP) / Math.max(dt, .001); antesP.copy(camera.position); velP += (Math.min(v, 120) - velP) * Math.min(1, dt * 1.5); Energia.cuadro(dt, { t: W.uT.value, ritmo: N && isAudioPlaying ? ritmo : leer('planetafunk.ritmo', 'uno'), tempo: parseFloat($('tempo-slider').value) / 100, vel: velP / 90 }); }
+  { const v = camera.position.distanceTo(antesP) / Math.max(dt, .001); antesP.copy(camera.position); velP += (Math.min(v, 120) - velP) * Math.min(1, dt * 1.5); Energia.cuadro(dt, { t: W.uT.value, ritmo: N && isAudioPlaying ? ritmo : leer('planetafunk.ritmo', 'uno'), tempo: parseFloat($('tempo-slider').value) / 100, vel: velP / 90, ca: colA, cb: colB }); }
   W.uT.value += dt; if (N && isAudioPlaying) { N.cuadro(); const f = N.fase(); if (f && f.ritmo !== ultimoRitmo) { ultimoRitmo = f.ritmo; alCambiar(f.ritmo); }
     if (frameCounter % 12 === 0 && bajo()) N.mundo({ energia: .45 + .4 * (1 - Hondo.lejania), altura: Hondo.lejania * .75 }); else if (frameCounter % 12 === 0) { const h = isWalking ? 0 : Math.max(0, camera.position.y - noise.get(camera.position.x, camera.position.z)); N.mundo({ energia: isWalking ? .28 + GA.v / 22 + (GA.aire ? .2 : 0) : isParagliding ? .45 + Math.abs(PGX.vz) * .06 + PGX.spiral * .3 : .5, altura: (h - 150) / 900 }); } }
   for (const c of activeClouds) if (c.edad !== undefined && c.edad < 4) { c.edad += dt; c.mat.opacity *= Math.min(1, c.edad / 4); }

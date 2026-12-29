@@ -114,6 +114,7 @@ const tintaSS=${tintaSS.toString()};${[tintaBilinear, tintaHash, tintaCellFile, 
 const _terrC=new THREE.Color();const noise={seed:${noise.seed}};noise.base=${noise.base.toString()};noise.get=${noise.get.toString()};
 onmessage=e=>{const m=e.data;if(m.tipo==='dibujo'){const d=m.d;d.cfg.landC=tab(d.cfg.landC);d.cfg.seaC=tab(d.cfg.seaC);const v=TINTA.byFile.get(d.file);if(v)TINTA.drawings.splice(TINTA.drawings.indexOf(v),1);TINTA.byFile.set(d.file,d);TINTA.drawings.push(d);TINTA.islands.clear();return}
 if(m.tipo==='carta'){const d=TINTA.byFile.get(m.file);if(d){d.height=m.height;d.cfg=m.cfg;d.cfg.landC=tab(d.cfg.landC);d.cfg.seaC=tab(d.cfg.seaC);TINTA.islands.clear()}return}
+if(m.tipo==='mar'){TOPO.SEA=tab(m.sea);return}
 if(m.tipo==='modo'){TINTA.MODE=m.modo;TINTA.failed=new Set(m.falta);TINTA.islands.clear();return}
 let r;try{r=telar(m)}catch(x){postMessage({id:m.id,err:String(x&&x.stack||x)});return}postMessage({id:m.id,r},Object.values(r).filter(a=>a&&a.buffer).map(a=>a.buffer))};`;
 }
@@ -129,6 +130,7 @@ function alDia() {                                                 // el telar l
   for (const d of TINTA.drawings) { const v = enviados.get(d.file); if (v === d) continue; enviados.set(d.file, d); ver++; const m = { tipo: 'dibujo', d: { file: d.file, W: d.W, H: d.H, D: d.D, SW: d.SW, SH: d.SH, sk: d.sk, P: d.P, sharp: d.sharp, broad: d.broad, height: d.height, cfg: plano(d.cfg) } }; obreros.forEach(w => w.postMessage(m)); return false; } return true;
 }
 function cartaNueva(file) { const d = TINTA.byFile.get(file); if (!d || enviados.get(file) !== d) return; ver++; obreros.forEach(w => w.postMessage({ tipo: 'carta', file, height: d.height, cfg: plano(d.cfg) })); }
+function mar() { ver++; obreros.forEach(w => w.postMessage({ tipo: 'mar', sea: TOPO.SEA.map(([h, c]) => [h, [c.r, c.g, c.b]]) })); chunks.forEach((c, k) => { if (!regenQueue.includes(k)) regenQueue.push(k); }); hzViejo = true; }      // otra carta para el mar: se teje de nuevo sin cortes
 let turnoLocal = [];
 function encarga(m, fin) {
   if (!obreros.length) { turnoLocal.push([m, fin]); return; } const w = obreros.reduce((a, b) => b.carga < a.carga ? b : a); m.id = ++nid; w.carga++; enCurso.set(m.id, { fin }); w.postMessage(m);
@@ -268,5 +270,5 @@ function cuelga(t) {
 function abre() {            // llamado una vez, con la escena ya armada
   hzInicia(); contrata(); activo = true; globalLeafGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 40, 0), 330); globalTrunkGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 40, 0), 330); aplica(); manos();
 }
-return { U, EQ, NIV, reconocer, abre, cuadro, gobierna, fino, orilla, lejos, hoja, cartaNueva, get activo() { return activo; }, get radio() { return radio; }, get pendientes() { return pend.n + pedidos.size + llegados.length; }, get obreros() { return obreros.length; }, VE, telar, invalida() { hzViejo = true; }, get vd() { return niv().vd; }, aplica };
+return { U, EQ, NIV, reconocer, abre, cuadro, gobierna, fino, orilla, lejos, hoja, cartaNueva, mar, get activo() { return activo; }, get radio() { return radio; }, get pendientes() { return pend.n + pedidos.size + llegados.length; }, get obreros() { return obreros.length; }, VE, telar, invalida() { hzViejo = true; }, get vd() { return niv().vd; }, aplica };
 })();
