@@ -23,11 +23,11 @@ let activo = false;
 /* ══ 5 · EL EQUIPO ═════════════════════════════════════════════════════════ */
 /* pr: nitidez máxima · vd: radio en trozos · fino/medio: hasta dónde llega cada detalle · arb: bosque · pasto, pelo, som */
 const NIV = [
-  { pr: 1.0,  vd: 6,  fino: 1.5, medio: 4,   arb: .45, pasto: .50, pelo: 2, som: 0 },
-  { pr: 1.25, vd: 7,  fino: 2.0, medio: 4.5, arb: .60, pasto: .70, pelo: 3, som: 0 },
-  { pr: 1.5,  vd: 9,  fino: 2.3, medio: 6,   arb: .80, pasto: .85, pelo: 5, som: 1024 },
-  { pr: 2.0,  vd: 11, fino: 2.6, medio: 7,   arb: 1,   pasto: 1,   pelo: 7, som: 2048 },
-  { pr: 2.0,  vd: 13, fino: 3.2, medio: 8,   arb: 1,   pasto: 1,   pelo: 7, som: 2048 }
+  { pr: 1.0,  vd: 6,  fino: 1.5, medio: 2.4,   arb: .45, pasto: .50, pelo: 2, som: 0 },
+  { pr: 1.25, vd: 7,  fino: 1.5, medio: 2.8, arb: .60, pasto: .70, pelo: 3, som: 0 },
+  { pr: 1.5,  vd: 9,  fino: 1.6, medio: 3.6,   arb: .80, pasto: .85, pelo: 5, som: 1024 },
+  { pr: 2.0,  vd: 11, fino: 2.0, medio: 4.6,   arb: 1,   pasto: 1,   pelo: 7, som: 2048 },
+  { pr: 2.0,  vd: 13, fino: 2.6, medio: 6,   arb: 1,   pasto: 1,   pelo: 7, som: 2048 }
 ];
 const EQ = { movil: IS_MOBILE, touchpad: false, gpu: '', nivel: 2, pr: 1, hz: 60, ms: 16 };
 function reconocer(gl) {
@@ -36,7 +36,7 @@ function reconocer(gl) {
   if (/swiftshader|llvmpipe|software|basic render/.test(g)) n = 0;
   else if (EQ.movil) { if (/adreno \(tm\) (7[3-9]|8)\d|apple gpu|mali-g(7[1-9]|6[15]\d|[89]\d\d|7\d\d)|xclipse|immortalis/.test(g) && nu >= 6) n = 2; if (/adreno \(tm\) [345]\d\d|mali-(4|t)|mali-g5[127]|powervr/.test(g) || mem <= 2) n = 0; }
   else { if (/rtx|radeon rx|geforce gtx 1[0-9]|apple m\d|arc\b/.test(g) && nu >= 6) n = 3; if (/hd graphics|gma|mali|geforce (gt|8|9)\b/.test(g) || nu <= 2 || mem <= 2) n = 1; }
-  try { const v = JSON.parse(localStorage.getItem('planetafunk.equipo') || 'null'); if (v && v.g === EQ.gpu && NIV[v.n]) n = v.n; } catch (_) {}      // lo aprendido la última vez en este equipo
+  try { const v = JSON.parse(localStorage.getItem('planetafunk.equipo3') || 'null'); if (v && v.g === EQ.gpu && NIV[v.n]) n = v.n; } catch (_) {}      // lo aprendido la última vez en este equipo
   EQ.nivel = n; EQ.pr = Math.min(devicePixelRatio || 1, NIV[n].pr);
 }
 const niv = () => NIV[EQ.nivel];
@@ -52,12 +52,13 @@ function gobierna(ms) {
   const nat = Math.min(devicePixelRatio || 1, niv().pr);
   if (alto > 21.5) {                                             // no alcanza los 60: soltar algo
     if (M.prueba) M.espera = Math.min(120, M.espera * 2); M.prueba = 0; M.calma = 0;
-    if (EQ.pr > nat * .74) EQ.pr -= med > 30 ? .3 : .15; else if (EQ.nivel > 0) { EQ.nivel--; EQ.pr = Math.min(devicePixelRatio || 1, NIV[EQ.nivel].pr) * .86; }
+    if (EQ.pr > Math.max(nat * .74, EQ.nivel ? Math.min(1, nat) + .01 : 0)) EQ.pr = Math.max(EQ.pr - (med > 30 ? .3 : .15), EQ.nivel ? Math.min(1, nat) : 0);      // antes de verse borroso suelta distancia, no nitidez
+    else if (EQ.nivel > 0) { EQ.nivel--; EQ.pr = Math.min(devicePixelRatio || 1, NIV[EQ.nivel].pr); }
     M.quieto = 1.2; aplica(); recuerda();
   } else if (alto < 18.5) { M.calma += med * 80 / 1000; M.prueba = 0;
     if (M.calma > M.espera) { M.calma = 0; if (EQ.pr < nat - .02) EQ.pr += .15; else if (EQ.nivel < NIV.length - 1 && !(EQ.movil && EQ.nivel >= 3)) EQ.nivel++; else return; M.prueba = 1; M.quieto = 1.5; aplica(); recuerda(); } }
 }
-function recuerda() { try { localStorage.setItem('planetafunk.equipo', JSON.stringify({ g: EQ.gpu, n: EQ.nivel })); } catch (_) {} }
+function recuerda() { try { localStorage.setItem('planetafunk.equipo3', JSON.stringify({ g: EQ.gpu, n: EQ.nivel })); } catch (_) {} }
 /* touchpad: dos dedos miran alrededor (o arrastran el mapa) y pellizcar acerca. La rueda de un mouse sigue como siempre */
 function manos() {
   let pista = 0; window.addEventListener('wheel', e => {
@@ -73,23 +74,23 @@ function manos() {
 /* Se copia entero dentro del Worker: solo puede usar lo que se le pasa en telarFuente() */
 function telar(q) {
   const S = 160, tri = (a, b, c, d, x, z) => x + z <= 1 ? a + (d - a) * x + (b - a) * z : c + (b - c) * (1 - x) + (d - c) * (1 - z);     // misma diagonal que la malla
-  const col = new THREE.Color(), L = TOPO.LIGHT, pinta = (h, isl, m, nx, ny, nz) => { topoColorAt(h, isl, m, col); const k = Math.min(1.25, Math.max(.35, .3 + nx * L.x + ny * L.y + nz * L.z)); col.multiplyScalar(1 + (k - 1) * TOPO.HILLSHADE * (h > SEA_LEVEL ? 1 : .4)); };
+  const col = new THREE.Color(), L = TOPO.LIGHT, pinta = (h, isl, m, nx, ny, nz) => { topoColorAt(h, isl, m, col); const k = Math.min(1.25, Math.max(.35, .3 + nx * L.x + ny * L.y + nz * L.z)); col.multiplyScalar(1 + (k - 1) * TOPO.HILLSHADE * (h > SEA_LEVEL ? 1 : .4)); col.r = Math.min(1, col.r); col.g = Math.min(1, col.g); col.b = Math.min(1, col.b); };      // sin tope, un punto muy claro daba la vuelta y salía una mancha verde agua
   const E = S / 2;                                                 // paso del horizonte
   if (q.tipo === 'hz') {                                            // el horizonte: los mismos puntos que las esquinas y los medios de los trozos
-    const n = q.N + 1, W = n + 2, H = new Float32Array(W * W), I = new Array(n * n), K = new Float32Array(n * n), x0 = q.cx - q.N * E / 2, z0 = q.cz - q.N * E / 2, h = new Float32Array(n * n), nor = new Float32Array(n * n * 3), c = new Uint8Array(n * n * 3);
-    for (let r = -1; r <= n; r++) for (let k = -1; k <= n; k++) { H[(r + 1) * W + k + 1] = noise.get(x0 + k * E, z0 + r * E); if (r >= 0 && r < n && k >= 0 && k < n) { I[r * n + k] = TINTA.lastIsland; K[r * n + k] = TINTA.lastMask; } }
-    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) { const i = r * n + k, j = (r + 1) * W + k + 1; h[i] = H[j]; let nx = H[j - 1] - H[j + 1], ny = 2 * E, nz = H[j - W] - H[j + W]; const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l; nor[i * 3] = nx; nor[i * 3 + 1] = ny; nor[i * 3 + 2] = nz; pinta(H[j], I[i], K[i], nx, ny, nz); c[i * 3] = col.r * 255; c[i * 3 + 1] = col.g * 255; c[i * 3 + 2] = col.b * 255; }
+    const n = q.N + 1, W = n + 2, H = new Float32Array(W * W), I = new Array(n * n), K = new Float32Array(n * n), R = new Float32Array(n * n), x0 = q.cx - q.N * E / 2, z0 = q.cz - q.N * E / 2, h = new Float32Array(n * n), nor = new Float32Array(n * n * 3), c = new Uint8Array(n * n * 3);
+    for (let r = -1; r <= n; r++) for (let k = -1; k <= n; k++) { H[(r + 1) * W + k + 1] = noise.get(x0 + k * E, z0 + r * E); if (r >= 0 && r < n && k >= 0 && k < n) { I[r * n + k] = TINTA.lastIsland; R[r * n + k] = TINTA.lastCre; K[r * n + k] = TINTA.lastMask; } }
+    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) { const i = r * n + k, j = (r + 1) * W + k + 1; h[i] = H[j]; let nx = H[j - 1] - H[j + 1], ny = 2 * E, nz = H[j - W] - H[j + W]; const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l; nor[i * 3] = nx; nor[i * 3 + 1] = ny; nor[i * 3 + 2] = nz; pinta(H[j] - R[i] * .7, I[i], K[i], nx, ny, nz); c[i * 3] = col.r * 255; c[i * 3 + 1] = col.g * 255; c[i * 3 + 2] = col.b * 255; }
     return { h, nor, c };
   }
   if (q.tipo === 'lienzo') {                                        // los trazos vistos desde lejos: color y tinta cada pocos metros, por franjas
-    const n = q.n, p = q.p, W = n + 2, f = q.r1 - q.r0, H = new Float32Array(W * (f + 2)), c = new Uint8Array(n * f * 4), I = new Array(n * f), K = new Float32Array(n * f);
-    for (let r = -1; r <= f; r++) for (let k = -1; k <= n; k++) { H[(r + 1) * W + k + 1] = noise.get(q.x0 + k * p, q.z0 + (q.r0 + r) * p); if (r >= 0 && r < f && k >= 0 && k < n) { const i = r * n + k; I[i] = TINTA.lastIsland; K[i] = TINTA.lastMask; c[i * 4 + 3] = Math.min(255, TINTA.lastInk * 255); } }
-    for (let r = 0; r < f; r++) for (let k = 0; k < n; k++) { const i = r * n + k, j = (r + 1) * W + k + 1; let nx = H[j - 1] - H[j + 1], ny = 2 * p, nz = H[j - W] - H[j + W]; const l = Math.hypot(nx, ny, nz); pinta(H[j], I[i], K[i], nx / l, ny / l, nz / l); c[i * 4] = col.r * 255; c[i * 4 + 1] = col.g * 255; c[i * 4 + 2] = col.b * 255; }
+    const n = q.n, p = q.p, W = n + 2, f = q.r1 - q.r0, H = new Float32Array(W * (f + 2)), c = new Uint8Array(n * f * 4), I = new Array(n * f), K = new Float32Array(n * f), R = new Float32Array(n * f);
+    for (let r = -1; r <= f; r++) for (let k = -1; k <= n; k++) { H[(r + 1) * W + k + 1] = noise.get(q.x0 + k * p, q.z0 + (q.r0 + r) * p); if (r >= 0 && r < f && k >= 0 && k < n) { const i = r * n + k; I[i] = TINTA.lastIsland; R[i] = TINTA.lastCre; K[i] = TINTA.lastMask; c[i * 4 + 3] = Math.min(255, TINTA.lastInk * 255); } }
+    for (let r = 0; r < f; r++) for (let k = 0; k < n; k++) { const i = r * n + k, j = (r + 1) * W + k + 1; let nx = H[j - 1] - H[j + 1], ny = 2 * p, nz = H[j - W] - H[j + W]; const l = Math.hypot(nx, ny, nz); pinta(H[j] - R[i] * .7, I[i], K[i], nx / l, ny / l, nz / l); c[i * 4] = col.r * 255; c[i * 4 + 1] = col.g * 255; c[i * 4 + 2] = col.b * 255; }
     return { c };
   }
-  const n = q.res, V = n + 1, W = V + 2, p = S / n, x0 = q.cx * S - S / 2, z0 = q.cz * S - S / 2, H = new Float32Array(W * W), pos = new Float32Array(V * V * 3), nor = new Float32Array(V * V * 3), c = new Uint8Array(V * V * 3), ink = new Uint8Array(V * V), mo = new Float32Array(V * V * 4), isl = new Array(V * V), mk = new Float32Array(V * V);
+  const n = q.res, V = n + 1, W = V + 2, p = S / n, x0 = q.cx * S - S / 2, z0 = q.cz * S - S / 2, H = new Float32Array(W * W), pos = new Float32Array(V * V * 3), nor = new Float32Array(V * V * 3), c = new Uint8Array(V * V * 3), ink = new Uint8Array(V * V), mo = new Float32Array(V * V * 4), cre = new Float32Array(V * V), isl = new Array(V * V), mk = new Float32Array(V * V);
   let mn = 1e9, mx = -1e9, tin = false;
-  for (let r = -1; r <= V; r++) for (let k = -1; k <= V; k++) { const h = H[(r + 1) * W + k + 1] = noise.get(x0 + k * p, z0 + r * p); if (r < 0 || k < 0 || r >= V || k >= V) continue; const i = r * V + k; ink[i] = Math.min(255, TINTA.lastInk * 255); isl[i] = TINTA.lastIsland; mk[i] = TINTA.lastMask; if (TINTA.lastMask > .05) tin = true; if (h < mn) mn = h; if (h > mx) mx = h; }
+  for (let r = -1; r <= V; r++) for (let k = -1; k <= V; k++) { const h = H[(r + 1) * W + k + 1] = noise.get(x0 + k * p, z0 + r * p); if (r < 0 || k < 0 || r >= V || k >= V) continue; const i = r * V + k; ink[i] = Math.min(255, TINTA.lastInk * 255); isl[i] = TINTA.lastIsland; cre[i] = TINTA.lastCre;      /* el color sale de la montaña, no del trazo: sin franjas anchas */ mk[i] = TINTA.lastMask; if (TINTA.lastMask > .05) tin = true; if (h < mn) mn = h; if (h > mx) mx = h; }
   const at = (r, k) => H[(r + 1) * W + k + 1], m = n / 2;
   /* la forma y la luz que tendrá este mismo suelo cuando sea horizonte: 3 × 3 puntos por trozo */
   const le = new Int8Array(V * V * 4), Q = [], NQ = []; for (let a = -1; a < 4; a++) for (let b = -1; b < 4; b++) Q.push((a < 0 || a > 2) && (b < 0 || b > 2) ? 0 : a >= 0 && a < 3 && b >= 0 && b < 3 ? at(a * m, b * m) : noise.get(x0 + b * E, z0 + a * E));
@@ -97,12 +98,12 @@ function telar(q) {
   const celda = (f, r, k) => { const a = r >= m ? 1 : 0, b = k >= m ? 1 : 0; return tri(f(a, b), f(a + 1, b), f(a + 1, b + 1), f(a, b + 1), (k - b * m) / m, (r - a * m) / m); };
   for (let r = 0; r < V; r++) for (let k = 0; k < V; k++) {
     const i = r * V + k, h = at(r, k); for (let e = 0; e < 3; e++) le[i * 4 + e] = 127 * celda((a, b) => NQ[a * 3 + b][e], r, k); pos[i * 3] = k * p - S / 2; pos[i * 3 + 1] = h; pos[i * 3 + 2] = r * p - S / 2;
-    let nx = at(r, k - 1) - at(r, k + 1), ny = 2 * p, nz = at(r - 1, k) - at(r + 1, k); const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l; nor[i * 3] = nx; nor[i * 3 + 1] = ny; nor[i * 3 + 2] = nz; pinta(h, isl[i], mk[i], nx, ny, nz); c[i * 3] = col.r * 255; c[i * 3 + 1] = col.g * 255; c[i * 3 + 2] = col.b * 255;
+    let nx = at(r, k - 1) - at(r, k + 1), ny = 2 * p, nz = at(r - 1, k) - at(r + 1, k); const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l; nor[i * 3] = nx; nor[i * 3 + 1] = ny; nor[i * 3 + 2] = nz; pinta(h - cre[i] * .7, isl[i], mk[i], nx, ny, nz); c[i * 3] = col.r * 255; c[i * 3 + 1] = col.g * 255; c[i * 3 + 2] = col.b * 255;
     const r0 = r & ~1, k0 = k & ~1, pad = (r & 1) || (k & 1) ? tri(at(r0, k0), at(Math.min(n, r0 + 2), k0), at(Math.min(n, r0 + 2), Math.min(n, k0 + 2)), at(r0, Math.min(n, k0 + 2)), (k - k0) / 2, (r - r0) / 2) : h;
     mo[i * 4] = pad; mo[i * 4 + 1] = celda((a, b) => at(a * m, b * m), r, k); mo[i * 4 + 2] = n; mo[i * 4 + 3] = h;
   }
   let arb = null;                                                  // el bosque es siempre el mismo: cada sitio tiene su turno
-  if (q.arb) { const o = []; for (let r = 0; r < 32; r++) for (let k = 0; k < 32; k++) { const a = q.cx * 32 + k, b = q.cz * 32 + r, x = (k + tintaHash(a, b, 11)) * 5, z = (r + tintaHash(a, b, 12)) * 5, wx = x0 + x, wz = z0 + z, ra = tintaHash(a, b, 13) * (1.75 - ecoForest(wx, wz)); if (ra >= q.tope * 4) continue; const i = Math.round(z / p) * V + Math.round(x / p), e = pos[i * 3 + 1] - SEA_LEVEL; if (e < 3 || e > 150 || nor[i * 3 + 1] < .85) continue; o.push([ra, x - S / 2, noise.get(wx, wz), z - S / 2, .7 + tintaHash(a, b, 14) * .6]); } o.sort((a, b) => a[0] - b[0]); arb = new Float32Array(o.length * 5); o.forEach((t, i) => arb.set(t, i * 5)); }
+  if (q.arb) { const o = []; for (let r = 0; r < 32; r++) for (let k = 0; k < 32; k++) { const a = q.cx * 32 + k, b = q.cz * 32 + r, x = (k + tintaHash(a, b, 11)) * 5, z = (r + tintaHash(a, b, 12)) * 5, wx = x0 + x, wz = z0 + z, ra = tintaHash(a, b, 13) * (1.75 - ecoForest(wx, wz)) * (Math.sin(wx * .021 + Math.sin(wz * .013) * 2) * Math.cos(wz * .019 + Math.sin(wx * .011) * 2) > .3 ? .32 : 1.35);      /* en arboledas, con claros entre medio */ if (ra >= q.tope * 4) continue; const i = Math.round(z / p) * V + Math.round(x / p), e = pos[i * 3 + 1] - SEA_LEVEL; if (e < 3 || e > 150 || nor[i * 3 + 1] < .85) continue; o.push([ra, x - S / 2, noise.get(wx, wz), z - S / 2, .7 + tintaHash(a, b, 14) * .6]); } o.sort((a, b) => a[0] - b[0]); arb = new Float32Array(o.length * 5); o.forEach((t, i) => arb.set(t, i * 5)); }
   return { pos, nor, c, ink, mo, le, mn, mx, tin, arb };
 }
 function telarFuente() {
@@ -155,7 +156,8 @@ function orilla(s) {       // el agua de cerca se funde en la misma orilla
 function lejos(s, agua) {        // el horizonte ocupa justo lo que el terreno fino deja, con los trazos pintados encima
   Object.assign(s.uniforms, U); s.vertexShader = 'attribute float aAntes; varying vec2 vXZ; uniform float uNace;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n vXZ=(modelMatrix*vec4(position,1.)).xz; transformed.y+=(aAntes-position.y)*(1.-uNace)${agua ? '' : '-.45'};`);
   s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n ' + (agua ? 'if(1.-smoothstep(uRad-160.,uRad-20.,distance(vXZ,uPil))>ign(gl_FragCoord.xy)) discard;' : 'if(distance(vXZ,uPil)<uRad-163.||distance(vXZ,uBoca.xy)<uBoca.z) discard;'));
-  if (agua) { s.fragmentShader = GLD + s.fragmentShader; if (window.PF) PF.agua(s, true); }
+  if (agua) { s.fragmentShader = GLD + LIE + s.fragmentShader.replace('#include <fog_fragment>', `{ vec4 t=lienzo(vXZ); gl_FragColor.a*=mix(1.,smoothstep(.0,.07,t.b-t.g),t.a); }      // la costa lejana la dibuja el lienzo, no la malla: sin dientes
+      #include <fog_fragment>`); if (window.PF) PF.agua(s, true); }
   else { s.fragmentShader = GLD + 'uniform sampler2D uLi; uniform vec4 uLiC; uniform float uTopoInk;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       float vInk=0.; { vec2 l=(vXZ-uLiC.xy)/uLiC.z; vec2 o=abs(l-.5); float w=uLiC.w*(1.-smoothstep(.44,.495,max(o.x,o.y))); if(w>0.){ vec4 t=texture2D(uLi,l); diffuseColor.rgb=mix(diffuseColor.rgb,t.rgb,w); vInk=t.a*w; } }
       #include <suelo>
@@ -175,7 +177,9 @@ function hoja(s) {         // los árboles brotan con la distancia, cada uno a s
 
 /* ══ 2 · ADELANTARSE ═══════════════════════════════════════════════════════ */
 const pedidos = new Map(), llegados = [], FO = new THREE.Vector2(), PR = new THREE.Vector2(), VE = new THREE.Vector2(), ANT = new THREE.Vector2(1e9, 0); let tP = 0, radio = 0, lote = null, IDXS = {}, FALDA = {}, POZO = { 32: [], 64: [], 128: [] };
-const resPara = d => { const n = niv(); return d <= n.fino ? 128 : d <= n.medio ? 64 : 32; };
+let abajo = false;                                                  // el tejido más fino solo sirve cerca del suelo: volando alto no se teje ni se dibuja
+function altura() { const P = camera.position, h = P.y - Math.max(SEA_LEVEL, noise.get(P.x, P.z)); abajo = isWalking || h < (abajo ? 95 : 65); }
+const resPara = d => { const n = niv(); return abajo && d <= n.fino ? 128 : d <= n.medio ? 64 : 32; };
 function pide(cx, cz, res, por) { const k = cx + ',' + cz; const vr = ver; pedidos.set(k, res); encarga({ tipo: 'trozo', cx, cz, res, arb: !chunks.has(k) || por === 'dibujo', tope: ECO_RANK_MAX }, r => { if (vr !== ver) { pedidos.delete(k); if (por === 'dibujo' && lote) { if (chunks.has(k)) pide(cx, cz, res, por); else faltan.delete(k); } return; } llegados.push({ k, cx, cz, res, r, por, vr }); }); }
 function mallaIdx(n) { if (IDXS[n]) return IDXS[n]; const V = n + 1, a = new Uint16Array(n * n * 6); let q = 0; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { const i = r * V + c; a[q++] = i; a[q++] = i + V; a[q++] = i + 1; a[q++] = i + V; a[q++] = i + V + 1; a[q++] = i + 1; } return IDXS[n] = a; }
 function bordes(n) { if (FALDA[n]) return FALDA[n]; const V = n + 1, e = []; for (let k = 0; k <= n; k++) e.push(k); for (let k = 0; k <= n; k++) e.push(n * V + k); for (let k = 0; k <= n; k++) e.push(k * V); for (let k = 0; k <= n; k++) e.push(k * V + n); const x = []; for (let b = 0; b < 4; b++) for (let k = 0; k < n; k++) { const i = (b * V + k) * 2; x.push(i, i + 1, i + 2, i + 2, i + 1, i + 3); } return FALDA[n] = { e, x: new Uint16Array(x) }; }
@@ -190,8 +194,9 @@ function viste(T, r) {
   const cy = (r.mn + r.mx) / 2, ra = Math.hypot(114, (r.mx - r.mn) / 2 + 26) + 150; [T.g, T.s].forEach(x => { x.boundingSphere.center.set(0, cy - 60, 0); x.boundingSphere.radius = ra; }); T.w.visible = r.mn < SEA_LEVEL + 1.5;
 }
 function bosque(a) {
-  const n = a.length / 5; if (!n) return null; const t = new THREE.InstancedMesh(globalTrunkGeo, globalTrunkMat, n), l = new THREE.InstancedMesh(globalLeafGeo, globalLeafMat, n), T = { trunk: t, leaf: l, lod: niv().arb, areaK: 4, count: 0, ranks: new Float32Array(n), px: new Float32Array(n), py: new Float32Array(n), pz: new Float32Array(n), sc: new Float32Array(n) };
-  for (let i = 0; i < n; i++) { T.ranks[i] = a[i * 5]; T.px[i] = a[i * 5 + 1]; T.py[i] = a[i * 5 + 2]; T.pz[i] = a[i * 5 + 3]; T.sc[i] = a[i * 5 + 4]; ecoSetTree(T, i, 1); } const m = ecoTreeThreshold(ECO.shown) * T.lod * 4; while (T.count < n && T.ranks[T.count] < m) T.count++; t.count = l.count = T.count; return T;
+  const n = a.length / 5; if (!n) return null; const T = { trunk: null, leaf: null, lod: niv().arb, areaK: 4, count: 0, ranks: new Float32Array(n), px: new Float32Array(n), py: new Float32Array(n), pz: new Float32Array(n), sc: new Float32Array(n) };
+  for (let i = 0; i < n; i++) { T.ranks[i] = a[i * 5]; T.px[i] = a[i * 5 + 1]; T.py[i] = a[i * 5 + 2]; T.pz[i] = a[i * 5 + 3]; T.sc[i] = a[i * 5 + 4]; }
+  PF.bosque(T, n); const m = ecoTreeThreshold(ECO.shown) * T.lod * 4; while (T.count < n && T.ranks[T.count] < m) T.count++; T.cuenta(T.count); return T;
 }
 function guarda(c) { scene.remove(c.mesh); if (c.trees) { c.mesh.remove(c.trees.trunk, c.trees.leaf); } if (POZO[c.res].length < 40) POZO[c.res].push(c.tej); else { c.tej.g.dispose(); c.tej.s.dispose(); } }
 function instala(p) {
@@ -216,7 +221,7 @@ function cuadro(dt) {
   tP -= dt; const libre = obreros.length ? obreros.length * 3 - enCurso.size : turnoLocal.length ? 0 : 1; if (!alDia()) { orillaNueva(dt); return; }
   horizontePide();
   if (libre > 0 && (tP <= 0 || pend.n)) {
-    tP = .12; const VD = VIEW_DISTANCE, fx = Math.round(FO.x / S), fz = Math.round(FO.y / S), qx = Math.round(PR.x / S), qz = Math.round(PR.y / S), q = [], mx = Math.max(fx, qx) + VD, mz = Math.max(fz, qz) + VD, ex = v > 1 ? VE.x / v : 0, ez = v > 1 ? VE.y / v : 0, mix = -Math.sin(cameraRotY), miz = -Math.cos(cameraRotY);
+    tP = .12; altura(); const VD = VIEW_DISTANCE, fx = Math.round(FO.x / S), fz = Math.round(FO.y / S), qx = Math.round(PR.x / S), qz = Math.round(PR.y / S), q = [], mx = Math.max(fx, qx) + VD, mz = Math.max(fz, qz) + VD, ex = v > 1 ? VE.x / v : 0, ez = v > 1 ? VE.y / v : 0, mix = -Math.sin(cameraRotY), miz = -Math.cos(cameraRotY);
     for (let x = Math.min(fx, qx) - VD; x <= mx; x++) for (let z = Math.min(fz, qz) - VD; z <= mz; z++) { const da = Math.hypot(x - fx, z - fz), db = Math.hypot(x - qx, z - qz); if (da > VD && db > VD) continue; const k = x + ',' + z, c = chunks.get(k), quiero = resPara(Math.min(da, db + 1)); if (pedidos.has(k)) continue; if (c && (c.res === quiero || (c.res > quiero && resPara(da - 1.5) >= c.res))) continue;
       const rx = (x * S - FO.x) / S, rz = (z * S - FO.y) / S; q.push([da - (rx * ex + rz * ez) * Math.min(.55, v / 60) - (rx * mix + rz * miz) * .22 + (c ? (c.res > quiero ? 14 : 3) : 0), x, z, quiero]); }
     q.sort((a, b) => a[0] - b[0]); pend.n = q.length; for (let i = 0; i < Math.min(libre, q.length); i++) pide(q[i][1], q[i][2], q[i][3]);
@@ -255,7 +260,7 @@ function asienta(T) { [T.g, T.s].forEach(g => { const m = g.attributes.aMorf, p 
 /* el terreno fino también sube: la altura de antes viaja en el mismo tejido mientras dura */
 function hzInicia() {
   HZ.span = HZ.N * S; HZ.N *= 2; [HZ.mesh, HZ.water].forEach(m => { m.geometry.dispose(); }); const g = new THREE.PlaneGeometry(HZ.span, HZ.span, HZ.N, HZ.N); g.rotateX(-Math.PI / 2); g.deleteAttribute('uv'); const n = g.attributes.position.count; g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(n * 3), 3, true)); g.setAttribute('aAntes', new THREE.BufferAttribute(new Float32Array(n), 1)); HZ.mesh.geometry = g;
-  const w = new THREE.PlaneGeometry(HZ.span, HZ.span, 96, 96); w.rotateX(-Math.PI / 2); w.setAttribute('aAntes', new THREE.BufferAttribute(new Float32Array(w.attributes.position.count), 1)); HZ.water.geometry = w; const wm = HZ.water.material; wm.roughness = globalWaterMat.roughness; wm.metalness = globalWaterMat.metalness; wm.opacity = globalWaterMat.opacity; wm.onBeforeCompile = s => lejos(s, true);
+  const w = new THREE.PlaneGeometry(HZ.span, HZ.span, 96, 96); w.rotateX(-Math.PI / 2); w.setAttribute('aAntes', new THREE.BufferAttribute(new Float32Array(w.attributes.position.count), 1)); HZ.mesh.renderOrder = 1; HZ.water.geometry = w; const wm = HZ.water.material; wm.roughness = globalWaterMat.roughness; wm.metalness = globalWaterMat.metalness; wm.opacity = globalWaterMat.opacity; wm.onBeforeCompile = s => lejos(s, true);
 }
 /* el lienzo se pinta por franjas, solo cuando no hay nada más urgente que tejer */
 let li = null, liC = [1e9, 1e9], liVer = -1, liTex = null;
