@@ -17,17 +17,17 @@
    ========================================================================== */
 const Caudal = window.Caudal = (function () {
 'use strict';
-const S = CHUNK_SIZE, lim = THREE.MathUtils.clamp, U = { uPil: { value: new THREE.Vector2() }, uRad: { value: 0 }, uNace: { value: 1 }, uLi: { value: null }, uLiC: { value: new THREE.Vector4(0, 0, 1, 0) }, uFino: { value: new THREE.Vector4(60, 190, 650, 895) } };
+const S = CHUNK_SIZE, lim = THREE.MathUtils.clamp, U = { uPil: { value: new THREE.Vector2() }, uRad: { value: 0 }, uNace: { value: 1 }, uLi: { value: null }, uLiC: { value: new THREE.Vector4(0, 0, 1, 0) }, uFino: { value: new THREE.Vector4(60, 190, 650, 895) }, uLejo: { value: new THREE.Vector2(400, 600) }, uArb: { value: 0 } };
 let activo = false;
 
 /* ══ 5 · EL EQUIPO ═════════════════════════════════════════════════════════ */
 /* pr: nitidez máxima · vd: radio en trozos · fino/medio: hasta dónde llega cada detalle · arb: bosque · pasto, pelo, som */
-const NIV = [
-  { pr: 1.0,  vd: 6,  fino: 1.5, medio: 2.4,   arb: .45, pasto: .50, pelo: 2, som: 0 },
-  { pr: 1.25, vd: 7,  fino: 1.5, medio: 2.8, arb: .60, pasto: .70, pelo: 3, som: 0 },
-  { pr: 1.5,  vd: 9,  fino: 1.6, medio: 3.6,   arb: .80, pasto: .85, pelo: 5, som: 1024 },
-  { pr: 2.0,  vd: 11, fino: 2.0, medio: 4.6,   arb: 1,   pasto: 1,   pelo: 7, som: 2048 },
-  { pr: 2.0,  vd: 13, fino: 2.6, medio: 6,   arb: 1,   pasto: 1,   pelo: 7, som: 2048 }
+const NIV = [      // lejo: hasta dónde llega la malla de 5 m (después, 10 m) · bos: hasta dónde se ven los árboles
+  { pr: 1.0,  vd: 6, fino: 1.5, medio: 1.9, lejo: 3.4, bos: 700,  arb: .45, pasto: .50, pelo: 2, som: 0 },
+  { pr: 1.25, vd: 7, fino: 1.5, medio: 2.1, lejo: 3.8, bos: 820,  arb: .60, pasto: .70, pelo: 3, som: 0 },
+  { pr: 1.5,  vd: 8, fino: 1.5, medio: 2.3, lejo: 4.4, bos: 950,  arb: .80, pasto: .85, pelo: 5, som: 1024 },
+  { pr: 2.0,  vd: 9, fino: 1.6, medio: 2.7, lejo: 5.2, bos: 1100, arb: 1,   pasto: 1,   pelo: 7, som: 2048 },
+  { pr: 2.0,  vd: 11, fino: 2.0, medio: 3.6, lejo: 7, bos: 1400, arb: 1,   pasto: 1,   pelo: 7, som: 2048 }
 ];
 const EQ = { movil: IS_MOBILE, touchpad: false, gpu: '', nivel: 2, pr: 1, hz: 60, ms: 16 };
 function reconocer(gl) {
@@ -36,29 +36,48 @@ function reconocer(gl) {
   if (/swiftshader|llvmpipe|software|basic render/.test(g)) n = 0;
   else if (EQ.movil) { if (/adreno \(tm\) (7[3-9]|8)\d|apple gpu|mali-g(7[1-9]|6[15]\d|[89]\d\d|7\d\d)|xclipse|immortalis/.test(g) && nu >= 6) n = 2; if (/adreno \(tm\) [345]\d\d|mali-(4|t)|mali-g5[127]|powervr/.test(g) || mem <= 2) n = 0; }
   else { if (/rtx|radeon rx|geforce gtx 1[0-9]|apple m\d|arc\b/.test(g) && nu >= 6) n = 3; if (/hd graphics|gma|mali|geforce (gt|8|9)\b/.test(g) || nu <= 2 || mem <= 2) n = 1; }
-  try { const v = JSON.parse(localStorage.getItem('planetafunk.equipo3') || 'null'); if (v && v.g === EQ.gpu && NIV[v.n]) n = v.n; } catch (_) {}      // lo aprendido la última vez en este equipo
+  try { const v = JSON.parse(localStorage.getItem('planetafunk.equipo4') || 'null'); if (v && v.g === EQ.gpu && NIV[v.n]) n = v.n; } catch (_) {}      // lo aprendido la última vez en este equipo
   EQ.nivel = n; EQ.pr = Math.min(devicePixelRatio || 1, NIV[n].pr);
 }
 const niv = () => NIV[EQ.nivel];
 function aplica() {
-  const n = niv(); EQ.pr = lim(EQ.pr, Math.min(.85, devicePixelRatio), Math.min(devicePixelRatio || 1, n.pr)); if (Math.abs(renderer.getPixelRatio() - EQ.pr) > .01) renderer.setPixelRatio(EQ.pr);
-  U.uFino.value.set(Math.max(20, (n.fino - 1.42) * S * .4), Math.max(40, (n.fino - 1.42) * S), (n.medio - 1.42) * S * .7, (n.medio - 1.42) * S); if (window.PF && PF.equipo) PF.equipo(n);
+  const n = niv(), d = devicePixelRatio || 1; EQ.pr = lim(EQ.pr, Math.min(1, d), Math.min(d, n.pr)); if (Math.abs(renderer.getPixelRatio() - EQ.pr) > .01) renderer.setPixelRatio(EQ.pr); anillos(); if (window.PF && PF.equipo) PF.equipo(n);
 }
-/* mide y afina: primero la nitidez, en pasos chicos; después el nivel. Sube con paciencia y recuerda dónde no llegó */
-const M = { v: [], calma: 0, espera: 12, prueba: 0, quieto: 3 };
+/* desde lo alto cada metro ocupa menos pantalla: los anillos de detalle se achican con la altura de la mirada */
+let alta = 0; const cerca = r => Math.sqrt(Math.max(0, r * r - alta * alta));
+function anillos() {
+  const n = niv(), a = Math.max(VIEW.birdness > .4 ? (VIEW.aD || 0) : 0, (VIEW.eT || 0) * VIEW.eR) / S * .8; alta = Math.abs(a - alta) > .4 || !a ? a : alta;
+  const m = Math.max(0, cerca(n.medio) - 1.42) * S, l = Math.max(0, cerca(n.lejo) - 1.42) * S; U.uFino.value.set(Math.max(20, (n.fino - 1.42) * S * .4), Math.max(40, (n.fino - 1.42) * S), m * .6, Math.max(1, m)); U.uLejo.value.set(l * .75, Math.max(1, l)); U.uArb.value = Math.min(U.uRad.value, n.bos * (a > 3 ? 2 : 1));
+}
+/* mide y afina. Lo que pesa es la malla, no los píxeles: primero suelta terreno y solo al final nitidez, nunca bajo 1.
+   Un navegador que se queda en 30 parejos (batería, ahorro) no es un equipo lento: ahí no se rebaja nada */
+const M = { v: [], calma: 0, espera: 12, prueba: 0, quieto: 4, sonda: null }, GP = { x: null, q: null, corre: false, v: [], n: 0 };
+/* el tiempo real de la tarjeta gráfica, cuando el navegador lo cuenta: un cuadro de cada cuatro */
+function reloj(abre) {
+  const gl = renderer.getContext(); if (GP.x === null) { GP.x = (renderer.capabilities.isWebGL2 && gl.getExtension('EXT_disjoint_timer_query_webgl2')) || false; }
+  if (!GP.x) return false; if (!abre) { if (GP.corre) { gl.endQuery(GP.x.TIME_ELAPSED_EXT); GP.corre = false; } return false; }
+  if (GP.q) { if (!gl.getQueryParameter(GP.q, gl.QUERY_RESULT_AVAILABLE)) return false; const roto = gl.getParameter(GP.x.GPU_DISJOINT_EXT), ns = gl.getQueryParameter(GP.q, gl.QUERY_RESULT); gl.deleteQuery(GP.q); GP.q = null; if (!roto && ns > 0) { GP.v.push(ns / 1e6); if (GP.v.length > 15) GP.v.shift(); } }
+  if (++GP.n % 4) return false; GP.q = gl.createQuery(); gl.beginQuery(GP.x.TIME_ELAPSED_EXT, GP.q); return GP.corre = true;
+}
+const gpu = () => GP.v.length < 8 ? null : GP.v.slice().sort((a, b) => a - b)[GP.v.length >> 1];
+function baja(pasos) {
+  const n = Math.max(0, EQ.nivel - pasos), un = Math.min(1, devicePixelRatio || 1); if (n !== EQ.nivel) EQ.nivel = n; else if (EQ.pr > un + .01) EQ.pr = un; else return false;
+  M.quieto = 3; M.calma = 0; GP.v.length = 0; aplica(); return true;
+}
 function gobierna(ms) {
-  if (document.hidden || ms > 250) { M.v.length = 0; return; } M.quieto -= ms / 1000; if (M.quieto > 0) return;
-  M.v.push(ms); if (M.v.length < 80) return; const o = M.v.slice().sort((a, b) => a - b), med = o[40], alto = o[66]; M.v.length = 0; EQ.ms = med; if (med < 9.5) EQ.hz = 120; else if (med < 12.5 && EQ.hz < 90) EQ.hz = 90;
-  const nat = Math.min(devicePixelRatio || 1, niv().pr);
-  if (alto > 21.5) {                                             // no alcanza los 60: soltar algo
-    if (M.prueba) M.espera = Math.min(120, M.espera * 2); M.prueba = 0; M.calma = 0;
-    if (EQ.pr > Math.max(nat * .74, EQ.nivel ? Math.min(1, nat) + .01 : 0)) EQ.pr = Math.max(EQ.pr - (med > 30 ? .3 : .15), EQ.nivel ? Math.min(1, nat) : 0);      // antes de verse borroso suelta distancia, no nitidez
-    else if (EQ.nivel > 0) { EQ.nivel--; EQ.pr = Math.min(devicePixelRatio || 1, NIV[EQ.nivel].pr); }
-    M.quieto = 1.2; aplica(); recuerda();
-  } else if (alto < 18.5) { M.calma += med * 80 / 1000; M.prueba = 0;
-    if (M.calma > M.espera) { M.calma = 0; if (EQ.pr < nat - .02) EQ.pr += .15; else if (EQ.nivel < NIV.length - 1 && !(EQ.movil && EQ.nivel >= 3)) EQ.nivel++; else return; M.prueba = 1; M.quieto = 1.5; aplica(); recuerda(); } }
+  if (document.hidden || ms > 250) { M.v.length = 0; return; } M.quieto -= ms / 1000; if (M.quieto > 0) return; if (pend.n > 40) { M.v.length = 0; return; }      // mientras el mundo se teje no se juzga
+  M.v.push(ms); if (M.v.length < 80) return; const o = M.v.slice().sort((a, b) => a - b), bajo = o[10], med = o[40], alto = o[66], g = gpu(); M.v.length = 0; EQ.ms = med; EQ.gpuMs = g; if (med < 9.5) EQ.hz = 120; else if (med < 12.5 && EQ.hz < 90) EQ.hz = 90;
+  const nat = Math.min(devicePixelRatio || 1, niv().pr), treinta = Math.abs(med - 33.3) < 1.7 && bajo > 30.5;      // casi todos los cuadros a 33 ms: huele a tope
+  if (med < 24) EQ.tope = false;
+  if (M.sonda !== null) { const n = M.sonda; M.sonda = null; if (treinta) { EQ.tope = true; EQ.nivel = n; EQ.pr = Math.min(devicePixelRatio || 1, NIV[n].pr); M.quieto = 3; aplica(); return; } recuerda(); return; }      // con mucho menos trabajo siguió igual: era un tope. Se devuelve todo
+  if (treinta && (EQ.tope || (g !== null && g < 26))) { EQ.tope = true; return; }
+  if (alto > 21.5) {
+    if (M.prueba) M.espera = Math.min(120, M.espera * 2); M.prueba = 0; if (treinta && g === null && EQ.nivel > 0) { const n = EQ.nivel; baja(2); M.sonda = n; return; }
+    if (baja(med > 45 ? 2 : 1)) recuerda();
+  } else if (alto < 18.5 && (g === null || g < 9)) { M.calma += med * 80 / 1000; M.prueba = 0;
+    if (M.calma > M.espera) { M.calma = 0; if (EQ.pr < nat - .02) EQ.pr = nat; else if (EQ.nivel < NIV.length - 1 && !(EQ.movil && EQ.nivel >= 3)) { EQ.nivel++; EQ.pr = Math.max(EQ.pr, Math.min(devicePixelRatio || 1, niv().pr)); } else return; M.prueba = 1; M.quieto = 3; GP.v.length = 0; aplica(); recuerda(); } }
 }
-function recuerda() { try { localStorage.setItem('planetafunk.equipo3', JSON.stringify({ g: EQ.gpu, n: EQ.nivel })); } catch (_) {} }
+function recuerda() { try { localStorage.setItem('planetafunk.equipo4', JSON.stringify({ g: EQ.gpu, n: EQ.nivel })); } catch (_) {} }
 /* touchpad: dos dedos miran alrededor (o arrastran el mapa) y pellizcar acerca. La rueda de un mouse sigue como siempre */
 function manos() {
   let pista = 0; window.addEventListener('wheel', e => {
@@ -84,7 +103,7 @@ function telar(q) {
   }
   if (q.tipo === 'lienzo') {                                        // los trazos vistos desde lejos: color y tinta cada pocos metros, por franjas
     const n = q.n, p = q.p, W = n + 2, f = q.r1 - q.r0, H = new Float32Array(W * (f + 2)), c = new Uint8Array(n * f * 4), I = new Array(n * f), K = new Float32Array(n * f), R = new Float32Array(n * f);
-    for (let r = -1; r <= f; r++) for (let k = -1; k <= n; k++) { H[(r + 1) * W + k + 1] = noise.get(q.x0 + k * p, q.z0 + (q.r0 + r) * p); if (r >= 0 && r < f && k >= 0 && k < n) { const i = r * n + k; I[i] = TINTA.lastIsland; R[i] = TINTA.lastCre; K[i] = TINTA.lastMask; c[i * 4 + 3] = Math.min(255, TINTA.lastInk * 255); } }
+    for (let r = -1; r <= f; r++) for (let k = -1; k <= n; k++) { H[(r + 1) * W + k + 1] = noise.get(q.x0 + k * p, q.z0 + (q.r0 + r) * p); if (r >= 0 && r < f && k >= 0 && k < n) { const i = r * n + k; I[i] = TINTA.lastIsland; R[i] = TINTA.lastCre; K[i] = TINTA.lastMask; const e = H[(r + 1) * W + k + 1] - SEA_LEVEL; c[i * 4 + 3] = 64 * Math.min(1, Math.max(0, .5 + e / 8)) + (e > 0 ? 190 * Math.min(1, TINTA.lastInk) : 0);      /* el cuarto canal: primero la costa, después la tinta */ } }
     for (let r = 0; r < f; r++) for (let k = 0; k < n; k++) { const i = r * n + k, j = (r + 1) * W + k + 1; let nx = H[j - 1] - H[j + 1], ny = 2 * p, nz = H[j - W] - H[j + W]; const l = Math.hypot(nx, ny, nz); pinta(H[j] - R[i] * .7, I[i], K[i], nx / l, ny / l, nz / l); c[i * 4] = col.r * 255; c[i * 4 + 1] = col.g * 255; c[i * 4 + 2] = col.b * 255; }
     return { c };
   }
@@ -98,7 +117,7 @@ function telar(q) {
   const celda = (f, r, k) => { const a = r >= m ? 1 : 0, b = k >= m ? 1 : 0; return tri(f(a, b), f(a + 1, b), f(a + 1, b + 1), f(a, b + 1), (k - b * m) / m, (r - a * m) / m); };
   for (let r = 0; r < V; r++) for (let k = 0; k < V; k++) {
     const i = r * V + k, h = at(r, k); for (let e = 0; e < 3; e++) le[i * 4 + e] = 127 * celda((a, b) => NQ[a * 3 + b][e], r, k); pos[i * 3] = k * p - S / 2; pos[i * 3 + 1] = h; pos[i * 3 + 2] = r * p - S / 2;
-    let nx = at(r, k - 1) - at(r, k + 1), ny = 2 * p, nz = at(r - 1, k) - at(r + 1, k); const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l; nor[i * 3] = nx; nor[i * 3 + 1] = ny; nor[i * 3 + 2] = nz; pinta(h - cre[i] * .7, isl[i], mk[i], nx, ny, nz); c[i * 3] = col.r * 255; c[i * 3 + 1] = col.g * 255; c[i * 3 + 2] = col.b * 255;
+    let nx = at(r, k - 1) - at(r, k + 1), ny = 2 * p, nz = at(r - 1, k) - at(r + 1, k); if (n < 32) { nx = nx * .5 + (at(r - 1, k - 1) - at(r - 1, k + 1) + at(r + 1, k - 1) - at(r + 1, k + 1)) * .25; nz = nz * .5 + (at(r - 1, k - 1) - at(r + 1, k - 1) + at(r - 1, k + 1) - at(r + 1, k + 1)) * .25; }      /* luz más pareja en la malla gruesa: sin zigzag en las laderas */ const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l; nor[i * 3] = nx; nor[i * 3 + 1] = ny; nor[i * 3 + 2] = nz; pinta(h - cre[i] * .7, isl[i], mk[i], nx, ny, nz); c[i * 3] = col.r * 255; c[i * 3 + 1] = col.g * 255; c[i * 3 + 2] = col.b * 255;
     const r0 = r & ~1, k0 = k & ~1, pad = (r & 1) || (k & 1) ? tri(at(r0, k0), at(Math.min(n, r0 + 2), k0), at(Math.min(n, r0 + 2), Math.min(n, k0 + 2)), at(r0, Math.min(n, k0 + 2)), (k - k0) / 2, (r - r0) / 2) : h;
     mo[i * 4] = pad; mo[i * 4 + 1] = celda((a, b) => at(a * m, b * m), r, k); mo[i * 4 + 2] = n; mo[i * 4 + 3] = h;
   }
@@ -141,10 +160,10 @@ function encarga(m, fin) {
 const GLD = `uniform vec3 uBoca; uniform vec2 uPil; uniform float uRad,uNace; varying vec2 vXZ; float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }\n`;
 const LIE = 'uniform sampler2D uLi; uniform vec4 uLiC; vec4 lienzo(vec2 p){ vec2 l=(p-uLiC.xy)/uLiC.z, o=abs(l-.5); float w=uLiC.w*(1.-smoothstep(.44,.495,max(o.x,o.y))); return w>0.?vec4(texture2D(uLi,l).rgb,w):vec4(0.); }\n';
 function fino(s) {
-  Object.assign(s.uniforms, U); s.vertexShader = 'attribute vec4 aMorf; attribute vec4 aNorL; float gY=0.; uniform vec2 uPil; uniform float uRad,uNace; uniform vec4 uFino; varying vec2 vXZ;\n' + s.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+  Object.assign(s.uniforms, U); s.vertexShader = 'attribute vec4 aMorf; attribute vec4 aNorL; float gY=0.; uniform vec2 uPil; uniform float uRad,uNace; uniform vec4 uFino; uniform vec2 uLejo; varying vec2 vXZ;\n' + s.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
     objectNormal=normalize(mix(objectNormal,aNorL.xyz,smoothstep(uRad-460.,uRad-185.,distance((modelMatrix*vec4(position,1.)).xz,uPil))));`).replace('#include <begin_vertex>', `#include <begin_vertex>
-    { vec2 w=(modelMatrix*vec4(position,1.)).xz; vXZ=w; float d=distance(w,uPil), k=0.; if(aMorf.z>100.) k=smoothstep(uFino.x,uFino.y,d); else if(aMorf.z>50.) k=smoothstep(uFino.z,uFino.w,d);
-      float cae=position.y; float y=mix(cae,aMorf.x,k); y=mix(y,aMorf.y,smoothstep(uRad-460.,uRad-185.,d)); gY=y-cae; transformed.y+=(y-cae)+(aMorf.w-cae)*(1.-uNace); }`);
+    { vec2 w=(modelMatrix*vec4(position,1.)).xz; vXZ=w; float d=distance(w,uPil), k=0.; if(aMorf.z>100.) k=smoothstep(uFino.x,uFino.y,d); else if(aMorf.z>50.) k=smoothstep(uFino.z,uFino.w,d); else if(aMorf.z>25.) k=smoothstep(uLejo.x,uLejo.y,d);
+      float cae=position.y; float y=mix(cae,aMorf.x,k); y=mix(y,aMorf.y,smoothstep(uRad-460.,uRad-185.,d)); y=cae<${SEA_LEVEL.toFixed(2)}?min(y,${(SEA_LEVEL - 1).toFixed(2)}):max(y,${(SEA_LEVEL + .05).toFixed(2)}); gY=y-cae; transformed.y+=(y-cae)+(aMorf.w-cae)*(1.-uNace); }`);
   s.fragmentShader = GLD + s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if(1.-smoothstep(uRad-160.,uRad-20.,distance(vXZ,uPil))<=ign(gl_FragCoord.xy)) discard; if(distance(vXZ,uBoca.xy)<uBoca.z) discard;');
   s.fragmentShader = LIE + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
  { float kL=smoothstep(uRad-460.,uRad-185.,distance(vXZ,uPil)); if(kL>0.){ vec4 t=lienzo(vXZ); diffuseColor.rgb=mix(diffuseColor.rgb,t.rgb,t.a*kL); } }`);
@@ -156,10 +175,10 @@ function orilla(s) {       // el agua de cerca se funde en la misma orilla
 function lejos(s, agua) {        // el horizonte ocupa justo lo que el terreno fino deja, con los trazos pintados encima
   Object.assign(s.uniforms, U); s.vertexShader = 'attribute float aAntes; varying vec2 vXZ; uniform float uNace;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n vXZ=(modelMatrix*vec4(position,1.)).xz; transformed.y+=(aAntes-position.y)*(1.-uNace)${agua ? '' : '-.45'};`);
   s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n ' + (agua ? 'if(1.-smoothstep(uRad-160.,uRad-20.,distance(vXZ,uPil))>ign(gl_FragCoord.xy)) discard;' : 'if(distance(vXZ,uPil)<uRad-163.||distance(vXZ,uBoca.xy)<uBoca.z) discard;'));
-  if (agua) { s.fragmentShader = GLD + LIE + s.fragmentShader.replace('#include <fog_fragment>', `{ vec4 t=lienzo(vXZ); gl_FragColor.a*=mix(1.,smoothstep(.0,.07,t.b-t.g),t.a); }      // la costa lejana la dibuja el lienzo, no la malla: sin dientes
+  if (agua) { s.fragmentShader = GLD + LIE + s.fragmentShader.replace('#include <fog_fragment>', `{ vec4 t=lienzo(vXZ); gl_FragColor.a*=mix(1.,1.-smoothstep(.105,.145,texture2D(uLi,(vXZ-uLiC.xy)/uLiC.z).a),t.a); }      // la costa lejana la dibuja el lienzo, no la malla: sin dientes
       #include <fog_fragment>`); if (window.PF) PF.agua(s, true); }
   else { s.fragmentShader = GLD + 'uniform sampler2D uLi; uniform vec4 uLiC; uniform float uTopoInk;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-      float vInk=0.; { vec2 l=(vXZ-uLiC.xy)/uLiC.z; vec2 o=abs(l-.5); float w=uLiC.w*(1.-smoothstep(.44,.495,max(o.x,o.y))); if(w>0.){ vec4 t=texture2D(uLi,l); diffuseColor.rgb=mix(diffuseColor.rgb,t.rgb,w); vInk=t.a*w; } }
+      float vInk=0., mojado=0.; { vec2 l=(vXZ-uLiC.xy)/uLiC.z; vec2 o=abs(l-.5); float w=uLiC.w*(1.-smoothstep(.44,.495,max(o.x,o.y))); if(w>0.){ vec4 t=texture2D(uLi,l); diffuseColor.rgb=mix(diffuseColor.rgb,t.rgb,w); vInk=clamp((t.a-.251)/.745,0.,1.)*w; mojado=w*(1.-smoothstep(.105,.145,t.a)); } }
       #include <suelo>
       
 #ifdef ENERGIA
@@ -167,26 +186,28 @@ function lejos(s, agua) {        // el horizonte ocupa justo lo que el terreno f
 #else
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.07,.055,.045),min(1.,vInk)*uTopoInk);
 #endif
-`); s.uniforms.uTopoInk = TOPO_U.uTopoInk; if (window.PF) PF.terreno(s, true); }
+`).replace('#include <logdepthbuf_fragment>', `#include <logdepthbuf_fragment>
+ gl_FragDepthEXT=gl_FragCoord.z;`).replace('#include <fog_fragment>', `if(mojado>.5) gl_FragDepthEXT=1.-(1.-gl_FragCoord.z)/(1.+70./max(1.,vViewPosition.z));      // donde el lienzo dice mar, el suelo se hunde y el agua lo cubre entero
+ #include <fog_fragment>`); s.uniforms.uTopoInk = TOPO_U.uTopoInk; if (window.PF) PF.terreno(s, true); }
   worldCurvatureShader.onBeforeCompile(s);
 }
 function hoja(s) {         // los árboles brotan con la distancia, cada uno a su turno
-  Object.assign(s.uniforms, U); s.vertexShader = 'uniform vec3 uBoca; uniform vec2 uPil; uniform float uRad;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-    { vec2 w=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xz; float t=fract(sin(dot(w,vec2(12.9898,78.233)))*43758.5453)*170.; float k=1.-smoothstep(uRad-560.+t,uRad-300.+t,distance(w,uPil)); if(distance(w,uBoca.xy)<uBoca.z+9.) k=0.; transformed*=k; if(k<=0.) transformed.y-=2000.; }`);
+  Object.assign(s.uniforms, U); s.vertexShader = 'uniform vec3 uBoca; uniform vec2 uPil; uniform float uArb;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    { vec2 w=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xz; float t=fract(sin(dot(w,vec2(12.9898,78.233)))*43758.5453)*170.; float k=1.-smoothstep(uArb-560.+t,uArb-300.+t,distance(w,uPil)); if(distance(w,uBoca.xy)<uBoca.z+9.) k=0.; transformed*=k; if(k<=0.) transformed.y-=2000.; }`);
 }
 
 /* ══ 2 · ADELANTARSE ═══════════════════════════════════════════════════════ */
-const pedidos = new Map(), llegados = [], FO = new THREE.Vector2(), PR = new THREE.Vector2(), VE = new THREE.Vector2(), ANT = new THREE.Vector2(1e9, 0); let tP = 0, radio = 0, lote = null, IDXS = {}, FALDA = {}, POZO = { 32: [], 64: [], 128: [] };
+const pedidos = new Map(), llegados = [], FO = new THREE.Vector2(), PR = new THREE.Vector2(), VE = new THREE.Vector2(), ANT = new THREE.Vector2(1e9, 0); let tP = 0, radio = 0, lote = null, IDXS = {}, FALDA = {}, POZO = { 16: [], 32: [], 64: [], 128: [] };
 let abajo = false;                                                  // el tejido más fino solo sirve cerca del suelo: volando alto no se teje ni se dibuja
 function altura() { const P = camera.position, h = P.y - Math.max(SEA_LEVEL, noise.get(P.x, P.z)); abajo = isWalking || h < (abajo ? 95 : 65); }
-const resPara = d => { const n = niv(); return abajo && d <= n.fino ? 128 : d <= n.medio ? 64 : 32; };
+const resPara = d => { const n = niv(); return abajo && !alta && d <= n.fino ? 128 : d <= cerca(n.medio) ? 64 : d <= cerca(n.lejo) ? 32 : 16; };
 function pide(cx, cz, res, por) { const k = cx + ',' + cz; const vr = ver; pedidos.set(k, res); encarga({ tipo: 'trozo', cx, cz, res, arb: !chunks.has(k) || por === 'dibujo', tope: ECO_RANK_MAX }, r => { if (vr !== ver) { pedidos.delete(k); if (por === 'dibujo' && lote) { if (chunks.has(k)) pide(cx, cz, res, por); else faltan.delete(k); } return; } llegados.push({ k, cx, cz, res, r, por, vr }); }); }
 function mallaIdx(n) { if (IDXS[n]) return IDXS[n]; const V = n + 1, a = new Uint16Array(n * n * 6); let q = 0; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { const i = r * V + c; a[q++] = i; a[q++] = i + V; a[q++] = i + 1; a[q++] = i + V; a[q++] = i + V + 1; a[q++] = i + 1; } return IDXS[n] = a; }
 function bordes(n) { if (FALDA[n]) return FALDA[n]; const V = n + 1, e = []; for (let k = 0; k <= n; k++) e.push(k); for (let k = 0; k <= n; k++) e.push(n * V + k); for (let k = 0; k <= n; k++) e.push(k * V); for (let k = 0; k <= n; k++) e.push(k * V + n); const x = []; for (let b = 0; b < 4; b++) for (let k = 0; k < n; k++) { const i = (b * V + k) * 2; x.push(i, i + 1, i + 2, i + 2, i + 1, i + 3); } return FALDA[n] = { e, x: new Uint16Array(x) }; }
 function nuevoTejido(n) {
   const V = n + 1, f = bordes(n), m = f.e.length * 2, A = (N, t, k, no) => new THREE.BufferAttribute(new t(N * k), k, no), g = new THREE.BufferGeometry(), s = new THREE.BufferGeometry();
   [[g, V * V], [s, m]].forEach(([x, N]) => { x.setAttribute('position', A(N, Float32Array, 3)); x.setAttribute('normal', A(N, Float32Array, 3)); x.setAttribute('color', A(N, Uint8Array, 3, true)); x.setAttribute('aMorf', A(N, Float32Array, 4)); x.setAttribute('aNorL', A(N, Int8Array, 4, true)); x.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 300); }); g.setAttribute('aInk', A(V * V, Uint8Array, 1, true)); g.setIndex(new THREE.BufferAttribute(mallaIdx(n), 1)); s.setIndex(new THREE.BufferAttribute(f.x, 1));
-  const gr = new THREE.Group(), t = new THREE.Mesh(g, globalTerrainMat), sk = new THREE.Mesh(s, globalSkirtMat), w = new THREE.Mesh(globalWaterGeo, globalWaterMat); w.position.y = SEA_LEVEL; gr.add(t, sk, w); return { gr, g, s, t, w, n };
+  const gr = new THREE.Group(), t = new THREE.Mesh(g, globalTerrainMat), sk = new THREE.Mesh(s, globalSkirtMat), w = new THREE.Mesh(globalWaterGeo, globalWaterMat); w.position.y = SEA_LEVEL; gr.add(t, sk, w); return { gr, g, s, t, w, sk, n };
 }
 function viste(T, r) {
   const A = T.g.attributes, B = T.s.attributes; A.position.array = r.pos; A.normal.array = r.nor; A.color.array = r.c; A.aInk.array = r.ink; A.aMorf.array = r.mo; A.aNorL.array = r.le; for (const k in A) A[k].needsUpdate = true;
@@ -221,14 +242,14 @@ function cuadro(dt) {
   tP -= dt; const libre = obreros.length ? obreros.length * 3 - enCurso.size : turnoLocal.length ? 0 : 1; if (!alDia()) { orillaNueva(dt); return; }
   horizontePide();
   if (libre > 0 && (tP <= 0 || pend.n)) {
-    tP = .12; altura(); const VD = VIEW_DISTANCE, fx = Math.round(FO.x / S), fz = Math.round(FO.y / S), qx = Math.round(PR.x / S), qz = Math.round(PR.y / S), q = [], mx = Math.max(fx, qx) + VD, mz = Math.max(fz, qz) + VD, ex = v > 1 ? VE.x / v : 0, ez = v > 1 ? VE.y / v : 0, mix = -Math.sin(cameraRotY), miz = -Math.cos(cameraRotY);
+    tP = .12; altura(); anillos(); const VD = VIEW_DISTANCE, fx = Math.round(FO.x / S), fz = Math.round(FO.y / S), qx = Math.round(PR.x / S), qz = Math.round(PR.y / S), q = [], mx = Math.max(fx, qx) + VD, mz = Math.max(fz, qz) + VD, ex = v > 1 ? VE.x / v : 0, ez = v > 1 ? VE.y / v : 0, mix = -Math.sin(cameraRotY), miz = -Math.cos(cameraRotY);
     for (let x = Math.min(fx, qx) - VD; x <= mx; x++) for (let z = Math.min(fz, qz) - VD; z <= mz; z++) { const da = Math.hypot(x - fx, z - fz), db = Math.hypot(x - qx, z - qz); if (da > VD && db > VD) continue; const k = x + ',' + z, c = chunks.get(k), quiero = resPara(Math.min(da, db + 1)); if (pedidos.has(k)) continue; if (c && (c.res === quiero || (c.res > quiero && resPara(da - 1.5) >= c.res))) continue;
       const rx = (x * S - FO.x) / S, rz = (z * S - FO.y) / S; q.push([da - (rx * ex + rz * ez) * Math.min(.55, v / 60) - (rx * mix + rz * miz) * .22 + (c ? (c.res > quiero ? 14 : 3) : 0), x, z, quiero]); }
     q.sort((a, b) => a[0] - b[0]); pend.n = q.length; for (let i = 0; i < Math.min(libre, q.length); i++) pide(q[i][1], q[i][2], q[i][3]);
     for (const [k, c] of chunks) if (Math.hypot(c.cx - fx, c.cz - fz) > VD + 1.6 && Math.hypot(c.cx - qx, c.cz - qz) > VD + 1.6) olvida(k, c);
   }
   if (!pend.n && !lote && enCurso.size + turnoLocal.length < 2) lienzo(); if (liTex) U.uLiC.value.w = Math.min(1, U.uLiC.value.w + dt / 2.5);
-  renace(dt); orillaNueva(dt);
+  renace(dt); orillaNueva(dt); losasMira(); poda();
 }
 let huecos = null, hk = '';
 /* la orilla: hasta donde lo tejido está completo. Avanza suave y nunca deja un hoyo */
@@ -257,9 +278,22 @@ function renace(dt) {
   if (U.uNace.value < 1) { U.uNace.value = Math.min(1, U.uNace.value + dt / 3.2); if (U.uNace.value >= 1) chunks.forEach(c => { if (c.tej.sube) { c.tej.sube = false; asienta(c.tej); } }); }
 }
 function asienta(T) { [T.g, T.s].forEach(g => { const m = g.attributes.aMorf, p = g.attributes.position.array; for (let i = 0; i < m.count; i++) m.array[i * 4 + 3] = p[i * 3 + 1]; m.needsUpdate = true; }); }
+/* el horizonte en losas que comparten los mismos puntos: se dibujan solo las que miras y las que el terreno fino no tapa */
+const LOSA = [];
+function losas(g) {
+  const N = HZ.N, L = 8, k = N / L, V = N + 1, p = HZ.span / L; g.setDrawRange(0, 0);
+  for (let a = 0; a < L; a++) for (let b = 0; b < L; b++) { const ix = new Uint32Array(k * k * 6); let q = 0; for (let r = a * k; r < (a + 1) * k; r++) for (let c = b * k; c < (b + 1) * k; c++) { const i = r * V + c; ix[q++] = i; ix[q++] = i + V; ix[q++] = i + 1; ix[q++] = i + V; ix[q++] = i + V + 1; ix[q++] = i + 1; }
+    const h = new THREE.BufferGeometry(); h.setIndex(new THREE.BufferAttribute(ix, 1)); for (const n in g.attributes) h.setAttribute(n, g.attributes[n]); const x = (b + .5) * p - HZ.span / 2, z = (a + .5) * p - HZ.span / 2, d = Math.hypot(x, z) + p, cae = d * d * CURVATURE; h.boundingSphere = new THREE.Sphere(new THREE.Vector3(x, 150 - cae / 2, z), p * .71 + 450 + cae / 2);
+    const m = new THREE.Mesh(h, HZ.mesh.material); m.renderOrder = 1; HZ.mesh.add(m); LOSA.push({ m, x, z, p: p / 2 }); }
+}
+function losasMira() { const R = U.uRad.value - 175; for (const l of LOSA) l.m.visible = Math.hypot(Math.abs(HZ.mesh.position.x + l.x - FO.x) + l.p, Math.abs(HZ.mesh.position.z + l.z - FO.y) + l.p) > R; }
+/* árboles que ya se encogieron del todo y agua o faldas que no se ven: ni se le piden a la tarjeta */
+function poda() {
+  const R = U.uArb.value - 130 + 114, alto = alta > 6; for (const c of chunks.values()) { if (c.trees) { const d = Math.hypot(c.cx * S - FO.x, c.cz * S - FO.y), v = d < R; if (v) c.trees.lejos(alta > 3 || d > (c.trees.lo ? 330 : 370)); c.trees.trunk.visible = v && c.trees.trunk.count > 0; c.trees.leaf.visible = v && c.trees.leaf.count > 0; } if (c.tej) c.tej.sk.visible = !alto; }
+}
 /* el terreno fino también sube: la altura de antes viaja en el mismo tejido mientras dura */
 function hzInicia() {
-  HZ.span = HZ.N * S; HZ.N *= 2; [HZ.mesh, HZ.water].forEach(m => { m.geometry.dispose(); }); const g = new THREE.PlaneGeometry(HZ.span, HZ.span, HZ.N, HZ.N); g.rotateX(-Math.PI / 2); g.deleteAttribute('uv'); const n = g.attributes.position.count; g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(n * 3), 3, true)); g.setAttribute('aAntes', new THREE.BufferAttribute(new Float32Array(n), 1)); HZ.mesh.geometry = g;
+  HZ.span = HZ.N * S; HZ.N *= 2; [HZ.mesh, HZ.water].forEach(m => { m.geometry.dispose(); }); const g = new THREE.PlaneGeometry(HZ.span, HZ.span, HZ.N, HZ.N); g.rotateX(-Math.PI / 2); g.deleteAttribute('uv'); const n = g.attributes.position.count; g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(n * 3), 3, true)); g.setAttribute('aAntes', new THREE.BufferAttribute(new Float32Array(n), 1)); HZ.mesh.geometry = g; losas(g);
   const w = new THREE.PlaneGeometry(HZ.span, HZ.span, 96, 96); w.rotateX(-Math.PI / 2); w.setAttribute('aAntes', new THREE.BufferAttribute(new Float32Array(w.attributes.position.count), 1)); HZ.mesh.renderOrder = 1; HZ.water.geometry = w; const wm = HZ.water.material; wm.roughness = globalWaterMat.roughness; wm.metalness = globalWaterMat.metalness; wm.opacity = globalWaterMat.opacity; wm.onBeforeCompile = s => lejos(s, true);
 }
 /* el lienzo se pinta por franjas, solo cuando no hay nada más urgente que tejer */
@@ -275,5 +309,5 @@ function cuelga(t) {
 function abre() {            // llamado una vez, con la escena ya armada
   hzInicia(); contrata(); activo = true; globalLeafGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 40, 0), 330); globalTrunkGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 40, 0), 330); aplica(); manos();
 }
-return { U, EQ, NIV, reconocer, abre, cuadro, gobierna, fino, orilla, lejos, hoja, cartaNueva, mar, get activo() { return activo; }, get radio() { return radio; }, get pendientes() { return pend.n + pedidos.size + llegados.length; }, get obreros() { return obreros.length; }, VE, telar, invalida() { hzViejo = true; }, get vd() { return niv().vd; }, aplica };
+return { reloj, U, EQ, NIV, reconocer, abre, cuadro, gobierna, fino, orilla, lejos, hoja, cartaNueva, mar, get activo() { return activo; }, get radio() { return radio; }, get pendientes() { return pend.n + pedidos.size + llegados.length; }, get obreros() { return obreros.length; }, VE, telar, invalida() { hzViejo = true; }, get vd() { return niv().vd; }, aplica };
 })();

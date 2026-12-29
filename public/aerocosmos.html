@@ -3265,7 +3265,7 @@
             // --- el mundo se adapta a la altura de la mirada ---
             const eDist = (bird > eg ? 0 : eg * VIEW.eR);
             const vdBase = window.Caudal ? Caudal.vd : IS_MOBILE ? 7 : 10;
-            VIEW_DISTANCE = bird > 0.4 ? vdBase + 5 : THREE.MathUtils.clamp(Math.ceil(eDist * 1.25 / CHUNK_SIZE), vdBase, vdBase + 6);
+            VIEW_DISTANCE = bird > 0.4 ? vdBase + 3 : THREE.MathUtils.clamp(Math.ceil(eDist * 1.25 / CHUNK_SIZE), vdBase, vdBase + 3);   // más allá, el horizonte ya lleva los trazos
             const eFar = Math.hypot(eDist, (VIEW_DISTANCE + 0.4) * CHUNK_SIZE);
             // el borde de lo cargado se funde con el mar (antes se veía escalonado)
             // HORIZONTE: la neblina empieza lejos y el anillo lejano del mundo da profundidad
@@ -3296,7 +3296,9 @@
             camera.position.copy(_vs.eye); camera.quaternion.copy(_vs.q);
             if (PET.check) petRaycast();
             if (window.PF) PF.antesDeDibujar(_vs.eye, mapa);
+            const reloj = window.Caudal && Caudal.reloj(true);
             renderer.render(scene, camera);
+            if (reloj) Caudal.reloj(false);
             camera.position.copy(P); camera.quaternion.copy(_vs.quat);   // de vuelta al piloto
 
             if (frameCounter % 4 === 0) updateViewChip();
