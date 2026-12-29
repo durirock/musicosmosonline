@@ -36,7 +36,8 @@ function reconocer(gl) {
   if (/swiftshader|llvmpipe|software|basic render/.test(g)) n = 0;
   else if (EQ.movil) { if (/adreno \(tm\) (7[3-9]|8)\d|apple gpu|mali-g(7[1-9]|6[15]\d|[89]\d\d|7\d\d)|xclipse|immortalis/.test(g) && nu >= 6) n = 2; if (/adreno \(tm\) [345]\d\d|mali-(4|t)|mali-g5[127]|powervr/.test(g) || mem <= 2) n = 0; }
   else { if (/rtx|radeon rx|geforce gtx 1[0-9]|apple m\d|arc\b/.test(g) && nu >= 6) n = 3; if (/hd graphics|gma|mali|geforce (gt|8|9)\b/.test(g) || nu <= 2 || mem <= 2) n = 1; }
-  try { const v = JSON.parse(localStorage.getItem('planetafunk.equipo5') || 'null'); if (v && v.g === EQ.gpu && NIV[v.v] && NIV[v.a]) { n = v.v; na = v.a; } } catch (_) {}      // lo aprendido la última vez en este equipo
+  try { const v = JSON.parse(localStorage.getItem('planetafunk.equipo5') || 'null'); if (v && v.g === EQ.gpu && NIV[v.v] && NIV[v.a]) { n = v.v; na = v.a; } } catch (_) {}
+  if (!EQ.movil && /adreno/.test(g)) { M.techo.v = 4; n = Math.min(n, 3); }           // lo aprendido la última vez en este equipo
   EQ.de = { v: n, a: na === undefined ? Math.min(n, 1) : na }; EQ.nivel = n; EQ.pr = Math.min(devicePixelRatio || 1, NIV[n].pr);
 }
 const niv = () => NIV[EQ.nivel];
@@ -70,7 +71,7 @@ function gobierna(ms) {
   if (document.hidden || ms > 250) { M.v.length = 0; return; } M.quieto -= ms / 1000; if (M.quieto > 0) return; if (pend.n > 40) { M.v.length = 0; return; }      // mientras el mundo se teje no se juzga
   M.v.push(ms); if (M.v.length < 80) return; const o = M.v.slice().sort((a, b) => a - b), bajo = o[10], med = o[40], alto = o[66], g = gpu(); M.v.length = 0; EQ.ms = med; EQ.gpuMs = g; if (med < 9.5) EQ.hz = 120; else if (med < 12.5 && EQ.hz < 90) EQ.hz = 90;
   const nat = Math.min(devicePixelRatio || 1, niv().pr), treinta = Math.abs(med - 33.3) < 1.7 && bajo > 30.5;      // casi todos los cuadros a 33 ms: huele a tope
-  const anda = VE.length() > 6 && !(window.Hondo && Hondo.dentro), piso = vista === 'a' ? 0 : EQ.movil ? 1 : 2; M.largos = (anda || vista === 'a') && med < 22 && o.filter(x => x > 26).length >= 4 ? M.largos + 1 : 0;
+  const anda = VE.length() > 6 && !(window.Hondo && Hondo.dentro), tierra = anda && noise.get(FO.x, FO.y) > SEA_LEVEL, piso = vista === 'a' ? 0 : EQ.movil ? 1 : 2; M.largos = (anda || vista === 'a') && med < 22 && o.filter(x => x > 26).length >= 4 ? M.largos + 1 : 0;
   if (med < 24) EQ.tope = false;
   if (M.sonda !== null) { const n = M.sonda; M.sonda = null; if (treinta) { EQ.tope = true; EQ.nivel = n; EQ.pr = Math.min(devicePixelRatio || 1, NIV[n].pr); M.quieto = 3; aplica(); return; } recuerda(); return; }      // con mucho menos trabajo siguió igual: era un tope. Se devuelve todo
   if (treinta && (EQ.tope || (g !== null && g < 26))) { EQ.tope = true; return; }
@@ -78,7 +79,7 @@ function gobierna(ms) {
     if (M.prueba) M.espera = Math.min(120, M.espera * 2); M.prueba = 0; if (treinta && g === null && EQ.nivel > 0) { const n = EQ.nivel; baja(2); M.sonda = n; return; }
     if (baja(med > 45 ? 2 : 1)) recuerda();
   } else if (M.largos >= 2 && EQ.nivel > piso) { M.techo[vista] = EQ.nivel; M.prueba = M.largos = 0; baja(1); recuerda();      // va a 60 pero a tirones: ese nivel no es para este equipo
-  } else if (anda && EQ.nivel + 1 < M.techo[vista] && alto < 18.5 && (g === null || g < 9)) {      // quieto todo parece liviano: solo se sube andando
+  } else if (tierra && EQ.nivel + 1 < M.techo[vista] && alto < 18.5 && (g === null || g < (EQ.nivel > 2 ? 6 : 9))) {      // quieto o sobre el mar todo parece liviano: solo se sube andando sobre tierra
     M.calma += med * 80 / 1000; M.prueba = 0;
     if (M.calma > M.espera) { M.calma = 0; if (EQ.pr < nat - .02) EQ.pr = nat; else if (EQ.nivel < NIV.length - 1 && !(EQ.movil && EQ.nivel >= 3)) { EQ.nivel++; EQ.pr = Math.max(EQ.pr, Math.min(devicePixelRatio || 1, niv().pr)); } else return; M.prueba = 1; M.quieto = 3; GP.v.length = 0; aplica(); recuerda(); } }
 }

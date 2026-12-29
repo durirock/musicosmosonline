@@ -57,12 +57,14 @@ function campo(s, W, H) {
   let e = new Float32Array(N).fill(99); const w = new Float32Array(N).fill(1.5), de = new Int32Array(N).fill(-1); for (const i of borde) { e[i] = 0; de[i] = i; w[i] = Math.max(1.3, Math.min(2.3, d[i])); }
   const pasa = (i, j, k) => { if (e[j] + k < e[i]) { e[i] = e[j] + k; w[i] = w[j]; de[i] = de[j]; } };
   for (let i = W + 1; i < N; i++) { pasa(i, i - 1, 1); pasa(i, i - W, 1); pasa(i, i - W - 1, D); pasa(i, i - W + 1, D); } for (let i = N - W - 2; i >= 0; i--) { pasa(i, i + 1, 1); pasa(i, i + W, 1); pasa(i, i + W + 1, D); pasa(i, i + W - 1, D); }
-  /* cerca del trazo se guarda hacia dónde queda su alma, no solo a qué distancia: entre un punto y otro eso sigue siendo exacto,
-     y mirando de cerca la línea puede ser un hilo. Se promedia con los vecinos del mismo trazo para que no salga en peldaños */
-  const o = new Uint8Array(N * 4); for (let i = 0; i < N; i++) { o[i * 4] = o[i * 4 + 1] = 255; if (e[i] > 5 || de[i] < 0) continue; const x = i % W, y = (i / W) | 0, X = de[i] % W, Y = (de[i] / W) | 0; let sx = 0, sy = 0, n = 0;
-    for (let b = -2; b < 3; b++) for (let c = -2; c < 3; c++) { const j = i + b * W + c; if (j < 0 || j >= N || de[j] < 0) continue; const u = de[j] % W, v = (de[j] / W) | 0; if (Math.abs(u - X) + Math.abs(v - Y) > 4) continue; const q = 1 / (1 + b * b + c * c); sx += (u - c) * q; sy += (v - b) * q; n += q; }
-    let vx = sx / n - x, vy = sy / n - y; if (de[i] === i) { const l = Math.hypot(vx, vy); if (l > .3) { vx *= .3 / l; vy *= .3 / l; } }      // sobre el alma misma no se corre: así no se abre en los cruces
-    o[i * 4] = Math.max(0, Math.min(255, Math.round((vx / 10 + .5) * 254))); o[i * 4 + 1] = Math.max(0, Math.min(255, Math.round((vy / 10 + .5) * 254))); }
+  /* el alma sale del dibujo en peldaños de un punto: se vuelve una curva, cada punto tirando de sus vecinos. Después, cerca del trazo,
+     se guarda hacia dónde queda esa curva y no solo a qué distancia: entre un punto y otro eso sigue siendo exacto, y de cerca es un hilo parejo */
+  const VE8 = [1, -1, W, -W, W + 1, W - 1, -W + 1, -W - 1], id = new Int32Array(N).fill(-1), M = borde.length; borde.forEach((i, n) => { id[i] = n; });
+  const vec = borde.map(i => { const q = []; for (const k of VE8) { if (id[i + k] < 0) continue; if (Math.abs(k) === 1 || Math.abs(k) === W) { q.push(id[i + k]); continue; } const x = Math.abs(k) === W + 1 ? Math.sign(k) : -Math.sign(k), y = Math.sign(k) * W; if (id[i + x] < 0 && id[i + y] < 0) q.push(id[i + k]); } return q; });      // en diagonal solo si no hay un paso recto
+  let X = Float32Array.from(borde, i => i % W), Y = Float32Array.from(borde, i => (i / W) | 0); for (let v = 0; v < 12; v++) { const x2 = X.slice(), y2 = Y.slice(); for (let n = 0; n < M; n++) { const q = vec[n]; if (q.length < 2) continue; let x = 0, y = 0; for (const m of q) { x += X[m]; y += Y[m]; } x2[n] = (X[n] + x / q.length) / 2; y2[n] = (Y[n] + y / q.length) / 2; } X = x2; Y = y2; }
+  const o = new Uint8Array(N * 4), cabe = v => Math.max(0, Math.min(255, Math.round((v / 10 + .5) * 254))); for (let i = 0; i < N; i++) { o[i * 4] = o[i * 4 + 1] = 255; if (e[i] > 5 || de[i] < 0) continue; const x = i % W, y = (i / W) | 0, c = id[de[i]]; let vx = X[c] - x, vy = Y[c] - y, me = vx * vx + vy * vy;
+    const tramo = (a, b) => { const dx = X[b] - X[a], dy = Y[b] - Y[a], l = dx * dx + dy * dy; if (l < 1e-6) return; const t = Math.max(0, Math.min(1, ((x - X[a]) * dx + (y - Y[a]) * dy) / l)), px = X[a] + dx * t - x, py = Y[a] + dy * t - y, m = px * px + py * py; if (m < me) { me = m; vx = px; vy = py; } };
+    for (const a of vec[c]) { tramo(c, a); for (const b of vec[a]) if (b !== c) { tramo(a, b); for (const g of vec[b]) if (g !== a) tramo(b, g); } } o[i * 4] = cabe(vx); o[i * 4 + 1] = cabe(vy); }
   for (let p = 0; p < 2; p++) { const b = e.slice(); for (let i = W + 1; i < N - W - 1; i++) if (e[i] < 24) b[i] = (e[i] * 4 + (e[i - 1] + e[i + 1] + e[i - W] + e[i + W]) * 2 + e[i - W - 1] + e[i - W + 1] + e[i + W - 1] + e[i + W + 1]) / 16; e = b; }      // sin escalones
   for (let i = 0; i < N; i++) { o[i * 4 + 2] = 255 * Math.max(0, 1 - Math.max(0, e[i] - .45) / w[i] / 4); o[i * 4 + 3] = Math.min(255, w[i] * 8); } return o;
 }
@@ -83,7 +85,7 @@ function islas(dt) {
   q.sort((a, b) => a[0] - b[0]); const van = q.slice(0, NI).map(a => a[1]); for (const p of puestas) if (p && !van.includes(p.s)) p.sale = true; else if (p) p.sale = false;
   for (const s of van) { if (puestas.some(p => p && p.s === s)) continue; if (!tex.has(s.d.file)) { prepara(s.d); continue; } const t = tex.get(s.d.file); if (!t) continue; const i = puestas.slice(0, NI).indexOf(null); if (i < 0) break;
     puestas[i] = { s, sale: false }; U.uTin.value[i] = t; U.uIsA.value[i].set(s.cx, s.cz, s.cos, s.sin); U.uIsB.value[i].set(s.k / s.d.W, s.k / s.d.H, s.ph, s.k * s.d.sk); U.uIsC.value[i].set(0, 0, 0, 0); }
-  if (tex.size > 9) for (const [f, t] of tex) if (t && !U.uTin.value.includes(t)) { t.dispose(); tex.delete(f); break; }
+  if (tex.size > (MOV ? 4 : 7)) for (const [f, t] of tex) if (t && !U.uTin.value.includes(t)) { t.dispose(); tex.delete(f); break; }
 }
 
 /* ══ 3 · LA ESTELA ═════════════════════════════════════════════════════════ */
@@ -94,7 +96,7 @@ function estela(t, P) { if (Math.hypot(P.x - ux, P.z - uz) < 75) return; ux = P.
 const glsl = () => {
   const una = i => `if(uIsC[${i}].x>0.){ vec2 d=w-uIsA[${i}].xy; mat2 R=mat2(uIsA[${i}].z,-uIsA[${i}].w,uIsA[${i}].w,uIsA[${i}].z); vec2 l=(R*d)*uIsB[${i}].xy, q=abs(l)*2.;
     if(max(q.x,q.y)<1.1){ float m=1.; if(dot(q,q)>${(Math.max(.05, (1 - 2 * TINTA.EDGE) / 1.12) ** 2).toFixed(3)}){ float a=atan(l.y,l.x+1e-6), r=pow(pow(q.x,2.6)+pow(q.y,2.6),.3846)*(1.+.07*sin(a*5.+uIsB[${i}].z)+.04*sin(a*11.-uIsB[${i}].z*2.)); m=1.-smoothstep(${(1 - 2 * TINTA.EDGE).toFixed(2)},1.,r); } m*=uIsC[${i}].x;
-    if(m>0.){ vec4 t=TEXG(uTin[${i}],l+.5,(R*wx)*uIsB[${i}].xy,(R*wy)*uIsB[${i}].xy); cub=max(cub,smoothstep(0.,.05,m)*uIsC[${i}].x); m=smoothstep(0.,.5,m); float anc=max(1.3,t.a*31.9), le=(1.-t.b)*4., rel=length(t.xy*255./254.-.5)*10./anc; rel=mix(rel,max(rel,le),smoothstep(.35,.6,le)); float fw=clamp(pas*uIsB[${i}].w/anc,.004,3.), g=max(min(uGrosor*1.15,.07+fw*uGrosor*3.),min(fw*.5,.9));      /* de cerca no engorda: la línea se mantiene fina en la pantalla */ float li=(1.-smoothstep(g-fw*.6,g+fw*.6,rel))*mix(1.,.6,smoothstep(1.2,3.,fw)); gL=max(gL,li*m); gH=max(gH,exp(-max(0.,rel-g)*1.7)*m*(1.-smoothstep(1.,3.,fw)*.6)); } } }`;
+    if(m>0.){ vec4 t=TEXG(uTin[${i}],l+.5,(R*wx)*uIsB[${i}].xy,(R*wy)*uIsB[${i}].xy); cub=max(cub,smoothstep(0.,.05,m)*uIsC[${i}].x); m=smoothstep(0.,.5,m); float anc=max(1.3,t.a*31.9), le=(1.-t.b)*4., rel; vec2 va=(t.xy*255./254.-.5)*10.; float lv=length(va); va/=max(lv,.02); rel=lv/anc; rel=mix(rel,max(rel,le),smoothstep(.35,.6,le)); float fw=clamp(pas*uIsB[${i}].w/anc,.002,3.); fw=mix(clamp(length(vec2(dot(va,R*wx),dot(va,R*wy)))*uIsB[${i}].w/anc,fw*.3,fw),fw,smoothstep(.12,.4,fw)); float g=max(min(uGrosor*1.15,.035+fw*uGrosor*4.),min(fw*.5,.9));      /* de cerca no engorda: la línea se mantiene fina en la pantalla */ float li=(1.-smoothstep(g-fw*.6,g+fw*.6,rel))*mix(1.,.6,smoothstep(1.2,3.,fw)); gL=max(gL,li*m); gH=max(gH,exp(-max(0.,rel-g)*1.7)*m*(1.-smoothstep(1.,3.,fw)*.6)); } } }`;
   return `#define ENERGIA
 #if __VERSION__>=300
 #define TEXG(s,u,a,b) textureGrad(s,u,a,b)
