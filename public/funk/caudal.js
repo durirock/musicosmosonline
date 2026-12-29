@@ -29,15 +29,15 @@ const NIV = [      // lejo: hasta dónde llega la malla de 5 m (después, 10 m) 
   { pr: 2.0,  vd: 9, fino: 1.6, medio: 2.7, lejo: 5.2, bos: 1100, arb: 1,   pasto: 1,   pelo: 7, som: 2048 },
   { pr: 2.0,  vd: 11, fino: 2.0, medio: 3.6, lejo: 7, bos: 1400, arb: 1,   pasto: 1,   pelo: 7, som: 2048 }
 ];
-const EQ = { movil: IS_MOBILE, touchpad: false, gpu: '', nivel: 2, pr: 1, hz: 60, ms: 16 };
+const EQ = { movil: IS_MOBILE, touchpad: false, gpu: '', nivel: 2, vista: 'v', de: { v: 2, a: 1 }, pr: 1, hz: 60, ms: 16 };
 function reconocer(gl) {
   try { const x = gl.getExtension('WEBGL_debug_renderer_info'); EQ.gpu = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); } catch (_) {}
-  const g = EQ.gpu.toLowerCase(), nu = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || (EQ.movil ? 4 : 8); let n = EQ.movil ? 1 : 2;
+  const g = EQ.gpu.toLowerCase(), nu = navigator.hardwareConcurrency || 4, mem = navigator.deviceMemory || (EQ.movil ? 4 : 8); let n = EQ.movil ? 1 : 2, na;
   if (/swiftshader|llvmpipe|software|basic render/.test(g)) n = 0;
   else if (EQ.movil) { if (/adreno \(tm\) (7[3-9]|8)\d|apple gpu|mali-g(7[1-9]|6[15]\d|[89]\d\d|7\d\d)|xclipse|immortalis/.test(g) && nu >= 6) n = 2; if (/adreno \(tm\) [345]\d\d|mali-(4|t)|mali-g5[127]|powervr/.test(g) || mem <= 2) n = 0; }
   else { if (/rtx|radeon rx|geforce gtx 1[0-9]|apple m\d|arc\b/.test(g) && nu >= 6) n = 3; if (/hd graphics|gma|mali|geforce (gt|8|9)\b/.test(g) || nu <= 2 || mem <= 2) n = 1; }
-  try { const v = JSON.parse(localStorage.getItem('planetafunk.equipo4') || 'null'); if (v && v.g === EQ.gpu && NIV[v.n]) n = v.n; } catch (_) {}      // lo aprendido la última vez en este equipo
-  EQ.nivel = n; EQ.pr = Math.min(devicePixelRatio || 1, NIV[n].pr);
+  try { const v = JSON.parse(localStorage.getItem('planetafunk.equipo5') || 'null'); if (v && v.g === EQ.gpu && NIV[v.v] && NIV[v.a]) { n = v.v; na = v.a; } } catch (_) {}      // lo aprendido la última vez en este equipo
+  EQ.de = { v: n, a: na === undefined ? Math.min(n, 1) : na }; EQ.nivel = n; EQ.pr = Math.min(devicePixelRatio || 1, NIV[n].pr);
 }
 const niv = () => NIV[EQ.nivel];
 function aplica() {
@@ -51,7 +51,7 @@ function anillos() {
 }
 /* mide y afina. Lo que pesa es la malla, no los píxeles: primero suelta terreno y solo al final nitidez, nunca bajo 1.
    Un navegador que se queda en 30 parejos (batería, ahorro) no es un equipo lento: ahí no se rebaja nada */
-const M = { v: [], calma: 0, espera: 12, prueba: 0, quieto: 4, sonda: null }, GP = { x: null, q: null, corre: false, v: [], n: 0 };
+const M = { v: [], calma: 0, espera: 12, prueba: 0, quieto: 4, sonda: null, largos: 0, techo: { v: 9, a: 9 } }, GP = { x: null, q: null, corre: false, v: [], n: 0 };
 /* el tiempo real de la tarjeta gráfica, cuando el navegador lo cuenta: un cuadro de cada cuatro */
 function reloj(abre) {
   const gl = renderer.getContext(); if (GP.x === null) { GP.x = (renderer.capabilities.isWebGL2 && gl.getExtension('EXT_disjoint_timer_query_webgl2')) || false; }
@@ -65,19 +65,24 @@ function baja(pasos) {
   M.quieto = 3; M.calma = 0; GP.v.length = 0; aplica(); return true;
 }
 function gobierna(ms) {
+  const vista = VIEW.target === 0 || VIEW.eagle ? 'a' : 'v';      // volar y mirar desde lo alto pesan distinto: cada uno recuerda su nivel
+  if (vista !== EQ.vista) { if (M.sonda !== null) EQ.nivel = M.sonda; M.sonda = null; EQ.de[EQ.vista] = EQ.nivel; EQ.vista = vista; EQ.nivel = EQ.de[vista]; EQ.pr = Math.min(devicePixelRatio || 1, niv().pr); M.v.length = GP.v.length = M.calma = M.prueba = M.largos = 0; M.quieto = 3; aplica(); return; }
   if (document.hidden || ms > 250) { M.v.length = 0; return; } M.quieto -= ms / 1000; if (M.quieto > 0) return; if (pend.n > 40) { M.v.length = 0; return; }      // mientras el mundo se teje no se juzga
   M.v.push(ms); if (M.v.length < 80) return; const o = M.v.slice().sort((a, b) => a - b), bajo = o[10], med = o[40], alto = o[66], g = gpu(); M.v.length = 0; EQ.ms = med; EQ.gpuMs = g; if (med < 9.5) EQ.hz = 120; else if (med < 12.5 && EQ.hz < 90) EQ.hz = 90;
   const nat = Math.min(devicePixelRatio || 1, niv().pr), treinta = Math.abs(med - 33.3) < 1.7 && bajo > 30.5;      // casi todos los cuadros a 33 ms: huele a tope
+  const anda = VE.length() > 6 && !(window.Hondo && Hondo.dentro), piso = EQ.movil ? 1 : 2; M.largos = anda && med < 22 && o.filter(x => x > 26).length >= 4 ? M.largos + 1 : 0;
   if (med < 24) EQ.tope = false;
   if (M.sonda !== null) { const n = M.sonda; M.sonda = null; if (treinta) { EQ.tope = true; EQ.nivel = n; EQ.pr = Math.min(devicePixelRatio || 1, NIV[n].pr); M.quieto = 3; aplica(); return; } recuerda(); return; }      // con mucho menos trabajo siguió igual: era un tope. Se devuelve todo
   if (treinta && (EQ.tope || (g !== null && g < 26))) { EQ.tope = true; return; }
   if (alto > 21.5) {
     if (M.prueba) M.espera = Math.min(120, M.espera * 2); M.prueba = 0; if (treinta && g === null && EQ.nivel > 0) { const n = EQ.nivel; baja(2); M.sonda = n; return; }
     if (baja(med > 45 ? 2 : 1)) recuerda();
-  } else if (alto < 18.5 && (g === null || g < 9)) { M.calma += med * 80 / 1000; M.prueba = 0;
+  } else if (M.largos >= 2 && EQ.nivel > piso) { M.techo[vista] = EQ.nivel; M.prueba = M.largos = 0; baja(1); recuerda();      // va a 60 pero a tirones: ese nivel no es para este equipo
+  } else if (anda && EQ.nivel + 1 < M.techo[vista] && alto < 18.5 && (g === null || g < 9)) {      // quieto todo parece liviano: solo se sube andando
+    M.calma += med * 80 / 1000; M.prueba = 0;
     if (M.calma > M.espera) { M.calma = 0; if (EQ.pr < nat - .02) EQ.pr = nat; else if (EQ.nivel < NIV.length - 1 && !(EQ.movil && EQ.nivel >= 3)) { EQ.nivel++; EQ.pr = Math.max(EQ.pr, Math.min(devicePixelRatio || 1, niv().pr)); } else return; M.prueba = 1; M.quieto = 3; GP.v.length = 0; aplica(); recuerda(); } }
 }
-function recuerda() { try { localStorage.setItem('planetafunk.equipo4', JSON.stringify({ g: EQ.gpu, n: EQ.nivel })); } catch (_) {} }
+function recuerda() { EQ.de[EQ.vista] = EQ.nivel; try { localStorage.setItem('planetafunk.equipo5', JSON.stringify({ g: EQ.gpu, ...EQ.de })); } catch (_) {} }
 /* touchpad: dos dedos miran alrededor (o arrastran el mapa) y pellizcar acerca. La rueda de un mouse sigue como siempre */
 function manos() {
   let pista = 0; window.addEventListener('wheel', e => {
@@ -94,6 +99,9 @@ function manos() {
 function telar(q) {
   const S = 160, tri = (a, b, c, d, x, z) => x + z <= 1 ? a + (d - a) * x + (b - a) * z : c + (b - c) * (1 - x) + (d - c) * (1 - z);     // misma diagonal que la malla
   const col = new THREE.Color(), L = TOPO.LIGHT, pinta = (h, isl, m, nx, ny, nz) => { topoColorAt(h, isl, m, col); const k = Math.min(1.25, Math.max(.35, .3 + nx * L.x + ny * L.y + nz * L.z)); col.multiplyScalar(1 + (k - 1) * TOPO.HILLSHADE * (h > SEA_LEVEL ? 1 : .4)); col.r = Math.min(1, col.r); col.g = Math.min(1, col.g); col.b = Math.min(1, col.b); };      // sin tope, un punto muy claro daba la vuelta y salía una mancha verde agua
+  /* en un acantilado la costa salta de vértice en vértice: ahí la altura pasa a decir cuánta tierra hay alrededor, y la orilla sale pareja */
+  const mixta = (H, j, W) => { const a = H[j] > SEA_LEVEL; return (H[j - 1] > SEA_LEVEL) !== a || (H[j + 1] > SEA_LEVEL) !== a || (H[j - W] > SEA_LEVEL) !== a || (H[j + W] > SEA_LEVEL) !== a; };
+  const costa = (x, z, p) => { let t = 0; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) t += Math.min(2, Math.max(-2, noise.get(x + a * p / 3, z + b * p / 3) - SEA_LEVEL)); return t / 9; };
   const E = S / 2;                                                 // paso del horizonte
   if (q.tipo === 'hz') {                                            // el horizonte: los mismos puntos que las esquinas y los medios de los trozos
     const n = q.N + 1, W = n + 2, H = new Float32Array(W * W), I = new Array(n * n), K = new Float32Array(n * n), R = new Float32Array(n * n), x0 = q.cx - q.N * E / 2, z0 = q.cz - q.N * E / 2, h = new Float32Array(n * n), nor = new Float32Array(n * n * 3), c = new Uint8Array(n * n * 3);
@@ -102,9 +110,9 @@ function telar(q) {
     return { h, nor, c };
   }
   if (q.tipo === 'lienzo') {                                        // los trazos vistos desde lejos: color y tinta cada pocos metros, por franjas
-    const n = q.n, p = q.p, W = n + 2, f = q.r1 - q.r0, H = new Float32Array(W * (f + 2)), c = new Uint8Array(n * f * 4), I = new Array(n * f), K = new Float32Array(n * f), R = new Float32Array(n * f);
-    for (let r = -1; r <= f; r++) for (let k = -1; k <= n; k++) { H[(r + 1) * W + k + 1] = noise.get(q.x0 + k * p, q.z0 + (q.r0 + r) * p); if (r >= 0 && r < f && k >= 0 && k < n) { const i = r * n + k; I[i] = TINTA.lastIsland; R[i] = TINTA.lastCre; K[i] = TINTA.lastMask; const e = H[(r + 1) * W + k + 1] - SEA_LEVEL; c[i * 4 + 3] = 64 * Math.min(1, Math.max(0, .5 + e / 8)) + (e > 0 ? 190 * Math.min(1, TINTA.lastInk) : 0);      /* el cuarto canal: primero la costa, después la tinta */ } }
-    for (let r = 0; r < f; r++) for (let k = 0; k < n; k++) { const i = r * n + k, j = (r + 1) * W + k + 1; let nx = H[j - 1] - H[j + 1], ny = 2 * p, nz = H[j - W] - H[j + W]; const l = Math.hypot(nx, ny, nz); pinta(H[j] - R[i] * .7, I[i], K[i], nx / l, ny / l, nz / l); c[i * 4] = col.r * 255; c[i * 4 + 1] = col.g * 255; c[i * 4 + 2] = col.b * 255; }
+    const n = q.n, p = q.p, W = n + 2, f = q.r1 - q.r0, H = new Float32Array(W * (f + 2)), c = new Uint8Array(n * f * 4), I = new Array(n * f), K = new Float32Array(n * f), R = new Float32Array(n * f), tin = new Float32Array(n * f);
+    for (let r = -1; r <= f; r++) for (let k = -1; k <= n; k++) { H[(r + 1) * W + k + 1] = noise.get(q.x0 + k * p, q.z0 + (q.r0 + r) * p); if (r >= 0 && r < f && k >= 0 && k < n) { const i = r * n + k; I[i] = TINTA.lastIsland; R[i] = TINTA.lastCre; K[i] = TINTA.lastMask; tin[i] = Math.min(1, TINTA.lastInk); } }
+    for (let r = 0; r < f; r++) for (let k = 0; k < n; k++) { const i = r * n + k, j = (r + 1) * W + k + 1; let nx = H[j - 1] - H[j + 1], ny = 2 * p, nz = H[j - W] - H[j + W]; const l = Math.hypot(nx, ny, nz); pinta(H[j] - R[i] * .7, I[i], K[i], nx / l, ny / l, nz / l); c[i * 4] = col.r * 255; c[i * 4 + 1] = col.g * 255; c[i * 4 + 2] = col.b * 255; const e = mixta(H, j, W) ? costa(q.x0 + k * p, q.z0 + (q.r0 + r) * p, p) : Math.min(2, Math.max(-2, H[j] - SEA_LEVEL)); c[i * 4 + 3] = 64 * (.5 + e / 4) + (e > 0 ? 190 * tin[i] : 0);      /* el cuarto canal: primero la costa, después la tinta */ }
     return { c };
   }
   const n = q.res, V = n + 1, W = V + 2, p = S / n, x0 = q.cx * S - S / 2, z0 = q.cz * S - S / 2, H = new Float32Array(W * W), pos = new Float32Array(V * V * 3), nor = new Float32Array(V * V * 3), c = new Uint8Array(V * V * 3), ink = new Uint8Array(V * V), mo = new Float32Array(V * V * 4), cre = new Float32Array(V * V), isl = new Array(V * V), mk = new Float32Array(V * V);
@@ -116,7 +124,7 @@ function telar(q) {
   for (let a = 1; a < 4; a++) for (let b = 1; b < 4; b++) { const x = Q[a * 5 + b - 1] - Q[a * 5 + b + 1], y = 2 * E, z = Q[a * 5 + b - 5] - Q[a * 5 + b + 5], l = Math.hypot(x, y, z); NQ.push([x / l, y / l, z / l]); }
   const celda = (f, r, k) => { const a = r >= m ? 1 : 0, b = k >= m ? 1 : 0; return tri(f(a, b), f(a + 1, b), f(a + 1, b + 1), f(a, b + 1), (k - b * m) / m, (r - a * m) / m); };
   for (let r = 0; r < V; r++) for (let k = 0; k < V; k++) {
-    const i = r * V + k, h = at(r, k); for (let e = 0; e < 3; e++) le[i * 4 + e] = 127 * celda((a, b) => NQ[a * 3 + b][e], r, k); pos[i * 3] = k * p - S / 2; pos[i * 3 + 1] = h; pos[i * 3 + 2] = r * p - S / 2;
+    const i = r * V + k, h = n < 32 && mixta(H, (r + 1) * W + k + 1, W) ? SEA_LEVEL + costa(x0 + k * p, z0 + r * p, p) : at(r, k); for (let e = 0; e < 3; e++) le[i * 4 + e] = 127 * celda((a, b) => NQ[a * 3 + b][e], r, k); pos[i * 3] = k * p - S / 2; pos[i * 3 + 1] = h; pos[i * 3 + 2] = r * p - S / 2;
     let nx = at(r, k - 1) - at(r, k + 1), ny = 2 * p, nz = at(r - 1, k) - at(r + 1, k); if (n < 32) { nx = nx * .5 + (at(r - 1, k - 1) - at(r - 1, k + 1) + at(r + 1, k - 1) - at(r + 1, k + 1)) * .25; nz = nz * .5 + (at(r - 1, k - 1) - at(r + 1, k - 1) + at(r - 1, k + 1) - at(r + 1, k + 1)) * .25; }      /* luz más pareja en la malla gruesa: sin zigzag en las laderas */ const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l; nor[i * 3] = nx; nor[i * 3 + 1] = ny; nor[i * 3 + 2] = nz; pinta(h - cre[i] * .7, isl[i], mk[i], nx, ny, nz); c[i * 3] = col.r * 255; c[i * 3 + 1] = col.g * 255; c[i * 3 + 2] = col.b * 255;
     const r0 = r & ~1, k0 = k & ~1, pad = (r & 1) || (k & 1) ? tri(at(r0, k0), at(Math.min(n, r0 + 2), k0), at(Math.min(n, r0 + 2), Math.min(n, k0 + 2)), at(r0, Math.min(n, k0 + 2)), (k - k0) / 2, (r - r0) / 2) : h;
     mo[i * 4] = pad; mo[i * 4 + 1] = celda((a, b) => at(a * m, b * m), r, k); mo[i * 4 + 2] = n; mo[i * 4 + 3] = h;
@@ -163,7 +171,7 @@ function fino(s) {
   Object.assign(s.uniforms, U); s.vertexShader = 'attribute vec4 aMorf; attribute vec4 aNorL; float gY=0.; uniform vec2 uPil; uniform float uRad,uNace; uniform vec4 uFino; uniform vec2 uLejo; varying vec2 vXZ;\n' + s.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
     objectNormal=normalize(mix(objectNormal,aNorL.xyz,smoothstep(uRad-460.,uRad-185.,distance((modelMatrix*vec4(position,1.)).xz,uPil))));`).replace('#include <begin_vertex>', `#include <begin_vertex>
     { vec2 w=(modelMatrix*vec4(position,1.)).xz; vXZ=w; float d=distance(w,uPil), k=0.; if(aMorf.z>100.) k=smoothstep(uFino.x,uFino.y,d); else if(aMorf.z>50.) k=smoothstep(uFino.z,uFino.w,d); else if(aMorf.z>25.) k=smoothstep(uLejo.x,uLejo.y,d);
-      float cae=position.y; float y=mix(cae,aMorf.x,k); y=mix(y,aMorf.y,smoothstep(uRad-460.,uRad-185.,d)); y=cae<${SEA_LEVEL.toFixed(2)}?min(y,${(SEA_LEVEL - 1).toFixed(2)}):max(y,${(SEA_LEVEL + .05).toFixed(2)}); gY=y-cae; transformed.y+=(y-cae)+(aMorf.w-cae)*(1.-uNace); }`);
+      float cae=position.y; float y=mix(cae,aMorf.x,k); float mar=${SEA_LEVEL.toFixed(2)}, e=y-mar; y=mix(y,mix(y,aMorf.y,smoothstep(uRad-460.,uRad-185.,d)),smoothstep(3.,14.,abs(e))); y=e<0.?min(y,mar+max(e,-1.)):max(y,mar+min(e,1.)); gY=y-cae; transformed.y+=(y-cae)+(aMorf.w-cae)*(1.-uNace); }`);
   s.fragmentShader = GLD + s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if(1.-smoothstep(uRad-160.,uRad-20.,distance(vXZ,uPil))<=ign(gl_FragCoord.xy)) discard; if(distance(vXZ,uBoca.xy)<uBoca.z) discard;');
   s.fragmentShader = LIE + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
  { float kL=smoothstep(uRad-460.,uRad-185.,distance(vXZ,uPil)); if(kL>0.){ vec4 t=lienzo(vXZ); diffuseColor.rgb=mix(diffuseColor.rgb,t.rgb,t.a*kL); } }`);
@@ -175,10 +183,10 @@ function orilla(s) {       // el agua de cerca se funde en la misma orilla
 function lejos(s, agua) {        // el horizonte ocupa justo lo que el terreno fino deja, con los trazos pintados encima
   Object.assign(s.uniforms, U); s.vertexShader = 'attribute float aAntes; varying vec2 vXZ; uniform float uNace;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n vXZ=(modelMatrix*vec4(position,1.)).xz; transformed.y+=(aAntes-position.y)*(1.-uNace)${agua ? '' : '-.45'};`);
   s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n ' + (agua ? 'if(1.-smoothstep(uRad-160.,uRad-20.,distance(vXZ,uPil))>ign(gl_FragCoord.xy)) discard;' : 'if(distance(vXZ,uPil)<uRad-163.||distance(vXZ,uBoca.xy)<uBoca.z) discard;'));
-  if (agua) { s.fragmentShader = GLD + LIE + s.fragmentShader.replace('#include <fog_fragment>', `{ vec4 t=lienzo(vXZ); gl_FragColor.a*=mix(1.,1.-smoothstep(.105,.145,texture2D(uLi,(vXZ-uLiC.xy)/uLiC.z).a),t.a); }      // la costa lejana la dibuja el lienzo, no la malla: sin dientes
+  if (agua) { s.fragmentShader = GLD + LIE + s.fragmentShader.replace('#include <fog_fragment>', `{ vec4 t=lienzo(vXZ); gl_FragColor.a*=mix(1.,1.-smoothstep(.115,.135,texture2D(uLi,(vXZ-uLiC.xy)/uLiC.z).a),t.a); }      // la costa lejana la dibuja el lienzo, no la malla: sin dientes
       #include <fog_fragment>`); if (window.PF) PF.agua(s, true); }
   else { s.fragmentShader = GLD + 'uniform sampler2D uLi; uniform vec4 uLiC; uniform float uTopoInk;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-      float vInk=0., mojado=0.; { vec2 l=(vXZ-uLiC.xy)/uLiC.z; vec2 o=abs(l-.5); float w=uLiC.w*(1.-smoothstep(.44,.495,max(o.x,o.y))); if(w>0.){ vec4 t=texture2D(uLi,l); diffuseColor.rgb=mix(diffuseColor.rgb,t.rgb,w); vInk=clamp((t.a-.251)/.745,0.,1.)*w; mojado=w*(1.-smoothstep(.105,.145,t.a)); } }
+      float vInk=0., mojado=0.; { vec2 l=(vXZ-uLiC.xy)/uLiC.z; vec2 o=abs(l-.5); float w=uLiC.w*(1.-smoothstep(.44,.495,max(o.x,o.y))); if(w>0.){ vec4 t=texture2D(uLi,l); diffuseColor.rgb=mix(diffuseColor.rgb,t.rgb,w); vInk=clamp((t.a-.251)/.745,0.,1.)*w; mojado=w*(1.-smoothstep(.115,.135,t.a)); } }
       #include <suelo>
       
 #ifdef ENERGIA
@@ -236,8 +244,8 @@ function cuadro(dt) {
   if (!activo) return; FO.set(VIEW.focusX, VIEW.focusZ); const salto = FO.distanceTo(ANT) > 700; if (dt > 0 && !salto) { VE.x += ((FO.x - ANT.x) / dt - VE.x) * Math.min(1, dt * 2.5); VE.y += ((FO.y - ANT.y) / dt - VE.y) * Math.min(1, dt * 2.5); } else if (salto) VE.set(0, 0); ANT.copy(FO);
   const v = VE.length(), ade = Math.min(v * 5, S * 5); PR.copy(FO); if (v > 1) PR.addScaledVector(VE, ade / v); U.uPil.value.copy(FO);
   /* ponerse lo que ya llegó: poco por cuadro, para no tironear */
-  const t0 = performance.now(), tope = chunks.size < 60 ? 9 : 3.2; llegados.sort((a, b) => (a.cx * S - FO.x) ** 2 + (a.cz * S - FO.y) ** 2 - (b.cx * S - FO.x) ** 2 - (b.cz * S - FO.y) ** 2);
-  while (llegados.length && performance.now() - t0 < tope) { const p = llegados.shift(); pedidos.delete(p.k); if (p.vr !== ver) { if (p.por === 'dibujo' && lote && chunks.has(p.k)) pide(p.cx, p.cz, p.res, p.por); continue; } if (p.por === 'dibujo') { lote && lote.push(p); continue; } instala(p); huecos = null; }
+  const t0 = performance.now(), tope = chunks.size < 60 ? 9 : 3.2, cupo = chunks.size < 60 ? 1e6 : llegados.length > 24 ? 9000 : 4000; let carga = 0; llegados.sort((a, b) => (a.cx * S - FO.x) ** 2 + (a.cz * S - FO.y) ** 2 - (b.cx * S - FO.x) ** 2 - (b.cz * S - FO.y) ** 2);
+  while (llegados.length && performance.now() - t0 < tope && carga < cupo) { const p = llegados.shift(); carga += p.res * p.res; pedidos.delete(p.k); if (p.vr !== ver) { if (p.por === 'dibujo' && lote && chunks.has(p.k)) pide(p.cx, p.cz, p.res, p.por); continue; } if (p.por === 'dibujo') { lote && lote.push(p); continue; } instala(p); huecos = null; }
   if (!obreros.length && turnoLocal.length) { const [m, fin] = turnoLocal.shift(); if (window.Hondo) Hondo.crudo = true; const r = telar(m); if (window.Hondo) Hondo.crudo = false; fin(r); }
   tP -= dt; const libre = obreros.length ? obreros.length * 3 - enCurso.size : turnoLocal.length ? 0 : 1; if (!alDia()) { orillaNueva(dt); return; }
   horizontePide();
@@ -269,7 +277,7 @@ function horizontePide() {
 function ponHorizonte(sube) {
   const q = hzNuevo; if (!q) return; hzNuevo = null; const g = HZ.mesh.geometry, A = g.attributes, n = HZ.N + 1, v = A.position.array, an = A.aAntes.array, dx = (q.cx - hzC[0]) / (S / 2), dz = (q.cz - hzC[1]) / (S / 2), vh = sube ? Float32Array.from({ length: n * n }, (_, i) => v[i * 3 + 1]) : null;
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { const i = r * n + c, a = r + dz, b = c + dx; an[i] = sube && a >= 0 && b >= 0 && a < n && b < n ? vh[a * n + b] : q.r.h[i]; v[i * 3 + 1] = q.r.h[i]; }
-  A.normal.array = q.r.nor; A.color.array = q.r.c; for (const k in A) A[k].needsUpdate = true; HZ.mesh.position.set(q.cx, 0, q.cz); HZ.water.position.set(q.cx, SEA_LEVEL - .35, q.cz); hzC = [q.cx, q.cz]; HZ.cx = q.cx; HZ.cz = q.cz; HZ.mesh.visible = HZ.water.visible = true; HZlisto = true; if (sube && U.uNace.value >= 1) U.uNace.value = 0;
+  A.normal.array = q.r.nor; A.color.array = q.r.c; for (const k in A) A[k].needsUpdate = true; if (!sube) A.aAntes.version--; HZ.mesh.position.set(q.cx, 0, q.cz); HZ.water.position.set(q.cx, SEA_LEVEL - .35, q.cz); hzC = [q.cx, q.cz]; HZ.cx = q.cx; HZ.cz = q.cz; HZ.mesh.visible = HZ.water.visible = true; HZlisto = true; if (sube && U.uNace.value >= 1) U.uNace.value = 0;
 }
 let faltan = new Set();
 function renace(dt) {
@@ -297,14 +305,18 @@ function hzInicia() {
   const w = new THREE.PlaneGeometry(HZ.span, HZ.span, 96, 96); w.rotateX(-Math.PI / 2); w.setAttribute('aAntes', new THREE.BufferAttribute(new Float32Array(w.attributes.position.count), 1)); HZ.mesh.renderOrder = 1; HZ.water.geometry = w; const wm = HZ.water.material; wm.roughness = globalWaterMat.roughness; wm.metalness = globalWaterMat.metalness; wm.opacity = globalWaterMat.opacity; wm.onBeforeCompile = s => lejos(s, true);
 }
 /* el lienzo se pinta por franjas, solo cuando no hay nada más urgente que tejer */
-let li = null, liC = [1e9, 1e9], liVer = -1, liTex = null;
+let li = null, liC = [1e9, 1e9], liVer = -1, liTex = null; const LIB = [];
+/* dos telas que se turnan: la que no se ve recibe una franja a la vez, y la imagen entera nunca sube de golpe */
+function tela(n) {
+  for (let i = LIB.length; i--;) if (LIB[i].image.width === n) return LIB.splice(i, 1)[0]; const x = new THREE.DataTexture(new Uint8Array(n * n * 4), n, n, THREE.RGBAFormat); x.magFilter = THREE.LinearFilter; x.minFilter = THREE.LinearFilter;
+  if (renderer.capabilities.isWebGL2) { x.minFilter = THREE.LinearMipmapLinearFilter; x.generateMipmaps = true; x.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); } x.needsUpdate = true; renderer.initTexture(x); return x;
+}
 function lienzo() {
-  if (li) { if (li.ver !== ver) { li = null; return; } if (li.r < li.n && !li.en) { const r0 = li.r, r1 = Math.min(li.n, r0 + 48), t = li; li.en = true; encarga({ tipo: 'lienzo', n: li.n, p: li.p, x0: li.x, z0: li.z, r0, r1 }, r => { t.en = false; if (t !== li || t.ver !== ver) return; t.px.set(r.c, r0 * t.n * 4); t.r = r1; if (r1 === t.n) cuelga(t); }); } return; }
-  if (liVer === ver && Math.hypot(PR.x - liC[0], PR.y - liC[1]) < 900) return; const n = EQ.movil || EQ.nivel < 2 ? 768 : 1024, p = EQ.movil || EQ.nivel < 2 ? 10 : 8, cx = Math.round((FO.x + PR.x) / 2 / 80) * 80, cz = Math.round((FO.y + PR.y) / 2 / 80) * 80; li = { n, p, x: cx - n * p / 2, z: cz - n * p / 2, cx, cz, r: 0, px: new Uint8Array(n * n * 4), ver };
+  if (li) { if (li.ver !== ver) { LIB.push(li.tx); li = null; return; } if (li.r < li.n && !li.en) { const r0 = li.r, r1 = Math.min(li.n, r0 + 48), t = li; li.en = true; encarga({ tipo: 'lienzo', n: li.n, p: li.p, x0: li.x, z0: li.z, r0, r1 }, r => { t.en = false; if (t !== li || t.ver !== ver) return; t.tx.generateMipmaps = r1 === t.n && renderer.capabilities.isWebGL2; renderer.copyTextureToTexture({ x: 0, y: r0 }, { isDataTexture: true, image: { width: t.n, height: r1 - r0, data: r.c } }, t.tx); t.r = r1; if (r1 === t.n) cuelga(t); }); } return; }
+  if (liVer === ver && Math.hypot(PR.x - liC[0], PR.y - liC[1]) < 900) return; const n = EQ.movil || EQ.nivel < 2 ? 768 : 1024, p = EQ.movil || EQ.nivel < 2 ? 10 : 8, cx = Math.round((FO.x + PR.x) / 2 / 80) * 80, cz = Math.round((FO.y + PR.y) / 2 / 80) * 80; li = { n, p, x: cx - n * p / 2, z: cz - n * p / 2, cx, cz, r: 0, tx: tela(n), ver };
 }
 function cuelga(t) {
-  const x = new THREE.DataTexture(t.px, t.n, t.n, THREE.RGBAFormat); x.minFilter = THREE.LinearFilter; x.magFilter = THREE.LinearFilter; if (renderer.capabilities.isWebGL2) { x.generateMipmaps = true; x.minFilter = THREE.LinearMipmapLinearFilter; x.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); }
-  x.needsUpdate = true; const v = liTex; liTex = x; U.uLi.value = x; U.uLiC.value.set(t.x - t.p / 2, t.z - t.p / 2, t.n * t.p, U.uLiC.value.w); liC = [t.cx, t.cz]; liVer = t.ver; li = null; if (v) v.dispose();
+  const x = t.tx; const v = liTex; liTex = x; U.uLi.value = x; U.uLiC.value.set(t.x - t.p / 2, t.z - t.p / 2, t.n * t.p, U.uLiC.value.w); liC = [t.cx, t.cz]; liVer = t.ver; li = null; if (v) LIB.push(v);
 }
 function abre() {            // llamado una vez, con la escena ya armada
   hzInicia(); contrata(); activo = true; globalLeafGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 40, 0), 330); globalTrunkGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 40, 0), 330); aplica(); manos();
