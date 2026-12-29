@@ -83,7 +83,7 @@ function islas(dt) {
   q.sort((a, b) => a[0] - b[0]); const van = q.slice(0, NI).map(a => a[1]); for (const p of puestas) if (p && !van.includes(p.s)) p.sale = true; else if (p) p.sale = false;
   for (const s of van) { if (puestas.some(p => p && p.s === s)) continue; if (!tex.has(s.d.file)) { prepara(s.d); continue; } const t = tex.get(s.d.file); if (!t) continue; const i = puestas.slice(0, NI).indexOf(null); if (i < 0) break;
     puestas[i] = { s, sale: false }; U.uTin.value[i] = t; U.uIsA.value[i].set(s.cx, s.cz, s.cos, s.sin); U.uIsB.value[i].set(s.k / s.d.W, s.k / s.d.H, s.ph, s.k * s.d.sk); U.uIsC.value[i].set(0, 0, 0, 0); }
-  if (tex.size > 9) for (const [f, t] of tex) if (t && !U.uTin.value.includes(t)) { t.dispose(); tex.delete(f); break; }
+  if (tex.size > (MOV ? 4 : 7)) for (const [f, t] of tex) if (t && !U.uTin.value.includes(t)) { t.dispose(); tex.delete(f); break; }
 }
 
 /* ══ 3 · LA ESTELA ═════════════════════════════════════════════════════════ */
