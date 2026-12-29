@@ -16,19 +16,26 @@ const Energia = window.Energia = (function () {
 const lim = THREE.MathUtils.clamp, MOV = IS_MOBILE, V4 = () => new THREE.Vector4(), leer = (k, d) => { try { const v = parseFloat(localStorage.getItem(k)); return isFinite(v) ? v : d; } catch (_) { return d; } };
 let NI = MOV ? 3 : 5; const NE = MOV ? 6 : 12, C = h => new THREE.Color(h);
 const vacia = new THREE.DataTexture(new Uint8Array([0, 8]), 1, 1, THREE.LuminanceAlphaFormat); vacia.needsUpdate = true;
-const U = { uTin: { value: [] }, uIsA: { value: [] }, uIsB: { value: [] }, uIsC: { value: [] }, uGrosor: { value: leer('planetafunk.grosor', 32) / 100 }, uFuerza: { value: leer('planetafunk.energia', 100) / 100 }, uEst: { value: Array.from({ length: NE }, V4) }, uYo: { value: V4() }, uFlu: { value: 0 },
+const U = { uViva: { value: 0 }, uTin: { value: [] }, uIsA: { value: [] }, uIsB: { value: [] }, uIsC: { value: [] }, uGrosor: { value: leer('planetafunk.grosor', 32) / 100 }, uFuerza: { value: leer('planetafunk.energia', 100) / 100 }, uEst: { value: Array.from({ length: NE }, V4) }, uYo: { value: V4() }, uFlu: { value: 0 },
   uE1: { value: C(0x17e8df) }, uE2: { value: C(0x1f7dff) }, uE3: { value: C(0x0b2f9e) }, uE4: { value: C(0x8a4dff) } };
 for (let i = 0; i < 5; i++) { U.uTin.value.push(vacia); U.uIsA.value.push(V4()); U.uIsB.value.push(V4()); U.uIsC.value.push(V4()); }
+
+/* ══ CÓMO SE PINTAN · la original o la energía azul ══════════════════════ */
+const viva = () => U.uViva.value > .5, alCambiar = [], F = { uFlu: U.uFlu, uE1: { value: C(0x17e8df) }, uE2: { value: C(0x1f7dff) }, uE4: { value: C(0x8a4dff) } };
+try { U.uViva.value = localStorage.getItem('planetafunk.trazos') === 'viva' ? 1 : 0; } catch (_) {}
+function modo(v) { if (v === undefined || v === viva()) return viva(); U.uViva.value = v ? 1 : 0; try { localStorage.setItem('planetafunk.trazos', v ? 'viva' : 'original'); } catch (_) {} pintaCambia(v); alCambiar.forEach(f => f(v)); return v; }
 
 /* ══ 2 · EL COLOR ══════════════════════════════════════════════════════════ */
 /* cada tema corre el tono (−: hacia el calipso, +: hacia el morado) y dice cuánto morado lleva */
 const TEMA = { raiz: [.015, .5], uno: [0, .45], pulgar: [-.03, .2], nave: [.045, .9], caza: [-.02, .15], tambor: [-.045, .1], espejo: [.03, .75], felino: [.02, .6], paquidermo: [.01, .3] };
 const BASE = [C(0x17e8df), C(0x1f7dff), C(0x0b2f9e), C(0x8a4dff)], t0 = C(0), cl = C(0); let rapidez = 0, tema = [0, .45];
-function color(dt, ritmo, tempo, vel) {
+function color(dt, ritmo, tempo, vel, ca, cb) {
   const T = TEMA[ritmo] || TEMA.uno, k = Math.min(1, dt * .7); tema[0] += (T[0] - tema[0]) * k; tema[1] += (T[1] - tema[1]) * k;
   const r = lim((tempo - .6) * .55 + vel * .55, 0, 1); rapidez += (r - rapidez) * Math.min(1, dt * .9);
   [U.uE1, U.uE2, U.uE3, U.uE4].forEach((u, i) => { t0.copy(BASE[i]).offsetHSL(tema[0], 0, (rapidez - .4) * (i === 2 ? .10 : .13)); if (i === 1) t0.lerp(cl.copy(BASE[0]), rapidez * .45); if (i === 0) t0.lerp(cl.copy(BASE[1]), (1 - rapidez) * .35); if (i === 3) t0.lerp(cl.copy(BASE[1]), 1 - tema[1]); u.value.copy(t0); });
   U.uFlu.value += dt * (.35 + rapidez * 1.5);
+  /* los felinos llevan el color que corre por el suelo: el de la energía o, en la original, el del tema */
+  if (viva()) { F.uE1.value.copy(U.uE1.value); F.uE2.value.copy(U.uE2.value); F.uE4.value.copy(U.uE4.value); } else if (ca) { F.uE1.value.copy(ca); F.uE2.value.copy(cb); F.uE4.value.copy(ca).lerp(cb, .5); }
 }
 
 /* ══ 1 · EL TRAZO ══════════════════════════════════════════════════════════ */
@@ -69,10 +76,11 @@ function estela(t, P) { if (Math.hypot(P.x - ux, P.z - uz) < 75) return; ux = P.
 const glsl = () => {
   const una = i => `{ vec2 d=w-uIsA[${i}].xy; vec2 l=vec2(d.x*uIsA[${i}].z+d.y*uIsA[${i}].w,-d.x*uIsA[${i}].w+d.y*uIsA[${i}].z)*uIsB[${i}].xy; vec4 t=texture2D(uTin[${i}],l+.5); vec2 q=abs(l)*2.;
     float a=atan(l.y,l.x+1e-6), r=pow(pow(q.x,2.6)+pow(q.y,2.6),.3846)*(1.+.07*sin(a*5.+uIsB[${i}].z)+.04*sin(a*11.-uIsB[${i}].z*2.)); float m=(1.-smoothstep(${(1 - 2 * TINTA.EDGE).toFixed(2)},1.,r))*uIsC[${i}].x; float v=t.r;
-    if(m>0.){ cub=max(cub,smoothstep(0.,.05,m)*uIsC[${i}].x); m=smoothstep(0.,.5,m); float rel=(1.-v)*4., fw=clamp(fwidth(rel),.02,3.), g=uGrosor*1.15; float li=(1.-smoothstep(g-fw*.75,g+fw*.75,rel))*mix(1.,.5,smoothstep(.7,2.2,fw)); gL=max(gL,li*m); gH=max(gH,exp(-max(0.,rel-g)*1.7)*m*(1.-smoothstep(1.,3.,fw)*.6)); } }`;
+    if(m>0.){ cub=max(cub,smoothstep(0.,.05,m)*uIsC[${i}].x); m=smoothstep(0.,.5,m); float rel=(1.-v)*4., fw=clamp(fwidth(rel),.02,3.), g=max(uGrosor*1.15,min(fw*.65,.9)); float li=(1.-smoothstep(g-fw*.75,g+fw*.75,rel))*mix(1.,.6,smoothstep(1.2,3.,fw)); gL=max(gL,li*m); gH=max(gH,exp(-max(0.,rel-g)*1.7)*m*(1.-smoothstep(1.,3.,fw)*.6)); } }`;
   return `#define ENERGIA
-uniform sampler2D uTin[5]; uniform vec4 uIsA[5],uIsB[5],uIsC[5],uEst[${NE}],uYo; uniform float uGrosor,uFuerza,uFlu; uniform vec3 uE1,uE2,uE3,uE4; float gL=0.,gH=0.,gE=0.; vec3 gC=vec3(0.);
+uniform sampler2D uTin[5]; uniform vec4 uIsA[5],uIsB[5],uIsC[5],uEst[${NE}],uYo; uniform float uGrosor,uFuerza,uFlu,uViva; uniform vec3 uE1,uE2,uE3,uE4; float gL=0.,gH=0.,gE=0.; vec3 gC=vec3(0.);
 void tintaPinta(inout vec3 c, vec2 p, float vieja, float fu){
+  if(uViva<.5){ c=mix(c,vec3(.07,.055,.045),min(1.,vieja)*fu); gL=smoothstep(.10,.75,vieja); return; }      // la tinta original
   vec2 w=p+${TINTA.WARP.toFixed(1)}*vec2(sin(p.y*.0017+1.3)*cos(p.x*.0011),sin(p.x*.0019+4.1)*cos(p.y*.0013)); float cub=0.;
   ${Array.from({ length: NI }, (_, i) => una(i)).join('\n  ')}
   float lej=smoothstep(.25+.5*(1.-uGrosor),.95,vieja); gL=mix(lej,gL,cub); gH=mix(lej*.6,gH,cub);
@@ -83,9 +91,9 @@ void tintaPinta(inout vec3 c, vec2 p, float vieja, float fu){
 }
 `; };
 /* la luz: la onda del bajo y la energía que inunda */
-const luz = `{ float en=gE+lu*(.55+1.5*uNoche)+uBajo*.05*uNoche+.10*uNoche; en=en/(1.+en*.45); totalEmissiveRadiance+=gC*uFuerza*(gL*en*(.95+.45*uNoche)+gH*en*(.16+.20*uNoche)+gL*gL*uE1*gE*.22); }`;
+const luz = `if(uViva<.5){ float hil=.5+.5*sin(vMu.x*.031+vMu.z*.027+uT*.5); totalEmissiveRadiance+=mix(uCA,uCB,hil)*gL*(lu*(.34+2.1*uNoche)+uBajo*.05*uNoche+.055*uNoche); } else { float en=gE+lu*(.55+1.5*uNoche)+uBajo*.05*uNoche+.10*uNoche; en=en/(1.+en*.45); totalEmissiveRadiance+=gC*uFuerza*(gL*en*(1.7-.3*uNoche)+gH*en*(.16+.20*uNoche)+gL*gL*uE1*gE*.22); }`;
 function cuadro(dt, o) {
-  islas(dt); color(dt, o.ritmo, o.tempo, o.vel); const P = camera.position, mapa = VIEW.birdness; if (!(window.Hondo && Hondo.dentro)) estela(o.t, P);
+  if (viva()) islas(dt); color(dt, o.ritmo, o.tempo, o.vel, o.ca, o.cb); const P = camera.position, mapa = VIEW.birdness; if (!(window.Hondo && Hondo.dentro)) estela(o.t, P);
   U.uYo.value.set(mapa > .5 ? VIEW.focusX : P.x, mapa > .5 ? VIEW.focusZ : P.z, 170 + mapa * 900 + lim(P.y * .35, 0, 260), 1);
 }
 const grosor = v => { U.uGrosor.value = v / 100; try { localStorage.setItem('planetafunk.grosor', v); } catch (_) {} }, fuerza = v => { U.uFuerza.value = v / 100; try { localStorage.setItem('planetafunk.energia', v); } catch (_) {} };
@@ -136,5 +144,5 @@ const astros = (function () {
   return { cuadro(dt, n, ojo) { if (!S) { S = crea(0); L = crea(1); } [[S, sunMesh, 520, n[0]], [L, moonMesh, 400, n[1]]].forEach(([g, an, R, l], i) => { v[i] += (l - v[i]) * Math.min(1, dt * 6); const { h, a, b } = g.userData, k = v[i], f = i ? .55 + .45 * (1 - lim(sunElevation * 4 + .5, 0, 1)) : 1;
     g.position.copy(an.position); g.scale.setScalar(R * (1 + k * .07)); h.quaternion.copy(_vs.q); const w = dt * (.22 + k * .9); a.rotation.y += w; a.rotation.x += w * .37; b.rotation.y -= w * .7; b.rotation.z += w * .45; [h, a, b].forEach(m => { m.material.uniforms.uL.value = k; m.material.uniforms.uAl.value = f; }); }); } };
 })();
-return { U, glsl, luz, cuadro, grosor, fuerza, aire, astros, get listas() { return puestas.filter(Boolean).length; } };
+return { U, F, modo, alCambiar, glsl, luz, cuadro, grosor, fuerza, aire, astros, get listas() { return puestas.filter(Boolean).length; } };
 })();

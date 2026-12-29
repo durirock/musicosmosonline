@@ -361,14 +361,18 @@
             <input type="range" id="cfg-interval" min="0" max="4" step="1" value="1">
         </div>
         <div class="control-group">
-            <label>Tinta del dibujo en vuelo: <span id="val-ink">30</span>%</label>
-            <input type="range" id="cfg-ink" min="0" max="100" step="1" value="30">
+            <label>Tinta del dibujo en vuelo: <span id="val-ink">6</span>%</label>
+            <input type="range" id="cfg-ink" min="0" max="100" step="1" value="6">
         </div>
-        <div class="control-group">
+        <div class="control-group" id="cfg-trazos">
+            <label>Cómo se pintan los trazos</label>
+            <div style="display:flex;gap:8px"><button type="button" class="te-btn" data-v="0" style="flex:1">Original</button><button type="button" class="te-btn" data-v="1" style="flex:1">Energía azul</button></div>
+        </div>
+        <div class="control-group" data-viva>
             <label>Grosor de los trazos: <span id="val-grosor">32</span>%</label>
             <input type="range" id="cfg-grosor" min="8" max="100" step="1" value="32">
         </div>
-        <div class="control-group">
+        <div class="control-group" data-viva>
             <label>Energía viva en los trazos: <span id="val-energia">100</span>%</label>
             <input type="range" id="cfg-energia" min="0" max="200" step="5" value="100">
         </div>
@@ -1132,11 +1136,17 @@
             MAX_DEPTH: 90,                                   // m bajo el mar en mar abierto
             HILLSHADE: 0.65,                                 // peso del sombreado NO horneado
             LIGHT: new THREE.Vector3(-0.5, 0.7071, -0.5).normalize(),   // acimut 315° (NO), 45° de elevación
-            inkFlight: 0.30, inkBird: 0.85,                  // tinta del trazo: en vuelo · en vista de ave
+            inkFlight: 0.06, inkBird: 0.95,                  // tinta del trazo: en vuelo · en vista de ave
             LAND: [[0, '#3f7d47'], [40, '#5f9d53'], [100, '#9dc66f'], [170, '#e4da8a'], [240, '#d6aa5c'],
                    [320, '#b27b46'], [400, '#8f5037'], [470, '#a89a92'], [540, '#f4f4f1']],
-            SEA:  [[0, '#a5f3ec'], [4, '#4fd2d6'], [18, '#1c8fc9'], [45, '#1749a3'], [90, '#0b1748']]
+            SEA:  [[0, '#a8e1ef'], [4, '#6db8de'], [18, '#3478b5'], [45, '#1b4a8a'], [90, '#0a1b45']]
         };
+        // las dos maneras de pintar: la original y la energía azul (se elige en Ajustes)
+        const PINTA = [{ tierra: 'Clásica', mar: 'Clásico', agua: 0x2a7fb8, vuelo: 0.06, ave: 0.95, sea: TOPO.SEA },
+                       { tierra: 'Energía viva', mar: 'Calipso', agua: 0x1f8fc0, vuelo: 0.30, ave: 0.85, sea: [[0, '#a5f3ec'], [4, '#4fd2d6'], [18, '#1c8fc9'], [45, '#1749a3'], [90, '#0b1748']] }];
+        let pintaViva = false; try { pintaViva = localStorage.getItem('planetafunk.trazos') === 'viva'; } catch (_) {}
+        const pintaHoy = () => PINTA[+pintaViva];
+        { const p = pintaHoy(); TOPO.SEA = p.sea; TOPO.inkFlight = p.vuelo; TOPO.inkBird = p.ave; }
         TOPO.LAND = TOPO.LAND.map(([h, c]) => [h, new THREE.Color(c)]);
         TOPO.SEA  = TOPO.SEA.map(([h, c]) => [h, new THREE.Color(c)]);
         function topoColor(h, out) {
@@ -1170,7 +1180,11 @@
                     float ci  = e / uTopoInterval;
                     float fw  = max(fwidth(ci), 1e-4);
                     float dl  = abs(fract(ci + 0.5) - 0.5);
-                    float lw  = mix(0.45, 0.66, uTopoView);                // grosor: hilo en vuelo, trazo pleno en el mapa
+                    float viv = 0.0;
+#ifdef ENERGIA
+                    viv = uViva;
+#endif
+                    float lw  = mix(0.45, mix(1.0, 0.66, viv), uTopoView);                // grosor: hilo en vuelo, trazo pleno en el mapa
                     float ln  = 1.0 - smoothstep(0.4 * fw * lw, 1.4 * fw * lw, dl);
                     float cm  = e / (uTopoInterval * 5.0);
                     float fwm = max(fwidth(cm), 1e-4);
@@ -1180,8 +1194,8 @@
                     // Hasta ese punto, curvas apretadas = ladera abrupta, como en la carta.
                     float dn  = 1.0 - smoothstep(0.22, 0.55, fw);
                     float dnm = 1.0 - smoothstep(0.22, 0.55, fwm);
-                    vec3 lc = e < 0.0 ? vec3(0.05, 0.19, 0.42) : vec3(0.10, 0.12, 0.30);   // isóbatas azules · isohipsas índigo
-                    float a = max(ln * mix(0.07, 0.24, uTopoView) * dn, mst * mix(0.12, 0.48, uTopoView) * dnm) * uTopoContour;
+                    vec3 lc = e < 0.0 ? vec3(0.05, 0.19, 0.42) : mix(vec3(0.30, 0.17, 0.07), vec3(0.10, 0.12, 0.30), viv);   // isóbatas azules · isohipsas índigo
+                    float a = max(ln * mix(0.07, mix(0.40, 0.24, viv), uTopoView) * dn, mst * mix(0.12, mix(0.75, 0.48, viv), uTopoView) * dnm) * uTopoContour;
                     diffuseColor.rgb = mix(diffuseColor.rgb, lc, a);
                     // Trazo original del dibujo
                     
@@ -1206,7 +1220,7 @@
         // roughness baja = brillo especular PEQUEÑO y concentrado (el reflejo del sol/luna).
         // Súbela para agrandarlo, bájala para reducirlo aún más.
         const globalWaterMat = new THREE.MeshStandardMaterial({
-            color: 0x1f8fc0, roughness: 0.055, metalness: 0.18,
+            color: pintaHoy().agua, roughness: 0.055, metalness: 0.18,
             transparent: true, opacity: 0.5, depthWrite: false,   // CARTÓGRAFO: agua translúcida, deja ver la batimetría
             polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1
         });
@@ -2749,7 +2763,7 @@
         }
         function terrDefaults(d) {
             return { mass: 1, crest: 1, terrace: +d.P.terrace.toFixed(2), base: 0, vert: 1, invert: false, size: 1,
-                     land: TERR_PRESETS['Energía viva'].map(x => [...x]), sea: TERR_SEA_PRESETS['Calipso'].map(x => [...x]) };
+                     land: TERR_PRESETS[pintaHoy().tierra].map(x => [...x]), sea: TERR_SEA_PRESETS[pintaHoy().mar].map(x => [...x]) };
         }
         function terrMakeCfg(d) {
             const g = JSON.parse(JSON.stringify(TERR_SAVED[d.file] || {}));
@@ -2762,12 +2776,25 @@
             const { mass, crest, terrace, base, vert, invert, size, land, sea } = c;
             return { mass, crest, terrace, base, vert, invert, size, land, sea };
         }
+        const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+        // cambiar de manera de pintar, en vivo: los colores elegidos a mano no se tocan
+        function pintaCambia(v) {      // la llama funk/energia.js
+            pintaViva = v; const p = PINTA[+v], q = PINTA[+!v];
+            TOPO.SEA = p.sea.map(([h, c]) => [h, c.isColor ? c : new THREE.Color(c)]); TOPO.inkFlight = p.vuelo; TOPO.inkBird = p.ave;
+            globalWaterMat.color.setHex(p.agua); if (HZ.water) HZ.water.material.color.setHex(p.agua);
+            TINTA.drawings.forEach(d => {
+                const a = igual(d.cfg.land, TERR_PRESETS[q.tierra]), b = igual(d.cfg.sea, TERR_SEA_PRESETS[q.mar]); if (!a && !b) return;
+                if (a) d.cfg.land = TERR_PRESETS[p.tierra].map(x => [...x]); if (b) d.cfg.sea = TERR_SEA_PRESETS[p.mar].map(x => [...x]);
+                terrCompile(d.cfg); terrRegen(d.file);
+            });
+            if (window.Caudal && Caudal.mar) Caudal.mar(); terrSave(); hzInvalidate(); if (TE.open && TE.d) { teStops(); teBar(); }
+        }
         let terrSaveTimer = null;
         function terrSave() {
             clearTimeout(terrSaveTimer);
             terrSaveTimer = setTimeout(() => {
                 const all = {};
-                all.energia = 1; TINTA.FILES.forEach(f => { if (TERR_SAVED[f] && !TINTA.byFile.has(f)) all[f] = TERR_SAVED[f]; }); TINTA.drawings.forEach(d => all[d.file] = terrSerialize(d.cfg));
+                all.energia = 1; TINTA.FILES.forEach(f => { if (TERR_SAVED[f] && !TINTA.byFile.has(f)) all[f] = TERR_SAVED[f]; }); TINTA.drawings.forEach(d => { const c = all[d.file] = Object.assign({}, terrSerialize(d.cfg)), p = pintaHoy(); if (igual(c.land, TERR_PRESETS[p.tierra])) delete c.land; if (igual(c.sea, TERR_SEA_PRESETS[p.mar])) delete c.sea; });      // la carta de fábrica no se guarda: sigue a la manera de pintar
                 try { localStorage.setItem(TERR_STORE, JSON.stringify(all)); } catch (e) { /* sin almacenamiento: queda en memoria */ }
             }, 400);
         }
@@ -3480,9 +3507,18 @@
                 const el = document.getElementById('cfg-' + n), t = document.getElementById('val-' + n); el.value = t.innerText = Math.round(u.value * 100);
                 el.addEventListener('input', () => { fn(+el.value); t.innerText = el.value; });
             });
+            if (window.Energia) {
+                const caja = document.getElementById('cfg-trazos'), pinta = v => {
+                    caja.querySelectorAll('button').forEach(b => { const es = +b.dataset.v === +v; b.setAttribute('aria-pressed', es); b.style.opacity = es ? 1 : 0.5; b.style.boxShadow = es ? 'inset 0 0 0 1px currentColor' : 'none'; });
+                    document.querySelectorAll('#settings-panel [data-viva]').forEach(e => { e.style.display = v ? '' : 'none'; });
+                    document.getElementById('cfg-ink').value = document.getElementById('val-ink').innerText = Math.round(pintaHoy().vuelo * 100);
+                };
+                caja.querySelectorAll('button').forEach(b => b.addEventListener('click', () => Energia.modo(b.dataset.v === '1')));
+                Energia.alCambiar.push(pinta); pinta(Energia.modo());
+            }
             bind('cfg-ink', v => { TOPO.inkFlight = v / 100; document.getElementById('val-ink').innerText = v; });
             document.getElementById('btn-reset-settings').addEventListener('click', () => {
-                [['cfg-contour', 85], ['cfg-interval', 1], ['cfg-ink', 30], ['cfg-grosor', 32], ['cfg-energia', 100]].forEach(([id, v]) => {
+                [['cfg-contour', 85], ['cfg-interval', 1], ['cfg-ink', Math.round(pintaHoy().vuelo * 100)], ['cfg-grosor', 32], ['cfg-energia', 100]].forEach(([id, v]) => {
                     const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event('input'));
                 });
             });
@@ -4283,7 +4319,7 @@ void main(){
             mat.onBeforeCompile = hzShader;
             HZ.mesh = new THREE.Mesh(geo, mat); HZ.mesh.frustumCulled = false; HZ.mesh.visible = false;
             const wg = new THREE.PlaneGeometry(HZ.span, HZ.span, 64, 64); wg.rotateX(-Math.PI / 2);
-            const wm = new THREE.MeshStandardMaterial({ color: 0x2a7fb8, roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.6, depthWrite: false });
+            const wm = new THREE.MeshStandardMaterial({ color: pintaHoy().agua, roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.6, depthWrite: false });
             wm.onBeforeCompile = hzShader;
             HZ.water = new THREE.Mesh(wg, wm); HZ.water.position.y = SEA_LEVEL - 0.35; HZ.water.frustumCulled = false; HZ.water.visible = false;
             scene.add(HZ.mesh, HZ.water);
