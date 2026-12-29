@@ -3518,6 +3518,10 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
   btnSol.id = 'btn-buhito-sol'; btnSol.type = 'button'; btnSol.textContent = '↩\uFE0E'; btnSol.title = 'Sol · Sun'; btnSol.setAttribute('aria-label', 'volver al Sol · back to the Sun');
   btnSol.style.cssText = btn.style.cssText + ';display:none;padding:0;width:34px;height:34px;right:20px;' + (document.body.classList.contains('touch') ? 'top:248px' : 'bottom:222px');
   document.body.appendChild(btnSol);
+  // mientras se vuela: con sus ojos (primera persona) o viéndolo volar (tercera)
+  const btnVer = document.createElement('button'); btnVer.id = 'btn-buhito-vista'; btnVer.type = 'button';
+  btnVer.style.cssText = btn.style.cssText + ';display:none;' + (document.body.classList.contains('touch') ? 'top:252px;min-height:40px' : 'bottom:232px');
+  document.body.appendChild(btnVer);
 
   const BH = { anim: null, stage: 0, b: 0, ph: 0 };
   const owlW = new THREE.Vector3(), tmpPos = new THREE.Vector3();
@@ -3582,7 +3586,7 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
   }
   const enCamara = () => { aLocal(camera.position, L); return Math.hypot(L.x, L.y - 2, L.z) < 5.2; };
   const BOTON = ['⬆ BUHITO · B', '⬆ ENTRAR · B', '◉ HABITAR · B', '➶ VOLAR · B', '↩ SOLTAR · B'];
-  function etapa(n) { BH.stage = n; btn.textContent = BOTON[n].replace(/[⬆◉➶↩]/, '$&\uFE0E'); btnSol.style.display = n > 0 && n < 4 ? 'block' : 'none'; }
+  function etapa(n) { BH.stage = n; btn.textContent = BOTON[n].replace(/[⬆◉➶↩]/, '$&\uFE0E'); btnSol.style.display = n > 0 && n < 4 ? 'block' : 'none'; btnVer.style.display = n === 4 ? 'block' : 'none'; if (n === 4) rotularVista(); }
   function salirAlSol() { BH.anim = null; BH.ruta = null; etapa(0); returnToCenter(); }
   function irAlSol() { if (BH.stage === 3) { VB.hab = null; posar(); } if (enCamara()) { etapa(2); recorrer(rutaSalir(), salirAlSol); } else salirAlSol(); }   // desde adentro sale por el frente
   function siguiente() {
@@ -3594,7 +3598,7 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
   /* ══ SER EL BUHITO ══  «Una noche muy obscura un buho salió volando»: el primer libro de Andrés, en primero básico.
      Habitarlo es respirar detrás de sus párpados; volar es salir por el túnel con sus ojos y, ya afuera, verlo abrir las alas.
      Al soltarlo regresa solo a su nido y la cámara se queda exactamente donde estaba. */
-  const VB = { hab: null, modo: '', esc: .8, vel: 0, giro: 0, atras: 0, t: 0, p: new THREE.Vector3(), q: new THREE.Quaternion(), ida: null, vuelta: null, aleteo: 0, plegado: 1, visto: 0 };
+  const VB = { hab: null, modo: '', esc: .8, vel: 0, giro: 0, atras: 0, lejos: 15, primera: false, sigue: 1.3, t: 0, p: new THREE.Vector3(), q: new THREE.Quaternion(), ida: null, vuelta: null, aleteo: 0, plegado: 1, visto: 0 };
   const OJO = new THREE.Vector3(0, -1.1, .5), EU = new THREE.Euler(0, 0, 0, 'YXZ'), _f = new THREE.Vector3(), _u = new THREE.Vector3(), _w = new THREE.Vector3(), _z3 = new THREE.Vector3(0, 0, 1);
   // el ave: el mismo buhito, tendido, con alas de plumas de luz y los ojos abiertos
   const ave = new THREE.Group(); ave.visible = false; scene.add(ave);
@@ -3622,6 +3626,15 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
   const frase = document.createElement('div'); frase.style.cssText = 'position:fixed;left:50%;top:21vh;transform:translateX(-50%);z-index:60;pointer-events:none;opacity:0;transition:opacity 2.2s;text-align:center;color:#efe6ff;font:italic 21px/1.5 "Cormorant Garamond",Georgia,serif;text-shadow:0 0 10px #000,0 0 26px rgba(160,90,255,.7);width:min(90vw,520px)'; document.body.appendChild(frase);
   const ES = () => { try { return (localStorage.getItem('cml_idioma') || ((navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en')) === 'es'; } catch (_) { return true; } };
   function parpados(a, b, tinte) { const r = a * 74 + 6 * b; ojos.style.background = `radial-gradient(ellipse 78% 70% at 50% 50%,transparent ${r.toFixed(1)}%,rgba(${Math.round(30 + 60 * b)},${Math.round(16 + 24 * b)},${Math.round(40 + 90 * b)},${(tinte * .55).toFixed(2)}) ${(r + 22).toFixed(1)}%,rgba(2,3,9,.97) ${(r + 48).toFixed(1)}%)`; }
+
+  // las dos vistas del vuelo: el botón o la T cambian; la rueda o el pellizco acercan y alejan, y muy cerca se vuelve a sus ojos
+  const CERCA = 4.5, LEJOS = 90;
+  function rotularVista() { btnVer.textContent = VB.primera ? '➶\uFE0E ' + (ES() ? 'VERLO' : 'SEE IT') : '◉\uFE0E ' + (ES() ? 'SUS OJOS' : 'ITS EYES'); if (!IS_TOUCH) btnVer.textContent += ' · T'; }
+  function verDesde(primera) { VB.primera = primera; VB.sigue = 3.2; if (!primera) VB.lejos = Math.max(VB.lejos, 15); rotularVista(); }
+  function acercar(d) {                                // d: lo que movieron la rueda o los dedos (positivo aleja)
+    VB.sigue = 5; if (VB.primera) { if (d > 0) { VB.primera = false; VB.lejos = CERCA; rotularVista(); } return; }
+    VB.lejos = Math.min(LEJOS, VB.lejos * Math.exp(THREE.MathUtils.clamp(d, -40, 40) * .016)); if (VB.lejos < CERCA) { VB.primera = true; rotularVista(); }
+  }
 
   function habitar() {
     terminarVuelta(); BH.anim = null; vueloDetener(); VUELO.idle = 0; if (_isOrbiting) exitOrbit(); _isTransitioning = false;
@@ -3688,7 +3701,7 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
       I.c.getPointAt(e, camera.position); I.c.getPointAt(Math.min(1, e + .05), _mt); if (e > .94) I.c.getTangentAt(1, _mt).add(camera.position);
       if (_mt.distanceToSquared(camera.position) > 1e-5) { _mm.lookAt(camera.position, _mt, _ejeY); _mq.setFromRotationMatrix(_mm); I.q.slerp(_mq, Math.min(1, dt * 4)); }
       camera.quaternion.copy(I.q); _lastCamPos.copy(camera.position); _lastCamQuat.copy(camera.quaternion);
-      if (I.k >= 1) { VB.ida = null; VB.p.copy(camera.position); EU.setFromQuaternion(I.q, 'YXZ'); camYaw = EU.y; camPitch = EU.x; VB.yawC = camYaw; VB.pitC = camPitch; VB.vel = 40; VB.plegado = 1; VB.guia = { y: camYaw, p: camPitch }; ojos.style.display = 'none'; }
+      if (I.k >= 1) { VB.ida = null; VB.p.copy(camera.position); EU.setFromQuaternion(I.q, 'YXZ'); camYaw = EU.y; camPitch = EU.x; VB.yawC = camYaw; VB.pitC = camPitch; VB.vel = 40; VB.plegado = 1; VB.sigue = 1.3; camRadius = 90; VB.guia = { y: camYaw, p: camPitch }; ojos.style.display = 'none'; }
       return;
     }
     // planeo libre: adelante/atrás, girar, subir; arrastrar mira y dirige
@@ -3708,13 +3721,16 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
     if (_w.distanceTo(P) < 60 * S && !libre(aLocal(_w, Lp))) { aLocal(VB.p, L); const ok = ['x', 'y', 'z'].reduce((v, ax) => { const q = v.clone(); q[ax] = Lp[ax]; return libre(q) ? q : v; }, L.clone()); _w.copy(aMundo(ok)); VB.vel *= .9; }
     const ds = _w.distanceTo(sunWorld.value), rs = 5.2 * solEscala + 3; if (ds < rs) _w.sub(sunWorld.value).setLength(rs).add(sunWorld.value);   // al Sol se lo rodea
     VB.p.copy(_w);
-    // la cámara sale de sus ojos y se queda atrás; la rueda o el pellizco la acercan hasta volver a mirar con ellos
-    const zoom = THREE.MathUtils.clamp((camRadius - 15) / 75, 0, 3.2); VB.atras += ((zoom < .12 ? 0 : 7.2 * VB.esc * (camera.aspect < .8 ? 1.5 : 1) * (.35 + .65 * zoom)) * (1 + VB.vel * .0016) - VB.atras) * damp(1.3, dt);
+    // la cámara sale de sus ojos y se queda atrás
+    if (camRadius !== 90) { acercar(camRadius - 90); camRadius = 90; }
+    VB.atras += ((VB.primera ? 0 : VB.lejos * (camera.aspect < .8 ? 1.4 : 1) * (1 + VB.vel * .0016)) - VB.atras) * damp(VB.sigue, dt);
     VB.plegado += (0 - VB.plegado) * damp(1.6, dt);
     EU.set(VB.pitC, VB.yawC, VB.giro * .22, 'YXZ'); camera.quaternion.setFromEuler(EU); _u.set(0, 1, 0).applyQuaternion(camera.quaternion); _f.set(0, 0, -1).applyQuaternion(camera.quaternion);
-    camera.position.copy(VB.p).addScaledVector(_f, -VB.atras).addScaledVector(_u, VB.atras * .22);
-    if (camera.position.distanceTo(P) < 60 * S && !libre(aLocal(camera.position, Lp))) camera.position.copy(VB.p).addScaledVector(_f, -1.7);
-    ave.visible = VB.atras > 1.5; ave.position.copy(VB.p); ave.scale.setScalar(VB.esc);
+    for (let k = 0, a = VB.atras; k < 7; k++, a *= .6) {   // si detrás hay árbol o Sol, se arrima
+      camera.position.copy(VB.p).addScaledVector(_f, -a).addScaledVector(_u, a * .22);
+      if (camera.position.distanceTo(sunWorld.value) > rs && (camera.position.distanceTo(P) > 60 * S || libre(aLocal(camera.position, Lp)))) break;
+    }
+    ave.visible = camera.position.distanceTo(VB.p) > 1.5; ave.position.copy(VB.p); ave.scale.setScalar(VB.esc);
     ave.quaternion.setFromEuler(EU.set(-camPitch * .85, camYaw + Math.PI, -VB.giro * .9, 'YXZ'));
     batir(dt, t, THREE.MathUtils.clamp(Math.max(ad, su) * .8 + (rap && ad ? .3 : 0) + (VB.t < 3 ? .5 : 0), 0, 1));
     _lastCamPos.copy(camera.position); _lastCamQuat.copy(camera.quaternion);
@@ -3730,6 +3746,13 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
   btn.addEventListener('pointerdown', e => e.stopPropagation(), true);
   btn.addEventListener('click', e => { e.stopPropagation(); btn.blur(); siguiente(); });
   btnSol.addEventListener('pointerdown', e => e.stopPropagation(), true);
+  btnVer.addEventListener('pointerdown', e => e.stopPropagation(), true);
+  btnVer.addEventListener('click', e => { e.stopPropagation(); btnVer.blur(); verDesde(!VB.primera); });
+  addEventListener('keydown', e => {
+    if ((e.key !== 't' && e.key !== 'T') || e.ctrlKey || e.metaKey || e.altKey || e.repeat || BH.stage !== 4 || panelAbierto()) return;
+    const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+    verDesde(!VB.primera);
+  });
   btnSol.addEventListener('click', e => { e.stopPropagation(); btnSol.blur(); irAlSol(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && BH.stage > 2 && !panelAbierto()) { soltarBuho(); e.stopImmediatePropagation(); } }, true);
   // quien toma la cámara (Sol, teletransporte, vuelo) suelta al buhito; él sabe volver
