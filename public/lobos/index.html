@@ -2067,6 +2067,9 @@ cv.addEventListener('pointerdown', (e) => { if (S.phase !== 'forest') return; to
 cv.addEventListener('pointermove', (e) => { if (e.pointerId !== LOOK.id) return; const dx = e.clientX - LOOK.x, dy = e.clientY - LOOK.y; LOOK.x = e.clientX; LOOK.y = e.clientY; const k = e.pointerType === 'touch' ? .0075 : .005;
   CAM.yaw -= dx * k; CAM.pitch = clamp(CAM.pitch + dy * k * .8, -.2, 1.15); CAM.dragT = S.T; });
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((n) => cv.addEventListener(n, (e) => { if (e.pointerId === LOOK.id) LOOK.id = null; }));
+// avanzar y girar la cámara a la vez: mouse sin clic con las teclas, segundo dedo con el joystick (lo llama mando.js)
+window.miradaGirar = (dx, dy, tactil) => { if (S.phase === 'casa') { const k = tactil ? .0045 : .0032; CASA.yaw -= dx * k; CASA.pitch = clamp(CASA.pitch - dy * k, -1.1, 1.1); return; }
+  if (S.phase !== 'forest') return; tocar(); const k = tactil ? .0075 : .004; CAM.yaw -= dx * k; CAM.pitch = clamp(CAM.pitch + dy * k * .8, -.2, 1.15); CAM.dragT = S.T; };
 cv.addEventListener('wheel', (e) => { if (S.phase !== 'forest') return; e.preventDefault(); CAM.dist = clamp(CAM.dist * (1 + e.deltaY * .0012), 2.6, 32); }, { passive: false });
 { const T2 = new Map(); let d0 = 0, k0 = 0; cv.addEventListener('touchstart', (e) => { for (const t of e.changedTouches) T2.set(t.identifier, t); if (T2.size === 2) { const [a, b] = [...T2.values()]; d0 = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); k0 = CAM.dist; } }, { passive: true });
   cv.addEventListener('touchmove', (e) => { for (const t of e.changedTouches) if (T2.has(t.identifier)) T2.set(t.identifier, t); if (T2.size === 2 && S.phase === 'forest') { const [a, b] = [...T2.values()]; const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); if (d0 > 10) CAM.dist = clamp(k0 * d0 / d, 2.6, 32); } }, { passive: true });

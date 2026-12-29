@@ -46,7 +46,8 @@ function crear(THREE, buf, op) {
   const inv = HU.map(h => new THREE.Matrix4().makeTranslation(-h.a.x, -h.a.y, -h.a.z)), esq = new THREE.Skeleton(HU.map(h => h.bone), inv);
 
   /* ── el pelo ── */
-  const U = { uEsp: { value: 0 }, uBase: { value: new THREE.Color() }, uClaro: { value: new THREE.Color() }, uMancha: { value: new THREE.Color() }, uGr: { value: 0 }, uCab: { value: 1 }, uRim: { value: new THREE.Color(0x9fb8ff) }, uRimK: { value: .32 }, uLatido: { value: 0 }, uLatC: { value: new THREE.Color(0xff5ad0) }, uAire: { value: v3() } };
+  const U = { uEsp: { value: 0 }, uBase: { value: new THREE.Color() }, uClaro: { value: new THREE.Color() }, uMancha: { value: new THREE.Color() }, uGr: { value: 0 }, uCab: { value: 1 }, uRim: { value: new THREE.Color(0x9fb8ff) }, uRimK: { value: .32 }, uLatido: { value: 0 }, uLatC: { value: new THREE.Color(0xff5ad0) }, uAire: { value: v3() }, uFluK: { value: .3 } }, FL = op.flujo || { uFlu: { value: 0 }, uE1: { value: new THREE.Color(0x17e8df) }, uE2: { value: new THREE.Color(0x1f7dff) }, uE4: { value: new THREE.Color(0x8a4dff) } };
+  ['uFlu', 'uE1', 'uE2', 'uE4'].forEach(k => U[k] = FL[k]);
   const CAPAS = ligero ? 3 : 7, mallas = [], grupo = new THREE.Group(); grupo.name = 'felino';
   function pelaje(capa) {
     const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .62, metalness: 0, skinning: true }); const uC = { value: capa / CAPAS };
@@ -59,7 +60,7 @@ function crear(THREE, buf, op) {
         transformed += normal*uGr*(1.-cara)*(1.-pata*.4);
         float largo = mix(.0165,.006,max(cara*.9,pata)) * mix(1.,1.35,smoothstep(.55,.45,position.y)*(1.-pata));
         transformed += (normal*(.75) + vec3(0.,-.18,.42)*uCapa + uAire*uCapa)*largo*uCapa;`);
-      s.fragmentShader = `varying float vAo; varying vec3 vR; uniform float uCapa,uEsp,uRimK,uLatido; uniform vec3 uBase,uClaro,uMancha,uRim,uLatC;\n${RUIDO}` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      s.fragmentShader = `varying float vAo; varying vec3 vR; uniform float uCapa,uEsp,uRimK,uLatido,uFlu,uFluK; uniform vec3 uE1,uE2,uE4; uniform vec3 uBase,uClaro,uMancha,uRim,uLatC;\n${RUIDO}` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
         vec3 ojo = vec3(abs(vR.x),vR.yz)-vec3(0.0414,0.8172,-0.7066); float cuenca = length(ojo*vec3(1.,1.18,1.));
         if (uCapa > 0. && cuenca < .0195) discard;
         float hebra = fh(floor(vR*vec3(520.,520.,300.)));
@@ -68,7 +69,7 @@ function crear(THREE, buf, op) {
         float cara = smoothstep(-.56,-.64,vR.z)*step(.68,vR.y), boca = cara*smoothstep(.792,.772,vR.y)*smoothstep(-.70,-.74,vR.z);
         vec3 pe = mix(uBase, uClaro, clamp(max(barr, boca)+ (uEsp>.5? .0 : 0.),0.,1.)*.92);
         pe *= .82 + .36*fn(vR*vec3(60.,60.,18.));
-        float mota = 0.;
+        float mota = 0., linea = 0.;
         if (uEsp < 1.5) {
           float tr = smoothstep(.34,.46,vR.y)*(1.-cara)*(1.-smoothstep(.55,.68,vR.z));       // rosetas en el tronco, motas en patas, cara y cola
           vec3 p = vR + .012*vec3(fn(vR*40.),fn(vR*40.+9.),fn(vR*40.+17.));
@@ -79,7 +80,9 @@ function crear(THREE, buf, op) {
           float an = smoothstep(.62,.74,vR.z)*smoothstep(.35,.6,sin(vR.z*62.+fn(vR*30.)*2.)); mota = mix(max(mo*(1.-smoothstep(.62,.7,vR.z)),an), ros, tr);
           if (cara > .5) mota *= smoothstep(.79,.82,vR.y)*.8;
           pe = mix(pe, pe*vec3(.90,.72,.5), tr*step(.36,bor)*.45*step(.5,uEsp));
-        } else { pe = mix(pe, uMancha, smoothstep(1.22,1.34,vR.z)*.9); pe = mix(pe, pe*.78, smoothstep(.70,.78,vR.y)*(1.-cara)*.5); }
+          linea = mota;
+        } else { vec3 p = vR*vec3(7.,9.,6.) + .35*vec3(fn(vR*11.),fn(vR*11.+5.),fn(vR*11.+9.)); vec2 c = celda(p); linea = (1.-smoothstep(.035,.085,c.y-c.x))*smoothstep(.16,.36,vR.y)*(1.-cara)*.8;      // el puma lleva las runas finas de los dibujos
+          pe = mix(pe, uMancha, smoothstep(1.22,1.34,vR.z)*.9); pe = mix(pe, pe*.78, smoothstep(.70,.78,vR.y)*(1.-cara)*.5); }
         pe = mix(pe, uMancha, mota*(uEsp<.5?.75:.94));
         float oreja = smoothstep(.868,.885,vR.y)*step(vR.z,-.55); pe = mix(pe, uMancha, oreja*step(-.612,vR.z)*.85); pe = mix(pe, mix(uClaro,vec3(.75,.5,.45),.35)*(uEsp<.5?.8:1.), oreja*(1.-step(-.616,vR.z))*.7);
         float labio = cara*(1.-smoothstep(.0,.005,abs(vR.y-.752-.03*abs(vR.x))))*smoothstep(-.70,-.73,vR.z); float lagri = cara*smoothstep(.012,.004,abs(abs(vR.x)-.034+ (vR.y-.83)*.35))*smoothstep(-.70,-.73,vR.z)*smoothstep(.79,.81,vR.y)*(1.-smoothstep(.835,.845,vR.y));
@@ -89,7 +92,9 @@ function crear(THREE, buf, op) {
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         { vec3 vd = normalize(vViewPosition); float fr = pow(1.-clamp(dot(normalize(vNormal),vd),0.,1.),2.6);
           totalEmissiveRadiance += (uRim*uRimK + uLatC*uLatido*.9)*fr*(.35+.65*vAo)*(uEsp<.5?1.:.5);
-          totalEmissiveRadiance += uLatC*uLatido*.22*mota*(uEsp<.5?1.:.25); }`);
+          // las líneas llevan la energía viva: el mismo color que corre por los trazos del suelo
+          float o1 = fn(vec3(vR.xy*3.,vR.z*3.2-uFlu*.9)), o2 = fn(vR*2.1+vec3(0.,uFlu*.3,uFlu*.5)); vec3 fl = mix(mix(uE2,uE1,smoothstep(.30,.68,o1)),uE4,smoothstep(.52,.78,o2)*.65);
+          totalEmissiveRadiance += fl*linea*uFluK*(.35+.9*smoothstep(.25,.75,o1))*(.4+.6*vAo); }`);
     };
     m.customProgramCacheKey = () => 'felino' + (capa ? 'capa' : 'piel'); return m;
   }
@@ -122,11 +127,11 @@ function crear(THREE, buf, op) {
   const LEN = {}; const dist = (a, b) => J[a].distanceTo(J[b]); ['i', 'd'].forEach(k => { LEN['f' + k] = [dist('hom' + k, 'cod' + k), dist('cod' + k, 'mun' + k)]; LEN['h' + k] = [dist('cad' + k, 'rod' + k), dist('rod' + k, 'tar' + k)]; });
   const S = { f: 0, vv: 0, pit: 0, rol: 0, y: null, agacha: 0, cae: 0, caeV: 0, aire: 0, mira: 0, pest: 3, t: 0, giro: 0, suelos: [0, 0, 0, 0], pisa: [0, 0, 0, 0], ruge: 0, curva: 0, hp: 0, ht: 0 };
   const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4(), RB = new THREE.Matrix4(), centro = v3(0, .60, .05), lum = J.lumbar, tor = J.torax, T = {};
-  let topePelo = CAPAS, fl = 0, ff = 0, alza = 0, curv = 0;
+  let topePelo = CAPAS, fl = 0, ff = 0, alza = 0, curv = 0, recX = 0, recY = 0, recZ = 0;
   function rotX(p, c, a) { const y = p.y - c.y, z = p.z - c.z, k = Math.cos(a), s = Math.sin(a); p.y = c.y + y * k - z * s; p.z = c.z + y * s + z * k; return p; }
   function tronco(p) {                       // un punto del cuerpo en reposo → dónde está ahora
     const r = p.clone(); if (r.z > lum.z) rotX(r, lum, fl * sua(lum.z, .40, r.z)); else if (r.z < tor.z + .1) rotX(r, tor, ff * sua(tor.z + .1, -.40, r.z));
-    r.x += curv * (r.z - .05) * Math.abs(r.z - .05); r.y -= centro.y; r.z -= centro.z; r.applyMatrix4(RB); r.y += centro.y + alza; r.z += centro.z; return r;
+    r.x += curv * (r.z - .05) * Math.abs(r.z - .05); r.y -= centro.y; r.z -= centro.z; r.applyMatrix4(RB); r.x += recX; r.y += centro.y + alza + recY; r.z += centro.z + recZ; return r;
   }
   function ik(A, C, l1, l2, dob) {          // dos huesos en el plano del cuerpo; dob: hacia dónde dobla
     const dx = C.x - A.x, dy = C.y - A.y, dz = C.z - A.z; let d = Math.hypot(dy, dz) || 1e-5; const mx = (l1 + l2) * .992, mn = Math.abs(l1 - l2) * 1.08 + .02; let k = 1; if (d > mx) k = mx / d; else if (d < mn) k = mn / d;
@@ -159,6 +164,9 @@ function crear(THREE, buf, op) {
     RB.makeRotationFromEuler(_e.set(S.pit + cimP, 0, S.rol + ladeo + pas * .03 * sn(TAU * F) * (1 - quieto), 'YXZ'));
     const X = v3(1, 0, 0).applyMatrix4(RB), dy = (S.y - y0);
 
+    // en la ladera el cuerpo cuelga de su propia perpendicular: así los hombros quedan sobre las manos y ninguna pata se descoyunta
+    recZ = .60 * sn(S.pit) * .58 * (1 - ai); recX = -.60 * sn(S.rol) * .8 * (1 - ai); recY = -.60 * (1 - cp * c(S.rol)) * .58 * (1 - ai);
+
     /* tronco, cuello y cabeza: el cuerpo se mueve, la mirada no */
     ['pelvis', 'lumbar', 'torax'].forEach(k => T[k] = tronco(J[k])); T.c0 = tronco(J.c0);
     S.mira += (lim(s.mira || 0, -1, 1) - S.mira) * Math.min(1, dt * 5); T.cuello = tronco(J.cuello);
@@ -183,7 +191,7 @@ function crear(THREE, buf, op) {
       lz = mez(lz, z0, quieto); lift *= 1 - quieto; dob *= 1 - quieto; const lx = rest.x * (1 - gal * .28 - pas * (1 - quieto) * .22) + curv * lz * Math.abs(lz);
       // en el aire: subiendo, las manos adelante y las patas atrás; bajando, las manos buscan el suelo
       const sube = lim((s.vy || 0) * .2, -1, 1), az = p.del ? mez(-.62, -.72, (sube + 1) / 2) : mez(.16, .86, (sube + 1) / 2), ay = p.del ? mez(.14, .40, (sube + 1) / 2) : mez(.20, .26, (sube + 1) / 2);
-      const cs = Math.cos(S.pit), py = sue(lx, lz * cs); let gy = (py - S.y) / esc; S.suelos[i] += (gy - S.suelos[i]) * Math.min(1, dt * 26); gy = lim(S.suelos[i], -.75, .75);
+      const cs = Math.cos(S.pit), py = sue(lx, lz * cs); let gy = (py - S.y) / esc; S.suelos[i] += (gy - S.suelos[i]) * Math.min(1, dt * 26); gy = lim(S.suelos[i], -1.05, 1.05);
       const tz = mez(lz * cs, az, ai), ty = mez(rest.y + gy + lift + dy / esc, ay + S.pit * -az * .6, ai);
       const PB = v3(lx, ty, tz), alf = mez(dob, p.del ? .9 : .75, ai) - (ai > .5 ? 0 : S.pit) * -1 * (u < duty ? 1 : .5);
       if (p.del) {

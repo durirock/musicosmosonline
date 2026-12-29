@@ -5,7 +5,8 @@
 | Archivo | Qué hace |
 |---|---|
 | `js/textos.js` | todo lo que se lee, en español e inglés |
-| `js/espacio.js` | el planeta visto desde lejos, el ensō de dos hebras, las cuatro lunas y el título en tinta |
+| `js/espacio.js` | el planeta visto desde lejos, hecho sobre el código de Lobos y Yemanyá: su aire, su cielo, las cuatro lunas en órbita, la cámara y el título original de 2004 |
+| `js/lunas.js` | tocar una luna, acercarse y abrir en ella la web original que guarda |
 | `js/mundo.js` | terreno infinito, agua, árboles, casas, luz del día |
 | `js/cuerpo.js` | personas y animales |
 | `js/poderes.js` · `js/juego.js` | árbol de poderes, zazen, joyas, mapa, paneles |

@@ -74,6 +74,10 @@
       .pie a{color:#7dffb0;text-decoration:none}
       .aviso{min-height:1em;margin-top:5px;font-size:14px;color:#ffe08a;text-align:center}
       .x{position:absolute;top:8px;right:10px;width:32px;height:32px;border:0;background:none;color:#8fb9a0;font-size:18px;cursor:pointer}
+      /* con menu-vivo.js (celular): al costado, bajo la semilla, lejos de las palancas */
+      :host(.costado){left:max(calc(var(--mv-x,10px) - 8px),env(safe-area-inset-left))!important;right:auto!important;top:calc(var(--mv-y,50%) + 28px)!important;bottom:auto!important}
+      :host(.costado) .pista{left:60px;right:auto;bottom:19px}
+      :host(.costado) .tarjeta{position:fixed;left:max(12px,env(safe-area-inset-left));right:auto;bottom:calc(12px + env(safe-area-inset-bottom));max-height:calc(100dvh - 24px);overflow-y:auto}
       @media (prefers-reduced-motion:reduce){.tarjeta{transition:none}}
     </style>
     <div class="pista" id="pista"></div>

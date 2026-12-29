@@ -14,6 +14,7 @@
     },
     {
       "id": "yemanya",
+      "pedido": true,
       "nombre": "Yemanya · planeta mar",
       "autora": "Nicole Moretic · yemanya.org",
       "creado": "2026-12",
@@ -26,6 +27,7 @@
     },
     {
       "id": "lobos",
+      "pedido": true,
       "nombre": "Psicología Conjetural · el planeta de los Lobos",
       "autor": "Giorgio Tamburini · tamburini.cl",
       "creado": "2026-12",

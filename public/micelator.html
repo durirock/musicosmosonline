@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <script src="umbral.js"></script>
     <meta name="author" content="Andrés Daniel Prado Ceroni · Chamalnquimyst Labs">
 <meta name="copyright" content="© 2026 Andrés Daniel Prado Ceroni · Chamalnquimyst Labs">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
@@ -838,6 +839,27 @@
 <!-- puente con la nube de KP: si KP del PC está apagado, Micelator usa la sesión de kpweb -->
 <script src="kp-nube.js"></script>
 <!-- red de mundos: astrolabio, viaje por los universos y llegada con velo (Micelator es un mundo más) -->
+<!-- celular: la barra de herramientas se guarda en un menú desplegable (menu-vivo.js, lo carga portal.js) -->
+<script>
+window.MENU_VIVO = { cajon: { arriba: 14, derecha: 12, hojas: [
+  { sel: '#btn-undo', simbolo: '↩', nombre: ['Deshacer', 'Undo'] },
+  { sel: '#btn-new', simbolo: '✦', nombre: ['Nuevo proyecto', 'New project'] },
+  { sel: '#btn-save', simbolo: '◈', nombre: ['Guardar', 'Save'] },
+  { sel: '#btn-load', simbolo: '◇', nombre: ['Abrir un mapa', 'Open a map'] },
+  { sel: '#btn-load-cegg', simbolo: '◆', nombre: ['Huevo de pendientes', 'Egg of pending tasks'] },
+  { sel: '#btn-map2d', simbolo: '▦', nombre: ['Vista plana', 'Flat view'] },
+  { sel: '#btn-help', simbolo: '?', nombre: ['Guía', 'Guide'] }
+] }, paneles: ['#mic-portal', '#help-tooltip'] };
+</script>
+<style>
+@media (pointer: coarse) {
+  html.mv-panel #mv-cajon { display: none; }
+  html.mv .action-buttons { display: none; }
+  html.mv #mic-vistas { max-width: calc(100vw - 24px); }
+}
+@media (pointer: coarse) and (max-width: 700px) { html.mv #mic-vistas { top: 68px; width: max-content; } html.mv #stats-panel { top: 170px; } }
+@media (pointer: coarse) and (max-height: 500px) { :root:root { --mv-x: 210px; } }
+</style>
 <script src="portal.js" data-mundo="micelator"></script>
 </head>
 <body>
@@ -3210,7 +3232,7 @@ function setupJoypads() {
         const rect = joypadElement.getBoundingClientRect();
         const centerX = rect.left + rect.width / 2;
         const centerY = rect.top + rect.height / 2;
-        const touch = event.touches ? event.touches[0] : event; 
+        const touch = event.touches ? (event.targetTouches[0] || event.touches[0]) : event; 
         
         let dx = (touch.clientX - centerX) / (rect.width / 2);
         let dy = (touch.clientY - centerY) / (rect.height / 2); 
@@ -3310,7 +3332,7 @@ function onTouchStart(event) {
         return;
     }
     
-    const touch = event.touches[0]; 
+    const touch = event.targetTouches[0]; 
     const now = Date.now(); 
     
     if (now - lastTapTime < 300) { 
@@ -3353,7 +3375,7 @@ function onTouchMove(event) {
         return; 
     }
     
-    const touch = event.touches[0]; 
+    const touch = event.targetTouches[0]; 
     updateMouseVector(touch);
     
     if (DragManager.activeNode && (!isFocusMode && !isFlying)) { 
@@ -3394,7 +3416,22 @@ function onTouchMove(event) {
     event.preventDefault();
 }
 
-function onTouchEnd() { 
+// avanzar con las teclas y girar la cámara moviendo el mouse, sin clic (lo llama mando.js)
+window.miradaGirar = (dx, dy) => {
+    if (isEditingNode || isCreatingNode || isFlying || isExiting) return;
+    const L = Math.PI / 2 - 0.1;
+    if (isFocusMode) {
+        orbitYaw += dx * CONFIG.orbitSpeed * 0.2;
+        orbitPitch = Math.max(-L, Math.min(L, orbitPitch - dy * CONFIG.orbitSpeed * 0.2));
+        return;
+    }
+    yawAngle -= dx * CONFIG.mouseSensitivity;
+    pitchAngle = Math.max(-L, Math.min(L, pitchAngle - dy * CONFIG.mouseSensitivity));
+    hideHoverPreview();
+};
+
+function onTouchEnd(event) {
+    if (event && event.target.closest && event.target.closest('.joypad')) return;   // soltar un joystick no corta la mirada del otro dedo
     if (DragManager.activeNode) { 
         if (DragManager.isDragging) {
             finishDraggingNode(); 
@@ -6359,6 +6396,6 @@ if (document.readyState === 'complete') arrancar(); else window.addEventListener
 
 <script src="pulso-vivo.js" data-mundo="micelator" defer></script>
 <!-- la mirada libre: giroscopio del teléfono, segundo dedo, mando PS4/PS5 y touchpad -->
-<script src="mando.js"></script>
+<script src="mando.js" data-tactil="propia"></script>
 </body>
 </html>
