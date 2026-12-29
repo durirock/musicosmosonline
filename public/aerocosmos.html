@@ -1305,8 +1305,7 @@
         // Súbela para agrandarlo, bájala para reducirlo aún más.
         const globalWaterMat = new THREE.MeshStandardMaterial({
             color: pintaHoy().agua, roughness: 0.055, metalness: 0.18,
-            transparent: true, opacity: 0.5, depthWrite: false,   // CARTÓGRAFO: agua translúcida, deja ver la batimetría
-            polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1
+            transparent: true, opacity: 0.5, depthWrite: false   // CARTÓGRAFO: agua translúcida, deja ver la batimetría
         });
         globalWaterMat.onBeforeCompile = s => { worldCurvatureShader.onBeforeCompile(s); if (window.PF) PF.agua(s); };
 

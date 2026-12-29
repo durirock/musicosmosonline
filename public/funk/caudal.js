@@ -70,7 +70,7 @@ function gobierna(ms) {
   if (document.hidden || ms > 250) { M.v.length = 0; return; } M.quieto -= ms / 1000; if (M.quieto > 0) return; if (pend.n > 40) { M.v.length = 0; return; }      // mientras el mundo se teje no se juzga
   M.v.push(ms); if (M.v.length < 80) return; const o = M.v.slice().sort((a, b) => a - b), bajo = o[10], med = o[40], alto = o[66], g = gpu(); M.v.length = 0; EQ.ms = med; EQ.gpuMs = g; if (med < 9.5) EQ.hz = 120; else if (med < 12.5 && EQ.hz < 90) EQ.hz = 90;
   const nat = Math.min(devicePixelRatio || 1, niv().pr), treinta = Math.abs(med - 33.3) < 1.7 && bajo > 30.5;      // casi todos los cuadros a 33 ms: huele a tope
-  const anda = VE.length() > 6 && !(window.Hondo && Hondo.dentro), piso = EQ.movil ? 1 : 2; M.largos = anda && med < 22 && o.filter(x => x > 26).length >= 4 ? M.largos + 1 : 0;
+  const anda = VE.length() > 6 && !(window.Hondo && Hondo.dentro), piso = vista === 'a' ? 0 : EQ.movil ? 1 : 2; M.largos = (anda || vista === 'a') && med < 22 && o.filter(x => x > 26).length >= 4 ? M.largos + 1 : 0;
   if (med < 24) EQ.tope = false;
   if (M.sonda !== null) { const n = M.sonda; M.sonda = null; if (treinta) { EQ.tope = true; EQ.nivel = n; EQ.pr = Math.min(devicePixelRatio || 1, NIV[n].pr); M.quieto = 3; aplica(); return; } recuerda(); return; }      // con mucho menos trabajo siguió igual: era un tope. Se devuelve todo
   if (treinta && (EQ.tope || (g !== null && g < 26))) { EQ.tope = true; return; }
@@ -171,7 +171,8 @@ function fino(s) {
   Object.assign(s.uniforms, U); s.vertexShader = 'attribute vec4 aMorf; attribute vec4 aNorL; float gY=0.; uniform vec2 uPil; uniform float uRad,uNace; uniform vec4 uFino; uniform vec2 uLejo; varying vec2 vXZ;\n' + s.vertexShader.replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
     objectNormal=normalize(mix(objectNormal,aNorL.xyz,smoothstep(uRad-460.,uRad-185.,distance((modelMatrix*vec4(position,1.)).xz,uPil))));`).replace('#include <begin_vertex>', `#include <begin_vertex>
     { vec2 w=(modelMatrix*vec4(position,1.)).xz; vXZ=w; float d=distance(w,uPil), k=0.; if(aMorf.z>100.) k=smoothstep(uFino.x,uFino.y,d); else if(aMorf.z>50.) k=smoothstep(uFino.z,uFino.w,d); else if(aMorf.z>25.) k=smoothstep(uLejo.x,uLejo.y,d);
-      float cae=position.y; float y=mix(cae,aMorf.x,k); float mar=${SEA_LEVEL.toFixed(2)}, e=y-mar; y=mix(y,mix(y,aMorf.y,smoothstep(uRad-460.,uRad-185.,d)),smoothstep(3.,14.,abs(e))); y=e<0.?min(y,mar+max(e,-1.)):max(y,mar+min(e,1.)); gY=y-cae; transformed.y+=(y-cae)+(aMorf.w-cae)*(1.-uNace); }`);
+      float cae=position.y; float y=mix(cae,aMorf.x,k); float mar=${SEA_LEVEL.toFixed(2)}, e=y-mar; y=mix(y,mix(y,aMorf.y,smoothstep(uRad-460.,uRad-185.,d)),smoothstep(3.,14.,abs(e))); y=e<0.?min(y,mar+max(e,-1.)):max(y,mar+min(e,1.)); gY=y-cae; if(e<0.) y+=max((y-mar)*min(d*.005,12.),-14.)*(1.-smoothstep(uRad-420.,uRad-170.,d));      // de lejos el fondo baja un poco: agua y arena no se disputan la orilla
+      transformed.y+=(y-cae)+(aMorf.w-cae)*(1.-uNace); }`);
   s.fragmentShader = GLD + s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if(1.-smoothstep(uRad-160.,uRad-20.,distance(vXZ,uPil))<=ign(gl_FragCoord.xy)) discard; if(distance(vXZ,uBoca.xy)<uBoca.z) discard;');
   s.fragmentShader = LIE + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
  { float kL=smoothstep(uRad-460.,uRad-185.,distance(vXZ,uPil)); if(kL>0.){ vec4 t=lienzo(vXZ); diffuseColor.rgb=mix(diffuseColor.rgb,t.rgb,t.a*kL); } }`);

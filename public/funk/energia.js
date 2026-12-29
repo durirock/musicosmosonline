@@ -15,7 +15,7 @@ const Energia = window.Energia = (function () {
 'use strict';
 const lim = THREE.MathUtils.clamp, MOV = IS_MOBILE, V4 = () => new THREE.Vector4(), leer = (k, d) => { try { const v = parseFloat(localStorage.getItem(k)); return isFinite(v) ? v : d; } catch (_) { return d; } };
 let NI = MOV ? 3 : 5; const NE = MOV ? 6 : 12, C = h => new THREE.Color(h);
-const vacia = new THREE.DataTexture(new Uint8Array([0, 8]), 1, 1, THREE.LuminanceAlphaFormat); vacia.needsUpdate = true;
+const vacia = new THREE.DataTexture(new Uint8Array([0, 0, 0, 8]), 1, 1, THREE.RGBAFormat); vacia.needsUpdate = true;
 const U = { uViva: { value: 0 }, uTin: { value: [] }, uIsA: { value: [] }, uIsB: { value: [] }, uIsC: { value: [] }, uGrosor: { value: leer('planetafunk.grosor', 32) / 100 }, uFuerza: { value: leer('planetafunk.energia', 100) / 100 }, uEst: { value: Array.from({ length: NE }, V4) }, uYo: { value: V4() }, uFlu: { value: 0 },
   uE1: { value: C(0x17e8df) }, uE2: { value: C(0x1f7dff) }, uE3: { value: C(0x0b2f9e) }, uE4: { value: C(0x8a4dff) } };
 for (let i = 0; i < 5; i++) { U.uTin.value.push(vacia); U.uIsA.value.push(V4()); U.uIsB.value.push(V4()); U.uIsC.value.push(V4()); }
@@ -42,8 +42,11 @@ function color(dt, ritmo, tempo, vel, ca, cb) {
 /* distancia al alma del trazo (su línea central, de un punto de ancho), medida en medios anchos del propio trazo. Así la línea
    se puede afinar cuanto se quiera sin que se corte. Corre en un Worker */
 function campo(s, W, H) {
-  const N = W * H, D = Math.SQRT2, a = new Uint8Array(N), d = new Float32Array(N); let vivos = [];
-  for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) { const i = y * W + x; if (s[i] > 100) { a[i] = 1; d[i] = 1e3; vivos.push(i); } }
+  const N = W * H, D = Math.SQRT2, LADO = [[1, 2], [W, 2 * W], [W + 1, 2 * W + 2], [W - 1, 2 * W - 2]], a = new Uint8Array(N), d = new Float32Array(N); let vivos = [];
+  for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) { const i = y * W + x; if (s[i] > 100) a[i] = 1; else if (s[i] > 42) { const v = s[i]; for (const [u, t] of LADO) if (v >= s[i - u] && v >= s[i + u] && v - s[i - t] > 9 && v - s[i + t] > 9) { a[i] = 2; break; } } }
+  /* los trazos tenues también son trazo: antes se cortaban. Solo se botan las motas sueltas */
+  { const p = []; for (let i = 0; i < N; i++) if (a[i] === 2) { p.length = 0; p.push(i); a[i] = 3; let firme = false; for (let h = 0; h < p.length; h++) for (const [u] of LADO) for (const j of [p[h] - u, p[h] + u]) { if (a[j] === 1) firme = true; else if (a[j] === 2) { a[j] = 3; p.push(j); } } if (!firme && p.length < 9) for (const j of p) a[j] = 0; } }
+  for (let i = 0; i < N; i++) if (a[i]) { a[i] = 1; d[i] = 1e3; vivos.push(i); }
   for (let i = W; i < N; i++) if (d[i]) d[i] = Math.min(d[i], d[i - 1] + 1, d[i - W] + 1, d[i - W - 1] + D, d[i - W + 1] + D);
   for (let i = N - W - 1; i > 0; i--) if (d[i]) d[i] = Math.min(d[i], d[i + 1] + 1, d[i + W] + 1, d[i + W + 1] + D, d[i + W - 1] + D);
   /* se pela por los bordes hasta dejar solo el alma (Zhang y Suen) */
@@ -51,21 +54,30 @@ function campo(s, W, H) {
       const p2 = a[i - W], p3 = a[i - W + 1], p4 = a[i + 1], p5 = a[i + W + 1], p6 = a[i + W], p7 = a[i + W - 1], p8 = a[i - 1], p9 = a[i - W - 1], b = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9; if (b < 2 || b > 6) continue;
       const c = (p2 < p3) + (p3 < p4) + (p4 < p5) + (p5 < p6) + (p6 < p7) + (p7 < p8) + (p8 < p9) + (p9 < p2); if (c !== 1) continue; if (f ? p2 & p4 & p8 || p2 & p6 & p8 : p2 & p4 & p6 || p4 & p6 & p8) continue; fuera.push(i); } for (const i of fuera) a[i] = 0; q += fuera.length; } if (!q) break; borde = borde.filter(i => a[i]); }
   /* desde el alma hacia afuera: la distancia y el ancho que tenía el trazo ahí */
-  let e = new Float32Array(N).fill(99); const w = new Float32Array(N).fill(1.5); for (const i of borde) { e[i] = 0; w[i] = Math.max(1.3, Math.min(2.3, d[i])); }
-  const pasa = (i, j, k) => { if (e[j] + k < e[i]) { e[i] = e[j] + k; w[i] = w[j]; } };
+  let e = new Float32Array(N).fill(99); const w = new Float32Array(N).fill(1.5), de = new Int32Array(N).fill(-1); for (const i of borde) { e[i] = 0; de[i] = i; w[i] = Math.max(1.3, Math.min(2.3, d[i])); }
+  const pasa = (i, j, k) => { if (e[j] + k < e[i]) { e[i] = e[j] + k; w[i] = w[j]; de[i] = de[j]; } };
   for (let i = W + 1; i < N; i++) { pasa(i, i - 1, 1); pasa(i, i - W, 1); pasa(i, i - W - 1, D); pasa(i, i - W + 1, D); } for (let i = N - W - 2; i >= 0; i--) { pasa(i, i + 1, 1); pasa(i, i + W, 1); pasa(i, i + W + 1, D); pasa(i, i + W - 1, D); }
+  /* cerca del trazo se guarda hacia dónde queda su alma, no solo a qué distancia: entre un punto y otro eso sigue siendo exacto,
+     y mirando de cerca la línea puede ser un hilo. Se promedia con los vecinos del mismo trazo para que no salga en peldaños */
+  const o = new Uint8Array(N * 4); for (let i = 0; i < N; i++) { o[i * 4] = o[i * 4 + 1] = 255; if (e[i] > 5 || de[i] < 0) continue; const x = i % W, y = (i / W) | 0, X = de[i] % W, Y = (de[i] / W) | 0; let sx = 0, sy = 0, n = 0;
+    for (let b = -2; b < 3; b++) for (let c = -2; c < 3; c++) { const j = i + b * W + c; if (j < 0 || j >= N || de[j] < 0) continue; const u = de[j] % W, v = (de[j] / W) | 0; if (Math.abs(u - X) + Math.abs(v - Y) > 4) continue; const q = 1 / (1 + b * b + c * c); sx += (u - c) * q; sy += (v - b) * q; n += q; }
+    let vx = sx / n - x, vy = sy / n - y; if (de[i] === i) { const l = Math.hypot(vx, vy); if (l > .3) { vx *= .3 / l; vy *= .3 / l; } }      // sobre el alma misma no se corre: así no se abre en los cruces
+    o[i * 4] = Math.max(0, Math.min(255, Math.round((vx / 10 + .5) * 254))); o[i * 4 + 1] = Math.max(0, Math.min(255, Math.round((vy / 10 + .5) * 254))); }
   for (let p = 0; p < 2; p++) { const b = e.slice(); for (let i = W + 1; i < N - W - 1; i++) if (e[i] < 24) b[i] = (e[i] * 4 + (e[i - 1] + e[i + 1] + e[i - W] + e[i + W]) * 2 + e[i - W - 1] + e[i - W + 1] + e[i + W - 1] + e[i + W + 1]) / 16; e = b; }      // sin escalones
-  const o = new Uint8Array(N * 2); for (let i = 0; i < N; i++) { o[i * 2] = 255 * Math.max(0, 1 - Math.max(0, e[i] - .45) / w[i] / 4); o[i * 2 + 1] = Math.min(255, w[i] * 8); } return o;
+  for (let i = 0; i < N; i++) { o[i * 4 + 2] = 255 * Math.max(0, 1 - Math.max(0, e[i] - .45) / w[i] / 4); o[i * 4 + 3] = Math.min(255, w[i] * 8); } return o;
 }
 let ob = null, ocupado = false; const tex = new Map();       // dibujo → textura (null mientras se prepara)
 function prepara(d) {
   if (ocupado) return; ocupado = true; tex.set(d.file, null);
-  const lista = o => { ocupado = false; const t = new THREE.DataTexture(o, d.SW, d.SH, THREE.LuminanceAlphaFormat); t.magFilter = THREE.LinearFilter; t.minFilter = renderer.capabilities.isWebGL2 ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.generateMipmaps = renderer.capabilities.isWebGL2; t.anisotropy = Math.min(Caudal.EQ.nivel < 2 ? 2 : 4, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; tex.set(d.file, t); };
+  const lista = o => { const g2 = renderer.capabilities.isWebGL2, t = new THREE.DataTexture(g2 ? null : o, d.SW, d.SH, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = g2 ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.generateMipmaps = false; t.anisotropy = Math.min(Caudal.EQ.nivel < 2 ? 2 : 4, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; if (g2) { renderer.initTexture(t); sube = { t, o, d, y: 0 }; } else { ocupado = false; tex.set(d.file, t); } };
   try { if (!ob) ob = new Worker(URL.createObjectURL(new Blob([campo.toString() + ';onmessage=e=>{const m=e.data,o=campo(m.s,m.W,m.H);postMessage(o,[o.buffer])}'], { type: 'text/javascript' }))); ob.onmessage = e => lista(e.data); ob.onerror = () => { ob = null; lista(campo(d.sharp, d.SW, d.SH)); }; ob.postMessage({ s: d.sharp, W: d.SW, H: d.SH }); }
   catch (_) { lista(campo(d.sharp, d.SW, d.SH)); }
 }
+let sube = null;                                             // la textura entra por franjas, una por cuadro, para no tironear
+function franja() { const { t, o, d, y } = sube, h = Math.min(64, d.SH - y), q = d.SW * 4; t.generateMipmaps = y + h === d.SH; renderer.copyTextureToTexture({ x: 0, y }, { isDataTexture: true, image: { width: d.SW, height: h, data: o.subarray(y * q, (y + h) * q) } }, t); sube.y += h; if (sube.y === d.SH) { sube = null; ocupado = false; tex.set(d.file, t); } }
 const puestas = [null, null, null, null, null]; let tI = 0;
 function islas(dt) {
+  if (sube) franja();
   for (let i = 0; i < NI; i++) { const p = puestas[i], c = U.uIsC.value[i]; if (p) c.x += ((p.sale ? 0 : 1) - c.x) * Math.min(1, dt * (p.sale ? 5 : 1.6)); if (p && p.sale && c.x < .02) { puestas[i] = null; c.x = 0; U.uTin.value[i] = vacia; } }
   tI -= dt; if (tI > 0) return; tI = .35; const x = VIEW.focusX, z = VIEW.focusZ, q = []; if (TINTA.MODE !== 'procedural') { const a = Math.round(x / TINTA.CELL), b = Math.round(z / TINTA.CELL); for (let i = a - 2; i <= a + 2; i++) for (let j = b - 2; j <= b + 2; j++) { const s = tintaIsland(i, j); if (s) q.push([Math.hypot(s.cx - x, s.cz - z), s]); } }
   q.sort((a, b) => a[0] - b[0]); const van = q.slice(0, NI).map(a => a[1]); for (const p of puestas) if (p && !van.includes(p.s)) p.sale = true; else if (p) p.sale = false;
@@ -82,7 +94,7 @@ function estela(t, P) { if (Math.hypot(P.x - ux, P.z - uz) < 75) return; ux = P.
 const glsl = () => {
   const una = i => `if(uIsC[${i}].x>0.){ vec2 d=w-uIsA[${i}].xy; mat2 R=mat2(uIsA[${i}].z,-uIsA[${i}].w,uIsA[${i}].w,uIsA[${i}].z); vec2 l=(R*d)*uIsB[${i}].xy, q=abs(l)*2.;
     if(max(q.x,q.y)<1.1){ float m=1.; if(dot(q,q)>${(Math.max(.05, (1 - 2 * TINTA.EDGE) / 1.12) ** 2).toFixed(3)}){ float a=atan(l.y,l.x+1e-6), r=pow(pow(q.x,2.6)+pow(q.y,2.6),.3846)*(1.+.07*sin(a*5.+uIsB[${i}].z)+.04*sin(a*11.-uIsB[${i}].z*2.)); m=1.-smoothstep(${(1 - 2 * TINTA.EDGE).toFixed(2)},1.,r); } m*=uIsC[${i}].x;
-    if(m>0.){ vec4 t=TEXG(uTin[${i}],l+.5,(R*wx)*uIsB[${i}].xy,(R*wy)*uIsB[${i}].xy); cub=max(cub,smoothstep(0.,.05,m)*uIsC[${i}].x); m=smoothstep(0.,.5,m); float rel=(1.-t.r)*4., fw=clamp(pas*uIsB[${i}].w/max(1.3,t.a*31.9),.02,3.), g=max(min(uGrosor*1.15,.17+fw*uGrosor*3.),min(fw*.5,.9));      /* de cerca no engorda: la línea se mantiene fina en la pantalla */ float li=(1.-smoothstep(g-fw*.6,g+fw*.6,rel))*mix(1.,.6,smoothstep(1.2,3.,fw)); gL=max(gL,li*m); gH=max(gH,exp(-max(0.,rel-g)*1.7)*m*(1.-smoothstep(1.,3.,fw)*.6)); } } }`;
+    if(m>0.){ vec4 t=TEXG(uTin[${i}],l+.5,(R*wx)*uIsB[${i}].xy,(R*wy)*uIsB[${i}].xy); cub=max(cub,smoothstep(0.,.05,m)*uIsC[${i}].x); m=smoothstep(0.,.5,m); float anc=max(1.3,t.a*31.9), le=(1.-t.b)*4., rel=length(t.xy*255./254.-.5)*10./anc; rel=mix(rel,max(rel,le),smoothstep(.35,.6,le)); float fw=clamp(pas*uIsB[${i}].w/anc,.004,3.), g=max(min(uGrosor*1.15,.07+fw*uGrosor*3.),min(fw*.5,.9));      /* de cerca no engorda: la línea se mantiene fina en la pantalla */ float li=(1.-smoothstep(g-fw*.6,g+fw*.6,rel))*mix(1.,.6,smoothstep(1.2,3.,fw)); gL=max(gL,li*m); gH=max(gH,exp(-max(0.,rel-g)*1.7)*m*(1.-smoothstep(1.,3.,fw)*.6)); } } }`;
   return `#define ENERGIA
 #if __VERSION__>=300
 #define TEXG(s,u,a,b) textureGrad(s,u,a,b)
