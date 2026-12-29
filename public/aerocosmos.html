@@ -138,6 +138,9 @@
         .joy-base { position: absolute; left: 92px; top: calc(100% - 96px); width: 116px; height: 116px; transform: translate(-50%, -50%); border-radius: 50%;
             background: radial-gradient(circle, rgba(255,255,255,.05) 0%, rgba(255,255,255,0) 70%); border: 1px solid rgba(255,255,255,.22); transition: opacity .5s, border-color .2s; }
         #joy-right .joy-base { left: calc(100% - 92px); }
+        /* celulares angostos (360 px): las palancas se apartan de Subir, Bajar y ⋯ */
+        @media (max-width: 379px) { .joy-base { width: 106px; height: 106px; left: 70px; } #joy-right .joy-base { left: calc(100% - 70px); } }
+        @media (max-height: 700px) { body.movil:has(#mob-hojas.abierta) :is(#nutrir-orbe, #mv-semilla) { visibility: hidden; } }
         .joy-knob { position: absolute; left: 50%; top: 50%; width: 42px; height: 42px; margin: -21px 0 0 -21px; border-radius: 50%;
             background: rgba(230,235,242,.16); border: 1px solid rgba(255,255,255,.5); box-shadow: inset 0 1px 0 rgba(255,255,255,.15); }
         .joy-zone.on .joy-base { border-color: rgba(79,220,214,.6); }
@@ -194,7 +197,8 @@
         body.movil #view-chip { bottom: auto; top: 6px; padding: 3px 6px; font-size: 9px; gap: 2px; }
         body.movil #view-chip span { padding: 2px 6px; }
         body.movil #view-bar { display: none; }
-        body.movil #launch-chip { bottom: calc(146px + env(safe-area-inset-bottom)); font-size: 10px; }
+        body.movil #launch-chip { bottom: calc(160px + env(safe-area-inset-bottom)); font-size: 10px; }
+        body.movil:has(#mob-hojas.abierta) #launch-chip { visibility: hidden; }
         body.movil #ph-mood { bottom: calc(178px + env(safe-area-inset-bottom)); font-size: 11px; }
         /* con menu-vivo.js: arriba quedan solo el título y ☰ */
         html.mv body.movil .top-buttons, html.mv body.movil #view-chip { display: none; }
@@ -205,7 +209,7 @@
         @media (max-height: 500px) {
             body.movil #mob-inst { top: 34px; }
             body.movil #ph-toasts { top: 58px; }
-            body.movil[data-mode="fly"], body.movil[data-mode="walk"] { --mv-x: 100px; }   /* el radar ocupa el borde */
+            body.movil[data-mode="fly"], body.movil[data-mode="walk"] { --mv-x: 112px; }   /* el radar ocupa el borde */
         }
         /* con un panel abierto, lo demás le deja el lugar */
         body.movil:has(:is(#settings-panel, #music-panel, #radio-panel, #terrain-editor)[style*="block"]) :is(#mv-semilla, #nutrir-orbe, #mob-actions, #piki-hud, #radar-box, #mob-inst, #mode-status) { display: none !important; }
@@ -244,7 +248,7 @@
         body.movil #radar-txt { font-size: 7.5px; width: 78px; margin-left: -4px; }
         body.movil #radar-txt .rt2 { display: none; }
         body.movil[data-mode="fly"] .ui-overlay, body.movil[data-mode="walk"] .ui-overlay { left: 90px; }
-        body.movil[data-mode="fly"] #piki-hud, body.movil[data-mode="walk"] #piki-hud { left: 90px; top: 46px; }
+        body.movil[data-mode="fly"] #piki-hud, body.movil[data-mode="walk"] #piki-hud { left: 106px; top: 46px; }
         /* instrumentos de vuelo: minimizables (queda el vario a la vista) */
         .inst-head { display: flex; justify-content: flex-end; margin: -6px -4px 4px 0; }
         #instruments.min .inst-full { display: none; }
@@ -5105,7 +5109,7 @@ void main(){
             clearTimeout(uiTimer);
             uiTimer = setTimeout(() => {
                 const busy = ['settings-panel', 'music-panel', 'radio-panel', 'terrain-editor', 'map2d'].some(id => { const el = document.getElementById(id); return el && getComputedStyle(el).display !== 'none'; });
-                if (busy) uiWake(); else document.body.classList.add('ui-idle');
+                if (busy || document.querySelector('#mob-hojas.abierta')) uiWake(); else document.body.classList.add('ui-idle');
             }, 5000);
         }
         function holdBtn(id, on, off) {
