@@ -88,7 +88,9 @@ function termina() { if (!graba) return; [...dedos.keys()].forEach(suelta); grab
 function ahora() { const f = N() && N().fase(); if (!f || !sonando()) return null; if (f.c.cuenta) return f.paso > 15.4 ? { s: 0, pre: 1 } : null; return { s: f.k * 16 + f.paso, f }; }
 
 /* ── tocar en vivo ─────────────────────────────────────────────────────────── */
-const dedos = new Map(); let acorde = null;
+const dedos = new Map(); let acorde = null, toque = 0;
+/* si el equipo va lento, el toque llega tarde: se cuenta desde cuando el dedo bajó, no desde que nos enteramos */
+const tarde = () => { const d = (performance.now() - toque) / 1000; toque = 0; return d > 0 && d < 3 ? d : 0; };
 function notaViva(x) {      // x: { m } | { c, t } | { k }  →  nota de la pista elegida
   const p = P(), i = I[p.i]; if (i.tipo === 'ritmo') return x.k ? { k: x.k, v: fuerza } : null;
   if (i.tipo === 'altura') { let m = x.m !== undefined ? x.m : x.c !== undefined ? 40 : null; if (m === null) return null; while (m < i.lo) m += 12; while (m > i.hi) m -= 12; return { m, v: fuerza, d: dura }; }
@@ -96,14 +98,15 @@ function notaViva(x) {      // x: { m } | { c, t } | { k }  →  nota de la pist
   const w = M.pisar(p.i, [x.m], manoPos + 3).filter(q => ![...dedos.values()].some(d => d.n.c === q.c)); if (w[0]) return Object.assign({ v: fuerza, d: dura }, w[0]); const A = i.afin; for (let c = A.length - 1; c >= 0; c--) { const t = x.m - A[c]; if (t >= 0 && t <= i.trastes && ![...dedos.values()].some(d => d.n.c === c)) return { c, t, v: fuerza, d: dura }; } return null;
 }
 function pulsa(id, x, v) {
+  const re = tarde();
   if (dedos.has(id) || !P()) return; const n = notaViva(x); if (!n) return; if (v) n.v = v; if (artis && I[P().i].art.includes(artis)) n.a = artis; if (window.PF && PF.prepara) PF.prepara(); const k = N(); if (!k) return; if (audioCtx.state === 'suspended') audioCtx.resume(); if (!sonando() && !isAudioPlaying) alza();
-  const e = M.golpesDe(Object.assign({}, P(), { on: true }), Object.assign({ s: 0 }, n, n.k ? {} : { d: 14 }), [n]), d = { n, son: k.prueba(e, .14), t: audioCtx.currentTime }; if (k.andando === false && !k.listo) avisa('Afinando los instrumentos… · Tuning up…'); dedos.set(id, d); prende(n, true);
-  if (graba) { const a = ahora(); if (a) { const tot = z.c * 16; let s, o = 0; if (iman) { let b = 9; for (let q = Math.floor(a.s) - 1; q <= Math.floor(a.s) + 2; q++) { const l = Math.abs(q + (mod(q, 2) ? z.sw * 2 - 1 : 0) - a.s); if (l < b) { b = l; s = q; } } } else { s = Math.round(a.s); o = Math.round((a.s - s) * 100) / 100; } d.s = mod(s, tot); d.o = o; if (n.k) { mete(Object.assign({ s: d.s }, n, iman ? {} : { o })); pinta(); } } }
+  const e = M.golpesDe(Object.assign({}, P(), { on: true }), Object.assign({ s: 0 }, n, n.k ? {} : { d: 14 }), [n]), d = { n, son: k.prueba(e, .14), t: audioCtx.currentTime - re }; if (k.andando === false && !k.listo) avisa('Afinando los instrumentos… · Tuning up…'); dedos.set(id, d); prende(n, true);
+  if (graba) { const a = ahora(); if (a) { const tot = z.c * 16; a.s -= re * z.bpm / 15; let s, o = 0; if (iman) { let b = 9; for (let q = Math.floor(a.s) - 1; q <= Math.floor(a.s) + 2; q++) { const l = Math.abs(q + (mod(q, 2) ? z.sw * 2 - 1 : 0) - a.s); if (l < b) { b = l; s = q; } } } else { s = Math.round(a.s); o = Math.round((a.s - s) * 100) / 100; } d.s = mod(s, tot); d.o = o; if (n.k) { mete(Object.assign({ s: d.s }, n, iman ? {} : { o })); pinta(); } } }
   else if (lapiz) { if (!acorde) acorde = { s: cur, n: 0 }; acorde.n++; foto(); const w = Object.assign({ s: acorde.s }, n); mete(w); sel = w; listo(); veS(acorde.s); }
 }
 function suelta(id) {
-  const d = dedos.get(id); if (!d) return; dedos.delete(id); if (!d.n.k) d.son.suelta(); prende(d.n, false);
-  if (graba && d.s !== undefined && !d.n.k) { const st = 60 / z.bpm / 4, l = (audioCtx.currentTime - d.t) / st, w = Object.assign({ s: d.s }, d.n, { d: Math.min(z.c * 16 - d.s, iman ? Math.max(1, Math.round(l)) : Math.max(.5, Math.round(l * 10) / 10)) }); if (!iman) w.o = d.o; mete(w); if (N()) N().reescribe(true); pinta(); }
+  const re = tarde(), d = dedos.get(id); if (!d) return; dedos.delete(id); if (!d.n.k) d.son.suelta(); prende(d.n, false);
+  if (graba && d.s !== undefined && !d.n.k) { const st = 60 / z.bpm / 4, l = (audioCtx.currentTime - re - d.t) / st, w = Object.assign({ s: d.s }, d.n, { d: Math.min(z.c * 16 - d.s, iman ? Math.max(1, Math.round(l)) : Math.max(.5, Math.round(l * 10) / 10)) }); if (!iman) w.o = d.o; mete(w); if (N()) N().reescribe(true); pinta(); }
   if (acorde && !--acorde.n) { cur = (acorde.s + Math.max(1, Math.round(dura))) % (z.c * 16); acorde = null; pinta(); }
 }
 /* entra una nota: reemplaza la que estuviera en el mismo sitio y acorta la que venía sonando en esa cuerda */
@@ -113,12 +116,12 @@ function prueba(n) { if (!n || sonando()) return; if (window.PF && PF.prepara) P
 /* ── dibujar ───────────────────────────────────────────────────────────────── */
 const NEGRO = { tinta: '#101820', tenue: '#8a94a0', fondo: '#ffffff', nota: '#101820', sel: '#101820', raya: '#c7ced6', papel: true }, NOCHE = { tinta: '#dcecff', tenue: 'rgba(190,220,255,.40)', fondo: '#0c1c44', nota: '#4fdcd6', sel: '#c4b0ff', raya: 'rgba(148,200,255,.13)' };
 const signos = {}, camino = k => signos[k] || (signos[k] = new Path2D(SG[k]));
-function signo(g, k, x, y, e, col) { g.save(); g.translate(x, y); g.scale(e / 250, e / 250); g.fillStyle = col; g.fill(camino(k)); g.restore(); }
+function signo(g, k, x, y, e, col) { g.save(); g.translate(x, y); g.scale(e / 360, e / 360); g.fillStyle = col; g.fill(camino(k)); g.restore(); }
 const ANCHO = { n4: 1.18, n2: 1.18, n1: 1.69 }, LAB = { ritmo: 92, cuerda: 40, altura: 52 };
 /* medidas de una pista: alto total y dónde cae cada cosa */
-function medidas(p, e) {
+function medidas(p, e, usadas) {
   const i = I[p.i]; e = e || 1;
-  if (i.tipo === 'ritmo') { const h = 25 * e, F = M.FILAS[p.i]; return { tipo: 'ritmo', F, h, top: 20 * e, alto: 20 * e + F.length * h + 6, lab: LAB.ritmo * (e > 1 ? 1.2 : 1), e }; }
+  if (i.tipo === 'ritmo') { const h = 25 * e, F = M.FILAS[p.i].filter(f => !usadas || usadas.some(n => n.k === f[0])); return { tipo: 'ritmo', F, h, top: 20 * e, alto: 20 * e + F.length * h + 6, lab: LAB.ritmo * (e > 1 ? 1.2 : 1), e }; }
   if (i.tipo === 'cuerda') { const n = i.afin.length, h = (n === 4 ? 27 : 23) * e, top = 34 * e; return { tipo: 'cuerda', n, h, top, base: top + (n - 1) * h, alto: top + (n - 1) * h + 62 * e, lab: LAB.cuerda * e, e }; }
   const E = 9 * e, doble = i.clave === 'doble', arriba = 6 * E, y0 = 20 * e + arriba; return { tipo: 'altura', E, doble, clave: i.clave, y0, alto: y0 + 4 * E + (doble ? 6.5 * E + 4 * E : 0) + 6 * E + 12 * e, lab: (LAB.altura + Math.abs(z.fif) * 9.5) * e, e };
 }
@@ -222,14 +225,14 @@ function superficie() {
 }
 function dedoSuperficie() {
   const s = $('.tf-su'), en = e => { const q = document.elementFromPoint(e.clientX, e.clientY); return q && q.closest && q.closest('[data-x]'); };
-  s.addEventListener('pointerdown', e => { const q = en(e); if (!q || e.button) return; e.preventDefault(); try { s.setPointerCapture(e.pointerId); } catch (_) {} puntos[e.pointerId] = q.dataset.n; pulsa('p' + e.pointerId, JSON.parse(q.dataset.x)); });
-  s.addEventListener('pointermove', e => { if (puntos[e.pointerId] === undefined) return; const q = en(e); if (!q || q.dataset.n === puntos[e.pointerId] || !s.contains(q)) return; suelta('p' + e.pointerId); puntos[e.pointerId] = q.dataset.n; pulsa('p' + e.pointerId, JSON.parse(q.dataset.x)); });      // resbalar de tecla en tecla
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => s.addEventListener(n, e => { delete puntos[e.pointerId]; suelta('p' + e.pointerId); }));
+  s.addEventListener('pointerdown', e => { toque = e.timeStamp; const q = en(e); if (!q || e.button) return; e.preventDefault(); try { s.setPointerCapture(e.pointerId); } catch (_) {} puntos[e.pointerId] = q.dataset.n; pulsa('p' + e.pointerId, JSON.parse(q.dataset.x)); });
+  s.addEventListener('pointermove', e => { toque = e.timeStamp; if (puntos[e.pointerId] === undefined) return; const q = en(e); if (!q || q.dataset.n === puntos[e.pointerId] || !s.contains(q)) return; suelta('p' + e.pointerId); puntos[e.pointerId] = q.dataset.n; pulsa('p' + e.pointerId, JSON.parse(q.dataset.x)); });      // resbalar de tecla en tecla
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => s.addEventListener(n, e => { toque = e.timeStamp; delete puntos[e.pointerId]; suelta('p' + e.pointerId); }));
 }
 /* teclado del computador: la fila del medio son las blancas; la de arriba, las negras. Z y X cambian de octava */
 const FILA = { KeyA: 0, KeyW: 1, KeyS: 2, KeyE: 3, KeyD: 4, KeyF: 5, KeyT: 6, KeyG: 7, KeyY: 8, KeyH: 9, KeyU: 10, KeyJ: 11, KeyK: 12, KeyO: 13, KeyL: 14, KeyP: 15, Semicolon: 16 }, PADS = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK', 'KeyL', 'KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT']; let cifra = 0, octPC = 0;
 function tecla(e) {
-  if (!abierto) return; const esc_ = e.code === 'Escape', escribe = /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range'; e.stopImmediatePropagation(); if (escribe) { if (esc_ || e.code === 'Enter') e.target.blur(); return; } if (e.type === 'keyup') { suelta(e.code); return; }
+  if (!abierto) return; toque = e.timeStamp; const esc_ = e.code === 'Escape', escribe = /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range'; e.stopImmediatePropagation(); if (escribe) { if (esc_ || e.code === 'Enter') e.target.blur(); return; } if (e.type === 'keyup') { suelta(e.code); return; }
   const ve = $('.tf-ve').classList.contains('ve'); if (esc_) { if (ve && z) cierraVe(); else cerrar(); return; } if (ve) return; if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') { e.preventDefault(); return deshace(); } if (e.ctrlKey || e.metaKey || e.altKey || !P()) return; const tipo = I[P().i].tipo;
   if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) toca(); return; } if (e.code === 'Enter' && e.target.tagName === 'BUTTON') return; if (e.code === 'Enter') { e.preventDefault(); if (!e.repeat) grabar(); return; }
   if (e.code === 'Delete' || e.code === 'Backspace') { e.preventDefault(); return borra(); }
@@ -240,7 +243,7 @@ function tecla(e) {
 }
 /* piano o teclado MIDI */
 function midi() {
-  if (!navigator.requestMIDIAccess) return avisa('Este navegador no recibe MIDI. Prueba con Chrome · This browser has no MIDI. Try Chrome'); navigator.requestMIDIAccess().then(a => { const une = () => { let n = 0; a.inputs.forEach(x => { n++; x.onmidimessage = m => { if (!abierto || !P()) return; const [q, k, v] = m.data, t = q & 240; if (t === 144 && v) { const F = I[P().i].tipo === 'ritmo' && (M.FILAS[P().i].find(f => f[2] === k) || M.FILAS[P().i].slice().reverse()[mod(k - 36, M.FILAS[P().i].length)]); pulsa('m' + k, F ? { k: F[0] } : { m: k }, lim(.25 + v / 127 * .75, .25, 1)); } else if (t === 128 || t === 144) suelta('m' + k); }; }); midiOn = n > 0; botones(); return n; }; const n = une(); a.onstatechange = une; avisa(n ? 'Piano MIDI conectado: toca y suena · MIDI keyboard connected: just play' : 'No veo un teclado MIDI conectado. Enchúfalo y se reconoce solo · No MIDI keyboard found. Plug it in and it will show up'); }, () => avisa('El navegador no dio permiso para usar MIDI · The browser did not allow MIDI'));
+  if (!navigator.requestMIDIAccess) return avisa('Este navegador no recibe MIDI. Prueba con Chrome · This browser has no MIDI. Try Chrome'); navigator.requestMIDIAccess().then(a => { const une = () => { let n = 0; a.inputs.forEach(x => { n++; x.onmidimessage = m => { if (!abierto || !P()) return; toque = m.timeStamp; const [q, k, v] = m.data, t = q & 240; if (t === 144 && v) { const F = I[P().i].tipo === 'ritmo' && (M.FILAS[P().i].find(f => f[2] === k) || M.FILAS[P().i].slice().reverse()[mod(k - 36, M.FILAS[P().i].length)]); pulsa('m' + k, F ? { k: F[0] } : { m: k }, lim(.25 + v / 127 * .75, .25, 1)); } else if (t === 128 || t === 144) suelta('m' + k); }; }); midiOn = n > 0; botones(); return n; }; const n = une(); a.onstatechange = une; avisa(n ? 'Piano MIDI conectado: toca y suena · MIDI keyboard connected: just play' : 'No veo un teclado MIDI conectado. Enchúfalo y se reconoce solo · No MIDI keyboard found. Plug it in and it will show up'); }, () => avisa('El navegador no dio permiso para usar MIDI · The browser did not allow MIDI'));
 }
 
 /* ── ventanas ──────────────────────────────────────────────────────────────── */
@@ -258,7 +261,7 @@ async function pdf() {
   const cierra = () => { g.fillStyle = '#8a94a0'; g.font = "18px 'Segoe UI', system-ui, sans-serif"; g.textAlign = 'center'; g.fillText('Planeta Funk · Chamalnquimyst Labs · ' + pag, A / 2, H - 40); if (pag > 1) doc.addPage(); doc.addImage(cv.toDataURL('image/jpeg', .92), 'JPEG', 0, 0, 595.28, 841.89); }, hoja = () => { if (pag) cierra(); pag++; cv = document.createElement('canvas'); cv.width = A; cv.height = H; g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, A, H); y = 80; }; hoja();
   g.fillStyle = '#101820'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = "600 44px Georgia, serif"; g.fillText(z.nombre || T('Groove sin nombre · Untitled groove'), A / 2, 110, A - 2 * mg); g.font = "22px 'Segoe UI', system-ui, sans-serif"; g.fillText(`${Math.round(z.bpm)} bpm · 4/4 · swing ${Math.round(z.sw * 100)} %`, A / 2, 150); y = 185;
   if (z.sec.length > 1) { g.textAlign = 'left'; const t = T('Secuencia · Sequence') + ':  ' + z.sec.map(x => M.PARTES[x[0]] + ' (' + NOTAS[mod(z.ton + x[1], 12)] + ')').join('   '); let li = ''; t.split('   ').forEach(w => { if (g.measureText(li + w).width > A - 2 * mg) { g.fillText(li, mg, y + 10); y += 32; li = ''; } li += w + '   '; }); g.fillText(li, mg, y + 10); y += 50; }
-  for (const p of z.p) for (let k = 0; k < 4; k++) { if (!p.q[k].length) continue; const G = medidas(p, 1.5), porF = 2, cab = 34; for (let b = 0; b < z.c; b += porF) { const alto = G.alto + (b ? 12 : cab + 14); if (y + alto > H - 70) hoja(); if (!b) { g.fillStyle = '#101820'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.font = "600 24px 'Segoe UI', system-ui, sans-serif"; g.fillText(T(I[p.i].n) + '  ·  ' + M.PARTES[k], mg, y + 24); y += cab; } const b1 = Math.min(z.c, b + porF), cw = (A - 2 * mg - G.lab) / (16 * porF), s0 = sel; sel = null; g.save(); g.translate(mg, y); etiquetas(g, p, G, NEGRO); dibuja(g, p, p.q[k], G, b, b1, G.lab, cw, NEGRO); g.restore(); sel = s0; y += G.alto + 12; } y += 10; }
+  for (const p of z.p) for (let k = 0; k < 4; k++) { if (!p.q[k].length) continue; const G = medidas(p, 1.5, p.q[k]), porF = 2, cab = 34; for (let b = 0; b < z.c; b += porF) { const alto = G.alto + (b ? 12 : cab + 14); if (y + alto > H - 70) hoja(); if (!b) { g.fillStyle = '#101820'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.font = "600 24px 'Segoe UI', system-ui, sans-serif"; g.fillText(T(I[p.i].n) + '  ·  ' + M.PARTES[k], mg, y + 24); y += cab; } const b1 = Math.min(z.c, b + porF), cw = (A - 2 * mg - G.lab) / (16 * porF), s0 = sel; sel = null; g.save(); g.translate(mg, y); etiquetas(g, p, G, NEGRO); dibuja(g, p, p.q[k], G, b, b1, G.lab, cw, NEGRO); g.restore(); sel = s0; y += G.alto + 12; } y += 10; }
   cierra(); baja(doc.output('blob'), 'pdf');
 }
 async function wav() {

@@ -26,9 +26,12 @@ Son grabaciones de instrumentos reales, recortadas, afinadas y empacadas para la
 
 El bajo de la nave, el órgano y el silbo son síntesis propia. Conserva esta tabla si publicas la música.
 
+Los signos de las partituras (`signos.js`) son trazos de la fuente Bravura, de Steinberg, licencia SIL OFL 1.1.
+
 ## Archivos
 - `compositor.js` escribe la música, compás por compás. No suena.
 - `nucleo.js` la toca. Sirve en cualquier universo: ver el comienzo del archivo.
+- `taller-modelo.js` guarda y traduce los grooves propios; `taller.js` es la pantalla donde se crean.
 - `felino.js` y `felino.bin` son los tres felinos. También sirven en otro universo con Three.js r128.
 - `planeta.js` une todo eso con el mundo de `aerocosmos.html`.
 
