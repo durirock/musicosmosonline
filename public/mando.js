@@ -8,6 +8,8 @@
        mientras un dedo maneja el joypad de la pantalla, otro dedo arrastra la vista;
      · mando PS4 / PS5 (WebHID, Chrome de escritorio): su giroscopio apunta la vista,
        el touchpad del mando la arrastra y apretarlo la recentra;
+     · teclado: mientras una tecla de avance está apretada, mover el mouse (sin clic) gira la cámara,
+       en los universos que prestan su giro con window.miradaGirar (sección 5);
      · notebook: mientras el mando mueve, arrastrar en el touchpad (o con el mouse) gira la vista.
    La mirada se aplica solo a la matriz de la cámara al dibujar y al apuntar: la posición
    y la rotación que guarda cada universo no se tocan, así nada se acumula ni se desvía.
@@ -174,6 +176,9 @@
   const ES_JOY = '.joy,.joy-zone,.joy-base,.joystick-zone,.joypad,.kp-stick,.stick,[id^="joy"],[id*="joystick"],[class*="joystick"],[data-joy]';
   const ES_UI = 'button,a,input,select,textarea,label,[role="button"],.swf-mini-btn,#mirada-btn';
   const dedos = { joy: new Set(), mira: null, x: 0, y: 0 };
+  // el universo puede prestar su propio giro de cámara: window.miradaGirar(dx, dy, tactil), en píxeles.
+  // Así la vista gira de verdad (y con ella el rumbo) en vez de volver sola al frente.
+  const girarMundo = (dx, dy, tactil) => { if (typeof window.miradaGirar !== 'function') return false; if (dx || dy) window.miradaGirar(dx, dy, tactil); return true; };
   const sens = () => 3.2 / Math.max(320, Math.min(innerWidth, innerHeight));
   if (!TACTIL_PROPIO) {
     addEventListener('pointerdown', (e) => {
@@ -186,7 +191,8 @@
     }, true);
     addEventListener('pointermove', (e) => {
       if (e.pointerId !== dedos.mira) return;
-      const s = sens(); M.yaw -= (e.clientX - dedos.x) * s; M.pitch = lim(M.pitch - (e.clientY - dedos.y) * s);
+      const dx = e.clientX - dedos.x, dy = e.clientY - dedos.y;
+      if (!girarMundo(dx, dy, true)) { const s = sens(); M.yaw -= dx * s; M.pitch = lim(M.pitch - dy * s); }
       dedos.x = e.clientX; dedos.y = e.clientY; tocar(); e.stopImmediatePropagation();
     }, true);
     const soltar = (e) => { dedos.joy.delete(e.pointerId); if (e.pointerId === dedos.mira) { dedos.mira = null; e.stopImmediatePropagation(); } };
@@ -257,6 +263,26 @@
     navigator.hid.addEventListener('connect', () => conectarMando(false));
     navigator.hid.addEventListener('disconnect', (e) => { if (M.mando === e.device) { M.mando = null; pintar(); } });
   }
+
+  // ── 5 · teclas + mouse: con una tecla de avance apretada, mover el mouse sin clic gira la cámara ──
+  // (arrastrar sigue igual que siempre: con un botón apretado manda el arrastre de cada universo)
+  const AVANCE = /^(Key[WASDQEZX]|Arrow(Up|Down|Left|Right))$/, apretadas = new Map();
+  const ESCRIBE = 'input,textarea,select,[contenteditable]:not([contenteditable="false"])';
+  let previo = null;
+  addEventListener('keydown', (e) => {
+    if (!AVANCE.test(e.code) || e.ctrlKey || e.metaKey || e.altKey || (e.target.closest && e.target.closest(ESCRIBE))) return;
+    if (!apretadas.has(e.code)) apretadas.set(e.code, performance.now());
+  }, true);
+  addEventListener('keyup', (e) => { if (e.key === 'Meta') apretadas.clear(); else apretadas.delete(e.code); }, true);
+  addEventListener('blur', () => { apretadas.clear(); previo = null; });
+  document.addEventListener('mouseleave', () => { previo = null; });
+  addEventListener('mousemove', (e) => {
+    const p = previo; previo = { x: e.clientX, y: e.clientY };
+    if (!p || e.buttons || !apretadas.size || !e.isTrusted) return;
+    if (e.target.closest && e.target.closest(ES_UI)) return;
+    const ahora = performance.now();
+    for (const t of apretadas.values()) if (ahora - t > 120) { girarMundo(e.clientX - p.x, e.clientY - p.y, false); return; }   // un toque breve de tecla no gira nada
+  }, true);
 
   // ── reloj: lee los mandos y, al soltar, la mirada arrastrada vuelve sola al frente ──
   let ant = performance.now();

@@ -3,6 +3,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <script src="umbral.js"></script>
     <meta name="author" content="Andrés Daniel Prado Ceroni · Chamalnquimyst Labs">
 <meta name="copyright" content="© 2026 Andrés Daniel Prado Ceroni · Chamalnquimyst Labs">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -1321,6 +1322,29 @@
     </div>
 
     <!-- ── PORTAL ── entrelazamiento de mundos (antes que los demás scripts) -->
+    <!-- celular: los botones sueltos se guardan en un menú desplegable (menu-vivo.js, lo carga portal.js) -->
+    <script>
+    window.MENU_VIVO = { cajon: { arriba: 10, derecha: 10, hojas: [
+        { sel: '#btnPerspective', simbolo: '◐', nombre: ['Cambiar vista', 'Change view'] },
+        { sel: '#btnTeleport', simbolo: '✦', nombre: ['Teletransporte', 'Teleport'] },
+        { sel: '#coordShare', simbolo: '⌖', nombre: ['Compartir dónde estoy', 'Share my location'] },
+        { sel: '#orbMove', simbolo: '✥', nombre: ['Mover orbes', 'Move orbs'] },
+        { sel: '#kpBtn', simbolo: '☄', nombre: ['Killer Pendiente', 'Killer Pendiente'] },
+        { sel: '#cosmosBar a', simbolo: '◈', nombre: ['Constelador', 'Constelador'] }, '#cosmosBoveda',
+        { sel: '#btnSettings', simbolo: '⚙', nombre: ['Ajustes', 'Settings'] }
+    ] }, paneles: ['#settingsMenu', '#kpPanel', '#teleportPanel'] };
+    </script>
+    <style>
+    @media (pointer: coarse) {
+        #esferas-boton { bottom: calc(178px + env(safe-area-inset-bottom) + var(--arpaH, 0px)) !important; right: calc(42px + env(safe-area-inset-right)) !important; }
+        body.mc-mobile #midiStatus { top: auto !important; bottom: calc(72px + env(safe-area-inset-bottom) + var(--arpaH, 0px)) !important; max-width: 140px !important; }
+        #coordPop { max-width: calc(100vw - 24px); }
+        html.mv-panel :is(#touch-controls, #arpaToggle, #esferas-boton, #midiStatus) { display: none !important; }
+        #settingsMenu { top: 60px !important; right: 10px !important; width: min(340px, calc(100vw - 20px)) !important; max-height: calc(100dvh - 76px) !important; box-sizing: border-box; }
+        #settingsMenu .alien-input, #settingsMenu input[type=text] { max-width: 100%; box-sizing: border-box; }
+    }
+    @media (pointer: coarse) and (max-height: 500px) { html:root { --mv-x: 196px; } }
+    </style>
     <script src="portal.js" data-mundo="musicosmos" data-grieta="mundointerior" data-crear="si"></script>
     <script src="kp-nube.js"></script>
     <script src="cosmos-registro.js"></script>
@@ -5056,6 +5080,7 @@
             }
         }
 
+        // targetTouches: solo los dedos sobre el cosmos. El que maneja un joystick no cuenta, así se avanza y se mira a la vez
         function handleTouchCameraAndPinchStart(event) {
             // Ignorar si el toque es en los controles del joystick o botones
             if (event.target === joystickKnob || event.target === buttonUp || event.target === buttonDown ||
@@ -5066,10 +5091,10 @@
             }
             event.preventDefault();
 
-            if (event.touches.length === 1 && touchIdentifierCamera === null && touchIdentifierJoystick !== event.touches[0].identifier) {
+            if (event.targetTouches.length === 1 && touchIdentifierCamera === null && touchIdentifierJoystick !== event.targetTouches[0].identifier) {
                 // Inicio de arrastre con un dedo para cámara
                 isDragging = true; // Reutilizar la bandera del ratón
-                const touch = event.touches[0];
+                const touch = event.targetTouches[0];
                 touchIdentifierCamera = touch.identifier;
                 touchCameraInitialPos.x = touch.clientX;
                 touchCameraInitialPos.y = touch.clientY;
@@ -5078,14 +5103,14 @@
                 touchIdentifierPinch1 = null;
                 touchIdentifierPinch2 = null;
 
-            } else if (event.touches.length === 2) {
+            } else if (event.targetTouches.length === 2) {
                 // Inicio de gesto de "pinch" con dos dedos
                 isDragging = false; // Detener el arrastre de cámara si estaba activo
                 touchIdentifierCamera = null; // Liberar el dedo de la cámara
 
-                touchIdentifierPinch1 = event.touches[0].identifier;
-                touchIdentifierPinch2 = event.touches[1].identifier;
-                initialPinchDistance = getPinchDistance(event.touches);
+                touchIdentifierPinch1 = event.targetTouches[0].identifier;
+                touchIdentifierPinch2 = event.targetTouches[1].identifier;
+                initialPinchDistance = getPinchDistance(event.targetTouches);
                 document.body.classList.add('dragging'); // Opcional
             }
         }
@@ -5174,7 +5199,7 @@
             if (!isDragging && initialPinchDistance === null) return; // Ninguna acción táctil activa
             event.preventDefault();
 
-            if (isDragging && touchIdentifierCamera !== null && event.touches.length === 1) {
+            if (isDragging && touchIdentifierCamera !== null && event.targetTouches.length === 1) {
                 // Mover cámara con un dedo
                 let touch = null;
                 for (let i = 0; i < event.changedTouches.length; i++) {
@@ -5200,17 +5225,17 @@
                 // Llama a tu función que actualiza la posición/rotación de la cámara
                 // updateCameraPosition(); // Ya se llama en animate()
 
-            } else if (initialPinchDistance !== null && event.touches.length === 2) {
+            } else if (initialPinchDistance !== null && event.targetTouches.length === 2) {
                 // Mover "pinch-to-zoom" con dos dedos
                 // Asegurarse de que los dedos son los mismos que iniciaron el gesto
                 let t1 = null, t2 = null;
-                for(let i=0; i < event.touches.length; i++) {
-                    if(event.touches[i].identifier === touchIdentifierPinch1) t1 = event.touches[i];
-                    if(event.touches[i].identifier === touchIdentifierPinch2) t2 = event.touches[i];
+                for(let i=0; i < event.targetTouches.length; i++) {
+                    if(event.targetTouches[i].identifier === touchIdentifierPinch1) t1 = event.targetTouches[i];
+                    if(event.targetTouches[i].identifier === touchIdentifierPinch2) t2 = event.targetTouches[i];
                 }
 
                 if (t1 && t2) {
-                    const currentPinchDistance = getPinchDistance(event.touches);
+                    const currentPinchDistance = getPinchDistance(event.targetTouches);
                     const deltaDistance = currentPinchDistance - initialPinchDistance;
 
                     // CONECTA ESTO CON TU VARIABLE DE ZOOM O DISTANCIA DE CÁMARA
@@ -5246,7 +5271,7 @@
                     }
                 }
             }
-            if (cameraTouchEnded || (isDragging && event.touches.length === 0)) {
+            if (cameraTouchEnded || (isDragging && event.targetTouches.length === 0)) {
                 isDragging = false;
                 touchIdentifierCamera = null;
                 document.body.classList.remove('dragging');
@@ -5263,7 +5288,7 @@
                     }
                 }
             }
-            if (pinchTouchEnded || (initialPinchDistance !== null && event.touches.length < 2)) {
+            if (pinchTouchEnded || (initialPinchDistance !== null && event.targetTouches.length < 2)) {
                 initialPinchDistance = null;
                 touchIdentifierPinch1 = null;
                 touchIdentifierPinch2 = null;
@@ -5272,7 +5297,7 @@
                 }
             }
             // Si no quedan dedos en la pantalla, asegurarse de resetear todo
-            if (event.touches.length === 0) {
+            if (event.targetTouches.length === 0) {
                 isDragging = false;
                 touchIdentifierCamera = null;
                 initialPinchDistance = null;
@@ -5907,6 +5932,17 @@
 
 
         
+        // avanzar con las teclas y girar la cámara moviendo el mouse, sin clic (lo llama mando.js)
+        window.miradaGirar = (dx, dy) => {
+            if (!avatarObject || (isOrbitingNebula && currentOrbitType !== 'fixed')) return;
+            // si las teclas están tocando el piano, el mouse no mueve la vista
+            const avanzando = moveForward || moveBackward || moveLeft || moveRight || moveUp || moveDown || rotateCameraLeft || rotateCameraRight;
+            if (isOrbitingNebula ? (window.alienSynth && window.alienSynth.isKeyInhibited('w')) : !avanzando) return;
+            yawAngle -= dx * mouseSensitivity;
+            pitchAngle = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, pitchAngle - dy * mouseSensitivity * 0.5));
+            avatarObject.rotation.y = yawAngle;
+        };
+
         function onMouseWheel(event) {
             const zoomSpeed = 0.5;
             const delta = Math.sign(event.deltaY) * zoomSpeed;
@@ -11376,7 +11412,7 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
     body.arpa-open #arpaToggle:not(.zone-on){opacity:0 !important;pointer-events:none !important}
     body.arpa-open #touch-controls.zone-on, body.arpa-open #arpaToggle.zone-on{opacity:1 !important}
     body.mc-orbit #touch-controls:not(.zz), body.mc-orbit #touch-controls.mc-idle:not(.zz){opacity:.9 !important}
-    body.mc-orbit #touch-controls.ui-fade:not(.zz){opacity:.9 !important;pointer-events:auto !important}
+    body.mc-orbit #touch-controls.ui-fade:not(.zz){opacity:.9 !important;pointer-events:none !important}
     body.mc-mobile #virtualKeyboard{display:none !important}
     body.arpa-open .btn-teleport, body.arpa-open .btn-perspective{opacity:0;pointer-events:none}
     body.mc-mobile #info{max-width:calc(100vw - 20px);box-sizing:border-box}
@@ -13819,7 +13855,7 @@ MIDI · Akai MPK mini Plus (preset; todo se puede re-aprender)
     #tab-sesion #ssMicDev{flex:1;min-width:0}
     .ui-fadable{transition:opacity .9s ease !important}
     .ui-fade{opacity:0 !important;pointer-events:none !important}
-    .ui-fade.ui-fade-touch{pointer-events:auto !important}
+    .ui-fade.ui-fade-touch{pointer-events:none !important}   /* la capa no tapa el cosmos: los joysticks de adentro sí reciben el dedo */
     #tab-sesion .button-group{display:flex;gap:6px;margin:6px 0}
     #tab-sesion .button-group button{flex:1}
     #ssPill{position:fixed;top:10px;left:50%;transform:translate(-50%,-60px);z-index:100000;display:flex;align-items:center;gap:8px;

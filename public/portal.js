@@ -12,9 +12,9 @@
        data-audio="no"        no tocar el audio (sin fundido de salida)
        data-grieta="mundointerior"   habilita la grieta hacia ese mundo
 
-   Transición: la escena misma se difumina (desenfoque, brillo, zoom hacia
-   adentro) mientras un vórtice con los colores del destino la envuelve; al
-   llegar, el mundo nuevo nace desenfocado y se aclara lentamente.
+   Transición: la escena se enciende hasta un color incandescente (el del destino, casi blanco
+   al centro); la página cambia dentro de esa luz y el mundo nuevo aparece al degradarse.
+   umbral.js, en el <head> de cada mundo, pinta la luz antes que nada.
 
    Portales 3D (el mundo registra su escena con Portal.escenario y siembra):
        estilo 'anillo'   aro con remolino del color del destino
@@ -30,7 +30,7 @@
     const ds = (script && script.dataset) || {};
 
     // Archivos en public/. Si renombras un mundo, cámbialo solo aquí.
-    // c2 = segundo color del vórtice de transición.
+    // c2 = segundo color de la luz de transición (hacia los bordes).
     const MUNDOS = {
         sol:           { archivo: 'chamalnquimyst.html',         nombre: 'Sol de Voluntad', color: '#FFCC55', c2: '#FF7A2A' },
         musicosmos:    { archivo: 'index.html',                  nombre: 'Musicosmos',      color: '#A87FFF', c2: '#3FD0FF' },
@@ -74,23 +74,10 @@
     const CURVA_SALIDA = 'cubic-bezier(.55,0,.85,.35)';
     const CURVA_LLEGADA = 'cubic-bezier(.16,.72,.22,1)';
     const css = `
-    html.pt-llega canvas,html.pt-llega .pt-difumina{filter:blur(28px) brightness(.32) saturate(1.9);transform:scale(1.14)}
-    html.pt-revela canvas,html.pt-revela .pt-difumina{transition:filter 2.6s ${CURVA_LLEGADA},transform 3s ${CURVA_LLEGADA}}
-    html.pt-sale canvas,html.pt-sale .pt-difumina{filter:blur(24px) brightness(1.55) saturate(2.3) hue-rotate(-12deg);transform:scale(1.22);
-        transition:filter 1.7s ${CURVA_SALIDA},transform 1.8s ${CURVA_SALIDA}}
-    .pt-capa{position:fixed;pointer-events:none;z-index:2147483000}
-    .pt-vortice{inset:-30%;opacity:0;mix-blend-mode:screen;filter:blur(38px);
-        background:conic-gradient(from 0deg,var(--c1) 0%,transparent 11%,var(--c2) 22%,transparent 34%,#fff 41%,transparent 47%,
-            var(--c1) 58%,transparent 70%,var(--c2) 81%,transparent 92%,var(--c1) 100%);
-        animation:ptGiro 7s linear infinite}
-    .pt-vortice.b{filter:blur(56px);animation:ptGiro 11s linear infinite reverse;
-        background:conic-gradient(from 90deg,transparent,var(--c2),transparent 30%,var(--c1),transparent 60%,#fff,transparent 85%)}
-    .pt-nucleo{inset:0;opacity:0;mix-blend-mode:screen;
-        background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.95) 0%,var(--c1) 9%,rgba(0,0,0,0) 34%)}
-    .pt-sombra{inset:0;opacity:0;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 14%,rgba(0,0,0,.55) 46%,#000 82%)}
-    .pt-polvo{inset:0;opacity:0}
-    .pt-luz{left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;opacity:0;
-        background:radial-gradient(circle,#fff 0%,rgba(255,255,255,.8) 35%,rgba(160,255,240,0) 70%)}
+    html.pt-llega canvas,html.pt-llega .pt-difumina{filter:blur(12px) brightness(2) saturate(1.3);transform:scale(1.05)}
+    html.pt-revela canvas,html.pt-revela .pt-difumina{transition:filter 2.4s ${CURVA_LLEGADA},transform 2.8s ${CURVA_LLEGADA}}
+    html.pt-sale canvas,html.pt-sale .pt-difumina{filter:blur(12px) brightness(2.6) saturate(1.5);transform:scale(1.07);
+        transition:filter 1.2s ${CURVA_SALIDA},transform 1.3s ${CURVA_SALIDA}}
     .pt-btn{position:fixed;z-index:2147482990;width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;
         align-items:center;justify-content:center;font:16px/1 Georgia,serif;color:rgba(255,236,190,.85);
         background:rgba(6,8,18,.55);border:1px solid rgba(255,220,150,.35);box-shadow:0 0 16px -6px rgba(255,210,120,.7);
@@ -113,6 +100,7 @@
     .pt-astro.crear .pt-m i{box-shadow:0 0 0 2px rgba(255,236,190,.55),0 0 14px var(--c)}
     .pt-pie .pt-crear button{border-color:rgba(255,106,90,.7);color:#ffb3a8;margin-top:8px}
     .pt-aviso{bottom:132px}
+    body>.pt-btn~#mirada-btn,body:has(>.pt-btn)>#mirada-btn{top:calc(50% - 91px)!important;left:13px!important}
     .pt-btn.grieta{color:#c9a3ff;border-color:rgba(150,90,255,.55);box-shadow:0 0 16px -6px #7b3fe4;font-size:13px}
     .pt-astro{position:fixed;inset:0;z-index:2147482995;display:none;align-items:center;justify-content:center;
         background:radial-gradient(circle at 50% 50%,rgba(10,8,24,.55),rgba(0,0,0,.82));backdrop-filter:blur(7px);
@@ -157,7 +145,6 @@
     .pt-entrar.on{opacity:1;pointer-events:auto;transform:translate(-50%,0);animation:ptLatido 2.2s ease-in-out infinite}
     .pt-entrar small{margin-left:12px;opacity:.5;font-size:9px;letter-spacing:2px}
     @keyframes ptLatido{50%{box-shadow:0 0 40px -2px var(--c,#fff)}}
-    @keyframes ptGiro{to{transform:rotate(360deg)}}
     @keyframes ptOnda{0%,100%{box-shadow:0 0 10px -4px rgba(120,255,210,.6)}50%{box-shadow:0 0 22px -2px rgba(120,255,210,.9)}}
     @keyframes ptLlama{0%,100%{opacity:.55}50%{opacity:1}}
     @keyframes ptAparece{from{opacity:0}to{opacity:1}}
@@ -257,93 +244,36 @@
         }
     }
 
-    // ══ Transición: la escena se difumina y renace ══════════════════════════
-    const raiz = document.documentElement;
-    let capas = null;
-    function asegurarCapas() {
-        if (capas) return capas;
-        capas = {
-            sombra: nodo('div', 'pt-capa pt-sombra', raiz),
-            vortice: nodo('div', 'pt-capa pt-vortice', raiz),
-            vortice2: nodo('div', 'pt-capa pt-vortice b', raiz),
-            nucleo: nodo('div', 'pt-capa pt-nucleo', raiz),
-            polvo: nodo('canvas', 'pt-capa pt-polvo', raiz),
-            luz: nodo('div', 'pt-capa pt-luz', raiz)
-        };
-        return capas;
-    }
-    function colores(c1, c2) {
-        const k = asegurarCapas();
-        [k.vortice, k.vortice2, k.nucleo].forEach(el => { el.style.setProperty('--c1', c1); el.style.setProperty('--c2', c2); });
-    }
-    function animar(dur, fn, fin) {
-        const t0 = performance.now();
-        (function paso(ahora) {
-            const k = Math.min(1, Math.max(0, (ahora - t0) / dur));
-            fn(k);
-            if (k < 1) requestAnimationFrame(paso); else if (fin) fin();
-        })(t0);
-    }
     const suave = k => k * k * (3 - 2 * k);
 
-    // Polvo de luz: partículas que se precipitan hacia el centro (salida) o brotan de él (llegada)
-    let polvoVivo = null;
-    function polvo(c1, c2, hacia, dur) {
-        const cv = asegurarCapas().polvo;
-        const W = cv.width = Math.round(innerWidth * Math.min(devicePixelRatio || 1, 1.5));
-        const H = cv.height = Math.round(innerHeight * Math.min(devicePixelRatio || 1, 1.5));
-        cv.style.width = '100%'; cv.style.height = '100%';
-        const g = cv.getContext('2d');
-        const N = 260, P = [];
-        for (let i = 0; i < N; i++) P.push({ a: Math.random() * 6.283, r: Math.random(), v: 0.4 + Math.random(), c: Math.random() < 0.5 ? c1 : (Math.random() < 0.6 ? c2 : '#ffffff'), s: 0.6 + Math.random() * 1.8 });
-        const t0 = performance.now(), R = Math.hypot(W, H) * 0.6;
-        const id = Symbol(); polvoVivo = id;
-        cv.style.opacity = 1;
-        (function paso(ahora) {
-            if (polvoVivo !== id) return;
-            const k = Math.min(1, (ahora - t0) / dur);
-            g.globalCompositeOperation = 'source-over';
-            g.fillStyle = 'rgba(0,0,0,0.18)'; g.clearRect(0, 0, W, H);
-            g.globalCompositeOperation = 'lighter';
-            for (const p of P) {
-                const fase = hacia === 'adentro' ? (1 - ((p.r + k * p.v * 1.4) % 1)) : ((p.r + k * p.v * 1.2) % 1);
-                const r = R * Math.pow(fase, 1.6);
-                const a = p.a + (1 - fase) * 2.4 * (hacia === 'adentro' ? 1 : -1);
-                const x = W / 2 + Math.cos(a) * r, y = H / 2 + Math.sin(a) * r;
-                const largo = 6 + 26 * (1 - fase);
-                const x2 = W / 2 + Math.cos(a - 0.05) * (r + largo), y2 = H / 2 + Math.sin(a - 0.05) * (r + largo);
-                g.strokeStyle = p.c; g.globalAlpha = 0.25 + 0.6 * (1 - fase) * (hacia === 'adentro' ? k : 1 - k);
-                g.lineWidth = p.s; g.beginPath(); g.moveTo(x, y); g.lineTo(x2, y2); g.stroke();
-            }
-            g.globalAlpha = 1;
-            if (k < 1) requestAnimationFrame(paso);
-            else { cv.style.transition = 'opacity .6s'; cv.style.opacity = 0; }
-        })(t0);
-    }
+    // ══ Transición: la escena sube a un color incandescente y desde él se degrada al lugar ══
+    const raiz = document.documentElement;
+    // metal al rojo: casi blanco al centro, el color del mundo alrededor y su segundo color en los bordes
+    const incandescente = (c1, c2) => `radial-gradient(circle at 50% 46%, color-mix(in srgb, ${c1} 14%, #fffaf0) 0%, color-mix(in srgb, ${c1} 48%, #fff1d8) 28%, ${c1} 66%, color-mix(in srgb, ${c2} 70%, ${c1}) 100%)`;
+    // si el mundo no cargó umbral.js en su <head>, aquí va lo justo para salir y llegar igual
+    const umbral = window.Umbral || (window.Umbral = {
+        nodo: null, activo: false,
+        guardar(luz) { try { sessionStorage.setItem('cml_luz', JSON.stringify({ luz, t: Date.now() })); } catch (_) {} },
+        poner(luz, op) { const n = this.nodo || (this.nodo = nodo('div', 'pt-capa', raiz)); n.style.cssText = `inset:0;display:block;background:${luz};opacity:${op}`; return n; },
+        degradar(ms) { if (!this.activo) return; this.activo = false; const n = this.nodo; requestAnimationFrame(() => requestAnimationFrame(() => { n.style.transition = `opacity ${ms || 2400}ms cubic-bezier(.3,.1,.25,1)`; n.style.opacity = 0; setTimeout(() => { if (!this.activo) n.style.display = 'none'; }, (ms || 2400) + 100); })); }
+    });
 
     let saliendo = false, timerSalida = null;
     function salir(destinoUrl, opciones) {
         if (saliendo || !destinoUrl) return;
         saliendo = true;
         opciones = opciones || {};
-        const c1 = opciones.color || '#ffffff', c2 = opciones.color2 || c1;
-        const DUR = opciones.duracion || 1750;
-        const k = asegurarCapas();
-        colores(c1, c2);
+        const c1 = opciones.color || '#ffcc77', c2 = opciones.color2 || c1;
+        const DUR = opciones.duracion || 1250, luz = incandescente(c1, c2);
         audio({ ganancia: 0 }, DUR / 1000);
         radio.alSalir(DUR / 1000);
         raiz.classList.remove('pt-llega', 'pt-revela');
-        raiz.classList.add('pt-sale');                      // la escena se difumina, se enciende y se acerca
-        polvo(c1, c2, 'adentro', DUR);
-        animar(DUR, t => {
-            const e = suave(t);
-            k.vortice.style.opacity = (Math.pow(e, 1.3) * 0.85).toFixed(3);
-            k.vortice2.style.opacity = (Math.pow(e, 1.6) * 0.6).toFixed(3);
-            k.nucleo.style.opacity = (Math.pow(e, 2.2) * 0.9).toFixed(3);
-            k.nucleo.style.transform = `scale(${(0.6 + e * 0.9).toFixed(3)})`;
-            k.sombra.style.opacity = (Math.pow(t, 2.6) * 0.95).toFixed(3);
-        });
+        raiz.classList.add('pt-sale');                      // la escena se enciende y se acerca apenas
+        umbral.activo = true;
+        const n = umbral.poner(luz, 0); void n.offsetWidth;
+        n.style.transition = `opacity ${DUR - 80}ms cubic-bezier(.5,0,.75,.6)`; n.style.opacity = 1;
         timerSalida = setTimeout(() => {
+            umbral.guardar(luz);                            // el mundo que llega parte de esta misma luz
             if (opciones.porHistoria) {
                 history.back();
                 timerSalida = setTimeout(() => { location.href = destinoUrl; }, 1500);
@@ -365,7 +295,7 @@
         } else if (via === 'grieta') {
             salir(url(destino, { via: 'grieta' }), { color: GRIETA.color, color2: GRIETA.c2 });
         } else if (via === 'horizonte') {
-            salir(url(destino, { via: 'horizonte' }), { color: '#FFB070', color2: '#1a0010', duracion: 1500 });
+            salir(url(destino, { via: 'horizonte' }), { color: '#FFB070', color2: '#FF5A2A' });
         } else {
             salir(url(destino, { via: via }), { color: MUNDOS[destino].color, color2: MUNDOS[destino].c2 });
         }
@@ -381,41 +311,19 @@
     const colLlegada = viaLlegada === 'grieta' ? GRIETA : (MUNDOS[AQUI] || { color: '#ffffff', c2: '#ffffff' });
     if (llegaPorPortal) {
         ajusteAudio = { ganancia: 0, corte: null };        // el sonido nace en silencio y sube con la escena
-        const k = asegurarCapas();
-        raiz.classList.add('pt-llega');                    // el mundo nace desenfocado y oscuro
-        colores(colLlegada.color, colLlegada.c2 || colLlegada.color);
-        k.vortice.style.opacity = 0.8; k.vortice2.style.opacity = 0.55;
-        k.nucleo.style.opacity = 0.75; k.sombra.style.opacity = viaLlegada === 'horizonte' ? 1 : 0.85;
+        raiz.classList.add('pt-llega');                    // el mundo nace encendido
+        if (!umbral.activo) { umbral.activo = true; umbral.poner(incandescente(colLlegada.color, colLlegada.c2 || colLlegada.color), 1); }
     }
     function revelar() {
-        if (revelado || !llegaPorPortal) return;
+        if (revelado || !llegaPorPortal) { if (!llegaPorPortal) umbral.degradar(1600); return; }
         if (document.prerendering) return;                  // se revela al activarse
         revelado = true;
-        const k = asegurarCapas();
         audio({ ganancia: 1 }, 3.2);
+        umbral.degradar(2400);
         requestAnimationFrame(() => requestAnimationFrame(() => {
             raiz.classList.add('pt-revela');
             raiz.classList.remove('pt-llega');
-            const v0 = parseFloat(k.vortice.style.opacity) || 0.8;
-            if (viaLlegada === 'horizonte') {
-                k.luz.style.opacity = 1;                    // desde la singularidad nace un punto de luz
-                animar(2800, t => {
-                    const e = suave(t);
-                    k.luz.style.transform = `scale(${1 + e * 240})`;
-                    k.luz.style.opacity = String(Math.max(0, 1 - Math.max(0, t - 0.3) / 0.7));
-                    k.sombra.style.opacity = (1 - e).toFixed(3);
-                });
-            } else {
-                polvo(colLlegada.color, colLlegada.c2 || colLlegada.color, 'afuera', 2200);
-            }
-            animar(3000, t => {
-                const e = suave(t);
-                k.vortice.style.opacity = (v0 * (1 - e)).toFixed(3);
-                k.vortice2.style.opacity = (0.55 * (1 - e)).toFixed(3);
-                k.nucleo.style.opacity = (0.75 * Math.pow(1 - t, 2)).toFixed(3);
-                k.nucleo.style.transform = `scale(${(1.5 + e * 2.5).toFixed(3)})`;
-                if (viaLlegada !== 'horizonte') k.sombra.style.opacity = (0.85 * (1 - e)).toFixed(3);
-            }, () => setTimeout(() => raiz.classList.remove('pt-revela'), 400));
+            setTimeout(() => raiz.classList.remove('pt-revela'), 3200);
         }));
     }
     function listo() {
@@ -441,7 +349,7 @@
         audio({ ganancia: 1, corte: null }, 0.3);
         radio.volver();
         raiz.classList.remove('pt-sale', 'pt-llega');
-        if (capas) ['sombra', 'vortice', 'vortice2', 'nucleo', 'polvo', 'luz'].forEach(n => { capas[n].style.opacity = 0; });
+        umbral.activo = !!umbral.nodo; umbral.degradar(1600);
     });
     window.addEventListener('pagehide', () => clearTimeout(timerSalida));
 
@@ -956,7 +864,9 @@
     }
 
     // ── Siembra de portales: aparecen al azar alrededor del viajero ──
-    const siembras = [];
+    //   sinRepetir: { lejos, espera }  (opcional) nunca dos portales abiertos hacia el mismo mundo; y donde
+    //   hubo uno, el mismo no vuelve a nacer a menos de `lejos` hasta pasados `espera` segundos
+    const siembras = [], huellas = [];
     function sembrar(cfg) {
         const c = Object.assign({ max: 3, distancia: [150, 350], altura: [0, 0], vida: [70, 140], intervalo: [10, 25],
             primero: 2.5, abanico: 70, tipos: [] }, cfg);
@@ -989,7 +899,15 @@
             });
             if (ahora < c.proximo || c.vivos.length >= c.max || !c.tipos.length) return;
             c.proximo = ahora + azar(c.intervalo[0], c.intervalo[1]) * 1000;
-            const tipo = elegir(c.tipos);
+            let tipos = c.tipos;
+            if (c.sinRepetir) {
+                const sr = c.sinRepetir;
+                for (let i = huellas.length - 1; i >= 0; i--) if (huellas[i].muere && ahora - huellas[i].muere > sr.espera * 1000) huellas.splice(i, 1);
+                tipos = tipos.filter(x => !portales.some(p => p.o.destino === x.destino) &&
+                    !huellas.some(h => h.o.destino === x.destino && h.grupo.position.distanceTo(pos) < sr.lejos));
+                if (!tipos.length) return;
+            }
+            const tipo = elegir(tipos);
             // en un abanico frente a la mirada, para que se vea nacer
             const fwd = new T.Vector3();
             if (escena3D.camara) escena3D.camara.getWorldDirection(fwd); else fwd.set(0, 0, -1);
@@ -1016,6 +934,7 @@
             if (!h) return;
             h.vence = ahora + azar(tipo.vida ? tipo.vida[0] : c.vida[0], tipo.vida ? tipo.vida[1] : c.vida[1]) * 1000;
             c.vivos.push(h);
+            if (c.sinRepetir) huellas.push(h.portal);
         });
     }
 
@@ -1536,5 +1455,12 @@
         if (ds.nutrirLado) n.dataset.lado = ds.nutrirLado;
         if (ds.nutrirAlto) n.dataset.alto = ds.nutrirAlto;
         (document.head || document.documentElement).appendChild(n);
+    }
+
+    // ══ MENÚ VIVO · en pantallas táctiles, los botones se guardan en desplegables ══
+    if (!enMarco && script && script.src && window.matchMedia && matchMedia('(pointer: coarse)').matches) {
+        const m = document.createElement('script');
+        m.src = script.src.replace(/portal\.js(\?.*)?$/, 'menu-vivo.js'); m.defer = true;
+        (document.head || document.documentElement).appendChild(m);
     }
 })();
