@@ -105,7 +105,7 @@ const n3 = nubesL(1.375, '.96,1.,.97', '.75');
 export const RL = [2, 1.6, 1.5, 1.35];
 export const SATS = [G(l0, halo([.075, .105, .155], 8)), G(l1, n1, veloL(1.6, 1.9, '.60,.38,1.', '.36,.14,.85'), halo([.085, .040, .165], 6.6)), G(l2, halo([.095, .036, .008], 6.4)), G(l3, n3, veloL(1.35, 1.58, '.36,.95,.66', '.08,.50,.46'), halo([.028, .115, .066], 5.6))];
 /* órbitas alrededor del planeta: radio, altura, vaivén, ritmo del vaivén, velocidad y ángulo de partida */
-export const ORB = [[27, 4.0, 2.0, .7, .045, .55], [21, 1.8, 1.5, 1.1, .058, 3.05], [34, 6.4, 1.2, .9, .031, 2.05], [18.2, .6, 1.8, 1.3, .070, 5.10]];
+export const ORB = [[24.1, 3.6, 1.8, .7, .045, .25], [20.4, 1.8, 1.5, 1.1, .058, 3.05], [34, 6.4, 1.2, .9, .031, 4.10], [17, .6, 1.8, 1.3, .070, 5.10]];
 const ang = ORB.map((o) => o[5]);
 
 /* ═══ fondo: nebulosa horneada en un cubo y estrellas que titilan, con la franja de la galaxia ═══ */
@@ -150,7 +150,7 @@ export const CAE = { k: 0, s: 0 };                                              
 export const LUNA = { i: -1, t: 0, vuelve: false, llego: false, foco: -1, fk: 0 };    // i: la luna abierta · foco: la que se mira
 const v = V(), v2 = V(), orb = V(), mira0 = V(), fT = V(), mir = V(), de = V(), deM = V(), dir = V(), q0 = new THREE.Quaternion(), qT = new THREE.Quaternion(), m4 = new THREE.Matrix4();
 const suave = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; let titK = 1, fd = 11;
-const lejos = (asp) => 10 / (.5 * Math.tan(21 * PI / 180) * min(1, asp)) * yE.dist / 34;
+const lejos = (asp) => 10 / (.5 * Math.tan(21 * PI / 180) * (asp > 1.2 ? min(1, asp / 1.5) : min(1, asp))) * yE.dist / 34;   // en pantallas casi cuadradas se aleja un poco: las lunas cercanas caben enteras
 function enOrbita(t, asp) { const a = t * .025 + yE.yaw, D = lejos(asp), p = Math.atan(yE.pit); mira0.set(0, asp < 1 ? 1.2 : .4, 0); return orb.set(sin(a) * D * cos(p), D * sin(p) + sin(t * .2) * .6, cos(a) * D * cos(p)); }
 /* de cerca, la luna llena la pantalla casi entera y sobre ella se abre el portal */
 const cerca = (i) => 3.7 * RL[i] * innerHeight / (2 * Math.tan(21 * PI / 180) * min(1.12 * innerHeight, .98 * innerWidth));
