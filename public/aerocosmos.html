@@ -446,7 +446,7 @@
             <label>Cómo se pintan los trazos</label>
             <div style="display:flex;gap:8px"><button type="button" class="te-btn" data-v="0" style="flex:1">Original</button><button type="button" class="te-btn" data-v="1" style="flex:1">Energía azul</button></div>
         </div>
-        <div class="control-group" data-viva>
+        <div class="control-group">
             <label>Grosor de los trazos: <span id="val-grosor">32</span>%</label>
             <input type="range" id="cfg-grosor" min="8" max="100" step="1" value="32">
         </div>
@@ -802,8 +802,8 @@
             const D = Math.max(W, H);
             const massif = tintaNormalize(tintaBlur(ink, W, H, Math.round(D * 0.045), 3));
             const strata = tintaNormalize(tintaBlur(ink, W, H, Math.round(D * 0.012), 3));
-            const mass8 = new Uint8Array(W * H), strata8 = new Uint8Array(W * H);
-            for (let i = 0; i < W * H; i++) { mass8[i] = massif[i] * 255; strata8[i] = strata[i] * 255; }
+            const mass8 = new Uint16Array(W * H), strata8 = new Uint16Array(W * H);      // 16 bits: con 8 la ladera salía en peldaños de un metro
+            for (let i = 0; i < W * H; i++) { mass8[i] = massif[i] * 65535; strata8[i] = strata[i] * 65535; }
             return { P, sharp, broad, mass8, strata8 };
         }
         let TINTA_WORKER = null; const tintaJobs = new Map(); let tintaJobId = 0;
@@ -840,7 +840,7 @@
             noise.get = function (x, z) {
                 const mode = TINTA.MODE;
                 if (mode === 'procedural') {
-                    TINTA.lastInk = 0; TINTA.lastMask = 0; TINTA.lastIsland = null; TINTA.lastShallow = 0;
+                    TINTA.lastCre = 0; TINTA.lastInk = 0; TINTA.lastMask = 0; TINTA.lastIsland = null; TINTA.lastShallow = 0;
                     return this.base(x, z);
                 }
                 if (mode === 'mixto') {
@@ -965,13 +965,13 @@
 
         // Muestrea todas las islas que tocan (x,z). Deja el resultado en TINTA.last*.
         function tintaSample(x, z) {
-            TINTA.lastInk = 0; TINTA.lastMask = 0; TINTA.lastH = 0; TINTA.lastIsland = null; TINTA.lastShallow = 0;
+            TINTA.lastCre = 0; TINTA.lastInk = 0; TINTA.lastMask = 0; TINTA.lastH = 0; TINTA.lastIsland = null; TINTA.lastShallow = 0;
             if (!TINTA.drawings.length) return false;
             // domain-warp: las líneas se curvan un poco, distinto en cada lugar del mundo
             const wx = x + TINTA.WARP * Math.sin(z * 0.0017 + 1.3) * Math.cos(x * 0.0011);
             const wz = z + TINTA.WARP * Math.sin(x * 0.0019 + 4.1) * Math.cos(z * 0.0013);
             const ci = Math.round(wx / TINTA.CELL), cj = Math.round(wz / TINTA.CELL);
-            let mSum = 0, hSum = 0, inkMax = 0, best = 0, shallow = 0;
+            let cSum = 0, mSum = 0, hSum = 0, inkMax = 0, best = 0, shallow = 0;
             for (let i = ci - 1; i <= ci + 1; i++) for (let j = cj - 1; j <= cj + 1; j++) {
                 const s = tintaIsland(i, j); if (!s) continue;
                 const dx = wx - s.cx, dz = wz - s.cz;
@@ -997,7 +997,7 @@
                 // Línea nítida: umbral suave sobre el raster fino -> pared de cresta con borde definido
                 // relieve del papel con los valores del editor (cresta = lomo ancho + filo del trazo)
                 const h = tintaPaperHeight(d, px, py) * s.lift;
-                mSum += m; hSum += h * m;
+                mSum += m; hSum += h * m; cSum += TINTA._cre * s.lift * m;
                 const ink = TINTA._crisp * m;
                 if (ink > inkMax) inkMax = ink;
                 if (m > best) { best = m; TINTA.lastIsland = s; }
@@ -1005,7 +1005,7 @@
             TINTA.lastShallow = shallow;
             if (mSum <= 0) return false;
             TINTA.lastMask = Math.min(1, mSum);
-            TINTA.lastH = hSum / mSum;
+            TINTA.lastH = hSum / mSum; TINTA.lastCre = cSum / mSum * TINTA.lastMask;   // cuánto de la altura es trazo
             TINTA.lastInk = inkMax;
             return true;
         }
@@ -1226,7 +1226,7 @@
             SEA:  [[0, '#a8e1ef'], [4, '#6db8de'], [18, '#3478b5'], [45, '#1b4a8a'], [90, '#0a1b45']]
         };
         // las dos maneras de pintar: la original y la energía azul (se elige en Ajustes)
-        const PINTA = [{ tierra: 'Clásica', mar: 'Clásico', agua: 0x2a7fb8, vuelo: 0.06, ave: 0.95, sea: TOPO.SEA },
+        const PINTA = [{ tierra: 'Clásica', mar: 'Clásico', agua: 0x2a7fb8, vuelo: 0.32, ave: 0.80, sea: TOPO.SEA },
                        { tierra: 'Energía viva', mar: 'Calipso', agua: 0x1f8fc0, vuelo: 0.30, ave: 0.85, sea: [[0, '#a5f3ec'], [4, '#4fd2d6'], [18, '#1c8fc9'], [45, '#1749a3'], [90, '#0b1748']] }];
         let pintaViva = false; try { pintaViva = localStorage.getItem('planetafunk.trazos') === 'viva'; } catch (_) {}
         const pintaHoy = () => PINTA[+pintaViva];
@@ -1249,7 +1249,7 @@
             uTopoSea:      { value: SEA_LEVEL }
         };
 
-        const globalTerrainMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0.0 });
+        const globalTerrainMat = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x000000, shininess: 1 });   // la tierra es mate: la misma luz, sin pagar el brillo en cada píxel
         globalTerrainMat.extensions = { derivatives: true };   // fwidth() en WebGL1
         globalTerrainMat.onBeforeCompile = (shader) => {
             Object.assign(shader.uniforms, TOPO_U);
@@ -1268,7 +1268,7 @@
 #ifdef ENERGIA
                     viv = uViva;
 #endif
-                    float lw  = mix(0.45, mix(1.0, 0.66, viv), uTopoView);                // grosor: hilo en vuelo, trazo pleno en el mapa
+                    float lw  = mix(0.45, 0.62, uTopoView);                // grosor: hilo en vuelo, trazo pleno en el mapa
                     float ln  = 1.0 - smoothstep(0.4 * fw * lw, 1.4 * fw * lw, dl);
                     float cm  = e / (uTopoInterval * 5.0);
                     float fwm = max(fwidth(cm), 1e-4);
@@ -1279,7 +1279,7 @@
                     float dn  = 1.0 - smoothstep(0.22, 0.55, fw);
                     float dnm = 1.0 - smoothstep(0.22, 0.55, fwm);
                     vec3 lc = e < 0.0 ? vec3(0.05, 0.19, 0.42) : mix(vec3(0.30, 0.17, 0.07), vec3(0.10, 0.12, 0.30), viv);   // isóbatas azules · isohipsas índigo
-                    float a = max(ln * mix(0.07, mix(0.40, 0.24, viv), uTopoView) * dn, mst * mix(0.12, mix(0.75, 0.48, viv), uTopoView) * dnm) * uTopoContour;
+                    float a = max(ln * mix(0.07, 0.24, uTopoView) * dn, mst * mix(0.12, 0.46, uTopoView) * dnm) * uTopoContour;
                     diffuseColor.rgb = mix(diffuseColor.rgb, lc, a);
                     // Trazo original del dibujo
                     
@@ -1297,8 +1297,8 @@
         // 1x1 segmentos solo hay 4 vértices, así que entre ellos la GPU interpola LINEAL
         // mientras el terreno (64 subdivisiones) sigue la curva real: las dos superficies
         // se cruzaban entre sí y el cruce se movía con la cámara. Eso era el "despixelado"
-        // que se veía temblar en la orilla. Con 32 segmentos el agua sigue la misma curva.
-        const globalWaterGeo = new THREE.PlaneGeometry(CHUNK_SIZE, CHUNK_SIZE, 32, 32);
+        // que se veía temblar en la orilla. Con 10 segmentos (16 m) el agua sigue la misma curva a milímetros.
+        const globalWaterGeo = new THREE.PlaneGeometry(CHUNK_SIZE, CHUNK_SIZE, 10, 10);
         globalWaterGeo.rotateX(-Math.PI / 2);
 
         // roughness baja = brillo especular PEQUEÑO y concentrado (el reflejo del sol/luna).
@@ -1666,20 +1666,17 @@
         const CLOUD_STORM_LOW  = new THREE.Color(0x66748f);
         const CLOUD_STORM_HIGH = new THREE.Color(0x46526c);
 
+        // Las esferas de una nube van en UN solo cuerpo: una orden de dibujo por nube en vez de una por esfera
         function spawnCloudPuffs(cloudGroup, mat, baseScale, numPuffs, spread, heightSpread) {
-            const geos = [];
+            const pos = [], nor = [], ix = [];
             for (let i = 0; i < numPuffs; i++) {
-                const geo = new THREE.SphereGeometry(baseScale * (0.95 + Math.random() * 0.75), 14, 10);
-                const puff = new THREE.Mesh(geo, mat);
-                puff.position.set(
-                    (Math.random() - 0.5) * spread,
-                    Math.random() * heightSpread,
-                    (Math.random() - 0.5) * spread
-                );
-                cloudGroup.add(puff);
-                geos.push(geo);
+                const geo = new THREE.SphereGeometry(baseScale * (0.95 + Math.random() * 0.75), 14, 10), b = pos.length / 3;
+                geo.translate((Math.random() - 0.5) * spread, Math.random() * heightSpread, (Math.random() - 0.5) * spread);
+                pos.push(...geo.attributes.position.array); nor.push(...geo.attributes.normal.array); for (const k of geo.index.array) ix.push(k + b);
             }
-            return geos;
+            const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(ix);
+            cloudGroup.add(new THREE.Mesh(g, mat));
+            return [g];
         }
 
         function createCloud(cx, cz, chunkKey, far) {
@@ -1735,7 +1732,7 @@
             // Franja de lluvia: 8 líneas finas colgando bajo la nube, ocultas por defecto
             // (opacity 0). Solo se hacen visibles cuando la nube se pone lo bastante negra
             // (ver animate()). Comparten un único material por nube — barato.
-            const rainMat = new THREE.MeshBasicMaterial({ color: 0x8fa3c8, transparent: true, opacity: 0, depthWrite: false, fog: false });
+            const rainMat = new THREE.MeshBasicMaterial({ color: 0x8fa3c8, transparent: true, opacity: 0, depthWrite: false, fog: false }); rainMat.visible = false;
             const rainStreaks = [];
             const streakGeo = new THREE.PlaneGeometry(0.4, 14);
             for (let i = 0; i < 8; i++) {
@@ -1790,7 +1787,7 @@
 
         // FALDÓN: tira vertical bajo el borde del chunk. Tapa las grietas entre chunks de
         // distinta resolución (con crestas de tinta empinadas se veía el cielo por ahí).
-        const globalSkirtMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0.0, side: THREE.DoubleSide });
+        const globalSkirtMat = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x000000, shininess: 1, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 3, polygonOffsetUnits: 12 });
         globalSkirtMat.onBeforeCompile = worldCurvatureShader.onBeforeCompile;
         SHARED_MATS.add(globalSkirtMat);
         function buildSkirt(geo, res, depth) {
@@ -2900,7 +2897,7 @@
             const C = d.cfg, N = d.W * d.H, out = d.height || (d.height = new Float32Array(N));
             const massK = d.P.massK * C.mass, ter = C.terrace;
             for (let i = 0; i < N; i++) {
-                const ms = d.mass8[i] / 255, st = d.strata8[i] / 255;
+                const ms = d.mass8[i] / 65535, st = d.strata8[i] / 65535;
                 let h = massK * Math.pow(ms, 1.25) + 34 * st * Math.sqrt(ms) - 14 * ms * (1 - st);
                 if (ter > 0) {
                     const step = 24, q = Math.floor(h / step) * step + step * tintaSS(0.75, 1, (h % step) / step);
@@ -2913,9 +2910,10 @@
         function tintaPaperHeight(d, px, py) {
             const qx = px * d.sk, qy = py * d.sk, C = d.cfg;
             const crisp = tintaSS(0.22, 0.7, tintaBilinear(d.sharp, d.SW, d.SH, qx, qy) / 255);
-            const ridge = tintaSS(0.05, 0.85, tintaBilinear(d.broad, d.SW, d.SH, qx, qy) / 255);
+            const ridge = tintaSS(0.14, 1.0, tintaBilinear(d.broad, d.SW, d.SH, qx, qy) / 255);
             TINTA._crisp = crisp;
-            const crest = d.P.crestK * C.crest * (C.invert ? -1 : 1) * (0.8 * ridge + 0.2 * crisp);
+            const crest = d.P.crestK * C.crest * (C.invert ? -1 : 1) * 0.86 * ridge;   // lomo suave: el filo lo dibuja el shader, por píxel
+            TINTA._cre = crest * C.vert;
             return (tintaBilinear(d.height, d.W, d.H, px, py) + crest) * C.vert + C.base;
         }
 
@@ -4127,11 +4125,12 @@ void main(){
                 let lo = 0, hi = T.ranks.length;
                 while (lo < hi) { const mid = (lo + hi) >> 1; if (T.ranks[mid] < lim) lo = mid + 1; else hi = mid; }
                 if (lo > T.count) ECO.growth.push({ T, from: T.count, to: lo, t: 0 });   // brotan: crecen animados
-                T.count = lo; T.trunk.count = T.leaf.count = lo;
+                T.count = lo; if (T.cuenta) T.cuenta(lo); else T.trunk.count = T.leaf.count = lo;
             }
         }
         const _ecoDummy = new THREE.Object3D();
         function ecoSetTree(T, i, s) {
+            if (T.pon) return T.pon(i, s);                    // PF2: el bosque de cuatro especies se planta solo
             _ecoDummy.rotation.set(0, 0, 0);
             _ecoDummy.position.set(T.px[i], T.py[i] + 2 * T.sc[i] * s, T.pz[i]); _ecoDummy.scale.setScalar(T.sc[i] * s); _ecoDummy.updateMatrix();
             T.trunk.setMatrixAt(i, _ecoDummy.matrix);
@@ -4427,7 +4426,7 @@ void main(){
         function hzInit() {
             const geo = new THREE.PlaneGeometry(HZ.span, HZ.span, HZ.N, HZ.N); geo.rotateX(-Math.PI / 2);
             geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count * 3), 3));
-            const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });
+            const mat = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x000000, shininess: 1 });
             mat.onBeforeCompile = hzShader;
             HZ.mesh = new THREE.Mesh(geo, mat); HZ.mesh.frustumCulled = false; HZ.mesh.visible = false;
             const wg = new THREE.PlaneGeometry(HZ.span, HZ.span, 64, 64); wg.rotateX(-Math.PI / 2);
@@ -5548,13 +5547,13 @@ void main(){
                 // Lluvia: solo se ve cuando la nube está lo bastante negra.
                 const rainAmount = smoothstep(0.6, 0.85, c.blackness);
                 if (rainAmount > 0.001) {
-                    c.rainMat.opacity = rainAmount * 0.35;
+                    c.rainMat.opacity = rainAmount * 0.35; c.rainMat.visible = true;
                     c.rainStreaks.forEach(s => {
                         s.position.y -= 18 * dt;
                         if (s.position.y < s.userData.baseOffsetY - 20) s.position.y = s.userData.baseOffsetY;
                     });
                 } else if (c.rainMat.opacity > 0) {
-                    c.rainMat.opacity = 0;
+                    c.rainMat.opacity = 0; c.rainMat.visible = false;
                 }
             });
 

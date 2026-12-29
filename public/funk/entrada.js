@@ -80,10 +80,10 @@ tintaBackgroundLoader = async function () {
 tintaLoadHUD = function () { const el = document.getElementById('tinta-load'); if (el) el.textContent = ''; };   // lo que se prepara no se anuncia
 
 /* las mismas alturas de siempre, con las potencias en tabla: el tirón al abrir un mapa baja a unos pocos ms */
-const POT = Float64Array.from({ length: 256 }, (_, i) => Math.pow(i / 255, 1.25)), RAIZ = Float64Array.from({ length: 256 }, (_, i) => Math.sqrt(i / 255));
+const POT = Float64Array.from({ length: 65536 }, (_, i) => Math.pow(i / 65535, 1.25)), RAIZ = Float64Array.from({ length: 65536 }, (_, i) => Math.sqrt(i / 65535));   // alturas de 16 bits, como tintaProcess
 tintaBuildHeight = function (d) {
   const N = d.W * d.H, out = d.height || (d.height = new Float32Array(N)), K = d.P.massK * d.cfg.mass, ter = d.cfg.terrace, A = d.mass8, B = d.strata8;
-  for (let i = 0; i < N; i++) { const m = A[i], s = B[i] / 255; let h = K * POT[m] + 34 * s * RAIZ[m] - 14 * m / 255 * (1 - s); if (ter > 0) { const f = Math.floor(h / 24) * 24; h += (f + 24 * tintaSS(.75, 1, (h % 24) / 24) - h) * ter; } out[i] = h; }
+  for (let i = 0; i < N; i++) { const m = A[i], s = B[i] / 65535; let h = K * POT[m] + 34 * s * RAIZ[m] - 14 * m / 65535 * (1 - s); if (ter > 0) { const f = Math.floor(h / 24) * 24; h += (f + 24 * tintaSS(.75, 1, (h % 24) / 24) - h) * ter; } out[i] = h; }
 };
 
 /* ══ 3 · EL ÁLBUM ══════════════════════════════════════════════════════════ */

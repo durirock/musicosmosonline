@@ -39,22 +39,28 @@ function color(dt, ritmo, tempo, vel, ca, cb) {
 }
 
 /* ══ 1 · EL TRAZO ══════════════════════════════════════════════════════════ */
-/* distancia con signo al borde del trazo y ancho propio de cada trazo, en píxeles × 8. Corre en un Worker */
+/* distancia al alma del trazo (su línea central, de un punto de ancho), medida en medios anchos del propio trazo. Así la línea
+   se puede afinar cuanto se quiera sin que se corte. Corre en un Worker */
 function campo(s, W, H) {
-  const N = W * H, d = new Float32Array(N).fill(1e3), D = Math.SQRT2;
-  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x, a = s[i] > 127; if (a !== s[i - 1] > 127 || a !== s[i + 1] > 127 || a !== s[i - W] > 127 || a !== s[i + W] > 127) { const g = Math.hypot(s[i + 1] - s[i - 1], s[i + W] - s[i - W]) / 2; d[i] = Math.min(1, Math.abs(s[i] - 127.5) / Math.max(20, g)); } }
-  for (let y = 1; y < H; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; let v = d[i]; v = Math.min(v, d[i - 1] + 1, d[i - W] + 1, d[i - W - 1] + D, d[i - W + 1] + D); d[i] = v; }
-  for (let y = H - 2; y >= 0; y--) for (let x = W - 2; x > 0; x--) { const i = y * W + x; let v = d[i]; v = Math.min(v, d[i + 1] + 1, d[i + W] + 1, d[i + W + 1] + D, d[i + W - 1] + D); d[i] = v; }
-  /* el ancho: el máximo de adentro, repartido a los vecinos */
-  let w = new Float32Array(N), b = new Float32Array(N); for (let i = 0; i < N; i++) w[i] = s[i] > 127 ? Math.min(30, d[i]) : 0;
-  for (let p = 0; p < 9; p++) { for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; b[i] = Math.max(w[i], w[i - 1], w[i + 1], w[i - W], w[i + W]); } const q = w; w = b; b = q; }
-  for (let p = 0; p < 3; p++) { for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; b[i] = (w[i] * 2 + w[i - 1] + w[i + 1] + w[i - W] + w[i + W]) / 6; } const q = w; w = b; b = q; }
-  const o = new Uint8Array(N * 2); for (let i = 0; i < N; i++) { const a = Math.max(.9, w[i]), r = s[i] > 127 ? 1 - Math.min(1, d[i] / a) : 1 + d[i] / Math.max(1.5, a); o[i * 2] = 255 * Math.max(0, 1 - r / 4); o[i * 2 + 1] = Math.min(255, a * 8); } return o;
+  const N = W * H, D = Math.SQRT2, a = new Uint8Array(N), d = new Float32Array(N); let vivos = [];
+  for (let y = 2; y < H - 2; y++) for (let x = 2; x < W - 2; x++) { const i = y * W + x; if (s[i] > 100) { a[i] = 1; d[i] = 1e3; vivos.push(i); } }
+  for (let i = W; i < N; i++) if (d[i]) d[i] = Math.min(d[i], d[i - 1] + 1, d[i - W] + 1, d[i - W - 1] + D, d[i - W + 1] + D);
+  for (let i = N - W - 1; i > 0; i--) if (d[i]) d[i] = Math.min(d[i], d[i + 1] + 1, d[i + W] + 1, d[i + W + 1] + D, d[i + W - 1] + D);
+  /* se pela por los bordes hasta dejar solo el alma (Zhang y Suen) */
+  let borde = vivos; for (let v = 0; v < 60; v++) { let q = 0; for (let f = 0; f < 2; f++) { const fuera = []; for (const i of borde) { if (!a[i]) continue;
+      const p2 = a[i - W], p3 = a[i - W + 1], p4 = a[i + 1], p5 = a[i + W + 1], p6 = a[i + W], p7 = a[i + W - 1], p8 = a[i - 1], p9 = a[i - W - 1], b = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9; if (b < 2 || b > 6) continue;
+      const c = (p2 < p3) + (p3 < p4) + (p4 < p5) + (p5 < p6) + (p6 < p7) + (p7 < p8) + (p8 < p9) + (p9 < p2); if (c !== 1) continue; if (f ? p2 & p4 & p8 || p2 & p6 & p8 : p2 & p4 & p6 || p4 & p6 & p8) continue; fuera.push(i); } for (const i of fuera) a[i] = 0; q += fuera.length; } if (!q) break; borde = borde.filter(i => a[i]); }
+  /* desde el alma hacia afuera: la distancia y el ancho que tenía el trazo ahí */
+  let e = new Float32Array(N).fill(99); const w = new Float32Array(N).fill(1.5); for (const i of borde) { e[i] = 0; w[i] = Math.max(1.3, Math.min(2.3, d[i])); }
+  const pasa = (i, j, k) => { if (e[j] + k < e[i]) { e[i] = e[j] + k; w[i] = w[j]; } };
+  for (let i = W + 1; i < N; i++) { pasa(i, i - 1, 1); pasa(i, i - W, 1); pasa(i, i - W - 1, D); pasa(i, i - W + 1, D); } for (let i = N - W - 2; i >= 0; i--) { pasa(i, i + 1, 1); pasa(i, i + W, 1); pasa(i, i + W + 1, D); pasa(i, i + W - 1, D); }
+  for (let p = 0; p < 2; p++) { const b = e.slice(); for (let i = W + 1; i < N - W - 1; i++) if (e[i] < 24) b[i] = (e[i] * 4 + (e[i - 1] + e[i + 1] + e[i - W] + e[i + W]) * 2 + e[i - W - 1] + e[i - W + 1] + e[i + W - 1] + e[i + W + 1]) / 16; e = b; }      // sin escalones
+  const o = new Uint8Array(N * 2); for (let i = 0; i < N; i++) { o[i * 2] = 255 * Math.max(0, 1 - Math.max(0, e[i] - .45) / w[i] / 4); o[i * 2 + 1] = Math.min(255, w[i] * 8); } return o;
 }
 let ob = null, ocupado = false; const tex = new Map();       // dibujo → textura (null mientras se prepara)
 function prepara(d) {
   if (ocupado) return; ocupado = true; tex.set(d.file, null);
-  const lista = o => { ocupado = false; const t = new THREE.DataTexture(o, d.SW, d.SH, THREE.LuminanceAlphaFormat); t.magFilter = THREE.LinearFilter; t.minFilter = renderer.capabilities.isWebGL2 ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.generateMipmaps = renderer.capabilities.isWebGL2; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; tex.set(d.file, t); };
+  const lista = o => { ocupado = false; const t = new THREE.DataTexture(o, d.SW, d.SH, THREE.LuminanceAlphaFormat); t.magFilter = THREE.LinearFilter; t.minFilter = renderer.capabilities.isWebGL2 ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.generateMipmaps = renderer.capabilities.isWebGL2; t.anisotropy = Math.min(Caudal.EQ.nivel < 2 ? 2 : 4, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; tex.set(d.file, t); };
   try { if (!ob) ob = new Worker(URL.createObjectURL(new Blob([campo.toString() + ';onmessage=e=>{const m=e.data,o=campo(m.s,m.W,m.H);postMessage(o,[o.buffer])}'], { type: 'text/javascript' }))); ob.onmessage = e => lista(e.data); ob.onerror = () => { ob = null; lista(campo(d.sharp, d.SW, d.SH)); }; ob.postMessage({ s: d.sharp, W: d.SW, H: d.SH }); }
   catch (_) { lista(campo(d.sharp, d.SW, d.SH)); }
 }
@@ -64,7 +70,7 @@ function islas(dt) {
   tI -= dt; if (tI > 0) return; tI = .35; const x = VIEW.focusX, z = VIEW.focusZ, q = []; if (TINTA.MODE !== 'procedural') { const a = Math.round(x / TINTA.CELL), b = Math.round(z / TINTA.CELL); for (let i = a - 2; i <= a + 2; i++) for (let j = b - 2; j <= b + 2; j++) { const s = tintaIsland(i, j); if (s) q.push([Math.hypot(s.cx - x, s.cz - z), s]); } }
   q.sort((a, b) => a[0] - b[0]); const van = q.slice(0, NI).map(a => a[1]); for (const p of puestas) if (p && !van.includes(p.s)) p.sale = true; else if (p) p.sale = false;
   for (const s of van) { if (puestas.some(p => p && p.s === s)) continue; if (!tex.has(s.d.file)) { prepara(s.d); continue; } const t = tex.get(s.d.file); if (!t) continue; const i = puestas.slice(0, NI).indexOf(null); if (i < 0) break;
-    puestas[i] = { s, sale: false }; U.uTin.value[i] = t; U.uIsA.value[i].set(s.cx, s.cz, s.cos, s.sin); U.uIsB.value[i].set(s.k / s.d.W, s.k / s.d.H, s.ph, 0); U.uIsC.value[i].set(0, 0, 0, 0); }
+    puestas[i] = { s, sale: false }; U.uTin.value[i] = t; U.uIsA.value[i].set(s.cx, s.cz, s.cos, s.sin); U.uIsB.value[i].set(s.k / s.d.W, s.k / s.d.H, s.ph, s.k * s.d.sk); U.uIsC.value[i].set(0, 0, 0, 0); }
   if (tex.size > 9) for (const [f, t] of tex) if (t && !U.uTin.value.includes(t)) { t.dispose(); tex.delete(f); break; }
 }
 
@@ -74,16 +80,21 @@ function estela(t, P) { if (Math.hypot(P.x - ux, P.z - uz) < 75) return; ux = P.
 
 /* lo que se agrega al suelo. tintaPinta() deja listo gL (línea) y gE (cuánta energía) para la luz */
 const glsl = () => {
-  const una = i => `{ vec2 d=w-uIsA[${i}].xy; vec2 l=vec2(d.x*uIsA[${i}].z+d.y*uIsA[${i}].w,-d.x*uIsA[${i}].w+d.y*uIsA[${i}].z)*uIsB[${i}].xy; vec4 t=texture2D(uTin[${i}],l+.5); vec2 q=abs(l)*2.;
-    float a=atan(l.y,l.x+1e-6), r=pow(pow(q.x,2.6)+pow(q.y,2.6),.3846)*(1.+.07*sin(a*5.+uIsB[${i}].z)+.04*sin(a*11.-uIsB[${i}].z*2.)); float m=(1.-smoothstep(${(1 - 2 * TINTA.EDGE).toFixed(2)},1.,r))*uIsC[${i}].x; float v=t.r;
-    if(m>0.){ cub=max(cub,smoothstep(0.,.05,m)*uIsC[${i}].x); m=smoothstep(0.,.5,m); float rel=(1.-v)*4., fw=clamp(fwidth(rel),.02,3.), g=max(uGrosor*1.15,min(fw*.65,.9)); float li=(1.-smoothstep(g-fw*.75,g+fw*.75,rel))*mix(1.,.6,smoothstep(1.2,3.,fw)); gL=max(gL,li*m); gH=max(gH,exp(-max(0.,rel-g)*1.7)*m*(1.-smoothstep(1.,3.,fw)*.6)); } }`;
+  const una = i => `if(uIsC[${i}].x>0.){ vec2 d=w-uIsA[${i}].xy; mat2 R=mat2(uIsA[${i}].z,-uIsA[${i}].w,uIsA[${i}].w,uIsA[${i}].z); vec2 l=(R*d)*uIsB[${i}].xy, q=abs(l)*2.;
+    if(max(q.x,q.y)<1.1){ float m=1.; if(dot(q,q)>${(Math.max(.05, (1 - 2 * TINTA.EDGE) / 1.12) ** 2).toFixed(3)}){ float a=atan(l.y,l.x+1e-6), r=pow(pow(q.x,2.6)+pow(q.y,2.6),.3846)*(1.+.07*sin(a*5.+uIsB[${i}].z)+.04*sin(a*11.-uIsB[${i}].z*2.)); m=1.-smoothstep(${(1 - 2 * TINTA.EDGE).toFixed(2)},1.,r); } m*=uIsC[${i}].x;
+    if(m>0.){ vec4 t=TEXG(uTin[${i}],l+.5,(R*wx)*uIsB[${i}].xy,(R*wy)*uIsB[${i}].xy); cub=max(cub,smoothstep(0.,.05,m)*uIsC[${i}].x); m=smoothstep(0.,.5,m); float rel=(1.-t.r)*4., fw=clamp(pas*uIsB[${i}].w/max(1.3,t.a*31.9),.02,3.), g=max(min(uGrosor*1.15,.17+fw*uGrosor*3.),min(fw*.5,.9));      /* de cerca no engorda: la línea se mantiene fina en la pantalla */ float li=(1.-smoothstep(g-fw*.6,g+fw*.6,rel))*mix(1.,.6,smoothstep(1.2,3.,fw)); gL=max(gL,li*m); gH=max(gH,exp(-max(0.,rel-g)*1.7)*m*(1.-smoothstep(1.,3.,fw)*.6)); } } }`;
   return `#define ENERGIA
+#if __VERSION__>=300
+#define TEXG(s,u,a,b) textureGrad(s,u,a,b)
+#else
+#define TEXG(s,u,a,b) texture2D(s,u)
+#endif
 uniform sampler2D uTin[5]; uniform vec4 uIsA[5],uIsB[5],uIsC[5],uEst[${NE}],uYo; uniform float uGrosor,uFuerza,uFlu,uViva; uniform vec3 uE1,uE2,uE3,uE4; float gL=0.,gH=0.,gE=0.; vec3 gC=vec3(0.);
 void tintaPinta(inout vec3 c, vec2 p, float vieja, float fu){
-  if(uViva<.5){ c=mix(c,vec3(.07,.055,.045),min(1.,vieja)*fu); gL=smoothstep(.10,.75,vieja); return; }      // la tinta original
-  vec2 w=p+${TINTA.WARP.toFixed(1)}*vec2(sin(p.y*.0017+1.3)*cos(p.x*.0011),sin(p.x*.0019+4.1)*cos(p.y*.0013)); float cub=0.;
+  vec2 w=p+${TINTA.WARP.toFixed(1)}*vec2(sin(p.y*.0017+1.3)*cos(p.x*.0011),sin(p.x*.0019+4.1)*cos(p.y*.0013)); float cub=0.; vec2 wx=dFdx(p), wy=dFdy(p); float pas=mix(sqrt(abs(wx.x*wy.y-wx.y*wy.x)),length(vec4(wx,wy))*.71,.35);
   ${Array.from({ length: NI }, (_, i) => una(i)).join('\n  ')}
   float lej=smoothstep(.25+.5*(1.-uGrosor),.95,vieja); gL=mix(lej,gL,cub); gH=mix(lej*.6,gH,cub);
+  if(uViva<.5){ c=mix(c,vec3(.07,.055,.045),gL*fu); return; }      // la original: la misma tinta de siempre, ahora en línea fina
   float dy=distance(p,uYo.xy); gE=exp(-dy*dy/(uYo.z*uYo.z))*uYo.w; for(int i=0;i<${NE};i++){ vec4 o=uEst[i]; float ed=uT-o.z; if(o.w>0.&&ed<34.){ float d=distance(p,o.xy); gE=max(gE,exp(-d*d*.000055)*(1.-smoothstep(5.,34.,ed))*.8*uYo.w); } }
   float n1=vn(p*.017+vec2(uFlu*.55,-uFlu*.4)), n2=vn(p*.0065-vec2(uFlu*.12,uFlu*.17)), n3=vn(p*.05-vec2(uFlu*1.1,uFlu*.8));
   gE*=.42+.95*smoothstep(.18,.8,n1*.65+n3*.35); gC=mix(mix(uE3,uE2,smoothstep(.05,.45,n1)),uE1,smoothstep(.42,.85,n1*.6+n3*.4)); gC=mix(gC,uE4,smoothstep(.55,.85,n2)*.6);
@@ -93,7 +104,7 @@ void tintaPinta(inout vec3 c, vec2 p, float vieja, float fu){
 /* la luz: la onda del bajo y la energía que inunda */
 const luz = `if(uViva<.5){ float hil=.5+.5*sin(vMu.x*.031+vMu.z*.027+uT*.5); totalEmissiveRadiance+=mix(uCA,uCB,hil)*gL*(lu*(.34+2.1*uNoche)+uBajo*.05*uNoche+.055*uNoche); } else { float en=gE+lu*(.55+1.5*uNoche)+uBajo*.05*uNoche+.10*uNoche; en=en/(1.+en*.45); totalEmissiveRadiance+=gC*uFuerza*(gL*en*(1.7-.3*uNoche)+gH*en*(.16+.20*uNoche)+gL*gL*uE1*gE*.22); }`;
 function cuadro(dt, o) {
-  if (viva()) islas(dt); color(dt, o.ritmo, o.tempo, o.vel, o.ca, o.cb); const P = camera.position, mapa = VIEW.birdness; if (!(window.Hondo && Hondo.dentro)) estela(o.t, P);
+  islas(dt); color(dt, o.ritmo, o.tempo, o.vel, o.ca, o.cb); const P = camera.position, mapa = VIEW.birdness; if (!(window.Hondo && Hondo.dentro)) estela(o.t, P);
   U.uYo.value.set(mapa > .5 ? VIEW.focusX : P.x, mapa > .5 ? VIEW.focusZ : P.z, 170 + mapa * 900 + lim(P.y * .35, 0, 260), 1);
 }
 const grosor = v => { U.uGrosor.value = v / 100; try { localStorage.setItem('planetafunk.grosor', v); } catch (_) {} }, fuerza = v => { U.uFuerza.value = v / 100; try { localStorage.setItem('planetafunk.energia', v); } catch (_) {} };
