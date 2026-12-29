@@ -37,7 +37,7 @@ function conecta() {
 function recibe(m) {
   if (m.type === 'MANADA_SI') {
     if (m.univ !== 'planetafunk') { pausa = 60000; ws.close(); return; }     // un servidor anterior no conoce este mundo y nos sentaría con los lobos
-    on = true; mio = m.id; pausa = 4000; ult = ''; (m.presentes || []).forEach(p => llega(p.id, p.nombre, p.e)); if (otros.size) pkToast(t('hay')(otros.size), t('gente'), '#fde68a'); pinta(); return;
+    on = true; mio = m.id; pausa = 4000; ult = ''; (m.presentes || []).forEach(p => llega(p.id, p.nombre, p.e)); if (otros.size) pkToast(t('hay')(otros.size), t('gente'), '#4fdcd6'); pinta(); return;
   }
   if (m.type !== 'MANADA' || !m.id || m.id === mio) return; if (m.g === 'adios') { sale(m.id); pinta(); return; }
   const nuevo = !otros.has(m.id), o = llega(m.id, m.nombre, m.e); if (m.g === 'llega') { ult = ''; if (nuevo) pkToast(o.n, t('llega'), o.css); } if (nuevo || m.nombre) pinta();
@@ -118,29 +118,27 @@ function irA(o) {
     if (!o.m || !otros.has(o.id)) return null;
     if (o.mundo !== TINTA.MODE) { let antes = null; try { antes = localStorage.getItem('aerocosmos.mundo'); } catch (_) {} tintaSetMode(o.mundo); try { antes === null ? localStorage.removeItem('aerocosmos.mundo') : localStorage.setItem('aerocosmos.mundo', antes); } catch (_) {} const s = document.getElementById('cfg-mundo'); if (s) s.value = o.mundo; }   // su mundo, solo por esta visita
     const f = TINTA.MODE === 'procedural' ? null : tintaCellFile(Math.round(o.q.x / TINTA.CELL), Math.round(o.q.z / TINTA.CELL)); if (f && !TINTA.byFile.has(f)) await Promise.race([tintaAdd(f), new Promise(r => setTimeout(r, 6000))]);
-    const l = o.m === 'vela' ? 45 : o.m === 'libre' ? 30 : 11, x = o.q.x + Math.sin(o.qy) * l, z = o.q.z + Math.cos(o.qy) * l, pie = o.m === 'tierra' || o.m === 'hondo', y = Math.max(suelo(x, z) + 5, pie ? 0 : o.q.y + 2), yo = pie ? suelo(o.q.x, o.q.z) + 1 : o.q.y;
+    const l = o.m === 'vela' ? 45 : o.m === 'libre' ? 30 : 11, x = o.q.x + Math.sin(o.qy) * l, z = o.q.z + Math.cos(o.qy) * l, pie = o.m === 'tierra' || o.m === 'hondo', y = Math.max(suelo(x, z) + 5, o.q.y + (pie ? 1 : 2)), yo = pie ? Math.max(suelo(o.q.x, o.q.z) + 1, o.q.y - 1) : o.q.y;
     return { x, y, z, yaw: o.qy, pitch: Math.atan2(yo - y, l) };          // a su espalda, mirando lo mismo que mira
   });
 }
 
 /* ══ EL PANEL ══════════════════════════════════════════════════════════════ */
 const css = document.createElement('style'); css.textContent = `
-#pf-gente{display:none;position:fixed;top:75px;right:20px;z-index:2147483002;width:min(330px,calc(100vw - 16px));max-height:calc(100vh - 110px);overflow-y:auto;padding:14px;border-radius:14px;color:#e6ebf2;background:rgba(9,13,22,.86);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font:13px/1.35 'Segoe UI',system-ui,sans-serif}
+#pf-gente{display:none;position:fixed;top:var(--panel-y,75px);right:20px;z-index:2147483002;width:min(330px,calc(100vw - 16px));max-height:calc(100vh - var(--panel-y,75px) - 20px);overflow-y:auto;padding:14px;border-radius:14px;color:#e6ebf2;background:rgba(7,20,52,.62);border:1px solid var(--hondo-linea,rgba(125,220,235,.26));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font:13px/1.35 'Segoe UI',system-ui,sans-serif}
 #pf-gente.abre{display:block}body.movil #pf-gente{left:8px;right:8px;top:52px;width:auto;max-height:72vh}
 #pf-gente input{width:100%;box-sizing:border-box;padding:9px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.35);color:#fff;font:600 14px 'Segoe UI',system-ui,sans-serif}
 #pf-gente .cab{display:flex;gap:8px;align-items:center}#pf-gente button{cursor:pointer;color:inherit;font:inherit;background:none;border:0}#pf-gente .x{min-width:40px;height:40px;font-size:22px;opacity:.75}
 #pf-gente .fila{display:flex;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid rgba(255,255,255,.08)}#pf-gente .fila i{width:11px;height:11px;border-radius:50%;flex:none}#pf-gente .fila b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pf-gente .fila span{opacity:.7;font-size:12px}
-#pf-gente .fila button{padding:8px 15px;border-radius:9px;border:1px solid rgba(251,191,36,.6);color:#fde68a;font-weight:600}#pf-gente .nadie{padding:12px 2px;opacity:.65}
-#pf-gente .album{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:7px;margin-top:12px}#pf-gente .album button{aspect-ratio:1;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:#1a2233 center/cover;font:600 17px Georgia,serif;color:#b9c4d6}#pf-gente .album button:hover,#pf-gente .album button:focus-visible{border-color:#fbbf24}#pf-gente .album .azar{color:#fde68a;font-size:26px}
-#btn-gente{position:relative}#btn-gente[data-n]::after{content:attr(data-n);position:absolute;right:-5px;top:-6px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#fbbf24;color:#1c1303;font:700 10px/17px system-ui;letter-spacing:0;text-align:center}
-body.movil .top-buttons #btn-gente.vivo{display:flex!important}`; document.head.appendChild(css);
+#pf-gente .fila button{padding:8px 15px;border-radius:9px;border:1px solid rgba(79,220,214,.6);color:#c9fbf6;font-weight:600}#pf-gente .nadie{padding:12px 2px;opacity:.65}
+#pf-gente .album{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:7px;margin-top:12px}#pf-gente .album button{aspect-ratio:1;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:#1a2233 center/cover;font:600 17px Georgia,serif;color:#b9c4d6}#pf-gente .album button:hover,#pf-gente .album button:focus-visible{border-color:#4fdcd6}#pf-gente .album .azar{color:#c9fbf6;font-size:26px}
+.top-buttons #btn-gente{position:relative}.top-buttons #btn-gente[data-n]::after{content:attr(data-n);position:absolute;right:-5px;top:-6px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#4fdcd6;color:#04202a;font:700 10px/17px system-ui;letter-spacing:0;text-align:center}`; document.head.appendChild(css);
 const panel = document.createElement('div'); panel.id = 'pf-gente'; panel.setAttribute('role', 'dialog'); document.body.appendChild(panel);
-const boton = document.createElement('div'); boton.className = 'icon-btn'; boton.id = 'btn-gente'; boton.setAttribute('role', 'button'); boton.tabIndex = 0; boton.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="8.500" cy="8" r="3.200"/><path d="M2.500 19.500c0-3.600 2.500-6 6-6s6 2.400 6 6"/><circle cx="17" cy="9.500" r="2.500"/><path d="M17.200 14.300c2.600.1 4.300 1.900 4.300 4.700"/></svg>';
+const boton = document.getElementById('btn-gente');   // está en el HTML: menu-vivo.js puede mudarlo antes de que esto cargue
 boton.title = t('gente'); boton.setAttribute('aria-label', t('gente')); panel.setAttribute('aria-label', t('gente'));
-const barra = document.querySelector('.top-buttons'); barra.insertBefore(boton, document.getElementById('btn-hondo'));
 const el = (tag, cl, tx) => { const e = document.createElement(tag); if (cl) e.className = cl; if (tx) e.textContent = tx; return e; };
 const cab = el('div', 'cab'), campo = el('input'), cierra = el('button', 'x', '×'), lista = el('div'), album = el('div', 'album'); campo.maxLength = 24; campo.value = nombre; campo.placeholder = t('nombre'); campo.setAttribute('aria-label', t('nombre')); cierra.setAttribute('aria-label', t('cerrar')); cab.append(campo, cierra); panel.append(cab, lista, album);
-function abre(v) { const a = panel.classList.toggle('abre', v); boton.classList.toggle('active-btn', a); if (a) { ['settings-panel', 'music-panel', 'radio-panel'].forEach(i => { const p = document.getElementById(i); if (p && getComputedStyle(p).display !== 'none') p.style.display = 'none'; }); ['btn-settings', 'btn-music', 'btn-radio'].forEach(i => { const b = document.getElementById(i); if (b) b.classList.remove('active-btn'); }); barra.classList.remove('open'); pinta(); hojas(); } else campo.blur(); }
+function abre(v) { const a = panel.classList.toggle('abre', v); boton.classList.toggle('active-btn', a); if (a) { if (window.soloPanel) soloPanel('gente'); document.querySelector('.top-buttons').classList.remove('open'); pinta(); hojas(); } else campo.blur(); }
 boton.addEventListener('click', e => { e.stopPropagation(); abre(); }); boton.addEventListener('keydown', e => { if (e.key === 'Enter') abre(); }); cierra.addEventListener('click', () => abre(false));
 ['keydown', 'keyup', 'mousedown', 'wheel', 'touchstart', 'touchmove', 'pointerdown', 'click'].forEach(k => panel.addEventListener(k, e => { if (e.key === 'Escape') abre(false); e.stopPropagation(); }, { passive: true }));   // lo que pasa en el panel no mueve el mundo
 campo.addEventListener('keydown', e => { if (e.key === 'Enter') campo.blur(); });
@@ -156,5 +154,5 @@ function hojas() {
   TINTA.FILES.forEach((f, i) => { const m = Entrada.album[f], b = pon(m ? '' : String(i + 1), t('mapa') + ' ' + (i + 1), f); if (m) b.style.backgroundImage = `url(${m})`; });
 }
 window.addEventListener('load', async () => { while (document.prerendering || !TINTA.ready || typeof scene === 'undefined' || !scene) await new Promise(r => setTimeout(r, 300)); setTimeout(conecta, 1200); });
-return { cuadro, radar, mapa, irA, otros, get on() { return on; } };
+return { cuadro, radar, mapa, irA, otros, cierra: () => { if (panel.classList.contains('abre')) abre(false); }, get on() { return on; } };
 })();

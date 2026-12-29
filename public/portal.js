@@ -113,6 +113,7 @@
     .pt-astro.crear .pt-m i{box-shadow:0 0 0 2px rgba(255,236,190,.55),0 0 14px var(--c)}
     .pt-pie .pt-crear button{border-color:rgba(255,106,90,.7);color:#ffb3a8;margin-top:8px}
     .pt-aviso{bottom:132px}
+    body>.pt-btn~#mirada-btn,body:has(>.pt-btn)>#mirada-btn{top:calc(50% - 91px)!important;left:13px!important}
     .pt-btn.grieta{color:#c9a3ff;border-color:rgba(150,90,255,.55);box-shadow:0 0 16px -6px #7b3fe4;font-size:13px}
     .pt-astro{position:fixed;inset:0;z-index:2147482995;display:none;align-items:center;justify-content:center;
         background:radial-gradient(circle at 50% 50%,rgba(10,8,24,.55),rgba(0,0,0,.82));backdrop-filter:blur(7px);
@@ -1547,5 +1548,12 @@
         if (ds.nutrirLado) n.dataset.lado = ds.nutrirLado;
         if (ds.nutrirAlto) n.dataset.alto = ds.nutrirAlto;
         (document.head || document.documentElement).appendChild(n);
+    }
+
+    // ══ MENÚ VIVO · en pantallas táctiles, los botones se guardan en desplegables ══
+    if (!enMarco && script && script.src && window.matchMedia && matchMedia('(pointer: coarse)').matches) {
+        const m = document.createElement('script');
+        m.src = script.src.replace(/portal\.js(\?.*)?$/, 'menu-vivo.js'); m.defer = true;
+        (document.head || document.documentElement).appendChild(m);
     }
 })();

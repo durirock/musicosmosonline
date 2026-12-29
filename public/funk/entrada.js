@@ -112,7 +112,7 @@ function irAMapa(f) {
   if (!f) { const o = TINTA.FILES.filter(x => !TINTA.failed.has(x)); f = o[Math.floor(Math.random() * o.length)]; }
   return viaja(async () => {
     if (TINTA.MODE === 'procedural') { tintaSetMode('dibujos'); const s = document.getElementById('cfg-mundo'); if (s) s.value = 'dibujos'; }
-    TINTA.failed.delete(f); await tintaAdd(f); if (!TINTA.byFile.has(f)) { pkToast(...(idioma() === 'en' ? ['Map', 'It could not be opened now.'] : ['Mapa', 'No se pudo abrir ahora.']), '#f59e0b'); return null; }
+    TINTA.failed.delete(f); await tintaAdd(f); if (!TINTA.byFile.has(f)) { pkToast(...(idioma() === 'en' ? ['Map', 'It could not be opened now.'] : ['Mapa', 'No se pudo abrir ahora.']), '#a78bfa'); return null; }
     const C = TINTA.CELL, x = camera.position.x, z = camera.position.z, ci = Math.round(x / C), cj = Math.round(z / C); let mejor = null, md = Infinity;
     for (let i = ci - 14; i <= ci + 14; i++) for (let j = cj - 14; j <= cj + 14; j++) { if (tintaCellFile(i, j) !== f) continue; const s = tintaIsland(i, j); if (!s) continue; const d = Math.hypot(s.cx - x, s.cz - z); if (d > 1600 && d < md) { md = d; mejor = s; } }   // si ya estás en él, la siguiente isla
     return mejor && (isWalking ? { x: mejor.cx, z: mejor.cz, yaw: -mejor.ang } : mirador(mejor));
