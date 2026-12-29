@@ -3598,7 +3598,7 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
   /* ══ SER EL BUHITO ══  «Una noche muy obscura un buho salió volando»: el primer libro de Andrés, en primero básico.
      Habitarlo es respirar detrás de sus párpados; volar es salir por el túnel con sus ojos y, ya afuera, verlo abrir las alas.
      Al soltarlo regresa solo a su nido y la cámara se queda exactamente donde estaba. */
-  const VB = { hab: null, modo: '', esc: .8, vel: 0, giro: 0, atras: 0, lejos: 15, primera: false, sigue: 1.3, t: 0, p: new THREE.Vector3(), q: new THREE.Quaternion(), ida: null, vuelta: null, aleteo: 0, plegado: 1, visto: 0 };
+  const VB = { hab: null, modo: '', esc: .8, vel: 0, giro: 0, atras: 0, lejos: 30, entra: null, mando: false, miraT: false, miraY: 0, miraP: 0, primera: false, sigue: 1.3, t: 0, p: new THREE.Vector3(), q: new THREE.Quaternion(), ida: null, vuelta: null, aleteo: 0, plegado: 1, visto: 0 };
   const OJO = new THREE.Vector3(0, -1.1, .5), EU = new THREE.Euler(0, 0, 0, 'YXZ'), _f = new THREE.Vector3(), _u = new THREE.Vector3(), _w = new THREE.Vector3(), _z3 = new THREE.Vector3(0, 0, 1);
   // el ave: el mismo buhito, tendido, con alas de plumas de luz y los ojos abiertos
   const ave = new THREE.Group(); ave.visible = false; scene.add(ave);
@@ -3628,13 +3628,31 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
   function parpados(a, b, tinte) { const r = a * 74 + 6 * b; ojos.style.background = `radial-gradient(ellipse 78% 70% at 50% 50%,transparent ${r.toFixed(1)}%,rgba(${Math.round(30 + 60 * b)},${Math.round(16 + 24 * b)},${Math.round(40 + 90 * b)},${(tinte * .55).toFixed(2)}) ${(r + 22).toFixed(1)}%,rgba(2,3,9,.97) ${(r + 48).toFixed(1)}%)`; }
 
   // las dos vistas del vuelo: el botón o la T cambian; la rueda o el pellizco acercan y alejan, y muy cerca se vuelve a sus ojos
-  const CERCA = 4.5, LEJOS = 90;
+  const CERCA = 4.5, PARTE = 30, LEJOS = 140;
   function rotularVista() { btnVer.textContent = VB.primera ? '➶\uFE0E ' + (ES() ? 'VERLO' : 'SEE IT') : '◉\uFE0E ' + (ES() ? 'SUS OJOS' : 'ITS EYES'); if (!IS_TOUCH) btnVer.textContent += ' · T'; }
-  function verDesde(primera) { VB.primera = primera; VB.sigue = 3.2; if (!primera) VB.lejos = Math.max(VB.lejos, 15); rotularVista(); }
+  function verDesde(primera) { VB.primera = primera; VB.sigue = 3.2; if (!primera) VB.lejos = Math.max(VB.lejos, PARTE); rotularVista(); }
   function acercar(d) {                                // d: lo que movieron la rueda o los dedos (positivo aleja)
     VB.sigue = 5; if (VB.primera) { if (d > 0) { VB.primera = false; VB.lejos = CERCA; rotularVista(); } return; }
     VB.lejos = Math.min(LEJOS, VB.lejos * Math.exp(THREE.MathUtils.clamp(d, -40, 40) * .016)); if (VB.lejos < CERCA) { VB.primera = true; rotularVista(); }
   }
+
+  /* chocar con un planeta proyecto o con la boca de otro universo es entrar en él */
+  const _c = new THREE.Vector3(), _s = new THREE.Vector3();
+  function conQuienChoca(a, b) {
+    _s.copy(b).sub(a); const l2 = _s.lengthSq();
+    const toca = (m, r) => { m.getWorldPosition(_c); const k = l2 > 1e-9 ? THREE.MathUtils.clamp(((_c.x - a.x) * _s.x + (_c.y - a.y) * _s.y + (_c.z - a.z) * _s.z) / l2, 0, 1) : 0; return _c.distanceToSquared(_mt.copy(a).addScaledVector(_s, k)) < r * r; };
+    return planetMeshes.find((m) => m.userData.url && m.userData.url !== '#' && toca(m, m.userData.sz * 1.25 + 2.4)) || (window._yemas || []).find((m) => toca(m, m.userData.R * .95)) || null;
+  }
+  function entrarEn(m) { VB.entra = { m, t: 0 }; if (m.userData.clara && window.cruzarYema) window.cruzarYema(m.userData.id); else navigateToUniverse(m.userData); }
+  function entrando(dt, t) {                           // el buhito se hunde en la luz del mundo y la mirada lo sigue
+    const E = VB.entra; E.t += dt; E.m.getWorldPosition(_c); VB.p.lerp(_c, damp(2.4, dt)); const r = (E.m.userData.R || E.m.userData.sz) * 1.7;
+    _w.copy(camera.position).sub(_c); if (_w.length() > r) camera.position.lerp(_w.setLength(r).add(_c), damp(.9, dt));
+    _mm.lookAt(camera.position, _c, _ejeY); camera.quaternion.slerp(_mq.setFromRotationMatrix(_mm), damp(2.4, dt));
+    ave.position.copy(VB.p); ave.scale.setScalar(VB.esc * Math.max(.02, 1 - E.t / 1.3)); ave.visible = E.t < 1.3 && !VB.primera; batir(dt, t, .6);
+    camRadius = 90; _lastCamPos.copy(camera.position); _lastCamQuat.copy(camera.quaternion);
+    if (E.t > 14) { VB.entra = null; soltarBuho(true); entregar(); }        // si el otro lado no se abrió, la mirada queda libre
+  }
+  addEventListener('pageshow', (e) => { if (e.persisted && VB.entra) { VB.entra = null; soltarBuho(true); entregar(); } });
 
   function habitar() {
     terminarVuelta(); BH.anim = null; vueloDetener(); VUELO.idle = 0; if (_isOrbiting) exitOrbit(); _isTransitioning = false;
@@ -3644,7 +3662,7 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
     if (VB.hab && VB.hab.k < 1) return; VB.hab = null;
     const pts = [aLocal(camera.position, new THREE.Vector3()), new THREE.Vector3(0, 1.5, 4.1), new THREE.Vector3(0, 3, 6), new THREE.Vector3(0, 3, 8.6), new THREE.Vector3(0, 3.6, 16), new THREE.Vector3(0, 6, 32)];
     VB.ida = { c: new THREE.CatmullRomCurve3(pts.map(aMundo), false, 'centripetal'), k: 0, q: camera.quaternion.clone() };
-    VB.t = 0; VB.vel = 30; VB.giro = 0; VB.atras = 0; VB.aleteo = 0; camRadius = 90; owl.visible = false; etapa(4);
+    VB.entra = null; VB.mando = VB.miraT = false; VB.t = 0; VB.vel = 30; VB.giro = 0; VB.atras = 0; VB.aleteo = 0; camRadius = 90; owl.visible = false; etapa(4);
     frase.innerHTML = ES() ? 'Una noche muy obscura<br>un buho salió volando' : 'One very dark night<br>an owl flew away'; setTimeout(() => { frase.style.opacity = 1; }, 900); setTimeout(() => { frase.style.opacity = 0; }, 8200);
   }
   function posar() { VB.hab = null; VB.ida = null; ojos.style.display = 'none'; owl.visible = true; }                     // el que duerme vuelve a verse en su nido
@@ -3704,8 +3722,10 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
       if (I.k >= 1) { VB.ida = null; VB.p.copy(camera.position); EU.setFromQuaternion(I.q, 'YXZ'); camYaw = EU.y; camPitch = EU.x; VB.yawC = camYaw; VB.pitC = camPitch; VB.vel = 40; VB.plegado = 1; VB.sigue = 1.3; camRadius = 90; VB.guia = { y: camYaw, p: camPitch }; ojos.style.display = 'none'; }
       return;
     }
+    if (VB.entra) { entrando(dt, t); return; }
     // planeo libre: adelante/atrás, girar, subir; arrastrar mira y dirige
     const quieto = panelAbierto(), ad = quieto ? 0 : KEYS.w - KEYS.s + TA.fwd, gi = quieto ? 0 : (KEYS.a - KEYS.d) + (KEYS.q - KEYS.e) - TA.strafe - TA.yaw, su = quieto ? 0 : (KEYS.z - KEYS.x) + TA.vert, rap = KEYS.shift || KEYS.space || TA.boost;
+    if (ad || gi || su || (VB.miraT && Math.abs(camYaw - VB.miraY) + Math.abs(camPitch - VB.miraP) > .004)) VB.mando = true;   // alguien lleva las alas
     const GU = VB.guia;                                // recién salido planea solo hacia los planetas; el primer gesto le entrega las alas
     if (GU) {
       _w.copy(sunWorld.value).sub(VB.p); const lej = _w.length(); _w.y += 14;
@@ -3720,7 +3740,8 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
     _w.copy(VB.p).addScaledVector(_f, VB.vel * dt); _w.y += su * (rap ? 60 : 26) * dt;
     if (_w.distanceTo(P) < 60 * S && !libre(aLocal(_w, Lp))) { aLocal(VB.p, L); const ok = ['x', 'y', 'z'].reduce((v, ax) => { const q = v.clone(); q[ax] = Lp[ax]; return libre(q) ? q : v; }, L.clone()); _w.copy(aMundo(ok)); VB.vel *= .9; }
     const ds = _w.distanceTo(sunWorld.value), rs = 5.2 * solEscala + 3; if (ds < rs) _w.sub(sunWorld.value).setLength(rs).add(sunWorld.value);   // al Sol se lo rodea
-    VB.p.copy(_w);
+    if (window._nave && window._nave.empuja(_w, 3)) VB.vel *= 1 - damp(3, dt);                  // la nave humana es sólida: se la recorre por fuera
+    const mundo = VB.mando && conQuienChoca(VB.p, _w); VB.p.copy(_w); if (mundo) { entrarEn(mundo); return; }
     // la cámara sale de sus ojos y se queda atrás
     if (camRadius !== 90) { acercar(camRadius - 90); camRadius = 90; }
     VB.atras += ((VB.primera ? 0 : VB.lejos * (camera.aspect < .8 ? 1.4 : 1) * (1 + VB.vel * .0016)) - VB.atras) * damp(VB.sigue, dt);
@@ -3732,6 +3753,7 @@ void main(){vec3 N=normalize(vN),V=normalize(-vView);
     }
     ave.visible = camera.position.distanceTo(VB.p) > 1.5; ave.position.copy(VB.p); ave.scale.setScalar(VB.esc);
     ave.quaternion.setFromEuler(EU.set(-camPitch * .85, camYaw + Math.PI, -VB.giro * .9, 'YXZ'));
+    VB.miraY = camYaw; VB.miraP = camPitch; VB.miraT = true;
     batir(dt, t, THREE.MathUtils.clamp(Math.max(ad, su) * .8 + (rap && ad ? .3 : 0) + (VB.t < 3 ? .5 : 0), 0, 1));
     _lastCamPos.copy(camera.position); _lastCamQuat.copy(camera.quaternion);
   }
@@ -4080,46 +4102,47 @@ const constelFrame = (() => {
   };
 })();
 
-/* ════ PROYECTO HUMANO · una nave crucero gigante, a lo lejos ════
-   Orbita el Sol más allá del último planeta. Aparece cuando alguien sale a volar (con el búho o con la nave):
-   entra por un costado de lo que esa persona mira, y pasa. De cerca, dice quién es. */
+/* ════ PROYECTO HUMANO · una nave errante, gigante, muy a lo lejos ════
+   No orbita nada: deriva en línea casi recta por fuera de los planetas. Aparece cuando alguien sale a volar (con el búho
+   o con la nave): entra por un costado de lo que esa persona mira, y pasa. De cerca dice quién es; nadie la atraviesa. */
 const naveFrame = (() => {
   if (!window.NaveHumana) return () => {};
-  const VUELTA = 2 * Math.PI / 420; let R = 330, N = null, ang = 2.2, alto = 70, afuera = false, prisa = 0, volaba = false, espera = 0, vista = 0, ver = false, uso = 0;
-  const pos = new THREE.Vector3(), f = new THREE.Vector3(), nd = new THREE.Vector2(9, 9), ray = new THREE.Raycaster();
+  const LARGO = 230, D = 1900, PASO = 13; let N = null, afuera = false, prisa = 0, volaba = false, espera = 0, vista = 0, ver = false, uso = 0;
+  const pos = new THREE.Vector3(0, 0, 3000), rumbo = new THREE.Vector3(1, 0, 0), f = new THREE.Vector3(), g = new THREE.Vector3(), nd = new THREE.Vector2(9, 9), ray = new THREE.Raycaster(), NIDO = new THREE.Vector3(0, 690, 0);
   const e = document.createElement('div'); e.className = 'cst-et'; e.style.fontSize = '19px'; document.body.appendChild(e);
   const en = () => { let l = null; try { l = localStorage.getItem('cml_idioma'); } catch (_) {} return l ? l === 'en' : !(navigator.language || 'es').toLowerCase().startsWith('es'); };
-  const donde = () => pos.set(Math.sin(ang) * R, alto, Math.cos(ang) * R);
-  const cuadro = (a, y) => f.set(Math.sin(a) * R, y, Math.cos(a) * R).project(camera);
-  // toma la órbita que cruza lo que se está mirando (algo sobre el centro, a unos 420) y parte justo fuera del borde
+  const cuadro = (p) => g.copy(p).project(camera);
+  // cruza algo sobre el centro de lo que se mira, lejos del Sol y del árbol, y parte justo fuera del borde
   function entrar() {
-    camera.updateMatrixWorld(); f.set(0, .3, .5).unproject(camera).sub(camera.position).normalize().multiplyScalar(420).add(camera.position);
-    R = Math.max(320, Math.hypot(f.x, f.z)); alto = f.y; let a = Math.atan2(f.x, f.z);
-    for (let k = 0; k < 60; k++) { a -= .02; const q = cuadro(a, alto); if (q.z >= 1 || Math.abs(q.x) > 1.2 || Math.abs(q.y) > 1.15) break; }
-    ang = a; donde();
+    camera.updateMatrixWorld(); f.set(0, .22, .5).unproject(camera).sub(camera.position).normalize();
+    for (let d = D; d <= 3800; d += 150) { pos.copy(camera.position).addScaledVector(f, d); if (pos.distanceTo(sunWorld.value) > 750 && pos.distanceTo(NIDO) > 600) break; }
+    const lado = Math.random() < .5 ? 1 : -1; rumbo.set(1, 0, 0).applyQuaternion(camera.quaternion).multiplyScalar(lado); rumbo.y = rumbo.y * .3 + .05; rumbo.addScaledVector(f, .22).normalize();
+    for (let k = 0; k < 160; k++) { pos.addScaledVector(rumbo, -16); const q = cuadro(pos); if (q.z >= 1 || Math.abs(q.x) > 1.12 || Math.abs(q.y) > 1.12) break; }
+    prisa = 1; afuera = true;
   }
   const apuntar = (ev) => { if (ev.target !== renderer.domElement) nd.set(9, 9); else nd.set(ev.clientX / innerWidth * 2 - 1, 1 - ev.clientY / innerHeight * 2); };
   addEventListener('pointermove', apuntar, { passive: true }); addEventListener('pointerdown', apuntar, { passive: true });
-  window._nave = { pos, ir: (a, y) => { ang = a; alto = y; }, nombre: () => e.classList.contains('si') };
+  window._nave = { pos, rumbo, empuja: (p, m) => !!(N && N.grupo.visible) && N.empuja(p, m), nombre: () => e.classList.contains('si') };
   return function (dt, t) {
-    if (!N) { if (t < 3) return; N = window.NaveHumana(THREE, { largo: 96, lineal: true }); scene.add(N.grupo); }
+    if (!N) { if (t < 3) return; N = window.NaveHumana(THREE, { largo: LARGO, lineal: true }); N.grupo.visible = false; scene.add(N.grupo); }
     const vuela = VUELO.on || (window._buho && window._buho.manda() && !window._buho.dentro() && !window._buho.VB.ida);
     if (vuela && !volaba) { espera = 3; vista = 0; } volaba = vuela;
-    donde(); const q = afuera && cuadro(ang, alto), seVe = q && q.z < 1 && Math.abs(q.x) < 1.2 && Math.abs(q.y) < 1.1;
-    // pasa hasta que se la haya visto unos segundos; después descansa y vuelve a pasar más tarde
-    if (seVe) { espera = Math.max(espera, 1.5); if (Math.abs(q.x) < .9 && Math.abs(q.y) < .8 && (vista += dt) > 6) { espera = 40; vista = 0; } }
-    else if (vuela && (espera -= dt) <= 0) { espera = 1.5; entrar(); prisa = 1; afuera = true; }
+    const dist = camera.position.distanceTo(pos), q = afuera && cuadro(pos), seVe = q && q.z < 1 && Math.abs(q.x) < 1.15 && Math.abs(q.y) < 1.1;
+    // pasa hasta que se la haya visto unos segundos; después sigue su viaje y vuelve a pasar más tarde. Si alguien va hacia ella, no se le escapa
+    if (seVe) { espera = Math.max(espera, 2.5); if (Math.abs(q.x) < .85 && Math.abs(q.y) < .85 && (vista += dt) > 9) { espera = 60; vista = 0; } }
+    else if (vuela && (!afuera || dist > 1000) && (espera -= dt) <= 0) { espera = 2.5; entrar(); }
     if (!vuela && !seVe) afuera = false;                                     // sin nadie volando, sigue su viaje fuera de cuadro
-    prisa = Math.max(0, prisa - dt / 16); ang += VUELTA * (330 / R) * (1 + 6 * prisa * prisa) * dt; donde();
-    N.grupo.visible = afuera && hibMira(pos, 60, .1); if (!N.grupo.visible) { if (ver) { ver = false; e.classList.remove('si'); } return; }
-    N.grupo.position.copy(pos); N.grupo.rotation.set(0, ang + Math.PI / 2, 0); N.sol.copy(sunWorld.value); N.frame(dt, t);
+    if (seVe && Math.abs(q.x) < .8) prisa = Math.max(0, prisa - dt / 3); pos.addScaledVector(rumbo, PASO * (1 + 13 * prisa * prisa) * dt);
+    N.grupo.visible = afuera && hibMira(pos, 140, .1); if (!N.grupo.visible) { if (ver) { ver = false; e.classList.remove('si'); } return; }
+    N.grupo.position.copy(pos); N.grupo.lookAt(f.copy(pos).add(rumbo)); N.grupo.rotateZ(.10 * Math.sin(t * .05)); N.sol.copy(sunWorld.value); N.frame(dt, t);
+    if (dist < LARGO && N.empuja(camera.position, 3)) _lastCamPos.copy(camera.position);     // es sólida, también para la cámara
     // el nombre: solo de cerca, con el puntero encima (en el celular, un toque o tenerla al centro)
     if (t - uso > .08) {
       uso = t; ver = false;
-      if (camera.position.distanceTo(pos) < 300) { const toca = (x, y) => { ray.setFromCamera(nd.clone().set(x, y), camera); return !!N.tapa(ray); }; ver = toca(nd.x, nd.y) || (IS_TOUCH && toca(0, 0)); }
+      if (dist < LARGO * 3) { const toca = (x, y) => { ray.setFromCamera(nd.clone().set(x, y), camera); return !!N.tapa(ray); }; ver = toca(nd.x, nd.y) || (IS_TOUCH && toca(0, 0)); }
       if (ver) e.textContent = en() ? 'human project' : 'proyecto humano'; e.classList.toggle('si', ver);
     }
-    if (ver) { f.copy(pos); f.y += 23; f.project(camera); e.style.left = THREE.MathUtils.clamp((f.x * .5 + .5) * innerWidth, 80, innerWidth - 80) + 'px'; e.style.top = THREE.MathUtils.clamp((-f.y * .5 + .5) * innerHeight - 30, 20, innerHeight - 60) + 'px'; }
+    if (ver) { f.copy(pos); f.y += 56; f.project(camera); e.style.left = THREE.MathUtils.clamp((f.x * .5 + .5) * innerWidth, 80, innerWidth - 80) + 'px'; e.style.top = THREE.MathUtils.clamp((-f.y * .5 + .5) * innerHeight - 30, 20, innerHeight - 60) + 'px'; }
   };
 })();
 
@@ -4737,7 +4760,7 @@ window._yemas = [];
       const dc = camera.position.distanceTo(m.getWorldPosition(_p));
       if (m === sobre && dc > m.userData.R * 5) nombrar(m); else if (nom.dataset.id === m.userData.id && nom.classList.contains('si')) nombrar(null);
       if (dc > m.userData.R * 9) m.userData.asomado = false;
-      else if (dc < m.userData.R * 5 && !m.userData.asomado && !_isOrbiting && !_isFlyingTo && !W.emerge && !cruzando && !INTRO.on) asomarse(m);
+      else if (dc < m.userData.R * 5 && !m.userData.asomado && !_isOrbiting && !_isFlyingTo && !W.emerge && !cruzando && !INTRO.on && !(window._buho && window._buho.manda())) asomarse(m);   // volando con el búho no se detiene: entra
     });
     requestAnimationFrame(vivir);
   })(tPrev);
