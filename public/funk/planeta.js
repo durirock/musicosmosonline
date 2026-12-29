@@ -207,6 +207,10 @@ function arboles() {
     { g: cuerpo([[tr(.12, .22, 3, 5), '#3a2a20', 0, 0], ...[[2.4, 1.5, 3.6], [4.3, 1.15, 3.2], [6.1, .75, 2.6]].map(([y, R, h]) => [co(R, h, y + h / 2, 7), BL, .5, .12])], 20), c: ['#21452f', '#1f3f2b', '#284d33'], e: 1.4 },
     { g: cuerpo([[tr(.16, .34, 9.6, 7), '#4a3a2c', 0, 0], [co(3.3, 1.5, 10, 10), BL, .25, .18], [new THREE.ConeGeometry(3.3, .7, 10, 1, true).rotateX(Math.PI).translate(0, 8.9, 0), '#b8c2b0', 0, 0], ...[[8, 2.5, .55], [6.8, 1.7, .5], [5.7, 1.15, .42], [4.8, .7, .36]].map(([y, R, h]) => [co(R, h, y, 9), '#e6ece0', .2, .15])], 31), c: ['#2a4a25', '#33572b', '#2e5229'], e: 1.25 },
     { g: cuerpo([[tr(.13, .26, 4.6, 6), '#3d2b22', 0, 0], ...[[0, 4.6, 0, 1.9], [1.1, 4.1, .4, 1.45], [-1, 4.3, -.5, 1.5], [.2, 5.6, -.2, 1.35], [-.4, 3.6, .8, 1.15]].map(([x, y, z, R]) => [bo(x, y, z, R, R * .8), BL, .4, .2])], 50), c: ['#7f8f3a', '#6a8a36', '#b9772f', '#8a9440', '#a3421f', '#5f7f35'], e: 1.45 });
+  /* de lejos, el mismo árbol en una veintena de caras: a esa distancia mide unos pocos píxeles */
+  const oc = (y, a, b) => [new THREE.OctahedronGeometry(1, 0).scale(a, b, a).translate(0, y, 0), BL, .45, 0];
+  [[[tr(.2, .3, 5, 3), '#3b2a1e', 0, 0], oc(5, 2.6, 1.9), oc(7.3, 1.6, 1.3)], [[tr(.15, .22, 3, 3), '#3a2a20', 0, 0], [co(1.5, 4.4, 3.6, 4), BL, .5, 0], [co(1, 4, 6.4, 4), BL, .5, 0]],
+    [[tr(.2, .34, 9.6, 3), '#4a3a2c', 0, 0], oc(9.7, 3.2, .9), oc(7.4, 2, .6)], [[tr(.16, .26, 4, 3), '#3d2b22', 0, 0], oc(4.4, 2.5, 1.6), oc(5.7, 1.5, 1.1)]].forEach((q, i) => { ESP[i].lo = cuerpo(q, 60 + i); });
   ESP.forEach(e => { e.c = e.c.map(h => new THREE.Color(h)); });
   ECO_LEAF_DRY.setRGB(1.12, 1.0, .74); ECO_LEAF_LUSH.setRGB(1, 1, 1);      // el florecer del mundo tiñe el bosque sin aplastar el color de cada árbol
   matArbol = new THREE.MeshLambertMaterial({ vertexColors: true }); matArbol.color = globalLeafMat.color;
@@ -227,6 +231,7 @@ function bosque(T, n) {
   const M = par.map((e, k) => { const c = Math.max(1, k ? n - a : a), m = new THREE.InstancedMesh(ESP[e].g, matArbol, c); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(c * 3), 3); return m; }); T.trunk = M[0]; T.leaf = M[1];
   T.pon = (i, s) => { const k = cual[i], e = ESP[par[k]], h = az(i) * 97, v = T.sc[i] * e.e * s; D3.position.set(T.px[i], T.py[i] - .25, T.pz[i]); D3.rotation.set((h * 7 % 1 - .5) * .12, h * 13 % 6.283, (h * 3 % 1 - .5) * .12); D3.scale.set(v, v * (.9 + h * 5 % 1 * .25), v); D3.updateMatrix(); M[k].setMatrixAt(en[i], D3.matrix); };
   T.cuenta = c => { M[0].count = cu[c]; M[1].count = c - cu[c]; };
+  T.lejos = v => { if (T.lo === v) return; T.lo = v; M.forEach((m, k) => { const e = ESP[par[k]]; m.geometry = v ? e.lo : e.g; }); };
   for (let i = 0; i < n; i++) { T.pon(i, 1); const k = cual[i], C = ESP[par[k]].c, h = az(i) * 53; M[k].setColorAt(en[i], tA.copy(C[Math.floor(h % 1 * C.length)]).multiplyScalar(.9 + h * 3 % 1 * .22)); }
 }
 
