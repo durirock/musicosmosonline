@@ -7,7 +7,7 @@ export const MODOS = [
   ['turnos', { es: 'Por turnos', en: 'Taking turns' }, { es: 'La orquesta en el espacio y al volar alto. La música del mundo al caminar y en zazen.', en: 'The orchestra in space and when flying high. The music of the world when walking and in zazen.' }],
   ['mundo', { es: 'La música del mundo', en: 'The music of the world' }, { es: 'Cuerdas y voces zen, siempre.', en: 'Zen strings and voices, always.' }],
   ['orquesta', { es: 'La Música de las Esferas', en: 'The Music of the Spheres' }, { es: 'La orquesta infinita. En zazen calla y quedan las voces del mundo.', en: 'The infinite orchestra. In zazen it falls silent and the voices of the world remain.' }],
-  ['nada', { es: 'Solo la naturaleza', en: 'Nature only' }, { es: 'Viento, agua y campanas, sin música.', en: 'Wind, water and bells, without music.' }]
+  ['nada', { es: 'Solo la naturaleza', en: 'Nature only' }, { es: 'Ráfagas de viento, pájaros, grillos y agua, sin música.', en: 'Gusts of wind, birds, crickets and water, without music.' }]
 ];
 if (!MODOS.some((m) => m[0] === MZ.modo)) MZ.modo = 'turnos';
 const E = () => window.Esferas, guarda = () => { try { localStorage.setItem(K, JSON.stringify({ modo: MZ.modo, mus: MZ.mus, nat: MZ.nat, on: MZ.on })); } catch (e) { } };
@@ -23,7 +23,7 @@ export function mezclar(x) {
   const h = performance.now();   // reloj real: en un equipo lento los cuadros van despacio, la música no
   const alto = !x.espacio && !!x.vuela && x.alto > (aire ? 10 : 30); if (alto === aire) tA = h; else if (h - tA > 2500) { aire = alto; tA = h; }   // un salto corto no cambia la música
   const q = turno(x); if (q !== ahora) { if (ahora) fin[ahora] = h + 2600; ahora = q; } const v = h < fin[ahora === 'orq' ? 'mun' : 'orq'] ? 0 : MZ.mus / .8;   // espera a que la otra termine de irse
-  S.musica(ahora === 'mun' ? v : 0); S.natural(MZ.nat / .8); if (E()) E().lugar(ahora === 'orq' ? v * .8 : 0);
+  S.musica(ahora === 'mun' ? v : 0); S.natural(MZ.nat / .8); if (E()) E().lugar(ahora === 'orq' ? v * .8 * S.CED.mus : 0);
 }
 export const suenaAhora = () => ahora;
 export function elegir(m) { MZ.modo = m; MZ.on = true; S.pon(true); guarda(); if (!E()) return; if (conOrquesta()) { E().mundo(ID, true); E().iniciar(); } else { E().mundo(ID, false); if (est === 'suena' || est === 'carga') E().pausar(true); } }
