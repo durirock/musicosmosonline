@@ -14,7 +14,7 @@
 | `js/poderes.js` · `js/juego.js` | árbol de poderes, zazen, joyas, mapa, paneles |
 | `js/biblioteca.js` | la gran biblioteca: el trébol y las dos hebras del cráter, el menú (tecla L), las salas y la práctica de los preceptos |
 | `js/linajes.js` · `js/preceptos.js` | lo que se lee en ella. Una hoja nueva se agrega en `linajes.js`; con `revisar: 1` queda oculta hasta comprobarla |
-| `js/usuarios.js` | quién habita: cada usuario (o aspecto de Killer Pendiente) guarda su nombre, cuerpo, nivel, poderes y lugar en el navegador |
+| `js/usuarios.js` | quién habita: cada usuario (o aspecto de Killer Pendiente) guarda su nombre, cuerpo, nivel, poderes y lugar en el navegador. El que lleva `suma` reúne el nivel y los poderes de todos los aspectos sin quitárselos |
 | `js/camino.js` | niveles y misiones: qué pide la gente, cuánto hace crecer y qué poder enseña. `avisa()` y el evento `dk-buena-accion` |
 | `js/venenos.js` | odio, codicia e ignorancia: cómo se mueve cada uno y qué gesto lo suelta |
 | `js/aspectos.js` | los aspectos y pendientes de Killer Pendiente, del PC (:5000 y :8765) o de la nube (`kp-nube.js`) |
