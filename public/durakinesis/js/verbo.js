@@ -5,7 +5,7 @@
 // Lo que ya se vivió no se borra: donde apareció una línea quedan flores, y con cada una la luz del mundo gana un poco.
 // 'nada' es el guiño a La Belle Verte (Coline Serreau, 1996): el mundo se desconecta y queda la vida simple.
 import { V, sin, cos, exp, max, min, TAU, mix, ss, damp, random, U, QUIETO } from './base.js';
-import * as M from './mundo.js'; import * as S from './sonido.js'; import { REV } from './render.js'; import { chispa, CAL_, AIK, VER } from './efectos.js';
+import * as M from './mundo.js'; import * as S from './sonido.js'; import { REV } from './render.js'; import { soplar } from './natura.js'; import { chispa, CAL_, AIK, VER } from './efectos.js';
 const ORO = V(1, .72, .34);
 /* vie: viento · nie: densidad de la niebla · luz · cie: luz del cielo en la sombra · col: color · br: resplandor · mus y nat: música y naturaleza (1 = como estaba) */
 const BASE = { vie: 1, nie: 1, luz: 1, cie: 1, col: 1, br: 1, mus: 1, nat: 1 };
@@ -17,7 +17,8 @@ const ESTADOS = {
   otro: { nie: 1.7, br: 1.9, cie: 1.35, col: 1.08, mus: .6 },
   pregunta: { vie: .3, col: .28, luz: .9, mus: 0, nat: 1.5 },
   mundo: { luz: 1.2, cie: 1.08, col: 1.26, br: 1.12, vie: 1.3 },
-  nada: { vie: .45, col: 1.18, luz: 1.1, cie: 1.1, mus: 0, nat: 1.4 },
+  voto: { luz: 1.16, cie: 1.2, col: 1.2, br: 1.35, mus: .5, nat: 1.3 },
+  nada: { vie: 1.2, col: 1.18, luz: 1.1, cie: 1.1, mus: 0, nat: 1.5 },
 };
 const m = { ...BASE }; let X = null, act = null, t = 0, dur = 0, hebra = 'u', tC = 0, tF = 0, fase = 0;
 const o = V(), v = V(), TINTE = { z: CAL_, a: AIK, u: VER };
@@ -25,7 +26,7 @@ export const viviendo = () => act;
 /* k: qué enseñanza · h: z, a o u · s: cuánto dura */
 export function encarnar(k, h = 'u', s = 26) {
   if (!ESTADOS[k]) return; act = k; hebra = h; t = 0; dur = s; tC = tF = fase = 0;
-  if (k === 'pregunta') S.campana(.3, 98); else if (k === 'eje') S.voz('o', 0, 5, .3); else if (k === 'aliento') S.voz('a', 0, 4, .25); else if (k === 'otro') { S.voz('u', 0, 5, .25); S.voz('a', 4, 5, .16); } else if (k === 'mundo') S.campana(.24, 261); else S.campana(.14, 196);
+  if (k === 'nada') soplar(); else if (k === 'pregunta') S.campana(.3, 98); else if (k === 'eje') S.voz('o', 0, 5, .3); else if (k === 'aliento') S.voz('a', 0, 4, .25); else if (k === 'otro') { S.voz('u', 0, 5, .25); S.voz('a', 4, 5, .16); } else if (k === 'mundo') S.campana(.24, 261); else S.campana(.14, 196);
 }
 export function soltar() { if (act) dur = min(dur, t + 2.5); }
 /* después de la luz del día y del cielo real: los modula, no los reemplaza. n: cuántas líneas se han vivido, de 0 a 1 */
@@ -43,5 +44,5 @@ function mover(dt) {
   else if (act === 'manos') cada(.045, () => { const a = t * (hebra === 'z' ? .6 : 2.4) + random() * .5, r = .42, y = J.sen ? .45 : 1.02; for (const s of [0, Math.PI]) chispa(o.set(p.x + cos(a + s) * r, p.y + y + (hebra === 'z' ? 0 : .06 * sin(t * 38)), p.z + sin(a + s) * r), v.set(0, .05, 0), s ? AIK : CAL_, 1.1, .045); });
   else if (act === 'aliento') cada(.06, () => { const a = random() * TAU, r = 3 + random() * 9, k = (X.G.aliento || 0) > .5 ? -1 : 1; chispa(o.set(p.x + cos(a) * r, p.y + .3 + random() * 2.5, p.z + sin(a) * r), v.set(cos(a) * k * 1.3, .15, sin(a) * k * 1.3), c, 2.4, .04); });
   else if (act === 'otro') cada(.05, () => { let g = null; const L = GENTE.filter((q) => q.d < 45 && q.p.root.visible); if (L.length) g = L[random() * L.length | 0]; const a = random() * TAU; o.set(p.x + cos(a) * .35, p.y + .5 + random(), p.z + sin(a) * .35); if (g) { v.copy(g.p.pos).sub(p); const d = max(1, v.length()); v.multiplyScalar(min(9, d * 1.1) / d); v.y += .5; } else v.set(cos(a) * 2.4, .3, sin(a) * 2.4); chispa(o, v, random() < .5 ? CAL_ : AIK, 2.4, .05); });
-  else if (act === 'mundo' || act === 'nada') { cada(.09, () => { const a = random() * TAU, r = 2 + random() * 14; chispa(o.set(p.x + cos(a) * r, max(M.hG(p.x + cos(a) * r, p.z + sin(a) * r), 0) + .2, p.z + sin(a) * r), v.set(0, .5 + random() * .5, 0), random() < .6 ? ORO : VER, 3, .045); }); if (tF < 0) { tF = 1.1; const r = 2 + t * .8, a = t * 2.4; if (M.hG(p.x + cos(a) * r, p.z + sin(a) * r) > .3) M.florecer(p.x + cos(a) * r, p.z + sin(a) * r, 3 + t * .14); } }
+  else if (act === 'mundo' || act === 'voto' || act === 'nada') { cada(.09, () => { const a = random() * TAU, r = 2 + random() * 14; chispa(o.set(p.x + cos(a) * r, max(M.hG(p.x + cos(a) * r, p.z + sin(a) * r), 0) + .2, p.z + sin(a) * r), v.set(0, .5 + random() * .5, 0), random() < .6 ? ORO : VER, 3, .045); }); if (tF < 0) { tF = 1.1; const r = 2 + t * .8, a = t * 2.4; if (M.hG(p.x + cos(a) * r, p.z + sin(a) * r) > .3) M.florecer(p.x + cos(a) * r, p.z + sin(a) * r, 3 + t * .14); } }
 }
