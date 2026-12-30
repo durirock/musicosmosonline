@@ -15,6 +15,86 @@
    "psique": "Premia cruzar el umbral, no castiga el retraso. Tus aspectos son facetas tuyas con nombre propio: no se funden, se saben parte de un todo mayor. Es una rueda chica: entrena la voluntad para que algún día no se necesite.",
    "hitos": [
     {
+     "v": "8.44",
+     "nombre": "El modo ninja, destrabado",
+     "f": "29 de diciembre de 2026",
+     "puntos": [
+      "Las ventanas del ninja se mueven, se cierran y se abren completas dentro de la pantalla",
+      "Al cerrarlo pregunta si guarda o borra la lista",
+      "La tarea hecha en el ninja queda completada y no se cobra dos veces",
+      "Corregidos otros fallos en Mara, la Botica clásica, el Huevo Mágico y la edición de tareas",
+      "En prueba: todavía no está en la página de descarga"
+     ],
+     "post": "../blog/posts/novedades/#kp-8-44"
+    },
+    {
+     "v": "8.43",
+     "nombre": "Eneagramator 6.2",
+     "f": "29 de diciembre de 2026",
+     "puntos": [
+      "Abre Eneagramator 6.2, con «Pegar lista»; los nombres no se guardan en el disco",
+      "Guardar un puesto edita su tarea en vez de duplicarla",
+      "En prueba: todavía no está en la página de descarga"
+     ],
+     "post": "../blog/posts/novedades/#kp-8-43"
+    },
+    {
+     "v": "8.42",
+     "nombre": "Enviar y entrar",
+     "f": "29 de diciembre de 2026",
+     "puntos": [
+      "Enviar un pendiente a otro aspecto, con un comentario",
+      "Botón pequeño para entrar con Google",
+      "Reúne dos versiones 8.41 que estaban separadas",
+      "En prueba: todavía no está en la página de descarga"
+     ],
+     "post": "../blog/posts/novedades/#kp-8-42"
+    },
+    {
+     "v": "8.40",
+     "nombre": "Primera Sinapsis",
+     "f": "diciembre 2026",
+     "puntos": [
+      "Conectar la cuenta de Google desde el menú Configuración"
+     ]
+    },
+    {
+     "v": "8.39",
+     "nombre": "Agregar al vuelo",
+     "f": "entre noviembre y diciembre 2026",
+     "puntos": [
+      "Desde el ícono junto al reloj, una ventana pequeña agrega una tarea o la inicia de inmediato"
+     ]
+    },
+    {
+     "v": "8.38",
+     "nombre": "Siempre a mano",
+     "f": "entre noviembre y diciembre 2026",
+     "puntos": [
+      "El ícono vive junto al reloj mientras KP está abierto",
+      "La primera vez queda configurado para abrirse con Windows; se puede desactivar"
+     ]
+    },
+    {
+     "v": "8.37",
+     "nombre": "Avanzar también cuenta",
+     "f": "entre noviembre y diciembre 2026",
+     "puntos": [
+      "Registrar un avance sin completar la tarea: paga la mitad de lo avanzado y se descuenta al terminar",
+      "Al acabar el tiempo se elige: completada, más tiempo o avance"
+     ]
+    },
+    {
+     "v": "8.35 – 8.36",
+     "nombre": "Proyectos y el lobo",
+     "f": "entre noviembre y diciembre 2026",
+     "puntos": [
+      "Menú Proyectos: abrir uno, cargar uno nuevo o verlos todos",
+      "En KP2, el lobo trae regalos de la Botica; cada Mega vencida con el juego abierto suma un pétalo",
+      "Los universos pueden enviar energía a KP y KP la reparte"
+     ]
+    },
+    {
      "v": "kpweb",
      "nombre": "Herramientas vivas",
      "color": "#ffd75a",
@@ -274,9 +354,60 @@
    "psique": "El centro que ordena sin dominar. Cada tarea cumplida lo alimenta: crece y cambia de color por etapas, como una estrella. Los aspectos orbitan a su alrededor y todos los universos giran en torno a él.",
    "hitos": [
     {
+     "v": "proyecto humano",
+     "nombre": "La nave y El Quinto Elemento",
+     "f": "29 de diciembre de 2026",
+     "puntos": [
+      "El búho se vuela en primera o tercera persona; al chocar con un planeta o un portal, entra",
+      "Proyecto humano: una nave que pasa a la deriva, muy lejos",
+      "El Quinto Elemento: los 17 dibujos vivos más allá de los planetas; cada nota enciende uno",
+      "Constelaciones más cerca, con su nombre al pasar por encima",
+      "Funk en el selector de música, junto a la sinfonía"
+     ],
+     "archivo": "../chamalnquimyst.html",
+     "post": "../blog/posts/novedades/#cosmos"
+    },
+    {
+     "v": "ser el búho",
+     "nombre": "Ser el búho",
+     "f": "28 de diciembre de 2026",
+     "puntos": [
+      "El buhito se habita: se mira desde sus ojos y se sale a volar; al soltarlo vuelve solo a su árbol",
+      "Respiración de seis segundos al inhalar y ocho al soltar",
+      "Las constelaciones pasan al fondo del cielo y cada universo tiene una señal que se reconoce de lejos",
+      "Durakinesis tiene su propio planeta",
+      "Nutrir se abre sin salir del cosmos ni cortar la música",
+      "Lo que no se mira, hiberna"
+     ],
+     "post": "../blog/posts/ser-el-buho/"
+    },
+    {
+     "v": "la clara",
+     "nombre": "La Clara a la vista",
+     "f": "22 de diciembre de 2026",
+     "puntos": [
+      "Seis constelaciones con las aplicaciones pequeñas",
+      "El radar llega hasta Yemanya y los Lobos",
+      "El árbol del buhito baja, se vuelve sólido, tiene puerta y canta",
+      "Mirada libre: la vista sigue al teléfono o al giroscopio del mando",
+      "Cuento de Nutrir y primera quest de Pulmón Verde"
+     ],
+     "post": "../blog/posts/la-clara-a-la-vista/"
+    },
+    {
+     "v": "sol verde",
+     "nombre": "El segundo sol",
+     "f": "21 de diciembre de 2026",
+     "puntos": [
+      "Nace el Sol Verde de Nutrir, con su propia página",
+      "Un mini sol verde en cada universo"
+     ],
+     "post": "../blog/posts/bitacora-del-capitan/"
+    },
+    {
      "v": "primer plano",
      "nombre": "Primer plano",
-     "f": "diciembre 2026",
+     "f": "12 de diciembre de 2026",
      "color": "#ffcc55",
      "plataformas": [
       "web"
@@ -470,7 +601,7 @@
     {
      "v": "2.0",
      "nombre": "El huracán de los recuerdos",
-     "f": "diciembre 2026",
+     "f": "12 de diciembre de 2026",
      "color": "#7fd8ff",
      "plataformas": [
       "web",
@@ -536,7 +667,7 @@
     {
      "v": "siembra",
      "nombre": "Sembrar con voluntad",
-     "f": "diciembre 2026",
+     "f": "12 de diciembre de 2026",
      "color": "#00e5cc",
      "plataformas": [
       "web"
@@ -599,22 +730,46 @@
    "psique": "Volar en parapente sobre un mundo que respira con la música: el cuerpo, el ritmo y el juego. Cuando cumples pendientes, el ecosistema florece bajo tus alas.",
    "hitos": [
     {
+     "v": "celular",
+     "nombre": "Botones ordenados",
+     "f": "29 de diciembre de 2026",
+     "puntos": [
+      "En el celular, los controles no se enciman al volar ni al caminar",
+      "El menú ⋯ sigue visible mientras está abierto"
+     ],
+     "archivo": "../aerocosmos.html",
+     "post": "../blog/posts/novedades/#funk-celular"
+    },
+    {
+     "v": "taller",
+     "nombre": "El taller de grooves",
+     "f": "29 de diciembre de 2026",
+     "puntos": [
+      "Crear mi groove: batería en cuadrícula, bajo y guitarra en tablatura, pianos y bronces en partitura",
+      "Los grooves se guardan en el equipo y salen en PDF, WAV y MIDI",
+      "Trazos finos y parejos; en Ajustes, Original o Energía azul, y el grosor",
+      "Laderas lisas, árboles nuevos, dibujos en el núcleo y menos portales",
+      "Se entra por un dibujo distinto cada vez; se puede ir a cualquiera de los 17",
+      "Encuentros con otras personas: hechos, a la espera de encender el servidor"
+     ],
+     "post": "../blog/posts/novedades/#funk-taller"
+    },
+    {
      "v": "bronces",
      "nombre": "La fila de bronces",
-     "f": "diciembre 2026",
+     "f": "26 de diciembre de 2026",
      "puntos": [
       "Trompeta, trombón, saxo tenor, saxo barítono y tuba con 446 tomas grabadas: varias intensidades, varias tomas por nota y caídas de vara reales",
       "Los solos ligan las notas, y a ratos toda la fila toca la misma línea en octavas",
       "El barrito del Paquidermo ahora lo hacen un trombón y un saxo barítono",
       "Corregida la afinación de las notas que se deslizan, también en guitarras y bajo"
      ],
-     "archivo": "../aerocosmos.html",
      "post": "../blog/posts/bitacora-de-jyorg-y-ralok/"
     },
     {
      "v": "núcleo",
      "nombre": "Viaje al núcleo",
-     "f": "diciembre 2026",
+     "f": "26 de diciembre de 2026",
      "puntos": [
       "Bocas y túneles que bajan al centro del planeta, donde late el núcleo funk; del centro salen nueve galerías, una por ritmo, hacia otros lugares",
       "Paquidermo Funk: el noveno ritmo, al paso y con el peso de los elefantes",
@@ -626,7 +781,7 @@
     {
      "v": "felino",
      "nombre": "La banda y el felino",
-     "f": "diciembre 2026",
+     "f": "26 de diciembre de 2026",
      "puntos": [
       "Núcleo funk nuevo: instrumentos grabados de verdad, con el bajo como corazón, y ocho ritmos que recorren la historia del funk y van más allá, todos sobre el mismo planeta",
       "Al aterrizar: pantera de noche, jaguar en lo verde, puma en lo alto; la zancada va prendida al pulso",
@@ -1204,9 +1359,21 @@
    "psique": "El Mu es una moneda que no fomenta la codicia: alimenta los universos. El sueño: que algún día sea dinero real que cuide bosques y tierra.",
    "hitos": [
     {
+     "v": "runas",
+     "nombre": "Las runas en la vitrina",
+     "f": "21 de diciembre de 2026",
+     "puntos": [
+      "La Botica · 50 Rupies: página del taller, con el trazo como runa azul",
+      "Chamalnquimyst Labs pasa a tener su propio planeta",
+      "La Estrella de Mu se dibuja en plasma"
+     ],
+     "archivo": "../50rupies/",
+     "post": "../blog/posts/bitacora-del-capitan/"
+    },
+    {
      "v": "voces",
      "nombre": "La piedra elige su voz",
-     "f": "diciembre 2026",
+     "f": "19 de diciembre de 2026",
      "puntos": [
       "Selector de voz de la piedra: Hang, piano, koto o mezcla (el salto elige)",
       "Cada nota nace de la altura y la distancia del salto; nunca tres notas iguales seguidas",
@@ -1218,7 +1385,7 @@
     {
      "v": "hang",
      "nombre": "La piedra que canta en acero",
-     "f": "diciembre 2026",
+     "f": "19 de diciembre de 2026",
      "puntos": [
       "La portada de Chamalnquimyst Labs (labs/): cada patito golpea un Hang real en Re menor (FreePats, CC0)",
       "Siete escalas de handpan que caben en sus nueve notas: Mystic, Celtic, Amara y Pygmy al amanecer; Akebono, Integral y Kurd al atardecer",
@@ -1230,7 +1397,7 @@
     {
      "v": "koto",
      "nombre": "La piedra en el agua",
-     "f": "diciembre 2026",
+     "f": "3 de diciembre de 2026",
      "puntos": [
       "Portada de Chamalnquimyst Labs: la piedra que hace patitos hacia el sol, con koto, piano y shakuhachi"
      ],
@@ -1304,7 +1471,7 @@
     {
      "v": "tres vuelos",
      "nombre": "El Fénix, la Dragona y el Hijo",
-     "f": "diciembre 2026",
+     "f": "26 de diciembre de 2026",
      "color": "#6FC3FF",
      "plataformas": [
       "web",
@@ -1322,7 +1489,7 @@
     {
      "v": "para mi niño",
      "nombre": "La música de quien la hizo",
-     "f": "diciembre 2026",
+     "f": "25 de diciembre de 2026",
      "color": "#F2B36B",
      "plataformas": [
       "web",
@@ -1341,7 +1508,7 @@
     {
      "v": "raíz y fruto",
      "nombre": "La música construye su cuerpo",
-     "f": "diciembre 2026",
+     "f": "25 de diciembre de 2026",
      "color": "#F2B36B",
      "plataformas": [
       "web",
@@ -1408,7 +1575,7 @@
     {
      "v": "sinfonía",
      "nombre": "La sinfonía de la naturaleza",
-     "f": "diciembre 2026",
+     "f": "17 de diciembre de 2026",
      "color": "#34d399",
      "plataformas": [
       "web",
@@ -1648,11 +1815,34 @@
    "color2": "#00f0ff",
    "tipo": "raiz",
    "conectado": false,
-   "url": "../chamalnquimyst.html",
+   "url": "../durakinesis/index.html",
    "arquetipo": "La raíz",
-   "que_es": "La primera creación de su autor, en la era Flash: una web con un libro de visitas. Hoy vive como reliquia escondida en el Sol de Voluntad.",
+   "que_es": "La primera creación de su autor, en la era Flash: una web con un libro de visitas. Hoy es además un mundo en 3D donde se camina, se vuela y se medita.",
    "psique": "Lo más vivo no fue la web: fue su libro de visitas, que tomó vida propia y formó una comunidad. De ahí viene todo lo demás.",
    "hitos": [
+    {
+     "v": "cuatro lunas",
+     "nombre": "La entrada con cuatro lunas",
+     "f": "29 de diciembre de 2026",
+     "puntos": [
+      "Un planeta con cuatro lunas en órbita; las webs originales están dentro de ellas",
+      "El título es la animación original",
+      "Panel para elegir qué suena, sin dos músicas a la vez"
+     ],
+     "archivo": "../durakinesis/index.html",
+     "post": "../blog/posts/novedades/#durakinesis"
+    },
+    {
+     "v": "mundo",
+     "nombre": "Un mundo para caminar",
+     "f": "25 de diciembre de 2026",
+     "puntos": [
+      "Durakinesis pasa a ser un mundo completo en 3D",
+      "Zazen de 25 minutos, gong y kinhin",
+      "Vuelo con ki, animales y radar",
+      "Estar con otras personas"
+     ]
+    },
     {
      "v": "reliquia",
      "nombre": "Vuelve",
@@ -1687,7 +1877,7 @@
     {
      "v": "5",
      "nombre": "La manada en línea",
-     "f": "diciembre 2026",
+     "f": "21 de diciembre de 2026",
      "color": "#7FD38A",
      "plataformas": [
       "web",
@@ -1705,7 +1895,7 @@
     {
      "v": "4",
      "nombre": "La cabaña de Jack",
-     "f": "diciembre 2026",
+     "f": "20 de diciembre de 2026",
      "color": "#7FD38A",
      "plataformas": [
       "web",
@@ -1723,7 +1913,7 @@
     {
      "v": "3",
      "nombre": "La banda de verdad",
-     "f": "diciembre 2026",
+     "f": "20 de diciembre de 2026",
      "puntos": [
       "Instrumentos grabados y panel para improvisar",
       "Jack en la junta; el amanecer devuelve a los lobos",
@@ -1735,7 +1925,7 @@
     {
      "v": "2",
      "nombre": "El cuerpo del lobo",
-     "f": "diciembre 2026",
+     "f": "19 de diciembre de 2026",
      "puntos": [
       "Paso, trote y galope; noches de luna",
       "Olfato de colores, radar, cabaña en primera persona",
@@ -1747,7 +1937,7 @@
     {
      "v": "1",
      "nombre": "El planeta sin ciudades",
-     "f": "diciembre 2026",
+     "f": "19 de diciembre de 2026",
      "puntos": [
       "Bosque procedural, jauría, fauna en paz y 32 piedras",
       "Fases de la luna y juntas de blues"

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novedades por versión · Chamalnquimyst Labs</title>
+<meta name="description" content="Qué cambió en Killer Pendiente, Planeta Funk, el cosmos y Durakinesis, versión por versión y cómo se usa.">
+<meta name="author" content="Andrés Daniel Prado Ceroni · Chamalnquimyst Labs">
+<meta property="og:title" content="Novedades por versión">
+<meta property="og:description" content="Qué cambió y cómo se usa.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://durirock.github.io/musicosmosonline/public/blog/posts/novedades/img/taller.jpg">
+<style>
+/* Página clásica: letra del sistema, enlaces subrayados, índice al costado. No descarga fuentes ni necesita scripts para leerse.
+   © 2026 Andrés Daniel Prado Ceroni · Chamalnquimyst Labs */
+:root{color-scheme:light;--papel:#f6f3ea;--tinta:#23221e;--suave:#625e52;--linea:#c9c2ae;--franja:#1f3d33;--fila:#ece7d8;--enlace:#1a4fa3;--visto:#6b3f8f}
+*{box-sizing:border-box}
+html{background:#14241e}
+body{margin:0;color:var(--tinta);background:#14241e;font:16px/1.6 Verdana,Geneva,"DejaVu Sans",sans-serif}
+a{color:var(--enlace)}a:visited{color:var(--visto)}
+.hoja{max-width:980px;margin:0 auto;background:var(--papel);border:1px solid var(--linea);border-width:0 1px}
+header{background:var(--franja);color:#f3efe2;padding:22px 24px}
+header h1{font:bold clamp(26px,5vw,36px)/1.15 Georgia,"Times New Roman",serif;margin:0}
+header p{margin:.4em 0 0;font-size:14px}
+header a,header a:visited{color:#cfe8d8}
+.cols{display:grid;grid-template-columns:210px minmax(0,1fr)}
+nav{border-right:1px solid var(--linea);padding:20px 18px;font-size:14px}
+nav div{position:sticky;top:16px}
+nav b{display:block;margin:0 0 4px}
+nav ul{list-style:none;margin:0 0 18px;padding:0}
+nav a{display:inline-block;padding:4px 0}
+main{padding:20px 26px 36px;min-width:0}
+h2{font:bold 25px/1.2 Georgia,"Times New Roman",serif;margin:40px 0 4px;padding-bottom:6px;border-bottom:3px double var(--linea)}
+main>h2:first-of-type{margin-top:26px}
+h3{font-size:18px;line-height:1.35;margin:30px 0 2px;scroll-margin-top:12px}
+h4{font-size:15px;margin:18px 0 2px}
+.f{font-size:13px;color:var(--suave);margin:0 0 10px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0 14px}
+th,td{border:1px solid var(--linea);padding:8px 10px;text-align:left;vertical-align:top;font-weight:normal}
+th{width:30%;font-weight:bold}
+tr:nth-child(odd){background:var(--fila)}
+ul{padding-left:20px}main li{margin:4px 0}
+.nota{border:1px solid var(--linea);background:#fffbe9;padding:10px 14px;font-size:15px}
+figure{margin:16px 0}figure img{display:block;max-width:100%;height:auto;border:1px solid var(--linea)}
+figcaption{font-size:13px;color:var(--suave);margin-top:4px}
+kbd{font:14px Consolas,"Courier New",monospace;border:1px solid var(--linea);background:#fff;padding:0 5px}
+.arriba{font-size:13px}
+details{border:1px solid var(--linea);margin:0 0 8px;background:#fbf9f2}
+summary{cursor:pointer;padding:11px 14px;font-weight:bold}summary small{font-weight:normal;color:var(--suave);font-size:13px}
+details>div{padding:0 14px 6px}
+.r{border-top:1px solid var(--linea);padding:10px 0}.r b{font-size:15px}.r .f{margin:0}.r ul{margin:4px 0;font-size:15px}.r p{margin:4px 0;font-size:14px}
+/* el pie común de la bitácora está pensado para fondo oscuro */
+.bit-pie{grid-column:1/-1;max-width:none!important;margin:0!important;padding:28px 18px!important;background:#14241e;color:#e8e2d6!important}
+.bit-pie>*{max-width:560px;margin-left:auto;margin-right:auto}
+@media(max-width:720px){body{font-size:16px}.cols{display:block}nav{border:0;border-bottom:1px solid var(--linea);padding:14px 18px}nav div{position:static}nav ul{margin-bottom:10px}nav a{padding:7px 0}main{padding:12px 18px 30px}th,td{display:block;width:auto;border-bottom:0}td{border-top:0;padding-top:0}table{border-bottom:1px solid var(--linea)}}
+</style>
+</head>
+<body>
+<div class="hoja" id="arriba">
+<header>
+  <h1>Novedades por versión</h1>
+  <p>Qué cambió y cómo se usa. Actualizado el 30 de diciembre de 2026 · <a href="../../">Volver a la bitácora</a></p>
+</header>
+<div class="cols">
+<nav aria-label="Versiones"><div>
+  <b>Killer Pendiente</b>
+  <ul>
+    <li><a href="#kp-8-44">8.44 · modo ninja</a></li>
+    <li><a href="#kp-8-43">8.43 · Eneagramator 6.2</a></li>
+    <li><a href="#kp-8-42">8.42 · enviar y entrar</a></li>
+  </ul>
+  <b>Universos en la web</b>
+  <ul>
+    <li><a href="#funk-celular">Planeta Funk · celular</a></li>
+    <li><a href="#funk-taller">Planeta Funk · taller</a></li>
+    <li><a href="#cosmos">El cosmos</a></li>
+    <li><a href="#durakinesis">Durakinesis</a></li>
+    <li><a href="#todos">Todos los universos</a></li>
+  </ul>
+  <b>Todo lo anterior</b>
+  <ul><li><a href="#registro">Registro completo</a></li></ul>
+  <b>Contado de otra forma</b>
+  <ul>
+    <li><a href="../bitacora-del-capitan/">El libro de Black</a></li>
+    <li><a href="../bitacora-de-jyorg-y-ralok/">El cuaderno de los tres</a></li>
+  </ul>
+</div></nav>
+<main>
+  <p>Lo más nuevo va arriba. Lo de Killer Pendiente es para el computador; los universos se abren en el navegador, sin instalar nada.</p>
+
+  <h2>Killer Pendiente</h2>
+  <p class="nota"><b>En prueba.</b> Estas tres versiones todavía no están en la <a data-u="killerpendiente/">página de descarga</a>. La 8.44 se probó con usuarios y tareas inventados, y falta confirmarla en Windows.</p>
+
+  <h3 id="kp-8-44">8.44 · El modo ninja, destrabado</h3>
+  <p class="f">29 de diciembre de 2026</p>
+  <table>
+    <tr><th>Ventanas</th><td>Todas las del ninja se arrastran, se cierran con ✕ y se abren completas dentro de la pantalla.</td></tr>
+    <tr><th>Al cerrar</th><td>Si quedan quests sin hacer, pregunta si guardas la lista o la borras. La lista guardada reaparece al volver a abrir.</td></tr>
+    <tr><th>Al dar los Pv</th><td>La tarea queda entre tus completadas. Si venía de tu lista de pendientes, se completa esa misma. Antes podía volver y cobrarse dos veces.</td></tr>
+    <tr><th>Cerrar el timer</th><td>El quest vuelve a la lista en vez de perderse.</td></tr>
+    <tr><th>Avisos</th><td>Ya no deberían quedar escondidos detrás de las ventanas que van siempre encima.</td></tr>
+  </table>
+  <figure><img loading="lazy" src="img/ninja-cerrar.jpg" width="616" height="496" alt="La ventana del ninja y, a su lado, la pregunta: quedan 2 quest sin hacer, guardar lista o borrar lista."><figcaption>La pregunta nueva al cerrar el ninja.</figcaption></figure>
+  <p>También se corrigió:</p>
+  <ul>
+    <li>Algunas tareas pagaban sus Pv y seguían pendientes, por ejemplo las que no tenían duración.</li>
+    <li>Escribir letras en el campo Pv impedía mostrar la lista principal.</li>
+    <li>Abrir Mara desordenaba los clics de esa lista.</li>
+    <li>La Botica clásica podía borrar o regalar una recompensa distinta de la elegida.</li>
+    <li>El Huevo Mágico no funcionaba.</li>
+  </ul>
+  <p><b>Cómo se abre:</b> <kbd>Mayús</kbd> + <kbd>N</kbd>. Si estás escribiendo en un campo, la N se escribe y el ninja no se abre.</p>
+
+  <h3 id="kp-8-43">8.43 · Eneagramator 6.2</h3>
+  <p class="f">29 de diciembre de 2026</p>
+  <table>
+    <tr><th>Pegar lista</th><td>Copias una tabla o un mensaje con nombres, tocas «Pegar lista» y Eneagramator los reconoce. Los nombres no se guardan en el disco.</td></tr>
+    <tr><th>Guardar un puesto</th><td>Edita la tarea que ya estaba ahí. Antes creaba una copia y se perdía el avance.</td></tr>
+  </table>
+  <p><b>Cómo se usa:</b> el botón Eneagramator de Killer Pendiente abre esta versión. El archivo <code>eneagramator6_2.py</code> tiene que estar en la misma carpeta.</p>
+
+  <h3 id="kp-8-42">8.42 · Enviar a otro aspecto y entrar con Google</h3>
+  <p class="f">29 de diciembre de 2026 · reúne dos versiones 8.41 que habían quedado separadas</p>
+  <table>
+    <tr><th>Enviar a otro aspecto</th><td>Clic derecho sobre un pendiente, eliges a quién va y escribes un comentario. Le llega como correo. Reemplaza a «Rebelarse», que pedía un motivo.</td></tr>
+    <tr><th>Entrar con Google</th><td>Un botón pequeño en la pantalla de entrada. Entras como el aspecto ligado a esa cuenta, y la entrada con contraseña sigue igual. Necesita <code>kp_sinapsis.py</code> en la carpeta.</td></tr>
+  </table>
+  <p class="arriba"><a href="#arriba">↑ Volver al índice</a></p>
+
+  <h2>Universos en la web</h2>
+  <p>Ya publicados. Si ves la versión anterior, recarga con <kbd>Ctrl</kbd> + <kbd>F5</kbd>. En el celular, cierra la página y ábrela de nuevo.</p>
+
+  <h3 id="funk-celular">Planeta Funk · Botones ordenados en el celular</h3>
+  <p class="f">29 de diciembre de 2026, por la tarde · <a data-u="aerocosmos.html">Abrir Planeta Funk</a></p>
+  <ul>
+    <li>Al volar o caminar, los controles ya no se enciman, tampoco en pantallas angostas.</li>
+    <li>El menú <kbd>⋯</kbd> se queda a la vista mientras está abierto.</li>
+  </ul>
+
+  <h3 id="funk-taller">Planeta Funk · El taller de grooves</h3>
+  <p class="f">29 de diciembre de 2026 · <a data-u="aerocosmos.html">Abrir Planeta Funk</a></p>
+  <h4>Para hacer música</h4>
+  <table>
+    <tr><th>Elegir la banda</th><td>En Música decides qué instrumentos suenan, la voz del bajo y los acordes que siguen.</td></tr>
+    <tr><th>Crear mi groove</th><td>Batería en cuadrícula, bajo y guitarra en tablatura, pianos y bronces en partitura. Se toca con el dedo, el teclado del computador o un piano MIDI.</td></tr>
+    <tr><th>Guardar y llevar</th><td>Tus grooves quedan en tu equipo. Puedes sacarlos en PDF, WAV y MIDI.</td></tr>
+  </table>
+  <figure><img loading="lazy" src="img/taller.jpg" width="1100" height="657" alt="El taller: una tablatura de guitarra con cuatro notas y, abajo, el mástil para tocarlas."><figcaption>La tablatura de guitarra, con el mástil abajo para tocar.</figcaption></figure>
+  <h4>Para mirar</h4>
+  <table>
+    <tr><th>Trazos</th><td>Más finos y parejos, de lejos y de cerca. En Ajustes eliges Original o Energía azul, y el grosor.</td></tr>
+    <tr><th>Terreno</th><td>Laderas lisas, árboles nuevos y dibujos dentro del núcleo.</td></tr>
+    <tr><th>Vista de ave</th><td>Acerca con la rueda o dos dedos. Inclina con <kbd>Mayús</kbd> y el mouse, o con dos dedos hacia arriba.</td></tr>
+    <tr><th>Portales</th><td>Aparecen menos, y nunca dos iguales cerca.</td></tr>
+  </table>
+  <figure><img loading="lazy" src="img/trazos.jpg" width="1100" height="619" alt="Un cerro de tierra cubierto por líneas finas y continuas que forman celdas."><figcaption>Los trazos sobre un cerro.</figcaption></figure>
+  <h4>Para viajar</h4>
+  <p>Cada vez se entra por un dibujo distinto. En «Encuentros y mapas» puedes ir a cualquiera de los 17.</p>
+  <p class="nota"><b>Todavía no:</b> encontrarse con otras personas ya está hecho, pero el servidor que las conecta está apagado.</p>
+
+  <h3 id="cosmos">El cosmos · Volar con el búho y encontrar cosas lejos</h3>
+  <p class="f">29 de diciembre de 2026 · <a data-u="chamalnquimyst.html">Abrir el cosmos</a></p>
+  <table>
+    <tr><th>El búho</th><td>Se vuela desde sus ojos o viéndolo desde atrás: tecla <kbd>T</kbd> o el botón. Si choca con un planeta o un portal, entra.</td></tr>
+    <tr><th>Proyecto humano</th><td>Una nave que pasa a la deriva, muy lejos. No se atraviesa.</td></tr>
+    <tr><th>El Quinto Elemento</th><td>Los 17 dibujos vivos, más allá de los planetas. Cada nota enciende uno. Se llega por el radar o el mapa; tocas un dibujo para entrar y <kbd>Esc</kbd> para salir.</td></tr>
+    <tr><th>Constelaciones</th><td>Están más cerca y muestran su nombre al pasar por encima, o al tocarlas en el celular.</td></tr>
+    <tr><th>Funk en la música</th><td>En el selector de música puedes cambiar la sinfonía por la banda de Planeta Funk.</td></tr>
+  </table>
+  <figure><img loading="lazy" src="img/quinto.jpg" width="950" height="636" alt="Una esfera formada por dibujos de líneas azules encendidas."><figcaption>El Quinto Elemento.</figcaption></figure>
+
+  <h3 id="durakinesis">Durakinesis · Entrada nueva</h3>
+  <p class="f">29 de diciembre de 2026 · <a data-u="durakinesis/">Abrir Durakinesis</a></p>
+  <ul>
+    <li>Un planeta con cuatro lunas en órbita. Las webs originales están dentro de ellas.</li>
+    <li>El título es la animación original.</li>
+    <li>Un panel para elegir qué suena. Nunca suenan dos músicas a la vez.</li>
+  </ul>
+
+  <h3 id="todos">Todos los universos</h3>
+  <p class="f">29 de diciembre de 2026</p>
+  <ul>
+    <li><b>Mirar mientras avanzas.</b> En el computador, mueve el mouse con una tecla de avance apretada. En el celular, usa el otro dedo.</li>
+    <li><b>Menús en el celular.</b> Los botones se guardan en un menú que se despliega, para dejar libre la pantalla.</li>
+  </ul>
+  <p class="nota"><b>Falta probar</b> todo esto en más teléfonos reales. Si algo se ve raro en el tuyo, cuéntalo en el <a href="../../#comunidad">libro de visitas</a>.</p>
+  <p class="arriba"><a href="#arriba">↑ Volver al índice</a></p>
+
+  <h2 id="registro">Registro completo</h2>
+  <p>Todas las versiones de cada universo, con su fecha, lo que cambió y el artículo que lo cuenta. Toca un nombre para abrirlo.</p>
+  <div id="reg" aria-live="polite"><p class="f">Abriendo el registro…</p></div>
+  <p class="f">Donde no hay día es porque solo se conserva el mes o el año.</p>
+  <p class="arriba"><a href="#arriba">↑ Volver al índice</a></p>
+</main>
+</div>
+</div>
+<script>(function () { const base = location.pathname.indexOf('/public/blog/') >= 0 ? '../../../' : 'https://durirock.github.io/musicosmosonline/public/'; document.querySelectorAll('a[data-u]').forEach((a) => { a.href = base + a.dataset.u; });
+  // el registro sale de evolucion.json, el mismo que usa la portada: se anota una sola vez
+  const KP = new URL(base + 'killerpendiente/', location.href), caja = document.getElementById('reg');
+  const n = (t, x, c) => { const e = document.createElement(t); if (x) e.textContent = x; if (c) e.className = c; return e; };
+  const enlace = (u, x) => { const a = n('a', x); a.href = new URL(u, KP).href; return a; };
+  fetch(KP + 'evolucion.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw 0; return r.json(); }).then((d) => {
+    caja.textContent = '';
+    d.universos.forEach((u) => {
+      const hs = u.hitos.filter((h) => !h.camino); if (!hs.length) return;
+      const D = n('details'), S = n('summary', u.nombre + ' '), C = n('div'); D.id = 'registro-' + u.id;
+      S.append(n('small', '· ' + hs.length + (hs.length === 1 ? ' versión' : ' versiones') + ' · última: ' + hs[0].f)); D.append(S, C);
+      hs.forEach((h) => {
+        const R = n('div', '', 'r'), L = n('ul'); (h.puntos || []).forEach((p) => L.append(n('li', p)));
+        R.append(n('b', h.v + ' · ' + h.nombre), n('p', h.f, 'f'), L);
+        if (h.post || h.archivo) { const P = n('p'); if (h.post) P.append(enlace(h.post, 'Leer el artículo')); if (h.post && h.archivo) P.append(' · '); if (h.archivo) P.append(enlace(h.archivo, 'Abrir')); R.append(P); }
+        C.append(R);
+      });
+      caja.append(D);
+    });
+  }).catch(() => { caja.textContent = ''; const p = n('p', 'No se pudo abrir el registro. También está en '); p.append(enlace('../blog/#capitan', 'la portada de la bitácora')); caja.append(p); });
+})();</script>
+<script src="../../assets/bitacora.js" data-slug="novedades"></script>
+</body>
+</html>
