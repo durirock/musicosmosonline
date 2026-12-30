@@ -36,7 +36,8 @@ export function ofrece(de) { const e = est(); if (activas().some((q) => q.de ===
 const llevado = (q) => { const v = est().a[q.id]; return Array.isArray(v) ? v.length : v || 0; };
 export function iniciarCamino(ctx, dan) { X = ctx; DAN = dan; for (const k in DAN) { const b = el(`<button class="mis" hidden><i></i><span></span></button>`); b.onclick = () => escuchar(k); document.body.append(b); T_[k] = b; } addEventListener('dk-buena-accion', (e) => { const d = e.detail || {}; if (typeof d.tipo !== 'string') return; const n = cl(+d.n || 1, 0, 5); avisa(d.tipo, n, d.dato); if (d.tipo === 'precepto') X.merito(.5); if (d.tipo === 'reparar') { const h = new Date().toDateString(), r = X.PR.rep && X.PR.rep.d === h ? X.PR.rep : (X.PR.rep = { d: h, n: 0 }); if (r.n++ < 3) X.merito(1.2); } /* reparar se puede siempre; suma nivel tres veces al día */ }); }
 export function avisa(tipo, n = 1, dato) {
-  if (!X) return; const e = est(); let toca = false; for (const q of activas()) {
+  if (!X) return; /* lo que se acaba de vivir, para quien quiera responder (la biblioteca): sana, saluda, periodo, farol, semilla, kata, voces */ if (n >= 1) dispatchEvent(new CustomEvent('dk-momento', { detail: { tipo, dato } }));
+  const e = est(); let toca = false; for (const q of activas()) {
     if (q.t === 'tres' ? tipo !== 'sana' : q.t !== tipo) continue; if (q.t === 'tres' || q.t === 'saluda') { const L = Array.isArray(e.a[q.id]) ? e.a[q.id] : (e.a[q.id] = []); if (L.includes(dato)) continue; L.push(dato); } else { if (q.d && q.d !== dato) continue; e.a[q.id] = (e.a[q.id] || 0) + n; }
     toca = true; if (llevado(q) >= q.c - 1e-6) cumplir(q); else if (n >= 1) S.cuerda(6, 1, .06);
   } if (toca) pinta();
