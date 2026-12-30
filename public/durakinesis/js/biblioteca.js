@@ -13,6 +13,7 @@ const X = '<path d="M5 5l14 14M19 5L5 19"/>', ATRAS = '<path d="M14.500 5l-7 7 7
 const PASO = ['<path d="M4 12c2.500-4 5-6 8-6s5.500 2 8 6c-2.500 4-5 6-8 6s-5.500-2-8-6z"/><circle cx="12" cy="12" r="2.500"/>', '<path d="M12 19.500C7 15.500 4.500 12.700 4.500 9.300A3.900 3.900 0 0 1 12 7.800a3.900 3.900 0 0 1 7.500 1.500c0 3.400-2.500 6.200-7.500 10.200z"/>', '<circle cx="12" cy="12" r="1.500"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="8.500"/>', '<path d="M12 21v-9M12 13c-4 0-6-2-6-6 4 0 6 2 6 6zM12 11.500c0-3 1.500-5.500 6-5.500 0 4-2 6-6 6"/>', TREBOL];
 
 let A = null, caja = null, nuc = null, gota = null, junto = -1, br = { value: .5 }, volverFoco = null;
+const TR = () => A.PR.tr || (A.PR.tr = {}); // se mira cada vez: el avance cambia con el usuario
 const abierta = () => !!caja && !caja.hidden, C0 = () => M.LUG.crater;
 
 const CSS = `
@@ -42,9 +43,9 @@ function sembrar() {
   const m = mat({ op: { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }, u: { k: br }, v: 'out vec2 q;void main(){q=position.xy;vec3 p=position;p.z+=.16*dot(p.xy,p.xy)+.03*sin(T*1.4+p.y*3.);fin((modelMatrix*vec4(p,1.)).xyz);}', f: 'in vec2 q;uniform float k;void main(){float v=smoothstep(.035,.0,abs(q.x))+.5*smoothstep(.03,0.,abs(fract((q.y-abs(q.x)*.7)*6.)-.5)*.16),b=smoothstep(.30,.0,abs(length(q-vec2(0.,.62))-.50));vec3 c=vec3(.10,.95,.45)*(.34+.42*v+.55*b)+vec3(.7,1.,.8)*exp(-dot(q,q)*9.)*.8;sal=vec4(c*k,1.);}' });
   nuc = new THREE.Group(); const g = hoja(); for (let i = 0; i < 3; i++) { const h = malla(g, m, nuc); h.rotation.z = i / 3 * TAU; h.renderOrder = 7; } nuc.position.set(c.x, y + 2.7, c.z); nuc.scale.setScalar(1.5); gota.m.parent.add(nuc);
 }
-function iniciar(a) { A = a; A.PR.tr = A.PR.tr || {}; document.head.append(el(`<style>${CSS}</style>`)); sembrar(); }
+function iniciar(a) { A = a; document.head.append(el(`<style>${CSS}</style>`)); sembrar(); }
 export function tick(dt, a) {
-  if (!A) iniciar(a); const { J, G, TEN } = A, c = C0(), d = hypot(J.p.x - c.x, J.p.z - c.z), ve = d < 620; nuc.visible = ve; gota.ver(ve); const n = Object.keys(A.PR.tr).length;
+  if (!A) iniciar(a); const { J, G, TEN } = A, c = C0(), d = hypot(J.p.x - c.x, J.p.z - c.z), ve = d < 620; nuc.visible = ve; gota.ver(ve); const n = Object.keys(TR()).length;
   if (ve) { gota.upd(G.t, 0); nuc.position.y = gota.m.position.y; nuc.rotation.y = G.t * .35; br.value = damp(br.value, .45 + n * .07 + (d < 7 ? .5 : 0), 2, dt); nuc.updateMatrixWorld(true); }
   let q = -1; if (!abierta() && !J.sen && !G.crear) { if (d < 6 && J.p.y - nuc.position.y < 5) q = 10; else if (d < 80) for (const p of TEN) if (p.p.distanceTo(J.p) < 4.6) { q = p.i; break; } } if (q !== junto) { junto = q; ofrecer(); }
 }
@@ -67,8 +68,8 @@ function vista(atras, html) {
 }
 const cita = (k) => { const c = CITAS[k] && CITAS[k][L]; return c ? `<figure><blockquote>${L === 'es' ? '«' : '“'}${c[0].replace(/«/g, '“').replace(/»/g, '”')}${L === 'es' ? '»' : '”'}</blockquote><figcaption>${c[1]}</figcaption></figure>` : ''; };
 function rueda() {
-  const n = Object.keys(A.PR.tr).length, C = vista(null, `<h2>${tx(TB.tit)}</h2><p class="su">${tx(TB.sub)}</p><div class="ru"><div class="nu" style="--k:${.4 + n * .06}">${svg(TREBOL)}</div></div><div class="bo"><button class="ir">${tx(TB.ir)}</button><button class="ma">${tx(TB.maestro)}</button></div>${cita('inicio')}<p class="no">${tx(TB.nota)}</p>`), R = C.querySelector('.ru');
-  DIEZ.forEach((p, i) => { const a = i / 10 * TAU - PI / 2, b = el(`<button class="${A.PR.tr[i] ? 'ya' : ''}" style="--x:${cos(a).toFixed(3)};--y:${sin(a).toFixed(3)}">${svg(p.g)}<span>${tx(p.n)}</span></button>`); b.onclick = () => { S.cuerda(i, 0, .1); precepto(i); }; R.append(b); });
+  const n = Object.keys(TR()).length, C = vista(null, `<h2>${tx(TB.tit)}</h2><p class="su">${tx(TB.sub)}</p><div class="ru"><div class="nu" style="--k:${.4 + n * .06}">${svg(TREBOL)}</div></div><div class="bo"><button class="ir">${tx(TB.ir)}</button><button class="ma">${tx(TB.maestro)}</button></div>${cita('inicio')}<p class="no">${tx(TB.nota)}</p>`), R = C.querySelector('.ru');
+  DIEZ.forEach((p, i) => { const a = i / 10 * TAU - PI / 2, b = el(`<button class="${TR()[i] ? 'ya' : ''}" style="--x:${cos(a).toFixed(3)};--y:${sin(a).toFixed(3)}">${svg(p.g)}<span>${tx(p.n)}</span></button>`); b.onclick = () => { S.cuerda(i, 0, .1); precepto(i); }; R.append(b); });
   C.querySelector('.ir').onclick = () => { cerrar(); const c = C0(); A.viajar(c.x, c.z + 9, c.x, c.z); }; C.querySelector('.ma').onclick = () => maestros(rueda);
 }
 function precepto(i) {
@@ -83,7 +84,7 @@ function practicar(i, h) {
     S.campana(.12 + k * .02, [196, 220, 174, 261, 130][k]); if (k === 4) fin();
   };
   const fin = () => {
-    const { PR, J } = A, primera = !PR.tr[i]; PR.tr[i] = (PR.tr[i] || 0) + 1; A.guardar(); if (M.hG(J.p.x, J.p.z) > .3) M.florecer(J.p.x, J.p.z, 7);
+    const { J } = A, tr = TR(), primera = !tr[i]; tr[i] = (tr[i] || 0) + 1; A.guardar(); if (M.hG(J.p.x, J.p.z) > .3) M.florecer(J.p.x, J.p.z, 7);
     for (const tipo of primera ? ['reparar', 'precepto'] : ['reparar']) dispatchEvent(new CustomEvent('dk-buena-accion', { detail: { tipo, n: 1 } }));
     E.disabled = true; caja.querySelector('.at').onclick = rueda; const B = el(`<div class="bo"><button class="su_">${tx(TB.cerrar)}</button><button>${tx(TB.maestro)}</button><button>${tx(TB.otro)}</button></div>`); B.children[0].onclick = cerrar; B.children[1].onclick = () => maestros(rueda); B.children[2].onclick = rueda; P.append(B);
   };
