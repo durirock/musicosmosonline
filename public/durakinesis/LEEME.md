@@ -10,6 +10,7 @@
 | `js/mundo.js` | terreno infinito, agua, árboles, casas, luz del día |
 | `js/cuerpo.js` | personas y animales |
 | `js/poderes.js` · `js/juego.js` | árbol de poderes, zazen, joyas, mapa, paneles |
+| `js/biblioteca.js` · `js/preceptos.js` | los diez preceptos como práctica: el trébol del cráter, el menú (tecla L) y sus textos y citas |
 | `js/red.js` | compañía en vivo y lectura de Killer Pendiente |
 | `media/*.json` | los SWF originales, con sus enlaces dirigidos a las lunas |
 | `v1/` | el prototipo anterior, completo |
