@@ -13,8 +13,10 @@ export function encender() {
 }
 export const pon = (v) => { on = v; if (A) M.gain.setTargetAtTime(on ? .75 : 0, A.currentTime, .2); };
 /* la música del mundo va por su propio canal: mezcla.js lo abre o lo cierra */
-export const musica = (v) => { if (Math.abs(v - gMus) < .001) return; gMus = v; if (A) mus.gain.setTargetAtTime(v, A.currentTime, .5); };
-export const natural = (v) => { if (Math.abs(v - gNat) < .001) return; gNat = v; if (A) sec.gain.setTargetAtTime(v, A.currentTime, .2); };
+/* verbo.js puede pedir que la música o la naturaleza cedan un rato, sin tocar lo que la persona eligió */
+export const CED = { mus: 1, nat: 1 }, ceder = (a, b) => { CED.mus = Math.abs(a - 1) < .01 ? 1 : a < .02 ? 0 : Math.round(a * 50) / 50; CED.nat = Math.abs(b - 1) < .01 ? 1 : Math.round(b * 50) / 50; };
+export const musica = (v) => { v *= CED.mus; if (Math.abs(v - gMus) < .001) return; gMus = v; if (A) mus.gain.setTargetAtTime(v, A.currentTime, .5); };
+export const natural = (v) => { v *= CED.nat; if (Math.abs(v - gNat) < .001) return; gNat = v; if (A) sec.gain.setTargetAtTime(v, A.currentTime, .2); };
 export const callado = () => sil > .5;
 export const suena = () => on;
 export const silencio = (s) => { sil = s; };

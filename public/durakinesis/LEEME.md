@@ -12,8 +12,9 @@
 | `js/rito.js` | cómo se llega al cojín (reverencia, media vuelta, reverencia a la sangha) y los grupos que meditan en el valle |
 | `js/estela.js` | la estela de quien vuela y el estampido al romper la barrera del sonido |
 | `js/poderes.js` · `js/juego.js` | árbol de poderes, zazen, joyas, mapa, paneles |
-| `js/biblioteca.js` | la gran biblioteca: el trébol y las dos hebras del cráter, el menú (tecla L), las salas y la práctica de los preceptos |
+| `js/biblioteca.js` | la gran biblioteca: el trébol y las dos serpientes del cráter, la trenza (zen y aikido a la vez), el menú (tecla L), las salas y la práctica de los preceptos |
 | `js/linajes.js` · `js/preceptos.js` | lo que se lee en ella. Una hoja nueva se agrega en `linajes.js`; con `revisar: 1` queda oculta hasta comprobarla |
+| `js/verbo.js` | el texto modula el universo: cada enseñanza cambia un rato viento, niebla, luz, color, sonido y flores |
 | `js/usuarios.js` | quién habita: cada usuario (o aspecto de Killer Pendiente) guarda su nombre, cuerpo, nivel, poderes y lugar en el navegador |
 | `js/camino.js` | niveles y misiones: qué pide la gente, cuánto hace crecer y qué poder enseña. `avisa()` y el evento `dk-buena-accion` |
 | `js/venenos.js` | odio, codicia e ignorancia: cómo se mueve cada uno y qué gesto lo suelta |
