@@ -1,6 +1,6 @@
 /* © 2026 Andrés Daniel Prado Ceroni · Chamalnquimyst Labs · Durakinesis */
 // cuerpo.js: cuerpos nacidos de campos de distancia (sin archivos). Persona de pie y sentada, lobo, ave y delfín.
-import { THREE, sin, cos, PI, TAU, abs, min, max, floor, hypot, exp, sqrt, pow, atan2, cl, mix, ss, damp, V, lin, pn, CAL, U, mat, esc } from './base.js';
+import { THREE, sin, cos, PI, TAU, abs, min, max, floor, hypot, exp, sqrt, pow, atan2, cl, mix, ss, damp, angd, V, lin, pn, CAL, U, mat, esc } from './base.js';
 
 /* ── campos ── */
 const smin = (a, b, k) => { const h = max(k - abs(a - b), 0) / k; return min(a, b) - h * h * k * .25; };
@@ -32,7 +32,6 @@ const codo = [HS[0] + sin(AB) * L1, HS[1] - cos(AB) * L1, 0], mun = [codo[0] + s
 export const HUE = { cad: 0, col: 1, pec: 2, cue: 3, cab: 4, bI: 5, aI: 6, mI: 7, bD: 8, aD: 9, mD: 10, mI2: 11, pI: 12, eI: 13, mD2: 14, pD: 15, eD: 16 };
 const esp = (p) => [-p[0], p[1], p[2]], CAD = [.092, .93, 0], ROD = [.105, .50, .012], TOB = [.105, .075, -.012];
 const REP = [[0, .96, 0], [0, 1.08, 0], [0, 1.24, 0], [0, 1.475, -.01], [0, 1.555, .005], HS, codo, mun, esp(HS), esp(codo), esp(mun), CAD, ROD, TOB, esp(CAD), esp(ROD), esp(TOB)];
-const COLA = [[0, 1.08, 0], [0, 1.24, 0], [0, 1.46, 0], [0, 1.55, 0], [0, 1.72, 0], codo, mun, [mun[0] + sin(AB) * .16, mun[1] - cos(AB) * .16, .01], esp(codo), esp(mun), [-mun[0] - sin(AB) * .16, mun[1] - cos(AB) * .16, .01], ROD, TOB, [.105, .03, .14], esp(ROD), esp(TOB), [-.105, .03, .14]];
 const NB = 17;
 
 const mano = (x, y, z) => { // mano izquierda en su lugar de reposo
@@ -79,11 +78,25 @@ const sentado = (x, y, z) => { const a = abs(x); let d = caps(a, y, z, [.085, .1
 const zafu = (x, y, z) => { const r = hypot(x, z + .075); return hypot(max(r - .155, 0), (y - .060) * 1.0) - .058; };
 
 /* une partes en una sola geometría: position, normal, aP=(color, capa), huesos y pesos */
-const dseg = (x, y, z, i) => caps(x, y, z, REP[i], COLA[i], 0);
-function pesos(x, y, z, L, p) { const w = L.map((i) => [i, 1 / pow(dseg(x, y, z, i) + .012, p)]).sort((a, b) => b[1] - a[1]).slice(0, 4), s = w.reduce((a, b) => a + b[1], 0); while (w.length < 4) w.push([0, 0]); return w.map(([i, q]) => [i, q / s]); }
+/* a qué hueso obedece cada punto. Cada función devuelve [hueso, peso]…: transiciones suaves en hombro, codo, cintura, cadera y rodilla,
+   y la tela del torso no se cuelga del brazo (solo la manga lo sigue) */
+const tronco = (y) => { const c = 1 - ss(.98, 1.13, y), p = ss(1.13, 1.33, y); return [[HUE.cad, c], [HUE.col, 1 - c - p], [HUE.pec, p]]; };
+const largoB = (a, y) => (a - HS[0]) * sin(AB) - (y - HS[1]) * cos(AB);                                    // cuánto se ha bajado por el brazo desde el hombro
+function wTorso(x, y, z) {
+  const a = abs(x), u = largoB(a, y), b = ss(-.035, .035, torso(x, y, z) - caps(a, y, z, HS, mun, 0) + .056) * ss(-.075, .065, u), c = ss(-.06, .06, u - L1), h = x > 0 ? HUE.bI : HUE.bD;
+  return [...tronco(y).map(([i, w]) => [i, w * (1 - b)]), [h, b * (1 - c)], [h + 1, b * c]];
+}
+const wBrazo = (x, y) => { const c = ss(-.05, .05, largoB(abs(x), y) - L1), h = x > 0 ? HUE.bI : HUE.bD; return [[h, 1 - c], [h + 1, c]]; };
+const wPierna = (y0, y1, an) => (x, y) => { const k = ss(y0, y1, y), l = ss(-an, an, x), c = ss(.58, .42, y); return [[HUE.cad, 1 - k], [HUE.mI2, k * l * (1 - c)], [HUE.pI, k * l * c], [HUE.mD2, k * (1 - l) * (1 - c)], [HUE.pD, k * (1 - l) * c]]; };
+/* la falda larga cae como una sola campana: reparte entre las dos piernas y apenas sigue a la rodilla */
+const wFalda = (x, y) => { const k = ss(.95, .55, y) * .92, l = ss(-.18, .18, x), c = ss(.60, .30, y) * .8; return [[HUE.cad, 1 - k], [HUE.mI2, k * l * (1 - c)], [HUE.pI, k * l * c], [HUE.mD2, k * (1 - l) * (1 - c)], [HUE.pD, k * (1 - l) * c]]; };
+const wPie = (x, y) => { const p = 1 - ss(.055, .135, y), h = x > 0 ? HUE.pI : HUE.pD; return [[h, 1 - p], [h + 1, p]]; };
+const wCabeza = (x, y) => { const p = 1 - ss(1.41, 1.49, y), c = ss(1.515, 1.60, y); return [[HUE.pec, p], [HUE.cue, max(0, 1 - p - c)], [HUE.cab, c]]; };
+const wPelo = (x, y) => { const c = ss(1.24, 1.56, y); return [[HUE.pec, 1 - c], [HUE.cab, c]]; };
+function pesos(L) { const w = L.filter((q) => q[1] > .002).sort((a, b) => b[1] - a[1]).slice(0, 4), s = w.reduce((a, b) => a + b[1], 0); while (w.length < 4) w.push([0, 0]); return w.map(([i, q]) => [i, q / s]); }
 function armar(partes) {
   const P = [], N = [], C = [], BI = [], BW = [], I = []; let n = 0;
-  for (const { m, c, capa, h, p = 5, dy = 0 } of partes) { for (let i = 0; i < m.P.length; i += 3) { const x = m.P[i], y = m.P[i + 1], z = m.P[i + 2]; P.push(x, y, z); N.push(m.N[i], m.N[i + 1], m.N[i + 2]); C.push(c, capa); const w = typeof h === 'number' ? [[h, 1], [0, 0], [0, 0], [0, 0]] : pesos(x, y, z, h(x, y, z), p); for (const [a, b] of w) { BI.push(a); BW.push(b); } } for (const i of m.I) I.push(i + n); n += m.P.length / 3; }
+  for (const { m, c, capa, h } of partes) { for (let i = 0; i < m.P.length; i += 3) { const x = m.P[i], y = m.P[i + 1], z = m.P[i + 2]; P.push(x, y, z); N.push(m.N[i], m.N[i + 1], m.N[i + 2]); C.push(c, capa); const w = typeof h === 'number' ? [[h, 1], [0, 0], [0, 0], [0, 0]] : pesos(h(x, y, z)); for (const [a, b] of w) { BI.push(a); BW.push(b); } } for (const i of m.I) I.push(i + n); n += m.P.length / 3; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('aP', new THREE.Float32BufferAttribute(C, 2)); g.setAttribute('sI', new THREE.Float32BufferAttribute(BI, 4)); g.setAttribute('sW', new THREE.Float32BufferAttribute(BW, 4)); g.setIndex(I); return g;
 }
 const lado = (m) => { const P = m.P.slice(), N = m.N.slice(), I = []; for (let i = 0; i < P.length; i += 3) { P[i] *= -1; N[i] *= -1; } for (let i = 0; i < m.I.length; i += 3) I.push(m.I[i], m.I[i + 2], m.I[i + 1]); return { P, N, I }; };
@@ -93,17 +106,18 @@ export function geoPersona(pelo = 0, ropa = 0, fino = 1, gorro = 0) {   // ropa:
   const cab = de('cab', () => redes(cabeza, [-.13, 1.40, -.14], [.13, 1.80, .13], fino ? .0082 : .0155)), ma = de('mano', () => redes(mano, [mun[0] - .09, mun[1] - .22, -.09], [mun[0] + .17, mun[1] + .09, .11], fino ? .0072 : .0135)), pi = de('pie', () => redes(pie, [.02, -.02, -.12], [.19, .34, .24], fino ? .0095 : .019)), sen = de('sen', () => redes(sentado, [-.46, -.02, -.24], [.46, .36, .48], s)), zaf = de('zaf', () => redes(zafu, [-.26, -.02, -.32], [.26, .14, .17], .02)), pa = de('pan', () => redes(pant, [-.30, .10, -.22], [.30, 1.06, .22], s));
   const cor = ropa === 2, tu = cor ? de('cor', () => redes(corta, [-.30, .80, -.24], [.30, 1.50, .24], s)) : de('tun', () => redes(tunica, [-.46, .80, -.24], [.46, 1.50, .24], s)), fa = ropa === 1 ? de('fal', () => redes(faldon(.17), [-.34, .12, -.30], [.34, 1.0, .30], s * 1.15)) : cor ? de('faC', () => redes(faldon(.76), [-.28, .70, -.24], [.28, 1.0, .24], s)) : de('fac', () => redes(faldon(.60), [-.28, .54, -.24], [.28, 1.0, .24], s)), mt = ropa & 1 ? de('man', () => redes(manta, [-.28, .82, -.24], [.28, 1.52, .26], fino ? .0105 : .017)) : null;
   const pe = de('pe' + pelo, () => redes(PELOS[pelo], [-.17, pelo === 2 ? 1.12 : pelo === 5 ? 1.18 : 1.48, -.26], [.17, 1.88, .15], fino ? .0085 : .017)); const brazo = (r0) => redes((x, y, z) => caps(x, y, z, HS, codo, .043, .035) < caps(x, y, z, codo, mun, .036, .025) ? caps(x, y, z, HS, codo, .043, .035) : caps(x, y, z, codo, mun, .036, .025), [.10, mun[1] - .05, -.08], [mun[0] + .06, 1.48, .08], fino ? .011 : .017);
-  const tor = (x, y) => (x > .125 ? [H.pec, H.bI, H.aI] : x < -.125 ? [H.pec, H.bD, H.aD] : y > 1.38 ? [H.pec, H.bI, H.bD] : [H.cad, H.col, H.pec]), P = [
-    { m: cab, c: 0, capa: 0, h: (x, y) => (y > 1.565 ? [H.cab] : [H.cue, H.cab, H.pec]), p: 4 }, { m: ma, c: 0, capa: 0, h: H.mI }, { m: lado(ma), c: 0, capa: 0, h: H.mD }, { m: pi, c: 0, capa: 1, h: () => [H.pI, H.eI], p: 6 }, { m: lado(pi), c: 0, capa: 1, h: () => [H.pD, H.eD], p: 6 },
-    { m: tu, c: 2, capa: 0, h: tor, p: 5 }, { m: pe, c: 1, capa: 0, h: (x, y) => (y > 1.52 ? [H.cab] : [H.cab, H.pec, H.cue]), p: 3 }, ...(ropa === 1 ? [] : [{ m: pa, c: 2.5, capa: 1, h: (x, y) => (y > .9 ? [H.cad, H.mI2, H.mD2] : abs(x) < .04 ? [H.mI2, H.pI, H.mD2, H.pD] : x > 0 ? [H.mI2, H.pI] : [H.mD2, H.pD]), p: 4 }]),
-    { m: fa, c: 2, capa: 1, h: (x, y) => (y > .90 ? [H.cad] : y < .55 ? [H.mI2, H.pI, H.mD2, H.pD] : [H.cad, H.mI2, H.mD2]), p: 1.7 }, { m: sen, c: 2.5, capa: 2, h: 0 }, { m: zaf, c: 6, capa: 2, h: 0 } ];
-  if (cor) { const b = de('bra', brazo); P.push({ m: b, c: 0, capa: 0, h: () => [H.bI, H.aI], p: 6 }, { m: lado(b), c: 0, capa: 0, h: () => [H.bD, H.aD], p: 6 }); } if (mt) P.push({ m: mt, c: 3, capa: 0, h: tor, p: 5 }); if (gorro) P.push({ m: de('gor', () => redes(GORRO, [-.13, 1.67, -.14], [.13, 1.88, .12], .009)), c: 4, capa: 0, h: H.cab });
+  const P = [
+    { m: cab, c: 0, capa: 0, h: wCabeza }, { m: ma, c: 0, capa: 0, h: H.mI }, { m: lado(ma), c: 0, capa: 0, h: H.mD }, { m: pi, c: 0, capa: 1, h: wPie }, { m: lado(pi), c: 0, capa: 1, h: wPie },
+    { m: tu, c: 2, capa: 0, h: wTorso }, { m: pe, c: 1, capa: 0, h: wPelo }, { m: pa, c: 2.5, capa: 1, h: wPierna(.95, .80, .035) },
+    { m: fa, c: 2, capa: 1, h: ropa === 1 ? wFalda : wPierna(.94, .72, .13) }, { m: sen, c: 2.5, capa: 2, h: 0 }, { m: zaf, c: 6, capa: 2, h: 0 } ];
+  if (cor) { const b = de('bra', brazo); P.push({ m: b, c: 0, capa: 0, h: wBrazo }, { m: lado(b), c: 0, capa: 0, h: wBrazo }); } if (mt) P.push({ m: mt, c: 3, capa: 0, h: wTorso }); if (gorro) P.push({ m: de('gor', () => redes(GORRO, [-.13, 1.67, -.14], [.13, 1.88, .12], .009)), c: 4, capa: 0, h: H.cab });
   return cache[k] = armar(P);
 }
 /* parado y sentado comparten torso; capa 1 solo de pie, capa 2 solo sentado (fija al suelo) */
-const CUE_V = `in vec2 aP;in vec4 sI,sW;uniform mat4 B[${NB}];uniform mat4 RA;uniform float sen,inf;out vec3 vn_;out vec3 vr;out float vc;
-void main(){float k=aP.y;bool no=(k>.5&&k<1.5&&sen>.5)||(k>1.5&&sen<.5);mat4 M=k>1.5?RA:B[int(sI.x)]*sW.x+B[int(sI.y)]*sW.y+B[int(sI.z)]*sW.z+B[int(sI.w)]*sW.w;vr=position;vc=aP.x;vec3 n=normalize(mat3(M)*normal);vn_=n;vec3 w=(M*vec4(position,1.)).xyz;`;
-const pal = () => ({ pal: { value: [0, 1, 2, 3, 4, 5, 6].map(() => V(.5, .5, .5)) }, sen: { value: 0 }, inf: { value: 0 }, B: { value: Array.from({ length: NB }, () => new THREE.Matrix4()) }, RA: { value: new THREE.Matrix4() }, ki: { value: 0 }, fan: { value: 0 }, ojo: { value: 1 }, can: { value: 0 }, rosA: { value: new THREE.Vector2() }, rosB: { value: V(.1, .05, .02) } });
+const CUE_V = `in vec2 aP;in vec4 sI,sW;uniform mat4 B[${NB}];uniform mat4 RA;uniform float sen,inf;uniform vec3 ond;out vec3 vn_;out vec3 vr;out float vc;
+void main(){float k=aP.y;bool no=(k>.5&&k<1.5&&sen>.5)||(k>1.5&&sen<.5);mat4 M=k>1.5?RA:B[int(sI.x)]*sW.x+B[int(sI.y)]*sW.y+B[int(sI.z)]*sW.z+B[int(sI.w)]*sW.w;vr=position;vc=aP.x;vec3 n=normalize(mat3(M)*normal);vn_=n;vec3 w=(M*vec4(position,1.)).xyz;
+float te=k>.5&&k<1.5&&vc>1.9&&vc<2.1?smoothstep(.95,.30,vr.y):vc>.9&&vc<1.1?smoothstep(1.52,1.15,vr.y)*.8:0.;if(te>0.)w+=ond*te*(.3+.7*smoothstep(-.4,.8,dot(n,normalize(ond+1e-5))))*(1.+.18*sin(T*7.+vr.y*9.+vr.x*8.));`;
+const pal = () => ({ pal: { value: [0, 1, 2, 3, 4, 5, 6].map(() => V(.5, .5, .5)) }, sen: { value: 0 }, inf: { value: 0 }, B: { value: Array.from({ length: NB }, () => new THREE.Matrix4()) }, RA: { value: new THREE.Matrix4() }, ki: { value: 0 }, ond: { value: V() }, fan: { value: 0 }, ojo: { value: 1 }, can: { value: 0 }, rosA: { value: new THREE.Vector2() }, rosB: { value: V(.1, .05, .02) } });
 const CUE_F = `in vec3 vn_;in vec3 vr;in float vc;uniform vec3 pal[7];uniform float ki,ojo,sen,can,fan;uniform vec2 rosA;uniform vec3 rosB;`;
 let mC, mA;
 function mats() {
@@ -133,6 +147,14 @@ const eu = new THREE.Euler();
 const dirR = (i, j) => V(...REP[j]).sub(V(...REP[i])).normalize();
 const DB = [dirR(5, 6), dirR(8, 9)], DP = dirR(11, 12), DE = dirR(12, 13);
 
+/* un pie a lo largo del ciclo: talón, planta, punta, y el vuelo hasta el próximo apoyo. Devuelve [z, y, giro] del tobillo */
+const TA = .055, PU = .115, rod = (z, g) => { const s = sin(abs(g)), c = cos(g); return g > 0 ? [z + PU + .075 * s - PU * c, PU * s + .075 * c] : [z - TA - .075 * s + TA * c, TA * s + .075 * c]; };
+function pata(u, la, D, be, co, ru, am) {
+  u -= floor(u); const z0 = D * mix(.38, .36, co), g0 = -.30 * am * (1 - .75 * co), g1 = mix(.80, 1.0, co) * am; if (u < be) { const s = u / be, g = g0 * (1 - ss(0, .24, s)) + g1 * pow(ss(.48, 1.04, s), 1.2), p = rod(z0 - D * s, g); return [p[0], p[1], g]; }
+  const s = (u - be) / (1 - be), g1_ = g1 * pow(ss(.48, 1.04, 1), 1.2), A = rod(z0 - D, g1_), B = rod(z0, g0), m = -la * (1 - be) * mix(.42, .26, co), s2 = s * s, s3 = s2 * s;
+  return [(2 * s3 - 3 * s2 + 1) * A[0] + (s3 - 2 * s2 + s) * m + (3 * s2 - 2 * s3) * B[0] + (s3 - s2) * m, mix(A[1], B[1], ss(0, 1, s)) + mix(.045 * am, .19 + .13 * ru, co) * sin(PI * pow(s, .85)), g1_ * (1 - ss(0, .8, s)) + co * .5 * sin(PI * min(1, s * 1.25)) + g0 * ss(.55, 1, s)];
+}
+
 /* Persona: huesos resueltos con objetivos de manos y pies (el cuerpo sigue al gesto) */
 export class Persona {
   constructor(o = {}) {
@@ -142,25 +164,40 @@ export class Persona {
     this.m = new THREE.Mesh(geoPersona(this.o.peloT, this.o.ropa, this.o.fino, this.o.gorro), this.mat); this.a = new THREE.Mesh(this.m.geometry, this.aur); this.m.frustumCulled = this.a.frustumCulled = false; this.a.renderOrder = 6; this.a.visible = false; this.root.add(this.m, this.a); esc.add(this.root); this.vestir();
     this.pos = V(); this.yaw = 0; this.t = Math.random() * 20; this.fase = Math.random() * TAU; this.p = {}; this.sen = 0; this.ki = 0; this.par = 2 + Math.random() * 4;
     // postura actual, que persigue a la pedida
-    this.c = { hy: 0, inc: 0, lad: 0, tw: 0, pi: 0, py: 0, ci: 0, cy: 0, mI: V(.25, .85, .05), mD: V(-.25, .85, .05), pI: V(.1, .075, 0), pD: V(-.1, .075, 0), roll: 0, pit: 0, wI: 0, wD: 0, palI: 0, palD: 0, kI: V(.2, 0, 1), kD: V(-.2, 0, 1) };
+    this.clave = ''; this.s = {}; this.vs = 0; this.gi = 0; this.mira = 0; this.sT = 9; this.suel = [0, 0]; this.on = V(); this.onV = V(); this.p0 = null; this.y1 = 0; this.vy = 0;
+    this.c = { lx: 0, pel: 0, ped: 0, ab: 1, hy: 0, inc: 0, lad: 0, tw: 0, pi: 0, py: 0, ci: 0, cy: 0, mI: V(.25, .85, .05), mD: V(-.25, .85, .05), pI: V(.1, .075, 0), pD: V(-.1, .075, 0), roll: 0, pit: 0, wI: 0, wD: 0, palI: 0, palD: 0, kI: V(.2, 0, 1), kD: V(-.2, 0, 1) };
     this.W = Array.from({ length: NB }, () => ({ p: V(), q: Q() }));
   }
   vestir(o) { if (o) { Object.assign(this.o, o); this.m.geometry = this.a.geometry = geoPersona(this.o.peloT, this.o.ropa, this.o.fino, this.o.gorro); } const u = this.un, c = this.o;['piel', 'pelo', 'camisa', 'solapa', 'faja', 'hakama'].forEach((k, i) => u.pal.value[i].copy(lin(c[k]))); u.pal.value[6].copy(lin('#5a4a3a')); u.can.value = c.canas; u.rosA.value.set(c.ojoF, c.ceja); u.rosB.value.copy(lin(c.ojoC)); if (this.edad === undefined) this.edad = c.edad; }
-  /* pide: objetivo de postura; k: rapidez */
-  seguir(q, dt, k = 10) { const c = this.c, f = 1 - exp(-k * dt); for (const n in q) { const v = q[n]; if (v && v.isVector3) c[n].lerp(v, f); else if (typeof v === 'number') c[n] = mix(c[n], v, f); } }
+  /* Cada articulación es un resorte críticamente amortiguado que mide su distancia al gesto pedido. Dentro de un gesto no hay retraso
+     (el pie que pisa no patina); al cambiar de gesto la distancia y la velocidad se heredan, y el cuerpo pasa de uno a otro sin saltos. */
+  uno(id, obj, dt, k, cambia, ya) {
+    const s = this.s[id] || (this.s[id] = { e: 0, v: 0, c: obj, vc: 0 }); if (cambia) { s.e = s.c - obj; s.v = cl(s.vc, -9, 9); }
+    const a = s.v + k * s.e, x = exp(-k * dt); s.e = ya ? 0 : (s.e + a * dt) * x; s.v = ya ? 0 : (s.v - k * a * dt) * x; const c = obj + s.e; s.vc = dt > 0 && !ya ? (c - s.c) / dt : 0; return s.c = c;
+  }
+  seguir(q, dt, k, cambia, ya, vec) { const c = this.c; for (const n in q) { const v = q[n]; if (vec && v && v.isVector3) c[n].set(this.uno(n + 'x', v.x, dt, k, cambia, ya), this.uno(n + 'y', v.y, dt, k, cambia, ya), this.uno(n + 'z', v.z, dt, k, cambia, ya)); else if (!vec && typeof v === 'number') c[n] = this.uno(n, v, dt, k, cambia, ya); } }
+  /* de la cadera a la cabeza; la cadera gira con la pierna que avanza y los hombros la compensan */
+  columna() {
+    const c = this.c, W = this.W, E = this.edad, set = (i, p, q) => { W[i].p.copy(p); W[i].q.copy(q); };
+    set(0, v1.set(c.lx, REP[0][1] + c.hy, 0), q1.setFromEuler(eu.set(c.inc * .3, c.tw * .35 + c.pel, c.lad * .5 + c.ped, 'YXZ')));
+    const hijo = (i, p, x, y, z) => { v2.set(REP[i][0] - REP[p][0], REP[i][1] - REP[p][1], REP[i][2] - REP[p][2]).applyQuaternion(W[p].q).add(W[p].p); q2.setFromEuler(eu.set(x, y, z, 'YXZ')); q3.copy(W[p].q).multiply(q2); set(i, v2, q3); };
+    hijo(1, 0, c.inc * .35 + c.pi * .3, c.tw * .3 + c.py * .4 - c.pel * .7, c.lad * .25 - c.ped * .7); hijo(2, 1, c.inc * .35 + c.pi * .7, c.tw * .35 + c.py * .6 - c.pel, c.lad * .25 - c.ped * .5); hijo(3, 2, c.ci * .4 - c.inc * .3, c.cy * .4 - c.tw * .3 + c.pel * .35, c.ped * .1); hijo(4, 3, c.ci * .6 - c.inc * .35, c.cy * .6 - c.tw * .3 + c.pel * .35, c.ped * .1 - c.lad * .6); W[4].p.y -= mix(.050, .040, E);
+  }
+  hombro(l, out) { const b = l ? 8 : 5; return out.set(REP[b][0], REP[b][1] - REP[2][1], REP[b][2]).applyQuaternion(this.W[2].q).add(this.W[2].p); }
+  /* brazo por ángulos: hombro (A, adelante es positivo), codo (B) y apertura; devuelve dónde queda la mano */
+  brazo(l, A, B, ap, cr, out) { const g = l ? -1 : 1; this.hombro(l, out); v3.set(g * ap, -cos(A), sin(A)).normalize().multiplyScalar(L1).applyQuaternion(this.W[2].q); out.add(v3); v3.set(g * (ap - cr), -cos(A + B), sin(A + B)).normalize().multiplyScalar(L2).applyQuaternion(this.W[2].q); return out.add(v3); }
   resolver() {
     const c = this.c, W = this.W, s = this.sen > .5, E = this.edad, S = this.o.alto * mix(.60, 1, E), KC_ = mix(1.52, 1.17, E); this.root.updateMatrix();
     const R = m1.compose(v1.copy(this.pos), q1.setFromAxisAngle(v2.set(0, 1, 0), this.yaw), v3.set(S, S, S)); this.un.RA.value.copy(R);
     if (!s && (c.pit || c.roll)) { m2.makeTranslation(0, .95, 0).multiply(new THREE.Matrix4().makeRotationFromEuler(eu.set(c.pit, 0, c.roll, 'YXZ'))).multiply(new THREE.Matrix4().makeTranslation(0, -.95, 0)); R.multiply(m2); }
     const RR = new THREE.Matrix4().copy(R);
     const set = (i, p, q) => { W[i].p.copy(p); W[i].q.copy(q); };
-    set(0, v1.set(0, REP[0][1] + (s ? SEN : c.hy), 0), q1.setFromEuler(eu.set(c.inc * .3, c.tw * .35, c.lad * .5, 'YXZ')));
-    const hijo = (i, p, x, y, z) => { v2.set(REP[i][0] - REP[p][0], REP[i][1] - REP[p][1], REP[i][2] - REP[p][2]).applyQuaternion(W[p].q).add(W[p].p); q2.setFromEuler(eu.set(x, y, z, 'YXZ')); q3.copy(W[p].q).multiply(q2); set(i, v2, q3); };
-    hijo(1, 0, c.inc * .35 + c.pi * .3, c.tw * .3 + c.py * .4, c.lad * .25); hijo(2, 1, c.inc * .35 + c.pi * .7, c.tw * .35 + c.py * .6, c.lad * .25); hijo(3, 2, c.ci * .4 - c.inc * .3, c.cy * .4 - c.tw * .3, 0); hijo(4, 3, c.ci * .6 - c.inc * .35, c.cy * .6 - c.tw * .3, -c.lad * .3); W[4].p.y -= mix(.050, .040, E);
-    for (const l of [0, 1]) { const g = l ? -1 : 1, b = l ? 8 : 5, T = l ? c.mD : c.mI; v2.set(REP[b][0], REP[b][1] - REP[2][1], REP[b][2]).applyQuaternion(W[2].q).add(W[2].p); const o = v2.clone(), t = v3.copy(T).sub(o); let d = cl(t.length(), .08, L1 + L2 - .004); t.normalize(); const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d), h = sqrt(max(0, L1 * L1 - a * a)); const polo = v4.set(g * .55, -.75, -.45).applyQuaternion(W[2].q); polo.addScaledVector(t, -polo.dot(t)).normalize(); const e = v5.copy(o).addScaledVector(t, a).addScaledVector(polo, h); const mp = o.clone().addScaledVector(t, d);
-      q1.setFromUnitVectors(DB[l], e.clone().sub(o).normalize()); set(b, o, q1); q2.setFromUnitVectors(DB[l], mp.clone().sub(e).normalize()); set(b + 1, e, q2); q3.copy(q2); if (l ? c.palD : c.palI) q3.premultiply(q1.setFromAxisAngle(mp.clone().sub(e).normalize(), (l ? c.palD : c.palI))); set(b + 2, mp, q3); }
+    /* hueso que gira respecto de su padre con la menor torsión: la manga y el pantalón no se retuercen */
+    const hacia = (out, padre, rep, dir) => out.copy(padre).multiply(q3.setFromUnitVectors(rep, v1.copy(dir).applyQuaternion(q2.copy(padre).invert()).normalize()));
+    for (const l of [0, 1]) { const g = l ? -1 : 1, b = l ? 8 : 5, T = l ? c.mD : c.mI, o = this.hombro(l, V()), t = v3.copy(T).sub(o); let d = cl(t.length(), .08, L1 + L2 - .004); t.normalize(); const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d), h = sqrt(max(0, L1 * L1 - a * a)); const polo = v4.set(g * mix(.10, .55, c.ab), mix(-.35, -.75, c.ab), mix(-.90, -.45, c.ab)).applyQuaternion(W[2].q); polo.addScaledVector(t, -polo.dot(t)).normalize(); const e = v5.copy(o).addScaledVector(t, a).addScaledVector(polo, h), mp = o.clone().addScaledVector(t, d), an = mp.clone().sub(e).normalize();
+      set(b, o, hacia(q1, W[2].q, DB[l], e.clone().sub(o))); set(b + 1, e, hacia(q1, W[b].q, DB[l], an)); q3.setFromUnitVectors(DB[l], an); const pl = l ? c.palD : c.palI; if (pl) q3.premultiply(q1.setFromAxisAngle(an, pl)); set(b + 2, mp, q3); }
     for (const l of [0, 1]) { const b = l ? 14 : 11, T = l ? c.pD : c.pI, K = l ? c.kD : c.kI; v2.set(REP[b][0], REP[b][1] - REP[0][1], 0).applyQuaternion(W[0].q).add(W[0].p); const o = v2.clone(), t = v3.copy(T).sub(o), A = .4303, B = .4259, d = cl(t.length(), .2, A + B - .003); t.normalize(); const a = (A * A - B * B + d * d) / (2 * d), h = sqrt(max(0, A * A - a * a)), po = v4.copy(K); po.addScaledVector(t, -po.dot(t)).normalize(); const e = v5.copy(o).addScaledVector(t, a).addScaledVector(po, h), an = o.clone().addScaledVector(t, d); const dp = l ? V(-DP.x, DP.y, DP.z) : DP, de = l ? V(-DE.x, DE.y, DE.z) : DE;
-      set(b, o, q1.setFromUnitVectors(dp, e.clone().sub(o).normalize())); set(b + 1, e, q2.setFromUnitVectors(de, an.clone().sub(e).normalize())); set(b + 2, an, q3.setFromEuler(eu.set(l ? c.wD : c.wI, 0, 0))); }
+      set(b, o, hacia(q1, W[0].q, dp, e.clone().sub(o))); set(b + 1, e, hacia(q1, W[b].q, de, an.clone().sub(e))); set(b + 2, an, q3.setFromEuler(eu.set(l ? c.wD : c.wI, l ? -.10 : .10, 0, 'YXZ'))); }
     for (let i = 0; i < NB; i++) this.un.B.value[i].copy(RR).multiply(m2.compose(W[i].p, W[i].q, i === 4 ? v1.setScalar(KC_) : i === 7 || i === 10 || i === 13 || i === 16 ? v1.setScalar(mix(1.22, 1, E)) : UNO)).multiply(new THREE.Matrix4().makeTranslation(-REP[i][0], -REP[i][1], -REP[i][2]));
     this.R = RR; this.un.sen.value = s ? 1 : 0; this.un.ki.value = this.ki * .5; this.un.inf.value = this.ki; this.a.visible = this.ki > .02;
   }
@@ -172,23 +209,34 @@ export class Persona {
 
   /* ── gestos ── modo: quieto, anda, vuela, zazen, carga, lanza, reverencia, mover, bo… */
   gesto(dt, m, v = 0, x = {}) {
-    this.t += dt; const t = this.t, c = this.c, q = this.p, resp = sin(t * 1.15); let k = 9;
-    Object.assign(q, { hy: -.012 + resp * .003, inc: 0, lad: 0, tw: 0, pi: resp * .012, py: 0, ci: .04, cy: 0, roll: 0, pit: 0, wI: 0, wD: 0, palI: 0, palD: 0 }); q.mI = (q.mI || V()).set(.235, .86, .055); q.mD = (q.mD || V()).set(-.235, .86, .055); q.pI = (q.pI || V()).set(.115, .075, .03); q.pD = (q.pD || V()).set(-.115, .075, -.02); q.kI = (q.kI || V()).set(.22, 0, 1); q.kD = (q.kD || V()).set(-.22, 0, 1);
+    this.t += dt; const t = this.t, c = this.c, q = this.p, resp = sin(t * 1.15), S = this.o.alto * mix(.60, 1, this.edad), ya = !this.clave; let k = 9, bz = null;
+    /* lo que el cuerpo siente de su propio movimiento: rapidez, giro y caída */
+    this.vs = ya ? v : damp(this.vs, v, 12, dt); this.mira = damp(this.mira, x.mira || 0, 4, dt); if (dt > 0) { this.gi = damp(this.gi, cl(angd(this.y1, this.yaw) / dt, -6, 6), 6, dt); this.y1 = this.yaw; } if (ya) this.gi = 0;
+    if (m === 'zazen') { if (this.sen || ya) this.sT = 9; else if (this.sT > 8) this.sT = 0; this.sT += dt; if (this.sT < .7) m = 'baja'; } else this.sT = 9;
+    Object.assign(q, { lx: 0, pel: 0, ped: 0, ab: 1, hy: -.012 + resp * .003, inc: 0, lad: 0, tw: 0, pi: resp * .012, py: 0, ci: .04, cy: 0, roll: 0, pit: 0, wI: 0, wD: 0, palI: 0, palD: 0 }); q.mI = (q.mI || V()).set(.235, .86, .055); q.mD = (q.mD || V()).set(-.235, .86, .055); q.pI = (q.pI || V()).set(.115, .075, .03); q.pD = (q.pD || V()).set(-.115, .075, -.02); q.kI = (q.kI || V()).set(.22, 0, 1); q.kD = (q.kD || V()).set(-.22, 0, 1);
     this.sen = m === 'zazen' ? 1 : 0;
-    if (m === 'anda' && v > .15) {
-      const co = ss(2.6, 5.2, v), L = mix(.36, .78, cl(v / 7)), f = this.fase += dt * v / (L * 2) * PI * mix(1, .82, co), s1 = sin(f), c1 = cos(f); const pa = (a) => { const s = sin(a), e = cos(a); return [L * .62 * e * (1 + co * .25), .075 + max(0, s) * mix(.09, .30, co) * (e < 0 ? 1 : .75), s > 0 ? mix(.45, 1.1, co) * (e < 0 ? 1 : -.25) : 0]; };
-      const a = pa(f), b = pa(f + PI); q.pI.set(.075, a[1], a[0]); q.wI = a[2]; q.pD.set(-.075, b[1], b[0]); q.wD = b[2]; q.hy = -.03 - co * .045 + abs(sin(f)) * mix(.022, .075, co); q.inc = mix(.05, .27, co); q.tw = c1 * mix(.10, .22, co); q.lad = s1 * .025;
-      const br = mix(.17, .27, co), al = mix(.0, .19, co); q.mI.set(.235 - co * .03, .87 + al + max(0, -c1) * .12 * co, .07 - c1 * br); q.mD.set(-.235 + co * .03, .87 + al + max(0, c1) * .12 * co, .07 + c1 * br); q.ci = -.05 - co * .12; k = 16;
-    } else if (m === 'vuela') { const h = cl(v / 14); q.pit = h * 1.28; q.roll = -(x.giro || 0) * .5 * h; q.hy = sin(t * 1.4) * .03; q.pI.set(.09, .06 - h * .02 + .04 * sin(t * 1.4), -.10 - h * .02); q.pD.set(-.09, .13, -.18 - h * .02); q.wI = q.wD = .9; q.kI.set(.1, 0, 1); q.ci = -h * .75; q.mI.set(mix(.36, .30, h), mix(1.0, .92, h), mix(.10, -.14, h)); q.mD.set(-mix(.36, .30, h), mix(1.0, .92, h), mix(.10, -.14, h)); if (h > .8) { q.mI.set(.13, 1.93, .10); } k = 6;
+    let cl_ = m; if (m === 'anda' && v <= .15) cl_ = 'quieto';
+    if (cl_ === 'anda') {
+      /* un ciclo = dos pasos. f=0: el talón izquierdo toca el suelo. El pie que pisa retrocede exactamente lo que el cuerpo avanza */
+      const w = max(.2, this.vs / S), la = 1.15 * pow(w, .56), D = min(.62 * la, .74 + .018 * w, .87), be = D / la, co = ss(1.8, 3.6, w), ru = ss(3, 7, w), am = ss(0, 1, w), f = this.fase += dt * v / S / la * TAU, u = f / TAU, a = pata(u, la, D, be, co, ru, am), b = pata(u + .5, la, D, be, co, ru, am), c1 = cos(f), s1 = sin(f);
+      q.pI.set(mix(.078, .050, co), a[1], a[0]); q.wI = a[2]; q.pD.set(-mix(.078, .050, co), b[1], b[0]); q.wD = b[2]; q.kI.set(.10, 0, 1); q.kD.set(-.10, 0, 1);
+      q.hy = mix(-.034, -.066, co) - am * mix(.017, .040, co) * cos(2 * f - 2 * TAU * mix(.06, be / 2, co)); q.lx = s1 * mix(.022, .010, co) * am; q.pel = -c1 * mix(.12, .20, co) * am; q.ped = s1 * mix(.045, .035, co) * am;
+      q.inc = .03 + .10 * co + .13 * ru; q.ci = -.02 - .05 * co + .015 * cos(2 * f); q.lad = -cl(this.gi * w * .012, -.16, .16); q.cy = cl(this.gi * .05, -.25, .25); q.ab = 0;
+      const ang = (e) => [mix(-.02, -.30, co) + mix(.36, .62, co) * am * e, mix(.26 + .14 * e, 1.50 + .28 * e, co)]; bz = [ang(-cos(f - .25)), ang(cos(f - .25)), mix(.17, .24, co), mix(.06, .42, co)]; k = 13;
+    } else if (m === 'salta') { /* en el aire: se recoge al subir y busca el suelo al bajar */
+      const h = cl((x.vy || 0) / 5, -1, 1), e = h * .5 + .5; q.hy = -.02; q.inc = .10 + .06 * e; q.ci = .05 - .15 * e; q.pI.set(.09, mix(.12, .34, e), mix(.12, .20, e)); q.pD.set(-.09, mix(.09, .16, e), mix(-.04, -.24, e)); q.wI = mix(.15, .45, e); q.wD = mix(.25, .9, e); q.kI.set(.12, 0, 1); q.kD.set(-.12, 0, 1); q.ab = .5; bz = [[mix(-.25, .75, e), .75], [mix(-.35, -.65, e), .85], mix(.65, .40, e), .15]; k = 11;
+    } else if (m === 'baja') { /* se recoge antes de quedar sentado */
+      q.hy = -.60; q.inc = .30; q.ci = .10; q.pI.set(.17, .075, .06); q.pD.set(-.17, .075, .02); q.kI.set(.75, 0, .8); q.kD.set(-.75, 0, .8); q.mI.set(.16, .55, .34); q.mD.set(-.16, .55, .34); k = 9;
+    } else if (m === 'vuela') { const h = cl(this.vs / 14); q.pit = h * 1.28; q.roll = -(x.giro || 0) * .5 * h; q.hy = sin(t * 1.4) * .03; q.pI.set(.09, .06 - h * .02 + .04 * sin(t * 1.4), -.10 - h * .02); q.pD.set(-.09, .13, -.18 - h * .02); q.wI = q.wD = .9; q.kI.set(.1, 0, 1); q.ci = -h * .75; q.mI.set(mix(.36, .30, h), mix(1.0, .92, h), mix(.10, -.14, h)); q.mD.set(-mix(.36, .30, h), mix(1.0, .92, h), mix(.10, -.14, h)); { const e = ss(.62, .92, h); q.mI.lerp(v1.set(mix(.42, .13, e), 1.93, .10), e); } k = 6;
     } else if (m === 'crol') { /* brazada larga: un brazo entra mientras el otro empuja, las piernas baten, el tronco rueda */
-      const w = 1.7 + v * .42, f = this.fase += dt * w, br = (a) => { const c = cos(a), s = sin(a); return [1.32 + .56 * c, s > 0 ? .50 * s : .30 * s, .17 + .13 * max(0, -s)]; }, a = br(f), b = br(f + PI), p = sin(f * 3) * .13; q.pit = 1.45; q.roll = sin(f) * .42; q.mI.set(a[2], a[0], a[1]); q.mD.set(-b[2], b[0], b[1]); q.pI.set(.085, .07, -.05 + p); q.pD.set(-.085, .07, -.05 - p); q.wI = q.wD = .95; q.ci = -.62 + .2 * max(0, sin(f)); q.cy = max(0, sin(f)) * .5; k = 14;
+      const w = 1.7 + this.vs * .42, f = this.fase += dt * w, br = (a) => { const c = cos(a), s = sin(a); return [1.32 + .56 * c, s > 0 ? .50 * s : .30 * s, .17 + .13 * max(0, -s)]; }, a = br(f), b = br(f + PI), p = sin(f * 3) * .13; q.pit = 1.45; q.roll = sin(f) * .42; q.mI.set(a[2], a[0], a[1]); q.mD.set(-b[2], b[0], b[1]); q.pI.set(.085, .07, -.05 + p); q.pD.set(-.085, .07, -.05 - p); q.wI = q.wD = .95; q.ci = -.62 + .2 * max(0, sin(f)); q.cy = max(0, sin(f)) * .5; k = 14;
     } else if (m === 'flota') { const f = t * 1.7, p = sin(f * 1.3); q.hy = sin(t * 1.1) * .02; q.pI.set(.12, .10 + .05 * p, .10 * p); q.pD.set(-.12, .10 - .05 * p, -.10 * p); q.wI = q.wD = .5; q.mI.set(.46 + .10 * sin(f), 1.16 + .03 * cos(f), .24 + .10 * cos(f)); q.mD.set(-.46 - .10 * sin(f), 1.16 + .03 * cos(f), .24 + .10 * cos(f)); q.palI = .4; q.palD = -.4; q.ci = -.06; k = 6;
     } else if (m === 'bucea') { /* brazada de rana bajo el agua: junta, abre, y se deja llevar */
-      const f = (t * (.42 + v * .055)) % 1, ab = f < .32 ? ss(0, .32, f) : f < .62 ? 1 - ss(.32, .62, f) : 0, re = ss(.45, .62, f) * (1 - ss(.62, .74, f)); q.pit = 1.35 + (x.pit || 0); q.roll = -(x.giro || 0) * .4; q.mI.set(.07 + .44 * ab, 1.92 - .72 * ab - .35 * re, .10 + .12 * ab); q.mD.set(-.07 - .44 * ab, 1.92 - .72 * ab - .35 * re, .10 + .12 * ab); q.pI.set(.08 + .20 * re, .06 + .30 * re, -.04); q.pD.set(-.08 - .20 * re, .06 + .30 * re, -.04); q.kI.set(.22 + .9 * re, 0, 1); q.kD.set(-.22 - .9 * re, 0, 1); q.wI = q.wD = .95; q.ci = -.55; k = 9;
+      const f = (this.br = ((this.br || 0) + dt * (.42 + v * .055)) % 1), ab = f < .32 ? ss(0, .32, f) : f < .62 ? 1 - ss(.32, .62, f) : 0, re = ss(.45, .62, f) * (1 - ss(.62, .74, f)); q.pit = 1.35 + (x.pit || 0); q.roll = -(x.giro || 0) * .4; q.mI.set(.07 + .44 * ab, 1.92 - .72 * ab - .35 * re, .10 + .12 * ab); q.mD.set(-.07 - .44 * ab, 1.92 - .72 * ab - .35 * re, .10 + .12 * ab); q.pI.set(.08 + .20 * re, .06 + .30 * re, -.04); q.pD.set(-.08 - .20 * re, .06 + .30 * re, -.04); q.kI.set(.22 + .9 * re, 0, 1); q.kD.set(-.22 - .9 * re, 0, 1); q.wI = q.wD = .95; q.ci = -.55; k = 9;
     } else if (m === 'nada') { const f = t * 2.2; q.pit = 1.2; q.pI.set(.09, .1, -.1 + .16 * sin(f * 2)); q.pD.set(-.09, .1, -.1 - .16 * sin(f * 2)); q.wI = q.wD = .9; q.ci = -.9; const r = cl(.5 + .5 * sin(f)); q.mI.set(.16 + .34 * sin(r * PI), mix(1.85, 1.2, r), .18); q.mD.set(-.16 - .34 * sin(r * PI), mix(1.85, 1.2, r), .18); k = 7;
-    } else if (m === 'zazen') { const r = x.resp ?? resp * .5 + .5; q.inc = .0; q.pi = -.02 + r * .022; q.ci = .17; q.mI.set(.112, .318 + r * .004, .185); q.mD.set(-.112, .300 + r * .004, .195); q.palI = -1.1; q.palD = 1.1; k = 4;
+    } else if (m === 'zazen') { const r = x.resp ?? resp * .5 + .5; q.hy = SEN; q.inc = .0; q.pi = -.02 + r * .022; q.ci = .17; q.mI.set(.112, .318 + r * .004, .185); q.mD.set(-.112, .300 + r * .004, .195); q.palI = -1.1; q.palD = 1.1; k = 4;
     } else if (m === 'kinhin') { /* medio paso por respiración; manos en shashu, mirada baja */
-      const A = .2, w = max(v, .02), f = this.fase += dt * PI * w / (2 * A), pa = (a) => { a = ((a % TAU) + TAU) % TAU; return a < PI ? [-A * cos(a), .075 + sin(a) * .05, .22 * sin(a)] : [A - 2 * A * (a - PI) / PI, .075, 0]; }, a = pa(f), b = pa(f + PI); q.pI.set(.085, a[1], a[0]); q.wI = a[2]; q.pD.set(-.085, b[1], b[0]); q.wD = b[2]; q.lad = -cos(f) * .014; q.hy = -.012; q.ci = .17; q.mI.set(.030, 1.150, .185); q.mD.set(-.022, 1.165, .205); q.palI = .5; q.palD = -.5; k = 9;
+      const A = .2, w = max(v / S, .02), f = this.fase += dt * PI * w / (2 * A), pa = (a) => { a = ((a % TAU) + TAU) % TAU; return a < PI ? [-A * cos(a), .075 + sin(a) * .05, .22 * sin(a)] : [A - 2 * A * (a - PI) / PI, .075, 0]; }, a = pa(f), b = pa(f + PI); q.pI.set(.085, a[1], a[0]); q.wI = a[2]; q.pD.set(-.085, b[1], b[0]); q.wD = b[2]; q.lad = -cos(f) * .014; q.hy = -.012; q.lx = sin(f) * -.016; q.ped = sin(f) * -.02; q.kI.set(.10, 0, 1); q.kD.set(-.10, 0, 1); q.ci = .17; q.mI.set(.030, 1.150, .185); q.mD.set(-.022, 1.165, .205); q.palI = .5; q.palD = -.5; k = 9;
     } else if (m === 'carga') { const w = x.w || .1, j = sin(t * 30) * .002; q.hy = -.13; q.pI.set(.21, .075, .16); q.pD.set(-.21, .075, -.18); q.tw = -.10; q.inc = .05; q.mI.set(.075 + w, 1.17 + j, .34); q.mD.set(-.075 - w, 1.17 - j, .34); q.palI = .2; q.palD = -.2; k = 10;
     } else if (m === 'lanza') { q.hy = -.17; q.pI.set(.15, .075, .36); q.pD.set(-.17, .075, -.34); q.wD = .25; q.inc = .13; q.mI.set(.055, 1.30, .60); q.mD.set(-.055, 1.27, .60); k = 24;
     } else if (m === 'mover') { q.hy = -.06; q.pI.set(.16, .075, .12); q.pD.set(-.16, .075, -.10); q.mI.set(.20 + .02 * sin(t * 1.7), 1.42 + .02 * sin(t * 2.1), .47); q.mD.set(-.21, 1.02 + .015 * sin(t * 1.9), .27); q.ci = -.05; k = 7;
@@ -202,10 +250,18 @@ export class Persona {
     } else if (m === 'saluda') { q.mD.set(-.34, 1.66 + .02 * sin(t * 6), .16 + .05 * sin(t * 6)); q.cy = .1;
     } else if (m === 'barre') { const s = sin(t * 1.5); q.inc = .20; q.tw = s * .35; q.mI.set(.10 + s * .1, 1.02, .30); q.mD.set(-.10 + s * .16, 1.24, .22); q.ci = .2; k = 5;
     } else if (m === 'baila') { const f = t * 1.7; q.hy = -.03 + abs(sin(f)) * .05; q.tw = sin(f) * .3; q.lad = sin(f) * .08; q.pI.set(.13, .075 + max(0, sin(f)) * .14, .04); q.pD.set(-.13, .075 + max(0, -sin(f)) * .14, .04); q.mI.set(.42 + .1 * sin(f), 1.36 + .22 * cos(f), .12); q.mD.set(-.42 + .1 * sin(f), 1.36 - .22 * cos(f), .12); q.ci = -.12; k = 7;
-    } else if (m === 'bo' && x.bo) { Object.assign(q, { hy: x.bo.hy, tw: x.bo.tw, inc: x.bo.inc || .03 }); q.pI.set(...x.bo.pI); q.pD.set(...x.bo.pD); q.mI.copy(x.bo.a); q.mD.copy(x.bo.b); q.kI.set(.35, 0, 1); q.kD.set(-.35, 0, 1); k = 15; }
-    if (x.bac && (m === 'quieto' || m === 'anda')) { q.mD.set(-.30, 1.10, .24 + (m === 'anda' ? .07 * cos(this.fase) : 0)); q.palD = -.4; }
-    if (x.mira) { q.cy += cl(x.mira, -.9, .9); }
-    this.seguir(q, dt, k); this.parpadeo(dt, m === 'zazen' || m === 'kinhin'); this.resolver();
+    } else if (m === 'bo' && x.bo) { Object.assign(q, { hy: x.bo.hy, tw: x.bo.tw, inc: x.bo.inc || .03 }); q.pI.set(...x.bo.pI); q.pD.set(...x.bo.pD); q.mI.copy(x.bo.a); q.mD.copy(x.bo.b); q.kI.set(.35, 0, 1); q.kD.set(-.35, 0, 1); k = 13;
+    } else { /* quieto no es inmóvil: el peso pasa de una pierna a la otra, los hombros respiran y la cabeza acompaña */
+      const o = sin(t * .43) + .35 * sin(t * .71 + 1), o2 = sin(t * .37 + 2); q.lx = .016 * o; q.ped = .022 * o; q.hy = -.018 + resp * .003; q.lad = -.012 * o; q.pel = .03 * o2; q.cy = .07 * o2; q.ci = .04 + .02 * sin(t * .29); q.pI.set(.105, .075, .025); q.pD.set(-.105, .075, -.02); q.ab = .15; bz = [[-.02 + .025 * o, .24 + resp * .02], [-.02 - .025 * o, .24 + resp * .02], .19 + resp * .006, .08]; k = 8; }
+    const bac = x.bac && (cl_ === 'quieto' || cl_ === 'anda' || cl_ === 'mira'); if (bac) { q.mD.set(-.30, 1.10, .24 + (cl_ === 'anda' ? .07 * cos(this.fase) : 0)); q.palD = -.4; } q.cy += cl(this.mira, -.9, .9);
+    const clave = cl_ + (bac ? '+' : ''), cambia = !ya && clave !== this.clave; if (cambia && this.clave.startsWith('salta')) { const h = this.s.hy; h && (h.vc = min(h.vc, max(-4, (this.vy || 0) * .32))); } if (m === 'salta') this.vy = x.vy || 0; this.clave = clave;
+    /* los pies buscan el suelo de verdad: en una ladera cada uno pisa a su altura y la cadera baja con el más bajo */
+    if (dt > 0) { const F = Persona.piso, L = this.suel, ok = F && (cl_ === 'anda' || cl_ === 'quieto') && !this.m.userData.lejos && abs(F(this.pos.x, this.pos.z, this.pos.y + .5) - this.pos.y) < .12, sy = sin(this.yaw), cy = cos(this.yaw); for (const l of [0, 1]) { const p = l ? q.pD : q.pI; let h = 0; if (ok) { const X = p.x * S, Z = (p.z + .04) * S; h = cl((F(this.pos.x + X * cy + Z * sy, this.pos.z - X * sy + Z * cy, this.pos.y + .5) - this.pos.y) / S, -.30, .30); } L[l] = damp(L[l], h, 18, dt); } }
+    { const e = cl_ === 'anda' || cl_ === 'quieto' ? .0165 * (1 - this.edad) : 0; q.pI.y += e; q.pD.y += e; } q.pI.y += this.suel[0]; q.pD.y += this.suel[1]; q.hy += min(this.suel[0], this.suel[1], 0) * .85;
+    this.seguir(q, dt, k, cambia, ya, false); this.columna(); if (bz) { this.brazo(0, ...bz[0], bz[2], bz[3], q.mI); if (!bac) this.brazo(1, ...bz[1], bz[2], bz[3], q.mD); } this.seguir(q, dt, k, cambia, ya, true);
+    /* falda y pelo largo se quedan un poco atrás y vuelven */
+    if (dt > 0) { if (!this.p0) this.p0 = this.pos.clone(); v1.copy(this.pos).sub(this.p0).divideScalar(dt); this.p0.copy(this.pos); if (v1.lengthSq() > 3600) v1.set(0, 0, 0); v1.multiplyScalar(-.022).clampLength(0, .13); for (let n = min(6, Math.ceil(dt / .017)), h = dt / n; n > 0; n--) { this.onV.addScaledVector(v2.copy(v1).sub(this.on), 90 * h).multiplyScalar(exp(-9 * h)); this.on.addScaledVector(this.onV, h); } this.on.clampLength(0, .2); this.un.ond.value.copy(this.on); }
+    this.parpadeo(dt, m === 'zazen' || m === 'kinhin'); this.resolver();
   }
 }
 
@@ -217,9 +273,14 @@ const lobo = (x, y, z) => { const a = abs(x); let d = caps(x, y, z, [0, .62, .20
 const delf = (x, y, z) => { const a = abs(x); let d = caps(x, y, z, [0, .02, .35], [0, .02, -.45], .215, .125); d = smin(d, caps(x, y, z, [0, .02, -.40], [0, .03, -1.05], .125, .035), .12); d = smin(d, elip(x, y, z, [0, .02, .62], [.165, .165, .22]), .10); d = smin(d, caps(x, y, z, [0, -.045, .78], [0, -.05, 1.02], .058, .030), .05); d = smin(d, max(caps(x, y, z, [0, .20, .02], [0, .44, -.20], .10, .015), a - .018 - max(0, .3 - y) * .09), .03); d = smin(d, max(caps(a, y, z, [.15, -.08, .30], [.46, -.20, .06], .075, .015), abs(y + .08 + (a - .15) * .38) - .016), .03); return smin(d, max(caps(a, y, z, [.02, .03, -1.02], [.33, .03, -1.20], .085, .012), abs(y - .03) - .014), .03); };
 const condor = (x, y, z) => { const a = abs(x); let d = caps(x, y, z, [0, 0, .16], [0, 0, -.20], .115, .080); d = smin(d, caps(x, y, z, [0, .02, .22], [0, .055, .36], .055, .042), .05); d = smin(d, caps(x, y, z, [0, .055, .37], [0, .035, .455], .026, .010), .02); d = smin(d, max(caps(x, y, z, [0, .0, -.22], [0, .0, -.52], .05, .15), abs(y) - .012), .04);
   const t = cl((a - .08) / 1.35), ch = mix(.23, .135, t) * (a > 1.02 ? 1 - .30 * abs(sin((z * 1.1 + a * .5) * 24)) : 1), cz = .06 + .10 * sin(t * 2.4) - .10 * t * t - .02; return smin(d, max(hypot(max(abs(z - cz) - ch * .72, 0), max(a - 1.42, 0)) - ch * .28, abs(y - .035 * sin(t * PI)) - mix(.030, .008, t), -a), .035); };
+/* piel del lobo: [hueso, vecino, cuánto del vecino], para que lomo, codos y rodillas se doblen sin quebrarse */
+function wLobo(x, y, z) {
+  const s = x < 0 ? 6 : 0; if (z < -.40 && y > .44 - (z + .40) * -.9) return z < -.56 ? [4, 5, ss(-.62, -.74, z)] : [0, 4, ss(-.40, -.50, z)]; if (z > .30 && y > .62) return z > .46 ? [2, 3, ss(.48, .58, z) * ss(.76, .84, y)] : [1, 2, ss(.30, .46, z)];
+  if (z > .08 && y < .60) return y > .42 ? [1, 6 + s, ss(.60, .47, y) * ss(.17, .09, abs(z - .25)) * ss(.02, .06, abs(x))] : y > .20 ? [6 + s, 7 + s, ss(.41, .31, y)] : [7 + s, 8 + s, ss(.11, .06, y)]; if (z < -.10 && y < .62) return y > .43 ? [0, 9 + s, ss(.62, .48, y) * ss(.19, .10, abs(z + .29)) * ss(.02, .06, abs(x))] : y > .24 ? [9 + s, 10 + s, ss(.42, .32, y)] : [10 + s, 11 + s, ss(.14, .07, y)]; return [0, 1, ss(-.24, .22, z)];
+}
 let mZ, gZ = {};
-const ANI_V = `in float aH;uniform mat4 B[18];uniform float fz,tp,inf;out vec3 vn_;out vec3 vr;
-void main(){vr=position;vec3 p=position,n=normal;mat4 M=modelMatrix;if(tp<.5)M=modelMatrix*B[int(aH)];
+const ANI_V = `in vec3 aH;uniform mat4 B[18];uniform float fz,tp,inf;out vec3 vn_;out vec3 vr;
+void main(){vr=position;vec3 p=position,n=normal;mat4 M=modelMatrix;if(tp<.5)M=modelMatrix*(B[int(aH.x)]*(1.-aH.z)+B[int(aH.y)]*aH.z);
  else if(tp<1.5){float a=max(abs(p.x)-.08,0.),k=sin(fz-a*1.1)*.62*a+.10*a,g=(cos(fz-a*1.1)*-1.1*.62*a+sin(fz-a*1.1)*.62)*.8;p.y+=k;p.x*=1.-.10*abs(k);n=normalize(vec3(n.x-g*sign(p.x)*n.y,n.y,n.z));}
  else{float s=sin(fz+p.z*1.9)*.13*smoothstep(.5,-1.1,p.z);p.y+=s;}
  vn_=normalize(mat3(M)*n);vec3 w=(M*vec4(p,1.)).xyz;w+=vn_*inf;fin(w);}`;
@@ -231,16 +292,16 @@ export class Animal {
       else{c=mix(C2,C1,smoothstep(-.06,.05,vr.y+.03*sin(vr.z*5.)));if(length(vec3(abs(vr.x)-.135,vr.y-.02,vr.z-.70))<.02)c=vec3(.01);}
       vec3 r=luz(c,n,w,.9,.15);vec3 v=normalize(cameraPosition-w);float fr=pow(clamp(1.-dot(n,v),0.,1.),2.6);r+=c*(A1*.6+SC*.2)*fr;if(tp>1.5)r+=(A1+SC*.4)*pow(max(dot(reflect(-v,n),S),0.),30.)*.6;r+=vec3(.02,.62,.88)*ki*fr*1.5;pon(r,w);}` });
     this.root = new THREE.Group(); const cfg = { lobo: [lobo, [-.22, -.02, -.92], [.22, 1.08, .84], .0155], ave: [condor, [-1.5, -.2, -.6], [1.5, .2, .5], .017], mar: [delf, [-.55, -.35, -1.3], [.55, .5, 1.1], .022] }[tipo];
-    if (!gZ[tipo]) { const m = redes(...cfg), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(m.P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(m.N, 3)); const h = new Float32Array(m.P.length / 3); if (tipo === 'lobo') for (let i = 0; i < h.length; i++) { const x = m.P[i * 3], y = m.P[i * 3 + 1], z = m.P[i * 3 + 2], s = x < 0 ? 6 : 0; h[i] = z < -.46 ? (z < -.62 ? 5 : 4) : z > .5 && y > .78 ? 3 : z > .38 && y > .6 ? 2 : z > .1 && y < .50 ? (y < .09 ? 8 : y < .36 ? 7 : 6) + s : z < -.12 && y < .50 ? (y < .09 ? 11 : y < .365 ? 10 : 9) + s : z > 0 ? 1 : 0; } g.setAttribute('aH', new THREE.BufferAttribute(h, 1)); g.setIndex(m.I); gZ[tipo] = g; }
+    if (!gZ[tipo]) { const m = redes(...cfg), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(m.P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(m.N, 3)); const h = new Float32Array(m.P.length); if (tipo === 'lobo') for (let i = 0; i < h.length; i += 3) h.set(wLobo(m.P[i], m.P[i + 1], m.P[i + 2]), i); g.setAttribute('aH', new THREE.BufferAttribute(h, 3)); g.setIndex(m.I); gZ[tipo] = g; }
     this.mat = mZ.clone(); this.mat.userData.som = mZ.userData.som.clone(); const pr = { B: { value: Array.from({ length: 18 }, () => new THREE.Matrix4()) }, fz: { value: 0 }, tp: { value: { lobo: 0, ave: 1, mar: 2 }[tipo] }, inf: { value: 0 }, ki: { value: 0 }, C1: { value: lin(c.a || { lobo: '#8b8378', ave: '#1d1b1c', mar: '#5f7c8c' }[tipo]) }, C2: { value: lin(c.b || { lobo: '#d8cfc0', ave: '#121112', mar: '#dfe6e6' }[tipo]) } }; Object.assign(this.mat.uniforms, U, pr); Object.assign(this.mat.userData.som.uniforms, U, pr); this.un = pr;
     this.m = new THREE.Mesh(gZ[tipo], this.mat); this.m.frustumCulled = false; this.root.add(this.m); esc.add(this.root); this.t = Math.random() * 9; this.f = 0; this.ab = 0;
   }
   poner(p, yaw, pit = 0, roll = 0, e = 1) { this.root.position.copy(p); this.root.rotation.set(pit, yaw, roll, 'YXZ'); this.root.scale.setScalar(e); this.root.updateMatrixWorld(); }
   mover(dt, v, x = {}) {
     this.t += dt; if (this.tipo === 'ave') { const b = x.plan ? .25 : 1; this.ab = damp(this.ab, b, 3, dt); this.f += dt * mix(1.2, 7.5, this.ab); this.un.fz.value = this.f; return; } if (this.tipo === 'mar') { this.f += dt * (2 + v * .7); this.un.fz.value = this.f; return; }
-    const B = this.un.B.value, r = LOB.rep, g = ss(4, 8, v), an = cl(v / 1.2); this.f += dt * (v > .1 ? mix(5.2, 11, cl(v / 11)) : 0); const f = this.f, R = (i, ax, ay = 0, dy = 0) => { const p = r[i]; return new THREE.Matrix4().makeTranslation(p[0], p[1] + dy, p[2]).multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(ax, ay, 0))).multiply(new THREE.Matrix4().makeTranslation(-p[0], -p[1], -p[2])); };
+    const B = this.un.B.value, r = LOB.rep, g = ss(4, 8, v), an = cl(v / 1.2); this.f += dt * (v > .1 ? TAU * v / (.62 + .24 * v) : 0); const f = this.f, R = (i, ax, ay = 0, dy = 0) => { const p = r[i]; return new THREE.Matrix4().makeTranslation(p[0], p[1] + dy, p[2]).multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(ax, ay, 0))).multiply(new THREE.Matrix4().makeTranslation(-p[0], -p[1], -p[2])); };
     const bob = an * (sin(f * 2) * .012 * (1 - g) + sin(f) * .06 * g), sp = g * sin(f) * .16, T = new THREE.Matrix4().makeTranslation(0, bob, 0); B[0].copy(T).multiply(R(0, -sp)); B[1].copy(T).multiply(R(1, sp)); const cab = x.aulla ? -1.0 : 0; B[2].copy(B[1]).multiply(R(2, cab * .45 + .05 * sin(f * 2) * an - g * .1 + .02 * sin(this.t), .06 * sin(this.t * .5) * (1 - an))); B[3].copy(B[2]).multiply(R(3, cab * .6 + g * .1)); B[4].copy(B[0]).multiply(R(4, .22 * g + .06 * sin(this.t * 1.3), .10 * sin(this.t * 1.7 + f))); B[5].copy(B[4]).multiply(R(5, .2 * g, .14 * sin(this.t * 1.7 + f - .6)));
-    for (const s of [0, 1]) { const d = 6 + s * 6, h = 9 + s * 6, ph = s * PI, a = mix(ph, s * .5 + 2.6, g) + f, b = mix(ph + PI, s * .5, g) + f, w = mix(.42, .80, g) * an; const sw = (p) => [sin(p) * w, max(0, cos(p)) * w * 1.7]; const [u, k] = sw(a), [u2, k2] = sw(b); B[d].copy(B[1]).multiply(R(d, u)); B[d + 1].copy(B[d]).multiply(R(d + 1, k)); B[d + 2].copy(B[d + 1]).multiply(R(d + 2, -k * .3)); B[h].copy(B[0]).multiply(R(h, u2)); B[h + 1].copy(B[h]).multiply(R(h + 1, k2 * .8)); B[h + 2].copy(B[h + 1]).multiply(R(h + 2, -k2 * .5)); }
+    for (const s of [0, 1]) { const d = 6 + s * 6, h = 9 + s * 6, ph = s * PI, a = mix(ph, s * .5 + 2.6, g) + f, b = mix(ph + PI, s * .5, g) + f, w = mix(.42, .80, g) * an; const sw = (p) => [sin(p) * w, max(0, -cos(p)) * w * 1.7]; const [u, k] = sw(a), [u2, k2] = sw(b); B[d].copy(B[1]).multiply(R(d, u)); B[d + 1].copy(B[d]).multiply(R(d + 1, k)); B[d + 2].copy(B[d + 1]).multiply(R(d + 2, -k * .3)); B[h].copy(B[0]).multiply(R(h, u2)); B[h + 1].copy(B[h]).multiply(R(h + 1, k2 * .8)); B[h + 2].copy(B[h + 1]).multiply(R(h + 2, -k2 * .5)); }
   }
   ver(v) { this.root.visible = v; }
   quitar() { esc.remove(this.root); this.mat.dispose(); }
