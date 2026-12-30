@@ -51,13 +51,15 @@ function sembrar() {
   const g2 = gH_(); [[0, [.03, .72, 1]], [PI, [1, .16, .62]]].forEach(([f, c_]) => { const h = malla(g2, mat({ op: { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }, u: { C: { value: new THREE.Vector3(...c_) }, O: { value: new THREE.Vector3(c.x, y - .4, c.z) }, F: { value: f } }, v: 'uniform vec3 O;uniform float F;out vec2 q;void main(){q=position.xy;float a=F+position.x*9.4+T*.12,r=4.6-1.5*sin(position.x*3.1416);vec3 w=O+vec3(cos(a)*r,position.x*22.,sin(a)*r);w.y+=(position.y-.5)*(.7+.35*sin(position.x*20.-T));fin(w);}', f: 'in vec2 q;uniform vec3 C;void main(){float b=1.-abs(q.y-.5)*2.;sal=vec4((C*.7*b+vec3(1.)*pow(b,8.)*.35)*smoothstep(0.,.06,q.x)*pow(1.-q.x,1.2)*(.75+.35*sin(q.x*40.-T*2.)),1.);}' })); h.renderOrder = 7; HB.push(h); });
 }
 function iniciar(a) { A = a; document.head.append(el(`<style>${CSS}</style>`)); sembrar(); }
-export function tick(dt, a) {
-  if (!A) iniciar(a); const { J, G, TEN } = A, c = C0(), d = hypot(J.p.x - c.x, J.p.z - c.z), ve = d < 620; nuc.visible = ve; gota.ver(ve); for (const h of HB) h.visible = ve; const n = Object.keys(TR()).length;
+/* late con su propio cuadro, para no tocar el bucle del mundo */
+let tU = 0, late = null; const latir = (t) => { requestAnimationFrame(latir); const dt = Math.min(.05, (t - tU) / 1000); tU = t; if (late.G.fase === 'mundo' && !document.hidden) { if (!A) iniciar(late); tick(dt); } };
+function tick(dt) {
+  const { J, G, TEN } = A, c = C0(), d = hypot(J.p.x - c.x, J.p.z - c.z), ve = d < 620; nuc.visible = ve; gota.ver(ve); for (const h of HB) h.visible = ve; const n = Object.keys(TR()).length;
   if (ve) { gota.upd(G.t, 0); nuc.position.y = gota.m.position.y; nuc.rotation.y = G.t * .35; br.value = damp(br.value, .45 + n * .07 + (d < 7 ? .5 : 0), 2, dt); nuc.updateMatrixWorld(true); }
   let q = -1; if (!abierta() && !J.sen && !G.crear) { if (d < 6 && J.p.y - nuc.position.y < 5) q = 10; else if (d < 80) for (const p of TEN) if (p.p.distanceTo(J.p) < 4.6) { q = p.i; break; } } if (q !== junto) { junto = q; ofrecer(); }
 }
 function ofrecer() { const v = $('tre'); if (v) v.remove(); if (junto < 0) return; const b = el(`<button id="tre">${svg(junto > 9 ? TREBOL : DIEZ[junto].g)}<span>${tx(junto > 9 ? GB.tit : TB.estudiar)}</span></button>`), i = junto; b.onclick = () => abrir(i > 9 ? undefined : i); $('hud').append(b); }
-export function boton(top) { const b = el(`<button id="bPre" class="ib" title="${tx(TB.boton)}" aria-label="${tx(TB.boton)}">${svg(TREBOL)}</button>`); b.onclick = () => abrir(); top.insertBefore(b, top.children[2] || null); if (junto >= 0) ofrecer(); }
+export function boton(top, a) { if (!late) { late = a; requestAnimationFrame(latir); } const b = el(`<button id="bPre" class="ib" title="${tx(TB.boton)}" aria-label="${tx(TB.boton)}">${svg(TREBOL)}</button>`); b.onclick = () => abrir(); top.insertBefore(b, top.children[2] || null); if (junto >= 0) ofrecer(); }
 
 /* ═══ la práctica ═══ */
 export function abrir(i) {
