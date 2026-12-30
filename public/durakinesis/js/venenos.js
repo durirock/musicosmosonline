@@ -55,7 +55,7 @@ export class Veneno {
   }
   sana() {
     const J = X.J, PR = X.PR; this.mu = 70; const q = this.p.clone(); estallido(q, VER, 90, 4.5, .08); estallido(q, this.T.c, 34, 2.4, .06); for (let i = 0; i < 26; i++) chispa(v3.set(q.x + (random() - .5) * .8, q.y + random(), q.z + (random() - .5) * .8), v4.set(0, 1.6 + random() * 2.4, 0), VER, 2.4, .06); M.florecer(q.x, q.z, 8 + this.g * 3); S.campana(.2, 392); S.cuerda(floor(random() * 7), 1, .1);
-    PR.ve = PR.ve || {}; const n = PR.ve[this.tipo] = (PR.ve[this.tipo] || 0) + 1; J.ki += 22; for (const g of X.GENTE) if (g.d < 26 && g.m !== 'zazen' && g.m !== 'surca' && g.p.pos.distanceTo(q) < 16) g.hacer('gassho', 2); if (n === 1) X.texto(tx(this.T.fin), 'ver', 6); X.merito(.7 + this.g * .6 + X.nivel() * .08, 'sana', this.tipo);
+    PR.ve = PR.ve || {}; const n = PR.ve[this.tipo] = (PR.ve[this.tipo] || 0) + 1; J.ki += 22; for (const g of X.GENTE) if (g.d < 26 && g.m !== 'zazen' && g.m !== 'surca' && g.p.pos.distanceTo(q) < 16) g.hacer('gassho', 2); const n0 = X.nivel(), di = () => X.texto(tx(this.T.fin), 'ver', 6); if (n === 1) di(); X.merito(.7 + this.g * .6 + n0 * .08, 'sana', this.tipo); if (n === 1 && X.nivel() > n0) setTimeout(di, 3900);
   }
   upd(dt) {
     const J = X.J, t = X.G.t, D = this.D = hypot(this.p.x - J.p.x, this.p.z - J.p.z), u = this.u; if (this.mu > 0) { this.mu -= dt; this.sa = damp(this.sa, 1, 9, dt); this.vi = damp(this.vi, 0, 5, dt); u.vi.value = this.vi; u.sa.value = this.sa; this.m.visible = this.vi > .02; if (this.m.visible) this.m.updateMatrixWorld(); if (this.mu <= 0) { if (D > 40) this.nacer(); else this.mu = 4; } return; }
@@ -81,6 +81,6 @@ export const callaVenenos = () => { if (cap) cap.hidden = true; };
 /* en cada región nueva espera uno */
 export function mudar(x, z, s) { const L = SOM.filter((q) => q.errante); L.forEach((q, i) => { const a = s() * TAU, r = 16 + s() * 26, X_ = x + cos(a) * r, Z_ = z + sin(a) * r; if (M.hG(X_, Z_) < .5) { q.x0 = 0; q.z0 = -9999; } else { q.x0 = X_; q.z0 = Z_; } q.nacer(); }); }
 export function sembrarVenenos() {
-  const A = M.LUG.aldea, C = M.LUG.crater; [[A.x + 30, A.z - 24, 'odio', 1], [A.x + 40, A.z - 34, 'codicia', 1], [A.x + 22, A.z - 42, 'ignorancia', 1.2], [118, 62, 'codicia', 1], [132, 80, 'odio', 1.6], [-96, -30, 'ignorancia', 1.4], [70, 150, 'odio', 1], [-62, 96, 'codicia', 1], [58, 28, 'ignorancia', 1], [C.x + 6, C.z - 4, 'ignorancia', 2.4], [C.x + 24, C.z + 12, 'odio', 2], [C.x - 20, C.z + 14, 'codicia', 2]].forEach(([x, z, t, g]) => new Veneno(x, z, t, g));
+  const A = M.LUG.aldea, C = M.LUG.crater; [[A.x + 30, A.z - 24, 'odio', 1], [A.x + 40, A.z - 34, 'codicia', 1], [A.x + 22, A.z - 42, 'ignorancia', 1.2], [118, 62, 'codicia', 1], [132, 80, 'odio', 1.6], [-96, -30, 'ignorancia', 1.4], [70, 150, 'odio', 1], [-62, 96, 'codicia', 1], [58, 28, 'ignorancia', 1], [C.x + 34, C.z - 14, 'ignorancia', 2.4], [C.x - 36, C.z + 12, 'odio', 2], [C.x + 4, C.z + 38, 'codicia', 2]].forEach(([x, z, t, g]) => new Veneno(x, z, t, g));
   for (const t of ['odio', 'codicia', 'ignorancia']) new Veneno(0, -9999, t, 1.5, 1);
 }
