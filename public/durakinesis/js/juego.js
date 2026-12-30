@@ -9,7 +9,7 @@ import * as S from './sonido.js'; import { RED, conectar, estado, decir, anillos
 import * as Z from './mezcla.js'; import * as Q from './poderes.js'; import * as C_ from './cielo.js'; import { radar, mapa, alcance, lugar } from './radar.js'; import { FRASES } from './textos.js';
 import * as US from './usuarios.js'; import { SOM, NUBLA, iniciarVenenos, venenosUpdate, callaVenenos, sembrarVenenos, mudar, toca, cerca as venCerca } from './venenos.js'; import { iniciarCubre, cubreUpdate, cubrir, CANTO, loboOs } from './cubre.js'; import { iniciarVida, vidaUpdate, VIDAS } from './vida.js'; import * as CA from './camino.js'; import * as AS from './aspectos.js';
 import { UI, NIN, HEB, PREC, SAT, LUGN, RAIZ, tx, L, idioma } from './textos.js';
-import * as BIB from './biblioteca.js'; import { verboUpdate } from './verbo.js';
+import * as BIB from './biblioteca.js'; import { verboUpdate } from './verbo.js'; import { oir } from './natura.js';
 import * as RT from './rito.js'; import { crearEstela, estela } from './estela.js';
 const $ = (i) => document.getElementById(i), el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; };
 const { guarda, lee } = US;
@@ -320,7 +320,7 @@ function mundoTick(dt) {
   yo.un.fan.value = min(.86, (G.hon || 0) * .9); arbolK = max(0, arbolK - dt * .04); const base = (G.comun || 0) * .8 + U.NO.value * .35; M.arbolM.material.uniforms.tin.value.y = damp(M.arbolM.material.uniforms.tin.value.y, min(1.6, base + arbolK * .6), 1, dt); libre.value = J.sen ? 0 : .55 + .35 * sin(G.t * 1.2);
   for (const [i, j] of JOY.entries()) { const d = hypot(j.p.x - J.p.x, j.p.z - J.p.z); j.ver(d < 620); if (d < 620) j.upd(G.t, i); j.m.updateMatrixWorld(); if (!G.crear && d < 1.5 + (J.vuela || J.forma ? 1.6 : 0) && abs(j.p.y - J.p.y - 1) < 3.2) { tomarJoya(j); break; } } lejanos();
   efectosUpdate(dt); if (M.correrVentana(J.p.x, J.p.z)) tSol = 0; M.mundoUpdate(J.p.x, J.p.z); tPoda -= dt; cam.getWorldDirection(DIRC); const ya = atan2(DIRC.x, DIRC.z); if (hypot(J.p.x - lx, J.p.z - lz) > 7 || (tPoda < 0 && abs(angd(lyaw, ya)) > .22)) { lx = J.p.x; lz = J.p.z; lyaw = ya; tPoda = .12; const n = hypot(DIRC.x, DIRC.z) || 1; M.podar(cam.position.x, cam.position.z, DIRC.x / n, DIRC.z / n); } tSol -= dt; if (tSol < 0) { tSol = 2.5; M.solCerros(R); }
-  const alto = J.p.y - max(M.hG(J.p.x, J.p.z), 0); M.verPasto(alto < 26 && cam.position.y > -1); const f = M.hG(J.p.x, J.p.z), ca = hypot(J.p.x + 52, J.p.z + 430); S.latido(dt, { alt: alto, vel: J.sen ? 0 : J.v.length(), agua: max(ss(6, 1, f), ss(150, 20, ca) * 1.8), zazen: J.sen, resp: G.resp || 0, noche: U.NO.value > .4, hondo: U.AG.value });
+  const alto = J.p.y - max(M.hG(J.p.x, J.p.z), 0); oir(dt, PVER, alto); M.verPasto(alto < 26 && cam.position.y > -1); const f = M.hG(J.p.x, J.p.z), ca = hypot(J.p.x + 52, J.p.z + 430); S.latido(dt, { alt: alto, vel: J.sen ? 0 : J.v.length(), agua: max(ss(6, 1, f), ss(150, 20, ca) * 1.8), zazen: J.sen, resp: G.resp || 0, noche: U.NO.value > .4, hondo: U.AG.value });
   estado({ n: YO.n || 'Alguien', x: +J.p.x.toFixed(2), y: +J.p.y.toFixed(2), z: +J.p.z.toFixed(2), r: +J.yaw.toFixed(2), v: +(J.vuela || J.forma || J.nada ? J.v.length() : J.vv || 0).toFixed(1), m: J.sen ? (J.kin ? J.m : 'zazen') : J.m || 'quieto', l: nivelC, f: J.forma, k: +yo.ki.toFixed(1), a: YO.a, e: J.nino ? 0 : 1, g: +(PR.zen + PR.aik + PR.cui + SU.zen + SU.aik + SU.cui).toFixed(2), b: J.bac ? 1 : 0 }, dt);
 }
 
@@ -431,7 +431,7 @@ $('ent').onclick = bajar; $('bSo').innerHTML = ic('son'); $('bSo').onclick = () 
 let nEco = 0, t0 = 0, fps = 60, tc = 0, esca = 1; const DBG = /debug/.test(location.search);
 /* La Música de las Esferas: auroras en el cielo, más vivas de noche. Quién suena lo decide mezcla.js */ let AUR = null;
 export function cuadro(dt) {
-  G.t += dt; REV.blanco.value = damp(REV.blanco.value, vB, 6, dt); if (G.fase === 'espacio') { yE.suelta = !mira.size; S.latido(dt, { alt: 0, vel: 0, agua: 0, fuera: true }); espacioUpdate(dt, G.t, innerWidth / innerHeight); W.cuadro(dt); REV.ex.value = 1.3; REV.sat.value = 1; REV.br.value = .62; REV.vi.value = .7; UMB.v = .80; if (!W.eco || ++nEco % 6 === 0) pintarEscena(ESPA, camE); }
+  G.t += dt; REV.blanco.value = damp(REV.blanco.value, vB, 6, dt); if (G.fase === 'espacio') { yE.suelta = !mira.size; S.latido(dt, { alt: 0, vel: 0, agua: 0, fuera: true }); oir(dt, null); espacioUpdate(dt, G.t, innerWidth / innerHeight); W.cuadro(dt); REV.ex.value = 1.3; REV.sat.value = 1; REV.br.value = .62; REV.vi.value = .7; UMB.v = .80; if (!W.eco || ++nEco % 6 === 0) pintarEscena(ESPA, camE); }
   else { REV.br.value = .55; REV.vi.value = 1; UMB.v = 1.05; REV.ex.value = damp(REV.ex.value, 1.25 + U.NO.value * .7, 2, dt); REV.sat.value = .90; mundoTick(dt); CNT.sinEsp.length = 3; if (AUR) { AUR.uni.uF.value = (.25 + 1.45 * U.NO.value) * (1 - .85 * U.NUB.value); CNT.sinEsp.push(AUR.obj); } for (const g of GENTE) if (g.d > 40) CNT.sinEsp.push(g.p.root); CNT.espejo = M.agua.visible && cam.position.y > 0 && (CAL.q > 0 || floor(G.t * 60) % 2 === 0); pintar(); }
   Z.mezclar({ espacio: G.fase === 'espacio', sen: J.sen, vuela: J.vuela, alto: J.p.y - max(M.hG(J.p.x, J.p.z), 0) });
 }
