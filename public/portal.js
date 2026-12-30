@@ -1414,11 +1414,12 @@
         }
         function ponerBoton() {
             if (sinRadio) return;
+            rotulo = nodo('div', 'pt-radio-txt');
+            if (ds.radio === 'menu') return;                       // el mundo la ofrece en su propio menú: sin botón suelto
             btn = nodo('button', 'pt-btn radio');
             btn.textContent = '♪';
             btn.style.left = '12px'; btn.style.top = 'calc(50% - 64px)';
             btn.addEventListener('click', e => { e.stopPropagation(); alternar(); });
-            rotulo = nodo('div', 'pt-radio-txt');
             const ocultar = () => { if (!bloqueado) rotulo.classList.remove('on'); };
             btn.addEventListener('pointerenter', () => { if (!bloqueado) avisar(btn.title); });
             btn.addEventListener('pointerleave', ocultar);
