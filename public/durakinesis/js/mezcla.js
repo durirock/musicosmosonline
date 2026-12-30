@@ -23,7 +23,7 @@ export function mezclar(x) {
   const h = performance.now();   // reloj real: en un equipo lento los cuadros van despacio, la música no
   const alto = !x.espacio && !!x.vuela && x.alto > (aire ? 10 : 30); if (alto === aire) tA = h; else if (h - tA > 2500) { aire = alto; tA = h; }   // un salto corto no cambia la música
   const q = turno(x); if (q !== ahora) { if (ahora) fin[ahora] = h + 2600; ahora = q; } const v = h < fin[ahora === 'orq' ? 'mun' : 'orq'] ? 0 : MZ.mus / .8;   // espera a que la otra termine de irse
-  S.musica(ahora === 'mun' ? v : 0); S.natural(MZ.nat / .8); if (E()) E().lugar(ahora === 'orq' ? v * .8 : 0);
+  S.musica(ahora === 'mun' ? v : 0); S.natural(MZ.nat / .8); if (E()) E().lugar(ahora === 'orq' ? v * .8 * S.CED.mus : 0);
 }
 export const suenaAhora = () => ahora;
 export function elegir(m) { MZ.modo = m; MZ.on = true; S.pon(true); guarda(); if (!E()) return; if (conOrquesta()) { E().mundo(ID, true); E().iniciar(); } else { E().mundo(ID, false); if (est === 'suena' || est === 'carga') E().pausar(true); } }

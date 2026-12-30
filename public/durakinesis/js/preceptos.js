@@ -74,7 +74,6 @@ export const PUERTAS = [
     ['Zen Montañas y Mar', o('Chile. Guía: Daniel Terragno Roshi', 'Chile. Guided by Daniel Terragno Roshi'), 'https://www.zenmontanasymar.org/'],
     ['Diamond Sangha', o('Otros países: los centros del linaje de Robert Aitken', 'Other countries: centers in Robert Aitken’s lineage'), 'https://diamondsangha.org/resources-2/links/']] },
   { t: o('Aikido', 'Aikido'), c: 'var(--a)', l: [
-    ['Aikido Seibukan Chile', o('Linaje de Gérard Blaize: Chile', 'Lineage of Gérard Blaize: Chile'), 'https://gerardblaize-aikido.fr/'],
     ['Gérard Blaize', o('París', 'Paris'), 'https://gerardblaize-aikido.fr/'],
     ['Aikikai Hombu Dojo', o('Otros linajes: organizaciones de cada país', 'Other lineages: organizations in each country'), 'https://aikikai.or.jp/eng/about/overseasorganization/']] },
 ];
