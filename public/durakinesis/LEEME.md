@@ -14,6 +14,7 @@
 | `js/poderes.js` · `js/juego.js` | árbol de poderes, zazen, joyas, mapa, paneles |
 | `js/biblioteca.js` | la gran biblioteca: el trébol y las dos serpientes del cráter, la trenza (zen y aikido a la vez), el menú (tecla L), las salas y la práctica de los preceptos |
 | `js/linajes.js` · `js/preceptos.js` | lo que se lee en ella. Una hoja nueva se agrega en `linajes.js`; con `revisar: 1` queda oculta hasta comprobarla |
+| `js/luces.js` | la luz que entrena mientras alguien se sienta, y las dos que se van trenzadas |
 | `js/natura.js` | lo que se oye cuando la música calla: ráfagas de viento que también mueven el pasto, pájaros, grillos, ranas, agua y lluvia |
 | `js/verbo.js` | el texto modula el universo: cada enseñanza cambia un rato viento, niebla, luz, color, sonido y flores |
 | `js/usuarios.js` | quién habita: cada usuario (o aspecto de Killer Pendiente) guarda su nombre, cuerpo, nivel, poderes y lugar en el navegador. El que lleva `suma` reúne el nivel y los poderes de todos los aspectos sin quitárselos |

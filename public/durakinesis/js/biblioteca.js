@@ -6,7 +6,7 @@
 // La trenza: zen y aikido a la vez, como dos serpientes. Sus líneas aparecen en el mundo después de vivir algo ('dk-momento') y quedan encendidas en PR.lb.
 import { THREE, sin, cos, PI, TAU, hypot, damp, mat, malla } from './base.js';
 import * as M from './mundo.js'; import * as S from './sonido.js'; import { Joya, VER } from './efectos.js';
-import { PREC, tx, L } from './textos.js'; import { SALAS, GB, VOCES, TRENZA } from './linajes.js'; import { DIEZ, CITAS, TB, PUERTAS } from './preceptos.js'; import { encarnar, soltar } from './verbo.js';
+import { PREC, tx, L } from './textos.js'; import { SALAS, GB, VOCES, TRENZA } from './linajes.js'; import { DIEZ, CITAS, TB, PUERTAS } from './preceptos.js'; import { encarnar, soltar } from './verbo.js'; import { lucesUpdate } from './luces.js';
 const $ = (i) => document.getElementById(i), el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; };
 const svg = (p, c = '') => `<svg viewBox="0 0 24 24" class="${c}" aria-hidden="true">${p}</svg>`;
 const HOJA = 'M12 11.500C9.200 9.700 7.600 8 7.600 6a2.300 2.300 0 0 1 4.400-.9A2.300 2.300 0 0 1 16.400 6c0 2-1.600 3.700-4.400 5.500z', TREBOL = `<path d="${HOJA}"/><path d="${HOJA}" transform="rotate(120 12 11.500)"/><path d="${HOJA}" transform="rotate(240 12 11.500)"/><path d="M12 11.500c.3 4 1 7 2.800 10"/>`;
@@ -87,7 +87,7 @@ function iniciar(a) { A = a; document.head.append(el(`<style>${CSS}</style>`)); 
 export function tick(dt, a) {
   if (!A) iniciar(a); const { J, G, TEN } = A, c = C0(), d = hypot(J.p.x - c.x, J.p.z - c.z), ve = d < 620; nuc.visible = ve; gota.ver(ve); for (const h of HB) h.visible = ve; const n = Object.keys(TR()).length;
   if (ve) { gota.upd(G.t, 0); nuc.position.y = gota.m.position.y; nuc.rotation.y = G.t * .35; br.value = damp(br.value, .45 + n * .07 + (d < 7 ? .5 : 0), 2, dt); nuc.updateMatrixWorld(true); }
-  hallar(dt);
+  hallar(dt); lucesUpdate(dt, A);
   let q = -1; if (!abierta() && !J.sen && !G.crear) { if (d < 6 && J.p.y - nuc.position.y < 5) q = 10; else if (d < 80) for (const p of TEN) if (p.p.distanceTo(J.p) < 4.6) { q = p.i; break; } } if (q !== junto) { junto = q; ofrecer(); }
 }
 function ofrecer() { const v = $('tre'); if (v) v.remove(); if (junto < 0) return; const b = el(`<button id="tre">${svg(junto > 9 ? TREBOL : DIEZ[junto].g)}<span>${tx(junto > 9 ? GB.tit : TB.estudiar)}</span></button>`), i = junto; b.onclick = () => abrir(i > 9 ? undefined : i); $('hud').append(b); }
