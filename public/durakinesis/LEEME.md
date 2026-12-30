@@ -18,6 +18,8 @@
 | `js/usuarios.js` | quién habita: cada usuario (o aspecto de Killer Pendiente) guarda su nombre, cuerpo, nivel, poderes y lugar en el navegador. El que lleva `suma` reúne el nivel y los poderes de todos los aspectos sin quitárselos |
 | `js/camino.js` | niveles y misiones: qué pide la gente, cuánto hace crecer y qué poder enseña. `avisa()` y el evento `dk-buena-accion` |
 | `js/venenos.js` | odio, codicia e ignorancia: cómo se mueve cada uno y qué gesto lo suelta |
+| `js/vida.js` | en qué se transforman: el odio en animales, la codicia en flores y árboles con fruto, la ignorancia en agua clara, mariposas y luciérnagas. Queda guardado en el navegador (`dk_vida`, hasta 72) |
+| `js/cubre.js` | la oscuridad que de pronto se posa en un animal, un árbol o un agua del mundo, y cómo se libera. El oscurecimiento es el uniforme `OSC` de `base.js` |
 | `js/aspectos.js` | los aspectos y pendientes de Killer Pendiente, del PC (:5000 y :8765) o de la nube (`kp-nube.js`) |
 | `js/red.js` | compañía en vivo y lectura de Killer Pendiente |
 | `js/zen.js` | el reloj zen de Killer Pendiente en este mismo computador: sentarse aquí lo enciende, y sus bloques marcan zazen y kinhin. Se activa llegando con `?kp=1` |

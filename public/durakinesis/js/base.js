@@ -37,17 +37,18 @@ export const U = {
   T: u(0), P: u(V()), S: u(V(0, 1, 0)), SC: u(V()), A1: u(V()), A2: u(V()), Z0: u(V()), Z1: u(V()),
   FG: u(new THREE.Vector4(.0009, .03, .02, 0)), NO: u(0), H: u(null), VD: u(null), SM: u(null), SH: u(null), SHM: u(new THREE.Matrix4()), SHT: u(1 / 1024),
   MIR: u(1), KP: u(V(0, -999, 0)), KC: u(V()), AG: u(0), FLO: u(0), NUB: u(0), LLU: u(0), NIE: u(0), VIE: u(1),
+  /* la oscuridad posada en un lugar: x, z, radio y cuánto. Cubre lo que haya ahí, sea árbol, agua o animal */ OSC: u([new THREE.Vector4(0, 0, 1, 0), new THREE.Vector4(0, 0, 1, 0)]),
 };
 
 export const COMUN = `
 precision highp float; precision highp sampler2D;
-uniform float T,NO,SHT,MIR,AG,FLO,NUB,LLU,NIE,VIE; uniform vec3 P,S,SC,A1,A2,Z0,Z1,KP,KC; uniform vec4 FG; uniform sampler2D H,VD,SM,SH; uniform mat4 SHM;
+uniform float T,NO,SHT,MIR,AG,FLO,NUB,LLU,NIE,VIE; uniform vec3 P,S,SC,A1,A2,Z0,Z1,KP,KC; uniform vec4 FG,OSC[2]; uniform sampler2D H,VD,SM,SH; uniform mat4 SHM;
 float h1(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,r=0.;for(int i=0;i<4;i++){r+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return r;}
 vec4 hT(vec2 p){return texture(H,p/${W}.+.5);}
 vec3 cielo(vec3 d){float y=max(d.y,0.),s=max(dot(d,S),0.);vec3 c=mix(Z1,Z0,1.-exp(-y*3.6));c=mix(c,Z1*1.12,exp(-y*11.)*.55);return c+SC*(pow(s,6.)*.10+pow(s,48.)*.20+pow(s,600.)*.6);}
-vec3 niebla(vec3 c,vec3 w){vec3 v=w-cameraPosition;float d=length(v);vec3 q=v/max(d,.001);
+vec3 niebla(vec3 c,vec3 w){for(int i=0;i<2;i++)if(OSC[i].w>.002){float o=OSC[i].w*smoothstep(1.,.45,length(w.xz-OSC[i].xy)/OSC[i].z);if(o>0.){o*=.78+.22*sin(T*1.1+w.x*.8+w.z*.7+w.y);c=mix(c,vec3(.030,.018,.060)+dot(c,vec3(.3,.5,.2))*vec3(.16,.13,.24),o*.93);}}vec3 v=w-cameraPosition;float d=length(v);vec3 q=v/max(d,.001);
  float b=FG.y,ry=abs(q.y)<.002?.002:q.y,hf=FG.z*exp(-max(cameraPosition.y,0.)*b)*(1.-exp(-min(d*ry*b,40.)))/(ry*b);
  float f=1.-exp(-(d*FG.x+max(hf,0.)*smoothstep(8.,160.,d)));vec3 q2=q;q2.y=max(q.y,.02);vec3 n=cielo(q2);
  if(AG>.5){n=mix(vec3(.004,.05,.075),vec3(.02,.20,.24),clamp(q.y*.5+.5,0.,1.))*(A1*2.+.25);f=1.-exp(-d*.022);}
