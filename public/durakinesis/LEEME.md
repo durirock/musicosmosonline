@@ -10,6 +10,11 @@
 | `js/mundo.js` | terreno infinito, agua, árboles, casas, luz del día |
 | `js/cuerpo.js` | personas y animales |
 | `js/poderes.js` · `js/juego.js` | árbol de poderes, zazen, joyas, mapa, paneles |
+| `js/biblioteca.js` · `js/preceptos.js` | los diez preceptos como práctica: el trébol del cráter, el menú (tecla L) y sus textos y citas |
+| `js/usuarios.js` | quién habita: cada usuario (o aspecto de Killer Pendiente) guarda su nombre, cuerpo, nivel, poderes y lugar en el navegador |
+| `js/camino.js` | niveles y misiones: qué pide la gente, cuánto hace crecer y qué poder enseña. `avisa()` y el evento `dk-buena-accion` |
+| `js/venenos.js` | odio, codicia e ignorancia: cómo se mueve cada uno y qué gesto lo suelta |
+| `js/aspectos.js` | los aspectos y pendientes de Killer Pendiente, del PC (:5000 y :8765) o de la nube (`kp-nube.js`) |
 | `js/red.js` | compañía en vivo y lectura de Killer Pendiente |
 | `js/zen.js` | el reloj zen de Killer Pendiente en este mismo computador: sentarse aquí lo enciende, y sus bloques marcan zazen y kinhin. Se activa llegando con `?kp=1` |
 | `media/*.json` | los SWF originales, con sus enlaces dirigidos a las lunas |
@@ -18,4 +23,6 @@
 Three.js 0.180 y Ruffle 0.8.0 llegan por CDN. `FUENTES.md` reconoce de dónde viene cada enseñanza.
 
 **Apagado por ahora:** jugar con otros y conversar. Para encenderlo: agregar `'durakinesis'` a `UNIVERSOS` en `manada.js` y definir `window.DK_MANADA` antes de `js/juego.js`. Falta decidir antes cómo se cuida el chat.
-**Falta:** cargar `kp-nube.js` para que el zazen de KP sume anillos, y rescatar el libro de visitas original.
+**Falta:** rescatar el libro de visitas original.
+**Pendiente en Killer Pendiente (en descanso, nada cambiado allá):** `/api/micelator-task` solo avisa que el timer partió (`TIMER_STARTED`) cuando el origen es «Musicosmos»; por eso `aspectos.js` se presenta con ese nombre y la ventana de la clave dice Musicosmos. Al aceptar también «Durakinesis», cambiarlo en `empezar()`.
+**Nivel:** un nivel es un anillo. Suma lo meditado, lo practicado y lo cuidado (`PR.zen`, `PR.aik`, `PR.cui`). El historial de Killer Pendiente no sube el nivel de golpe: cuenta solo lo que ese aspecto completa en el día, igual para todos y sin mirar los Pv. `leerKP()` y `minutosJustos()` quedan en `red.js` sin usarse.

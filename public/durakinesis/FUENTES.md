@@ -1,7 +1,18 @@
 # Fuentes de las enseñanzas
 
-Dentro del mundo no se nombra a ningún maestro. Aquí sí, para reconocer de dónde viene cada cosa.
+Dentro del mundo no se nombra a ningún maestro, salvo en la biblioteca de los preceptos, que lleva citas con su libro. Aquí se reconoce de dónde viene cada cosa.
 Los textos del mundo están escritos con palabras propias; no son citas y ninguno de los maestros los ha revisado.
+
+## Citas textuales de la biblioteca (`js/preceptos.js`, revisadas el 30-dic-2026)
+Los libros tienen derechos de autor: aquí solo hay frases sueltas. Para poner extractos largos hay que pedir permiso a la editorial.
+- Robert Aitken, *Emprendiendo el camino del Zen*, cap. 1, trad. Carmen Monske, Kolima, 2016 (original: *Taking the Path of Zen*, 1982). Tres frases, comprobadas en el [adelanto de la editorial](https://www.editorialkolima.com/wp-content/uploads/2016/02/el-camino-del-zen-sample.compressed.pdf).
+- Robert Aitken, *La mente de trébol*, cap. 1, trad. Carmen Monske, Kolima, 2016. Una frase, comprobada en el [adelanto de la editorial](https://www.editorialkolima.com/wp-content/uploads/2016/11/mente-de-trebol-sample.pdf). El prólogo de ese adelanto es de la traductora, no de Aitken.
+- Robert Aitken, *The Mind of Clover*, 1984. En inglés, una frase comprobada en el [extracto de Tricycle](https://tricycle.org/article/the-nature-of-the-precepts/) y otra, atribuida a Bodhidharma, en el [cuaderno de preceptos del Zen Center of Los Angeles](https://zcla.org/wp-content/uploads/2020/06/Precept-and-Jukai-Workbook-edited-with-hyperlinks-June-2020.pdf), que la toma del libro.
+- El ciclo «lo veo, me perdono, vuelvo al presente, me prometo, vuelvo» es de Andrés Daniel Prado Ceroni, como lo practica en el linaje de Robert Aitken y Daniel Terragno. Las tres hojas de cada precepto y sus promesas son redacción de este mundo.
+
+## Maestros y dojos enlazados
+- [Zen Montañas y Mar](https://www.zenmontanasymar.org/linaje-budista-daniel-terragno/), Chile: Daniel Terragno Roshi recibió la transmisión de John Tarrant Roshi en 2001. El grupo figura en la [lista de centros de Diamond Sangha](https://diamondsangha.org/resources-2/links/).
+- [Aikikai Hombu Dojo](https://aikikai.or.jp/eng/about/overseasorganization/): lista por país; en Chile nombra tres federaciones.
 
 ## Hebra del zen
 - Linaje Diamond Sangha: Robert Aitken (los diez preceptos graves, *The Mind of Clover*; contar el aliento), John Tarrant (la pregunta que te sostiene, la confusión bienvenida), Daniel Terragno (la práctica en Chile y California).
