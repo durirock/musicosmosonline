@@ -40,6 +40,21 @@
   ],
   "posts": [
     {
+      "slug": "novedades",
+      "title": "Novedades por versión",
+      "hook": "¿Qué cambió y cómo se usa?",
+      "deck": "Killer Pendiente, Planeta Funk, el cosmos y Durakinesis, versión por versión, en una página sencilla.",
+      "date": "2026-12-30",
+      "mins": 4,
+      "tags": [
+        "Novedades",
+        "Killer Pendiente",
+        "Planeta Funk"
+      ],
+      "seccion": "chamalnquimyst-labs",
+      "img": "posts/novedades/img/taller.jpg"
+    },
+    {
       "slug": "ser-el-buho",
       "title": "Ser el búho",
       "hook": "¿Qué ve un búho la primera noche que sale a volar?",

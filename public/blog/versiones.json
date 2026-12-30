@@ -208,6 +208,30 @@
       "fecha": "2026-12-28",
       "archivo": "chamalnquimyst.html",
       "post": "ser-el-buho"
+    },
+    {
+      "universo": "planetafunk",
+      "v": "taller",
+      "nombre": "Planeta Funk · el taller de grooves, trazos finos y encuentros",
+      "fecha": "2026-12-29",
+      "archivo": "aerocosmos.html",
+      "post": "novedades"
+    },
+    {
+      "universo": "sol",
+      "v": "proyecto humano",
+      "nombre": "Sol de Voluntad · la nave proyecto humano, el búho en tercera persona y El Quinto Elemento",
+      "fecha": "2026-12-29",
+      "archivo": "chamalnquimyst.html",
+      "post": "novedades"
+    },
+    {
+      "universo": "durakinesis",
+      "v": "cuatro lunas",
+      "nombre": "Durakinesis · entrada con cuatro lunas y las webs originales",
+      "fecha": "2026-12-29",
+      "archivo": "durakinesis/index.html",
+      "post": "novedades"
     }
   ]
 }
