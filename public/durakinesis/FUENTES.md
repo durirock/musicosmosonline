@@ -10,7 +10,14 @@ Los libros tienen derechos de autor: aquí solo hay frases sueltas. Para poner e
 - Robert Aitken, *The Mind of Clover*, 1984. En inglés, una frase comprobada en el [extracto de Tricycle](https://tricycle.org/article/the-nature-of-the-precepts/) y otra, atribuida a Bodhidharma, en el [cuaderno de preceptos del Zen Center of Los Angeles](https://zcla.org/wp-content/uploads/2020/06/Precept-and-Jukai-Workbook-edited-with-hyperlinks-June-2020.pdf), que la toma del libro.
 - El ciclo «lo veo, me perdono, vuelvo al presente, me prometo, vuelvo» es de Andrés Daniel Prado Ceroni, como lo practica en el linaje de Robert Aitken y Daniel Terragno. Las tres hojas de cada precepto y sus promesas son redacción de este mundo.
 
+## Salas de la gran biblioteca (`js/linajes.js`, revisadas el 30-dic-2026)
+- Robert Aitken: [obituario de Diamond Sangha en Tricycle](https://tricycle.org/article/diamond-sangha-obituary-aitken-roshi/).
+- Michio Hikitsuchi y Gérard Blaize: [Aikido Seibukan Chile](https://www.aikidoseibukan.cl/aikido-y-linaje) y [sitio de Gérard Blaize](https://gerardblaize-aikido.fr/). Las dos citas del aikido están en la [portada del Seibukan](https://www.aikidoseibukan.cl/home).
+- Giorgio Tamburini: *La última batalla de los Lobos* (2018), capítulos 14 y 18, copiado del libro que vive en `/lobos/`.
+- «Visión de Andrés» son ideas de Andrés Daniel Prado Ceroni, no enseñanza oficial de ningún linaje. En los textos budistas antiguos el origen del sufrimiento se nombra como sed e ignorancia; leerlo como ilusión de separación es su mirada.
+
 ## Maestros y dojos enlazados
+- [Aikido Seibukan Chile](https://gerardblaize-aikido.fr/): profesores en Santiago, el sur y Temuco.
 - [Zen Montañas y Mar](https://www.zenmontanasymar.org/linaje-budista-daniel-terragno/), Chile: Daniel Terragno Roshi recibió la transmisión de John Tarrant Roshi en 2001. El grupo figura en la [lista de centros de Diamond Sangha](https://diamondsangha.org/resources-2/links/).
 - [Aikikai Hombu Dojo](https://aikikai.or.jp/eng/about/overseasorganization/): lista por país; en Chile nombra tres federaciones.
 

@@ -10,7 +10,8 @@
 | `js/mundo.js` | terreno infinito, agua, árboles, casas, luz del día |
 | `js/cuerpo.js` | personas y animales |
 | `js/poderes.js` · `js/juego.js` | árbol de poderes, zazen, joyas, mapa, paneles |
-| `js/biblioteca.js` · `js/preceptos.js` | los diez preceptos como práctica: el trébol del cráter, el menú (tecla L) y sus textos y citas |
+| `js/biblioteca.js` | la gran biblioteca: el trébol y las dos hebras del cráter, el menú (tecla L), las salas y la práctica de los preceptos |
+| `js/linajes.js` · `js/preceptos.js` | lo que se lee en ella. Una hoja nueva se agrega en `linajes.js`; con `revisar: 1` queda oculta hasta comprobarla |
 | `js/usuarios.js` | quién habita: cada usuario (o aspecto de Killer Pendiente) guarda su nombre, cuerpo, nivel, poderes y lugar en el navegador |
 | `js/camino.js` | niveles y misiones: qué pide la gente, cuánto hace crecer y qué poder enseña. `avisa()` y el evento `dk-buena-accion` |
 | `js/venenos.js` | odio, codicia e ignorancia: cómo se mueve cada uno y qué gesto lo suelta |
