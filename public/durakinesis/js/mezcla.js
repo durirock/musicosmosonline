@@ -7,7 +7,7 @@ export const MODOS = [
   ['turnos', { es: 'Por turnos', en: 'Taking turns' }, { es: 'La orquesta en el espacio y al volar alto. La música del mundo al caminar y en zazen.', en: 'The orchestra in space and when flying high. The music of the world when walking and in zazen.' }],
   ['mundo', { es: 'La música del mundo', en: 'The music of the world' }, { es: 'Cuerdas y voces zen, siempre.', en: 'Zen strings and voices, always.' }],
   ['orquesta', { es: 'La Música de las Esferas', en: 'The Music of the Spheres' }, { es: 'La orquesta infinita. En zazen calla y quedan las voces del mundo.', en: 'The infinite orchestra. In zazen it falls silent and the voices of the world remain.' }],
-  ['nada', { es: 'Solo la naturaleza', en: 'Nature only' }, { es: 'Viento, agua y campanas, sin música.', en: 'Wind, water and bells, without music.' }]
+  ['nada', { es: 'Solo la naturaleza', en: 'Nature only' }, { es: 'Ráfagas de viento, pájaros, grillos y agua, sin música.', en: 'Gusts of wind, birds, crickets and water, without music.' }]
 ];
 if (!MODOS.some((m) => m[0] === MZ.modo)) MZ.modo = 'turnos';
 const E = () => window.Esferas, guarda = () => { try { localStorage.setItem(K, JSON.stringify({ modo: MZ.modo, mus: MZ.mus, nat: MZ.nat, on: MZ.on })); } catch (e) { } };
