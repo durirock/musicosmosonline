@@ -3,9 +3,11 @@
 //   odio        viene hacia ti        → inclinarse, girar con él. Los golpes lo alimentan
 //   codicia     te va tomando el ki   → dárselo: una esfera, un brote
 //   ignorancia  nubla lo que ves      → sentarse a su lado, o encender una luz
-// Con más gente cerca se sana más rápido. Al soltarse se vuelven luz y dejan flores.
+//   a todos     una exhalación entera («VIDA») y los poderes de ki los transforman; golpear no
+// Se atraen y se acompañan: cuando empiezan a soltarse caminan a tu lado. Con más gente cerca se sana más rápido.
+// No desaparecen: se transforman en vida que queda en el mundo (vida.js).
 import { THREE, sin, cos, abs, min, max, floor, hypot, exp, random, damp, cl, atan2, angd, V, U, mat, malla, TAU } from './base.js';
-import * as M from './mundo.js'; import * as S from './sonido.js'; import { chispa, estallido, VER, CAL_ } from './efectos.js'; import { tx } from './textos.js';
+import * as M from './mundo.js'; import * as S from './sonido.js'; import { chispa, estallido, VER, CAL_ } from './efectos.js'; import { tx } from './textos.js'; import { transformar } from './vida.js'; import { sueltaRefugio } from './cubre.js';
 const ICO = {
   inclina: '<path d="M6 20v-8c0-3 2-5 5-5h3M18.500 9.500a2.200 2.200 0 1 0-4.400 0 2.200 2.200 0 0 0 4.400 0zM11 12l5 3.500"/>',
   da: '<path d="M4 14c2-1 4-1 6 1h4c1.500 0 1.500 2 0 2h-3M14 16l5-2.500c1.500-.5 2.200 1 1 2L14 20H4M12 4.500a2.800 2.800 0 1 0 .01 0"/>',
@@ -19,9 +21,9 @@ export const VEN = {
 };
 /* cuánto suelta cada gesto a cada veneno; lo negativo lo alimenta */
 const SUELTA = {
-  odio: { inclina: 1.6, gira: 1.3, calma: 1.2, brota: 1, luz: .5, sienta: .5, da: -.4, golpe: -.6 },
-  codicia: { da: 1.5, brota: 1.5, calma: .8, luz: .4, inclina: .3, gira: .4, sienta: .35, golpe: -.3 },
-  ignorancia: { sienta: 1.5, luz: 1.5, calma: .8, golpe: .7, brota: .5, da: .4, inclina: .3, gira: .3 },
+  odio: { inclina: 1.6, gira: 1.3, calma: 1.2, brota: 1, luz: .5, sienta: .5, da: .6, vida: 1.2, golpe: -.6 },
+  codicia: { da: 1.5, brota: 1.5, calma: .8, luz: .4, inclina: .3, gira: .4, sienta: .35, vida: 1.2, golpe: -.3 },
+  ignorancia: { sienta: 1.5, luz: 1.5, calma: .8, vida: 1.2, brota: .5, da: .4, inclina: .3, gira: .3, golpe: -.3 },
 };
 export const SOM = []; export const NUBLA = { v: 0 };
 let X = null, gSo, tMal = -99, cap = null; const v3 = V(), v4 = V();
@@ -46,6 +48,7 @@ const material = (T) => mat({ som: '', u: { da: { value: 0 }, vi: { value: 1 }, 
   c+=vec3(.45,1.,.62)*sa*sa*(.10+f*1.3+.25*t);sal=vec4(niebla(c+vec3(.6,1.,1.)*da*.22,vw),1.);}` });
 export class Veneno {
   constructor(x, z, tipo, g = 1, errante = 0) { gSo = gSo || new THREE.IcosahedronGeometry(1, 14); this.x0 = x; this.z0 = z; this.g = g; this.tipo = tipo; this.T = VEN[tipo]; this.errante = errante; this.m = malla(gSo, material(this.T)); this.u = this.m.material.uniforms; this.p = this.m.position; this.nacer(); SOM.push(this); }
+  vestir(tipo) { this.tipo = tipo; this.T = VEN[tipo]; this.u.C.value = this.T.c; this.u.tp.value = this.T.i; }
   nacer() { this.vm = this.v = 3 + this.g * 2 + floor(X.nivel() * .7); this.p.set(this.x0, M.suelo(this.x0, this.z0, 60), this.z0); this.vi = 0; this.d = 0; this.sa = 0; this.vel = V(); this.mu = 0; }
   /* k: cuánto · modo: con qué gesto */
   toca(k, modo = 'golpe') {
@@ -54,18 +57,19 @@ export class Veneno {
     this.v -= k * a * (1 + .22 * min(6, X.sangha(this.p))) * (J.asc > 0 ? 1.6 : 1); if (this.v <= 0) this.sana(); else estallido(this.p, modo === 'sienta' ? CAL_ : VER, modo === 'sienta' ? 5 : 14, 2, .05);
   }
   sana() {
-    const J = X.J, PR = X.PR; this.mu = 70; const q = this.p.clone(); estallido(q, VER, 90, 4.5, .08); estallido(q, this.T.c, 34, 2.4, .06); for (let i = 0; i < 26; i++) chispa(v3.set(q.x + (random() - .5) * .8, q.y + random(), q.z + (random() - .5) * .8), v4.set(0, 1.6 + random() * 2.4, 0), VER, 2.4, .06); M.florecer(q.x, q.z, 8 + this.g * 3); S.campana(.2, 392); S.cuerda(floor(random() * 7), 1, .1);
-    PR.ve = PR.ve || {}; const n = PR.ve[this.tipo] = (PR.ve[this.tipo] || 0) + 1; J.ki += 22; for (const g of X.GENTE) if (g.d < 26 && g.m !== 'zazen' && g.m !== 'surca' && g.p.pos.distanceTo(q) < 16) g.hacer('gassho', 2); const n0 = X.nivel(), di = () => X.texto(tx(this.T.fin), 'ver', 6); if (n === 1) di(); X.merito(.7 + this.g * .6 + n0 * .08, 'sana', this.tipo); if (n === 1 && X.nivel() > n0) setTimeout(di, 3900);
+    const J = X.J, PR = X.PR, ser = this.en; this.mu = 70; const q = this.p.clone(); estallido(q, VER, 90, 4.5, .08); estallido(q, this.T.c, 34, 2.4, .06); for (let i = 0; i < 26; i++) chispa(v3.set(q.x + (random() - .5) * .8, q.y + random(), q.z + (random() - .5) * .8), v4.set(0, 1.6 + random() * 2.4, 0), VER, 2.4, .06); M.florecer(q.x, q.z, (this.tipo === 'codicia' ? 13 : 8) + this.g * 3); if (ser) { sueltaRefugio(); X.libera(this.tipo); } else transformar(this.tipo, q, this.g); if (J.atr === this) J.atr = null; S.campana(.2, 392); S.cuerda(floor(random() * 7), 1, .1);
+    PR.ve = PR.ve || {}; const n = PR.ve[this.tipo] = (PR.ve[this.tipo] || 0) + 1; J.ki += 22; for (const g of X.GENTE) if (g.d < 26 && g.m !== 'zazen' && g.m !== 'surca' && g.p.pos.distanceTo(q) < 16) g.hacer('gassho', 2); const n0 = X.nivel(), di = () => X.texto(tx(this.T.fin), 'ver', 6); if (n === 1 && !ser) di(); X.merito(.7 + this.g * .6 + n0 * .08, 'sana', this.tipo); if (n === 1 && !ser && X.nivel() > n0) setTimeout(di, 3900);
   }
   upd(dt) {
-    const J = X.J, t = X.G.t, D = this.D = hypot(this.p.x - J.p.x, this.p.z - J.p.z), u = this.u; if (this.mu > 0) { this.mu -= dt; this.sa = damp(this.sa, 1, 9, dt); this.vi = damp(this.vi, 0, 5, dt); u.vi.value = this.vi; u.sa.value = this.sa; this.m.visible = this.vi > .02; if (this.m.visible) this.m.updateMatrixWorld(); if (this.mu <= 0) { if (D > 40) this.nacer(); else this.mu = 4; } return; }
+    const J = X.J, t = X.G.t, D = this.D = hypot(this.p.x - J.p.x, this.p.z - J.p.z), u = this.u; if (this.mu > 0) { this.mu -= dt; this.sa = damp(this.sa, 1, 9, dt); this.vi = damp(this.vi, 0, 5, dt); u.vi.value = this.vi; u.sa.value = this.sa; this.m.visible = this.vi > .02; if (this.m.visible) this.m.updateMatrixWorld(); if (this.mu <= 0) { if (this.posado) { this.mu = 1e9; this.m.visible = false; } else if (D > 40) this.nacer(); else this.mu = 4; } return; }
     this.vi = damp(this.vi, 1, 2, dt); this.d = damp(this.d, 0, 5, dt); this.sa = damp(this.sa, cl(1 - this.v / this.vm), 4, dt); this.rab = max(0, (this.rab || 0) - dt); const manso = J.sen || J.man > 0 || J.forma || J.nino || J.vuela || (J.gT > 0 && J.gesto === 'reverencia'), lej = hypot(this.p.x - this.x0, this.p.z - this.z0), alto = abs(J.p.y - this.p.y); v3.set(0, 0, 0);
     const va = (v) => v3.set(J.p.x - this.p.x, 0, J.p.z - this.p.z).normalize().multiplyScalar(v), casa = () => v3.set(this.x0 + sin(t * .3 + this.x0) * 3 - this.p.x, 0, this.z0 + cos(t * .25 + this.z0) * 3 - this.p.z).multiplyScalar(lej > 8 ? .3 : .5).clampLength(0, 2.4);
-    if (this.tipo === 'odio' && D < 13 && lej < 22 && !manso) va(this.rab ? 3.4 : 2.1); else if (this.tipo === 'codicia' && D < 12 && lej < 26 && !J.vuela) va(D > 2.6 ? 1.7 : D < 1.8 ? -1 : 0); else casa();
+    const aco = this.sa > .3 && !this.rab && D < 15, atr = J.atr === this; if (atr || aco && !J.vuela) { va(D > 2.3 ? min(atr ? 5 : 2.6, D) : D < 1.7 ? -.8 : 0); if (atr) { J.ki = max(0, J.ki - dt * 5); if (random() < dt * 30) chispa(v4.copy(this.p).add({ x: 0, y: .4, z: 0 }), V(), CAL_, 1, .05, 0, J.p); if (J.ki <= 0) J.atr = null; else if ((this.ta = (this.ta || .5) - dt) < 0) { this.ta = 1; this.toca(1.1, 'calma'); if (this.mu > 0) return; } } } else if (this.tipo === 'odio' && D < 13 && lej < 22 && !manso) va(this.rab ? 3.4 : 2.1); else if (this.tipo === 'codicia' && D < 12 && lej < 26 && !J.vuela) va(D > 2.6 ? 1.7 : D < 1.8 ? -1 : 0); else casa();
     this.vel.lerp(v3, 1 - exp(-dt * 2.4)); this.p.addScaledVector(this.vel, dt); const e = .52 * (.8 + this.g * .25) * (1 + .25 * max(0, this.v / this.vm - 1)); this.p.y = M.suelo(this.p.x, this.p.z, 60) + (this.tipo === 'ignorancia' ? .85 : 1.05) * e + .10 * sin(t * 1.6 + this.x0); this.m.scale.setScalar(e); this.m.rotation.y += angd(this.m.rotation.y, D < 24 && this.tipo !== 'ignorancia' ? atan2(J.p.x - this.p.x, J.p.z - this.p.z) : atan2(this.vel.x, this.vel.z)) * min(1, dt * 4); u.da.value = this.d + (this.rab ? .3 : 0); u.vi.value = this.vi; u.sa.value = this.sa; this.m.visible = D < 200; this.m.updateMatrixWorld();
+    if (this.en) { const r = this.en; this.p.set(r.x, r.y + .12 * sin(t * 1.4), r.z); this.m.updateMatrixWorld(); }
     if (this.tipo === 'ignorancia') { if (alto < 9) NUBLA.a = max(NUBLA.a || 0, cl((13 - D) / 9) * (1 - this.sa)); }
-    else if (this.tipo === 'codicia') { if (D < 7 && alto < 3 && !(J.man > 0) && J.ki > 0) { J.ki = max(0, J.ki - dt * 5 * (1 - D / 9)); if (random() < dt * 22) chispa(v3.set(J.p.x + (random() - .5) * .5, J.p.y + .7 + random() * .7, J.p.z + (random() - .5) * .5), v4.set(0, .4, 0), random() < .6 ? CAL_ : this.T.c, 1.3, .045, 0, this.p); } }
-    else if (D < 1.25 && alto < 1.8 && !manso && !(J.gira > 0) && !(this.fr2 > t)) { this.fr2 = t + 1.4; J.ki = max(0, J.ki - 14); J.v.addScaledVector(v3.set(J.p.x - this.p.x, 0, J.p.z - this.p.z).normalize(), 9); J.v.y = 3; J.suelo = false; S.soplo(.35, 140, .6); X.falta(); }
+    else if (this.tipo === 'codicia') { if (D < 7 && alto < 3 && !aco && !atr && !(J.man > 0) && J.ki > 0) { J.ki = max(0, J.ki - dt * 5 * (1 - D / 9)); if (random() < dt * 22) chispa(v3.set(J.p.x + (random() - .5) * .5, J.p.y + .7 + random() * .7, J.p.z + (random() - .5) * .5), v4.set(0, .4, 0), random() < .6 ? CAL_ : this.T.c, 1.3, .045, 0, this.p); } }
+    else if (D < 1.25 && alto < 1.8 && !aco && !atr && !manso && !(J.gira > 0) && !(this.fr2 > t)) { this.fr2 = t + 1.4; J.ki = max(0, J.ki - 14); J.v.addScaledVector(v3.set(J.p.x - this.p.x, 0, J.p.z - this.p.z).normalize(), 9); J.v.y = 3; J.suelo = false; S.soplo(.35, 140, .6); X.falta(); }
     if (J.sen && D < 11 && (this.ts = (this.ts || 0) - dt) < 0) { this.ts = 1; this.toca(.36, 'sienta'); } else if (J.man > 0 && D < (J.manR || 3) + 1.5 && (this.ts = (this.ts || 0) - dt) < 0) { this.ts = 1; this.toca(1.2, 'calma'); }
   }
 }
@@ -73,7 +77,7 @@ export function toca(modo, k, r, desde = X.J.p) { let n = 0; for (const q of SOM
 export const cerca = (r) => { let b = null, d = r; for (const q of SOM) if (q.mu <= 0 && q.D < d) { d = q.D; b = q; } return b; };
 let idC = null;
 export function venenosUpdate(dt) {
-  NUBLA.a = 0; for (const q of SOM) q.upd(dt); NUBLA.v = damp(NUBLA.v, NUBLA.a, 1.6, dt);
+  NUBLA.a = 0; for (const q of SOM) q.upd(dt); /* la tierra se apaga alrededor del que está más cerca */ { let b = null, d = 90; for (const q of SOM) if (!q.en && q.mu <= 0 && q.D < d) { d = q.D; b = q; } const o = U.OSC.value[1], k = b ? .8 * b.vi * (1 - b.sa) : 0; if (b && (o.w < .02 || hypot(o.x - b.p.x, o.y - b.p.z) < 6)) { o.x = b.p.x; o.y = b.p.z; o.z = 3.4 + b.g * 1.3; o.w = damp(o.w, k, 2, dt); } else o.w = damp(o.w, 0, 4, dt); } NUBLA.v = damp(NUBLA.v, NUBLA.a, 1.6, dt);
   /* el que está cerca dice su nombre y muestra el gesto que lo suelta */
   const q = X.G.crear || X.J.sen && !cerca(11) ? null : cerca(15); if (q !== idC) { idC = q; if (q) { cap.style.setProperty('--b', q.T.css); cap.firstChild.innerHTML = icoV(q.T.r); cap.lastChild.textContent = tx(q.T.n); } } let ve = !!q; if (q) { v3.copy(q.p); v3.y += q.tipo === 'odio' ? 1.35 + q.g * .3 : .62 + q.g * .2; v3.project(X.cam); ve = v3.z < 1 && abs(v3.x) < 1.05 && abs(v3.y) < 1.05; if (ve) { cap.style.transform = `translate(${((v3.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - v3.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%,-100%)`; cap.style.setProperty('--s', q.sa.toFixed(3)); } } cap.hidden = !ve;
 }
