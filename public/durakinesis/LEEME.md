@@ -9,6 +9,8 @@
 | `js/lunas.js` | tocar una luna, acercarse y abrir en ella la web original que guarda |
 | `js/mundo.js` | terreno infinito, agua, árboles, casas, luz del día |
 | `js/cuerpo.js` | personas y animales |
+| `js/rito.js` | cómo se llega al cojín (reverencia, media vuelta, reverencia a la sangha) y los grupos que meditan en el valle |
+| `js/estela.js` | la estela de quien vuela y el estampido al romper la barrera del sonido |
 | `js/poderes.js` · `js/juego.js` | árbol de poderes, zazen, joyas, mapa, paneles |
 | `js/red.js` | compañía en vivo y lectura de Killer Pendiente |
 | `media/*.json` | los SWF originales, con sus enlaces dirigidos a las lunas |
