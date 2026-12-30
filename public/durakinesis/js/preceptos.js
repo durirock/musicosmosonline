@@ -59,8 +59,8 @@ export const CITAS = {
 };
 
 export const TB = {
-  tit: o('Los diez preceptos', 'The ten precepts'), sub: o('No se leen: se practican. Toca uno.', 'Not for reading: for practice. Touch one.'), boton: o('Preceptos · L', 'Precepts · L'), estudiar: o('Practicar', 'Practice'),
-  donde: o('¿Lo reconoces en ti?', 'Do you recognize it in yourself?'), ir: o('Ir al trébol', 'Go to the clover'), atras: o('Atrás', 'Back'), cerrar: o('Volver al mundo', 'Back to the world'), sigue: o('Toca el círculo', 'Touch the circle'),
+  tit: o('Los diez preceptos', 'The ten precepts'), sub: o('No se leen: se practican. Toca uno.', 'Not for reading: for practice. Touch one.'), boton: o('La gran biblioteca · L', 'The great library · L'), estudiar: o('Practicar', 'Practice'),
+  donde: o('¿Lo reconoces en ti?', 'Do you recognize it in yourself?'), ir: o('Ir allá', 'Go there'), atras: o('Atrás', 'Back'), cerrar: o('Volver al mundo', 'Back to the world'), sigue: o('Toca el círculo', 'Touch the circle'),
   pasos: [o('Lo veo.', 'I see it.'), o('Me perdono.', 'I forgive myself.'), o('Vuelvo al presente.', 'I return to the present.'), o('Me prometo no volver a hacerlo.', 'I promise not to do it again.'), o('Y vuelvo.', 'And I return.')],
   ver: o('Sin castigo. Verlo ya es volver.', 'No punishment. To see it is already to return.'), soplo: o('Un aliento, entero.', 'One breath, whole.'), repara: o('Si algo se puede reparar, lo reparo. Si vuelve a pasar, vuelvo a empezar.', 'If something can be mended, I mend it. If it happens again, I begin again.'),
   maestro: o('Seguir con un maestro', 'Continue with a teacher'), otro: o('Otro precepto', 'Another precept'),
@@ -74,5 +74,7 @@ export const PUERTAS = [
     ['Zen Montañas y Mar', o('Chile. Guía: Daniel Terragno Roshi', 'Chile. Guided by Daniel Terragno Roshi'), 'https://www.zenmontanasymar.org/'],
     ['Diamond Sangha', o('Otros países: los centros del linaje de Robert Aitken', 'Other countries: centers in Robert Aitken’s lineage'), 'https://diamondsangha.org/resources-2/links/']] },
   { t: o('Aikido', 'Aikido'), c: 'var(--a)', l: [
-    ['Aikikai Hombu Dojo', o('Organizaciones de cada país, también de Chile', 'Organizations in each country'), 'https://aikikai.or.jp/eng/about/overseasorganization/']] },
+    ['Aikido Seibukan Chile', o('Linaje de Gérard Blaize: Chile', 'Lineage of Gérard Blaize: Chile'), 'https://gerardblaize-aikido.fr/'],
+    ['Gérard Blaize', o('París', 'Paris'), 'https://gerardblaize-aikido.fr/'],
+    ['Aikikai Hombu Dojo', o('Otros linajes: organizaciones de cada país', 'Other lineages: organizations in each country'), 'https://aikikai.or.jp/eng/about/overseasorganization/']] },
 ];
