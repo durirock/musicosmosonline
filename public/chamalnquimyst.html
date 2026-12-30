@@ -317,6 +317,8 @@ canvas#c { position: fixed; inset: 0; z-index: 1; touch-action: none; }
 }
 #panel-cfg.open { transform: translateY(0) scale(1); opacity: 1; pointer-events: all; }
 
+#btn-idioma { float: right; min-width: 40px; height: 28px; margin-top: -5px; border-radius: 9px; border: 1px solid rgba(90,205,240,.4); background: rgba(40,140,200,.14); color: #dff4ff; font: 600 12px/1 system-ui, sans-serif; letter-spacing: .06em; cursor: pointer; }
+#hud-stats .hst { pointer-events: auto; }
 .cfg-hdr {
   padding: 15px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   font-size: .6rem; letter-spacing: .2em; color: var(--cyan); text-transform: uppercase;
@@ -548,7 +550,7 @@ body.en-plano #radar, body.en-plano #vuelo-cap, body.en-plano #ctrl-hint, body.e
 /* con el radar arriba, el botón ♪ de la radio baja a la esquina que quedó libre */
 /* con el panel de la música abierto, los botones que quedarían encima o debajo se apartan */
 .esferas-abiertas #btn-buhito, .esferas-abiertas .touch .pt-btn.radio, .esferas-abiertas .touch #mirada-btn { opacity: 0 !important; pointer-events: none !important; }
-body.radar-arriba .pt-btn.radio { top: auto !important; bottom: 22px; }
+
 body.radar-arriba .pt-radio-txt { top: auto !important; bottom: 22px; }
 body.touch.radar-arriba .pt-btn.radio, body.touch.radar-arriba .pt-radio-txt { bottom: 118px; }
 body.radar-arriba #mision { left: calc(var(--radar-w, 0px) + 46px); }
@@ -688,7 +690,7 @@ body.touch #touch-ui { display: block; }
 #btn-boost.on { transform: scale(.92); background: radial-gradient(circle, rgba(255,215,0,.4), rgba(255,215,0,.06) 70%); box-shadow: 0 0 30px rgba(255,215,0,.45); color: #fff; }
 body.touch #ctrl-hint { display: none; }
 body.touch #cegg-micro { bottom: auto; top: 70px; right: 20px; width: 40px; height: 40px; }
-body.touch #cegg-dot { bottom: auto; top: 84px; right: 70px; }
+body.touch #cegg-dot { bottom: auto; top: 118px; right: 20px; }
 body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 9px 14px; font-size: .45rem; }
 
 @media (max-width: 760px) {
@@ -773,7 +775,7 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
 </div>
 
 <div id="panel-cfg" class="glass-panel">
-  <div class="cfg-hdr">⚙ Configuración</div>
+  <div class="cfg-hdr">⚙ Configuración<button id="btn-idioma" type="button" onclick="cambiarIdioma()">EN</button></div>
   <div class="cfg-s">
     <div class="cfg-lbl">Autenticación</div>
     <button class="cfg-btn" onclick="loginGoogle()">▶ Entrar con Google</button>
@@ -899,7 +901,9 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
     THREE.JS r165 + CSS3DRenderer
 ════════════════════════════════════════════════ -->
 <!-- ── PORTAL ── el Sol es el mapa: velos al entrar a cada mundo, sin astrolabio propio -->
-<script src="portal.js" data-mundo="sol" data-astrolabio="no"></script>
+<script>window.MENU_VIVO = { semilla: false };   // sin ♪ suelto, la mirada ◐ queda sola: no necesita desplegable
+</script>
+<script src="portal.js" data-mundo="sol" data-astrolabio="no" data-radio="menu"></script>
 <script src="kp-nube.js"></script>
 <script src="nutrir/config.js"></script>
 <script src="nutrir/datos.js"></script>
@@ -907,7 +911,35 @@ body.touch #btn-universe-mode { bottom: auto; top: 120px; right: 20px; padding: 
 <script src="constelaciones-datos.js"></script>
 <script src="nave-humana.js"></script>
 <!-- La Música de las Esferas: la orquesta infinita de fondo y sus auroras en el cielo -->
-<script src="orquesta/esferas/esferas.js" data-mundo="sol" data-funk data-boton="derecha:90" data-arriba="16" data-orilla="78"></script>
+<script src="orquesta/esferas/esferas.js" data-mundo="sol" data-funk data-azar data-boton="derecha:90" data-arriba="16" data-orilla="78"></script>
+<script>
+/* la radio vive en el menú de la sinfonía; apagar el sonido apaga las dos */
+(() => {
+  if (!window.Esferas || !window.Portal || !Portal.radio) return;
+  const R = Portal.radio, b = document.createElement('button'); b.className = 'i'; b.id = 'radio-tagua'; b.setAttribute('role', 'switch');
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="11" r="1.6"/><path d="M12 13v7M8.500 14.500a5 5 0 0 1 0-7M15.500 7.500a5 5 0 0 1 0 7M6 17a8.500 8.500 0 0 1 0-12M18 5a8.500 8.500 0 0 1 0 12"/></svg><span>Radio Tagua Tagua</span><i></i>';
+  const ver = () => b.setAttribute('aria-checked', String(!!R.sonando)); b.onclick = () => { R.alternar(); setTimeout(ver, 300); setTimeout(ver, 2500); }; ver(); setInterval(ver, 1500);
+  Esferas.fila(b); Esferas.en('sonido', (si) => { if (!si && R.sonando) { R.apagar(); setTimeout(ver, 200); } });
+})();
+/* el cuadrito que nombra cada símbolo (rotulos.js) */
+window.ROTULOS = [
+  ['#b', 'La Música de las Esferas', 'The Music of the Spheres'],
+  ['#btn-mapa2d', 'Mapa de los universos', 'Map of the universes'], ['#btn-cfg', 'Ajustes', 'Settings'], ['#btn-idioma', 'Cambiar a inglés', 'Switch to Spanish'],
+  ['#hud-stats .hst:nth-child(1)', 'Voluntad reunida (PV)', 'Will gathered (PV)'], ['#hud-stats .hst:nth-child(2)', 'Arquetipos', 'Archetypes'], ['#hud-stats .hst:nth-child(3)', 'Mu, energía creadora', 'Mu, creative energy'],
+  ['#btn-vuelo', 'Vuelo libre por el cosmos (V)', 'Free flight through the cosmos (V)'], ['#btn-boost', 'Acelerar', 'Speed up'],
+  ['#radar-ico', 'Radar (R)', 'Radar (R)'], ['#radar-asa', 'Arrastra para agrandar', 'Drag to enlarge'], ['#radar-menos', 'Alejar', 'Zoom out'], ['#radar-mas', 'Acercar', 'Zoom in'], ['#radar-zl', 'Alcance del radar', 'Radar range'],
+  ['#radar-plegar', 'Guardar el radar (R)', 'Hide the radar (R)'], ['#radar-centro', 'Centrar en el Sol', 'Center on the Sun'], ['#radar-grande', 'Mapa grande (M)', 'Large map (M)'], ['#radar-volar', 'Volar hacia allá', 'Fly there'], ['#radar-entrar', 'Entrar', 'Enter'],
+  ['#cegg-micro', 'Cargar tu huevo (.cegg)', 'Load your egg (.cegg)'], ['#cegg-dot', (e) => e.dataset.tx || 'Tu huevo', (e) => e.dataset.tx || 'Your egg'],
+  ['#mirada-btn', () => document.body.classList.contains('touch') ? 'Mirar moviendo el teléfono' : 'Conectar un mando de juego', () => document.body.classList.contains('touch') ? 'Look by moving the phone' : 'Connect a gamepad'],
+  ['#btn-buhito', (e) => /BUHITO/.test(e.textContent) ? 'Subir al árbol del búho (B)' : '', (e) => /BUHITO/.test(e.textContent) ? 'Up to the owl’s tree (B)' : ''], ['#btn-buhito-sol', 'Volver al Sol', 'Back to the Sun'], ['#btn-buhito-vista', 'Con sus ojos o desde lejos (T)', 'Through its eyes or from afar (T)'],
+  ['#tog-ayuda', 'Mostrar textos y guías', 'Show texts and guides'], ['#tog-orbit', 'Planetas en movimiento', 'Moving planets'],
+  ['#sl-bright', 'Brillo del Sol', 'Sun brightness'], ['#sl-corona', 'Brillo de la corona', 'Corona brightness'], ['#sl-pulse', 'Velocidad del pulso', 'Pulse speed'], ['#sl-orb', 'Velocidad de las órbitas', 'Orbit speed'], ['#sl-disc', 'Transparencia de los discos', 'Disc transparency'],
+  ['[data-v="lleno"]', 'Pantalla completa', 'Full screen'], ['[data-v="fuera"]', 'Abrir en su ventana', 'Open in its own window'], ['[data-v="idioma"]', 'Cambiar idioma', 'Change language'],
+  ['#plano-x', 'Volver al planeta (Esc)', 'Back to the planet (Esc)'],
+  ['#ci-close, #pp-close, #dp-close, #sp-close, #mapa2d-cerrar, #x, [aria-label="Cerrar"], [aria-label="cerrar"]', 'Cerrar', 'Close']
+];
+</script>
+<script src="rotulos.js" defer></script>
 <script type="importmap">
 {
   "imports": {
@@ -927,6 +959,7 @@ import { OutputPass }       from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass }       from 'three/addons/postprocessing/ShaderPass.js';
 import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
 import { crearPatrones }    from './patrones-vivos.js';
+import { crearFruto }       from './fruto-vivo.js';
 
 window._cosmicEggData = null;
 
@@ -3911,6 +3944,7 @@ const constelFrame = (() => {
   const simbolo = (ch) => textura((g, n) => { g.fillStyle = '#fff'; g.font = `${n * .62}px "Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = '#fff'; g.shadowBlur = n * .08; g.fillText(ch + VS, n / 2, n / 2 + n * .03); }, 128);
   const grupo = new THREE.Group(); scene.add(grupo); window._constelGrupo = grupo;
   const tocables = [], C = [];
+  addEventListener('cml:idioma', () => C.forEach((c) => { c.et.forEach((e, k) => { e.innerHTML = `<i>${c.d.estrellas[k].para === 'profesionales' ? '✚' : c.d.sim + VS}</i>${tx(c.d.estrellas[k].t)}`; }); c.etG.querySelector('b').textContent = tx(c.d.nombre); }));
   DATA.forEach((d, i) => {
     const a = i / DATA.length * Math.PI * 2 + .5236, centro = new THREE.Vector3(Math.sin(a) * ANILLO, ALTO + Math.sin(i * 2.1) * 9, Math.cos(a) * ANILLO);
     const g = new THREE.Group(); g.position.copy(centro); g.lookAt(0, ALTO * .55, 0); grupo.add(g);      // la figura mira al Sol
@@ -3994,7 +4028,7 @@ const constelFrame = (() => {
     const v = b.dataset.v; if (v === 'cerrar') cerrarVisor();
     else if (v === 'lleno') { const l = V.classList.toggle('lleno'); if (l && caja.requestFullscreen) caja.requestFullscreen().catch(() => {}); else if (!l && document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
     else if (v === 'fuera') { ev.preventDefault(); window.open(va.href, '_blank', 'noopener'); cerrarVisor(); }          // la app sigue en su ventana; aquí se suelta
-    else if (v === 'idioma') { try { localStorage.setItem('cml_idioma', L() === 'es' ? 'en' : 'es'); } catch (_) {} C.forEach((c) => { c.et.forEach((e, k) => { e.innerHTML = `<i>${c.d.estrellas[k].para === 'profesionales' ? '✚' : c.d.sim + VS}</i>${tx(c.d.estrellas[k].t)}`; }); c.etG.querySelector('b').textContent = tx(c.d.nombre); }); abrir(abierta.ci, abierta.k); }
+    else if (v === 'idioma') { try { localStorage.setItem('cml_idioma', L() === 'es' ? 'en' : 'es'); } catch (_) {} dispatchEvent(new Event('cml:idioma')); pintarIdioma(); abrir(abierta.ci, abierta.k); }
     else if (v === 'ant' || v === 'sig') { const n = C[abierta.ci].d.estrellas.length; abrir(abierta.ci, (abierta.k + (v === 'sig' ? 1 : n - 1)) % n); enfocar(abierta.ci, false); }
   });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (abierta) cerrarVisor(); else if (foco !== null) soltar(); } });
@@ -4204,6 +4238,25 @@ const patronesFrame = (() => {
   };
 })();
 
+/* ════ EL FRUTO VIVO · bajo el Sol, frente al árbol del búho ════
+   Arriba el árbol y la aurora; abajo, la Música de las Esferas hecha cuerpo (fruto-vivo.js). Duerme mientras no se mira. */
+const frutoFrame = (() => {
+  const C = new THREE.Vector3(0, -720, 0), R = 190, Q = crearFruto({ THREE, camera, renderer, tactil: IS_TOUCH, centro: C, partitura: () => (window.Esferas && Esferas.partitura ? Esferas.partitura() : null) });
+  composer.insertPass(Q.crearPase(RenderPass), 1); window._fruto = Q; const w = new THREE.Vector3(), f = new THREE.Vector3(), giroInv = new THREE.Matrix4(), nada = { cerca: false };
+  return function (dt, si) {
+    if (!si) { Q.cuadro(dt, nada); return; }
+    camera.getWorldDirection(f); const d = w.copy(C).sub(camera.position).length(), a = Math.acos(THREE.MathUtils.clamp(w.dot(f) / d, -1, 1)), r = Math.asin(Math.min(1, R / d));
+    if (d > 3200) { Q.cuadro(dt, nada); return; }
+    // en el teléfono la primera vista mira casi hacia abajo: ahí solo aparece cuando se lo busca, para no meterse entre los proyectos
+    let b = IS_TOUCH && d > 420 ? 1 - THREE.MathUtils.smoothstep(a, .24, .36) : 1;
+    // visto a través del sistema queda tenue, detrás de los planetas; al pasar bajo ellos toma toda su luz
+    if (camera.position.y > 0) { const k = camera.position.y / (camera.position.y - C.y), x = camera.position.x * (1 - k), z = camera.position.z * (1 - k); b *= .42 + .58 * THREE.MathUtils.smoothstep(Math.hypot(x, z), 170, 300); }
+    // ¿entra en el cuadro? Medido en alto y en ancho, con un margen para que despierte antes
+    w.applyMatrix4(giroInv.extractRotation(camera.matrixWorldInverse)); const v = camera.fov * Math.PI / 360, falta = Math.max(Math.atan2(Math.abs(w.y), -w.z) - v, Math.atan2(Math.abs(w.x), -w.z) - Math.atan(Math.tan(v) * camera.aspect)) - r;
+    Q.cuadro(dt, { cerca: falta < .32, ve: falta < .05 && b > .01, brillo: b });
+  };
+})();
+
 (function animate() {
   requestAnimationFrame(animate); const dt = Math.min(clock.getDelta(), 0.05); const t = clock.getElapsedTime();
 
@@ -4218,6 +4271,7 @@ const patronesFrame = (() => {
   etiquetasFrame();
   buhitoFrame(dt, t);
   hibMirada(); hibArbol(HIB.modo === 'arbol');
+  frutoFrame(dt, HIB.modo !== 'arbol');
   if (HIB.modo === 'arbol') {                                             // toda la fuerza para el buhito
     starMat.uniforms.uTime.value = t; if (window._cielo) window._cielo.position.copy(camera.position);
     lensPass.uniforms.uOn.value = 0; _pulsePhase += dt * window._pulseSpeed;
@@ -5914,6 +5968,11 @@ function parseCegg(txt) { try { const s  = txt.indexOf('<<<DATA-START>>>') + 16;
 function loadCeggFile(inp) { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { const d = parseCegg(e.target.result); if (d && window._ACTIVATE) { window._ACTIVATE(d); window._guardarHuevoLocal?.(d); document.getElementById('cegg-micro').classList.remove('pide'); } }; r.readAsText(f, 'utf-8'); }
 window.loadCeggFile = loadCeggFile;
 
+// español ⇄ inglés: los cuadritos, el menú de la música y las constelaciones cambian al tiro
+const idiomaEN = () => { let l = null; try { l = localStorage.getItem('cml_idioma'); } catch (_) {} return l ? l === 'en' : !(navigator.language || 'es').toLowerCase().startsWith('es'); };
+const pintarIdioma = () => { document.getElementById('btn-idioma').textContent = idiomaEN() ? 'ES' : 'EN'; };
+window.cambiarIdioma = () => { try { localStorage.setItem('cml_idioma', idiomaEN() ? 'es' : 'en'); } catch (_) {} pintarIdioma(); dispatchEvent(new Event('cml:idioma')); };
+pintarIdioma();
 function setAyuda(si) {
   document.body.classList.toggle('ayuda', !!si);
   const t = document.getElementById('tog-ayuda'); if (t) t.classList.toggle('on', !!si);

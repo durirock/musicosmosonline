@@ -14,6 +14,7 @@
        ] }, paneles: ['#ajustes'] };        mientras uno de estos esté a la vista, <html> lleva .mv-panel
                                               y la semilla y el sol le dejan el lugar
 
+   MENU_VIVO.semilla = false: ese mundo tiene un solo botón suelto y no necesita semilla.
    Para correr la semilla en un mundo: --mv-x y --mv-y en su :root o en body.
    Los botones se MUDAN, no se copian: conservan sus funciones y su estado (.on).
    ════════════════════════════════════════════════════════════════════ */
@@ -108,7 +109,7 @@
   // Los botones nacen a distinto tiempo (cada script pone el suyo): se van juntando a medida que aparecen.
   function juntar() {
     const sueltos = document.querySelectorAll('body>.pt-btn,body>#mirada-btn');
-    if (sueltos.length) { sembrar(); sueltos.forEach((b) => petalos.appendChild(b)); }
+    if (sueltos.length && CFG.semilla !== false) { sembrar(); sueltos.forEach((b) => petalos.appendChild(b)); }
     if (petalos) {
       semilla.classList.toggle('pide', !!petalos.querySelector('.espera'));
       semilla.classList.toggle('suena', !!petalos.querySelector('.radio.on'));
