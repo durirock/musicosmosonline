@@ -11,6 +11,7 @@
 | `js/cuerpo.js` | personas y animales |
 | `js/poderes.js` · `js/juego.js` | árbol de poderes, zazen, joyas, mapa, paneles |
 | `js/red.js` | compañía en vivo y lectura de Killer Pendiente |
+| `js/zen.js` | el reloj zen de Killer Pendiente en este mismo computador: sentarse aquí lo enciende, y sus bloques marcan zazen y kinhin. Se activa llegando con `?kp=1` |
 | `media/*.json` | los SWF originales, con sus enlaces dirigidos a las lunas |
 | `v1/` | el prototipo anterior, completo |
 
