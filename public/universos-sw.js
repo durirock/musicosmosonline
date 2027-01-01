@@ -6,13 +6,13 @@
 //   · Lo que no esté en las listas se guarda la primera vez que se usa (fuentes, samples, nuevos archivos).
 //   · Páginas: red primero (máx. 3,5 s) → si no hay señal o es lenta, la copia guardada.
 //   · Nada de Firebase, streams en vivo ni WebSockets pasa por aquí: eso lo maneja cada app con su cola offline.
-const VERSION = 'v86-2026-12-30';
+const VERSION = 'v88-2027-01-01';
 const NUCLEO = 'universo-nucleo-' + VERSION;
 const PESADO = 'universo-pesado-v1';      // no cambia con cada versión: no se re-descargan 35 MB por un arreglo
 const VIVO = 'universo-vivo-v1';          // lo que se va guardando al usar
 const VIEJOS = ['universos-paginas-v1'];
 
-const LOCALES = [ "./", "apps/yemanya.webmanifest", "apps/iconos/yemanya-mar-192.png", "apps/iconos/yemanya-mar-512.png", "apps/iconos/yemanya-mar-maskable-512.png", "yemanya/", "yemanya/index.html",
+const LOCALES = [ "./", "kairos-voz.js", "tiempo-v1.html", "apps/yemanya.webmanifest", "apps/iconos/yemanya-mar-192.png", "apps/iconos/yemanya-mar-512.png", "apps/iconos/yemanya-mar-maskable-512.png", "yemanya/", "yemanya/index.html",
   "lobos/", "lobos/index.html", "lobos/manifest.webmanifest", "lobos/iconos/lobos-192.png", "lobos/iconos/lobos-512.png", "lobos/iconos/lobos-maskable-512.png", "lobos/libro/libro.js", "lobos/libro/idil.js", "lobos/libro/idil-portada.jpg", "lobos/modelos/lobo.glb", "lobos/libro/portada.jpg",
   "durakinesis/", "durakinesis/index.html", "durakinesis/manifest.webmanifest", "durakinesis/iconos/duraki-192.png", "durakinesis/iconos/duraki-512.png", "durakinesis/iconos/duraki-maskable-512.png", "durakinesis/js/base.js", "durakinesis/js/cielo.js", "durakinesis/js/radar.js", "durakinesis/js/cuerpo.js", "durakinesis/js/efectos.js", "durakinesis/js/espacio.js", "durakinesis/js/juego.js", "durakinesis/js/lunas.js", "durakinesis/js/mezcla.js", "durakinesis/js/mundo.js", "durakinesis/js/poderes.js", "durakinesis/js/red.js", "durakinesis/js/render.js", "durakinesis/js/sonido.js", "durakinesis/js/textos.js", "durakinesis/js/zen.js", "durakinesis/js/usuarios.js", "durakinesis/js/venenos.js", "durakinesis/js/camino.js", "durakinesis/js/aspectos.js", "durakinesis/media/intro.json", "durakinesis/media/portada.json", "durakinesis/media/intro.mp4", "durakinesis/media/titulo.mp4", "durakinesis/v1/index.html", "durakinesis/v1/media/titulo.mp4", "durakinesis/v1/media/intro.mp4", "durakinesis/v1/media/estrella.jpg", "durakinesis/js/biblioteca.js", "durakinesis/js/verbo.js", "durakinesis/js/natura.js", "durakinesis/js/vida.js", "durakinesis/js/cubre.js", "durakinesis/js/preceptos.js", "durakinesis/js/linajes.js", "durakinesis/js/rito.js", "durakinesis/js/estela.js",
   "clara/salto.js", "umbral.js", "rotulos.js", "fruto-vivo.js", "nave-humana.js", "patrones-vivos.js", "patrones-vivos.bin", "orquesta/esferas/funk.js",

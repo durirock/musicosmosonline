@@ -286,7 +286,7 @@
   #viaje-ctrl{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:60;display:none;gap:12px;}
   body.viajando #viaje-ctrl{display:flex;}
   body.viajando #dock, body.viajando #filtro-bar, body.viajando #hint{opacity:0;pointer-events:none;}
-  body.viajando #filtro-bar *{pointer-events:none;}
+  body.viajando #filtro-bar *,body.viajando #dock *{pointer-events:none;}
   #viaje-ctrl .icon-btn{border-color:rgba(255,227,194,.45);color:#ffe3c2;background:rgba(10,6,2,.35);}
 
   @media(max-width:600px){
@@ -299,6 +299,112 @@
     #memoria-leyenda{bottom:108px;}
   }
   body.recordando #filtro-bar{opacity:.3;}
+
+  /* ---------- EL MUELLE: consola de una línea + lista ---------- */
+  #dock{left:auto;right:16px;bottom:16px;width:400px;align-items:stretch;gap:8px;--voz:#9fb8c4;
+    font-family:'Share Tech Mono',monospace;}
+  body:not(.viajando) #consola{pointer-events:auto;}
+  #dock-panel{max-width:none;max-height:none;height:0;display:flex;flex-direction:column;border-radius:16px;visibility:hidden;
+    background:rgba(3,11,18,.78);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
+  #dock-panel.open{height:calc(100vh - 16px - 62px - 8px - 150px);visibility:visible;}
+  #tabs{flex:none;align-items:center;background:none;border:none;border-bottom:1px solid var(--line);border-radius:0;padding:0 6px;}
+  .tab{padding:11px 10px;letter-spacing:1px;white-space:nowrap;border-bottom:2px solid transparent;}
+  .tab.active{background:none;border-bottom-color:var(--calipso);}
+  #nube-estado{margin-left:auto;padding:0 8px;font-size:10.5px;color:var(--text-dim);white-space:nowrap;}
+  #nube-estado a{color:inherit;}
+  #nube-estado.nube{color:var(--calipso-bright);}
+  #voces-filtro{flex:none;padding:8px 10px 6px;border-bottom:1px solid rgba(0,232,200,.1);}
+  #panel{flex:1;min-height:0;max-width:none;max-height:none;background:none;border:none;padding:4px 6px 10px;overscroll-behavior:contain;}
+
+  .bandas{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;}
+  .banda{padding:6px 2px 5px;border:0;border-top:3px solid var(--c);border-radius:0 0 8px 8px;background:color-mix(in srgb,var(--c) 7%,transparent);
+    color:var(--text-dim);font:11px 'Share Tech Mono',monospace;line-height:1.3;cursor:pointer;text-align:center;}
+  .banda b{display:block;font-weight:400;font-size:14px;color:var(--c);}
+  .banda.on{background:color-mix(in srgb,var(--c) 30%,transparent);color:#fff;}
+  .banda.vacia{opacity:.4;}
+  .f-linea{display:flex;align-items:center;gap:6px;margin-top:7px;overflow-x:auto;scrollbar-width:none;}
+  .f-linea::-webkit-scrollbar{display:none;}
+  .f-chip{flex:none;min-height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--line);background:none;color:var(--text-dim);
+    font:11px 'Share Tech Mono',monospace;cursor:pointer;white-space:nowrap;}
+  .f-chip.on{color:var(--calipso-bright);border-color:var(--calipso);background:rgba(0,232,200,.14);}
+  .f-chip.orden{color:var(--calipso-bright);border-style:dashed;}
+  .f-nueva{display:flex;gap:6px;margin-top:7px;}
+  .campo{flex:1;min-width:0;height:34px;background:rgba(0,20,24,.6);border:1px solid var(--line);color:var(--text);
+    font:13px 'Share Tech Mono',monospace;padding:0 10px;border-radius:8px;outline:none;}
+  .campo:focus{border-color:var(--calipso);}
+
+  .grupo{display:flex;align-items:center;gap:8px;padding:10px 8px 4px;font-size:11px;letter-spacing:1px;color:var(--c,var(--text-dim));}
+  .grupo::after{content:'';flex:1;height:1px;background:currentColor;opacity:.25;}
+  .vz{border-radius:10px;content-visibility:auto;contain-intrinsic-size:auto 46px;}
+  .vz-fila{display:grid;grid-template-columns:34px minmax(0,1fr) auto 34px;align-items:center;gap:8px;min-height:46px;padding:2px 2px 2px 6px;cursor:pointer;border-radius:10px;}
+  .vz-fila:hover{background:rgba(255,255,255,.04);}
+  .vz.suena .vz-fila{background:color-mix(in srgb,var(--c) 15%,transparent);}
+  .vz-play{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);font-size:11px;cursor:pointer;padding:0;}
+  .vz.suena .vz-play{background:var(--c);color:#021018;}
+  .vz-t{min-width:0;line-height:1.3;}
+  .vz-t b{display:block;font-weight:400;font-size:13.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .vz-t span{font-size:11px;color:var(--text-dim);}
+  .vz-t span em{font-style:normal;color:var(--c);}
+  .vz-tat{font-size:12px;color:#ffe9b0;white-space:nowrap;}
+  .vz-mas{width:34px;height:40px;border:0;background:none;color:var(--text-dim);font-size:16px;cursor:pointer;letter-spacing:1px;}
+  .vz-det{padding:4px 8px 12px 48px;display:flex;flex-direction:column;gap:9px;}
+  .vz-det .lin{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+  .tat{display:grid;grid-template-columns:52px 1fr;gap:8px;width:100%;padding:6px 8px;border:0;border-left:2px solid #ffe9b0;background:rgba(255,233,176,.06);
+    color:var(--text);font:12px 'Share Tech Mono',monospace;text-align:left;line-height:1.4;cursor:pointer;border-radius:0 8px 8px 0;}
+  .tat i{font-style:normal;color:#ffe9b0;} .tat small{display:block;color:var(--text-dim);font-size:11px;}
+  .b-mini{min-height:32px;padding:0 11px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--calipso-bright);font:11.5px 'Share Tech Mono',monospace;cursor:pointer;}
+  .b-mini.borrar{color:#ff9d9d;border-color:rgba(255,141,141,.35);margin-left:auto;}
+  .msg-card{padding:8px 10px;margin:0 2px 6px;border-radius:10px;}
+  .msg-card .m-top{margin-bottom:2px;} .msg-card .m-preview{margin-bottom:4px;}
+  .msg-card .m-top,.cal-link{font-size:11px;} .cal-link{color:#b9a2ff;margin-left:8px;}
+  .empty-state{padding:26px 14px;}
+  .pie-v{text-align:center;padding:12px 0 4px;font-size:10.5px;} .pie-v a{color:var(--text-dim);}
+
+  #consola{display:flex;align-items:center;gap:4px;height:62px;padding:0 8px;border-radius:16px;
+    background:rgba(3,11,18,.82);border:1px solid color-mix(in srgb,var(--voz) 45%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
+  #play-big-btn{flex:none;width:42px;height:42px;font-size:15px;color:var(--voz);border:1.5px solid var(--voz);padding:0;
+    background:color-mix(in srgb,var(--voz) 14%,transparent);}
+  #play-big-btn.playing{border-color:var(--voz);color:#021018;background:var(--voz);}
+  #play-big-btn:hover{box-shadow:0 0 18px -4px var(--voz);}
+  #con-medio{flex:1;min-width:0;padding:0 6px;}
+  #con-pie{display:flex;gap:8px;align-items:center;}
+  #now-playing{max-width:none;line-height:1.5;margin:0;min-height:0;font-size:12.5px;letter-spacing:0;color:var(--text);}
+  #con-tiempo{flex:none;font-size:11px;color:var(--text-dim);font-variant-numeric:tabular-nums;}
+  #con-linea{position:relative;flex:1;height:18px;cursor:pointer;touch-action:none;}
+  #con-linea::before{content:'';position:absolute;left:0;right:0;top:8px;height:3px;border-radius:2px;background:rgba(255,255,255,.13);}
+  #con-linea i{position:absolute;left:0;top:8px;height:3px;width:0;border-radius:2px;background:var(--voz);}
+  #con-marcas b{position:absolute;top:3px;width:3px;height:13px;margin-left:-1.5px;border-radius:2px;background:#ffe9b0;box-shadow:0 0 6px rgba(255,220,140,.8);}
+  .con-b{flex:none;position:relative;width:34px;height:42px;padding:0;border:0;background:none;color:var(--text-dim);cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .con-b svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+  .con-b:hover{color:var(--text);} .con-b.on,.con-b[aria-expanded="true"]{color:var(--calipso-bright);}
+  #dock .con-b{padding:0;} #dock #dock-toggle{margin:0;border:0;border-radius:0;background:none;padding:0;}
+  #dock-toggle .badge{top:2px;right:0;min-width:15px;border-radius:8px;background:var(--violet);color:#fff;font-size:9px;line-height:15px;}
+  .con-b.tatuar{width:40px;height:40px;border-radius:50%;font-size:17px;color:#ffe9b0;border:1px solid rgba(255,233,176,.5);opacity:.25;pointer-events:none;transition:opacity .3s,transform .15s;}
+  body.voz-suena .con-b.tatuar{opacity:1;pointer-events:auto;}
+  .tatuar:active{transform:scale(.86);}
+  .tatuar.marca{animation:tatuado .9s ease-out;}
+  @keyframes tatuado{0%{box-shadow:0 0 0 0 rgba(255,233,176,.9);background:#ffe9b0;color:#1a1200}100%{box-shadow:0 0 0 26px rgba(255,233,176,0);}}
+  #viaje-ctrl .tatuar{display:none;color:#ffe9b0;} body.voz-suena #viaje-ctrl .tatuar{display:flex;}
+  .btn-tatuar{width:100%;min-height:44px;margin-bottom:10px;border-radius:10px;border:1px solid rgba(255,233,176,.5);background:rgba(255,233,176,.08);color:#ffe9b0;font:13px 'Share Tech Mono',monospace;cursor:pointer;}
+  #dock button:focus-visible,.btn-tatuar:focus-visible{outline:2px solid var(--calipso-bright);outline-offset:1px;}
+  #toast{bottom:92px;white-space:normal;text-align:center;width:max-content;max-width:min(88vw,420px);background:rgba(3,24,28,.94);}
+  #hint{bottom:100px;}
+
+  @media(max-width:899px){
+    #dock{left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));width:auto;gap:6px;}
+    #dock-panel.open{height:min(62vh,560px);height:min(62dvh,560px);}
+    #consola{height:58px;padding:0 6px;gap:2px;}
+    #prev-btn{display:none;}
+    .con-b{width:32px;}
+    #filtro-bar{bottom:76px;top:auto;max-width:none;width:max-content;flex-wrap:nowrap;}
+    body.muelle-abierto #filtro-bar,body.muelle-abierto #hint{opacity:0;pointer-events:none;}
+    body.muelle-abierto #filtro-bar *{pointer-events:none;}
+    #hint{bottom:112px;width:90vw;}
+    #memoria-leyenda{bottom:116px;}
+    #toast{bottom:78px;}
+    body.muelle-abierto #toast{bottom:calc(min(62dvh,560px) + 84px);}
+  }
+  @media(max-height:500px){ #dock-panel.open{height:calc(100vh - 84px);} #hint{display:none;} }
 </style>
 </head>
 <body>
@@ -315,7 +421,7 @@
   <a id="v2-link" href="kairos2.html" title="Kairós 2.0 · el huracán de los recuerdos" style="pointer-events:auto;align-self:center;margin-left:10px;padding:4px 12px;border-radius:14px;border:1px solid rgba(127,216,255,.55);color:#bfeaff;text-decoration:none;font:13px Georgia,serif;letter-spacing:.12em;box-shadow:0 0 14px rgba(127,216,255,.25)">2.0 ✦</a>
   <div style="display:flex;flex-direction:column;align-items:flex-end;">
     <div id="resonancia">RESONANCIA <b id="res-count">0</b></div>
-    <button id="notif-btn">🔔 activar avisos</button>
+    <button id="notif-btn">◔ activar avisos</button>
     <button id="boveda-btn" style="display:none;">◈ elegir carpeta de respaldo</button>
     <button id="viaje-btn" title="viaje por la memoria (Esc para salir · → siguiente)">✧ viaje</button>
   </div>
@@ -326,39 +432,41 @@
 <div id="nostalgia"></div>
 <div id="memoria-leyenda"></div>
 <button id="foco-cerrar" title="volver al núcleo">✕</button>
-<div id="viaje-ctrl"><button class="icon-btn" id="viaje-sig" title="siguiente recuerdo">⏭</button><button class="icon-btn" id="viaje-fin" title="terminar el viaje">✕</button></div>
+<div id="viaje-ctrl"><button class="icon-btn tatuar" title="tatuar este instante">✦</button><button class="icon-btn" id="viaje-sig" title="siguiente recuerdo">⏭</button><button class="icon-btn" id="viaje-fin" title="terminar el viaje">✕</button></div>
 
+<!-- EL MUELLE · una consola de una línea siempre a mano; la lista se abre encima (celular) o al costado (PC) -->
 <div id="dock">
   <div id="dock-panel">
     <div id="tabs">
-      <div class="tab active" data-tab="transito">En tránsito<span class="badge" id="badge-transito" style="display:none;">0</span></div>
+      <div class="tab active" data-tab="audios">Voces</div>
+      <div class="tab" data-tab="transito">En tránsito<span class="badge" id="badge-transito" style="display:none;">0</span></div>
       <div class="tab" data-tab="llegados">Llegados<span class="badge" id="badge-llegados" style="display:none;">0</span></div>
-      <div class="tab" data-tab="audios">Audios</div>
-      <div class="tab" data-tab="reproducir">Reproducir</div>
+      <span id="nube-estado"></span>
     </div>
+    <div id="voces-filtro"></div>
     <div id="panel">
-    <div id="view-transito"></div>
-    <div id="view-llegados" style="display:none;"></div>
-    <div id="view-audios" style="display:none;"></div>
-    <div id="view-reproducir" style="display:none;">
-      <div id="reproducir-wrap">
-        <div id="playback-tag-filter" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:12px;"></div>
-        <div style="display:flex;gap:14px;align-items:center;justify-content:center;">
-          <button id="prev-btn" class="icon-btn">⏮</button>
-          <button id="play-big-btn">▶</button>
-          <button id="skip-btn" class="icon-btn">⏭</button>
-        </div>
-        <div id="now-playing"></div>
-        <audio id="now-playing-audio"></audio>
-      </div>
-    </div>
+      <div id="view-audios"></div>
+      <div id="view-transito" style="display:none;"></div>
+      <div id="view-llegados" style="display:none;"></div>
     </div>
   </div>
-  <button id="dock-toggle">☰ menú<span class="badge" id="badge-toggle" style="display:none;">0</span></button>
+  <div id="consola">
+    <button id="play-big-btn" title="reproducir" aria-label="reproducir">▶</button>
+    <div id="con-medio">
+      <div id="now-playing"></div>
+      <div id="con-pie"><div id="con-linea"><i></i><span id="con-marcas"></span></div><span id="con-tiempo"></span></div>
+    </div>
+    <button class="con-b tatuar" title="me reconocí: tatuar este instante" aria-label="tatuar este instante">✦</button>
+    <button class="con-b" id="azar-btn" title="al azar" aria-label="al azar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.5c5 0 6 10 11 10H21M3 17h3.5c1.7 0 2.9-1.2 3.9-2.8M13.6 9.8C14.6 8.2 15.800 7 17.500 7H21M18.500 4.500 21 7l-2.500 2.500M18.500 14.500 21 17l-2.500 2.500"/></svg></button>
+    <button class="con-b" id="prev-btn" title="anterior" aria-label="anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6v12l-9-6zM6 6v12"/></svg></button>
+    <button class="con-b" id="skip-btn" title="siguiente" aria-label="siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12l9-6zM18 6v12"/></svg></button>
+    <button class="con-b" id="dock-toggle" title="la lista" aria-label="la lista" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="badge" id="badge-toggle" style="display:none;">0</span></button>
+    <audio id="now-playing-audio"></audio>
+  </div>
 </div>
 
 <div id="top-toggle-wrap">
-  <div class="pill-btn" id="toggle-cards-btn">📝 ver mensajes</div>
+  <div class="pill-btn" id="toggle-cards-btn">✎ ver mensajes</div>
 </div>
 
 <div id="pulsar-actions">
@@ -382,9 +490,10 @@ window.MENU_VIVO = { cajon: { arriba: 40, derecha: 12, hojas: [
   { sel: '#viaje-btn', simbolo: '✧', nombre: ['Viaje por la memoria', 'Journey through memory'] },
   '#notif-btn', '#boveda-btn',
   { sel: '#v2-link', simbolo: '✦', nombre: ['Kairós 2.0', 'Kairós 2.0'] }
-] } };
+] }, paneles: ['#dock-panel'] };
 </script>
 <script src="portal.js" data-mundo="kairos"></script>
+<script src="kairos-voz.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js" crossorigin="anonymous"></script>
@@ -900,6 +1009,9 @@ function streakTexture(){
 const texWhiteHot=radialTexture('rgba(255,255,255,1)','rgba(0,232,200,0.9)');
 const texCalipso=radialTexture('rgba(160,255,240,0.95)','rgba(0,190,165,0.5)');
 const texViolet=radialTexture('rgba(210,180,255,0.9)','rgba(120,80,220,0.4)');
+const texHalo=radialTexture('rgba(255,255,255,0.9)','rgba(255,255,255,0.34)');
+const texNucleo=radialTexture('rgba(255,255,255,0.75)','rgba(255,255,255,0.28)');
+const colorVoz=dur=>{ const b=KairosVoz.bandaDe(dur); return b?b.hex:'#9fb8c4'; };
 const texStreak=streakTexture();
 
 /* ----------------- EL PULSAR KAIRÓS ----------------- */
@@ -1153,7 +1265,7 @@ function setCardsVisible(v){
   cardsVisible=v;
   aplicarVisibilidad();
   const btn=document.getElementById('toggle-cards-btn');
-  if(btn) btn.textContent = v ? '✕ ocultar mensajes' : '📝 ver mensajes';
+  if(btn) btn.textContent = v ? '✕ ocultar mensajes' : '✎ ver mensajes';
 }
 async function syncTextCards(){
   const all=await dbGetAll('messages');
@@ -1170,15 +1282,16 @@ function addAudioCard(msg){
   cardedAudioIds.add(msg.id);
 
   const core=new THREE.Sprite(new THREE.SpriteMaterial({
-    map:texWhiteHot, color:0xffffff, blending:THREE.AdditiveBlending, transparent:true, depthWrite:false
+    map:texNucleo, color:0xffffff, blending:THREE.AdditiveBlending, transparent:true, depthWrite:false
   }));
   core.scale.set(1.6,1.6,1);
   const halo=new THREE.Sprite(new THREE.SpriteMaterial({
-    map:texViolet, color:0x9b6bff, blending:THREE.AdditiveBlending, transparent:true, depthWrite:false, opacity:0.7
+    map:texHalo, color:colorVoz(msg.dur), blending:THREE.AdditiveBlending, transparent:true, depthWrite:false, opacity:0.7
   }));
   halo.scale.set(3.4,3.4,1);
   halo.add(core);
-  halo.userData.msgId=msg.id;
+  core.material.color.set(colorVoz(msg.dur)).lerp(new THREE.Color(0xffffff),0.12);
+  halo.userData.msgId=msg.id; halo.userData.dur=msg.dur;
 
   const idx=audioCards.length;
   const golden=Math.PI*(3-Math.sqrt(5));
@@ -1274,16 +1387,20 @@ let filtroTipo='todo';
 const ORBITA={ dirty:true };
 function todosLosCuerpos(){ return textCards.concat(audioCards, mediaCards); }
 function pasaFiltro(tipo){ return filtroTipo==='todo' || filtroTipo===tipo; }
+/* bandas de duración elegidas en la lista: vacío = todas. Mandan en la lista, en el azar y en el cielo */
+const bandasOn=new Set();
+const pasaBanda=dur=>{ if(!bandasOn.size) return true; const b=KairosVoz.bandaDe(dur); return !!b && bandasOn.has(b.id); };
+function pasaCuerpo(sp){ const u=sp.userData; return pasaFiltro(u.tipo) && (u.tipo!=='audio' || pasaBanda(u.dur)); }
 function marcarCuerpo(sp, msg, tipo){
   const u=sp.userData;
   u.fecha=fechaDe(msg); u.tipo=tipo; u.creado=msg.createdAt||0;
   u.phase=u.phase!=null?u.phase:Math.random()*Math.PI*2;
-  sp.visible=cardsVisible && pasaFiltro(tipo);
+  sp.visible=cardsVisible && pasaCuerpo(sp);
   ORBITA.dirty=true;
   pintarFiltro();
 }
 function aplicarVisibilidad(){
-  todosLosCuerpos().forEach(sp=>{ sp.visible=cardsVisible && pasaFiltro(sp.userData.tipo); });
+  todosLosCuerpos().forEach(sp=>{ sp.visible=cardsVisible && pasaCuerpo(sp); });
 }
 function aplicarOrden(){
   const golden=Math.PI*(3-Math.sqrt(5));
@@ -1336,7 +1453,7 @@ document.addEventListener('click', e=>{
   e.stopPropagation();
   filtroTipo=c.dataset.filtro;
   if(!cardsVisible) setCardsVisible(true); else aplicarVisibilidad();
-  if(FOCO.sp && !pasaFiltro(FOCO.sp.userData.tipo)) FOCO.salir();
+  if(FOCO.sp && !pasaCuerpo(FOCO.sp)) FOCO.salir();
   pintarFiltro();
 });
 
@@ -1868,7 +1985,7 @@ renderer.domElement.addEventListener('pointerup', e=>{
 /* ---------------------------------------------------------------------
    6. GRABACIÓN DE VOZ
    --------------------------------------------------------------------- */
-let mediaRecorder=null, audioChunks=[], recordedBlob=null, isRecording=false, chosenMime='';
+let ultimaDur=null, mediaRecorder=null, audioChunks=[], recordedBlob=null, isRecording=false, chosenMime='';
 
 function pickMimeType(){
   if(!('MediaRecorder' in window) || !MediaRecorder.isTypeSupported) return '';
@@ -1956,10 +2073,12 @@ async function startRecording(){
       setTimeout(()=>{
         const title=transcript ? transcript.trim().slice(0,42) : '';
         const autoTags=transcript ? guessTagsFromText(transcript) : [];
-        commitMessage({type:'voice', text:'', hasAudio:true, blob:recordedBlob, title, transcript, autoTags});
+        commitMessage({type:'voice', text:'', hasAudio:true, blob:recordedBlob, title, transcript, autoTags, dur:ultimaDur});
       }, 650);
     };
-    mediaRecorder.start();
+    mediaRecorder.start(1000);      // por trozos: una grabación larga no queda entera en el aire
+    const grabT0=performance.now();
+    mediaRecorder.addEventListener('stop',()=>{ ultimaDur=Math.round((performance.now()-grabT0)/1000); },{once:true});
     isRecording=true;
     setRecStatus('grabando... tocá para detener');
     return true;
@@ -2084,7 +2203,7 @@ function openTextCompose(){
 }
 
 /* el mensaje se guarda EN EL MOMENTO en que se termina de grabar o escribir */
-async function commitMessage({type, text, hasAudio, blob, title, transcript, autoTags}){
+async function commitMessage({type, text, hasAudio, blob, title, transcript, autoTags, dur}){
   const id=uid();
   const msg={
     id, type, text, hasAudio, createdAt:Date.now(), bounces:[],
@@ -2092,6 +2211,7 @@ async function commitMessage({type, text, hasAudio, blob, title, transcript, aut
     title: title||'',
     transcript: transcript||''
   };
+  if(hasAudio && dur!=null) msg.dur=dur;
   await dbPut('messages', msg);
   if(hasAudio && blob) await dbPut('audio', {id, blob});
 
@@ -2259,19 +2379,27 @@ async function confirmSchedule(){
    --------------------------------------------------------------------- */
 function switchTab(name){
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.tab===name));
-  document.getElementById('view-transito').style.display = name==='transito' ? 'block':'none';
-  document.getElementById('view-llegados').style.display = name==='llegados' ? 'block':'none';
-  document.getElementById('view-audios').style.display = name==='audios' ? 'block':'none';
-  document.getElementById('view-reproducir').style.display = name==='reproducir' ? 'block':'none';
+  for(const v of ['transito','llegados','audios']) document.getElementById('view-'+v).style.display = name===v ? 'block':'none';
+  document.getElementById('voces-filtro').style.display = name==='audios' ? 'block':'none';
+  document.getElementById('panel').scrollTop=0;
 }
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>switchTab(t.dataset.tab)));
 
-/* ----- botón único de menú, se colapsa/expande ----- */
+/* ----- la lista se abre y se recoge desde la consola; en PC recuerda cómo quedó ----- */
 const dockToggle=document.getElementById('dock-toggle');
 const dockPanel=document.getElementById('dock-panel');
+const ANCHO=matchMedia('(min-width:900px)');
+function abrirMuelle(si, callado){
+  dockPanel.classList.toggle('open', si);
+  document.body.classList.toggle('muelle-abierto', si);
+  dockToggle.setAttribute('aria-expanded', String(si));
+  if(!callado && ANCHO.matches) localStorage.setItem('kairos_muelle', si?'1':'0');
+}
 dockToggle.addEventListener('click', (e)=>{
   e.stopPropagation();
-  dockPanel.classList.toggle('open');
+  const si=!dockPanel.classList.contains('open');
+  if(si && document.getElementById('badge-llegados').textContent!=='0') switchTab('llegados');
+  abrirMuelle(si);
 });
 
 /* ----- botones flotantes de grabar/texto al tocar el pulsar ----- */
@@ -2286,8 +2414,6 @@ document.getElementById('pa-play').addEventListener('click', (e)=>{
   e.stopPropagation();
   pulsarActions.classList.remove('show');
   topToggleWrap.classList.remove('show');
-  switchTab('reproducir');
-  dockPanel.classList.add('open');
   audioReactSource='central';
   playNext();
 });
@@ -2419,12 +2545,15 @@ document.addEventListener('pointerdown', (e)=>{
     pulsarActions.classList.remove('show');
     topToggleWrap.classList.remove('show');
   }
-  if(dockPanel.classList.contains('open') && !dockPanel.contains(e.target) && !dockToggle.contains(e.target)){
-    dockPanel.classList.remove('open');
+  if(!ANCHO.matches && dockPanel.classList.contains('open') && !document.getElementById('dock').contains(e.target) && !overlayBg.contains(e.target)){
+    abrirMuelle(false);
   }
 });
 
 async function deleteMessageCompletely(id){
+  const previo=await dbGet('messages', id);
+  if(previo && previo.tatuajes) KairosVoz.olvidar(id);
+  if(currentlyPlayingId===id) stopShuffle();
   await dbDelete('messages', id);
   try{ await dbDelete('audio', id); }catch(e){}
   try{ await dbDelete('media', id); }catch(e){}
@@ -2476,107 +2605,109 @@ async function removeTagDef(name){
   }
 }
 
+/* ----------------- LA LISTA DE VOCES: color y clase por duración ----------------- */
+const LISTA={ orden:localStorage.getItem('kairos_orden')||'fecha', abierta:null, etiquetas:false, ids:[] };
+const ORDENES={ fecha:'↓ recientes', dur:'↓ por duración', tat:'↓ más tatuadas' };
+const limpio=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fechaBreve=ts=>new Date(ts).toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric'});
+function nombreVoz(msg){ return msg.title || 'voz del '+fechaBreve(msg.createdAt); }
+
+function filaVoz(msg, defs){
+  const b=KairosVoz.bandaDe(msg.dur), tats=msg.tatuajes||[], abierta=LISTA.abierta===msg.id, id=limpio(msg.id);
+  const prox=msg.bounces.filter(x=>!x.arrived).sort((x,y)=>x.timestamp-y.timestamp)[0];
+  let det='';
+  if(abierta) det=`<div class="vz-det">
+      <div class="lin"><input class="campo" type="text" value="${limpio(msg.title)}" placeholder="ponle nombre" aria-label="nombre"><button class="b-mini" data-a="nombre">guardar</button></div>
+      ${tats.map(x=>`<button class="tat" data-a="ir" data-seg="${+x.seg}" title="volver a ese instante"><i>✦ ${KairosVoz.reloj(x.seg)}</i><span>viajó ${KairosVoz.viaje(x.pasado)}<small>${new Date(x.t).toLocaleString('es-CL',{dateStyle:'medium',timeStyle:'short'})}</small></span></button>`).join('')}
+      ${defs.length?`<div class="lin">${defs.map(t=>`<button class="f-chip${(msg.tags||[]).includes(t)?' on':''}" data-a="etiqueta" data-tag="${limpio(t)}">${limpio(t)}</button>`).join('')}</div>`:''}
+      <div class="lin">${msg.bounces.length?`<span style="font-size:11px;color:var(--text-dim)">${prox?'vuelve '+formatEta(prox.timestamp):'ya llegó'}</span>`:'<button class="b-mini" data-a="programar">programar</button>'}<button class="b-mini borrar" data-a="eliminar">eliminar</button></div>
+    </div>`;
+  return `<div class="vz${msg.id===currentlyPlayingId?' suena':''}" data-id="${id}" style="--c:${b?b.hex:'#9fb8c4'}">
+    <div class="vz-fila"><button class="vz-play" data-a="sonar" aria-label="escuchar">▶</button>
+      <div class="vz-t"><b>${limpio(nombreVoz(msg))}</b><span><em>${msg.dur!=null?KairosVoz.reloj(msg.dur):'…'}</em> · ${msg.title?fechaBreve(msg.createdAt)+' · ':''}${haceCuanto(msg.createdAt)}</span></div>
+      <span class="vz-tat">${tats.length?'✦ '+tats.length:''}</span>
+      <button class="vz-mas" data-a="mas" aria-label="más" aria-expanded="${abierta}">⋯</button></div>${det}</div>`;
+}
+
 async function renderAudios(){
-  const all=await dbGetAll('messages');
-  const audios=all.filter(m=>m.hasAudio).sort((a,b)=>b.createdAt-a.createdAt);
-  const wrap=document.getElementById('view-audios');
-  const tagDefs=getTagDefs();
+  const voces=(await dbGetAll('messages')).filter(m=>m.hasAudio);
+  const defs=getTagDefs(), cuenta={};
+  selectedPlaybackTags.forEach(t=>{ if(!defs.includes(t)) selectedPlaybackTags.delete(t); });
+  voces.forEach(m=>{ const b=KairosVoz.bandaDe(m.dur); if(b) cuenta[b.id]=(cuenta[b.id]||0)+1; });
+  // mientras se escribe un nombre no se redibuja debajo de los dedos
+  const foco=document.activeElement, escribiendo=foco && foco.tagName==='INPUT' && dockPanel.contains(foco);
 
-  const managerHtml=`
-    <h3 class="section-label">Etiquetas</h3>
-    <div class="custom-date-row" style="margin-bottom:8px;">
-      <input type="text" id="new-tagdef-input" placeholder="nombre de etiqueta" style="flex:1;min-width:110px;">
-      <button class="mini-btn" id="new-tagdef-btn">crear</button>
-    </div>
-    <div id="tagdef-list" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;">
-      ${tagDefs.length===0
-        ? '<span style="font-size:10.5px;color:var(--text-dim);">todavía no definiste ninguna</span>'
-        : tagDefs.map(t=>`<span class="bounce-chip">${t.replace(/</g,'&lt;')}<span class="x" data-deltag="${t.replace(/"/g,'&quot;')}">✕</span></span>`).join('')}
-    </div>
-  `;
+  if(!escribiendo) document.getElementById('voces-filtro').innerHTML=`
+    <div class="bandas">${KairosVoz.BANDAS.map(b=>`<button class="banda${bandasOn.has(b.id)?' on':''}${cuenta[b.id]?'':' vacia'}" data-banda="${b.id}" style="--c:${b.hex}" title="${b.largo}" aria-pressed="${bandasOn.has(b.id)}"><b>${cuenta[b.id]||0}</b>${b.n}</button>`).join('')}</div>
+    <div class="f-linea"><button class="f-chip orden" data-orden>${ORDENES[LISTA.orden]}</button>
+      ${defs.map(t=>`<button class="f-chip${selectedPlaybackTags.has(t)?' on':''}" data-filtrotag="${limpio(t)}">${LISTA.etiquetas?'✕ ':''}${limpio(t)}</button>`).join('')}
+      <button class="f-chip${LISTA.etiquetas?' on':''}" data-etiquetas title="crear o quitar etiquetas">${LISTA.etiquetas?'listo':defs.length?'±':'+ etiqueta'}</button></div>
+    ${LISTA.etiquetas?'<div class="f-nueva"><input class="campo" id="new-tagdef-input" type="text" placeholder="nueva etiqueta"><button class="b-mini" data-crear>crear</button></div>':''}`;
 
-  if(audios.length===0){
-    wrap.innerHTML=managerHtml+'<div class="empty-state">Todavía no grabaste ningún audio.</div>';
-  } else {
-    let cardsHtml='';
-    for(const msg of audios){
-      const rec=await dbGet('audio', msg.id);
-      const src=rec ? URL.createObjectURL(rec.blob) : '';
-      const tags=msg.tags||[];
-      const scheduleHtml = msg.bounces.length===0
-        ? `<div class="bounce-line"><span>sin programar</span><span class="cal-link" data-schedule="${msg.id}">programar</span></div>`
-        : msg.bounces.map(b=>`<div class="bounce-line${b.arrived?' arrived':''}"><span>${b.arrived?'llegó':formatEta(b.timestamp)}</span></div>`).join('');
-      const tagToggleHtml = tagDefs.length===0
-        ? ''
-        : tagDefs.map(t=>{
-            const on=tags.includes(t);
-            return `<span class="mini-btn${on?' tag-on':''}" data-toggletag="${msg.id}" data-tag="${t.replace(/"/g,'&quot;')}" style="margin:3px 4px 0 0;display:inline-block;">${t.replace(/</g,'&lt;')}</span>`;
-          }).join('');
-      cardsHtml+=`
-        <div class="msg-card">
-          <div class="m-top"><span>${new Date(msg.createdAt).toLocaleDateString('es-CL')}</span>
-          <span><span class="cal-link" data-delete="${msg.id}" style="color:#ff8d8d;">eliminar</span></span></div>
-          <div class="custom-date-row" style="margin-bottom:8px;">
-            <input type="text" data-titleinput="${msg.id}" value="${(msg.title||'').replace(/"/g,'&quot;')}" placeholder="ponele nombre..." style="flex:1;min-width:110px;">
-            <button class="mini-btn" data-savetitle="${msg.id}">guardar</button>
-          </div>
-          <audio controls style="width:100%;margin-bottom:8px;" src="${src}"></audio>
-          <div>${tagToggleHtml}</div>
-          ${scheduleHtml}
-        </div>
-      `;
-    }
-    wrap.innerHTML=managerHtml+cardsHtml;
+  const orden=b=>b?KairosVoz.BANDAS.indexOf(b):99;
+  const lista=voces.filter(m=>pasaBanda(m.dur) && messagePassesTagFilter(m));
+  lista.sort((a,b)=>LISTA.orden==='dur' ? (orden(KairosVoz.bandaDe(a.dur))-orden(KairosVoz.bandaDe(b.dur)))||(b.createdAt-a.createdAt)
+    : LISTA.orden==='tat' ? ((b.tatuajes||[]).length-(a.tatuajes||[]).length)||(b.createdAt-a.createdAt) : b.createdAt-a.createdAt);
+  LISTA.ids=lista.map(m=>m.id);
+  if(!escribiendo){
+    let previo;
+    document.getElementById('view-audios').innerHTML=(lista.length ? lista.map(m=>{
+      let g='';
+      if(LISTA.orden==='dur'){ const b=KairosVoz.bandaDe(m.dur); if(b!==previo){ previo=b; g=`<div class="grupo" style="--c:${b?b.hex:'#9fb8c4'}">${b?b.largo:'midiendo'}</div>`; } }
+      return g+filaVoz(m, defs);
+    }).join('') : `<div class="empty-state">${voces.length?'Ninguna voz con ese filtro.':'Aún no hay voces.<br>Toca el sol y déjale algo a tu futuro.'}</div>`)
+      +'<div class="pie-v"><a href="tiempo-v1.html">◁ la versión anterior de Kairós</a></div>';
   }
+  LISTA.total=voces.length;
+  pintarConsola();
+}
 
-  document.getElementById('new-tagdef-btn').addEventListener('click', async ()=>{
-    const input=document.getElementById('new-tagdef-input');
-    await addTagDef(input.value);
-    input.value='';
-    renderAudios();
-  });
-  wrap.querySelectorAll('[data-deltag]').forEach(el=>{
-    el.addEventListener('click', async ()=>{
-      await removeTagDef(el.dataset.deltag);
-      renderAudios();
-    });
-  });
-  wrap.querySelectorAll('.cal-link[data-schedule]').forEach(el=>{
-    el.addEventListener('click', async ()=>{
-      pendingMessage=await dbGet('messages', el.dataset.schedule);
-      openScheduleStep();
-    });
-  });
-  wrap.querySelectorAll('.cal-link[data-delete]').forEach(el=>{
-    el.addEventListener('click', async ()=>{
-      if(confirm('¿Eliminar este audio para siempre? No se puede deshacer.')){
-        await deleteMessageCompletely(el.dataset.delete);
-      }
-    });
-  });
-  wrap.querySelectorAll('[data-toggletag]').forEach(el=>{
-    el.addEventListener('click', async ()=>{
-      const id=el.dataset.toggletag, tag=el.dataset.tag;
-      const msg=await dbGet('messages', id);
-      if(!msg) return;
-      msg.tags=msg.tags||[];
-      if(msg.tags.includes(tag)) msg.tags=msg.tags.filter(t=>t!==tag);
-      else msg.tags.push(tag);
-      await dbPut('messages', msg);
-      renderAudios();
-    });
-  });
-  wrap.querySelectorAll('[data-savetitle]').forEach(el=>{
-    el.addEventListener('click', async ()=>{
-      const id=el.dataset.savetitle;
-      const input=wrap.querySelector(`[data-titleinput="${id}"]`);
-      const msg=await dbGet('messages', id);
-      if(!msg) return;
-      msg.title=(input.value||'').trim();
-      await dbPut('messages', msg);
-      showToast('Nombre guardado.');
-    });
-  });
+document.getElementById('voces-filtro').addEventListener('click', async e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  const alternar=(set,x)=>set.has(x)?set.delete(x):set.add(x);
+  b.blur();
+  if(b.dataset.banda){ alternar(bandasOn,b.dataset.banda); if(bandasOn.size && !cardsVisible) setCardsVisible(true); else aplicarVisibilidad(); }
+  else if('orden' in b.dataset){ const k=Object.keys(ORDENES); LISTA.orden=k[(k.indexOf(LISTA.orden)+1)%k.length]; localStorage.setItem('kairos_orden',LISTA.orden); }
+  else if('etiquetas' in b.dataset) LISTA.etiquetas=!LISTA.etiquetas;
+  else if('crear' in b.dataset) await addTagDef(document.getElementById('new-tagdef-input').value);
+  else if(b.dataset.filtrotag){
+    const t=b.dataset.filtrotag;
+    if(!LISTA.etiquetas) alternar(selectedPlaybackTags,t);
+    else if(confirm(`¿Quitar la etiqueta «${t}» de todas las voces?`)) await removeTagDef(t);
+  }
+  renderAudios();
+});
+document.getElementById('voces-filtro').addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target.id==='new-tagdef-input') e.currentTarget.querySelector('[data-crear]').click(); });
+
+document.getElementById('view-audios').addEventListener('click', async e=>{
+  const fila=e.target.closest('.vz'); if(!fila || e.target.tagName==='INPUT') return;
+  const id=fila.dataset.id, b=e.target.closest('[data-a]'), a=b?b.dataset.a:(e.target.closest('.vz-det')?null:'sonar');
+  if(b) b.blur();
+  if(a==='sonar') sonarVoz(id);
+  else if(a==='mas'){ LISTA.abierta=LISTA.abierta===id?null:id; renderAudios(); }
+  else if(a==='ir') sonarVoz(id, parseFloat(b.dataset.seg));
+  else if(a==='nombre'){ const v=fila.querySelector('.campo').value.trim(); await KairosVoz.parche(id,m=>{ m.title=v; }); showToast('Nombre guardado.'); if(SONANDO.id===id) SONANDO.id=null; renderAudios(); }
+  else if(a==='etiqueta'){ const t=b.dataset.tag; await KairosVoz.parche(id,m=>{ m.tags=m.tags||[]; m.tags=m.tags.includes(t)?m.tags.filter(x=>x!==t):m.tags.concat(t); }); renderAudios(); }
+  else if(a==='programar'){ pendingMessage=await dbGet('messages', id); openScheduleStep(); }
+  else if(a==='eliminar'){ if(confirm('¿Eliminar este audio para siempre? No se puede deshacer.')) await deleteMessageCompletely(id); }
+});
+document.getElementById('view-audios').addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target.classList.contains('campo')) e.target.closest('.lin').querySelector('button').click(); });
+
+/* las voces antiguas no traen su duración: se miden de a una, una sola vez, y queda guardada */
+async function medirFaltantes(){
+  let n=0;
+  for(const m of await dbGetAll('messages')){
+    if(!m.hasAudio || m.dur!=null) continue;
+    while(isRecording) await new Promise(r=>setTimeout(r,2000));
+    const rec=await dbGet('audio', m.id); if(!rec||!rec.blob) continue;
+    const dur=await KairosVoz.medir(rec.blob); if(dur==null) continue;
+    await KairosVoz.parche(m.id, x=>{ x.dur=dur; });
+    if(SONANDO.id===m.id){ SONANDO.id=null; pintarConsola(); }
+    const sp=audioCards.find(s=>s.userData.msgId===m.id);
+    if(sp){ sp.userData.dur=dur; sp.material.color.set(colorVoz(dur)); sp.children[0].material.color.set(colorVoz(dur)).lerp(new THREE.Color(0xffffff),0.12); }
+    if(++n%12===0) renderAudios();
+  }
+  if(n){ aplicarVisibilidad(); renderAudios(); }
 }
 
 async function refreshLists(){
@@ -2588,7 +2719,6 @@ async function refreshLists(){
   syncTextCards();
   syncAudioCards();
   syncMediaCards();
-  renderPlaybackTagFilter();
   renderAudios();
   const tagDefs=getTagDefs();
 
@@ -2600,7 +2730,7 @@ async function refreshLists(){
       transitoCount++;
       const card=document.createElement('div');
       card.className='msg-card';
-      const preview=msg.text ? (msg.text.length>90?msg.text.slice(0,90)+'…':msg.text) : msg.hasMedia ? (msg.mediaKind==='video'?'(video)':'(foto)') : '(mensaje de voz)';
+      const preview=msg.text ? (msg.text.length>90?msg.text.slice(0,90)+'…':msg.text) : msg.hasMedia ? (msg.mediaKind==='video'?'(video)':'(foto)') : (msg.title||'voz').replace(/</g,'&lt;');
       const tagToggleHtml = (msg.text && tagDefs.length>0)
         ? '<div style="margin-bottom:6px;">'+tagDefs.map(t=>{
             const on=(msg.tags||[]).includes(t);
@@ -2609,21 +2739,18 @@ async function refreshLists(){
         : '';
       card.innerHTML=`
         <div class="m-top"><span>${new Date(msg.createdAt).toLocaleDateString('es-CL')}</span>
-        <span>${msg.hasAudio?'🎙️':''} ${msg.text?'✎':''} ${msg.hasMedia?(msg.mediaKind==='video'?'▣':'◎'):''}</span></div>
+        <span>${msg.hasAudio?'●':''} ${msg.text?'✎':''} ${msg.hasMedia?(msg.mediaKind==='video'?'▣':'◎'):''}</span></div>
         <div class="m-preview">${preview}</div>
         ${tagToggleHtml}
       `;
       if(msg.bounces.length===0){
-        const line=document.createElement('div');
-        line.className='bounce-line';
-        line.innerHTML=`<span>sin programar todavía</span><span class="cal-link" data-schedule="${msg.id}">programar ahora</span>`;
-        card.appendChild(line);
+        card.querySelector('.m-top span:last-child').insertAdjacentHTML('beforeend', ` <span class="cal-link" data-schedule="${msg.id}">programar</span>`);
       } else {
         msg.bounces.forEach(b=>{
           const line=document.createElement('div');
           line.className='bounce-line'+(b.arrived?' arrived':'');
           line.innerHTML=`<span>${b.arrived? '✓ llegó' : formatEta(b.timestamp)}</span>` +
-            (b.arrived?'':`<span class="cal-link" data-ts="${b.timestamp}" data-label="${b.label}">🔔 calendario</span>`);
+            (b.arrived?'':`<span class="cal-link" data-ts="${b.timestamp}" data-label="${b.label}">◔ calendario</span>`);
           card.appendChild(line);
         });
       }
@@ -2634,11 +2761,11 @@ async function refreshLists(){
       llegadosCount++;
       const card=document.createElement('div');
       card.className='msg-card';
-      const preview=msg.text ? (msg.text.length>90?msg.text.slice(0,90)+'…':msg.text) : msg.hasMedia ? (msg.mediaKind==='video'?'(video)':'(foto)') : '(mensaje de voz)';
+      const preview=msg.text ? (msg.text.length>90?msg.text.slice(0,90)+'…':msg.text) : msg.hasMedia ? (msg.mediaKind==='video'?'(video)':'(foto)') : (msg.title||'voz').replace(/</g,'&lt;');
       card.innerHTML=`
         <div class="m-top"><span>escrito el ${new Date(msg.createdAt).toLocaleDateString('es-CL')}</span></div>
         <div class="m-preview">${preview}</div>
-        <button class="arrived-btn" data-id="${msg.id}">abrir mensaje ✨</button>
+        <button class="arrived-btn" data-id="${msg.id}">abrir ✦</button>
       `;
       llegados.appendChild(card);
     }
@@ -2691,7 +2818,7 @@ async function openArrivedMessage(id){
   let audioHtml='';
   if(msg.hasAudio){
     const rec=await dbGet('audio', id);
-    if(rec) audioHtml=`<audio controls autoplay src="${URL.createObjectURL(rec.blob)}"></audio>`;
+    if(rec) audioHtml=`<audio controls autoplay src="${URL.createObjectURL(rec.blob)}"></audio><button class="btn-tatuar" id="tat-llegado">✦ tatuar este instante</button>`;
   }
   let mediaHtml='';
   if(msg.hasMedia){
@@ -2706,9 +2833,11 @@ async function openArrivedMessage(id){
     <button class="btn-ghost" id="close-arrived">cerrar</button>
   `);
   document.getElementById('close-arrived').addEventListener('click', closeOverlay);
+  const tl=document.getElementById('tat-llegado');
+  if(tl) tl.addEventListener('click', ()=>dejarTatuaje(id, overlayBox.querySelector('audio').currentTime));
+  stopShuffle();
 
-  bounce.opened=true;
-  await dbPut('messages', msg);
+  await KairosVoz.parche(id, m=>{ const b=m.bounces.find(x=>x.arrived && !x.opened); if(!b) return false; b.opened=true; });
   const total=addResonancia(1);
   pulsar.setResonancia(total);
   pulsar.flash();
@@ -2748,8 +2877,8 @@ setInterval(checkArrivals, 15000);
 const notifBtn=document.getElementById('notif-btn');
 function updateNotifBtn(){
   if(!('Notification' in window)){ notifBtn.style.display='none'; return; }
-  if(Notification.permission==='granted'){ notifBtn.textContent='🔔 avisos activos'; notifBtn.classList.add('on'); }
-  else { notifBtn.textContent='🔔 activar avisos'; notifBtn.classList.remove('on'); }
+  if(Notification.permission==='granted'){ notifBtn.textContent='◔ avisos activos'; notifBtn.classList.add('on'); }
+  else { notifBtn.textContent='◔ activar avisos'; notifBtn.classList.remove('on'); }
 }
 notifBtn.addEventListener('click', async ()=>{
   if('Notification' in window && Notification.permission!=='granted'){
@@ -2783,37 +2912,21 @@ function messagePassesTagFilter(msg){
 
 async function getPlaybackPool(){
   const all=await dbGetAll('messages');
-  // el filtro de tipo también manda aquí: «texto» solo textos, «audio» solo voces
-  const porTipo=m=>!(filtroTipo==='texto'||filtroTipo==='audio') || tipoDe(m)===filtroTipo;
-  return all.filter(m=>(m.hasAudio||m.text) && messagePassesTagFilter(m) && porTipo(m)).map(m=>m.id);
+  // suenan las voces del filtro activo; con «texto» arriba, pasan los textos
+  return all.filter(m=>(filtroTipo==='texto' ? !!m.text : m.hasAudio && pasaBanda(m.dur)) && messagePassesTagFilter(m)).map(m=>m.id);
 }
-
-function renderPlaybackTagFilter(){
-  const defs=getTagDefs();
-  const wrap=document.getElementById('playback-tag-filter');
-  if(!wrap) return;
-  /* limpia de la selección cualquier etiqueta que ya no exista */
-  selectedPlaybackTags.forEach(t=>{ if(!defs.includes(t)) selectedPlaybackTags.delete(t); });
-  if(defs.length===0){ wrap.innerHTML=''; return; }
-  wrap.innerHTML=defs.map(t=>{
-    const on=selectedPlaybackTags.has(t);
-    return `<span class="mini-btn${on?' tag-on':''}" data-playtag="${t.replace(/"/g,'&quot;')}">${t.replace(/</g,'&lt;')}</span>`;
-  }).join('');
-  wrap.querySelectorAll('[data-playtag]').forEach(el=>{
-    el.addEventListener('click', ()=>{
-      const t=el.dataset.playtag;
-      if(selectedPlaybackTags.has(t)) selectedPlaybackTags.delete(t);
-      else selectedPlaybackTags.add(t);
-      renderPlaybackTagFilter();
-    });
-  });
+/* al azar: todas suenan una vez antes de que alguna se repita · en orden: como están en la lista */
+let alAzar=localStorage.getItem('kairos_azar')!=='0';
+async function siguienteEnLista(){
+  const pool=await getPlaybackPool(), ids=LISTA.ids.filter(id=>pool.includes(id)), lista=ids.length?ids:pool;
+  return lista.length ? lista[(lista.indexOf(playHistory[historyIndex])+1)%lista.length] : null;
 }
 
 async function playPick(msgId){
   clearAdvanceTimer();
   nowPlayingAudio.onended=null;
   const msg=await dbGet('messages', msgId);
-  if(!msg){ playNext(); return; }
+  if(!msg){ playHistory=playHistory.filter(x=>x!==msgId); historyIndex=playHistory.length-1; playNext(); return; }
 
   pulsar.flash();
   shuffling=true;
@@ -2828,9 +2941,10 @@ async function playPick(msgId){
     const rec=await dbGet('audio', msg.id);
     if(rec){
       currentlyPlayingId=msg.id;
-      nowPlaying.textContent='🎙️ '+new Date(msg.createdAt).toLocaleDateString('es-CL');
+      nowPlaying.textContent=nombreVoz(msg);
       attachAnalyserToPlayback(nowPlayingAudio);
-      nowPlayingAudio.src=URL.createObjectURL(rec.blob);
+      if(nowPlayingAudio._url) URL.revokeObjectURL(nowPlayingAudio._url);
+      nowPlayingAudio.src=nowPlayingAudio._url=URL.createObjectURL(rec.blob);
       nowPlayingAudio.play().catch(()=>{});
       /* pausa de 2 segundos de silencio entre un audio y el siguiente */
       nowPlayingAudio.onended=()=>{ if(shuffling) advanceTimer=setTimeout(()=>{ if(shuffling) playNext(); }, 2000); };
@@ -2876,9 +2990,9 @@ async function playNext(){
     await playPick(playHistory[historyIndex]);
     return;
   }
-  const msgId=await pickNextFromBag();
+  const msgId=alAzar ? await pickNextFromBag() : await siguienteEnLista();
   if(!msgId){
-    showToast('Todavía no grabaste ni escribiste nada para reproducir.');
+    showToast(bandasOn.size||selectedPlaybackTags.size ? 'No hay voces con ese filtro.' : 'Todavía no hay voces: toca el sol y deja la primera.');
     stopShuffle();
     return;
   }
@@ -2901,15 +3015,95 @@ function stopShuffle(){
   nowPlayingAudio.onended=null;
   nowPlayingAudio.pause();
   currentlyPlayingId=null;
+  pintarConsola();
 }
 
+/* ----------------- LA CONSOLA ----------------- */
+const SONANDO={ id:null, msg:null };
+const azarBtn=document.getElementById('azar-btn'), conLinea=document.getElementById('con-linea');
+function pintarAzar(){ azarBtn.classList.toggle('on',alAzar); azarBtn.setAttribute('aria-pressed',String(alAzar)); azarBtn.title=alAzar?'al azar':'en orden de la lista'; }
+azarBtn.addEventListener('click', ()=>{ alAzar=!alAzar; localStorage.setItem('kairos_azar',alAzar?'1':'0'); playHistory=playHistory.slice(0,historyIndex+1); pintarAzar(); showToast(alAzar?'Suenan al azar, sin repetirse':'Suenan en el orden de la lista'); });
+pintarAzar();
+
+async function pintarConsola(){
+  const id=currentlyPlayingId, dock=document.getElementById('dock');
+  document.body.classList.toggle('voz-suena', !!id);
+  document.querySelectorAll('#view-audios .vz').forEach(f=>{ const si=f.dataset.id===id; f.classList.toggle('suena',si); f.querySelector('.vz-play').textContent=si&&!nowPlayingAudio.paused?'❚❚':'▶'; });
+  if(!id){
+    SONANDO.id=SONANDO.msg=null; dock.style.removeProperty('--voz');
+    if(!shuffling) nowPlaying.textContent=LISTA.total?`${LISTA.ids.length} ${LISTA.ids.length===1?'voz':'voces'} ${alAzar?'al azar':'en orden'}`:'toca el sol y deja tu voz';
+    document.getElementById('con-tiempo').textContent=''; document.getElementById('con-marcas').innerHTML=''; conLinea.querySelector('i').style.width='0';
+    return;
+  }
+  if(SONANDO.id!==id){ const m=await dbGet('messages', id); if(currentlyPlayingId!==id||!m) return; SONANDO.id=id; SONANDO.msg=m; }
+  const m=SONANDO.msg, b=KairosVoz.bandaDe(m.dur);
+  dock.style.setProperty('--voz', b?b.hex:'#9fb8c4');
+  nowPlaying.textContent=nombreVoz(m);
+  document.getElementById('con-marcas').innerHTML=KairosVoz.marcas(m, durSonando());
+  const suena=!nowPlayingAudio.paused;
+  playBtn.classList.toggle('playing', suena); playBtn.textContent=suena?'❚❚':'▶';
+  avanceConsola();
+}
+function durSonando(){ return (SONANDO.msg && SONANDO.msg.dur) || (isFinite(nowPlayingAudio.duration)?nowPlayingAudio.duration:0); }
+function avanceConsola(){
+  if(!currentlyPlayingId) return;
+  const d=durSonando(), t=nowPlayingAudio.currentTime;
+  conLinea.querySelector('i').style.width=(d?Math.min(100,t/d*100):0)+'%';
+  document.getElementById('con-tiempo').textContent=KairosVoz.reloj(t)+(d?' / '+KairosVoz.reloj(d):'');
+}
+nowPlayingAudio.addEventListener('timeupdate', avanceConsola);
+['play','pause','ended'].forEach(ev=>nowPlayingAudio.addEventListener(ev, ()=>pintarConsola()));
+conLinea.addEventListener('click', e=>{ const d=durSonando(); if(!currentlyPlayingId||!d) return; const r=conLinea.getBoundingClientRect(); nowPlayingAudio.currentTime=Math.max(0,Math.min(d-0.1,(e.clientX-r.left)/r.width*d)); avanceConsola(); });
+
+/* una voz de la lista: un toque suena, otro la pausa; con segundo, salta a ese instante */
+async function sonarVoz(id, seg){
+  if(currentlyPlayingId!==id){
+    if(VIAJE.activo) VIAJE.salir();
+    if(FOCO.sp) FOCO.salir();
+    playHistory=playHistory.slice(0,historyIndex+1); playHistory.push(id); historyIndex=playHistory.length-1;
+    audioReactSource='orb';
+    await playPick(id);
+  } else if(seg==null){ alternarPausa(); return; }
+  if(seg!=null){
+    const ir=()=>{ nowPlayingAudio.currentTime=Math.max(0,seg-2); nowPlayingAudio.play().catch(()=>{}); };   // dos segundos antes: se oye llegar
+    if(nowPlayingAudio.readyState>0) ir(); else nowPlayingAudio.addEventListener('loadedmetadata', ir, {once:true});
+  }
+}
+function alternarPausa(){
+  if(advanceTimer){ stopShuffle(); return; }
+  if(nowPlayingAudio.paused) nowPlayingAudio.play().catch(()=>{}); else nowPlayingAudio.pause();
+}
 playBtn.addEventListener('click', async ()=>{
+  if(currentlyPlayingId){ alternarPausa(); return; }
   if(shuffling){ stopShuffle(); return; }
   audioReactSource='central';
   await playNext();
 });
-skipBtn.addEventListener('click', ()=>{ audioReactSource='central'; playNext(); });
-prevBtn.addEventListener('click', ()=>{ audioReactSource='central'; playPrevious(); });
+function saltar(fn){ if(VIAJE.activo) return; if(FOCO.sp) FOCO.salir(); audioReactSource='central'; fn(); }
+skipBtn.addEventListener('click', ()=>saltar(playNext));
+prevBtn.addEventListener('click', ()=>saltar(playPrevious));
+
+/* ----------------- EL TATUAJE: te escuchaste, te reconociste, y queda ----------------- */
+async function dejarTatuaje(id, seg){
+  let r=null;
+  try{ r=await KairosVoz.tatuar(id, seg); }
+  catch(e){ console.warn('[Kairós] tatuaje', e); showToast('⚠️ No pude guardar el tatuaje.'); return; }
+  if(!r) return;
+  if(SONANDO.id===id) SONANDO.msg=r.msg;
+  plunk(880,0.5); pulsar.flash();
+  document.querySelectorAll('.tatuar').forEach(b=>{ b.classList.remove('marca'); void b.offsetWidth; b.classList.add('marca'); });
+  showToast(KairosVoz.frase(r.tat), 5200);
+  renderAudios();
+}
+document.querySelectorAll('.tatuar').forEach(b=>b.addEventListener('click', e=>{ e.stopPropagation(); if(currentlyPlayingId) dejarTatuaje(currentlyPlayingId, nowPlayingAudio.currentTime); }));
+
+/* dónde quedan los tatuajes */
+function pintarNube(){
+  const el=document.getElementById('nube-estado'), e=KairosVoz.estado;
+  el.className=e;
+  el.innerHTML={ nube:'<span title="tus tatuajes también quedan en tu cuenta">◉ nube</span>', subiendo:'◌ subiendo', error:'◌ se subirá luego', local:'<a href="kpweb/" title="entra con tu cuenta de Google para que los tatuajes también queden en la nube">◌ solo aquí</a>' }[e]||'';
+}
+pintarNube();
 
 
 /* =====================================================================
@@ -3348,7 +3542,7 @@ const FOCO={
     if(zoomedCard) unzoomCard();
     if(!this.sp) this.guardado={r:controls.getRadius(), vel:controls.autoRotateSpeed, auto:controls.autoRotate};
     if(!cardsVisible) setCardsVisible(true);
-    if(!pasaFiltro(sp.userData.tipo)){ filtroTipo='todo'; aplicarVisibilidad(); pintarFiltro(); }
+    if(!pasaCuerpo(sp)){ filtroTipo='todo'; bandasOn.clear(); aplicarVisibilidad(); pintarFiltro(); renderAudios(); }
     this.sp=sp; this.volviendo=false;
     const tipo=sp.userData.tipo;
     controls.minDistance=8;
@@ -3392,7 +3586,7 @@ const VIAJE={
   activo:false, cur:null, prev:null, blendT:0, blendDur:6, count:0, esperar:0,
   pos:new THREE.Vector3(), look:new THREE.Vector3(), roll:0, lastFwd:new THREE.Vector3(0,0,-1),
   lista(){
-    return todosLosCuerpos().filter(sp=>pasaFiltro(sp.userData.tipo))
+    return todosLosCuerpos().filter(sp=>pasaCuerpo(sp))
       .sort((a,b)=>(a.userData.fecha-b.userData.fecha)||(a.userData.creado-b.userData.creado));
   },
   iniciar(){
@@ -3401,7 +3595,7 @@ const VIAJE={
     if(FOCO.sp) FOCO.salir();
     if(zoomedCard) unzoomCard();
     stopShuffle();
-    pulsarActions.classList.remove('show'); topToggleWrap.classList.remove('show'); dockPanel.classList.remove('open');
+    pulsarActions.classList.remove('show'); topToggleWrap.classList.remove('show');
     setCardsVisible(true);
     this.activo=true; controls.enabled=false;
     this.pos.copy(camera.position); this.look.copy(controls.target);
@@ -3454,7 +3648,7 @@ const VIAJE={
   },
   update(dt){
     const c=this.cur, p=this.prev;
-    if(c.sp && (!c.sp.parent || !pasaFiltro(c.sp.userData.tipo))){ this.siguiente(); return; }
+    if(c.sp && (!c.sp.parent || !pasaCuerpo(c.sp))){ this.siguiente(); return; }
     c.u+=dt; if(p && p.u!=null) p.u+=dt;
     this.evaluar(c); this.evaluar(p);
     if(this.blendT<this.blendDur){
@@ -3558,9 +3752,13 @@ function animate(){
 }
 animate();
 
+KairosVoz.alCambiar=(st,rec)=>BOVEDA.onPut(st,rec);     // tatuajes y duraciones también van a la carpeta de respaldo
+KairosVoz.alEstado=pintarNube;
+abrirMuelle(ANCHO.matches && localStorage.getItem('kairos_muelle')!=='0', true);
 refreshLists();
 checkArrivals();
-BOVEDA.iniciar();
+BOVEDA.iniciar().then(medirFaltantes);
+KairosVoz.sincronizar().then(n=>{ pintarNube(); if(n) renderAudios(); });
 pintarFiltro();
 migrarMemoria();
 </script>
