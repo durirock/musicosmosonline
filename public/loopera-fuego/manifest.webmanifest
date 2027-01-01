@@ -1,0 +1,2 @@
+{ "id": "/loopera-fuego", "name": "La Loopera del Fuego", "short_name": "Loopera", "description": "Mar, fuego, tambor y charango, sin audífonos.", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#0b0705", "theme_color": "#0b0705", "lang": "es",
+  "icons": [ { "src": "icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" }, { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }, { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" } ] }

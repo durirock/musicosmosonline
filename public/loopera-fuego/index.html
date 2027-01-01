@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<!-- La Loopera del Fuego · mar, fuego, tambor y charango, sin audífonos
+     © 2027 Andrés Daniel Prado Ceroni · Chamalnquimyst Labs
+     Un solo archivo, sin librerías ni servidor: nada de lo grabado sale del teléfono. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0705">
+<meta name="description" content="Loopera para grabar el mar, el fuego, el tambor y el charango sin audífonos.">
+<title>La Loopera del Fuego · Chamalnquimyst Labs</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<style>
+:root{--f:#ff9a4a;--t:#f6e9da;--s:#b39c86;--c:#1a110c;--b:#3a281c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;background:#0b0705;color:var(--t);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:flex;flex-direction:column;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom));background:radial-gradient(90% 46vh at 50% 20vh,#2b1408 0,#0b0705 100%) no-repeat #0b0705}
+h1{font:italic 500 23px Georgia,serif;margin:4px 0 0;text-align:center}
+main{width:100%;max-width:520px}
+#circulo{display:block;width:min(66vw,270px);height:min(66vw,270px);margin:2px auto;cursor:pointer}
+button{font:inherit;color:var(--t);background:#24170f;border:1px solid var(--b);border-radius:14px;min-height:44px;padding:0 14px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.35}
+button:focus-visible,input:focus-visible{outline:2px solid var(--f);outline-offset:2px}
+.modos{display:flex;gap:6px;margin:4px 0 2px}.modos button{flex:1;padding:4px 6px;font-size:14px;line-height:1.15}
+.modos button[aria-pressed=true]{border-color:var(--f);background:#40230f}
+#queModo{color:var(--s);font-size:14px;margin:4px 2px 12px;min-height:40px}
+.capa{--k:var(--f);background:var(--c);border:1px solid var(--b);border-left:4px solid var(--k);border-radius:16px;padding:10px 12px;margin:0 0 10px}
+.fila{display:flex;align-items:center;gap:8px}
+.capa .nom{flex:1;min-width:0;font-weight:600;font-size:18px}.capa .nom small{display:block;font-weight:400;font-size:13px;color:var(--s)}
+.capa .rec{background:#5a1a12;border-color:#a33a28;font-weight:600}
+.capa.llena .rec{background:#24170f;border-color:var(--b);font-weight:400}
+.capa input[type=range]{flex:1;accent-color:var(--k);height:34px;min-width:60px}
+.ajuste{flex-wrap:wrap;margin-top:6px}.ajuste button{font-size:14px;min-height:40px;padding:0 11px}
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:3;display:flex;gap:8px;justify-content:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(11,7,5,.95);border-top:1px solid var(--b)}
+.barra button{flex:1;max-width:170px;min-height:54px;font-weight:600}
+#tocar{background:#a8480f;border-color:#f0873a}
+#extra{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}#extra button{flex:1 1 45%;font-size:14px}
+.pie{color:var(--s);font-size:13px;text-align:center}
+#grab{position:fixed;inset:0;z-index:9;background:#120603;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;cursor:pointer;touch-action:manipulation;user-select:none}
+#luz{width:min(64vw,300px);aspect-ratio:1;border-radius:50%;background:#e2521c;display:grid;place-items:center;font:700 64px/1 system-ui;color:#fff;transform:scale(var(--z,.6));box-shadow:0 0 90px #e2521c}
+#luz span{transform:scale(calc(1/var(--z,.6)))}
+#gTit{font:italic 26px Georgia,serif;margin:0 0 28px}#gMsg{margin:28px 0 8px;font-size:19px;max-width:360px}
+#gNivel{width:220px;height:8px;border-radius:4px;background:#3a1a10;overflow:hidden}#gNivel i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:#7fe08a}
+#aviso{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:12;width:max-content;max-width:92vw;background:#2c1a0f;border:1px solid var(--f);border-radius:14px;padding:11px 14px;font-size:15px;display:flex;gap:10px;align-items:center}
+#aviso button{min-height:36px;white-space:nowrap}
+#hoja{position:fixed;inset:0;z-index:8;background:rgba(5,3,2,.8);display:flex;align-items:flex-end;justify-content:center}
+#hoja>div{background:#1a110c;border:1px solid var(--b);border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:540px;display:grid;gap:8px}
+#hoja h2{font:italic 21px Georgia,serif;margin:0}#hoja p{margin:0;color:var(--s);font-size:14px}
+@media (prefers-reduced-motion:reduce){#luz{box-shadow:none}}
+</style>
+</head>
+<body>
+<h1 data-t="titulo"></h1>
+<main>
+  <canvas id="circulo" width="540" height="540" role="img" aria-label="loop"></canvas>
+  <div class="modos" id="modos" role="group"></div>
+  <p id="queModo"></p>
+  <div id="capas"></div>
+  <div id="extra">
+    <button id="mas" data-t="mas"></button><button id="instalar" hidden data-t="instalar"></button>
+    <button id="bajarApp" data-t="bajarApp"></button><button id="idioma">English</button>
+  </div>
+  <p class="pie" data-t="pie"></p>
+</main>
+<div class="barra"><button id="tocar"></button><button id="obra"></button><button id="bajar" data-t="bajar"></button></div>
+<div id="grab" hidden role="button" tabindex="0"><p id="gTit"></p><div id="luz"><span id="gNum"></span></div><p id="gMsg"></p><div id="gNivel"><i></i></div></div>
+<div id="hoja" hidden><div><h2 data-t="bajarTit"></h2><p data-t="bajarQue"></p><button data-min="1.5">1½ min</button><button data-min="3">3 min</button><button data-min="5">5 min</button><button data-min="0" data-t="cerrar"></button></div></div>
+<div id="aviso" hidden role="status"><span></span><button hidden></button></div>
+<input type="file" id="archivo" accept="audio/*,.m4a,.mp3,.wav,.ogg,.opus,.aac,.flac" hidden>
+<script>
+'use strict';
+const $ = (s) => document.querySelector(s);
+/* ── textos ── */
+const TX = {
+  es: { titulo: 'La Loopera del Fuego', mas: '＋ Otra capa', instalar: '◈ Instalar', bajarApp: '⤓ Bajar la loopera', pie: 'Lo que grabas queda en este teléfono y no se sube a ninguna parte.',
+    bajar: '⤓ Bajar', bajarTit: 'Bajar la obra (WAV)', bajarQue: 'Entra el mar, después el fuego, después cada instrumento en orden; al final se van al revés.', cerrar: 'Cerrar',
+    tocar: '▶ Tocar', parar: '■ Parar', obra: '☾ La obra', mar: 'Mar', fuego: 'Fuego', tambor: 'Tambor', charango: 'Charango', capa: 'Capa',
+    grabar: '● Grabar', otra: '● De nuevo', cargar: 'Cargar', vacia: 'vacía', vuelta: 'vuelta de', vueltas: 'vueltas', borrada: 'Capa borrada', cambiada: 'Capa reemplazada', deshacer: 'Deshacer',
+    corta: '½ más corta', larga: '×2 más larga', antes: '◀ inicio', despues: 'inicio ▶', borrar: 'Borrar', silencio: 'Silenciar', suena: 'Sonar', guardar: '⤓ WAV', vol: 'volumen',
+    mBajo: 'Parlante bajito', mLuz: 'Solo luz', mAud: 'Audífonos',
+    qBajo: 'Suena solo el ritmo, sin mar ni fuego, y después se resta del micrófono lo que se coló.', qLuz: 'Silencio total: la luz late con el tambor y tú la sigues. La toma más limpia.', qAud: 'El ritmo suena normal. Requiere audífonos con cable.',
+    gAmb: 'Graba tranquilo. Toca la pantalla para terminar.', gLibre: 'Toca tu ritmo varias vueltas. La loopera encuentra dónde se repite. Toca la pantalla para terminar.',
+    gOido: 'Escuchando la distancia entre parlante y micrófono…', gCuenta: 'Escucha una vuelta y entra con el 1', gCuentaLuz: 'Mira la luz una vuelta y entra con el 1', gSinc: 'Grabando. Toca la pantalla para terminar.', gCierra: 'Cerrando la vuelta…', gMic: 'Abriendo el micrófono…', gLimpia: 'Limpiando la toma…',
+    eMic: 'El micrófono está bloqueado. Ábrela en Chrome y permite el micrófono en el candado de la dirección.', eCorta: 'Muy corta, prueba de nuevo.', eMuda: 'No se oyó nada. Revisa el micrófono.', eArchivo: 'No pude leer ese audio. Sirven m4a, mp3, wav y ogg.', eNada: 'Graba o carga una capa primero.', eGuardar: 'No quedó espacio para guardar: baja tus capas antes de cerrar.',
+    satura: 'Saturó: aleja un poco el teléfono.', armando: 'Armando el audio…', lista: 'Lista. Busca el archivo en Descargas.', ajustaste: 'Grabación larga: usé los primeros 4 minutos.', bajada: 'Bajada. En el computador abre con doble clic; en el teléfono conviene instalarla.', corte: 'El micrófono se cortó; guardé lo que alcanzó.' },
+  en: { titulo: 'The Fire Looper', mas: '＋ Another layer', instalar: '◈ Install', bajarApp: '⤓ Get the looper', pie: 'What you record stays on this device and is never uploaded.',
+    bajar: '⤓ Save', bajarTit: 'Save the piece (WAV)', bajarQue: 'The sea comes in, then the fire, then each instrument in order; they leave in reverse.', cerrar: 'Close',
+    tocar: '▶ Play', parar: '■ Stop', obra: '☾ The piece', mar: 'Sea', fuego: 'Fire', tambor: 'Drum', charango: 'Charango', capa: 'Layer',
+    grabar: '● Record', otra: '● Again', cargar: 'Load', vacia: 'empty', vuelta: 'loop of', vueltas: 'turns', borrada: 'Layer deleted', cambiada: 'Layer replaced', deshacer: 'Undo',
+    corta: '½ shorter', larga: '×2 longer', antes: '◀ start', despues: 'start ▶', borrar: 'Delete', silencio: 'Mute', suena: 'Unmute', guardar: '⤓ WAV', vol: 'volume',
+    mBajo: 'Quiet speaker', mLuz: 'Light only', mAud: 'Headphones',
+    qBajo: 'Only the rhythm plays, no sea or fire, and its bleed is then subtracted from the microphone.', qLuz: 'Full silence: the light beats with the drum and you follow it. The cleanest take.', qAud: 'The rhythm plays normally. Needs wired headphones.',
+    gAmb: 'Recording. Tap the screen to finish.', gLibre: 'Play your rhythm for several turns. The looper finds where it repeats. Tap the screen to finish.',
+    gOido: 'Listening to the distance between speaker and microphone…', gCuenta: 'Listen for one turn and come in on 1', gCuentaLuz: 'Watch the light for one turn and come in on 1', gSinc: 'Recording. Tap the screen to finish.', gCierra: 'Closing the turn…', gMic: 'Opening the microphone…', gLimpia: 'Cleaning the take…',
+    eMic: 'The microphone is blocked. Open this in Chrome and allow the microphone from the address bar lock.', eCorta: 'Too short, try again.', eMuda: 'Nothing was heard. Check the microphone.', eArchivo: 'I could not read that audio. m4a, mp3, wav and ogg work.', eNada: 'Record or load a layer first.', eGuardar: 'No space left to save: download your layers before closing.',
+    satura: 'It clipped: move the phone back a little.', armando: 'Building the audio…', lista: 'Done. Look in Downloads.', ajustaste: 'Long recording: I used the first 4 minutes.', bajada: 'Saved. On a computer, double-click it; on a phone, installing works better.', corte: 'The microphone was cut; I kept what was recorded.' }
+};
+const leer = (k, d) => { try { return localStorage.getItem(k) || d; } catch (_) { return d; } }, poner = (k, v) => { try { localStorage.setItem(k, v); } catch (_) { } };
+let idioma = leer('cml_idioma', (navigator.language || 'es').startsWith('es') ? 'es' : 'en'); if (!TX[idioma]) idioma = 'es';
+const t = (k) => TX[idioma][k] || k;
+const seg = (s) => s.toFixed(1).replace('.', idioma === 'es' ? ',' : '.') + ' s';
+
+/* ── estado ── */
+const BASE = [['mar', 'ambiente', '#4aa8d8'], ['fuego', 'ambiente', '#ff7a2a'], ['tambor', 'ritmo', '#e0b060'], ['charango', 'ritmo', '#8fd07a']];
+const COLS = ['#d08ad8', '#6ad0c0', '#e88a8a', '#a8a0f0'];
+let capas = BASE.map(([id, tipo, col]) => ({ id, tipo, col, vol: .8, mudo: false }));
+let L = 0;                 // la vuelta madre, en segundos
+let modo = leer('lf_modo', 'bajo'), ocupado = false;
+const MAXAMB = 240, XF = .012;
+
+/* ── audio ── */
+let ctx = null, maestro = null;
+async function audio() {
+  if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); maestro = salida(ctx); }
+  if (ctx.state !== 'running') await ctx.resume();
+  return ctx;
+}
+function salida(c) {       // un techo suave para que nada reviente el parlante
+  const k = c.createDynamicsCompressor(); k.threshold.value = -5; k.knee.value = 4; k.ratio.value = 14; k.attack.value = .003; k.release.value = .18; k.connect(c.destination); return k;
+}
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+function bufer(c, x, sr) { const b = c.createBuffer(x.length, x[0].length, sr); x.forEach((d, i) => b.copyToChannel(d, i)); return b; }
+
+/* Micrófono crudo: sin cancelación de eco, sin reductor de ruido y sin ganancia automática, que deforman la música. */
+const WK = `registerProcessor('oreja',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(2048);this.n=0;this.f=0}
+process(i){const x=i[0][0];if(!this.n)this.f=currentFrame;if(x)this.b.set(x,this.n);else this.b.fill(0,this.n,this.n+128);this.n+=128;if(this.n>=2048){this.port.postMessage({f:this.f,b:this.b});this.b=new Float32Array(2048);this.n=0}return true}})`;
+let wkListo = null;
+async function oreja() {
+  const c = await audio();
+  if (!navigator.mediaDevices) throw Object.assign(new Error('mic'), { name: 'NotAllowedError' });
+  const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+  const src = c.createMediaStreamSource(st), cero = c.createGain(); cero.gain.value = 0; cero.connect(c.destination);
+  const o = { trozos: [], nivel: 0, pico: 0, cortado: false };
+  const recibe = (f, b) => { let p = 0; for (let i = 0; i < b.length; i += 2) { const a = Math.abs(b[i]); if (a > p) p = a; } o.nivel = p; if (p > o.pico) o.pico = p; o.trozos.push([f, b]); };
+  let nodo;
+  try {
+    if (!wkListo) wkListo = c.audioWorklet.addModule(URL.createObjectURL(new Blob([WK], { type: 'text/javascript' })));
+    await wkListo; nodo = new AudioWorkletNode(c, 'oreja'); nodo.port.onmessage = (e) => recibe(e.data.f, e.data.b);
+  } catch (_) {            // navegadores sin worklet
+    nodo = c.createScriptProcessor(2048, 1, 1); nodo.onaudioprocess = (e) => recibe(Math.round(e.playbackTime * c.sampleRate) - 2048, new Float32Array(e.inputBuffer.getChannelData(0)));
+  }
+  src.connect(nodo); nodo.connect(cero);
+  st.getTracks()[0].onended = () => { o.cortado = true; };
+  o.hasta = () => o.trozos.length ? o.trozos[o.trozos.length - 1][0] + 2048 : 0;
+  o.tramo = (a, b) => { const r = new Float32Array(Math.max(0, b - a)); for (const [f, x] of o.trozos) { const d = f - a; if (d >= r.length || d + x.length <= 0) continue; const i = Math.max(0, -d), j = Math.min(x.length, r.length - d); r.set(x.subarray(i, j), d + i); } return r; };
+  o.cerrar = () => { st.getTracks().forEach((k) => k.stop()); try { src.disconnect(); nodo.disconnect(); cero.disconnect(); } catch (_) { } };
+  return o;
+}
+
+/* ── matemática del oído ── */
+function fft(re, im, inv) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { let q = re[i]; re[i] = re[j]; re[j] = q; q = im[i]; im[i] = im[j]; im[j] = q; } }
+  for (let m = 2; m <= n; m <<= 1) {
+    const h = m >> 1, a = (inv ? 2 : -2) * Math.PI / m, cs = new Float64Array(h), sn = new Float64Array(h);
+    for (let k = 0; k < h; k++) { cs[k] = Math.cos(a * k); sn[k] = Math.sin(a * k); }
+    for (let i = 0; i < n; i += m) for (let k = 0; k < h; k++) { const p = i + k, q = p + h, x = re[q] * cs[k] - im[q] * sn[k], y = re[q] * sn[k] + im[q] * cs[k]; re[q] = re[p] - x; im[q] = im[p] - y; re[p] += x; im[p] += y; }
+  }
+  if (inv) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+}
+// correlación blanqueada: ¿cuántas muestras después aparece r dentro de y?
+function retardo(y, r, max) {
+  let n = 1; while (n < y.length + r.length) n <<= 1;
+  const a = new Float64Array(n), ai = new Float64Array(n), b = new Float64Array(n), bi = new Float64Array(n); a.set(y); b.set(r); fft(a, ai); fft(b, bi);
+  let mb = 0; for (let i = 0; i < n; i++) mb = Math.max(mb, Math.hypot(b[i], bi[i]));
+  for (let i = 0; i < n; i++) { const re = a[i] * b[i] + ai[i] * bi[i], im = ai[i] * b[i] - a[i] * bi[i], m = Math.hypot(b[i], bi[i]) > mb * .02 ? 1 / (Math.hypot(re, im) + 1e-12) : 0; a[i] = re * m; ai[i] = im * m; }
+  fft(a, ai, true);
+  let p = 0, k = 0, s = 0; for (let i = 0; i < max; i++) { const v = Math.abs(a[i]); s += v * v; if (v > p) { p = v; k = i; } }
+  return { k, fe: p / Math.sqrt(s / max + 1e-20) };
+}
+// un trino corto por el parlante mide la demora real de ESTE teléfono
+async function medirDemora(o) {
+  const c = ctx, sr = c.sampleRate, n = Math.round(.18 * sr), x = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const u = i / n; x[i] = .5 * Math.sin(2 * Math.PI * (900 * u + 2300 * u * u) * .18) * Math.sin(Math.PI * u) ** 2 ; }
+  const t0 = c.currentTime + .15, s = c.createBufferSource(); s.buffer = bufer(c, [x], sr); s.connect(c.destination); s.start(t0);
+  const f0 = Math.round(t0 * sr), max = Math.round(.6 * sr); const lim = performance.now() + 2500;
+  while (o.hasta() < f0 + n + max && performance.now() < lim) await espera(40);
+  const r = retardo(o.tramo(f0, f0 + n + max), x, max);
+  const supuesta = (c.baseLatency || .01) + (c.outputLatency || .03) + .02;
+  return r.fe > 9 ? { s: r.k / sr, ok: true } : { s: supuesta, ok: false };
+}
+function pasaAltos(x, sr, fc) { const a = Math.exp(-2 * Math.PI * fc / sr), y = new Float32Array(x.length); let p = 0, q = 0, p2 = 0, q2 = 0; for (let i = 0; i < x.length; i++) { q = a * (q + x[i] - p); p = x[i]; q2 = a * (q2 + q - p2); p2 = q; y[i] = q2; } return y; }
+function picoDe(chs) { let p = 0; for (const x of chs) for (let i = 0; i < x.length; i++) { const a = Math.abs(x[i]); if (a > p) p = a; } return p; }
+// ataques: cuánto crece la energía cada 5 ms
+const SALTO = .005;
+function ataques(x, sr) {
+  const h = Math.round(SALTO * sr), n = Math.floor(x.length / h), e = new Float32Array(n); let m = 1e-9;
+  for (let i = 0; i < n; i++) { let s = 0; for (let j = i * h; j < i * h + h; j++) s += x[j] * x[j]; e[i] = Math.sqrt(s / h); if (e[i] > m) m = e[i]; }
+  const g = new Float32Array(n); for (let i = 2; i < n; i++) g[i] = Math.max(0, Math.log(1 + 30 * e[i] / m) - Math.log(1 + 30 * e[i - 2] / m));
+  return g;
+}
+function golpes(x, sr) {
+  const g = ataques(x, sr), r = []; let m = 0; for (const v of g) if (v > m) m = v;
+  for (let i = 1; i < g.length - 1; i++) if (g[i] > m * .3 && g[i] >= g[i - 1] && g[i] > g[i + 1] && (!r.length || i - r[r.length - 1].i > 16)) r.push({ i, f: g[i] / m });
+  for (const o of r) {       // afinar al comienzo exacto del golpe
+    const c = o.i * Math.round(SALTO * sr), w = Math.round(.015 * sr), a = Math.max(0, c - w), b = Math.min(x.length, c + w); let p = 0; for (let j = a; j < b; j++) p = Math.max(p, Math.abs(x[j]));
+    let j = a; while (j < b && Math.abs(x[j]) < p * .25) j++; o.t = j / sr;
+  }
+  return r;
+}
+/* Encuentra dónde se repite lo tocado: así las manos quedan libres para el tambor. */
+function hallarVuelta(x, sr) {
+  const G = golpes(x, sr), paso = Math.round(SALTO * sr) / sr; if (!G.length) return null;   // a 44.100 el paso no es exacto: usar el real
+  const g0 = ataques(x, sr), n = g0.length, g = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let s = 0, w = 0; for (let k = -6; k <= 6; k++) { const q = Math.exp(-k * k / 12); if (g0[i + k] !== undefined) { s += g0[i + k] * q; w += q; } } g[i] = s / w; }
+  const i0 = G[0].i, fin = G[G.length - 1].i + 1, N = fin - i0;
+  let mu = 0; for (let i = i0; i < fin; i++) mu += g[i]; mu /= N || 1;
+  const maxL = Math.min(Math.round(16 / paso), Math.floor(N * .66)), ac = new Float32Array(Math.max(0, maxL + 1));
+  for (let l = 60; l <= maxL; l++) { let s = 0, a = 0, b = 0; for (let i = i0; i + l < fin; i++) { const p = g[i] - mu, q = g[i + l] - mu; s += p * q; a += p * p; b += q * q; } ac[l] = s / Math.sqrt(a * b + 1e-12); }
+  let mejor = 0; for (let l = 62; l < maxL; l++) if (ac[l] > mejor) mejor = ac[l];
+  const t0 = G[0].t, tf = G[G.length - 1].t; let P = 0;
+  if (mejor > .35) {
+    const cima = (l) => { for (let k = -10; k <= 10; k++) if (ac[l + k] > ac[l]) return false; return true; };
+    let l = 62; for (; l < maxL; l++) if (ac[l] >= mejor * .88 && cima(l)) break;
+    // la mediana de todos los pares de golpes separados por una vuelta corrige el pulso humano
+    const afinar = (q) => { const d = []; for (const o of G) { const z = cerca(G, o.t + q); if (z && z !== o) d.push(z.t - o.t); } d.sort((a, b) => a - b); return d.length > 1 ? d[d.length >> 1] : q; };
+    P = afinar(l * paso); while (P < 3.2 && P * 2 <= (tf - t0) * 1.02) P = afinar(P * 2);
+  } else {                    // no alcanzó a repetirse: del primer golpe al último, más un espacio
+    const d = G.slice(1).map((o, i) => o.t - G[i].t).sort((a, b) => a - b), med = d.length ? d[d.length >> 1] : 1; P = Math.min(tf - t0 + med, x.length / sr - t0);
+    return { ini: t0, L: Math.max(.4, P) };
+  }
+  // entre las vueltas tocadas, la que cierra mejor sobre sus propios golpes
+  let b = null;
+  for (let k = 0; t0 + (k + 1) * P <= x.length / sr + .02 && k < 40; k++) {
+    const a = cerca(G, t0 + k * P), z = cerca(G, t0 + (k + 1) * P); if (!a || !z) continue;
+    const nota = Math.abs(z.t - a.t - P) + (k === 0 ? .004 : 0) - .01 * Math.min(a.f, z.f); if (!b || nota < b.nota) b = { nota, ini: a.t, L: z.t - a.t };
+  }
+  return b || { ini: t0, L: P };
+}
+function cerca(G, s) { let r = null; for (const o of G) if (Math.abs(o.t - s) < .09 && (!r || Math.abs(o.t - s) < Math.abs(r.t - s))) r = o; return r; }
+
+/* Resta del micrófono lo que salió por el parlante: aprende cómo suena el parlante en este lugar y lo descuenta. */
+async function limpiar(y, ref, sr) {
+  const N = 8192, h = N / 4, M = Math.floor((y.length - N) / h); if (M < 8) return y;
+  const v = new Float64Array(N); for (let i = 0; i < N; i++) v[i] = .5 - .5 * Math.cos(2 * Math.PI * i / N);
+  const Sxx = new Float64Array(N), Syy = new Float64Array(N), Sr = new Float64Array(N), Si = new Float64Array(N), re = new Float64Array(N), im = new Float64Array(N), ADEL = 96;
+  for (let m = 0; m < M; m++) {          // dos señales reales en una sola transformada
+    const o = m * h; for (let i = 0; i < N; i++) { re[i] = (ref[o + i] || 0) * v[i]; im[i] = (y[o + i - ADEL] || 0) * v[i]; }
+    fft(re, im);
+    for (let k = 0; k < N; k++) { const q = (N - k) & (N - 1), xr = (re[k] + re[q]) / 2, xi = (im[k] - im[q]) / 2, yr = (im[k] + im[q]) / 2, yi = (re[q] - re[k]) / 2; Sxx[k] += xr * xr + xi * xi; Syy[k] += yr * yr + yi * yi; Sr[k] += yr * xr + yi * xi; Si[k] += yi * xr - yr * xi; }
+    if (m % 60 === 59) await espera(0);
+  }
+  let mx = 0; for (const q of Sxx) if (q > mx) mx = q; if (mx < 1e-9) return y;
+  const piso = 5 / M;
+  for (let k = 0; k < N; k++) { const d = Sxx[k] + mx * 1e-6, coh = (Sr[k] ** 2 + Si[k] ** 2) / (d * Syy[k] + 1e-20), w = Math.max(0, Math.min(1, (coh - piso) / (piso * 2))); re[k] = Sr[k] / d * w; im[k] = Si[k] / d * w; }
+  fft(re, im, true);
+  const T = 5600, ir = new Float32Array(T); for (let i = 0; i < T; i++) ir[i] = re[i] * (i > T - 800 ? (T - i) / 800 : 1);
+  const oc = new OfflineAudioContext(1, y.length + ADEL, sr), s = oc.createBufferSource(), cv = oc.createConvolver(); cv.normalize = false; cv.buffer = bufer(oc, [ir], sr); s.buffer = bufer(oc, [ref], sr); s.connect(cv); cv.connect(oc.destination); s.start();
+  const e = (await oc.startRendering()).getChannelData(0), z = new Float32Array(y.length); let a = 0, b = 0;
+  for (let i = 0; i < z.length; i++) { z[i] = y[i] - e[i + ADEL]; a += y[i] * y[i]; b += z[i] * z[i]; }
+  return b < a ? z : y;
+}
+
+/* ── de la toma cruda al loop ── */
+function coser(x, ini, N, F) {    // corta [ini, ini+N) y funde el final con lo que venía justo antes del inicio
+  const y = new Float32Array(N); for (let i = 0; i < N; i++) y[i] = x[ini + i] || 0;
+  F = Math.min(F, N >> 1); for (let i = 0; i < F; i++) { const u = i / F, j = N - F + i; y[j] = y[j] * Math.cos(u * Math.PI / 2) + (x[ini - F + i] || 0) * Math.sin(u * Math.PI / 2); }
+  return y;
+}
+function preparar(c) {
+  if (!c.crudo) { c.loop = null; return; }
+  const sr = c.sr;
+  if (c.tipo === 'ambiente') { const n = c.crudo[0].length, F = Math.min(Math.round(1.5 * sr), Math.floor(n / 4)); c.loop = c.crudo.map((x) => coser(x, F, n - F, F)); }
+  else { const N = Math.round(c.vueltas * L * sr), F = Math.round(XF * sr); c.loop = c.crudo.map((x) => coser(x, Math.round(c.ini * sr), N, F)); }
+  c.gan = Math.min(30, (c.tipo === 'ambiente' ? .5 : .8) / (picoDe(c.loop) || 1));
+  if (c.tipo === 'ritmo') {   // se mira con un poco del final delante, para ver también el golpe del 1
+    const x = c.loop[0], A = Math.min(Math.round(.1 * sr), x.length), y = new Float32Array(x.length + A); y.set(x.subarray(x.length - A)); y.set(x, A); c.golpes = golpes(y, sr).map((o) => ({ t: Math.max(0, o.t - A / sr), f: o.f }));
+  }
+  c.buf = null;
+}
+const llenas = (tipo) => capas.filter((c) => c.loop && (!tipo || c.tipo === tipo));
+const ruidoDe = (c) => c.mudo ? 0 : c.vol * c.vol * 1.4 * c.gan;
+function fuente(c, k, dest, cuando, desde) {
+  const s = k.createBufferSource(), g = k.createGain(); s.buffer = c.buf && c.bufDe === k ? c.buf : (c.bufDe = k, c.buf = bufer(k, c.loop, c.sr)); s.loop = true; const d = s.buffer.duration; s.connect(g); g.connect(dest); s.start(cuando, ((desde % d) + d) % d); return { s, g, c };
+}
+const fase = (c) => c.tipo === 'ritmo' ? -(c.giro || 0) * L : 0;
+
+/* ── tocar ── */
+let viva = null;
+function parar() { if (!viva) return; const v = viva; viva = null; const q = ctx.currentTime; for (const n of v.nodos) { n.g.gain.cancelScheduledValues(q); n.g.gain.setTargetAtTime(0, q, .03); n.s.stop(q + .2); } clearTimeout(v.fin); dormir(); barra(); }
+async function tocar() {
+  await audio(); parar(); const ls = llenas(); if (!ls.length) return avisar(t('eNada'));
+  const t0 = ctx.currentTime + .08; viva = { t0, nodos: ls.map((c) => { const n = fuente(c, ctx, maestro, t0, fase(c)); n.g.gain.value = 0; n.g.gain.setTargetAtTime(ruidoDe(c), t0, c.tipo === 'ambiente' ? .5 : .004); return n; }) };
+  despertar(); barra(); pintar();
+}
+function refrescarVol() { if (viva && !viva.obra) for (const n of viva.nodos) n.g.gain.setTargetAtTime(ruidoDe(n.c), ctx.currentTime, .03); }
+/* La obra: primero el mar, después el fuego, el tambor, el charango… y se van al revés. */
+function partitura(k, dest, t0, total) {
+  const amb = llenas('ambiente').filter((c) => !c.mudo), rit = llenas('ritmo').filter((c) => !c.mudo), nodos = [], e = Math.min(1, total / 120);
+  amb.forEach((c, i) => { const n = fuente(c, k, dest, t0, 0), g = n.g.gain, v = ruidoDe(c), a = t0 + i * 10 * e, z = t0 + total - i * 7 * e; g.setValueAtTime(0, t0); g.setValueAtTime(0, a); g.linearRampToValueAtTime(v, a + 7 * e); g.setValueAtTime(v, z - 8 * e); g.linearRampToValueAtTime(0, z); n.s.stop(t0 + total); nodos.push(n); });
+  const r0 = t0 + (amb.length ? amb.length * 10 * e : 0), paso = L ? Math.max(1, Math.round(12 * e / L)) * L : 0, cola = amb.length ? amb.length * 7 * e + 3 : 2;
+  const vueltasTot = L ? Math.max(1, Math.floor((t0 + total - cola - r0) / L)) : 0;
+  rit.forEach((c, i) => { const a = r0 + Math.min(i * paso, Math.max(0, vueltasTot - 1) * L), n = fuente(c, k, dest, a, a - r0 + fase(c)), g = n.g.gain, v = ruidoDe(c), z = Math.max(a + L, r0 + vueltasTot * L - i * Math.min(paso, 2 * L) / 2); g.setValueAtTime(v, a); g.setValueAtTime(v, z); g.setTargetAtTime(0, z, .5); n.s.stop(z + 3); nodos.push(n); });
+  return { nodos, r0 };
+}
+async function laObra() {
+  await audio(); parar(); if (!llenas().some((c) => !c.mudo)) return avisar(t('eNada'));
+  const t0 = ctx.currentTime + .1, p = partitura(ctx, maestro, t0, 180); viva = { t0: p.r0, nodos: p.nodos, obra: true, fin: setTimeout(parar, 181000) }; despertar(); barra(); pintar();
+}
+async function bajarObra(min) {
+  if (!llenas().some((c) => !c.mudo)) return avisar(t('eNada'));
+  avisar(t('armando'), null, null, 1e6); await espera(30);
+  const total = min * 60, sr = 44100, oc = new OfflineAudioContext(2, total * sr, sr); partitura(oc, salida(oc), 0, total); const b = await oc.startRendering();
+  entregar(wav([b.getChannelData(0), b.getChannelData(1)], sr), 'loopera-del-fuego-' + fecha() + '.wav'); avisar(t('lista'));
+}
+const fecha = () => { const d = new Date(), z = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}`; };
+function wav(ch, sr) {
+  const n = ch[0].length, k = ch.length, b = new ArrayBuffer(44 + n * k * 2), v = new DataView(b), w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * k * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, k, true); v.setUint32(24, sr, true); v.setUint32(28, sr * k * 2, true); v.setUint16(32, k * 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * k * 2, true);
+  const s = new Int16Array(b, 44); for (let i = 0, j = 0; i < n; i++) for (let c = 0; c < k; c++) s[j++] = Math.max(-1, Math.min(1, ch[c][i])) * 32767; return new Blob([b], { type: 'audio/wav' });
+}
+function entregar(blob, nombre) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+
+/* ── grabar ── */
+let pedirFin = null, finPedido = false;
+const G = { ver(c, m) { $('#grab').hidden = false; $('#gTit').textContent = nombre(c); this.msg(m); $('#gNum').textContent = ''; $('#grab').focus(); }, msg(m) { $('#gMsg').textContent = t(m); }, num(n) { const e = $('#gNum'); if (e.textContent !== String(n)) e.textContent = n; }, luz(z) { $('#luz').style.setProperty('--z', z.toFixed(3)); }, nivel(v) { const i = $('#gNivel i'); i.style.transform = `scaleX(${Math.min(1, v)})`; i.style.background = v > .97 ? '#ff4a3a' : '#7fe08a'; }, cerrar() { $('#grab').hidden = true; } };
+async function grabar(c) {
+  if (ocupado) return; ocupado = true; finPedido = false; parar(); G.ver(c, 'gMic'); let o = null;
+  try {
+    o = await oreja(); despertar();
+    const sinc = c.tipo === 'ritmo' && L > 0 && capas.some((x) => x !== c && x.tipo === 'ritmo' && x.loop), nueva = sinc ? await tomaSinc(c, o) : await tomaLibre(c, o);
+    if (nueva) { if (o.pico > .985) nueva.aviso = t('satura'); else if (o.cortado) nueva.aviso = t('corte'); instalarToma(c, nueva); }
+  } catch (e) { console.error(e); avisar(e.name === 'NotAllowedError' || e.name === 'NotFoundError' || e.name === 'SecurityError' ? t('eMic') : (e.message || String(e))); }
+  finally { if (o) o.cerrar(); parar(); G.cerrar(); ocupado = false; dormir(); dibujar(); }
+}
+async function tomaLibre(c, o) {
+  const sr = ctx.sampleRate, amb = c.tipo === 'ambiente'; G.msg(amb ? 'gAmb' : 'gLibre'); await espera(500);   // el toque del dedo queda fuera
+  const f0 = o.hasta(), t0 = ctx.currentTime, max = amb ? MAXAMB : 120; o.pico = 0;
+  while (!finPedido && !o.cortado && ctx.currentTime - t0 < max) { G.num(Math.floor(ctx.currentTime - t0)); G.nivel(o.nivel); G.luz(.55 + Math.min(.45, o.nivel * .8)); await espera(50); }
+  let x = o.tramo(f0, o.hasta() - Math.round((finPedido ? .2 : 0) * sr)); if (x.length < (amb ? 2 : .8) * sr) { avisar(t('eCorta')); return null; }
+  x = pasaAltos(x, sr, amb ? 70 : 35); if (picoDe([x]) < .0015) { avisar(t('eMuda')); return null; }
+  if (amb) return { crudo: [x], sr };
+  return ritmoLibre([x], sr);
+}
+function ritmoLibre(ch, sr) { const v = hallarVuelta(ch[0], sr); if (!v) { avisar(t('eMuda')); return null; } return { crudo: ch, sr, ini: v.ini, vueltas: 1, giro: 0, nuevaL: v.L }; }
+async function tomaSinc(c, o) {
+  const sr = ctx.sampleRate; await espera(250);
+  let dem = { s: (ctx.baseLatency || .01) + (ctx.outputLatency || .03) + .02, ok: false };
+  if (modo !== 'aud') { G.msg('gOido'); dem = await medirDemora(o); }
+  if (finPedido) return null;
+  const guia = llenas('ritmo').filter((x) => x !== c && !x.mudo), nivel = modo === 'luz' ? 0 : modo === 'bajo' ? .45 : 1, previas = Math.max(1, Math.ceil(2 / L));
+  const t0 = ctx.currentTime + .25; viva = { t0, obra: true, nodos: guia.map((x) => { const n = fuente(x, ctx, ctx.destination, t0, fase(x)); n.g.gain.value = ruidoDe(x) * nivel; return n; }) };
+  const T = t0 + previas * L, luces = (guia.length ? guia : llenas('ritmo'))[0]; G.msg(modo === 'luz' ? 'gCuentaLuz' : 'gCuenta'); let fin = Infinity, k = 0, dicho = false; o.pico = 0;
+  while (true) {
+    const a = ctx.currentTime, pos = a - (ctx.outputLatency || 0) - t0;
+    if (pos > 0) { let u = 0; const p = (pos + fase(luces)) % (luces.vueltas * L), q = (p + luces.vueltas * L) % (luces.vueltas * L); for (const g of luces.golpes) { const d = q - g.t; if (d >= 0 && d < .22) u = Math.max(u, (1 - d / .22) * (.4 + .6 * g.f)); } G.luz(.5 + .5 * u); }
+    if (a < T) { G.num(Math.ceil((T - a) / L * 4)); if (finPedido) return null; } else { if (!dicho) { dicho = true; G.msg('gSinc'); } G.num('●' + (Math.floor((a - T) / L) + 1)); }
+    G.nivel(o.nivel);
+    if ((finPedido || o.cortado || a - T > 90) && fin === Infinity) { k = Math.max(1, Math.round((a - T) / L)); fin = T + k * L + dem.s + .15; G.msg('gCierra'); }
+    if (o.hasta() / sr >= fin || o.cortado || a > fin + 1.5) break; await espera(16);
+  }
+  G.msg('gLimpia'); parar(); await espera(30);
+  // en «solo luz» no hay viaje por el parlante: la demora es solo la del micrófono
+  let dm = modo === 'luz' ? Math.max(0, dem.s - (ctx.outputLatency || dem.s / 2)) : dem.s;
+  const M = Math.round(.1 * sr), n = Math.round(k * L * sr) + 2 * M, tomar = () => o.tramo(Math.round((T + dm) * sr) - M, Math.round((T + dm) * sr) - M + n); let y = tomar();
+  if (modo === 'bajo' && guia.length) {
+    const oc = new OfflineAudioContext(1, n, sr); guia.forEach((x) => { const q = bufer(oc, x.loop, x.sr), s = oc.createBufferSource(), g = oc.createGain(), d = x.vueltas * L; s.buffer = q; s.loop = true; g.gain.value = ruidoDe(x) * nivel; s.connect(g); g.connect(oc.destination); s.start(0, (((previas * L - M / sr + fase(x)) % d) + d) % d); });
+    const ref = (await oc.startRendering()).getChannelData(0);
+    if (!dem.ok) { const w = Math.round(.45 * sr), b0 = Math.round(T * sr) - M, r = retardo(o.tramo(b0, b0 + n + w), ref, w); if (r.fe > 14) { dm = r.k / sr; y = tomar(); } }
+    y = await limpiar(y, ref, sr);
+  }
+  if (picoDe([y]) < .0015) { avisar(t('eMuda')); return null; }
+  return { crudo: [pasaAltos(y, sr, 35)], sr, ini: M / sr, vueltas: k, giro: previas % k };
+}
+const CAMPOS = ['crudo', 'sr', 'ini', 'vueltas', 'giro', 'loop', 'gan', 'golpes', 'mudo'];
+const foto = () => { const LL = L, cs = capas.slice(), ps = capas.map((c) => Object.fromEntries(CAMPOS.map((k) => [k, c[k]]))); return () => { parar(); L = LL; capas = cs; capas.forEach((c, i) => { Object.assign(c, ps[i]); c.buf = null; guardar(c); }); dibujar(); }; };
+function instalarToma(c, n) {
+  const habia = !!c.crudo, volver = foto(); if (n.nuevaL) L = n.nuevaL; Object.assign(c, { crudo: n.crudo, sr: n.sr, ini: n.ini || 0, vueltas: n.vueltas || 1, giro: n.giro || 0, mudo: false }); preparar(c); guardar(c); dibujar();
+  if (habia) avisar([t('cambiada'), n.aviso].filter(Boolean).join(' · '), t('deshacer'), volver); else if (n.aviso) avisar(n.aviso);
+  setTimeout(() => { if (!ocupado) tocar(); }, 60);
+}
+async function cargar(c, f) {
+  await audio(); let b; try { b = await ctx.decodeAudioData(await f.arrayBuffer()); } catch (_) { return avisar(t('eArchivo')); }
+  const sr = b.sampleRate, amb = c.tipo === 'ambiente', n = Math.min(b.length, MAXAMB * sr), ch = []; for (let i = 0; i < Math.min(amb ? 2 : 1, b.numberOfChannels); i++) ch.push(pasaAltos(b.getChannelData(i).slice(0, n), sr, amb ? 70 : 35));
+  if (n < sr * .8) return avisar(t('eCorta')); if (picoDe(ch) < 1e-4) return avisar(t('eMuda')); const aviso = b.length > n ? t('ajustaste') : ''; let r;
+  if (amb) r = { crudo: ch, sr }; else if (L && capas.some((x) => x !== c && x.tipo === 'ritmo' && x.loop)) { const g = golpes(ch[0], sr), ini = g.length ? g[0].t : 0; r = { crudo: ch, sr, ini, vueltas: Math.max(1, Math.round((n / sr - ini) / L)), giro: 0 }; } else r = ritmoLibre(ch, sr);
+  if (r) { r.aviso = aviso; instalarToma(c, r); }
+}
+function ajustar(c, que) {
+  const sola = llenas('ritmo').length === 1;
+  if (que === 'corta' || que === 'larga') { if (!sola) return; const tot = c.vueltas * L * (que === 'corta' ? .5 : 2); if (tot < .4 || (que === 'larga' && c.ini + tot > c.crudo[0].length / c.sr + .05)) return; L = tot; c.vueltas = 1; c.giro = 0; }
+  else { const d = sola ? null : .01, s = que === 'antes' ? -1 : 1; if (d) c.ini = Math.max(0, c.ini + s * d); else { const g = golpes(c.crudo[0], c.sr), i = g.findIndex((o) => Math.abs(o.t - c.ini) < .03), o = g[i < 0 ? 0 : i + s]; if (o && o.t + L <= c.crudo[0].length / c.sr + .02) c.ini = o.t; } }
+  preparar(c); guardar(c); dibujar(); tocar();
+}
+function borrar(c) {
+  const volver = foto(); parar(); CAMPOS.forEach((k) => { c[k] = null; }); c.mudo = false; if (!BASE.some((b) => b[0] === c.id)) { capas = capas.filter((x) => x !== c); } if (!llenas('ritmo').length) L = 0;
+  guardar(c); dibujar(); avisar(t('borrada'), t('deshacer'), volver);
+}
+
+/* ── memoria del teléfono ── */
+let base = null;
+const abrirBase = () => base || (base = new Promise((ok, no) => { const r = indexedDB.open('loopera-fuego', 1); r.onupgradeneeded = () => r.result.createObjectStore('capas', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
+const a16 = (x) => { const y = new Int16Array(x.length); for (let i = 0; i < x.length; i++) y[i] = Math.max(-1, Math.min(1, x[i])) * 32767; return y; }, a32 = (x) => { const y = new Float32Array(x.length); for (let i = 0; i < x.length; i++) y[i] = x[i] / 32767; return y; };
+async function guardar(c) {
+  try {
+    const d = await abrirBase(), x = d.transaction('capas', 'readwrite'), s = x.objectStore('capas'); s.put({ id: '_', L, orden: capas.map((k) => ({ id: k.id, tipo: k.tipo, col: k.col, vol: k.vol, mudo: k.mudo, n: k.n })) });
+    if (c) { if (c.crudo) { const e = picoDe(c.crudo) || 1; s.put({ id: c.id, sr: c.sr, ini: c.ini, vueltas: c.vueltas, giro: c.giro, e, crudo: c.crudo.map((q) => a16(q.map((v) => v / e))) }); } else s.delete(c.id); }
+    await new Promise((ok, no) => { x.oncomplete = ok; x.onerror = x.onabort = () => no(x.error); });
+  } catch (e) { console.warn(e); avisar(t('eGuardar')); }
+}
+async function recordar() {
+  try {
+    const d = await abrirBase(), todo = await new Promise((ok, no) => { const r = d.transaction('capas').objectStore('capas').getAll(); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }), m = todo.find((q) => q.id === '_'); if (!m) return; L = m.L; capas = m.orden;
+    for (const c of capas) { const q = todo.find((w) => w.id === c.id); if (q) { Object.assign(c, { sr: q.sr, ini: q.ini, vueltas: q.vueltas, giro: q.giro, crudo: q.crudo.map((w) => a32(w).map((v) => v * q.e)) }); preparar(c); } }
+  } catch (e) { console.warn(e); }
+}
+
+/* ── pantalla ── */
+const SIM = { mar: '≈', fuego: '△', tambor: '◉', charango: '♪' };
+const nombre = (c) => TX[idioma][c.id] && SIM[c.id] ? t(c.id) : `${t('capa')} ${c.n}`;
+const B = (txt, f, cls) => { const b = document.createElement('button'); b.textContent = txt; b.onclick = f; if (cls) b.className = cls; return b; };
+function dibujar() {
+  document.documentElement.lang = idioma; document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = t(e.dataset.t); }); $('#idioma').textContent = idioma === 'es' ? 'English' : 'Español';
+  const ms = $('#modos'); ms.replaceChildren(...[['bajo', 'mBajo'], ['luz', 'mLuz'], ['aud', 'mAud']].map(([k, n]) => { const b = B(t(n), () => { modo = k; poner('lf_modo', k); dibujar(); }); b.setAttribute('aria-pressed', modo === k); return b; })); $('#queModo').textContent = t({ bajo: 'qBajo', luz: 'qLuz', aud: 'qAud' }[modo]);
+  const sola = llenas('ritmo').length === 1;
+  $('#capas').replaceChildren(...capas.map((c) => {
+    const d = document.createElement('section'); d.className = 'capa' + (c.loop ? ' llena' : ''); d.dataset.id = c.id; d.style.setProperty('--k', c.col);
+    const f = document.createElement('div'); f.className = 'fila'; const nm = document.createElement('div'); nm.className = 'nom'; nm.textContent = `${SIM[c.id] || '✧'} ${nombre(c)}`; const sm = document.createElement('small'); nm.append(sm);
+    sm.textContent = !c.loop ? t('vacia') : c.tipo === 'ambiente' ? seg(c.loop[0].length / c.sr) : `${t('vuelta')} ${seg(L)}` + (c.vueltas > 1 ? ` × ${c.vueltas}` : '');
+    f.append(nm, B(t('cargar'), () => { elegir = c; $('#archivo').value = ''; $('#archivo').click(); }), B(t(c.loop ? 'otra' : 'grabar'), () => grabar(c), 'rec')); d.append(f);
+    if (c.loop) {
+      const v = document.createElement('div'); v.className = 'fila'; const r = document.createElement('input'); r.type = 'range'; r.min = 0; r.max = 1; r.step = .01; r.value = c.vol; r.setAttribute('aria-label', `${t('vol')} ${nombre(c)}`); r.oninput = () => { c.vol = +r.value; refrescarVol(); }; r.onchange = () => guardar();
+      v.append(r, B(t(c.mudo ? 'suena' : 'silencio'), () => { c.mudo = !c.mudo; refrescarVol(); guardar(); dibujar(); })); d.append(v);
+      const a = document.createElement('div'); a.className = 'fila ajuste'; if (c.tipo === 'ritmo') { if (sola) a.append(B(t('corta'), () => ajustar(c, 'corta')), B(t('larga'), () => ajustar(c, 'larga'))); a.append(B(t('antes'), () => ajustar(c, 'antes')), B(t('despues'), () => ajustar(c, 'despues'))); }
+      a.append(B(t('guardar'), () => entregar(wav(c.loop.map((x) => x.map((q) => q * c.gan)), c.sr), `${nombre(c)}-${fecha()}.wav`)), B(t('borrar'), () => borrar(c))); d.append(a);
+    } return d;
+  })); barra(); pintar();
+}
+function barra() { $('#tocar').textContent = viva && !viva.obra ? t('parar') : t('tocar'); $('#obra').textContent = viva && viva.obra ? t('parar') : t('obra'); }
+let avT = 0; function avisar(m, b, f, ms) { const a = $('#aviso'), k = a.querySelector('button'); a.hidden = false; a.querySelector('span').textContent = m; k.hidden = !b; k.textContent = b || ''; k.onclick = () => { a.hidden = true; f(); }; clearTimeout(avT); avT = setTimeout(() => { a.hidden = true; }, ms || (b ? 9000 : 6000)); }
+// El círculo: cada capa es un anillo con sus golpes. Solo se anima mientras suena (unos 30 cuadros por segundo).
+const cv = $('#circulo'), g2 = cv.getContext('2d'); let cuadro = 0, antes = 0; const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
+function pintar(ms) {
+  cancelAnimationFrame(cuadro); if (viva && !document.hidden) cuadro = requestAnimationFrame(pintar); if (ms && ms - antes < 32) return; antes = ms || 0;
+  const g = g2, R = 270, ls = capas.slice(0, 8), ahora = viva ? ctx.currentTime - (ctx.outputLatency || 0) - viva.t0 : -1; g.clearRect(0, 0, 540, 540); g.save(); g.translate(R, R); let pulso = 0;
+  ls.forEach((c, i) => {
+    const r = 240 - i * (ls.length > 4 ? 20 : 34); g.lineWidth = 3; g.strokeStyle = c.col; g.globalAlpha = c.loop ? (c.mudo ? .2 : .5) : .14; g.beginPath(); g.arc(0, 0, r, 0, 6.2832); g.stroke(); if (!c.loop) return; const d = c.loop[0].length / c.sr, p = ahora >= 0 ? (((ahora + fase(c)) % d) + d) % d : -1; g.fillStyle = c.col;
+    for (const o of c.golpes || []) { const a = o.t / d * 6.2832 - 1.5708, e = p >= 0 ? p - o.t : 9, on = e >= 0 && e < .2 ? 1 - e / .2 : 0; if (on && !c.mudo) pulso = Math.max(pulso, on * o.f); g.globalAlpha = c.mudo ? .2 : .55 + .45 * on; g.beginPath(); g.arc(Math.cos(a) * r, Math.sin(a) * r, 3 + 5 * o.f + 7 * on, 0, 6.2832); g.fill(); }
+    if (p >= 0) { const a = p / d * 6.2832 - 1.5708; g.globalAlpha = 1; g.fillStyle = '#fff'; g.beginPath(); g.arc(Math.cos(a) * r, Math.sin(a) * r, 6, 0, 6.2832); g.fill(); }
+  });
+  const z = 46 + pulso * 26 + (viva && !quieto ? Math.sin(ahora * 7) * 2 + Math.sin(ahora * 11.3) * 2 : 0), q = g.createRadialGradient(0, 0, 0, 0, 0, z * 1.5); q.addColorStop(0, '#fff0b8'); q.addColorStop(.3, '#ff9a3c'); q.addColorStop(.7, 'rgba(200,50,10,.55)'); q.addColorStop(1, 'rgba(120,20,0,0)'); g.globalAlpha = viva ? 1 : .6; g.fillStyle = q; g.beginPath(); g.arc(0, 0, z * 1.5, 0, 6.2832); g.fill(); g.restore();
+}
+// pantalla encendida mientras suena o graba
+let wl = null; async function despertar() { try { if (!wl && navigator.wakeLock) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } } catch (_) { } } function dormir() { if (!viva && !ocupado && wl) { wl.release(); wl = null; } }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (viva || ocupado) despertar(); pintar(); } });
+
+/* ── mandos ── */
+let elegir = null; $('#archivo').onchange = (e) => { const f = e.target.files[0]; if (f && elegir) cargar(elegir, f); };
+$('#tocar').onclick = () => viva && !viva.obra ? parar() : tocar(); $('#circulo').onclick = () => viva ? parar() : tocar(); $('#obra').onclick = () => viva && viva.obra ? parar() : laObra();
+$('#grab').onclick = () => { finPedido = true; }; $('#grab').onkeydown = (e) => { if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); finPedido = true; } };
+$('#bajar').onclick = () => { $('#hoja').hidden = false; }; $('#hoja').onclick = (e) => { const b = e.target.closest('button'); if (b || e.target === $('#hoja')) $('#hoja').hidden = true; if (b && +b.dataset.min) bajarObra(+b.dataset.min).catch((x) => avisar(String(x.message || x))); };
+$('#mas').onclick = () => { const n = Math.max(4, ...capas.map((c) => c.n || 0)) + 1; capas.push({ id: 'capa' + n, n, tipo: 'ritmo', col: COLS[n % 4], vol: .8, mudo: false }); guardar(); dibujar(); };
+$('#idioma').onclick = () => { idioma = idioma === 'es' ? 'en' : 'es'; poner('cml_idioma', idioma); dibujar(); };
+$('#bajarApp').onclick = async () => { let h; try { h = await (await fetch(location.href)).text(); } catch (_) { h = '<!DOCTYPE html>\n' + document.documentElement.outerHTML; } entregar(new Blob([h], { type: 'text/html' }), 'loopera-del-fuego.html'); avisar(t('bajada')); };
+let instal = null; addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); instal = e; $('#instalar').hidden = false; }); $('#instalar').onclick = async () => { if (instal) { instal.prompt(); await instal.userChoice; instal = null; $('#instalar').hidden = true; } };
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (_) { }
+dibujar(); recordar().then(dibujar);
+</script>
+</body>
+</html>
