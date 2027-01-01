@@ -1,6 +1,6 @@
 {
   "nombre": "La Clara",
-  "descripcion": "Registro del espacio compartido. Cada yema es un universo soberano con su coordenada en la clara.",
+  "descripcion": "Registro del espacio compartido. Cada yema es un universo soberano que orbita el Sol de Voluntad; las órbitas se reparten solas según cuántas haya.",
   "version": 1,
   "unidad": "unidades del Sol de Voluntad (chamalnquimyst.html)",
   "yemas": [
@@ -19,7 +19,6 @@
       "autora": "Nicole Moretic · yemanya.org",
       "creado": "2026-12",
       "url": "https://chamalnquimyst.com/yemanya/",
-      "coord": [640, 70, -720],
       "radio": 7,
       "color": "#3FE0D0",
       "color2": "#2C7BE5",
@@ -32,7 +31,6 @@
       "autor": "Giorgio Tamburini · tamburini.cl",
       "creado": "2026-12",
       "url": "https://chamalnquimyst.com/lobos/",
-      "coord": [-680, 40, -760],
       "radio": 7,
       "color": "#7FD38A",
       "color2": "#2F8FB8",
@@ -45,7 +43,6 @@
       "autor": "Andrés Prado · para Wilux, Dante, Chico Bestia y todos los que hicieron esto posible",
       "creado": "2026-12",
       "url": "https://chamalnquimyst.com/durakinesis/",
-      "coord": [40, 90, 980],
       "radio": 7,
       "color": "#5FE3FF",
       "color2": "#FF6DB4",
