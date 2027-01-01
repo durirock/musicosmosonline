@@ -65,15 +65,16 @@
       id: 'lira', sim: '♪', col: 0x7fe6ff,
       nombre: { es: 'La Lira', en: 'The Lyre' },
       que: { es: 'Lo que se toca y se respira: sonido, aliento y trazo.', en: 'What you play and breathe: sound, breath and stroke.' },
-      // una lira: dos brazos y el puente
-      forma: [[-9, 14], [9, 14], [-7, -2], [7, -2], [0, -13]],
-      lineas: [[0, 1], [0, 2], [1, 3], [2, 4], [4, 3]],
+      // una lira: dos brazos, el puente y una cuerda
+      forma: [[-9, 14], [9, 14], [-7, -2], [7, -2], [0, -13], [0, 5]],
+      lineas: [[0, 1], [0, 2], [1, 3], [2, 4], [4, 3], [4, 5]],
       estrellas: [
         { t: { es: 'Endofonía', en: 'Endophony' }, url: 'endofonia.html', d: { es: 'El sonido que se pliega hacia adentro (con audífonos)', en: 'Sound folding inward (use headphones)' } },
         { t: { es: 'Loopera Eje Z', en: 'Z-Axis Looper' }, url: GH + 'LooperaEjeZ/', d: { es: 'Loops que se apilan en profundidad', en: 'Loops stacked in depth' } },
         { t: { es: 'Ley de 7', en: 'Law of Seven' }, url: CX + 'newnotes2.html', d: { es: 'Sintetizador de los choques conscientes', en: 'Synth of the conscious shocks' } },
         { t: { es: 'Buhito que respira', en: 'The breathing owlet' }, url: 'buhito/v1/', d: { es: 'Respira con él', en: 'Breathe with him' } },
-        { t: { es: 'Trazo', en: 'Stroke' }, url: 'pintor.html', d: { es: 'Pintar el mandala', en: 'Paint the mandala' } }
+        { t: { es: 'Trazo', en: 'Stroke' }, url: 'pintor.html', d: { es: 'Pintar el mandala', en: 'Paint the mandala' } },
+        { t: { es: 'Loopera del Fuego', en: 'The Fire Looper' }, url: 'loopera-fuego/', d: { es: 'Mar, fuego, tambor y charango en vueltas, sin audífonos', en: 'Sea, fire, drum and charango in loops, no headphones' } }
       ]
     },
     {
