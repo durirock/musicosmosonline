@@ -98,6 +98,25 @@ body.panel #epi{opacity:0;transition:opacity 1s ease}
 #son svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;opacity:.35;transition:opacity 1.2s ease,filter 1.2s ease}
 #son[aria-pressed=true] svg{opacity:.7;filter:drop-shadow(0 0 6px rgba(255,240,220,.7))}
 #son:focus-visible{outline:1px solid rgba(255,255,255,.5);border-radius:50%}
+/* dejar un patito en el tiempo: una voz que salta hacia tu futuro */
+#pato{position:fixed;right:calc(max(10px,env(safe-area-inset-right)) + 48px);bottom:max(10px,env(safe-area-inset-bottom));width:44px;height:44px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;z-index:3}
+#pato svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;opacity:.5;transition:opacity 1.2s ease,filter 1.2s ease}
+#pato:hover svg,#pato[aria-expanded=true] svg{opacity:.9;filter:drop-shadow(0 0 6px rgba(255,240,220,.7))}
+#patito{--v:#fff4e6;position:fixed;z-index:3;right:max(10px,env(safe-area-inset-right));bottom:calc(max(10px,env(safe-area-inset-bottom)) + 54px);width:min(300px,calc(100vw - 20px));
+  padding:14px 16px 12px;border-radius:22px;text-align:center;color:#fff4e6;font:400 17px/1.3 'Cormorant Garamond',Georgia,serif;
+  background:rgba(20,10,18,.52);border:1px solid rgba(255,225,190,.24);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;transform:translateY(8px);visibility:hidden;transition:opacity .6s ease,transform .8s ease,visibility 0s .6s}
+#patito.on{opacity:1;transform:none;visibility:visible;transition:opacity .6s ease,transform .8s ease}
+#patito p{margin:0 0 10px;min-height:1.3em}
+#patito .l{position:relative;height:3px;margin:0 4px 12px;border-radius:2px;background:rgba(255,255,255,.15)}
+#patito .l i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:2px;background:var(--v)}
+#patito .l b{position:absolute;top:-5px;width:3px;height:13px;margin-left:-1px;border-radius:2px;background:#ffe9b0;box-shadow:0 0 6px rgba(255,220,140,.9)}
+#patito div.b{display:flex;justify-content:center;gap:14px}
+#patito button{width:52px;height:52px;padding:0;border-radius:50%;cursor:pointer;font-size:18px;color:#fff4e6;background:rgba(255,255,255,.06);border:1px solid rgba(255,235,210,.4);transition:opacity .4s,background .4s,border-color .4s}
+#patito button:disabled{opacity:.28;cursor:default}
+#patito.graba [data-p=dejar],#patito.suena [data-p=oir]{background:var(--v);border-color:var(--v);color:#1a0f14}
+#patito [data-p=tatuar]{color:#ffe9b0;border-color:rgba(255,233,176,.55)}
+#patito a{display:inline-block;margin-top:10px;padding:4px 8px;font-style:italic;font-size:15px;color:rgba(255,244,230,.74)}
+#pato:focus-visible,#patito :focus-visible{outline:1px solid rgba(255,240,220,.85);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#botica .vidrio{transition-duration:.01s}.area ul{animation:none}}
 #portal{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:6;opacity:0;pointer-events:none;transition:opacity 2.6s ease;background:#000}
 #portal.on{opacity:1;pointer-events:auto}
@@ -138,9 +157,16 @@ body.panel #epi{opacity:0;transition:opacity 1s ease}
 </section>
 <button id="pastilla" type="button" hidden>Mapa del laboratorio</button>
 <button id="son" type="button" aria-pressed="false" aria-label="Sonido" title="Sonido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0"/></svg></button>
+<button id="pato" type="button" aria-expanded="false" aria-controls="patito" aria-label="Patitos en el tiempo" title="Patitos en el tiempo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17c2-9 7-9 9 0 1.300-6 4.700-6 6 0 .8-3.500 2.700-3.500 3.500 0M2 20.500h20"/></svg></button>
+<section id="patito" aria-label="Patitos en el tiempo">
+  <p aria-live="polite"></p><div class="l"><i></i><span></span></div>
+  <div class="b"><button type="button" data-p="dejar" title="dejar un patito" aria-label="dejar un patito">●</button><button type="button" data-p="oir" title="atrapar uno del pasado" aria-label="atrapar uno del pasado">▶</button><button type="button" data-p="tatuar" title="me reconocí: tatuar este instante" aria-label="tatuar este instante" disabled>✦</button></div>
+  <a href="../tiempo.html">todos viven en Kairós</a>
+</section>
 <div id="salida" aria-live="polite"><p>El Sol de Voluntad te espera.</p><a id="salidaLink" href="https://durirock.github.io/musicosmosonline/public/chamalnquimyst.html" target="_blank" rel="noopener">Entrar al Sol de Voluntad</a><button id="volver" type="button">Volver al agua</button></div>
 <div id="err"></div>
 
+<script src="../kairos-voz.js"></script>
 <script type="module">
 try {
   const anc = [...(location.ancestorOrigins || [])];
@@ -572,6 +598,66 @@ document.getElementById('mapa').addEventListener('toggle', e => {
   document.querySelectorAll('#mapa details[open]').forEach(d => { if (d !== e.target) d.open = false; });  // uno abierto a la vez
   touch(time, 0.5);
 }, true);
+/* ---------- Patitos en el tiempo ----------
+   Una voz se guarda en la misma base que Kairós (kairos_db, del mismo sitio). Atrapar = suena una al azar;
+   si te reconoces, ✦ deja tatuado el segundo exacto. Mientras se graba, la música del agua calla. */
+{
+  const KV = window.KairosVoz, btn = document.getElementById('pato'), caja = document.getElementById('patito');
+  const txt = caja.querySelector('p'), barra = caja.querySelector('.l i'), marcas = caja.querySelector('.l span'), B = {};
+  caja.querySelectorAll('button').forEach(b => { B[b.dataset.p] = b; });
+  const casa = new URL(MU).origin, local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  let ajeno = false; try { ajeno = window.top !== window.self && !window.top.location.href; } catch (e) { ajeno = true; }
+  const enCasa = !!KV && (local || (location.origin === casa && !ajeno));   // en otro dominio la voz quedaría donde Kairós no la ve
+  const au = new Audio(); let rec = null, voz = null, bolsa = [], tk = 0, callada = false;
+  const color = d => { const b = KV.bandaDe(d); caja.style.setProperty('--v', b ? b.hex : '#fff4e6'); };
+  const reposo = async () => { const n = ((await KV.leer('messages')) || []).filter(m => m.hasAudio).length; if (!rec && !voz) { txt.textContent = n ? `${n} ${n > 1 ? 'patitos saltan' : 'patito salta'} en el tiempo` : 'Deja un patito para tu yo futuro'; B.oir.disabled = !n; } };
+  const soltar = () => { au.pause(); if (au.src) URL.revokeObjectURL(au.src); au.removeAttribute('src'); voz = null; caja.classList.remove('suena'); B.oir.textContent = '▶'; B.tatuar.disabled = true; B.dejar.disabled = false; barra.style.width = 0; marcas.innerHTML = ''; };
+  btn.addEventListener('click', () => {
+    if (!enCasa) { window.open(MU + 'labs/index.html', '_blank', 'noopener'); return; }
+    const si = !caja.classList.contains('on'); if (!si && rec) return;       // no se cierra a mitad de una voz
+    caja.classList.toggle('on', si); btn.setAttribute('aria-expanded', String(si));
+    if (si) reposo().catch(() => { txt.textContent = 'Este navegador no deja guardar aquí'; }); else soltar();
+  });
+  B.dejar.addEventListener('click', async () => {
+    if (rec) {
+      const r = rec; rec = null; clearInterval(tk); B.dejar.disabled = true;
+      const { blob, dur } = await r.parar();
+      caja.classList.remove('graba'); B.dejar.textContent = '●'; B.dejar.disabled = false; barra.style.width = 0;
+      if (callada) { callada = false; brisa.setMuted(false); }
+      if (!blob.size) { txt.textContent = 'No se grabó nada'; return; }
+      try { await KV.guardarVoz(blob, dur, 'labs'); } catch (e) { txt.textContent = 'No pude guardarlo: ' + (e && e.name || ''); return; }
+      bolsa = []; txt.textContent = `${KV.reloj(dur)} · ya salta hacia tu futuro`; B.oir.disabled = false;
+      if (epi === 'idle') forceBig = true; else touch(time, 1);               // la piedra da el gran salto
+      return;
+    }
+    soltar(); B.dejar.disabled = true;
+    try { rec = await KV.grabar(); } catch (e) { txt.textContent = 'Sin micrófono: ' + (e.name === 'NotAllowedError' ? 'falta el permiso' : e.message || e.name); B.dejar.disabled = false; return; }
+    if (sonArmado && !brisa.muted) { callada = true; brisa.setMuted(true); }
+    B.dejar.disabled = false; B.oir.disabled = true; B.dejar.textContent = '■'; caja.classList.add('graba');
+    const paso = () => { if (!rec) return; const s = (performance.now() - rec.t0) / 1000; color(s); const b = KV.bandaDe(s); txt.textContent = `${KV.reloj(s)} · ${b.largo}`; barra.style.width = Math.min(100, isFinite(b.hasta) ? s / b.hasta * 100 : 100) + '%'; };
+    paso(); tk = setInterval(paso, 250);
+  });
+  B.oir.addEventListener('click', async () => {
+    if (voz) { soltar(); reposo(); return; }
+    const todas = ((await KV.leer('messages')) || []).filter(m => m.hasAudio); if (!todas.length) return reposo();
+    bolsa = bolsa.filter(id => todas.some(m => m.id === id));
+    if (!bolsa.length) bolsa = todas.map(m => m.id).sort(() => Math.random() - 0.5);
+    const m = todas.find(x => x.id === bolsa[bolsa.length - 1]); bolsa.pop();
+    const a = await KV.leer('audio', m.id); if (!a || !a.blob) { txt.textContent = 'Ese patito vive en otro dispositivo'; return; }
+    if (m.dur == null) { m.dur = await KV.medir(a.blob); if (m.dur != null) await KV.parche(m.id, x => { x.dur = m.dur; }); }
+    soltar(); voz = m; color(m.dur); marcas.innerHTML = KV.marcas(m);
+    txt.textContent = (m.title ? m.title + ' · ' : '') + 'hace ' + KV.viaje(Date.now() - m.createdAt);
+    au.src = URL.createObjectURL(a.blob); caja.classList.add('suena'); B.oir.textContent = '■'; B.tatuar.disabled = false;
+    au.play().catch(() => soltar());
+  });
+  au.addEventListener('timeupdate', () => { if (voz && voz.dur) barra.style.width = Math.min(100, au.currentTime / voz.dur * 100) + '%'; });
+  au.addEventListener('ended', () => { const v = voz; setTimeout(() => { if (voz === v && au.ended) { soltar(); reposo(); } }, 6000); });   // queda un respiro para tatuar el final
+  B.tatuar.addEventListener('click', async () => {
+    if (!voz) return; const r = await KV.tatuar(voz.id, au.currentTime).catch(() => null); if (!r || !voz) return;
+    voz = r.msg; marcas.innerHTML = KV.marcas(voz); txt.textContent = KV.frase(r.tat); touch(time, 1.2);
+  });
+  if (enCasa) setTimeout(() => KV.sincronizar(), 4000);
+}
 const clock = new THREE.Clock();
 let time = 0, frame = 0, ftAcc = 0, ftN = 0;
 const TAU = Math.PI * 2;

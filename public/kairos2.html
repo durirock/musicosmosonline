@@ -106,7 +106,10 @@ button{font:inherit;color:inherit}
 .voz .vz{flex:1;min-width:0}
 .voz b{display:block;font-weight:400;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .voz span{font-size:12.5px;color:var(--mute)}
-.voz .barra{height:3px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:6px;overflow:hidden}
+.barra{position:relative;height:3px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:6px}
+.barra b{position:absolute;top:-3px;width:3px;height:9px;margin-left:-1px;border-radius:2px;background:#ffe9b0;box-shadow:0 0 6px rgba(255,220,140,.8)}
+.tatuar{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid rgba(255,233,176,.5);background:transparent;color:#ffe9b0;font-size:15px;cursor:pointer}
+#medio .tatuar{margin-top:10px;width:100%} .voz .tatuar{flex:0 0 40px;padding:0;opacity:.2;pointer-events:none} .voz.suena .tatuar{opacity:1;pointer-events:auto}
 .voz .barra i{display:block;height:100%;width:0;background:var(--c);box-shadow:0 0 6px var(--c)}
 @media (max-width:620px){#marca b{font-size:18px;letter-spacing:.22em}#panel{top:auto;bottom:calc(76px + env(safe-area-inset-bottom));max-height:46vh}}
 </style>
@@ -185,6 +188,7 @@ Que ya se pueda usar pronto y deja cimentado algo para Oculus (mi suegra tiene u
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js" crossorigin="anonymous"></script>
 <script src="kairos-siembra.js"></script>
+<script src="kairos-voz.js"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════════════
    KAIRÓS 2.0 · el huracán de los recuerdos
@@ -282,7 +286,7 @@ let CONST = [], NOTAS = [];
 function recuerdoDeTiempo(m) {
   return { id: m.id, src: 't', kid: m.kairosId || 'esencia', tipo: m.mediaKind || m.type || 'text',
     texto: (m.text || m.transcript || m.title || m.nombre || '').trim(), fecha: m.capturedAt || m.createdAt || Date.now(),
-    hue: m.hue || null, audio: !!m.hasAudio, media: !!m.hasMedia, dur: m.dur != null ? m.dur : (DUR[m.id] != null ? DUR[m.id] : null) };
+    hue: m.hue || null, audio: !!m.hasAudio, media: !!m.hasMedia, dur: m.dur != null ? m.dur : (DUR[m.id] != null ? DUR[m.id] : null), tatuajes: m.tatuajes || [] };
 }
 async function cargarTodo() {
   try { for (const m of await todos(await bdT(), 'messages')) M.push(recuerdoDeTiempo(m)); } catch (e) { console.warn('[Kairós 2] kairos_db', e); }
@@ -307,13 +311,12 @@ async function cargarTodo() {
 }
 function tipoDeRecuerdo(m) { if (m.hue && TIPOS[m.hue]) return m.hue; const k = K.get(m.kid); return k ? k.tipo : 'celeste'; }
 
-/* la duración también es un color: lo ideal es menos de un minuto, preciso, que te haga reír en el futuro */
-const BANDAS = [
-  { id: 'b1', hasta: 60, hex: '#7fd8ff', n: '< 1 min' }, { id: 'b2', hasta: 180, hex: '#ff5a4e', n: '1–3 min' },
-  { id: 'b3', hasta: 300, hex: '#4fe07a', n: '3–5 min' }, { id: 'b4', hasta: 420, hex: '#ffe14a', n: '5–7 min' }, { id: 'b5', hasta: Infinity, hex: '#3b6bff', n: '> 7 min' }];
-const bandaDe = (seg) => BANDAS.find((b) => seg <= b.hasta);
-let BANDAS_ON = (() => { try { const v = JSON.parse(localStorage.getItem('kairos2-bandas') || 'null'); if (Array.isArray(v)) return new Set(v); } catch (e) { } return new Set(BANDAS.map((b) => b.id)); })();
-const guardarBandas = () => { try { localStorage.setItem('kairos2-bandas', JSON.stringify([...BANDAS_ON])); } catch (e) { } };
+/* la duración también es un color: lo ideal es menos de un minuto, preciso, que te haga reír en el futuro.
+   Los tramos son los mismos de tiempo.html y viven en kairos-voz.js */
+const BANDAS = KairosVoz.BANDAS.map((b) => ({ id: b.id, hasta: b.hasta, hex: b.hex, n: b.largo }));
+const bandaDe = KairosVoz.bandaDe;
+let BANDAS_ON = (() => { try { const v = JSON.parse(localStorage.getItem('kairos2-bandas-2') || 'null'); if (Array.isArray(v)) return new Set(v); } catch (e) { } return new Set(BANDAS.map((b) => b.id)); })();
+const guardarBandas = () => { try { localStorage.setItem('kairos2-bandas-2', JSON.stringify([...BANDAS_ON])); } catch (e) { } };
 let DUR = (() => { try { return JSON.parse(localStorage.getItem('kairos2-dur') || '{}'); } catch (e) { return {}; } })();
 function colorRecuerdo(m) { if (m.tipo === 'voice' && m.dur != null) return bandaDe(m.dur).hex; return TIPOS[tipoDeRecuerdo(m)].hex; }
 function visible(m) { if (m.tipo !== 'voice' || m.dur == null) return true; return BANDAS_ON.has(bandaDe(m.dur).id); }
@@ -1167,7 +1170,8 @@ async function verRecuerdo(m) {
     <div class="fila"><button data-p="ir" title="acercarse">➶</button>${k ? '<button data-p="k" title="su kairós">✦</button>' : ''}</div>`);
   panel.querySelector('.fila').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.p === 'ir') irA({ tipo: 'recuerdo', ref: m }); else if (k) panelKairos(k); };
   if (m.audio || m.media) { try { const b = await blobDe(m); if (!b) return; const u = URL.createObjectURL(b), box = $('#medio'); if (!box) return;
-    const ty = b.type || ''; if (/^audio\//.test(ty) || m.tipo === 'voice') box.innerHTML = `<audio controls autoplay src="${u}"></audio>`;
+    const ty = b.type || ''; if (/^audio\//.test(ty) || m.tipo === 'voice') { box.innerHTML = `<audio controls autoplay src="${u}"></audio>${m.src === 't' ? `<div class="barra">${KairosVoz.marcas(m)}</div><button class="tatuar">✦ tatuar este instante</button>` : ''}`;
+      const bt = box.querySelector('.tatuar'); if (bt) bt.onclick = () => tatuarVoz(m, box.querySelector('audio').currentTime, box.querySelector('.barra')); }
     else if (/^video\//.test(ty) || m.tipo === 'video') box.innerHTML = `<video controls playsinline src="${u}"></video>`; else box.innerHTML = `<img alt="" src="${u}">`; } catch (e) { } }
 }
 function panelTotem(o) {
@@ -1458,7 +1462,7 @@ async function traerNube() {
     for (const doc of (await c.db.collection('kairos').get()).docs) { const k = doc.data(); if (!k || K.has(k.id) || !TIPOS[k.tipo]) continue;
       const kk = { id: k.id, nombre: k.nombre, tipo: k.tipo, pos: new THREE.Vector3().fromArray(k.pos), createdAt: k.createdAt, pv: k.pv, src: 'k2', n: 0 }; K.set(kk.id, kk); await poner(d, 'kairos', Object.assign({}, kk, { pos: k.pos })); n++; }
     const ids = new Set(M.map((m) => m.id));
-    for (const doc of (await c.db.collection('kairos_recuerdos').get()).docs) { const r = doc.data(); if (!r || ids.has(r.id)) continue;
+    for (const doc of (await c.db.collection('kairos_recuerdos').get()).docs) { const r = doc.data(); if (!r || r.de || ids.has(r.id)) continue;
       M.push(prepararRecuerdo({ id: r.id, src: 'nube', kid: r.kairosId || 'esencia', tipo: r.type, texto: r.text || (r.type === 'text' ? '' : '· vive en otro dispositivo ·'), fecha: r.createdAt, dur: r.dur, audio: false, media: false })); n++; }
   } catch (e) { console.warn('[Kairós 2] traer nube', e.message); }
   if (n) { M.sort((a, b) => a.fecha - b.fecha); reordenar(); rehacerSatelites(); }
@@ -1503,15 +1507,22 @@ function leerInvitacion() {
 const AUDIO1 = new Audio(); let vozSonando = null;
 AUDIO1.ontimeupdate = () => { const b = vozSonando && panel.querySelector(`[data-v="${CSS.escape(vozSonando)}"] .barra i`); if (b && AUDIO1.duration && isFinite(AUDIO1.duration)) b.style.width = (AUDIO1.currentTime / AUDIO1.duration * 100) + '%'; };
 AUDIO1.onended = () => { const r = vozSonando && panel.querySelector(`[data-v="${CSS.escape(vozSonando)}"]`); if (r) r.classList.remove('suena'); vozSonando = null; };
+/* el tatuaje: te escuchaste, te reconociste, y queda en esa voz (kairos-voz.js) */
+async function tatuarVoz(m, seg, barra) {
+  let r = null; try { r = await KairosVoz.tatuar(m.id, seg); } catch (e) { toast('◌ no pude guardar el tatuaje'); return; }
+  if (!r) return; m.tatuajes = r.msg.tatuajes; campanita(); toast(KairosVoz.frase(r.tat), 5200);
+  if (barra) { barra.querySelectorAll('b').forEach((b) => b.remove()); barra.insertAdjacentHTML('beforeend', KairosVoz.marcas(m)); }
+}
 function panelVoces() {
   const voces = M.filter((m) => m.tipo === 'voice').slice().reverse();
   const cuenta = {}; voces.forEach((m) => { if (m.dur != null) { const b = bandaDe(m.dur).id; cuenta[b] = (cuenta[b] || 0) + 1; } });
   abrirPanel(`<h3>≋ las voces</h3><div class="meta">${voces.length} · lo ideal: menos de un minuto</div>
     <div class="bandas">${BANDAS.map((b) => `<button data-b="${b.id}" class="${BANDAS_ON.has(b.id) ? 'on' : ''}" style="--c:${b.hex}"><i></i>${b.n}<small>${cuenta[b.id] || 0}</small></button>`).join('')}</div>
     <div class="voces">${voces.map((m) => { const hex = colorRecuerdo(m), k = K.get(m.kid); return `<div class="voz" data-v="${esc(m.id)}" style="--c:${hex}">
-      <button class="play" aria-label="escuchar">▶</button><div class="vz"><b>${esc(m.texto || (k && k.id !== 'esencia' ? k.nombre : 'voz'))}</b><span>${fechaCorta(m.fecha)} · ${fmtDur(m.dur)}${k && k.id !== 'esencia' ? ' · ' + esc(k.nombre) : ''}</span><div class="barra"><i></i></div></div></div>`; }).join('') || '<div class="meta">aún no hay voces</div>'}</div>`);
+      <button class="play" aria-label="escuchar">▶</button><div class="vz"><b>${esc(m.texto || (k && k.id !== 'esencia' ? k.nombre : 'voz'))}</b><span>${(m.tatuajes || []).length ? '✦ ' + m.tatuajes.length + ' · ' : ''}${fechaCorta(m.fecha)} · ${fmtDur(m.dur)}${k && k.id !== 'esencia' ? ' · ' + esc(k.nombre) : ''}</span><div class="barra"><i></i>${KairosVoz.marcas(m)}</div></div>${m.src === 't' ? '<button class="tatuar" title="me reconocí: tatuar este instante" aria-label="tatuar este instante">✦</button>' : ''}</div>`; }).join('') || '<div class="meta">aún no hay voces</div>'}</div>`);
   panel.querySelector('.bandas').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; BANDAS_ON.has(b.dataset.b) ? BANDAS_ON.delete(b.dataset.b) : BANDAS_ON.add(b.dataset.b); guardarBandas(); reordenar(); panelVoces(); };
   panel.querySelector('.voces').onclick = async (e) => { const r = e.target.closest('.voz'); if (!r) return; const m = M.find((x) => x.id === r.dataset.v); if (!m) return;
+    if (e.target.closest('.tatuar')) { if (vozSonando === m.id) tatuarVoz(m, AUDIO1.currentTime, r.querySelector('.barra')); return; }
     if (!e.target.closest('.play')) { irA({ tipo: 'recuerdo', ref: m }); return; }
     if (vozSonando === m.id && !AUDIO1.paused) { AUDIO1.pause(); r.classList.remove('suena'); return; }
     panel.querySelectorAll('.voz.suena').forEach((x) => x.classList.remove('suena'));
@@ -1633,7 +1644,7 @@ addEventListener('resize', () => { renderer.setSize(W(), H_()); composer.setSize
   $('#intro-cuenta').textContent = M.length > 1 ? `${M.length} recuerdos esperan` : '';
   mostrarPv(); zona('cosmos');
   if (INVITACION && INVITACION.length) { $('#intro-cuenta').textContent = '✦ te compartieron ' + INVITACION.map((k) => k.nombre).join(' · '); }
-  setTimeout(() => { medirVoces(); traerNube(); }, 2500);
+  setTimeout(() => { medirVoces(); traerNube(); KairosVoz.sincronizar().then(async (n) => { if (n) for (const x of await todos(await bdT(), 'messages')) { const m = M.find((y) => y.id === x.id); if (m) m.tatuajes = x.tatuajes || []; } }); }, 2500);
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
 })();
 $('#intro').addEventListener('click', () => { $('#intro').classList.add('fuera'); iniciarSonido(); $('#dock [data-a=sonido]').classList.add('on'); setTimeout(() => { if (INVITACION && INVITACION.length) { irA({ tipo: 'kairos', ref: INVITACION[0] }); panelKairos(INVITACION[0]); } else VISTAS.valle(); }, 400); }, { once: true });
