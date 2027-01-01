@@ -1012,14 +1012,15 @@ window._moveUniverseMode = false;
 const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 6000);
 // Encuadre de la primera visión, según la pantalla:
 //  · PC / horizontal: ángulo bajo y cinematográfico (órbitas como elipses con profundidad), el sistema llena el ancho
-//  · celular / vertical: más cenital, así las órbitas se separan en lo alto de la pantalla y no se montan
+//  · celular / vertical: más cenital, así las órbitas se separan en lo alto de la pantalla y no se montan;
+//    lo bastante lejos para que el portal del fondo (órbita 222) quede bajo la barra de arriba
 // pitch negativo = la cámara mira hacia abajo desde arriba del plano. ty: el blanco un poco bajo el Sol → el Sol queda algo sobre el centro.
 const CAM0 = (() => {
   const asp = innerWidth / Math.max(1, innerHeight), T = Math.tan(26 * Math.PI / 180);
   const vertical = asp < 1;
-  const pitch = vertical ? -1.0 : -0.5;
-  const radius = vertical ? 300 : Math.max(190, Math.min(330, 150 / (T * asp) + 45));
-  const ty = vertical ? -8 : -14;
+  const pitch = vertical ? -0.9 : -0.5;
+  const radius = vertical ? 360 : Math.max(190, Math.min(330, 150 / (T * asp) + 45));
+  const ty = vertical ? 10 : -14;
   return { pitch, radius, ty, pos: new THREE.Vector3(0, ty - radius * Math.sin(pitch), radius * Math.cos(pitch)) };
 })();
 camera.position.copy(CAM0.pos);
@@ -4122,7 +4123,7 @@ const constelFrame = (() => {
         v3.project(camera); e.style.left = ((v3.x * .5 + .5) * innerWidth) + 'px'; e.style.top = ((-v3.y * .5 + .5) * innerHeight) + 'px'; e.classList.add('si');
       };
       c.est.forEach((sp, k) => mostrar(c.et[k], sp, enf && cerca > .35 && sobre !== sp));
-      mostrar(c.etG, c.glifo, enf || sobre === c.glifo || (dc < 300 && foco === null));
+      mostrar(c.etG, c.glifo, enf || sobre === c.glifo || (dc < 300 && foco === null && !(_flyTarget && _flyTarget.userData.clara)));
     });
     // vuelo hacia la constelación (mismo andar que el del Buhito)
     const A = anim; if (!A) return;
